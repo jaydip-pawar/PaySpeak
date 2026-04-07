@@ -23,6 +23,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
 import com.pp.payspeak.utils.OemAutoStartHelper
+import com.pp.payspeak.utils.PreferenceManager
 
 class HomeFragment : Fragment() {
 
@@ -45,6 +46,7 @@ class HomeFragment : Fragment() {
 
     // ── Permission info ────────────────────────────────────────────────────
     private data class PermissionInfo(
+        val key: String,
         val titleRes: Int,
         val descRes: Int,
         val iconRes: Int,
@@ -53,6 +55,7 @@ class HomeFragment : Fragment() {
     )
 
     private lateinit var permissions: List<PermissionInfo>
+    private lateinit var prefs: PreferenceManager
     private var pulseAnimator: ObjectAnimator? = null
     private val dismissedIndices = mutableSetOf<Int>()
     // Set true when user taps OEM autostart "Fix now"; cleared in onResume after acknowledging.
@@ -64,6 +67,7 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        prefs = PreferenceManager(requireContext())
         bindViews(view)
         buildPermissions()
         startPulseAnimation()
@@ -72,7 +76,7 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         // Only acknowledge for non-MIUI OEM devices AFTER the user explicitly tapped "Fix now".
-        if (pendingOemAck && OemAutoStartHelper.isRequired()) {
+        if (pendingOemAck && OemAutoStartHelper.isRequired(requireContext())) {
             pendingOemAck = false
             // Always acknowledge: for MIUI this acts as fallback if reflection fails;
             // for other OEMs it is the only signal that the user visited settings.
@@ -110,6 +114,7 @@ class HomeFragment : Fragment() {
     private fun buildPermissions() {
         permissions = listOf(
             PermissionInfo(
+                key = "notif_access",
                 titleRes = R.string.home_perm_notif_access_title,
                 descRes = R.string.home_perm_notif_access_desc,
                 iconRes = R.drawable.ic_notifications_active,
@@ -119,6 +124,7 @@ class HomeFragment : Fragment() {
                 }
             ),
             PermissionInfo(
+                key = "post_notif",
                 titleRes = R.string.home_perm_post_notif_title,
                 descRes = R.string.home_perm_post_notif_desc,
                 iconRes = R.drawable.ic_notifications,
@@ -134,6 +140,7 @@ class HomeFragment : Fragment() {
                 }
             ),
             PermissionInfo(
+                key = "sms",
                 titleRes = R.string.home_perm_sms_title,
                 descRes = R.string.home_perm_sms_desc,
                 iconRes = R.drawable.ic_sms,
@@ -147,6 +154,7 @@ class HomeFragment : Fragment() {
                 }
             ),
             PermissionInfo(
+                key = "accessibility",
                 titleRes = R.string.home_perm_accessibility_title,
                 descRes = R.string.home_perm_accessibility_desc,
                 iconRes = R.drawable.ic_accessibility,
@@ -156,6 +164,7 @@ class HomeFragment : Fragment() {
                 }
             ),
             PermissionInfo(
+                key = "battery",
                 titleRes = R.string.home_perm_battery_title,
                 descRes = R.string.home_perm_battery_desc,
                 iconRes = R.drawable.ic_bolt,
@@ -171,8 +180,9 @@ class HomeFragment : Fragment() {
         )
         // Only show the OEM autostart card on devices that actually enforce the restriction.
         // On stock Android there is no such setting and showing the card would confuse users.
-        if (OemAutoStartHelper.isRequired()) {
+        if (OemAutoStartHelper.isRequired(requireContext())) {
             permissions = permissions + PermissionInfo(
+                key = "oem_autostart",
                 titleRes = R.string.home_perm_autostart_title,
                 descRes = R.string.home_perm_autostart_desc,
                 iconRes = R.drawable.ic_bolt,
@@ -223,9 +233,10 @@ class HomeFragment : Fragment() {
         llActionRequired.visibility = View.VISIBLE
         (tvStatusSubtitle as? TextView)?.text = ""
 
-        // Build a card for each missing permission (excluding dismissed ones)
+        // Build a card for each missing/non-snoozed permission (excluding dismissed ones)
+        val now = System.currentTimeMillis()
         val pending = permissions.withIndex()
-            .filter { !it.value.isGranted() && it.index !in dismissedIndices }
+            .filter { !it.value.isGranted() && it.index !in dismissedIndices && now >= prefs.getCardSnoozedUntil(it.value.key) }
         
         if (pending.isEmpty()) {
             llActionRequired.visibility = View.GONE
@@ -250,6 +261,12 @@ class HomeFragment : Fragment() {
             card.findViewById<MaterialButton>(R.id.btnPermFixNow).setOnClickListener { perm.onFix() }
             card.findViewById<Button>(R.id.btnPermLater).setOnClickListener {
                 dismissedIndices.add(permIndex)
+                val interval = if (prefs.isSetupDeferred()) {
+                    1L * 60 * 60 * 1000          // 1 hour when deferred
+                } else {
+                    48L * 60 * 60 * 1000         // 48 hours when completed
+                }
+                prefs.setCardSnoozedUntil(perm.key, System.currentTimeMillis() + interval)
                 // Phase 1: slide left + fade out
                 card.animate()
                     .alpha(0f)

@@ -4,6 +4,7 @@ import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Process
@@ -14,8 +15,10 @@ import android.provider.Settings
  * Oppo, Vivo, OnePlus, Realme) and provides deep links to their autostart/whitelist settings.
  *
  * Feasibility note: This card should only be shown on devices where OEM restrictions actually
- * exist. On stock Android devices, showing this UI would open a dead settings screen and
- * confuse the user. [isRequired] guards against this by checking the manufacturer.
+ * exist AND the OEM settings screen is resolvable. Modern OnePlus (OxygenOS 12+) devices have
+ * merged with ColorOS and no longer expose a chain-launch manager — on those devices the
+ * manufacturer string is still "OnePlus" but no native intent resolves, so [isRequired] returns
+ * false and the UI card is never shown.
  */
 object OemAutoStartHelper {
 
@@ -30,12 +33,15 @@ object OemAutoStartHelper {
     )
 
     /**
-     * Returns true only on OEM devices that have proprietary autostart restrictions.
-     * On stock Android (Google, Nokia, Motorola, Sony etc.) this returns false so the
-     * UI card is never shown.
+     * Returns true only on OEM devices that (a) have proprietary autostart restrictions AND
+     * (b) actually expose a resolvable native settings screen on this specific device/ROM.
+     *
+     * The context is required to probe intent resolution — without it we can't distinguish
+     * an old OnePlus with a chain-launch manager from a modern one that removed it.
      */
-    fun isRequired(): Boolean =
-        Build.MANUFACTURER.lowercase() in RESTRICTED_MANUFACTURERS
+    fun isRequired(context: Context): Boolean =
+        Build.MANUFACTURER.lowercase() in RESTRICTED_MANUFACTURERS &&
+            hasNativeAutoStartScreen(context)
 
     /**
      * Whether autostart appears to be granted.
@@ -44,7 +50,7 @@ object OemAutoStartHelper {
      *    written when the user returns from the OEM settings screen.
      */
     fun isGranted(context: Context): Boolean {
-        if (!isRequired()) return true
+        if (!isRequired(context)) return true
         return when (Build.MANUFACTURER.lowercase()) {
             "xiaomi", "redmi", "poco" -> isMiuiAutoStartEnabled(context)
             else -> isAcknowledged(context)
@@ -59,42 +65,40 @@ object OemAutoStartHelper {
         prefs(context).edit().putBoolean(KEY_OEM_AUTOSTART_ACK, true).apply()
     }
 
-    // ── Private ───────────────────────────────────────────────────────────
-
-    private fun isAcknowledged(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_OEM_AUTOSTART_ACK, false)
-
-    /**
-     * MIUI exposes autostart state via integer op 10008. There is no standard string name
-     * for this op, so we must reflect into the hidden checkOpNoThrow(Int, Int, String) overload.
-     * If reflection fails (different MIUI version, restricted policy), falls back to the same
-     * user-acknowledgment approach used for other OEM devices.
-     */
-    private fun isMiuiAutoStartEnabled(context: Context): Boolean = try {
-        val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        val method = AppOpsManager::class.java.getMethod(
-            "checkOpNoThrow",
-            Int::class.javaPrimitiveType,
-            Int::class.javaPrimitiveType,
-            String::class.java
-        )
-        val result = method.invoke(ops, 10008, Process.myUid(), context.packageName) as Int
-        result == AppOpsManager.MODE_ALLOWED
-    } catch (_: Exception) {
-        // Reflection unavailable on this MIUI build — fall back to acknowledgment.
-        isAcknowledged(context)
-    }
-
     /**
      * Returns the best resolvable intent to open OEM-specific autostart/whitelist settings.
      * Tries manufacturer-specific deep links first, falls back to app details settings.
      * The fallback always resolves so this never returns null.
      */
     fun getAutoStartIntent(context: Context): Intent {
-        val mfr = Build.MANUFACTURER.lowercase()
-        val pm = context.packageManager
+        val fallback = appInfoIntent(context)
+        return (candidates(context) + fallback).firstOrNull { it.resolves(context.packageManager) }
+            ?: fallback
+    }
 
-        val candidates: List<Intent> = when (mfr) {
+    // ── Private ───────────────────────────────────────────────────────────
+
+    /**
+     * Returns true only if at least one OEM-specific (non-fallback) intent resolves on this
+     * device. This excludes modern OnePlus / any OEM that removed their settings screen.
+     */
+    private fun hasNativeAutoStartScreen(context: Context): Boolean =
+        candidates(context).any { it.resolves(context.packageManager) }
+
+    private fun Intent.resolves(pm: PackageManager): Boolean =
+        component?.let { comp ->
+            runCatching { pm.getActivityInfo(comp, 0); true }.getOrDefault(false)
+        } ?: (action != null && pm.queryIntentActivities(this, 0).isNotEmpty())
+
+    private fun appInfoIntent(context: Context) =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+    /** OEM-specific candidate intents for this manufacturer (no fallback included). */
+    private fun candidates(context: Context): List<Intent> =
+        when (Build.MANUFACTURER.lowercase()) {
             "xiaomi", "redmi", "poco" -> listOf(
                 Intent("miui.intent.action.APP_PERM_EDITOR").apply {
                     setClassName(
@@ -163,16 +167,28 @@ object OemAutoStartHelper {
             else -> emptyList()
         }
 
-        val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.fromParts("package", context.packageName, null)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+    private fun isAcknowledged(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_OEM_AUTOSTART_ACK, false)
 
-        return (candidates + fallback).firstOrNull { intent ->
-            intent.component?.let { comp ->
-                runCatching { pm.getActivityInfo(comp, 0); true }.getOrDefault(false)
-            } ?: (intent.action != null && pm.queryIntentActivities(intent, 0).isNotEmpty())
-        } ?: fallback
+    /**
+     * MIUI exposes autostart state via integer op 10008. There is no standard string name
+     * for this op, so we must reflect into the hidden checkOpNoThrow(Int, Int, String) overload.
+     * If reflection fails (different MIUI version, restricted policy), falls back to the same
+     * user-acknowledgment approach used for other OEM devices.
+     */
+    private fun isMiuiAutoStartEnabled(context: Context): Boolean = try {
+        val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val method = AppOpsManager::class.java.getMethod(
+            "checkOpNoThrow",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            String::class.java
+        )
+        val result = method.invoke(ops, 10008, Process.myUid(), context.packageName) as Int
+        result == AppOpsManager.MODE_ALLOWED
+    } catch (_: Exception) {
+        // Reflection unavailable on this MIUI build — fall back to acknowledgment.
+        isAcknowledged(context)
     }
 
     private fun prefs(context: Context) =

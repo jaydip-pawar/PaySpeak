@@ -3,6 +3,10 @@
     <string name="app_subtitle">Payment Announcement Assistant</string>
     <string name="notification_channel_name">PaySpeak Announcements</string>
     <string name="notification_channel_description">Notifications for payment announcements</string>
+    <string name="setup_reminder_channel_name">Setup Reminders</string>
+    <string name="setup_reminder_channel_description">Reminds you to complete PaySpeak setup</string>
+    <string name="setup_reminder_notif_title">Finish setting up PaySpeak</string>
+    <string name="setup_reminder_notif_text">A few quick steps left to unlock full payment detection.</string>
     <string name="service_listening">Listening for payments…</string>
     <string name="accessibility_service_description">PaySpeak uses accessibility service to detect payment notifications from apps like Paytm, Google Pay, PhonePe, and bank apps to announce payment amounts.</string>
 

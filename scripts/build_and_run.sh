@@ -31,4 +31,10 @@ fi
 echo ""
 echo "→ Deploying to $DEVICE..."
 cd "$(dirname "$0")/.." || exit 1
+
+# Uninstall any existing version first to avoid signature mismatch errors when
+# switching between debug/release or regenerated keystores.
+echo "→ Uninstalling existing app (if present)..."
+$ADB -s "$DEVICE" uninstall com.pp.payspeak 2>/dev/null || true
+
 ./gradlew installDebug && $ADB -s "$DEVICE" shell am start -n com.pp.payspeak/.ui.MainActivity

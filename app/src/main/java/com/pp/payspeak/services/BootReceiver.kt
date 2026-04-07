@@ -1,17 +1,14 @@
 package com.pp.payspeak.services
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.service.notification.NotificationListenerService
 import android.util.Log
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import com.pp.payspeak.utils.DebugLogger
-import java.util.concurrent.TimeUnit
 
 private const val TAG = "BootReceiver"
-private const val WATCHDOG_WORK_NAME = "payspeak_service_watchdog"
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -30,7 +27,8 @@ class BootReceiver : BroadcastReceiver() {
                     DebugLogger.logError("BootReceiver", "Failed to start service", it)
                 }
 
-            scheduleWatchdog(context)
+            ServiceWatchdogWorker.schedule(context)
+            requestNlsRebind(context)
 
             Log.d(TAG, "PaymentAnnouncerService start requested")
         } catch (e: Exception) {
@@ -39,16 +37,21 @@ class BootReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun scheduleWatchdog(context: Context) {
-        val request = PeriodicWorkRequestBuilder<ServiceWatchdogWorker>(
-            15, TimeUnit.MINUTES
-        ).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WATCHDOG_WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
-        Log.d(TAG, "Service watchdog scheduled")
+    /**
+     * Asks the system to reconnect the NotificationListenerService.
+     * NLS is bound by the system — after a process death on OEM devices it is NOT
+     * automatically reconnected when the process revives. requestRebind() nudges the
+     * system to restore the connection as long as the user has granted NLS access.
+     */
+    private fun requestNlsRebind(context: Context) {
+        runCatching {
+            NotificationListenerService.requestRebind(
+                ComponentName(context, NotificationListenerServiceImpl::class.java)
+            )
+            Log.d(TAG, "NLS rebind requested")
+        }.onFailure {
+            Log.e(TAG, "Failed to request NLS rebind", it)
+        }
     }
 }
 

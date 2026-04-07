@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.os.SystemClock
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -15,8 +16,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.pp.payspeak.R
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.language.LanguageManager
@@ -106,6 +109,11 @@ class PaymentAnnouncerService : Service() {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(paymentBroadcastReceiver, filter)
         }
+
+        // Request NLS rebind every time the service starts. On OEM devices the system does
+        // not automatically reconnect NotificationListenerService after a process death, so
+        // we nudge it here whenever the foreground service comes back up.
+        requestNlsRebind()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -181,6 +189,24 @@ class PaymentAnnouncerService : Service() {
             }
         }
         serviceJob.cancel()
+    }
+
+    private fun requestNlsRebind() {
+        val nlsEnabled = NotificationManagerCompat
+            .getEnabledListenerPackages(this)
+            .contains(packageName)
+        if (!nlsEnabled) {
+            Log.w(TAG, "NLS permission not granted — skipping rebind request")
+            return
+        }
+        runCatching {
+            NotificationListenerService.requestRebind(
+                ComponentName(this, NotificationListenerServiceImpl::class.java)
+            )
+            Log.d(TAG, "NLS rebind requested from PaymentAnnouncerService")
+        }.onFailure {
+            Log.e(TAG, "Failed to request NLS rebind", it)
+        }
     }
 
     private fun createNotificationChannel() {

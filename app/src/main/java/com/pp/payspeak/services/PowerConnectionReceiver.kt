@@ -1,9 +1,12 @@
 package com.pp.payspeak.services
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.service.notification.NotificationListenerService
 import android.util.Log
+import androidx.core.app.NotificationManagerCompat
 
 private const val TAG = "PowerConnectionReceiver"
 
@@ -29,6 +32,23 @@ class PowerConnectionReceiver : BroadcastReceiver() {
                 )
             }.onFailure {
                 Log.e(TAG, "Failed to start service on power connect", it)
+            }
+        }
+        // Ensure watchdog is scheduled — covers the case where WorkManager DB was cleared.
+        ServiceWatchdogWorker.schedule(context)
+        // Request NLS rebind on power connect — a safe low-cost opportunity to restore
+        // the notification listener connection if it was dropped while the device was idle.
+        val nlsEnabled = NotificationManagerCompat
+            .getEnabledListenerPackages(context)
+            .contains(context.packageName)
+        if (nlsEnabled) {
+            runCatching {
+                NotificationListenerService.requestRebind(
+                    ComponentName(context, NotificationListenerServiceImpl::class.java)
+                )
+                Log.d(TAG, "NLS rebind requested on power connect")
+            }.onFailure {
+                Log.e(TAG, "Failed to request NLS rebind on power connect", it)
             }
         }
     }

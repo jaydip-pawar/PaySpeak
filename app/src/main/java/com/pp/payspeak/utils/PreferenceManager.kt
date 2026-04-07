@@ -15,6 +15,9 @@ class PreferenceManager(context: Context) {
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_SETUP_COMPLETED = "setup_completed"
         private const val KEY_IMPROVE_DETECTION = "improve_detection"
+        private const val KEY_SETUP_DEFERRED = "setup_deferred"
+        private const val KEY_SETUP_DEFERRED_AT = "setup_deferred_at"
+        private const val KEY_CARD_SNOOZE_PREFIX = "card_snooze_"
     }
 
     fun getLanguage(): Language {
@@ -43,6 +46,20 @@ class PreferenceManager(context: Context) {
 
     fun isImproveDetectionEnabled(): Boolean = prefs.getBoolean(KEY_IMPROVE_DETECTION, true)
     fun setImproveDetectionEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_IMPROVE_DETECTION, enabled).apply() }
+
+    fun isSetupDeferred(): Boolean = prefs.getBoolean(KEY_SETUP_DEFERRED, false)
+    fun setSetupDeferred(deferred: Boolean) {
+        prefs.edit()
+            .putBoolean(KEY_SETUP_DEFERRED, deferred)
+            .putLong(KEY_SETUP_DEFERRED_AT, if (deferred) System.currentTimeMillis() else 0L)
+            .apply()
+    }
+    fun getSetupDeferredAt(): Long = prefs.getLong(KEY_SETUP_DEFERRED_AT, 0L)
+
+    fun setCardSnoozedUntil(key: String, untilMs: Long) {
+        prefs.edit().putLong(KEY_CARD_SNOOZE_PREFIX + key, untilMs).apply()
+    }
+    fun getCardSnoozedUntil(key: String): Long = prefs.getLong(KEY_CARD_SNOOZE_PREFIX + key, 0L)
 
     fun clearAll() { prefs.edit().clear().apply() }
 }

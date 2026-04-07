@@ -127,7 +127,7 @@ class SetupActivity : AppCompatActivity() {
         // Only acknowledge for non-MIUI OEM devices AFTER the user explicitly tapped the button
         // and navigated to the OEM settings screen. Without this guard, isGranted() would return
         // true immediately on first load before the user does anything.
-        if (pendingOemAck && OemAutoStartHelper.isRequired()) {
+        if (pendingOemAck && OemAutoStartHelper.isRequired(this)) {
             pendingOemAck = false
             // Always acknowledge: for MIUI this acts as fallback if reflection fails;
             // for other OEMs it is the only signal that the user visited settings.
@@ -208,7 +208,7 @@ class SetupActivity : AppCompatActivity() {
         )
 
         // OEM autostart is also Recommended — insert after NotificationAccess
-        if (OemAutoStartHelper.isRequired()) {
+        if (OemAutoStartHelper.isRequired(this)) {
             findViewById<ConstraintLayout>(R.id.cardAutoStart).visibility = View.VISIBLE
             recommendedCards.add(
                 makeCard(R.id.cardAutoStart, R.id.iconFrameAutoStart,
@@ -306,8 +306,15 @@ class SetupActivity : AppCompatActivity() {
             pendingOemAck = true  // onResume will acknowledge after user returns from settings
             startActivity(OemAutoStartHelper.getAutoStartIntent(this))
         }
-        btnContinueHome.setOnClickListener { finishSetup() }
-        btnSetupLater.setOnClickListener { finishSetup() }
+        btnContinueHome.setOnClickListener {
+            preferenceManager.setSetupDeferred(false)
+            androidx.work.WorkManager.getInstance(this).cancelUniqueWork("setup_reminder")
+            finishSetup()
+        }
+        btnSetupLater.setOnClickListener {
+            preferenceManager.setSetupDeferred(true)
+            finishSetup()
+        }
     }
 
     private fun refreshButtonStates() {
@@ -385,14 +392,15 @@ class SetupActivity : AppCompatActivity() {
             android.transition.AutoTransition().apply { duration = 300 }
         )
 
-        when (granted) {
-            0 -> {
+        when {
+            granted == 0 -> {
                 btnContinueHome.isEnabled = false
                 btnSetupLater.visibility = View.VISIBLE
             }
-            totalPermissions -> {
+            allHighPriorityGranted() -> {
                 btnContinueHome.isEnabled = true
                 btnSetupLater.visibility = View.GONE
+                preferenceManager.setSetupDeferred(false)
             }
             else -> {
                 btnContinueHome.isEnabled = true
@@ -401,9 +409,27 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
+    private fun allHighPriorityGranted(): Boolean {
+        val oemGranted = if (OemAutoStartHelper.isRequired(this)) isOemAutoStartGranted() else true
+        return isNotificationListenerGranted() && isBatteryOptimizationDisabled() && oemGranted
+    }
+
     private fun finishSetup() {
         preferenceManager.setSetupCompleted(true)
         startForegroundService(Intent(this, PaymentAnnouncerService::class.java))
+        // Schedule the watchdog on first setup so it runs even if the device is never rebooted.
+        com.pp.payspeak.services.ServiceWatchdogWorker.schedule(this)
+        // Request NLS rebind so the notification listener connects immediately after setup.
+        if (isNotificationListenerGranted()) {
+            runCatching {
+                android.service.notification.NotificationListenerService.requestRebind(
+                    android.content.ComponentName(
+                        this,
+                        com.pp.payspeak.services.NotificationListenerServiceImpl::class.java
+                    )
+                )
+            }
+        }
         startActivity(Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         })

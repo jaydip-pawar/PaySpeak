@@ -1,8 +1,10 @@
 package com.pp.payspeak.services
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.service.notification.NotificationListenerService
 import android.util.Log
 
 private const val TAG = "ServiceRestartReceiver"
@@ -28,6 +30,19 @@ class ServiceRestartReceiver : BroadcastReceiver() {
             }
         } else {
             Log.d(TAG, "Service already running — no restart needed")
+        }
+        // Ensure the watchdog is scheduled — it may not be if the app was never rebooted
+        // or if WorkManager's job database was cleared by an aggressive OEM task killer.
+        ServiceWatchdogWorker.schedule(context)
+        // Always request NLS rebind: even if the announcer service was alive, the
+        // NLS connection may have been dropped by the OEM and needs to be restored.
+        runCatching {
+            NotificationListenerService.requestRebind(
+                ComponentName(context, NotificationListenerServiceImpl::class.java)
+            )
+            Log.d(TAG, "NLS rebind requested")
+        }.onFailure {
+            Log.e(TAG, "Failed to request NLS rebind", it)
         }
     }
 }
