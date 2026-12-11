@@ -13,3 +13,17 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local free-gemini-api proxy symlink/clone
+tools/free-gemini-api
+tools/free-gemini-api/
+
+# Python bytecode & local ML artifacts
+__pycache__/
+*.py[cod]
+ml/**/.venv/
+ml/**/data/
+ml/**/dist/
+
+
+

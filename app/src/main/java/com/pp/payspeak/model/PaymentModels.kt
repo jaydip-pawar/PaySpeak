@@ -5,9 +5,8 @@ import androidx.room.PrimaryKey
 
 enum class PaymentSource(val priority: Int) {
     NOTIFICATION(1),
-    ACCESSIBILITY(2),
-    SMS(3),
-    UNKNOWN(4)
+    SMS(2),
+    UNKNOWN(3)
 }
 
 enum class PaymentApp {

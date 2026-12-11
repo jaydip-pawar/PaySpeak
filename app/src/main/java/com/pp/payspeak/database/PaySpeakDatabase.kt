@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.pp.payspeak.model.AnnouncedPayment
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AnnouncedPaymentDao {
@@ -16,6 +17,30 @@ interface AnnouncedPaymentDao {
 
     @Query("SELECT * FROM announced_payments WHERE timestamp > :sinceTimeMillis ORDER BY timestamp DESC")
     suspend fun getRecentPayments(sinceTimeMillis: Long): List<AnnouncedPayment>
+
+    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC LIMIT :limit")
+    fun observeRecentPayments(limit: Int): Flow<List<AnnouncedPayment>>
+
+    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC")
+    fun observeAllPayments(): Flow<List<AnnouncedPayment>>
+
+    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC LIMIT 1")
+    fun observeLastPayment(): Flow<AnnouncedPayment?>
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs")
+    fun observeTodayTotalPaise(startOfDayMs: Long): Flow<Long>
+
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs")
+    fun observeTodayCount(startOfDayMs: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM announced_payments")
+    fun observeTotalCount(): Flow<Int>
+
+    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC")
+    suspend fun getAllPaymentsSnapshot(): List<AnnouncedPayment>
+
+    @Query("DELETE FROM announced_payments")
+    suspend fun clearAllPayments()
 
     @Query("DELETE FROM announced_payments WHERE timestamp < :beforeTimeMillis")
     suspend fun deleteOldPayments(beforeTimeMillis: Long)
@@ -45,4 +70,3 @@ abstract class PaySpeakDatabase : RoomDatabase() {
         }
     }
 }
-

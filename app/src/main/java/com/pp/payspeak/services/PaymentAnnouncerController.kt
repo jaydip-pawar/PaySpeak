@@ -1,0 +1,190 @@
+package com.pp.payspeak.services
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.pp.payspeak.core.language.LanguageManager
+import com.pp.payspeak.core.speech.SpeechEngine
+import com.pp.payspeak.model.PaymentEvent
+import com.pp.payspeak.model.PaymentSource
+import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private const val TAG = "PaymentAnnouncerCtrl"
+private const val SMS_GRACE_WINDOW_MS = 900L
+private const val RECENT_ANNOUNCEMENT_TTL_MS = 60_000L
+
+/**
+ * Process-wide instant announcement controller.
+ *
+ * Replaces the always-on `mediaPlayback` ForegroundService (which crashes on Android 14–16
+ * background starts and violates Google Play FGS policy). Because `NotificationListenerService`
+ * is OS-bound and `SMSBroadcastReceiver` holds a `goAsync()` window (with Expedited WorkManager
+ * fallback), announcements fire directly with 0ms latency for notifications and a brief 900ms
+ * upgrade grace window for SMS.
+ */
+class PaymentAnnouncerController private constructor(appContext: Context) {
+
+    companion object {
+        @Volatile private var INSTANCE: PaymentAnnouncerController? = null
+
+        fun getInstance(context: Context): PaymentAnnouncerController {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: PaymentAnnouncerController(context.applicationContext).also {
+                    INSTANCE = it
+                }
+            }
+        }
+    }
+
+    private val preferenceManager = PreferenceManager(appContext)
+    private val rawPrefs: SharedPreferences =
+        appContext.getSharedPreferences("com.pp.payspeak.preferences", Context.MODE_PRIVATE)
+    private val speechEngine = SpeechEngine(appContext)
+    private val languageManager = LanguageManager()
+    private val controllerScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
+    private val pendingSmsByAmount = HashMap<Long, Job>()
+    private val pendingLock = Any()
+
+    private val recentAnnouncements = object : LinkedHashMap<String, Long>(24, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
+            val expiry = System.currentTimeMillis() - RECENT_ANNOUNCEMENT_TTL_MS
+            return (eldest?.value ?: 0L) < expiry || size > 64
+        }
+    }
+
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        syncPreferencesToEngines()
+    }
+
+    init {
+        syncPreferencesToEngines()
+        rawPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
+    }
+
+    fun warmUp() {
+        syncPreferencesToEngines()
+    }
+
+    private fun syncPreferencesToEngines() {
+        languageManager.setLanguage(preferenceManager.getLanguage())
+        speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
+        speechEngine.setPitch(preferenceManager.getTTSPitch())
+        speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
+        speechEngine.setUseNeuralVoice(preferenceManager.isUseNeuralVoiceEnabled())
+    }
+
+    /**
+     * Dispatches a payment event immediately for Notifications (0ms delay, cancelling any
+     * pending SMS grace job for the same amount) or after a short 900ms grace window for SMS.
+     */
+    fun announcePayment(event: PaymentEvent) {
+        if (event.amount <= 0L) return
+
+        if (event.source == PaymentSource.NOTIFICATION) {
+            synchronized(pendingLock) {
+                pendingSmsByAmount.remove(event.amount)?.cancel()
+            }
+            speakNow(event)
+            return
+        }
+
+        // SMS path: short grace window so a richer UPI Notification arriving within 900ms
+        // supersedes SMS cleanly with app name + sender.
+        val smsJob = controllerScope.launch {
+            delay(SMS_GRACE_WINDOW_MS)
+            val stillPending = synchronized(pendingLock) {
+                pendingSmsByAmount.remove(event.amount) != null
+            }
+            if (stillPending) {
+                speakNow(event)
+            }
+        }
+        synchronized(pendingLock) {
+            pendingSmsByAmount.put(event.amount, smsJob)?.cancel()
+        }
+    }
+
+    /**
+     * Suspends until the announcement finishes speaking (used by SMSBroadcastReceiver's
+     * `goAsync()` and Expedited WorkManager so the OS keeps the process alive during playback).
+     */
+    suspend fun announceAndAwait(event: PaymentEvent) {
+        if (event.amount <= 0L) return
+
+        if (event.source == PaymentSource.SMS) {
+            delay(SMS_GRACE_WINDOW_MS)
+            if (wasRecentlyAnnouncedAmount(event.amount)) {
+                DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_by_notification")
+                return
+            }
+        }
+
+        val done = CompletableDeferred<Unit>()
+        val started = speakNow(event) { done.complete(Unit) }
+        if (started) {
+            done.await()
+        }
+    }
+
+    fun speakPreview(text: String, languageCode: String, onComplete: (() -> Unit)? = null) {
+        syncPreferencesToEngines()
+        speechEngine.announcePayment(text, languageCode, onComplete)
+    }
+
+    private fun wasRecentlyAnnouncedAmount(amount: Long): Boolean {
+        val now = System.currentTimeMillis()
+        synchronized(recentAnnouncements) {
+            return recentAnnouncements.entries.any { (key, ts) ->
+                key.startsWith("$amount|") && (now - ts) < 10_000L
+            }
+        }
+    }
+
+    private fun speakNow(event: PaymentEvent, onComplete: (() -> Unit)? = null): Boolean {
+        val senderNorm = event.sender.trim().lowercase()
+        val announcementKey = "${event.amount}|$senderNorm|${event.appName.name}"
+
+        synchronized(recentAnnouncements) {
+            val now = System.currentTimeMillis()
+            val prevTs = recentAnnouncements[announcementKey]
+            if (prevTs != null && (now - prevTs) < RECENT_ANNOUNCEMENT_TTL_MS) {
+                DebugLogger.logDuplicateDetected(event.amount, "recent_announcement_cache")
+                return false
+            }
+            recentAnnouncements[announcementKey] = now
+        }
+
+        syncPreferencesToEngines()
+        val announceSender = preferenceManager.isAnnounceSenderEnabled()
+        val displaySender = if (announceSender) event.sender else ""
+        val displayApp = if (event.appName.name.equals("UNKNOWN", ignoreCase = true)) {
+            ""
+        } else {
+            languageManager.getAppNameInCurrentLanguage(event.appName.name)
+        }
+
+        val announcement = if (event.source == PaymentSource.SMS) {
+            languageManager.formatSmsAnnouncement(event.amount, displaySender)
+        } else {
+            languageManager.formatAnnouncement(event.amount, displayApp, displaySender)
+        }
+
+        val langCode = languageManager.getCurrentLanguage().code
+        DebugLogger.logLanguageSelection(langCode, announcement.length)
+        DebugLogger.logSpeechStart(langCode, announcement.length)
+
+        speechEngine.announcePayment(announcement, langCode) {
+            DebugLogger.logSpeechComplete()
+            onComplete?.invoke()
+        }
+        return true
+    }
+}

@@ -1,10 +1,10 @@
 package com.pp.payspeak.ui
 
-import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -13,38 +13,54 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.PermissionChecker
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
+import com.pp.payspeak.core.language.CurrencyFormatter
+import com.pp.payspeak.core.language.LanguageManager
+import com.pp.payspeak.database.PaySpeakDatabase
+import com.pp.payspeak.model.AnnouncedPayment
+import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.utils.OemAutoStartHelper
+import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
-    // ── Views ──────────────────────────────────────────────────────────────
     private lateinit var vPulseRipple: View
-    private lateinit var tvStatusSubtitle: View
+    private lateinit var tvStatusTitle: TextView
+    private lateinit var tvStatusSubtitle: TextView
     private lateinit var llActionRequired: View
     private lateinit var llPermissionCards: LinearLayout
 
     // Chips
     private lateinit var chipNotification: LinearLayout
     private lateinit var chipSms: LinearLayout
-    private lateinit var chipAccessibility: LinearLayout
     private lateinit var ivChipNotifIcon: ImageView
     private lateinit var tvChipNotif: TextView
     private lateinit var ivChipSmsIcon: ImageView
     private lateinit var tvChipSms: TextView
-    private lateinit var ivChipAccessIcon: ImageView
-    private lateinit var tvChipAccessibility: TextView
 
-    // ── Permission info ────────────────────────────────────────────────────
+    // Live dashboard views
+    private lateinit var tvLastPaymentTitle: TextView
+    private lateinit var tvLastPaymentMeta: TextView
+    private lateinit var btnLastPaymentReplay: View
+    private lateinit var ivLastPaymentIcon: ImageView
+    private lateinit var tvTodayAmount: TextView
+    private lateinit var tvTodayTxCount: TextView
+    private lateinit var btnViewAll: Button
+    private lateinit var llRecentTransactions: LinearLayout
+    private lateinit var cardRecentEmpty: View
+    private lateinit var btnHomeTestAlert: MaterialButton
+
     private data class PermissionInfo(
         val key: String,
         val titleRes: Int,
@@ -56,86 +72,224 @@ class HomeFragment : Fragment() {
 
     private lateinit var permissions: List<PermissionInfo>
     private lateinit var prefs: PreferenceManager
+    private lateinit var announcer: PaymentAnnouncerController
     private var pulseAnimator: ObjectAnimator? = null
     private val dismissedIndices = mutableSetOf<Int>()
-    // Set true when user taps OEM autostart "Fix now"; cleared in onResume after acknowledging.
     private var pendingOemAck = false
+    private var latestPayment: AnnouncedPayment? = null
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
     ): View = inflater.inflate(R.layout.fragment_home, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        prefs = PreferenceManager(requireContext())
+        val ctx = requireContext()
+        prefs = PreferenceManager(ctx)
+        announcer = PaymentAnnouncerController.getInstance(ctx)
         bindViews(view)
         buildPermissions()
+        setupDashboardActions()
+        observePaymentLedger()
         startPulseAnimation()
     }
 
     override fun onResume() {
         super.onResume()
-        // Only acknowledge for non-MIUI OEM devices AFTER the user explicitly tapped "Fix now".
         if (pendingOemAck && OemAutoStartHelper.isRequired(requireContext())) {
             pendingOemAck = false
-            // Always acknowledge: for MIUI this acts as fallback if reflection fails;
-            // for other OEMs it is the only signal that the user visited settings.
             OemAutoStartHelper.acknowledge(requireContext())
         }
-        dismissedIndices.clear()  // reset dismiss state on every resume
+        dismissedIndices.clear()
         updatePermissionCard()
         updateChips()
     }
 
     override fun onDestroyView() {
         pulseAnimator?.cancel()
+        pulseAnimator = null
         super.onDestroyView()
     }
 
-    // ── Bind ───────────────────────────────────────────────────────────────
     private fun bindViews(v: View) {
         vPulseRipple = v.findViewById(R.id.vPulseRipple)
+        tvStatusTitle = v.findViewById(R.id.tvStatusTitle)
         tvStatusSubtitle = v.findViewById(R.id.tvStatusSubtitle)
         llActionRequired = v.findViewById(R.id.llActionRequired)
         llPermissionCards = v.findViewById(R.id.llPermissionCards)
 
         chipNotification = v.findViewById(R.id.chipNotification)
         chipSms = v.findViewById(R.id.chipSms)
-        chipAccessibility = v.findViewById(R.id.chipAccessibility)
         ivChipNotifIcon = v.findViewById(R.id.ivChipNotifIcon)
         tvChipNotif = v.findViewById(R.id.tvChipNotif)
         ivChipSmsIcon = v.findViewById(R.id.ivChipSmsIcon)
         tvChipSms = v.findViewById(R.id.tvChipSms)
-        ivChipAccessIcon = v.findViewById(R.id.ivChipAccessIcon)
-        tvChipAccessibility = v.findViewById(R.id.tvChipAccessibility)
+
+        tvLastPaymentTitle = v.findViewById(R.id.tvLastPaymentTitle)
+        tvLastPaymentMeta = v.findViewById(R.id.tvLastPaymentMeta)
+        btnLastPaymentReplay = v.findViewById(R.id.btnLastPaymentReplay)
+        ivLastPaymentIcon = v.findViewById(R.id.ivLastPaymentIcon)
+        tvTodayAmount = v.findViewById(R.id.tvTodayAmount)
+        tvTodayTxCount = v.findViewById(R.id.tvTodayTxCount)
+        btnViewAll = v.findViewById(R.id.btnViewAll)
+        llRecentTransactions = v.findViewById(R.id.llRecentTransactions)
+        cardRecentEmpty = v.findViewById(R.id.cardRecentEmpty)
+        btnHomeTestAlert = v.findViewById(R.id.btnHomeTestAlert)
     }
 
-    // ── Build permission list ──────────────────────────────────────────────
+    private fun setupDashboardActions() {
+        btnViewAll.setOnClickListener {
+            (activity as? MainActivity)?.navigateToTab(R.id.nav_activity)
+        }
+        chipNotification.setOnClickListener {
+            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        }
+        chipSms.setOnClickListener {
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:${requireContext().packageName}")
+                    }
+                )
+            }
+        }
+        btnLastPaymentReplay.setOnClickListener {
+            latestPayment?.let { replayPayment(it) }
+        }
+        btnHomeTestAlert.setOnClickListener {
+            val lang = prefs.getLanguage()
+            val mgr = LanguageManager().apply { setLanguage(lang) }
+            val sampleSender = if (prefs.isAnnounceSenderEnabled()) getString(R.string.voice_sample_sender) else ""
+            val text = mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE"), sampleSender)
+            announcer.speakPreview(text, lang.code)
+        }
+    }
+
+    private fun observePaymentLedger() {
+        val dao = PaySpeakDatabase.getInstance(requireContext()).announcedPaymentDao()
+        val startOfDay = CurrencyFormatter.startOfTodayMillis()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.observeLastPayment().collectLatest { payment ->
+                latestPayment = payment
+                if (payment == null) {
+                    tvLastPaymentTitle.text = getString(R.string.home_no_payments_detected)
+                    tvLastPaymentMeta.text = getString(R.string.home_no_payments_hint)
+                    ivLastPaymentIcon.setImageResource(R.drawable.ic_receipt_long)
+                    ivLastPaymentIcon.alpha = 0.35f
+                } else {
+                    val amountStr = CurrencyFormatter.formatRupees(payment.amount)
+                    val appLabel = formatDisplayApp(payment.appName)
+                    val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
+                    val timeLabel = CurrencyFormatter.formatTimestamp(payment.timestamp)
+                    tvLastPaymentTitle.text = amountStr
+                    tvLastPaymentMeta.text = listOfNotNull(senderLabel, appLabel, timeLabel).joinToString(" · ")
+                    ivLastPaymentIcon.setImageResource(R.drawable.ic_record_voice_over)
+                    ivLastPaymentIcon.alpha = 1.0f
+                    ivLastPaymentIcon.setColorFilter(
+                        ContextCompat.getColor(requireContext(), R.color.md_theme_secondary)
+                    )
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.observeTodayTotalPaise(startOfDay).collectLatest { totalPaise ->
+                tvTodayAmount.text = CurrencyFormatter.formatRupees(totalPaise)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.observeTodayCount(startOfDay).collectLatest { count ->
+                tvTodayTxCount.text = if (count == 1) {
+                    getString(R.string.home_today_tx_count_one)
+                } else {
+                    getString(R.string.home_today_tx_count_format, count)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.observeRecentPayments(5).collectLatest { recentList ->
+                if (recentList.isEmpty()) {
+                    llRecentTransactions.visibility = View.GONE
+                    cardRecentEmpty.visibility = View.VISIBLE
+                } else {
+                    cardRecentEmpty.visibility = View.GONE
+                    llRecentTransactions.visibility = View.VISIBLE
+                    llRecentTransactions.removeAllViews()
+                    val inflater = LayoutInflater.from(requireContext())
+                    for (payment in recentList) {
+                        val row = inflater.inflate(R.layout.item_payment_row, llRecentTransactions, false)
+                        bindPaymentRow(row, payment)
+                        llRecentTransactions.addView(row)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun bindPaymentRow(row: View, payment: AnnouncedPayment) {
+        row.findViewById<TextView>(R.id.tvPaymentAmount).text = CurrencyFormatter.formatRupees(payment.amount)
+        val appLabel = formatDisplayApp(payment.appName)
+        val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
+        row.findViewById<TextView>(R.id.tvPaymentMeta).text =
+            listOfNotNull(senderLabel, appLabel).joinToString(" · ").ifEmpty { getString(R.string.payment_bank_transfer) }
+        row.findViewById<TextView>(R.id.tvPaymentTime).text = CurrencyFormatter.formatTimestamp(payment.timestamp)
+        row.findViewById<ImageButton>(R.id.btnReplayPayment).setOnClickListener {
+            replayPayment(payment)
+        }
+    }
+
+    private fun replayPayment(payment: AnnouncedPayment) {
+        val lang = prefs.getLanguage()
+        val mgr = LanguageManager().apply { setLanguage(lang) }
+        val sender = if (prefs.isAnnounceSenderEnabled()) payment.sender else ""
+        val text = if (payment.appName.equals("UNKNOWN", true) || payment.appName.isBlank()) {
+            mgr.formatSmsAnnouncement(payment.amount, sender)
+        } else {
+            mgr.formatAnnouncement(payment.amount, mgr.getAppNameInCurrentLanguage(payment.appName), sender)
+        }
+        announcer.speakPreview(text, lang.code)
+    }
+
+    private fun formatDisplayApp(rawAppName: String): String {
+        if (rawAppName.isBlank() || rawAppName.equals("UNKNOWN", true)) {
+            return getString(R.string.payment_bank_sms)
+        }
+        return LanguageManager().apply {
+            setLanguage(com.pp.payspeak.core.language.Language.ENGLISH)
+        }.getAppNameInCurrentLanguage(rawAppName)
+    }
+
     private fun buildPermissions() {
+        val ctx = requireContext()
         permissions = listOf(
             PermissionInfo(
                 key = "notif_access",
                 titleRes = R.string.home_perm_notif_access_title,
                 descRes = R.string.home_perm_notif_access_desc,
                 iconRes = R.drawable.ic_notifications_active,
-                isGranted = ::isNotificationListenerGranted,
-                onFix = {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                }
+                isGranted = { PermissionStatusHelper.isNotificationListenerGranted(ctx) },
+                onFix = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }
             ),
             PermissionInfo(
                 key = "post_notif",
                 titleRes = R.string.home_perm_post_notif_title,
                 descRes = R.string.home_perm_post_notif_desc,
                 iconRes = R.drawable.ic_notifications,
-                isGranted = ::isPostNotificationsGranted,
+                isGranted = { PermissionStatusHelper.isPostNotificationsGranted(ctx) },
                 onFix = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = android.net.Uri.parse("package:${requireContext().packageName}")
-                            }
-                        )
+                        runCatching {
+                            startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = Uri.parse("package:${ctx.packageName}")
+                                }
+                            )
+                        }
                     }
                 }
             ),
@@ -144,23 +298,15 @@ class HomeFragment : Fragment() {
                 titleRes = R.string.home_perm_sms_title,
                 descRes = R.string.home_perm_sms_desc,
                 iconRes = R.drawable.ic_sms,
-                isGranted = ::isSmsGranted,
+                isGranted = { PermissionStatusHelper.isSmsGranted(ctx) },
                 onFix = {
-                    startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = android.net.Uri.parse("package:${requireContext().packageName}")
-                        }
-                    )
-                }
-            ),
-            PermissionInfo(
-                key = "accessibility",
-                titleRes = R.string.home_perm_accessibility_title,
-                descRes = R.string.home_perm_accessibility_desc,
-                iconRes = R.drawable.ic_accessibility,
-                isGranted = ::isAccessibilityGranted,
-                onFix = {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    runCatching {
+                        startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = Uri.parse("package:${ctx.packageName}")
+                            }
+                        )
+                    }
                 }
             ),
             PermissionInfo(
@@ -168,34 +314,33 @@ class HomeFragment : Fragment() {
                 titleRes = R.string.home_perm_battery_title,
                 descRes = R.string.home_perm_battery_desc,
                 iconRes = R.drawable.ic_bolt,
-                isGranted = ::isBatteryOptimizationDisabled,
+                isGranted = { PermissionStatusHelper.isBatteryOptimizationDisabled(ctx) },
                 onFix = {
-                    startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = android.net.Uri.parse("package:${requireContext().packageName}")
-                        }
-                    )
+                    runCatching {
+                        startActivity(
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = Uri.parse("package:${ctx.packageName}")
+                            }
+                        )
+                    }
                 }
             )
         )
-        // Only show the OEM autostart card on devices that actually enforce the restriction.
-        // On stock Android there is no such setting and showing the card would confuse users.
-        if (OemAutoStartHelper.isRequired(requireContext())) {
+        if (OemAutoStartHelper.isRequired(ctx)) {
             permissions = permissions + PermissionInfo(
                 key = "oem_autostart",
                 titleRes = R.string.home_perm_autostart_title,
                 descRes = R.string.home_perm_autostart_desc,
                 iconRes = R.drawable.ic_bolt,
-                isGranted = { OemAutoStartHelper.isGranted(requireContext()) },
+                isGranted = { OemAutoStartHelper.isGranted(ctx) },
                 onFix = {
-                    pendingOemAck = true  // onResume will acknowledge after user returns
-                    startActivity(OemAutoStartHelper.getAutoStartIntent(requireContext()))
+                    pendingOemAck = true
+                    runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
                 }
             )
         }
     }
 
-    // ── Animation ──────────────────────────────────────────────────────────
     private fun startPulseAnimation() {
         pulseAnimator?.cancel()
         pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
@@ -210,44 +355,37 @@ class HomeFragment : Fragment() {
             interpolator = AccelerateDecelerateInterpolator()
             startDelay = 300
         }
-        pulseAnimator!!.start()
+        pulseAnimator?.start()
     }
 
-    // ── Update permission card ─────────────────────────────────────────────
     private fun updatePermissionCard() {
         val totalCount = permissions.size
         val grantedCount = permissions.count { it.isGranted() }
         val anyMissing = grantedCount < totalCount
 
-        // Hide everything if all granted
         if (!anyMissing) {
             llActionRequired.visibility = View.GONE
             llPermissionCards.visibility = View.GONE
             llPermissionCards.removeAllViews()
-            (tvStatusSubtitle as? TextView)?.text =
-                getString(R.string.home_status_subtitle_all_active)
+            tvStatusSubtitle.text = getString(R.string.home_status_subtitle_all_active)
             return
         }
 
-        // Action required header
         llActionRequired.visibility = View.VISIBLE
-        (tvStatusSubtitle as? TextView)?.text = ""
+        tvStatusSubtitle.text = ""
 
-        // Build a card for each missing/non-snoozed permission (excluding dismissed ones)
         val now = System.currentTimeMillis()
         val pending = permissions.withIndex()
             .filter { !it.value.isGranted() && it.index !in dismissedIndices && now >= prefs.getCardSnoozedUntil(it.value.key) }
-        
+
         if (pending.isEmpty()) {
             llActionRequired.visibility = View.GONE
             llPermissionCards.visibility = View.GONE
             llPermissionCards.removeAllViews()
-            (tvStatusSubtitle as? TextView)?.text = ""
             return
         }
 
         llPermissionCards.removeAllViews()
-
         val inflater = LayoutInflater.from(requireContext())
         val cards = mutableListOf<View>()
 
@@ -261,87 +399,28 @@ class HomeFragment : Fragment() {
             card.findViewById<MaterialButton>(R.id.btnPermFixNow).setOnClickListener { perm.onFix() }
             card.findViewById<Button>(R.id.btnPermLater).setOnClickListener {
                 dismissedIndices.add(permIndex)
-                val interval = if (prefs.isSetupDeferred()) {
-                    1L * 60 * 60 * 1000          // 1 hour when deferred
-                } else {
-                    48L * 60 * 60 * 1000         // 48 hours when completed
-                }
+                val interval = if (prefs.isSetupDeferred()) 3_600_000L else 48L * 3_600_000L
                 prefs.setCardSnoozedUntil(perm.key, System.currentTimeMillis() + interval)
-                // Phase 1: slide left + fade out
-                card.animate()
-                    .alpha(0f)
-                    .translationX(-card.width.toFloat())
-                    .setDuration(250)
-                    .withEndAction {
-                        // Phase 2: smoothly collapse the card's height to 0
-                        val startHeight = card.measuredHeight
-                        val heightAnim = ValueAnimator.ofInt(startHeight, 0).apply {
-                            duration = 200
-                            addUpdateListener { anim ->
-                                card.layoutParams.height = anim.animatedValue as Int
-                                card.requestLayout()
-                            }
-                            addListener(object : android.animation.AnimatorListenerAdapter() {
-                                override fun onAnimationEnd(animation: android.animation.Animator) {
-                                    cards.remove(card)
-                                    llPermissionCards.removeView(card)
-                                    // If no cards left, hide the entire section
-                                    if (llPermissionCards.childCount == 0) {
-                                        llActionRequired.animate()
-                                            .alpha(0f).setDuration(200)
-                                            .withEndAction {
-                                                llActionRequired.visibility = View.GONE
-                                                llActionRequired.alpha = 1f
-                                                llPermissionCards.visibility = View.GONE
-                                                (tvStatusSubtitle as? TextView)?.text = ""
-                                            }.start()
-                                    } else {
-                                        // Auto-expand the first remaining card if none is expanded
-                                        val anyExpanded = cards.any {
-                                            it.findViewById<View>(R.id.llCardBody).visibility == View.VISIBLE
-                                        }
-                                        if (!anyExpanded && cards.isNotEmpty()) {
-                                            val first = cards[0]
-                                            first.findViewById<View>(R.id.llCardBody).visibility = View.VISIBLE
-                                            first.findViewById<ImageView>(R.id.ivExpandArrow).rotation = 180f
-                                        }
-                                    }
-                                }
-                            })
-                        }
-                        heightAnim.start()
-                    }.start()
+                cards.remove(card)
+                llPermissionCards.removeView(card)
+                if (llPermissionCards.childCount == 0) {
+                    llActionRequired.visibility = View.GONE
+                    llPermissionCards.visibility = View.GONE
+                }
             }
 
             val body = card.findViewById<View>(R.id.llCardBody)
             val arrow = card.findViewById<ImageView>(R.id.ivExpandArrow)
-
-            // First card expanded, rest collapsed
-            if (cardIndex == 0) {
-                body.visibility = View.VISIBLE
-                arrow.rotation = 180f
-            } else {
-                body.visibility = View.GONE
-                arrow.rotation = 0f
-            }
+            body.visibility = if (cardIndex == 0) View.VISIBLE else View.GONE
+            arrow.rotation = if (cardIndex == 0) 180f else 0f
 
             card.findViewById<View>(R.id.llCardHeader).setOnClickListener {
                 val isExpanded = body.visibility == View.VISIBLE
-                if (isExpanded) {
-                    // Collapse this card
-                    body.visibility = View.GONE
-                    arrow.rotation = 0f
-                } else {
-                    // Collapse all others first
-                    for (other in cards) {
-                        val otherBody = other.findViewById<View>(R.id.llCardBody)
-                        val otherArrow = other.findViewById<ImageView>(R.id.ivExpandArrow)
-                        if (otherBody.visibility == View.VISIBLE) {
-                            otherBody.visibility = View.GONE
-                            otherArrow.rotation = 0f
-                        }
-                    }
-                    // Expand this card
+                for (other in cards) {
+                    other.findViewById<View>(R.id.llCardBody).visibility = View.GONE
+                    other.findViewById<ImageView>(R.id.ivExpandArrow).rotation = 0f
+                }
+                if (!isExpanded) {
                     body.visibility = View.VISIBLE
                     arrow.rotation = 180f
                 }
@@ -353,11 +432,16 @@ class HomeFragment : Fragment() {
         llPermissionCards.visibility = View.VISIBLE
     }
 
-    // ── Update chips ───────────────────────────────────────────────────────
     private fun updateChips() {
-        val notifGranted = isNotificationListenerGranted()
-        val smsGranted = isSmsGranted()
-        val accessGranted = isAccessibilityGranted()
+        val ctx = requireContext()
+        val notifGranted = PermissionStatusHelper.isNotificationListenerGranted(ctx)
+        val smsGranted = PermissionStatusHelper.isSmsGranted(ctx)
+        val anyDetectionActive = notifGranted || smsGranted
+
+        tvStatusTitle.text = getString(
+            if (anyDetectionActive) R.string.home_status_listening else R.string.home_status_paused
+        )
+        vPulseRipple.visibility = if (anyDetectionActive) View.VISIBLE else View.INVISIBLE
 
         applyChipState(
             chipNotification, ivChipNotifIcon, tvChipNotif,
@@ -371,62 +455,25 @@ class HomeFragment : Fragment() {
             grantedLabel = getString(R.string.home_chip_sms) + " ✓",
             deniedLabel = getString(R.string.home_chip_sms) + " ✕"
         )
-        applyChipState(
-            chipAccessibility, ivChipAccessIcon, tvChipAccessibility,
-            granted = accessGranted,
-            grantedLabel = getString(R.string.home_chip_accessibility) + " ✓",
-            deniedLabel = getString(R.string.home_chip_accessibility) + " Off"
-        )
     }
 
     private fun applyChipState(
-        chip: LinearLayout, icon: ImageView, label: TextView,
-        granted: Boolean, grantedLabel: String, deniedLabel: String
+        chip: LinearLayout,
+        icon: ImageView,
+        label: TextView,
+        granted: Boolean,
+        grantedLabel: String,
+        deniedLabel: String
     ) {
         chip.setBackgroundResource(
             if (granted) R.drawable.bg_chip_active else R.drawable.bg_chip_inactive
         )
-        val tintColor = if (granted)
-            ContextCompat.getColor(requireContext(), R.color.md_theme_secondary)
-        else
-            ContextCompat.getColor(requireContext(), R.color.md_theme_errorSoft)
+        val tintColor = ContextCompat.getColor(
+            requireContext(),
+            if (granted) R.color.md_theme_secondary else R.color.md_theme_errorSoft
+        )
         icon.setColorFilter(tintColor)
         label.text = if (granted) grantedLabel else deniedLabel
-        label.setTextColor(
-            if (granted)
-                ContextCompat.getColor(requireContext(), R.color.md_theme_secondary)
-            else
-                ContextCompat.getColor(requireContext(), R.color.md_theme_errorSoft)
-        )
-    }
-
-    // ── Permission checks ──────────────────────────────────────────────────
-    private fun isNotificationListenerGranted(): Boolean =
-        NotificationManagerCompat.getEnabledListenerPackages(requireContext())
-            .contains(requireContext().packageName)
-
-    private fun isPostNotificationsGranted(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            ContextCompat.checkSelfPermission(
-                requireContext(), Manifest.permission.POST_NOTIFICATIONS
-            ) == PermissionChecker.PERMISSION_GRANTED
-        else true
-
-    private fun isSmsGranted(): Boolean =
-        ContextCompat.checkSelfPermission(
-            requireContext(), Manifest.permission.RECEIVE_SMS
-        ) == PermissionChecker.PERMISSION_GRANTED
-
-    private fun isAccessibilityGranted(): Boolean {
-        val enabled = Settings.Secure.getString(
-            requireContext().contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        return enabled.contains(requireContext().packageName, ignoreCase = true)
-    }
-
-    private fun isBatteryOptimizationDisabled(): Boolean {
-        val pm = requireContext().getSystemService(android.os.PowerManager::class.java)
-        return pm.isIgnoringBatteryOptimizations(requireContext().packageName)
+        label.setTextColor(tintColor)
     }
 }

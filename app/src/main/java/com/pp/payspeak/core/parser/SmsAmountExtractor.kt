@@ -548,7 +548,7 @@ object SmsAmountEngine {
         s = s.map { devMap.getOrDefault(it, it) }.joinToString("")
         s = LAKH_RE.replace(s)  { mr -> (mr.groupValues[1].toDoubleOrNull()?.times(100000)?.let { Math.round(it) }  ?: mr.value).toString() }
         s = CRORE_RE.replace(s) { mr -> (mr.groupValues[1].toDoubleOrNull()?.times(10000000)?.let { Math.round(it) } ?: mr.value).toString() }
-        s = s.replace(Regex("""(\d)-(\d)"""), "$1$2")
+        // Preserve hyphenated dates (e.g. 12-05-26 or 12-05-2026) — do NOT merge them into integer amounts
         s = s.lowercase()
         return s
     }
@@ -564,7 +564,7 @@ object SmsAmountEngine {
     // ── Candidate Extraction ─────────────────────────────────────────
 
     private fun extractCandidates(norm: String, tokens: List<String>): List<AmountCandidate> {
-        val seen = mutableSetOf<Double>()
+        val seenAtPos = mutableSetOf<Pair<Int, Double>>()
         val out  = mutableListOf<AmountCandidate>()
         fun idxFor(start: Int): Int {
             var chars = 0
@@ -573,18 +573,21 @@ object SmsAmountEngine {
         }
         CURRENCY_PREFIX_RE.findAll(norm).forEach { mr ->
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
-            if (v < 0.01 || v in seen) return@forEach; seen += v
-            out += AmountCandidate(mr.groupValues[1], v, idxFor(mr.range.first), true, "currency_prefix")
+            val pos = idxFor(mr.range.first)
+            if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
+            out += AmountCandidate(mr.groupValues[1], v, pos, true, "currency_prefix")
         }
         DECIMAL_RE.findAll(norm).forEach { mr ->
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
-            if (v < 0.01 || v in seen) return@forEach; seen += v
-            out += AmountCandidate(mr.groupValues[1], v, idxFor(mr.range.first), false, "decimal")
+            val pos = idxFor(mr.range.first)
+            if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
+            out += AmountCandidate(mr.groupValues[1], v, pos, false, "decimal")
         }
         INTEGER_RE.findAll(norm).forEach { mr ->
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
-            if (v < 1.0 || v in seen) return@forEach; seen += v
-            out += AmountCandidate(mr.groupValues[1], v, idxFor(mr.range.first), false, "integer")
+            val pos = idxFor(mr.range.first)
+            if (v < 1.0 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
+            out += AmountCandidate(mr.groupValues[1], v, pos, false, "integer")
         }
         return out
     }
@@ -611,9 +614,10 @@ object SmsAmountEngine {
             }
         }
 
-        val nearby2 = (maxOf(0, c.tokenIndex-2)..minOf(tokens.lastIndex, c.tokenIndex+2))
+        val nearby2Tokens = (maxOf(0, c.tokenIndex-2)..minOf(tokens.lastIndex, c.tokenIndex+2))
             .map { tokens[it].trimEnd('.', ',', ':', ';') }
-        if (nearby2.any { it in MIN_DUE_MARKERS }) {
+        val nearby2Window = nearby2Tokens.joinToString(" ")
+        if (nearby2Tokens.any { it in MIN_DUE_MARKERS } || MIN_DUE_MARKERS.any { ' ' in it && nearby2Window.contains(it) }) {
             s -= 18.0; r += "-18  minimum-due marker nearby"
         }
 
@@ -834,6 +838,12 @@ object SmsAmountEngine {
                 in CREDIT_WEAK -> { cs += 4.0; r += "[CREDIT +4] '$t'" }
                 in DEBIT_WEAK  -> { ds += 4.0; r += "[DEBIT  +4] '$t'" }
             }
+        }
+        for (phrase in CREDIT_WEAK) {
+            if (' ' in phrase && lower.contains(phrase)) { cs += 4.0; r += "[CREDIT +4] '$phrase'" }
+        }
+        for (phrase in DEBIT_WEAK) {
+            if (' ' in phrase && lower.contains(phrase)) { ds += 4.0; r += "[DEBIT  +4] '$phrase'" }
         }
 
         if (Regex("""\binr\s+dr\.?\b|\brs\.?\s*dr\.?\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) {

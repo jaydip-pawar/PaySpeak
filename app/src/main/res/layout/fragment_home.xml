@@ -172,38 +172,6 @@
 
                 </LinearLayout>
 
-                <!-- Accessibility chip -->
-                <LinearLayout
-                    android:id="@+id/chipAccessibility"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_chip_soft"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="6dp"
-                    android:paddingBottom="6dp">
-
-                    <ImageView
-                        android:id="@+id/ivChipAccessIcon"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:layout_marginEnd="5dp"
-                        android:src="@drawable/ic_accessibility"
-                        app:tint="@color/md_theme_secondary" />
-
-                    <TextView
-                        android:id="@+id/tvChipAccessibility"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/home_chip_accessibility"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/md_theme_onBackground" />
-
-                </LinearLayout>
-
             </LinearLayout>
 
         </LinearLayout>
@@ -306,14 +274,16 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvLastPaymentTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/home_no_payments_detected"
-                            android:textSize="15sp"
+                            android:textSize="18sp"
                             android:textStyle="bold"
                             android:textColor="@color/md_theme_onBackground" />
 
                         <TextView
+                            android:id="@+id/tvLastPaymentMeta"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -323,18 +293,23 @@
 
                     </LinearLayout>
 
-                    <!-- Empty icon circle -->
+                    <!-- Replay / icon circle -->
                     <FrameLayout
+                        android:id="@+id/btnLastPaymentReplay"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:background="@drawable/bg_circle_gray">
+                        android:background="@drawable/bg_circle_gray"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <ImageView
+                            android:id="@+id/ivLastPaymentIcon"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:layout_gravity="center"
+                            android:contentDescription="@string/action_replay_announcement"
                             android:src="@drawable/ic_receipt_long"
-                            android:alpha="0.25"
+                            android:alpha="0.35"
                             app:tint="@color/md_theme_onSurfaceVariant" />
 
                     </FrameLayout>
@@ -389,6 +364,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvTodayAmount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/home_today_amount"
@@ -397,6 +373,7 @@
                     android:textColor="@color/md_theme_onBackground" />
 
                 <TextView
+                    android:id="@+id/tvTodayTxCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
@@ -440,8 +417,17 @@
 
         </LinearLayout>
 
+        <!-- Live recent transactions list -->
+        <LinearLayout
+            android:id="@+id/llRecentTransactions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <!-- Empty state -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardRecentEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="12dp"
@@ -456,8 +442,8 @@
                 android:gravity="center_horizontal"
                 android:paddingStart="32dp"
                 android:paddingEnd="32dp"
-                android:paddingTop="36dp"
-                android:paddingBottom="36dp">
+                android:paddingTop="32dp"
+                android:paddingBottom="28dp">
 
                 <FrameLayout
                     android:layout_width="64dp"
@@ -469,6 +455,7 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:layout_gravity="center"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_receipt_long"
                         android:alpha="0.4"
                         app:tint="@color/md_theme_outline" />
@@ -493,6 +480,15 @@
                     android:textColor="@color/md_theme_onSurfaceVariant"
                     android:gravity="center"
                     android:maxWidth="240dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHomeTestAlert"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/voice_test_button"
+                    android:textAllCaps="false" />
 
             </LinearLayout>
 

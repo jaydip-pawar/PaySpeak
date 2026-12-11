@@ -12,6 +12,9 @@ class PreferenceManager(context: Context) {
         private const val KEY_TTS_SPEED = "tts_speed"
         private const val KEY_TTS_PITCH = "tts_pitch"
         private const val KEY_VOICE_VOLUME = "voice_volume"
+        private const val KEY_ANNOUNCE_SENDER = "announce_sender"
+        private const val KEY_USE_NEURAL_VOICE = "use_neural_voice"
+        private const val KEY_USE_ONNX_NER = "use_onnx_ner"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_SETUP_COMPLETED = "setup_completed"
         private const val KEY_IMPROVE_DETECTION = "improve_detection"
@@ -37,6 +40,15 @@ class PreferenceManager(context: Context) {
 
     fun getVoiceVolume(): Int = prefs.getInt(KEY_VOICE_VOLUME, 80).coerceIn(0, 100)
     fun setVoiceVolume(volume: Int) { prefs.edit().putInt(KEY_VOICE_VOLUME, volume.coerceIn(0, 100)).apply() }
+
+    fun isAnnounceSenderEnabled(): Boolean = prefs.getBoolean(KEY_ANNOUNCE_SENDER, true)
+    fun setAnnounceSenderEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_ANNOUNCE_SENDER, enabled).apply() }
+
+    fun isUseNeuralVoiceEnabled(): Boolean = prefs.getBoolean(KEY_USE_NEURAL_VOICE, true)
+    fun setUseNeuralVoiceEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_USE_NEURAL_VOICE, enabled).apply() }
+
+    fun isUseOnnxNerEnabled(): Boolean = prefs.getBoolean(KEY_USE_ONNX_NER, true)
+    fun setUseOnnxNerEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_USE_ONNX_NER, enabled).apply() }
 
     fun isOnboardingCompleted(): Boolean = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
     fun setOnboardingCompleted(completed: Boolean) { prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, completed).apply() }

@@ -5,72 +5,69 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import android.telephony.SmsMessage
-import android.util.Log
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentSource
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "SMSBroadcastReceiver"
+private const val GO_ASYNC_SPEECH_BUDGET_MS = 7_500L
 
 class SMSBroadcastReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
 
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                val extractionEngine = PaymentExtractionEngine()
-                val eventManager = PaymentEventManager(PaySpeakDatabase.getInstance(context))
-                val messages = extractSmsMessages(intent)
+                val extractionEngine = PaymentExtractionEngine(appContext)
+                val eventManager = PaymentEventManager(PaySpeakDatabase.getInstance(appContext))
+                val currentLang = PreferenceManager(appContext).getLanguage().code
+                val controller = PaymentAnnouncerController.getInstance(appContext)
+                val groupedMessages = extractConcatenatedSmsMessages(intent)
 
-                for (smsMessage in messages) {
-                    val sender = smsMessage.originatingAddress ?: "Unknown"
-                    val messageBody = smsMessage.messageBody
-
-                    Log.d(TAG, "SMS received from $sender: $messageBody")
-                    DebugLogger.logSmsDetected(sender, messageBody)
+                for ((sender, messageBody) in groupedMessages) {
+                    DebugLogger.logSmsDetected(sender.length, messageBody.length)
 
                     if (!isBankSMS(sender, messageBody)) continue
 
                     try {
                         val event = extractionEngine.extractPayment(messageBody, PaymentSource.SMS)
                         if (event != null) {
-                            DebugLogger.logExtractionResult(event.amount, event.sender, event.appName.name, event.success, event.confidenceScore)
-                            val processed = eventManager.procesPaymentEvent(event)
+                            DebugLogger.logExtractionResult(
+                                event.amount,
+                                event.appName.name,
+                                event.success,
+                                event.confidenceScore
+                            )
+                            val processed = eventManager.procesPaymentEvent(event, currentLang)
                             if (processed != null) {
                                 val smsEvent = processed.copy(appName = PaymentApp.UNKNOWN)
-                                if (PaymentAnnouncerService.isRunning) {
-                                    // Service is alive — use the normal broadcast path
-                                    PaymentAnnouncementBroadcaster.broadcastPaymentDetected(context, smsEvent)
-                                } else {
-                                    // Service was killed — start it and pass the payment as extras
-                                    // so onStartCommand() can re-broadcast once the receiver is registered
-                                    val serviceIntent = Intent(context, PaymentAnnouncerService::class.java).apply {
-                                        putExtra("amount", smsEvent.amount)
-                                        putExtra("sender", smsEvent.sender)
-                                        putExtra("app", smsEvent.appName.name)
-                                        putExtra("success", smsEvent.success)
-                                        putExtra("source", smsEvent.source.name)
-                                        putExtra("confidence", smsEvent.confidenceScore)
-                                        putExtra("timestamp", smsEvent.timestamp)
-                                    }
-                                    runCatching { context.startForegroundService(serviceIntent) }
-                                        .onFailure { Log.e(TAG, "Failed to start service for SMS payment", it) }
+                                // Fast path: speak directly within goAsync() window; if cold-start
+                                // exceeds budget, hand off to Expedited WorkManager (Android 14-16 safe).
+                                val completedInTime = withTimeoutOrNull(GO_ASYNC_SPEECH_BUDGET_MS) {
+                                    controller.announceAndAwait(smsEvent)
+                                    true
+                                } ?: false
+                                if (!completedInTime) {
+                                    PaymentAnnouncementWorker.enqueue(appContext, smsEvent)
                                 }
                             } else {
-                                DebugLogger.logDuplicateDetected(event.amount, event.sender)
+                                DebugLogger.logDuplicateDetected(event.amount, "sms")
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e(TAG, "Error processing SMS", e)
+                        DebugLogger.logError(TAG, "Error processing SMS", e)
                     }
                 }
             } finally {
@@ -80,18 +77,28 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
     }
 
     @Suppress("DEPRECATION")
-    private fun extractSmsMessages(intent: Intent?): List<SmsMessage> {
+    private fun extractConcatenatedSmsMessages(intent: Intent?): List<Pair<String, String>> {
         intent ?: return emptyList()
         val pdus = intent.extras?.get("pdus") as? Array<*> ?: return emptyList()
         val format = intent.extras?.getString("format") ?: ""
-        return pdus.mapNotNull { pdu ->
-            if (pdu is ByteArray) SmsMessage.createFromPdu(pdu, format) else null
+        val grouped = LinkedHashMap<String, StringBuilder>()
+        for (pdu in pdus) {
+            if (pdu is ByteArray) {
+                val msg = runCatching { SmsMessage.createFromPdu(pdu, format) }.getOrNull() ?: continue
+                val sender = msg.originatingAddress ?: "Unknown"
+                val body = msg.messageBody ?: ""
+                grouped.getOrPut(sender) { StringBuilder() }.append(body)
+            }
         }
+        return grouped.entries.map { it.key to it.value.toString() }
     }
 
     private fun isBankSMS(sender: String, text: String): Boolean {
-        val paymentKeywords = listOf("rupee", "rupya", "rupe", "₹", "Rs", "credited", "received", "transferred", "paid", "deducted", "amount", "UPI", "NEFT", "IMPS")
-        val isBankSender = sender.contains(Regex("bank|BANK|pay|PAY|sbi|hdfc|icici|axis", RegexOption.IGNORE_CASE))
+        val paymentKeywords = listOf(
+            "rupee", "rupya", "rupe", "₹", "Rs", "credited", "received",
+            "transferred", "paid", "deducted", "amount", "UPI", "NEFT", "IMPS"
+        )
+        val isBankSender = sender.contains(Regex("bank|pay|sbi|hdfc|icici|axis", RegexOption.IGNORE_CASE))
         val hasPaymentKeyword = paymentKeywords.any { keyword -> text.contains(keyword, ignoreCase = true) }
         return isBankSender || hasPaymentKeyword
     }

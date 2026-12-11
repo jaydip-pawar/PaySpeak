@@ -1,13 +1,19 @@
 package com.pp.payspeak.utils
 
 import android.util.Log
+import com.pp.payspeak.BuildConfig
 
+/**
+ * Privacy-safe diagnostics logger.
+ * Gated on BuildConfig.DEBUG and strictly avoids logging raw SMS bodies,
+ * notification text, payer names, UPI VPAs, phone numbers, or account numbers.
+ */
 object DebugLogger {
     private const val TAG = "PaySpeak"
-    private var debugEnabled = true
+    @Volatile private var debugEnabled: Boolean = BuildConfig.DEBUG
 
     fun setDebugEnabled(enabled: Boolean) {
-        debugEnabled = enabled
+        debugEnabled = enabled && BuildConfig.DEBUG
     }
 
     fun logServiceStart(serviceName: String) {
@@ -22,45 +28,45 @@ object DebugLogger {
         }
     }
 
-    fun logNotificationDetected(text: String, source: String) {
+    fun logNotificationDetected(textLength: Int, appName: String) {
         if (debugEnabled) {
-            Log.d(TAG, "[Notification] Detected from $source: ${text.take(100)}")
+            Log.d(TAG, "[Notification] Detected app=$appName len=$textLength")
         }
     }
 
-    fun logAccessibilityDetected(text: String, className: String) {
+    fun logSmsDetected(senderLength: Int, bodyLength: Int) {
         if (debugEnabled) {
-            Log.d(TAG, "[Accessibility] Detected from $className: ${text.take(100)}")
+            Log.d(TAG, "[SMS] Detected senderLen=$senderLength bodyLen=$bodyLength")
         }
     }
 
-    fun logSmsDetected(sender: String, message: String) {
+    fun logParserDecision(source: String, accepted: Boolean, reason: String) {
         if (debugEnabled) {
-            Log.d(TAG, "[SMS] Detected from $sender: ${message.take(100)}")
+            Log.d(TAG, "[Parser] source=$source accepted=$accepted reason=$reason")
         }
     }
 
-    fun logExtractionResult(amount: Long, sender: String, appName: String, success: Boolean, confidence: Float) {
+    fun logExtractionResult(amountPaise: Long, appName: String, success: Boolean, confidence: Float) {
         if (debugEnabled) {
-            Log.d(TAG, "[Extraction] Amount: $amount, Sender: $sender, App: $appName, Success: $success, Confidence: $confidence")
+            Log.d(TAG, "[Extraction] amountPaise=$amountPaise app=$appName success=$success confidence=$confidence")
         }
     }
 
-    fun logDuplicateDetected(amount: Long, sender: String) {
+    fun logDuplicateDetected(amountPaise: Long, reason: String) {
         if (debugEnabled) {
-            Log.d(TAG, "[Duplicate] Skipped duplicate payment: Amount=$amount, Sender=$sender")
+            Log.d(TAG, "[Duplicate] Skipped amountPaise=$amountPaise reason=$reason")
         }
     }
 
-    fun logLanguageSelection(languageCode: String, announcement: String) {
+    fun logLanguageSelection(languageCode: String, textLength: Int) {
         if (debugEnabled) {
-            Log.d(TAG, "[Language] Selected: $languageCode, Announcement: ${announcement.take(100)}")
+            Log.d(TAG, "[Language] Selected=$languageCode textLen=$textLength")
         }
     }
 
-    fun logSpeechStart(announcement: String, languageCode: String) {
+    fun logSpeechStart(languageCode: String, textLength: Int) {
         if (debugEnabled) {
-            Log.d(TAG, "[Speech] Starting TTS in $languageCode: ${announcement.take(100)}")
+            Log.d(TAG, "[Speech] Starting TTS lang=$languageCode textLen=$textLength")
         }
     }
 
@@ -71,11 +77,14 @@ object DebugLogger {
     }
 
     fun logSpeechError(message: String, error: Throwable?) {
-        Log.e(TAG, "[Speech] Error: $message", error)
+        if (debugEnabled) {
+            Log.e(TAG, "[Speech] Error: $message", error)
+        }
     }
 
     fun logError(component: String, message: String, error: Throwable?) {
-        Log.e(TAG, "[$component] Error: $message", error)
+        if (debugEnabled) {
+            Log.e(TAG, "[$component] Error: $message", error)
+        }
     }
 }
-

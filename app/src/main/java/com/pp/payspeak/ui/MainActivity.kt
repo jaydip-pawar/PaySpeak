@@ -10,7 +10,6 @@ import android.service.notification.NotificationListenerService
 import android.view.View
 import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -19,9 +18,9 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.pp.payspeak.R
-import com.pp.payspeak.services.PaymentAnnouncerService
+import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.SetupReminderWorker
-import com.pp.payspeak.utils.OemAutoStartHelper
+import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.concurrent.TimeUnit
 
@@ -30,6 +29,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var preferenceManager: PreferenceManager
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var btnHeaderSettings: ImageButton
+    private var currentTabId: Int = R.id.nav_home
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,10 +78,14 @@ class MainActivity : AppCompatActivity() {
         com.pp.payspeak.services.ServiceWatchdogWorker.schedule(this)
 
         if (savedInstanceState == null) {
+            currentTabId = R.id.nav_home
             loadFragment(HomeFragment())
         }
 
         bottomNav.setOnItemSelectedListener { item ->
+            if (item.itemId == currentTabId && supportFragmentManager.findFragmentById(R.id.fragmentContainer) != null) {
+                return@setOnItemSelectedListener true
+            }
             val fragment: Fragment = when (item.itemId) {
                 R.id.nav_home -> HomeFragment()
                 R.id.nav_activity -> ActivityFragment()
@@ -89,22 +93,31 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_settings -> SettingsHomeFragment()
                 else -> return@setOnItemSelectedListener false
             }
+            currentTabId = item.itemId
             loadFragment(fragment)
             true
         }
 
         btnHeaderSettings.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+            navigateToTab(R.id.nav_settings)
+        }
+    }
+
+    fun navigateToTab(menuItemId: Int) {
+        if (::bottomNav.isInitialized) {
+            bottomNav.selectedItemId = menuItemId
         }
     }
 
     override fun onResume() {
         super.onResume()
-        startPaymentAnnouncerService()
+        PaymentAnnouncerController.getInstance(this).warmUp()
         if (isNotificationListenerGranted()) {
-            NotificationListenerService.requestRebind(
-                ComponentName(this, com.pp.payspeak.services.NotificationListenerServiceImpl::class.java)
-            )
+            runCatching {
+                NotificationListenerService.requestRebind(
+                    ComponentName(this, com.pp.payspeak.services.NotificationListenerServiceImpl::class.java)
+                )
+            }
         }
         refreshSettingsBadge()
         maybeRepromptSetup()
@@ -114,10 +127,6 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, fragment)
             .commit()
-    }
-
-    private fun startPaymentAnnouncerService() {
-        startForegroundService(Intent(this, PaymentAnnouncerService::class.java))
     }
 
     private fun createSetupReminderChannel() {
@@ -165,18 +174,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun allRecommendedGranted(): Boolean {
-        val nlsGranted = NotificationManagerCompat
-            .getEnabledListenerPackages(this)
-            .contains(packageName)
-        val batteryGranted = getSystemService(android.os.PowerManager::class.java)
-            .isIgnoringBatteryOptimizations(packageName)
-        val oemGranted = if (OemAutoStartHelper.isRequired(this)) {
-            OemAutoStartHelper.isGranted(this)
-        } else true
-        return nlsGranted && batteryGranted && oemGranted
-    }
+    private fun allRecommendedGranted(): Boolean =
+        PermissionStatusHelper.allRecommendedGranted(this)
 
     private fun isNotificationListenerGranted(): Boolean =
-        NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+        PermissionStatusHelper.isNotificationListenerGranted(this)
 }

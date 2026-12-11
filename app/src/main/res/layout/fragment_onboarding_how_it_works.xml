@@ -133,8 +133,7 @@
             android:orientation="horizontal"
             android:background="@drawable/bg_card_surface"
             android:padding="@dimen/spacing_xl"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="@dimen/spacing_lg">
+            android:gravity="center_vertical">
 
             <FrameLayout
                 android:id="@+id/containerSmsIcon"
@@ -191,75 +190,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/onboarding_method_sms_desc"
-                    android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Accessibility Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:background="@drawable/bg_card_surface"
-            android:padding="@dimen/spacing_xl"
-            android:gravity="center_vertical">
-
-            <FrameLayout
-                android:id="@+id/containerAccessibilityIcon"
-                android:layout_width="@dimen/icon_container_size"
-                android:layout_height="@dimen/icon_container_size"
-                android:background="@drawable/bg_icon_rounded_white">
-
-                <ImageView
-                    android:id="@+id/iconAccessibility"
-                    android:layout_width="@dimen/icon_size_medium"
-                    android:layout_height="@dimen/icon_size_medium"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_accessibility"
-                    app:tint="@color/md_theme_secondary"
-                    android:contentDescription="@null" />
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="@dimen/spacing_lg">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/onboarding_method_accessibility"
-                        android:textAppearance="@style/TextAppearance.PaySpeak.LabelLarge"
-                        android:textSize="18sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/onboarding_badge_optional"
-                        android:textAllCaps="true"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.05"
-                        android:paddingHorizontal="@dimen/spacing_sm"
-                        android:paddingVertical="2dp"
-                        android:background="@drawable/bg_badge_optional"
-                        android:textColor="@color/md_theme_onSurfaceVariant" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/onboarding_method_accessibility_desc"
                     android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
                     android:layout_marginTop="2dp" />
             </LinearLayout>

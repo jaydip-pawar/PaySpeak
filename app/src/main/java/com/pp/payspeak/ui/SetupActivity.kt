@@ -22,7 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
-import com.pp.payspeak.services.PaymentAnnouncerService
+import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PreferenceManager
 import androidx.core.view.ViewCompat
@@ -38,7 +38,6 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var btnNotificationAccess: MaterialButton
     private lateinit var btnPostNotifications: MaterialButton
     private lateinit var btnSmsAccess: MaterialButton
-    private lateinit var btnAccessibility: MaterialButton
     private lateinit var btnBackground: MaterialButton
     private lateinit var btnAutoStart: MaterialButton
     private lateinit var btnContinueHome: MaterialButton
@@ -140,7 +139,6 @@ class SetupActivity : AppCompatActivity() {
         btnNotificationAccess = findViewById(R.id.btnNotificationAccess)
         btnPostNotifications = findViewById(R.id.btnPostNotifications)
         btnSmsAccess = findViewById(R.id.btnSmsAccess)
-        btnAccessibility = findViewById(R.id.btnAccessibility)
         btnBackground = findViewById(R.id.btnBackground)
         btnAutoStart = findViewById(R.id.btnAutoStart)
         btnContinueHome = findViewById(R.id.btnContinueHome)
@@ -235,11 +233,7 @@ class SetupActivity : AppCompatActivity() {
             makeCard(R.id.cardSmsAccess, R.id.iconFrameSmsAccess,
                 R.id.tvTitleSmsAccess, R.id.tvBadgeSmsAccess,
                 R.id.ivCheckSmsAccess, R.id.tvDescSmsAccess,
-                R.id.btnSmsAccess, btnSmsAccess, ::isSmsGranted),
-            makeCard(R.id.cardAccessibility, R.id.iconFrameAccessibility,
-                R.id.tvTitleAccessibility, R.id.tvBadgeAccessibility,
-                R.id.ivCheckAccessibility, R.id.tvDescAccessibility,
-                R.id.btnAccessibility, btnAccessibility, ::isAccessibilityGranted)
+                R.id.btnSmsAccess, btnSmsAccess, ::isSmsGranted)
         )
 
         cards = (recommendedCards + reliabilityCards + optionalCards).toMutableList()
@@ -284,7 +278,7 @@ class SetupActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         btnNotificationAccess.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         }
         btnPostNotifications.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -294,17 +288,16 @@ class SetupActivity : AppCompatActivity() {
         btnSmsAccess.setOnClickListener {
             smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
         }
-        btnAccessibility.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
         btnBackground.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = android.net.Uri.parse("package:$packageName")
-            })
+            runCatching {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = android.net.Uri.parse("package:$packageName")
+                })
+            }
         }
         btnAutoStart.setOnClickListener {
-            pendingOemAck = true  // onResume will acknowledge after user returns from settings
-            startActivity(OemAutoStartHelper.getAutoStartIntent(this))
+            pendingOemAck = true
+            runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
         }
         btnContinueHome.setOnClickListener {
             preferenceManager.setSetupDeferred(false)
@@ -416,10 +409,8 @@ class SetupActivity : AppCompatActivity() {
 
     private fun finishSetup() {
         preferenceManager.setSetupCompleted(true)
-        startForegroundService(Intent(this, PaymentAnnouncerService::class.java))
-        // Schedule the watchdog on first setup so it runs even if the device is never rebooted.
+        PaymentAnnouncerController.getInstance(this).warmUp()
         com.pp.payspeak.services.ServiceWatchdogWorker.schedule(this)
-        // Request NLS rebind so the notification listener connects immediately after setup.
         if (isNotificationListenerGranted()) {
             runCatching {
                 android.service.notification.NotificationListenerService.requestRebind(
@@ -448,13 +439,6 @@ class SetupActivity : AppCompatActivity() {
     private fun isSmsGranted(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) ==
                 PermissionChecker.PERMISSION_GRANTED
-
-    private fun isAccessibilityGranted(): Boolean {
-        val enabled = Settings.Secure.getString(
-            contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        return enabled.contains(packageName, ignoreCase = true)
-    }
 
     private fun isBatteryOptimizationDisabled(): Boolean {
         val pm = getSystemService(android.os.PowerManager::class.java)

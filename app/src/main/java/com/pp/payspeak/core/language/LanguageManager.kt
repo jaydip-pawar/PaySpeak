@@ -1,19 +1,16 @@
 package com.pp.payspeak.core.language
 
-import android.util.Log
 import java.util.Locale
 
-private const val TAG = "LanguageManager"
-
-enum class Language(val code: String, val displayName: String) {
-    ENGLISH("en", "English"),
-    HINDI("hi", "हिंदी"),
-    MARATHI("mr", "मराठी")
+enum class Language(val code: String, val displayName: String, val bcp47Tag: String) {
+    ENGLISH("en", "English", "en-IN"),
+    HINDI("hi", "हिंदी", "hi-IN"),
+    MARATHI("mr", "मराठी", "mr-IN")
 }
 
 interface TextFormatter {
-    fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String
-    fun formatSmsAnnouncement(amountPaise: Long): String
+    fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String = ""): String
+    fun formatSmsAnnouncement(amountPaise: Long, sender: String = ""): String
 }
 
 private data class AmountParts(val rupees: Long, val paise: Long)
@@ -22,6 +19,12 @@ private fun splitAmount(amountPaise: Long): AmountParts {
     val rupees = amountPaise / 100
     val paise = amountPaise % 100
     return AmountParts(rupees, paise)
+}
+
+private fun cleanSender(sender: String): String {
+    val trimmed = sender.trim()
+    if (trimmed.isEmpty() || trimmed.equals("Unknown", ignoreCase = true)) return ""
+    return trimmed
 }
 
 private fun formatRupeePaise(parts: AmountParts, rupeeLabel: String, paiseLabel: String): String {
@@ -33,44 +36,74 @@ private fun formatRupeePaise(parts: AmountParts, rupeeLabel: String, paiseLabel:
 }
 
 class EnglishFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
+    private fun formatAmount(amountPaise: Long): String {
         val parts = splitAmount(amountPaise)
-        val amountText = if (parts.paise == 0L) "${parts.rupees} rupees" else "${parts.rupees} rupees and ${parts.paise} paise"
-        val appLabel = appName.ifBlank { "app" }
-        return "Received $amountText on $appLabel"
+        val rupeeWord = if (parts.rupees == 1L) "rupee" else "rupees"
+        val paiseWord = if (parts.paise == 1L) "paisa" else "paise"
+        return if (parts.paise == 0L) {
+            "${parts.rupees} $rupeeWord"
+        } else {
+            "${parts.rupees} $rupeeWord and ${parts.paise} $paiseWord"
+        }
     }
-    override fun formatSmsAnnouncement(amountPaise: Long): String {
-        val parts = splitAmount(amountPaise)
-        val amountText = if (parts.paise == 0L) "${parts.rupees} rupees" else "${parts.rupees} rupees and ${parts.paise} paise"
-        return "Payment of $amountText received"
+
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
+        val amountText = formatAmount(amountPaise)
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val fromPart = if (senderLabel.isNotEmpty()) " from $senderLabel" else ""
+        val appPart = if (appLabel.isNotEmpty()) " on $appLabel" else ""
+        return "Received $amountText$fromPart$appPart"
+    }
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
+        val amountText = formatAmount(amountPaise)
+        val senderLabel = cleanSender(sender)
+        return if (senderLabel.isNotEmpty()) {
+            "Received $amountText from $senderLabel"
+        } else {
+            "Payment of $amountText received"
+        }
     }
 }
 
 class HindiFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
         val parts = splitAmount(amountPaise)
         val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
-        val appLabel = appName.ifBlank { "ऐप" }
-        return "$appLabel पर $amountText प्राप्त हुए"
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel पर " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel से " else ""
+        return "${appPrefix}${senderPart}$amountText प्राप्त हुए"
     }
-    override fun formatSmsAnnouncement(amountPaise: Long): String {
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
         val parts = splitAmount(amountPaise)
         val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
-        return "$amountText प्राप्त हुए"
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel से " else ""
+        return "${senderPart}$amountText प्राप्त हुए"
     }
 }
 
 class MarathiFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
         val parts = splitAmount(amountPaise)
         val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
-        val appLabel = appName.ifBlank { "अ‍ॅप" }
-        return "$appLabel वर $amountText प्राप्त झाले"
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel वर " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel कडून " else ""
+        return "${appPrefix}${senderPart}$amountText प्राप्त झाले"
     }
-    override fun formatSmsAnnouncement(amountPaise: Long): String {
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
         val parts = splitAmount(amountPaise)
         val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
-        return "$amountText प्राप्त झाले"
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel कडून " else ""
+        return "${senderPart}$amountText प्राप्त झाले"
     }
 }
 
@@ -81,7 +114,6 @@ class LanguageManager {
     init { setLanguage(detectSystemLanguage()) }
 
     fun setLanguage(language: Language) {
-        Log.d(TAG, "Setting language to: ${language.displayName}")
         currentLanguage = language
         formatter = when (language) {
             Language.ENGLISH -> EnglishFormatter()
@@ -92,12 +124,12 @@ class LanguageManager {
 
     fun getCurrentLanguage(): Language = currentLanguage
 
-    fun formatAnnouncement(amountPaise: Long, appName: String): String {
-        return formatter.formatPaymentAnnouncement(amountPaise, appName)
+    fun formatAnnouncement(amountPaise: Long, appName: String, sender: String = ""): String {
+        return formatter.formatPaymentAnnouncement(amountPaise, appName, sender)
     }
 
-    fun formatSmsAnnouncement(amountPaise: Long): String {
-        return formatter.formatSmsAnnouncement(amountPaise)
+    fun formatSmsAnnouncement(amountPaise: Long, sender: String = ""): String {
+        return formatter.formatSmsAnnouncement(amountPaise, sender)
     }
 
     fun getAppNameInCurrentLanguage(appName: String): String {

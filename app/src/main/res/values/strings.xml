@@ -8,7 +8,6 @@
     <string name="setup_reminder_notif_title">Finish setting up PaySpeak</string>
     <string name="setup_reminder_notif_text">A few quick steps left to unlock full payment detection.</string>
     <string name="service_listening">Listening for payments…</string>
-    <string name="accessibility_service_description">PaySpeak uses accessibility service to detect payment notifications from apps like Paytm, Google Pay, PhonePe, and bank apps to announce payment amounts.</string>
 
     <!-- Onboarding - Common -->
     <string name="onboarding_skip">Skip</string>
@@ -135,4 +134,77 @@
     <string name="home_perm_battery_desc">Announcements may stop working when your screen is off.</string>
     <string name="home_perm_autostart_title">Autostart blocked by your device</string>
     <string name="home_perm_autostart_desc">Your device may stop PaySpeak after clearing recent apps. Enable autostart in your device settings to make sure payment announcements always work.</string>
+    <string name="service_start_failed_notice">PaySpeak could not start in the background. Tap to open app settings.</string>
+    <string name="home_status_paused">Announcements paused</string>
+
+    <!-- Voice & Downloads Screen -->
+    <string name="voice_section_language">Announcement language</string>
+    <string name="lang_english">English</string>
+    <string name="lang_hindi">हिंदी</string>
+    <string name="lang_marathi">मराठी</string>
+    <string name="voice_announce_sender_title">Announce sender name</string>
+    <string name="voice_announce_sender_desc">Say who sent the payment along with the amount and app.</string>
+    <string name="voice_speed_label">Voice speed</string>
+    <string name="voice_volume_label">Announcement volume</string>
+    <string name="voice_percent_format">%1$d%%</string>
+    <string name="voice_test_button">Test Payment Announcement</string>
+    <string name="voice_sample_sender">Rahul</string>
+    <string name="voice_packs_section_title">Offline voice packs</string>
+    <string name="voice_packs_section_desc">Works completely offline without relying on phone voice downloads.</string>
+    <string name="smart_detector_section_title">Smart payment detection</string>
+    <string name="smart_detector_section_desc">Improves accuracy on bank alerts and blocks fake payment messages on your device.</string>
+    <string name="pack_status_builtin">Included · Ready offline</string>
+    <string name="pack_status_ready">Downloaded · Ready offline</string>
+    <string name="pack_status_available">Available · ~%1$d MB</string>
+    <string name="pack_status_downloading">Downloading… %1$d%%</string>
+    <string name="pack_status_verifying">Finishing setup…</string>
+    <string name="pack_status_failed">Could not download. Please check your internet connection.</string>
+    <string name="pack_btn_ready">Ready</string>
+    <string name="pack_btn_download">Download</string>
+    <string name="pack_btn_downloading">Wait…</string>
+    <string name="pack_btn_retry">Retry</string>
+    <string name="pack_btn_remove">Remove</string>
+    <string name="pack_download_error_friendly">Unable to download right now. Please check your internet connection and try again.</string>
+
+    <!-- Live Dashboard, Activity Ledger & Settings -->
+    <string name="action_replay_announcement">Replay announcement</string>
+    <string name="payment_bank_sms">Bank SMS</string>
+    <string name="payment_bank_transfer">Bank payment</string>
+    <string name="home_today_tx_count_one">1 payment today</string>
+    <string name="home_today_tx_count_format">%1$d payments today</string>
+    <string name="activity_total_label">Total collected</string>
+    <string name="activity_search_hint">Search by name, app, or amount</string>
+    <string name="activity_filter_all">All</string>
+    <string name="activity_filter_phonepe">PhonePe</string>
+    <string name="activity_filter_gpay">Google Pay</string>
+    <string name="activity_filter_paytm">Paytm</string>
+    <string name="activity_filter_sms">Bank SMS</string>
+    <string name="activity_empty_title">No payments found</string>
+    <string name="activity_empty_desc">Detected payments will appear here automatically.</string>
+    <string name="settings_section_protection">Protection &amp; permissions</string>
+    <string name="settings_manage_permissions">Manage Setup &amp; Permissions</string>
+    <string name="settings_permissions_all_good">Instant alerts are active. Bank SMS backup is %1$s.</string>
+    <string name="settings_permissions_needs_attention">Some recommended settings are turned off. Open setup to keep payment announcements reliable.</string>
+    <string name="status_on">on</string>
+    <string name="status_off">off</string>
+    <string name="settings_section_preferences">Detection &amp; voice</string>
+    <string name="settings_smart_ai_title">Smart payment detection</string>
+    <string name="settings_smart_ai_desc">Uses downloaded on-device model to block fake messages and find exact amounts.</string>
+    <string name="settings_offline_voice_title">Use PaySpeak offline voices</string>
+    <string name="settings_offline_voice_desc">Speaks using PaySpeak voice packs instead of phone voices when downloaded.</string>
+    <string name="settings_improve_detection_title">Improve detection</string>
+    <string name="settings_improve_detection_desc">Keep personal details hidden while helping recognize new payment formats.</string>
+    <string name="settings_section_history">Payment history</string>
+    <string name="settings_history_count_info">Unlimited local history · %1$d saved payments</string>
+    <string name="settings_share_summary">Share Summary</string>
+    <string name="settings_clear_history">Clear History</string>
+    <string name="settings_clear_history_dialog_title">Clear all payment history?</string>
+    <string name="settings_clear_history_dialog_msg">This removes all saved payment records from this phone. New payments will continue to be saved.</string>
+    <string name="settings_clear_history_confirm">Clear</string>
+    <string name="settings_history_cleared">Payment history cleared.</string>
+    <string name="settings_nothing_to_share">No payments saved yet to share.</string>
+    <string name="share_summary_header">PaySpeak Payment Summary</string>
+    <string name="share_summary_today">Today: %1$s (%2$d payments)</string>
+    <string name="share_summary_all_time">All time: %1$s (%2$d payments)</string>
+    <string name="cancel">Cancel</string>
 </resources>
