@@ -136,8 +136,12 @@ class LanguageManager {
         val upper = appName.uppercase()
         val mapEn = mapOf(
             "PAYTM" to "Paytm",
+            "PAYTM_BUSINESS" to "Paytm for Business",
             "GOOGLE_PAY" to "Google Pay",
+            "GOOGLE_PAY_BUSINESS" to "Google Pay for Business",
             "PHONEPE" to "PhonePe",
+            "PHONEPE_BUSINESS" to "PhonePe Business",
+            "BHARATPE" to "BharatPe",
             "BHIM" to "BHIM",
             "SUPER_MONEY" to "Super Money",
             "CRED" to "Cred",
@@ -158,8 +162,12 @@ class LanguageManager {
         )
         val mapHiMr = mapOf(
             "PAYTM" to "पेटीएम",
+            "PAYTM_BUSINESS" to "पेटीएम बिज़नेस",
             "GOOGLE_PAY" to "गूगल पे",
+            "GOOGLE_PAY_BUSINESS" to "गूगल पे बिज़नेस",
             "PHONEPE" to "फोन पे",
+            "PHONEPE_BUSINESS" to "फोन पे बिज़नेस",
+            "BHARATPE" to "भारत पे",
             "BHIM" to "भीम",
             "SUPER_MONEY" to "सुपर मनी",
             "CRED" to "क्रेड",

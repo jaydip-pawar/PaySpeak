@@ -2,6 +2,7 @@ package com.pp.payspeak.services
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.language.LanguageManager
 import com.pp.payspeak.core.speech.SpeechEngine
 import com.pp.payspeak.model.PaymentEvent
@@ -53,6 +54,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     private val pendingSmsByAmount = HashMap<Long, Job>()
     private val pendingLock = Any()
 
+    private val recentNotificationByAmount = HashMap<Long, Pair<Long, Set<String>>>()
     private val recentAnnouncements = object : LinkedHashMap<String, Long>(24, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
             val expiry = System.currentTimeMillis() - RECENT_ANNOUNCEMENT_TTL_MS
@@ -121,7 +123,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
         if (event.source == PaymentSource.SMS) {
             delay(SMS_GRACE_WINDOW_MS)
-            if (wasRecentlyAnnouncedAmount(event.amount)) {
+            val smsUtrs = PaymentEventManager.extractUtrsStatic(event.rawText)
+            if (wasRecentlyAnnouncedByNotification(event.amount, smsUtrs)) {
                 DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_by_notification")
                 return
             }
@@ -139,27 +142,38 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         speechEngine.announcePayment(text, languageCode, onComplete)
     }
 
-    private fun wasRecentlyAnnouncedAmount(amount: Long): Boolean {
+    private fun wasRecentlyAnnouncedByNotification(amount: Long, smsUtrs: Set<String>): Boolean {
         val now = System.currentTimeMillis()
         synchronized(recentAnnouncements) {
-            return recentAnnouncements.entries.any { (key, ts) ->
-                key.startsWith("$amount|") && (now - ts) < 10_000L
+            val (ts, notifUtrs) = recentNotificationByAmount[amount] ?: return false
+            if ((now - ts) >= 10_000L) return false
+            // If both carry UTRs and share NONE, they are distinct transactions for the same amount!
+            if (smsUtrs.isNotEmpty() && notifUtrs.isNotEmpty() && smsUtrs.intersect(notifUtrs).isEmpty()) {
+                return false
             }
+            return true
         }
     }
 
     private fun speakNow(event: PaymentEvent, onComplete: (() -> Unit)? = null): Boolean {
         val senderNorm = event.sender.trim().lowercase()
-        val announcementKey = "${event.amount}|$senderNorm|${event.appName.name}"
+        val utrs = PaymentEventManager.extractUtrsStatic(event.rawText)
+        val utrKey = utrs.sorted().joinToString(",")
+        val announcementKey = "${event.amount}|$senderNorm|${event.appName.name}|$utrKey"
 
         synchronized(recentAnnouncements) {
             val now = System.currentTimeMillis()
             val prevTs = recentAnnouncements[announcementKey]
-            if (prevTs != null && (now - prevTs) < RECENT_ANNOUNCEMENT_TTL_MS) {
+            // Only suppress identical replays when UTR matches (or neither has a UTR and within 5s)
+            val guardWindowMs = if (utrKey.isNotEmpty()) RECENT_ANNOUNCEMENT_TTL_MS else 5_000L
+            if (prevTs != null && (now - prevTs) < guardWindowMs) {
                 DebugLogger.logDuplicateDetected(event.amount, "recent_announcement_cache")
                 return false
             }
             recentAnnouncements[announcementKey] = now
+            if (event.source == PaymentSource.NOTIFICATION) {
+                recentNotificationByAmount[event.amount] = now to utrs
+            }
         }
 
         syncPreferencesToEngines()

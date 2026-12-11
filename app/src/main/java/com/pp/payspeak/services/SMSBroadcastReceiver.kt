@@ -39,6 +39,13 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                 for ((sender, messageBody) in groupedMessages) {
                     DebugLogger.logSmsDetected(sender.length, messageBody.length)
 
+                    // Layer-0 Anti-Fraud Gate: reject fake bank credit SMS sent from personal
+                    // 10-digit mobile numbers or TRAI -P promotional headers.
+                    if (!com.pp.payspeak.core.parser.SmsSenderTrustGate.isTrusted(sender)) {
+                        DebugLogger.logParserDecision("SMS", accepted = false, reason = "untrusted_sms_sender")
+                        continue
+                    }
+
                     if (!isBankSMS(sender, messageBody)) continue
 
                     try {

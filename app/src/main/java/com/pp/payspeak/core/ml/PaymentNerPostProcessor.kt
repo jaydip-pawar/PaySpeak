@@ -160,9 +160,13 @@ object PaymentNerPostProcessor {
     private fun mapAppName(rawApp: String?): PaymentApp {
         val normalized = rawApp?.lowercase()?.trim() ?: return PaymentApp.UNKNOWN
         return when {
+            "google pay" in normalized && "business" in normalized -> PaymentApp.GOOGLE_PAY_BUSINESS
             "gpay" in normalized || "google pay" in normalized -> PaymentApp.GOOGLE_PAY
+            ("phonepe" in normalized || "phone pe" in normalized) && "business" in normalized -> PaymentApp.PHONEPE_BUSINESS
             "phonepe" in normalized || "phone pe" in normalized -> PaymentApp.PHONEPE
+            "paytm" in normalized && "business" in normalized -> PaymentApp.PAYTM_BUSINESS
             "paytm" in normalized -> PaymentApp.PAYTM
+            "bharatpe" in normalized || "bharat pe" in normalized -> PaymentApp.BHARATPE
             "bhim" in normalized -> PaymentApp.BHIM
             "amazon" in normalized -> PaymentApp.AMAZON_PAY
             "cred" in normalized -> PaymentApp.CRED

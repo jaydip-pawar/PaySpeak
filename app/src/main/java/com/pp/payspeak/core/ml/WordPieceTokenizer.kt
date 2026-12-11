@@ -131,8 +131,12 @@ class WordPieceTokenizer(
             type == Character.DASH_PUNCTUATION.toInt() ||
             type == Character.START_PUNCTUATION.toInt() ||
             type == Character.END_PUNCTUATION.toInt() ||
+            type == Character.INITIAL_QUOTE_PUNCTUATION.toInt() ||
+            type == Character.FINAL_QUOTE_PUNCTUATION.toInt() ||
             type == Character.OTHER_PUNCTUATION.toInt() ||
             type == Character.MATH_SYMBOL.toInt() ||
-            type == Character.CURRENCY_SYMBOL.toInt()
+            type == Character.CURRENCY_SYMBOL.toInt() ||
+            type == Character.MODIFIER_SYMBOL.toInt() ||
+            type == Character.OTHER_SYMBOL.toInt()
     }
 }

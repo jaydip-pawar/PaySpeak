@@ -4,10 +4,15 @@ import com.pp.payspeak.model.PaymentApp
 
 object PackageAppMapper {
     private val map: List<Pair<String, PaymentApp>> = listOf(
+        "com.paytm.business" to PaymentApp.PAYTM_BUSINESS,
         "net.one97.paytm" to PaymentApp.PAYTM,
         "com.paytm" to PaymentApp.PAYTM,
+        "com.google.android.apps.nbu.paisa.merchant" to PaymentApp.GOOGLE_PAY_BUSINESS,
         "com.google.android.apps.nbu.paisa.user" to PaymentApp.GOOGLE_PAY,
+        "com.phonepe.app.business" to PaymentApp.PHONEPE_BUSINESS,
+        "com.phonepe.business" to PaymentApp.PHONEPE_BUSINESS,
         "com.phonepe.app" to PaymentApp.PHONEPE,
+        "com.bharatpe.app" to PaymentApp.BHARATPE,
         "in.org.npci.upiapp" to PaymentApp.BHIM,
         "money.super.payments" to PaymentApp.SUPER_MONEY,
         "com.dreamplug.androidapp" to PaymentApp.CRED,

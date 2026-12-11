@@ -1,0 +1,23 @@
+{
+  "architecture": "PaySpeakDilatedConvJointNerV2",
+  "license": "MIT",
+  "intents": [
+    "GENUINE_CREDIT",
+    "DEBIT",
+    "COLLECT_REQUEST",
+    "OTP_OR_INFO",
+    "SPAM_OR_PROMO"
+  ],
+  "ner_tags": [
+    "O",
+    "B-AMOUNT",
+    "I-AMOUNT",
+    "B-SENDER",
+    "I-SENDER",
+    "B-APP",
+    "I-APP",
+    "B-UTR",
+    "I-UTR"
+  ],
+  "vocab_size": 427
+}

@@ -11,8 +11,12 @@ enum class PaymentSource(val priority: Int) {
 
 enum class PaymentApp {
     PAYTM,
+    PAYTM_BUSINESS,
     GOOGLE_PAY,
+    GOOGLE_PAY_BUSINESS,
     PHONEPE,
+    PHONEPE_BUSINESS,
+    BHARATPE,
     BHIM,
     SUPER_MONEY,
     CRED,

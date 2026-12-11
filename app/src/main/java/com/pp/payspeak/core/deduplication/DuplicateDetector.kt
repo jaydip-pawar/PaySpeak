@@ -43,6 +43,9 @@ class PaymentEventManager(
         fun clearInMemoryState() {
             synchronized(lock) { recent.clear() }
         }
+
+        fun extractUtrsStatic(text: String): Set<String> =
+            UTR_REGEX.findAll(text).map { it.value.uppercase() }.toSet()
     }
 
     suspend fun procesPaymentEvent(event: PaymentEvent, currentLanguage: String = "en"): PaymentEvent? =
@@ -191,8 +194,7 @@ class PaymentEventManager(
         text.hashCode().toString()
     }
 
-    internal fun extractUtrs(text: String): Set<String> =
-        UTR_REGEX.findAll(text).map { it.value.uppercase() }.toSet()
+    internal fun extractUtrs(text: String): Set<String> = extractUtrsStatic(text)
 
     private fun tokenOverlap(a: String, b: String): Double {
         if (a.isEmpty() || b.isEmpty()) return 0.0
