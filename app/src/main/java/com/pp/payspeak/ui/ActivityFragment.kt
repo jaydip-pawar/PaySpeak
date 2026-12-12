@@ -129,8 +129,17 @@ class ActivityFragment : Fragment() {
             }
         }
 
+        val prefs = com.pp.payspeak.utils.PreferenceManager(ctx)
+        if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
+            selectedPeriod = AnalyticsPeriod.TODAY
+        }
         periodTabs.forEach { (period, tab) ->
             tab.setOnClickListener {
+                val requiresPro = period == AnalyticsPeriod.MONTH || period == AnalyticsPeriod.YEAR
+                if (requiresPro && !com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
+                    startActivity(android.content.Intent(ctx, ProPlanActivity::class.java))
+                    return@setOnClickListener
+                }
                 if (selectedPeriod != period) {
                     selectedPeriod = period
                     periodOffset = 0
@@ -224,7 +233,7 @@ class ActivityFragment : Fragment() {
                     pill.setTextColor(if (selected) onNavy else mutedText)
                 }
                 TypeFilter.RECEIVED -> {
-                    pill.setBackgroundResource(R.drawable.bg_pill_mint)
+                    pill.setBackgroundResource(R.drawable.bg_pill_credit)
                     pill.backgroundTintList = if (selected) ColorStateList.valueOf(green) else null
                     pill.setTextColor(if (selected) ContextCompat.getColor(ctx, R.color.md_theme_onSecondary) else green)
                 }

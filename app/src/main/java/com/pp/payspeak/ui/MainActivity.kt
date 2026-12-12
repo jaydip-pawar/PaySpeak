@@ -18,16 +18,23 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.pp.payspeak.R
+import com.pp.payspeak.core.ads.RewardedAdManager
+import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.services.ModelSyncWorker
 import com.pp.payspeak.services.NotificationListenerServiceImpl
+import com.pp.payspeak.services.PassExpiryNotificationHelper
+import com.pp.payspeak.services.PassExpiryWatchdogWorker
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.services.SetupReminderWorker
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.utils.AppLocaleHelper
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -100,8 +107,14 @@ class MainActivity : AppCompatActivity() {
         createSetupReminderChannel()
         scheduleSetupReminder()
         ServiceWatchdogWorker.schedule(this)
+        PassExpiryWatchdogWorker.schedule(this)
         ModelSyncWorker.schedulePeriodic(this)
         ModelSyncWorker.enqueueImmediate(this)
+        RewardedAdManager.getInstance(this).initializeAndPreload()
+        lifecycleScope.launch {
+            PassTimeManager.getInstance(this@MainActivity).syncServerTime()
+            PassExpiryNotificationHelper.refresh(this@MainActivity)
+        }
 
         if (savedInstanceState == null) {
             currentTabId = R.id.nav_home
@@ -144,8 +157,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         tvHeaderLangCode.text = AppLocaleHelper.resolveAppLanguage(this, preferenceManager).code.uppercase(Locale.US)
-        btnHeaderPro.visibility = if (preferenceManager.isProActive()) View.GONE else View.VISIBLE
+        btnHeaderPro.visibility = if (FeatureFlags.hasProAccess(preferenceManager)) View.GONE else View.VISIBLE
         PaymentAnnouncerController.getInstance(this).warmUp()
+        PassExpiryNotificationHelper.refresh(this)
         if (isNotificationListenerGranted()) {
             runCatching {
                 NotificationListenerService.requestRebind(

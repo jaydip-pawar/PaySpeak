@@ -7,6 +7,8 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -15,22 +17,31 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.core.billing.BillingRepository
 import com.pp.payspeak.core.billing.ProBillingStatus
+import com.pp.payspeak.services.PassExpiryNotificationHelper
+import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * PaySpeak Pro Subscription & Payment Screen (Stitch Screen 9).
- * Pricing: ₹99/month or ₹499/year (Save 58% · Best Value · 7-day free trial)
- * powered by Google Play Billing Library v8.2.0 (native UPI AutoPay + Cards + NetBanking).
+ * PaySpeak Pro Subscription & Payment Screen.
+ * Pricing: ₹99/month or ₹499/year (Save 58% · Best Value)
+ * - Release builds use Google Play Billing Library v8.2.0 (native UPI AutoPay + Cards + NetBanking).
+ * - Debug builds fall back cleanly to an interactive Test Checkout sheet when Play Console SKUs
+ *   are not yet live, so every Pro feature and state transition can be tested end-to-end on device.
  */
 class ProPlanActivity : AppCompatActivity() {
 
+    private lateinit var prefs: PreferenceManager
     private lateinit var billingRepo: BillingRepository
     private lateinit var cardMonthly: MaterialCardView
     private lateinit var cardYearly: MaterialCardView
@@ -48,6 +59,7 @@ class ProPlanActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pro_plan)
 
+        prefs = PreferenceManager(this)
         billingRepo = BillingRepository(this)
 
         val hero = findViewById<View>(R.id.llProHero)
@@ -75,9 +87,11 @@ class ProPlanActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btnProRestore).setOnClickListener {
             billingRepo.queryExistingPurchases { restored ->
                 runOnUiThread {
+                    val active = restored || prefs.isProActive()
+                    refreshProStatusUi()
                     Toast.makeText(
                         this,
-                        if (restored) R.string.pro_restore_success else R.string.pro_restore_none,
+                        if (active) R.string.pro_restore_success else R.string.pro_restore_none,
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -99,15 +113,120 @@ class ProPlanActivity : AppCompatActivity() {
             updatePlanSelectionUi()
         }
         btnSubscribe.setOnClickListener {
+            if (prefs.isProActive()) {
+                if (BuildConfig.DEBUG) {
+                    // Allow instant debug deactivation to test Free/Pro transitions cleanly
+                    prefs.setProActive(false)
+                    PassExpiryNotificationHelper.refresh(this)
+                    refreshProStatusUi()
+                    Toast.makeText(this, R.string.pro_test_deactivated, Toast.LENGTH_SHORT).show()
+                }
+                return@setOnClickListener
+            }
+
             val launched = billingRepo.launchPurchase(this, selectedPlan)
             if (!launched) {
-                Toast.makeText(this, R.string.pro_play_store_unavailable, Toast.LENGTH_LONG).show()
+                if (BuildConfig.DEBUG) {
+                    showDebugTestCheckoutSheet()
+                } else {
+                    Toast.makeText(this, R.string.pro_play_store_unavailable, Toast.LENGTH_LONG).show()
+                }
             }
         }
 
         updatePlanSelectionUi()
+        refreshProStatusUi()
         observeBilling()
         billingRepo.connectAndQuery()
+    }
+
+    private fun showDebugTestCheckoutSheet() {
+        val sheet = BottomSheetDialog(this)
+        val dp = resources.displayMetrics.density
+        val isYearly = selectedPlan == BillingRepository.PLAN_YEARLY
+        val planLabel = if (isYearly) {
+            "${getString(R.string.pro_plan_yearly)} · ${tvYearlyPrice.text}/yr"
+        } else {
+            "${getString(R.string.pro_plan_monthly)} · ${tvMonthlyPrice.text}/mo"
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((22 * dp).toInt(), (20 * dp).toInt(), (22 * dp).toInt(), (28 * dp).toInt())
+        }
+
+        root.addView(TextView(this).apply {
+            text = getString(R.string.pro_test_checkout_title)
+            textSize = 19f
+            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
+        })
+        root.addView(TextView(this).apply {
+            text = planLabel
+            textSize = 14f
+            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setPadding(0, (4 * dp).toInt(), 0, (14 * dp).toInt())
+        })
+
+        val rg = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        val methods = listOf(
+            getString(R.string.pro_pay_method_upi),
+            getString(R.string.pro_pay_method_card)
+        )
+        methods.forEachIndexed { idx, label ->
+            val rb = RadioButton(this).apply {
+                id = View.generateViewId()
+                text = label
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
+                setPadding((8 * dp).toInt(), (10 * dp).toInt(), 0, (10 * dp).toInt())
+                isChecked = idx == 0
+            }
+            rg.addView(rb)
+        }
+        root.addView(rg)
+
+        val btnPay = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
+            text = getString(
+                R.string.pro_test_checkout_pay_cta,
+                if (isYearly) tvYearlyPrice.text else tvMonthlyPrice.text
+            )
+            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_primary))
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary))
+            cornerRadius = (16 * dp).toInt()
+            minHeight = (54 * dp).toInt()
+            isAllCaps = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (18 * dp).toInt() }
+        }
+        btnPay.setOnClickListener {
+            btnPay.isEnabled = false
+            btnPay.text = getString(R.string.pro_test_checkout_processing)
+            lifecycleScope.launch {
+                delay(750L)
+                prefs.setProActive(true, selectedPlan)
+                PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
+                PaymentAnnouncerController.getInstance(this@ProPlanActivity).speakProActivated()
+                sheet.dismiss()
+                refreshProStatusUi()
+                Toast.makeText(this@ProPlanActivity, R.string.pro_status_active, Toast.LENGTH_LONG).show()
+            }
+        }
+        root.addView(btnPay)
+
+        root.addView(TextView(this).apply {
+            text = getString(R.string.pro_test_checkout_note)
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+            setPadding(0, (10 * dp).toInt(), 0, 0)
+        })
+
+        sheet.setContentView(root)
+        sheet.show()
     }
 
     private fun populateBenefits() {
@@ -153,26 +272,51 @@ class ProPlanActivity : AppCompatActivity() {
 
     private fun updatePlanSelectionUi() {
         val dp = resources.displayMetrics.density
-        val emerald = ContextCompat.getColor(this, R.color.md_theme_secondary)
+        val accent = ContextCompat.getColor(this, R.color.md_theme_secondary)
         val borderLight = ContextCompat.getColor(this, R.color.md_theme_outlineVariant)
-        val mintBg = ContextCompat.getColor(this, R.color.md_theme_secondarySurfaceDim)
+        val tintBg = ContextCompat.getColor(this, R.color.md_theme_secondarySurfaceDim)
         val whiteBg = ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLowest)
 
         val isYearly = selectedPlan == BillingRepository.PLAN_YEARLY
         cardYearly.strokeWidth = if (isYearly) (2 * dp).toInt() else (1 * dp).toInt()
-        cardYearly.strokeColor = if (isYearly) emerald else borderLight
-        cardYearly.setCardBackgroundColor(if (isYearly) mintBg else whiteBg)
+        cardYearly.strokeColor = if (isYearly) accent else borderLight
+        cardYearly.setCardBackgroundColor(if (isYearly) tintBg else whiteBg)
         ivYearlyCheck.visibility = if (isYearly) View.VISIBLE else View.INVISIBLE
 
         cardMonthly.strokeWidth = if (!isYearly) (2 * dp).toInt() else (1 * dp).toInt()
-        cardMonthly.strokeColor = if (!isYearly) emerald else borderLight
-        cardMonthly.setCardBackgroundColor(if (!isYearly) mintBg else whiteBg)
+        cardMonthly.strokeColor = if (!isYearly) accent else borderLight
+        cardMonthly.setCardBackgroundColor(if (!isYearly) tintBg else whiteBg)
         ivMonthlyCheck.visibility = if (!isYearly) View.VISIBLE else View.INVISIBLE
 
-        btnSubscribe.text = getString(if (isYearly) R.string.pro_cta_trial else R.string.pro_cta_monthly)
+        if (!prefs.isProActive()) {
+            btnSubscribe.text = getString(if (isYearly) R.string.pro_cta_trial else R.string.pro_cta_monthly)
+        }
         tvBillingNote.text = getString(
             if (isYearly) R.string.pro_billing_note_yearly else R.string.pro_billing_note_monthly
         )
+    }
+
+    private fun refreshProStatusUi() {
+        if (prefs.isProActive()) {
+            val planName = if (prefs.getProPlan() == BillingRepository.PLAN_MONTHLY) {
+                getString(R.string.pro_plan_monthly)
+            } else {
+                getString(R.string.pro_plan_yearly)
+            }
+            tvStatusBanner.visibility = View.VISIBLE
+            tvStatusBanner.text = "${getString(R.string.pro_status_active)} ($planName)"
+            if (BuildConfig.DEBUG) {
+                btnSubscribe.isEnabled = true
+                btnSubscribe.text = getString(R.string.pro_test_cancel_cta)
+            } else {
+                btnSubscribe.isEnabled = false
+                btnSubscribe.text = getString(R.string.pro_status_active)
+            }
+        } else {
+            tvStatusBanner.visibility = View.GONE
+            btnSubscribe.isEnabled = true
+            updatePlanSelectionUi()
+        }
     }
 
     private fun observeBilling() {
@@ -186,23 +330,15 @@ class ProPlanActivity : AppCompatActivity() {
             billingRepo.status.collectLatest { status ->
                 when (status) {
                     ProBillingStatus.PURCHASED -> {
-                        tvStatusBanner.visibility = View.VISIBLE
-                        tvStatusBanner.text = getString(R.string.pro_status_active)
-                        btnSubscribe.isEnabled = false
-                        btnSubscribe.text = getString(R.string.pro_status_active)
+                        PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
+                        PaymentAnnouncerController.getInstance(this@ProPlanActivity).speakProActivated()
+                        refreshProStatusUi()
                     }
                     ProBillingStatus.PENDING_MANDATE -> {
                         tvStatusBanner.visibility = View.VISIBLE
                         tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
                     }
-                    else -> {
-                        if (!com.pp.payspeak.utils.FeatureFlags.PRO_PAYWALL_ENFORCED) {
-                            tvStatusBanner.visibility = View.VISIBLE
-                            tvStatusBanner.text = getString(R.string.pro_all_unlocked_banner)
-                        } else {
-                            tvStatusBanner.visibility = View.GONE
-                        }
-                    }
+                    else -> refreshProStatusUi()
                 }
             }
         }

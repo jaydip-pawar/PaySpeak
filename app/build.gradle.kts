@@ -35,6 +35,12 @@ android {
         buildConfigField("String", "SUPPORT_WHATSAPP", "\"+919999999999\"")
         buildConfigField("String", "PRIVACY_URL", "\"https://payspeak.in/privacy\"")
         buildConfigField("String", "TERMS_URL", "\"https://payspeak.in/terms\"")
+        val admobAppId = (project.findProperty("PAYSPEAK_ADMOB_APP_ID") as String?)?.trim()
+            ?: "ca-app-pub-3940256099942544~3347511713"
+        val admobRewardedId = (project.findProperty("PAYSPEAK_ADMOB_REWARDED_ID") as String?)?.trim()
+            ?: "ca-app-pub-3940256099942544/5224354917"
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$admobRewardedId\"")
     }
 
     androidResources {
@@ -115,6 +121,7 @@ dependencies {
     implementation(libs.billing.ktx)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
+    implementation(libs.play.services.ads)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -18,6 +18,8 @@ class BootReceiver : BroadcastReceiver() {
 
         DebugLogger.logServiceStart(TAG)
         ServiceWatchdogWorker.schedule(context)
+        PassExpiryWatchdogWorker.schedule(context)
+        PassExpiryNotificationHelper.refresh(context)
         requestNlsRebind(context)
     }
 

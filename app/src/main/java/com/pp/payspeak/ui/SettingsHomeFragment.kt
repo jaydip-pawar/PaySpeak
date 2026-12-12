@@ -109,6 +109,9 @@ class SettingsHomeFragment : Fragment() {
         val ctx = requireContext()
         llMenuContainer.removeAllViews()
 
+        val isPro = com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)
+        val openPro = { startActivity(Intent(ctx, ProPlanActivity::class.java)) }
+
         // 1. PREFERENCES
         addSectionHeader(getString(R.string.settings_group_preferences))
         llMenuContainer.addView(createSectionCard { prefCard ->
@@ -141,25 +144,31 @@ class SettingsHomeFragment : Fragment() {
                 prefCard,
                 iconRes = R.drawable.ic_quiet_hours,
                 title = getString(R.string.settings_quiet_hours),
-                trailingText = quietHoursLabel()
+                trailingText = if (isPro) quietHoursLabel() else null,
+                pillText = if (isPro) null else "PRO",
+                pillIsEmerald = true
             ) {
-                showQuietHoursSheet()
+                if (isPro) showQuietHoursSheet() else openPro()
             }
             addMenuRow(
                 prefCard,
                 iconRes = R.drawable.ic_receipt_long,
                 title = getString(R.string.settings_min_amount_title),
-                trailingText = minAmountLabel()
+                trailingText = if (isPro) minAmountLabel() else null,
+                pillText = if (isPro) null else "PRO",
+                pillIsEmerald = true
             ) {
-                showMinAmountPicker()
+                if (isPro) showMinAmountPicker() else openPro()
             }
             addMenuRow(
                 prefCard,
                 iconRes = R.drawable.ic_soundwave_brand,
                 title = getString(R.string.settings_shop_name_title),
-                trailingText = prefs.getCustomShopName().ifBlank { getString(R.string.settings_shop_name_none) }
+                trailingText = if (isPro) prefs.getCustomShopName().ifBlank { getString(R.string.settings_shop_name_none) } else null,
+                pillText = if (isPro) null else "PRO",
+                pillIsEmerald = true
             ) {
-                showShopNameDialog()
+                if (isPro) showShopNameDialog() else openPro()
             }
         })
 
@@ -204,9 +213,11 @@ class SettingsHomeFragment : Fragment() {
                 dataCard,
                 iconRes = R.drawable.ic_share,
                 title = getString(R.string.settings_export_statement),
-                subtitle = getString(R.string.settings_history_count_info, savedPaymentsCount)
+                subtitle = getString(R.string.settings_history_count_info, savedPaymentsCount),
+                pillText = if (isPro) null else "PRO",
+                pillIsEmerald = true
             ) {
-                showExportSheet()
+                if (isPro) showExportSheet() else openPro()
             }
             addMenuRow(
                 dataCard,
@@ -265,6 +276,80 @@ class SettingsHomeFragment : Fragment() {
                 startActivity(Intent(ctx, PrivacyTermsActivity::class.java))
             }
         })
+
+        // 5. DEBUG-ONLY QA TEST CONTROLS (Stripped completely from Release APKs)
+        if (BuildConfig.DEBUG) {
+            addSectionHeader("Test Controls (Debug)")
+            llMenuContainer.addView(createSectionCard { qaCard ->
+                val passMgr = com.pp.payspeak.core.pass.PassTimeManager.getInstance(ctx)
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_volume_up,
+                    title = "Simulate ₹250 PhonePe Payment",
+                    subtitle = "Test active, grace, teaser & muted speech live"
+                ) {
+                    val evt = com.pp.payspeak.model.PaymentEvent(
+                        amount = 25_000L,
+                        appName = com.pp.payspeak.model.PaymentApp.PHONEPE,
+                        sender = "Rahul Sharma",
+                        success = true,
+                        confidenceScore = 1.0f,
+                        rawText = "Received Rs.250 from Rahul Sharma on PhonePe",
+                        source = com.pp.payspeak.model.PaymentSource.NOTIFICATION,
+                        transactionType = com.pp.payspeak.model.TransactionType.CREDIT
+                    )
+                    com.pp.payspeak.services.PaymentAnnouncerController.getInstance(ctx).announcePayment(evt)
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_bolt,
+                    title = "Simulate Low Time (2 Hrs Left)",
+                    subtitle = "Shows non-discardable alert & Home voice reminder"
+                ) {
+                    prefs.setProActive(false)
+                    passMgr.debugSetPassState(remainingMs = 2L * 3_600_000L)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    rebuildMenu()
+                    Toast.makeText(ctx, "Pass set to 2 hours remaining", Toast.LENGTH_SHORT).show()
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_notifications_active,
+                    title = "Simulate Grace Period (0/2 Used)",
+                    subtitle = "Next 2 payments announce full amount + expiry tail"
+                ) {
+                    prefs.setProActive(false)
+                    passMgr.debugSetPassState(remainingMs = -60_000L, graceUsed = 0)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    rebuildMenu()
+                    Toast.makeText(ctx, "Pass set to Grace Period (2 grace alerts left)", Toast.LENGTH_SHORT).show()
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_lock,
+                    title = "Simulate Expired (No-Amount Teaser)",
+                    subtitle = "Incoming payment plays chime + recharge voice only"
+                ) {
+                    prefs.setProActive(false)
+                    passMgr.debugSetPassState(remainingMs = -60_000L, graceUsed = 2)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    rebuildMenu()
+                    Toast.makeText(ctx, "Pass set to Expired (No-Amount Teaser)", Toast.LENGTH_SHORT).show()
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_history,
+                    title = "Reset to Fresh User (0 Days · 7-Day Bonus)",
+                    subtitle = "Re-test first-time 3-video = 7 Days Free flow"
+                ) {
+                    prefs.setProActive(false)
+                    passMgr.debugSetPassState(remainingMs = null, resetFirstBonus = true, graceUsed = 0)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    rebuildMenu()
+                    Toast.makeText(ctx, "Reset to fresh user (7-day first bonus ready)", Toast.LENGTH_SHORT).show()
+                }
+            })
+        }
     }
 
     private fun addSectionHeader(label: String) {

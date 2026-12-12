@@ -36,6 +36,7 @@ class PreferenceManager(context: Context) {
         private const val KEY_PRO_PLAN = "pro_plan"
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
+        private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
     }
 
     /** Voice announcement language */
@@ -131,6 +132,12 @@ class PreferenceManager(context: Context) {
     fun getMinAnnouncementAmountRupees(): Int = prefs.getInt(KEY_MIN_ANNOUNCE_RUPEES, 0).coerceAtLeast(0)
     fun setMinAnnouncementAmountRupees(rupees: Int) {
         prefs.edit().putInt(KEY_MIN_ANNOUNCE_RUPEES, rupees.coerceAtLeast(0)).apply()
+    }
+
+    /** Master voice announcement switch (silences announcements without pausing pass expiry timer). */
+    fun isMasterAnnouncementsEnabled(): Boolean = prefs.getBoolean(KEY_MASTER_ANNOUNCEMENTS_ENABLED, true)
+    fun setMasterAnnouncementsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MASTER_ANNOUNCEMENTS_ENABLED, enabled).apply()
     }
 
     /** Optional custom shop greeting spoken before payment announcements (e.g. "Shree Ganesh Stores"). */

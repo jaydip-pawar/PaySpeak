@@ -339,6 +339,13 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
+      if (request.method === "GET" && path === "/api/time") {
+        return Response.json(
+          { utc_ms: Date.now() },
+          { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+        );
+      }
+
       if (request.method === "GET" && path === "/health") {
         const manObj = await env.OTA_BUCKET.get("manifest.json");
         let activeNer = "none";

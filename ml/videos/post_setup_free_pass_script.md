@@ -1,6 +1,6 @@
-# Post-Setup Guide Video Script — "Free Daily Pass & Lowest-Price Ad-Free Plan"
+# Post-Setup Guide Video Script — "Watch 3 Short Videos = 7 Days Free First Bonus"
 
-**When shown:** Once permission setup is complete, right before entering the Home screen (short ~22–25 second animated guide with large icons, a friendly shopkeeper guide, and simple everyday words that even a young child can understand).
+**When shown:** Right after permission setup completes, just before opening Home (~24 seconds, zero coins/math, zero automatic gift — teaches first-time users immediately how watching 3 short videos works and rewards their very first 3 videos with **7 Full Days Free!**).
 
 ---
 
@@ -8,32 +8,32 @@
 
 | Scene | Duration | On-Screen Visual | Large Subtitle |
 |---|---|---|---|
-| **1. Welcome — 100% Free to Use!** | 0–6s | Green celebration badge + smiling shopkeeper opening PaySpeak + big **"FREE"** emerald ribbon | *"Good news! PaySpeak is completely free to use!"* |
-| **2. Watch 1 Short Ad = 1 Full Day Free** | 6–13s | Animated phone taps **"▶ Watch 1 Short Ad"** → 24-hour golden sun/clock circle fills green → **"Today Unlocked ✓ (24 Hours)"** | *"Just open PaySpeak, watch 1 short ad, and use it free all day!"* |
-| **3. Repeat Tomorrow in 1 Tap** | 13–18s | Calendar flips softly from **Day 1 → Day 2** → morning sunrise → same 1-tap **"Watch Ad → Free Again ✓"** | *"Tomorrow morning, just watch 1 short ad again for another free day!"* |
-| **4. Want Zero Ads + Extra Features?** | 18–25s | Gold crown card slides up showing **"No Ads ✕"** + **"Lowest Price in India"** (`₹99/mo` or `₹499/yr` — just `₹1.36/day!`) + extra Pro perks | *"No ads? Upgrade to India's lowest-price plan & unlock extra features!"* |
+| **1. Ready! Start with 7 Days Free** | 0–6s | Smiling shopkeeper/driver + big clean badge **"First Time Bonus: 7 DAYS FREE"** | *"Your soundbox is ready! Watch 3 short videos now & get 7 full days FREE!"* |
+| **2. Press Button · 3 Dots (`1 → 2 → 3`)** | 6–14s | Clean button with 3 big circles lighting up **`✓` → `✓` → `✓`** + voice congratulation after every video | *"After every video 1 circle fills — 3 short videos unlock 7 full days free!"* |
+| **3. Unlimited +1 Day Top-Ups + Voice Reminder** | 14–19s | Days counter stacking **`+1 Day` → `+2 Days`** + PaySpeak speaking softly when time gets low | *"After that, watch 3 short videos anytime for +1 free day!"* |
+| **4. Want Zero Videos? Lowest-Price Pro!** | 19–24s | Clean Pro card: **"Zero Videos · Auto 24/7"** (`₹99/month` or `₹499/year`) | *"No videos? Take India's lowest-price Pro plan + extra features!"* |
 
 ---
 
-## Spoken Narration Scripts (All 7 Languages — Child-Friendly & Everyday Tone)
+## Spoken Narration Scripts (All 7 Languages — Child & First-Time User Friendly)
 
 ### 1. English (`en`)
-> "Great job, your soundbox is ready! Good news — PaySpeak is completely free to use. Every morning, just open the app and watch one short advertisement, and your voice soundbox works free for the whole day. The next day, simply watch one short ad again for another full free day. And if you don't want to see any ads at all, you can pick our super-affordable Pro plan — the lowest price of all — to remove every ad and unlock extra smart features for your shop!"
+> "Great job, your soundbox is ready! Good news — PaySpeak is completely free to use. To start right now, just press the button and watch 3 short videos — for your very first time, you get 7 full days completely free! After every video, one circle fills up and PaySpeak congratulates you. Later, whenever you want more time, watch 3 short videos anytime to add 1 more free day — and PaySpeak will remind you with its voice when time is low. And if you don't want to watch videos, take our lowest-price Pro plan (`₹99/month` or `₹499/year`) for zero videos and extra helpful features!"
 
 ### 2. Hindi (`hi`)
-> "शाबाश, आपका साउंडबॉक्स तैयार है! एक अच्छी खबर — PaySpeak बिल्कुल मुफ़्त है। रोज़ बस ऐप खोलें, एक छोटा सा विज्ञापन देखें और पूरे एक दिन के लिए ऐप मुफ़्त चलाएँ। अगले दिन फिर से बस एक छोटा विज्ञापन देखकर पूरा दिन मुफ़्त इस्तेमाल करें। और अगर आप कोई विज्ञापन नहीं देखना चाहते, तो हमारा सबसे सस्ता प्रो प्लान ले सकते हैं — जिससे सारे विज्ञापन हट जाएँगे और दुकान के लिए और भी शानदार फीचर्स मिल जाएँगे!"
+> "शाबाश, आपका साउंडबॉक्स तैयार है! अच्छी खबर — PaySpeak बिल्कुल मुफ़्त है। अभी शुरू करने के लिए बस बटन दबाएँ और 3 छोटे वीडियो देखें — पहली बार आपको पूरे 7 दिन बिल्कुल मुफ़्त मिलेंगे! हर वीडियो के बाद एक गोला भरता जाएगा और PaySpeak आपको बधाई देगा। आगे जब भी और दिन चाहिए, कभी भी 3 छोटे वीडियो देखकर 1 पूरा दिन मुफ़्त जोड़ लें — समय कम होने पर PaySpeak खुद बोलकर याद दिला देगा। और अगर वीडियो नहीं देखने हैं, तो हमारा सबसे सस्ता प्रो प्लान (`₹99/माह` या `₹499/साल`) लें — कोई विज्ञापन नहीं और ज़्यादा सुविधाएँ मिलेंगी!"
 
 ### 3. Marathi (`mr`)
-> "छान, तुमचा साउंडबॉक्स तयार आहे! एक आनंदाची बातमी — PaySpeak वापरणे पूर्णपणे मोफत आहे. दररोज फक्त अ‍ॅप उघडा, एक छोटी जाहिरात पहा आणि संपूर्ण एक दिवस अ‍ॅप मोफत वापरा. दुसऱ्या दिवशी पुन्हा एक छोटी जाहिरात पाहून संपूर्ण दिवस मोफत वापरा. आणि जर तुम्हाला जाहिराती नको असतील, तर तुम्ही आमचा सगळ्यात स्वस्त प्रो प्लॅन घेऊ शकता — ज्यामुळे सर्व जाहिराती बंद होतील आणि आणखी खास सुविधा मिळतील!"
+> "छान, तुमचा साउंडबॉक्स तयार आहे! आनंदाची बातमी — PaySpeak पूर्णपणे मोफत आहे. आत्ता सुरू करण्यासाठी फक्त बटण दाबा आणि ३ छोटे व्हिडिओ पहा — पहिल्यांदा तुम्हाला संपूर्ण ७ दिवस मोफत मिळतील! प्रत्येक व्हिडिओनंतर एक गोल भरेल आणि PaySpeak तुमचे अभिनंदन करेल. पुढे कधीही अजून वेळ हवा असेल तर ३ छोटे व्हिडिओ पाहून १ पूर्ण दिवस मोफत वाढवा — वेळ कमी झाल्यावर PaySpeak स्वतः बोलून आठवण देईल. आणि व्हिडिओ नको असतील, तर आमचा सगळ्यात स्वस्त प्रो प्लॅन (`₹99/महिना` किंवा `₹499/वर्ष`) घ्या — जाहिराती नाहीत आणि आणखी खास सुविधा मिळतील!"
 
 ### 4. Gujarati (`gu`)
-> "સરસ, તમારું સાઉન્ડબોક્સ તૈયાર છે! એક ખુશખબર — PaySpeak વાપરવું બિલકુલ મફત છે. દરરોજ બસ એપ ખોલો, એક નાની જાહેરાત જુઓ અને આખો એક દિવસ એપ મફત વાપરો. બીજા દિવસે ફરી એક નાની જાહેરાત જોઈને આખો દિવસ મફત વાપરો. અને જો તમારે કોઈ જાહેરાત ન જોવી હોય, તો તમે અમારો સૌથી સસ્તો પ્રો પ્લાન લઈ શકો છો — જેનાથી બધી જાહેરાતો બંધ થઈ જશે અને વધારાના ખાસ ફીચર્સ પણ મળશે!"
+> "સરસ, તમારું સાઉન્ડબોક્સ તૈયાર છે! ખુશખબર — PaySpeak બિલકુલ મફત છે. હમણાં શરૂ કરવા માટે બસ બટન દબાવો અને ૩ નાના વીડિયો જુઓ — પહેલીવાર તમને પૂરા ૭ દિવસ મફત મળશે! દરેક વીડિયો પછી એક ગોળ ભરાશે અને PaySpeak તમને અભિનંદન આપશે. આગળ જ્યારે પણ વધુ સમય જોઈએ, ગમે ત્યારે ૩ નાના વીડિયો જોઈને ૧ પૂરો દિવસ મફત ઉમેરો — સમય ઓછો થશે ત્યારે PaySpeak પોતે બોલીને યાદ અપાવશે. અને વીડિયો ન જોવા હોય તો સૌથી સસ્તો પ્રો પ્લાન (`₹99/મહિનો` કે `₹499/વર્ષ`) લો — કોઈ જાહેરાત નહીં અને વધારાના ફીચર્સ!"
 
 ### 5. Bengali (`bn`)
-> "দারুণ, আপনার সাউন্ডবক্স তৈরি! একটি দারুণ খবর — PaySpeak একদম বিনামূল্যে ব্যবহার করা যায়। প্রতিদিন শুধু অ্যাপটি খুলুন, একটি ছোট্ট বিজ্ঞাপন দেখুন আর পুরো এক দিন বিনামূল্যে ব্যবহার করুন। পরের দিন আবার একটি ছোট বিজ্ঞাপন দেখেই পুরো দিন ফ্রি চালাতে পারবেন। আর আপনি যদি কোনো বিজ্ঞাপন না দেখতে চান, তবে সবার চেয়ে কম দামে আমাদের প্রো প্ল্যান নিতে পারেন — এতে সব বিজ্ঞাপন বন্ধ হবে এবং আরও বাড়তি সুবিধা পাবেন!"
+> "দারুণ, আপনার সাউন্ডবক্স তৈরি! সুখবর — PaySpeak একদম ফ্রি। এখনই শুরু করতে শুধু বোতামে চাপ দিন আর ৩টি ছোট ভিডিও দেখুন — প্রথমবার আপনি পুরো ৭ দিন একদম ফ্রি পাবেন! প্রতিটি ভিডিওর পর একটি গোলক ভরবে আর PaySpeak আপনাকে অভিনন্দন জানাবে। পরে যখনই আরও দিন লাগবে, যেকোনো সময় ৩টি ছোট ভিডিও দেখে ১ পুরো দিন ফ্রি যোগ করুন — সময় কমে এলে PaySpeak নিজেই বলে মনে করিয়ে দেবে। আর ভিডিও না দেখতে চাইলে সবচেয়ে কম দামে প্রো প্ল্যান (`₹99/মাস` বা `₹499/বছর`) নিন — কোনো বিজ্ঞাপন নেই আর বাড়তি সুবিধা!"
 
 ### 6. Kannada (`kn`)
-> "ಶಹಬ್ಬಾಸ್, ನಿಮ್ಮ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಿದ್ಧವಾಗಿದೆ! ಒಂದು ಸಿಹಿ ಸುದ್ದಿ — PaySpeak ಸಂಪೂರ್ಣವಾಗಿ ಉಚಿತವಾಗಿದೆ. ಪ್ರತಿದಿನ ಆ್ಯಪ್ ತೆರೆಯಿರಿ, ಒಂದು ಸಣ್ಣ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು ಇಡೀ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಬಳಸಿ. ಮರುದಿನ ಮತ್ತೆ ಒಂದು ಸಣ್ಣ ಜಾಹೀರಾತು ನೋಡಿ ಇನ್ನೊಂದು ದಿನ ಉಚಿತವಾಗಿ ಬಳಸಿ. ನಿಮಗೆ ಜಾಹೀರಾತು ಬೇಡವೆಂದರೆ, ಎಲ್ಲಕ್ಕಿಂತ ಕಡಿಮೆ ಬೆಲೆಯ ನಮ್ಮ ಪ್ರೊ ಪ್ಲಾನ್ ತೆಗೆದುಕೊಳ್ಳಬಹುದು — ಜಾಹೀರಾತುಗಳು ಮಾಯವಾಗುತ್ತವೆ ಮತ್ತು ಹೆಚ್ಚುವರಿ ಸೌಲಭ್ಯಗಳೂ ಸಿಗುತ್ತವೆ!"
+> "ಶಹಬ್ಬಾಸ್, ನಿಮ್ಮ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಿದ್ಧವಾಗಿದೆ! ಸಿಹಿ ಸುದ್ದಿ — PaySpeak ಸಂಪೂರ್ಣ ಉಚಿತ. ಈಗಲೇ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಮತ್ತು ೩ ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ — ಮೊದಲ ಬಾರಿಗೆ ನಿಮಗೆ ಪೂರ್ತಿ ೭ ದಿನಗಳು ಉಚಿತವಾಗಿ ಸಿಗುತ್ತವೆ! ಪ್ರತಿ ವಿಡಿಯೋ ನಂತರ ಒಂದು ವೃತ್ತ ತುಂಬುತ್ತದೆ ಮತ್ತು PaySpeak ನಿಮಗೆ ಅಭಿನಂದನೆ ಹೇಳುತ್ತದೆ. ಮುಂದೆ ಯಾವಾಗ ಬೇಕಾದರೂ ೩ ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ ೧ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಸೇರಿಸಿಕೊಳ್ಳಿ — ಸಮಯ ಕಡಿಮೆಯಾದಾಗ PaySpeak ತಾನೇ ಮಾತಾಡಿ ನೆನಪಿಸುತ್ತದೆ. ವಿಡಿಯೋ ಬೇಡವೆಂದರೆ ಅತ್ಯಂತ ಕಡಿಮೆ ಬೆಲೆಯ ಪ್ರೊ ಪ್ಲಾನ್ (`₹99/ತಿಂಗಳು` ಅಥವಾ `₹499/ವರ್ಷ`) ತೆಗೆದುಕೊಳ್ಳಿ!"
 
 ### 7. Telugu (`te`)
-> "శభాష్, మీ సౌండ్‌బాక్స్ సిద్ధంగా ఉంది! ఒక మంచి వార్త — PaySpeak పూర్తిగా ఉచితం. రోజూ యాప్ ఓపెన్ చేసి, ఒక చిన్న ప్రకటన చూస్తే చాలు, రోజంతా ఉచితంగా వాడుకోవచ్చు. మరుసటి రోజు మళ్లీ ఒక చిన్న ప్రకటన చూసి ఇంకో రోజు ఉచితంగా వాడుకోండి. మీకు ప్రకటనలు వద్దనుకుంటే, అందరికంటే తక్కువ ధరలో ఉన్న మా ప్రో ప్లాన్ తీసుకోవచ్చు — ప్రకటనలన్నీ పోతాయి మరియు అదనపు ఫీచర్లు కూడా లభిస్తాయి!"
+> "శభాష్, మీ సౌండ్‌బాక్స్ సిద్ధంగా ఉంది! శుభవార్త — PaySpeak పూర్తిగా ఉచితం. ఇప్పుడే మొదలుపెట్టడానికి బటన్ నొక్కి 3 చిన్న వీడియోలు చూడండి — మొదటిసారి మీకు 7 పూర్తి రోజులు ఉచితంగా వస్తాయి! ప్రతి వీడియో తర్వాత ఒక వృత్తం నిండుతుంది మరియు PaySpeak మిమ్మల్ని అభినందిస్తుంది. తర్వాత ఎప్పుడైనా 3 చిన్న వీడియోలు చూసి 1 పూర్తి రోజు ఉచితంగా జోడించుకోండి — సమయం తగ్గినప్పుడు PaySpeak స్వయంగా చెప్పి గుర్తు చేస్తుంది. వీడియోలు వద్దనుకుంటే అందరికంటే తక్కువ ధరలో మా ప్రో ప్లాన్ (`₹99/నెల` లేదా `₹499/సంవత్సరం`) తీసుకోండి!"

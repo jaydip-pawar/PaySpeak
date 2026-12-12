@@ -25,10 +25,7 @@ import java.nio.LongBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.atomic.AtomicLong
-import java.util.concurrent.locks.ReentrantReadWriteLock
 import java.util.zip.ZipInputStream
-import kotlin.concurrent.read
-import kotlin.concurrent.write
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -104,7 +101,6 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     private val downloadManager = ModelDownloadManager.getInstance(context)
     private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
     private val loadLock = Any()
-    private val sessionRwLock = ReentrantReadWriteLock()
     private val trackLock = Any()
     private val cacheLock = Any()
     private val synthExecutor = Executors.newSingleThreadExecutor()
@@ -160,7 +156,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         chime: ChimeSound = ChimeSound.NONE,
         utteranceId: Long = 0L
     ): Boolean {
-        if (isCancelled(utteranceId) || synthExecutor.isShutdown) return false
+        if (isCancelled(utteranceId)) return false
         val voice = getOrLoadVoice(languageCode) ?: return false
         return try {
             val safeSpeed = speed.coerceIn(0.5f, 2.0f)
@@ -247,7 +243,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             if (nonSpaceMeaningful < 2) continue
             totalTokens += tokenIds.size
 
-            val out = runOnnxInference(voice, tokenIds, speed, speakerKey, vitsStyle, utteranceId) ?: continue
+            val out = runOnnxInference(voice, tokenIds, speed, speakerKey, vitsStyle) ?: continue
             if (out.waveform.isEmpty()) continue
 
             var cleaned = cleanAndTrimChunk(
@@ -316,11 +312,8 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         runCatching { synthExecutor.shutdownNow() }
         synchronized(cacheLock) { speechFloatCache.clear() }
         synchronized(loadLock) {
-            sessionRwLock.write {
-                val old = loadedVoice
-                loadedVoice = null
-                runCatching { old?.session?.close() }
-            }
+            runCatching { loadedVoice?.session?.close() }
+            loadedVoice = null
         }
     }
 
@@ -332,11 +325,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         return synchronized(loadLock) {
             loadedVoice?.let { if (it.artifactId == artifact.id) return@synchronized it }
             runCatching {
-                sessionRwLock.write {
-                    val old = loadedVoice
-                    loadedVoice = null
-                    runCatching { old?.session?.close() }
-                }
+                loadedVoice?.session?.close()
                 val modelFile = listOf("voice.int4.onnx", "voice.int8.onnx")
                     .map { File(dir, it) }
                     .firstOrNull { it.isFile && it.length() > 0L }
@@ -412,79 +401,75 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         tokenIds: LongArray,
         speed: Float,
         speakerKey: String?,
-        vitsStyle: VitsStyleProfile? = null,
-        utteranceId: Long = 0L
+        vitsStyle: VitsStyleProfile? = null
     ): InferenceOutput? {
-        return sessionRwLock.read {
-            if (isCancelled(utteranceId) || voice !== loadedVoice) return@read null
-            val inputNames = voice.session.inputNames
-            val inputs = LinkedHashMap<String, OnnxTensor>()
-            try {
-                val tokenKey = when {
-                    "input_ids" in inputNames -> "input_ids"
-                    "tokens" in inputNames -> "tokens"
-                    else -> null
-                }
-
-                if (tokenKey != null) {
-                    inputs[tokenKey] = OnnxTensor.createTensor(
-                        env,
-                        LongBuffer.wrap(tokenIds),
-                        longArrayOf(1L, tokenIds.size.toLong())
-                    )
-                    if ("style" in inputNames) {
-                        val style = voice.styleRowForLength(tokenIds.size, speakerKey)
-                        inputs["style"] = OnnxTensor.createTensor(
-                            env,
-                            FloatBuffer.wrap(style),
-                            longArrayOf(1L, style.size.toLong())
-                        )
-                    }
-                    if ("speed" in inputNames) {
-                        inputs["speed"] = OnnxTensor.createTensor(
-                            env,
-                            FloatBuffer.wrap(floatArrayOf(speed)),
-                            longArrayOf(1L)
-                        )
-                    }
-                } else {
-                    val inputName = inputNames.firstOrNull { it == "input" || it == "x" }
-                        ?: inputNames.firstOrNull()
-                        ?: "input"
-                    inputs[inputName] = OnnxTensor.createTensor(
-                        env,
-                        LongBuffer.wrap(tokenIds),
-                        longArrayOf(1L, tokenIds.size.toLong())
-                    )
-                    val lenName = inputNames.firstOrNull { "len" in it }
-                    if (lenName != null) {
-                        inputs[lenName] = OnnxTensor.createTensor(
-                            env,
-                            LongBuffer.wrap(longArrayOf(tokenIds.size.toLong())),
-                            longArrayOf(1L)
-                        )
-                    }
-                    if ("scales" in inputNames) {
-                        val style = vitsStyle ?: resolveVitsStyle(speakerKey)
-                        // Tempo-compensated pitch shift: generate at lengthScale * pitchRatio, then resample by 1/pitchRatio
-                        // -> natural deeper/brighter timbre at the EXACT requested speaking speed!
-                        val lengthScale = ((1.0f / speed) * style.pitchRatio).coerceIn(0.45f, 2.2f)
-                        inputs["scales"] = OnnxTensor.createTensor(
-                            env,
-                            FloatBuffer.wrap(floatArrayOf(style.noiseScale, lengthScale, style.noiseScaleW)),
-                            longArrayOf(3L)
-                        )
-                    }
-                }
-
-                voice.session.run(inputs).use { result ->
-                    val wav = flattenFloatOutput(result[0].value) ?: return@read null
-                    val durs = if (result.size() > 1) flattenLongOutput(result[1].value) else null
-                    InferenceOutput(wav, durs)
-                }
-            } finally {
-                inputs.values.forEach { runCatching { it.close() } }
+        val inputNames = voice.session.inputNames
+        val inputs = LinkedHashMap<String, OnnxTensor>()
+        try {
+            val tokenKey = when {
+                "input_ids" in inputNames -> "input_ids"
+                "tokens" in inputNames -> "tokens"
+                else -> null
             }
+
+            if (tokenKey != null) {
+                inputs[tokenKey] = OnnxTensor.createTensor(
+                    env,
+                    LongBuffer.wrap(tokenIds),
+                    longArrayOf(1L, tokenIds.size.toLong())
+                )
+                if ("style" in inputNames) {
+                    val style = voice.styleRowForLength(tokenIds.size, speakerKey)
+                    inputs["style"] = OnnxTensor.createTensor(
+                        env,
+                        FloatBuffer.wrap(style),
+                        longArrayOf(1L, style.size.toLong())
+                    )
+                }
+                if ("speed" in inputNames) {
+                    inputs["speed"] = OnnxTensor.createTensor(
+                        env,
+                        FloatBuffer.wrap(floatArrayOf(speed)),
+                        longArrayOf(1L)
+                    )
+                }
+            } else {
+                val inputName = inputNames.firstOrNull { it == "input" || it == "x" }
+                    ?: inputNames.firstOrNull()
+                    ?: "input"
+                inputs[inputName] = OnnxTensor.createTensor(
+                    env,
+                    LongBuffer.wrap(tokenIds),
+                    longArrayOf(1L, tokenIds.size.toLong())
+                )
+                val lenName = inputNames.firstOrNull { "len" in it }
+                if (lenName != null) {
+                    inputs[lenName] = OnnxTensor.createTensor(
+                        env,
+                        LongBuffer.wrap(longArrayOf(tokenIds.size.toLong())),
+                        longArrayOf(1L)
+                    )
+                }
+                if ("scales" in inputNames) {
+                    val style = vitsStyle ?: resolveVitsStyle(speakerKey)
+                    // Tempo-compensated pitch shift: generate at lengthScale * pitchRatio, then resample by 1/pitchRatio
+                    // -> natural deeper/brighter timbre at the EXACT requested speaking speed!
+                    val lengthScale = ((1.0f / speed) * style.pitchRatio).coerceIn(0.45f, 2.2f)
+                    inputs["scales"] = OnnxTensor.createTensor(
+                        env,
+                        FloatBuffer.wrap(floatArrayOf(style.noiseScale, lengthScale, style.noiseScaleW)),
+                        longArrayOf(3L)
+                    )
+                }
+            }
+
+            voice.session.run(inputs).use { result ->
+                val wav = flattenFloatOutput(result[0].value) ?: return null
+                val durs = if (result.size() > 1) flattenLongOutput(result[1].value) else null
+                return InferenceOutput(wav, durs)
+            }
+        } finally {
+            inputs.values.forEach { runCatching { it.close() } }
         }
     }
 
@@ -710,17 +695,6 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
         try {
             runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
-
-            // When chime is disabled, await synthesis BEFORE track.play() so AudioTrack starts full with zero underrun.
-            val preResolvedSpeech: FloatArray? = if (chimePcm.isEmpty() && !isCancelled(utteranceId)) {
-                cachedSpeechFloats ?: runCatching { speechFuture?.get() }.getOrNull() ?: FloatArray(0)
-            } else {
-                null
-            }
-            if (chimePcm.isEmpty() && (preResolvedSpeech == null || preResolvedSpeech.isEmpty() || isCancelled(utteranceId))) {
-                return
-            }
-
             track.play()
 
             // Phase 1 (t = 0ms): Immediately stream lead silence + chime while ONNX runs in background!
@@ -739,7 +713,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
             // Phase 2: Collect concurrently synthesized speech (usually already finished!) and stream seamlessly
             if (!isCancelled(utteranceId)) {
-                val speechFloats = preResolvedSpeech ?: cachedSpeechFloats ?: runCatching { speechFuture?.get() }.getOrNull() ?: FloatArray(0)
+                val speechFloats = cachedSpeechFloats ?: runCatching { speechFuture?.get() }.getOrNull() ?: FloatArray(0)
                 if (speechFloats.isNotEmpty() && !isCancelled(utteranceId)) {
                     val speechPcm = floatToPcm16(speechFloats, volume)
                     val tailPad = ShortArray((sampleRateHz * 320) / 1000)
@@ -764,9 +738,6 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 }
             }
         } finally {
-            if (isCancelled(utteranceId)) {
-                runCatching { speechFuture?.cancel(false) }
-            }
             runCatching { Process.setThreadPriority(prevPriority) }
             synchronized(trackLock) {
                 if (activeAudioTrack === track) {

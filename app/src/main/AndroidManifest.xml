@@ -54,6 +54,11 @@
 
         <property android:name="android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED" android:value="true" />
 
+        <!-- Google Mobile Ads (AdMob) App ID (defaults to Google test App ID until PAYSPEAK_ADMOB_APP_ID is set) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <!-- Per-app locale persistence for Android 8-12 (API 26-32) -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
@@ -121,6 +126,13 @@
         <receiver android:name=".services.PowerConnectionReceiver" android:enabled="true" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.POWER_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".services.TimeChangeReceiver" android:enabled="true" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 
