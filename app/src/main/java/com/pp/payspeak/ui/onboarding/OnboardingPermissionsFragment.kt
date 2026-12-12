@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.transition.TransitionManager
 import android.view.LayoutInflater
@@ -22,8 +23,10 @@ import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
+import com.pp.payspeak.utils.PreferenceManager
 
 class OnboardingPermissionsFragment : Fragment() {
 
@@ -43,19 +46,44 @@ class OnboardingPermissionsFragment : Fragment() {
     private lateinit var tvBadgeSms: View
     private lateinit var btnAllowAutostart: MaterialButton
 
+    private lateinit var prefs: PreferenceManager
     private var pendingOemAck = false
     private var askedPostNotifications = false
+    private var smsPromptStartMs = 0L
+    private var postNotifPromptStartMs = 0L
 
     private val smsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { refreshStates() }
+    ) { granted ->
+        if (!isAdded) return@registerForActivityResult
+        refreshStates()
+        val act = activity ?: return@registerForActivityResult
+        PermissionGuideBottomSheet.handleRuntimePermissionResult(
+            activity = act,
+            permission = Manifest.permission.RECEIVE_SMS,
+            granted = granted,
+            launchElapsedMs = smsPromptStartMs,
+            prefs = prefs,
+            blockedType = PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+        )
+    }
 
     private val postNotifLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
-        if (isAdded) {
-            com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(requireContext())
-            refreshStates()
+    ) { granted ->
+        if (!isAdded) return@registerForActivityResult
+        com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(requireContext())
+        refreshStates()
+        val act = activity ?: return@registerForActivityResult
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            PermissionGuideBottomSheet.handleRuntimePermissionResult(
+                activity = act,
+                permission = Manifest.permission.POST_NOTIFICATIONS,
+                granted = granted,
+                launchElapsedMs = postNotifPromptStartMs,
+                prefs = prefs,
+                blockedType = PermissionGuideBottomSheet.BlockedPermissionType.POST_NOTIFICATIONS
+            )
         }
     }
 
@@ -64,6 +92,7 @@ class OnboardingPermissionsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        prefs = PreferenceManager(requireContext())
         llContainer = view.findViewById(R.id.llOnboardPermContainer)
         tvProgressPill = view.findViewById(R.id.tvPermProgressPill)
         cardNotif = view.findViewById(R.id.cardPermNotif)
@@ -87,24 +116,23 @@ class OnboardingPermissionsFragment : Fragment() {
         listOf(btnNotif, btnBg, btnAllowAutostart, btnSms).forEach { it.applySpringPress() }
 
         btnNotif.setOnClickListener {
-            AppLanguageBottomSheet.showPermissionWalkthrough(
+            PermissionGuideBottomSheet.show(
                 context = requireContext(),
-                iconRes = R.drawable.ic_notifications_active,
-                title = getString(R.string.walkthrough_notif_title),
-                step1 = getString(R.string.walkthrough_notif_step1),
-                step2 = getString(R.string.walkthrough_notif_step2),
-                step3 = getString(R.string.walkthrough_notif_step3),
-                buttonLabel = getString(R.string.walkthrough_open_settings)
-            ) {
-                runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-            }
+                type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
+            )
         }
 
         btnBg.setOnClickListener {
-            runCatching {
+            val ok = runCatching {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                     data = Uri.parse("package:${requireContext().packageName}")
                 })
+            }.isSuccess
+            if (!ok) {
+                PermissionGuideBottomSheet.show(
+                    context = requireContext(),
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                )
             }
         }
 
@@ -124,7 +152,16 @@ class OnboardingPermissionsFragment : Fragment() {
         }
 
         btnSms.setOnClickListener {
-            smsLauncher.launch(Manifest.permission.RECEIVE_SMS)
+            val act = activity ?: return@setOnClickListener
+            if (PermissionGuideBottomSheet.isPermanentlyDenied(act, Manifest.permission.RECEIVE_SMS, prefs)) {
+                PermissionGuideBottomSheet.show(
+                    context = act,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+                )
+            } else {
+                smsPromptStartMs = SystemClock.elapsedRealtime()
+                smsLauncher.launch(Manifest.permission.RECEIVE_SMS)
+            }
         }
 
         cardNotif.setOnClickListener { toggleBody(llBodyNotif) }
@@ -146,16 +183,19 @@ class OnboardingPermissionsFragment : Fragment() {
 
     private fun requestPostNotificationsIfNeeded() {
         if (askedPostNotifications || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val ctx = requireContext()
-        if (!PermissionStatusHelper.isNotificationListenerGranted(ctx)) return
+        val act = activity ?: return
+        if (!PermissionStatusHelper.isNotificationListenerGranted(act)) return
         val granted = ContextCompat.checkSelfPermission(
-            ctx,
+            act,
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
-        if (!granted) {
-            askedPostNotifications = true
-            runCatching { postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        if (granted) return
+        if (PermissionGuideBottomSheet.isPermanentlyDenied(act, Manifest.permission.POST_NOTIFICATIONS, prefs)) {
+            return
         }
+        askedPostNotifications = true
+        postNotifPromptStartMs = SystemClock.elapsedRealtime()
+        runCatching { postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
     }
 
     private fun toggleBody(target: View) {

@@ -296,7 +296,7 @@
                     </com.google.android.material.chip.ChipGroup>
                 </HorizontalScrollView>
 
-                <!-- Voice Style (Personas) -->
+                <!-- Voice Speaker (Personas) -->
                 <LinearLayout
                     android:id="@+id/llVoicePersonaSection"
                     android:layout_width="match_parent"
@@ -326,26 +326,34 @@
                     </HorizontalScrollView>
                 </LinearLayout>
 
-                <!-- Announce Sender Name -->
+                <!-- Studio Sound Style (Natural / Loud Box PRO / Warm PRO / Clear PRO) -->
                 <LinearLayout
+                    android:id="@+id/llSoundStyleSection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_marginTop="14dp"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/voice_announce_sender_title"
+                        android:text="@string/voice_sound_style_title"
                         android:textAppearance="@style/TextAppearance.PaySpeak.LabelLarge" />
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchAnnounceSender"
-                        style="@style/Widget.PaySpeak.Switch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupSoundStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleLine="true"
+                            app:singleSelection="true" />
+                    </HorizontalScrollView>
                 </LinearLayout>
 
                 <!-- Voice Speed -->

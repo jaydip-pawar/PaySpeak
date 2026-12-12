@@ -4,11 +4,11 @@ into `backend/releases/live/` so PaySpeak serves ALL voices from your own OTA se
 with ZERO runtime dependency on third-party repositories.
 
 Licenses (strictly commercial-safe, zero GPL espeak-ng, zero CC-BY-NC):
-- English (4 personas bundled in APK): KittenML/kitten-tts-2-nano (Apache-2.0)
-- Hindi   (4 personas OTA ~10 MB):     KittenML/kitten-tts-2-nano (Apache-2.0)
-- Marathi, Gujarati, Bengali, Kannada, Telugu (OTA ~25-35 MB INT8):
+- English (10 personas bundled in APK): KittenML/kitten-tts-2-nano INT8 (Apache-2.0)
+- Hindi   (4 personas OTA ~16.4 MB):    KittenML/kitten-tts-2-nano INT8 (Apache-2.0)
+- Indian English HD & Marathi, Gujarati, Bengali, Kannada, Telugu Female + PRO Male (OTA ~60 MB):
     IISc Bengaluru SPIRE Lab SYSPIN VITS ONNX via codebucketsolutions/bolo-syspin-*
-    (Weights: MIT, Corpus: CC-BY-4.0, pure character input — zero espeak-ng)
+    (Weights: MIT, Corpus: CC-BY-4.0, FP32 HiFi-GAN vocoder, pure character input — zero espeak-ng)
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import shutil
 import time
 import urllib.request
@@ -69,8 +68,57 @@ SYSPIN_PACKS: List[Dict[str, Any]] = [
         "id": "voice_te_in_v1",
         "version": "v2",
         "language": "te",
+        "cli_key": "te",
         "repo": "codebucketsolutions/bolo-syspin-telugu-female",
-        "smoke_text": "ఐదు వందల రూపాయలు స్వీకరించబడింది.",
+        "smoke_text": "ఐదు వందల రూపాయలు జమ అయ్యాయి.",
+    },
+    {
+        "id": "voice_en_indian_v1",
+        "version": "v1",
+        "language": "en",
+        "cli_key": "en_indian",
+        "repo": "codebucketsolutions/bolo-syspin-english-female",
+        "smoke_text": "five hundred rupees credited on phonepe.",
+    },
+    {
+        "id": "voice_mr_male_v1",
+        "version": "v1",
+        "language": "mr",
+        "cli_key": "mr_male",
+        "repo": "codebucketsolutions/bolo-syspin-marathi-male",
+        "smoke_text": "पाचशे रुपये जमा झाले.",
+    },
+    {
+        "id": "voice_gu_male_v1",
+        "version": "v1",
+        "language": "gu",
+        "cli_key": "gu_male",
+        "repo": "codebucketsolutions/bolo-syspin-gujarati-male",
+        "smoke_text": "પાંચ સો રૂપિયા જમા થયા.",
+    },
+    {
+        "id": "voice_bn_male_v1",
+        "version": "v1",
+        "language": "bn",
+        "cli_key": "bn_male",
+        "repo": "codebucketsolutions/bolo-syspin-bengali-male",
+        "smoke_text": "পাঁচশো টাকা জমা হয়েছে.",
+    },
+    {
+        "id": "voice_kn_male_v1",
+        "version": "v1",
+        "language": "kn",
+        "cli_key": "kn_male",
+        "repo": "codebucketsolutions/bolo-syspin-kannada-male",
+        "smoke_text": "ಐನೂರು ರೂಪಾಯಿ ಜಮಾ ಆಗಿದೆ.",
+    },
+    {
+        "id": "voice_te_male_v1",
+        "version": "v1",
+        "language": "te",
+        "cli_key": "te_male",
+        "repo": "codebucketsolutions/bolo-syspin-telugu-male",
+        "smoke_text": "ఐదు వందల రూపాయలు జమ అయ్యాయి.",
     },
 ]
 
@@ -144,13 +192,13 @@ def smoke_test_vits(onnx_path: Path, tokens_path: Path, meta: Dict[str, Any], te
 
 def build_hindi_kitten_pack(live_dir: Path) -> Dict[str, Any]:
     artifact_id = "voice_hi_in_v1"
-    version = "v2"
-    print(f"\n==> Building {artifact_id} ({version}) from KittenTTS 2 Nano Hindi (Apache-2.0)...")
+    version = "v3"
+    print(f"\n==> Building {artifact_id} ({version}) from KittenTTS 2 Nano Hindi INT8 HD (Apache-2.0)...")
     work = CACHE_DIR / artifact_id
     work.mkdir(parents=True, exist_ok=True)
 
     files = [
-        (f"{KITTEN_BASE}/kitten_tts_2_nano_hi_int4.onnx", work / "voice.int4.onnx"),
+        (f"{KITTEN_BASE}/kitten_tts_2_nano_hi.onnx", work / "voice.onnx"),
         (f"{KITTEN_BASE}/voices_hi.npz", work / "voices.npz"),
         (f"{KITTEN_BASE}/vocab.json", work / "vocab.json"),
     ]
@@ -161,8 +209,9 @@ def build_hindi_kitten_pack(live_dir: Path) -> Dict[str, Any]:
         "architecture": "kitten_tts_v2",
         "language": "hi",
         "sample_rate": 24000,
-        "speakers": ["priya", "ananya", "arjun", "vikram"],
+        "speakers": ["priya", "arjun", "ananya", "vikram"],
         "default_speaker": "priya",
+        "quantization": "int8",
         "license": "Apache-2.0",
     }
     meta_path = work / "voice_meta.json"
@@ -172,7 +221,7 @@ def build_hindi_kitten_pack(live_dir: Path) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     zip_path = out_dir / f"{artifact_id}.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(work / "voice.int4.onnx", arcname="voice.int4.onnx")
+        zf.write(work / "voice.onnx", arcname="voice.onnx")
         zf.write(work / "voices.npz", arcname="voices.npz")
         zf.write(work / "vocab.json", arcname="vocab.json")
         zf.write(meta_path, arcname="voice_meta.json")
@@ -190,7 +239,7 @@ def build_hindi_kitten_pack(live_dir: Path) -> Dict[str, Any]:
 
 
 def build_english_bundled_personas() -> None:
-    """Packs 4 distinct Apache-2.0 English personas (serena, max, otis, danny) into bundled voices.npz."""
+    """Packs ALL 10 Apache-2.0 English studio speakers into bundled voices.npz."""
     en_assets_dir = PROJECT_ROOT / "app" / "src" / "main" / "assets" / "models" / "voice_en_in_v1"
     if not en_assets_dir.is_dir():
         print("Skipping English bundled persona update: assets dir missing")
@@ -200,14 +249,15 @@ def build_english_bundled_personas() -> None:
     full_npz = work / "voices_en.npz"
     download_file(f"{KITTEN_BASE}/voices_en.npz", full_npz)
 
-    wanted = ["serena", "max", "otis", "danny"]
     subset_path = en_assets_dir / "voices.npz"
+    packed = []
     with zipfile.ZipFile(full_npz, "r") as zin, zipfile.ZipFile(subset_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
         for info in zin.infolist():
-            stem = Path(info.filename).stem.lower()
-            if stem in wanted:
+            if info.filename.endswith(".npy"):
+                stem = Path(info.filename).stem.lower()
                 zout.writestr(f"{stem}.npy", zin.read(info.filename))
-    print(f"Updated bundled English multi-persona pack: {subset_path} ({subset_path.stat().st_size / 1024:.1f} KB, voices={wanted})")
+                packed.append(stem)
+    print(f"Updated bundled English 10-speaker pack: {subset_path} ({subset_path.stat().st_size / 1024:.1f} KB, voices={packed})")
 
 
 def build_syspin_pack(spec: Dict[str, Any], live_dir: Path, rebuild: bool = False) -> Dict[str, Any]:
@@ -321,7 +371,7 @@ def main() -> None:
         "--langs",
         type=str,
         default="en,hi,mr,gu,bn,kn,te",
-        help="Comma-separated languages to build (en updates bundled personas; hi,mr,gu,bn,kn,te build OTA zips)",
+        help="Comma-separated packs to build (en, hi, en_indian, mr, mr_male, gu, gu_male, bn, bn_male, kn, kn_male, te, te_male)",
     )
     parser.add_argument(
         "--rebuild",
@@ -338,7 +388,8 @@ def main() -> None:
     if "hi" in selected:
         manifest_entries.append(build_hindi_kitten_pack(args.live_dir))
     for spec in SYSPIN_PACKS:
-        if spec["language"] in selected:
+        key = spec.get("cli_key", spec["language"])
+        if key in selected or spec["id"] in selected:
             manifest_entries.append(build_syspin_pack(spec, args.live_dir, rebuild=args.rebuild))
 
     if manifest_entries:

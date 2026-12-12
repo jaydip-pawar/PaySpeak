@@ -38,10 +38,6 @@
     <string name="onboard_perm_subtitle">स्क्रीन लॉक असतानाही कोणतेही पेमेंट चुकू नये म्हणून या परवानग्या द्या.</string>
     <string name="onboard_perm_progress_pill">%2$d पैकी %1$d सुरू</string>
     <string name="onboard_perm_privacy_note">तुमची पेमेंट माहिती फक्त तुमच्या फोनमध्ये सुरक्षित राहते.</string>
-    <string name="walkthrough_notif_title">पुढील स्क्रीनवर ३ सोप्या पायऱ्या</string>
-    <string name="walkthrough_notif_step1">यादीत “PaySpeak” शोधा</string>
-    <string name="walkthrough_notif_step2">स्विच चालू करा आणि परवानगी द्या</string>
-    <string name="walkthrough_notif_step3">परत येण्यासाठी मागे दाबा</string>
     <string name="walkthrough_open_settings">फोन सेटिंग्ज उघडा</string>
 
     <string name="onboard_ready_title">तुम्ही पूर्णपणे तयार आहात!</string>
@@ -140,7 +136,7 @@
     <string name="voice_screen_title">आवाज व ध्वनी</string>
     <string name="voice_tap_to_test">आवाज तपासण्यासाठी दाबा</string>
     <string name="voice_language_label">आवाजाची भाषा</string>
-    <string name="voice_change_languages">बदला (7) ›</string>
+    <string name="voice_change_languages">बदला ›</string>
     <string name="voice_packs_section_title">आवाजाच्या भाषा</string>
     <string name="voice_packs_sheet_subtitle">तुमची आवडती भाषा डाउनलोड करून सक्रिय करा</string>
     <string name="voice_announce_mode_title">कोणते पेमेंट बोलून सांगावे</string>
@@ -155,13 +151,11 @@
     <string name="chime_cash_register">कॅश बॉक्स</string>
     <string name="chime_soft_ding">सौम्य टोन</string>
     <string name="chime_none">बंद</string>
-    <string name="voice_persona_title">आवाज शैली</string>
-    <string name="voice_announce_sender_title">पाठवणाऱ्याचे नाव सांगा</string>
+    <string name="voice_persona_title">आवाज निवडा</string>
     <string name="voice_speed_label">बोलण्याचा वेग</string>
     <string name="voice_volume_label">आवाजाची पातळी</string>
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">आवाज तपासा</string>
-    <string name="voice_sample_sender">राहुल</string>
     <string name="pack_btn_download">डाउनलोड</string>
     <string name="pack_btn_pause">थांबवा</string>
     <string name="pack_btn_resume">पुन्हा सुरू करा</string>
@@ -406,4 +400,37 @@
     <string name="pro_test_checkout_pay_cta">%1$s भरा आणि प्रो सुरू करा</string>
     <string name="pro_test_checkout_processing">PaySpeak Pro सुरू होत आहे…</string>
     <string name="pro_test_checkout_note">डीबग टेस्ट पेमेंट — पडताळणीसाठी सर्व प्रो सुविधा लगेच सुरू होतील.</string>
+
+    <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
+    <string name="voice_sound_style_title">साउंड स्टाइल</string>
+    <string name="voice_sound_style_natural">नैसर्गिक</string>
+    <string name="voice_sound_style_soundbox">मोठा बॉक्स</string>
+    <string name="voice_sound_style_warm">मृदू</string>
+    <string name="voice_sound_style_broadcast">स्पष्ट</string>
+    <string name="perm_guide_replay_voice">आवाजात ऐका</string>
+    <string name="perm_guide_open_settings">अ‍ॅप सेटिंग्ज उघडा</string>
+    <string name="perm_guide_sms_title">सेटिंग्जमध्ये बँक SMS सुरू करा</string>
+    <string name="perm_guide_sms_subtitle">फोनने परवानगी पॉप-अप थांबवले आहे. या 3 सोप्या पायऱ्या करा:</string>
+    <string name="perm_guide_sms_step1">खाली अ‍ॅप सेटिंग्ज उघडा वर टॅप करा</string>
+    <string name="perm_guide_sms_step2">परवानग्या (Permissions) → SMS निवडा</string>
+    <string name="perm_guide_sms_step3">परवानगी द्या (Allow) निवडा आणि मागे या</string>
+    <string name="perm_guide_sms_spoken">बँक एस एम एस सुरू करण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्या मध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.</string>
+    <string name="perm_guide_post_notif_title">सेटिंग्जमध्ये सूचना सुरू करा</string>
+    <string name="perm_guide_post_notif_subtitle">मोफत वेळ संपण्यापूर्वी आठवण देण्यासाठी सूचना सुरू ठेवा.</string>
+    <string name="perm_guide_post_notif_step1">खाली अ‍ॅप सेटिंग्ज उघडा वर टॅप करा</string>
+    <string name="perm_guide_post_notif_step2">सूचनांना परवानगी द्या हे बटण सुरू करा</string>
+    <string name="perm_guide_post_notif_step3">पेस्पीकवर परत येण्यासाठी मागे जा</string>
+    <string name="perm_guide_post_notif_spoken">सूचना सुरू करण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.</string>
+    <string name="perm_guide_listener_title">पेमेंट अलर्ट परवानगी सुरू करा</string>
+    <string name="perm_guide_listener_subtitle">यूपीआय पेमेंट ऐकण्यासाठी या 3 सोप्या पायऱ्या करा:</string>
+    <string name="perm_guide_listener_step1">यादीमध्ये PaySpeak शोधा आणि त्यावर टॅप करा</string>
+    <string name="perm_guide_listener_step2">बटण सुरू करा आणि परवानगी द्या (Allow) दाबा</string>
+    <string name="perm_guide_listener_step3">बटण बंद असल्यास: अ‍ॅप माहिती → ⋮ मेनू → प्रतिबंधित सेटिंग्जला परवानगी द्या</string>
+    <string name="perm_guide_listener_spoken">पेमेंटचा आवाज ऐकण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.</string>
+    <string name="perm_guide_battery_title">बॅकग्राउंड सुरू राहण्याची परवानगी</string>
+    <string name="perm_guide_battery_subtitle">स्क्रीन बंद असतानाही पेमेंट बोलण्यासाठी हे सुरू ठेवा.</string>
+    <string name="perm_guide_battery_step1">खाली अ‍ॅप सेटिंग्ज उघडा वर टॅप करा</string>
+    <string name="perm_guide_battery_step2">बॅटरी (Battery) पर्यायावर टॅप करा</string>
+    <string name="perm_guide_battery_step3">कोणतेही बंधन नाही (Unrestricted) निवडा आणि मागे या</string>
+    <string name="perm_guide_battery_spoken">स्क्रीन बंद असतानाही आवाज येण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा, बॅटरी उघडून अनरिस्ट्रिक्टेड निवडा आणि मागे या.</string>
 </resources>

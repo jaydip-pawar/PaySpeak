@@ -5,10 +5,12 @@ import android.content.SharedPreferences
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.LanguageManager
+import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.pass.PassSnapshot
 import com.pp.payspeak.core.pass.PassStatus
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.core.speech.SpeechEngine
+import com.pp.payspeak.core.speech.VoiceSoundStyle
 import com.pp.payspeak.model.PaymentEvent
 import com.pp.payspeak.model.PaymentSource
 import com.pp.payspeak.utils.DebugLogger
@@ -82,34 +84,84 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
             val activeLang = languageManager.getCurrentLanguage().code
-            speechEngine.preloadVoice(activeLang)
+            val activePack = resolveAllowedPackId(activeLang)
+            speechEngine.preloadVoice(activeLang, activePack)
         }
     }
 
-    fun preloadVoice(languageCode: String) {
+    fun preloadVoice(languageCode: String, packId: String? = null) {
         controllerScope.launch(Dispatchers.IO) {
-            speechEngine.preloadVoice(languageCode)
+            val resolvedPack = packId ?: resolveAllowedPackId(languageCode)
+            speechEngine.preloadVoice(languageCode, resolvedPack)
         }
     }
 
-    fun hasVoicePackFor(languageCode: String): Boolean = speechEngine.hasVoicePackFor(languageCode)
+    fun hasVoicePackFor(languageCode: String, packId: String? = null): Boolean =
+        speechEngine.hasVoicePackFor(languageCode, packId ?: resolveAllowedPackId(languageCode))
+
+    fun invalidateVoiceCache() {
+        speechEngine.invalidateVoiceCache()
+    }
 
     fun stopPreviews() {
         speechEngine.stopPreviews()
     }
 
+    private fun resolveAllowedPackId(languageCode: String): String? {
+        val isPro = FeatureFlags.hasProAccess(preferenceManager)
+        val desired = ModelCatalog.resolveVoicePack(
+            languageCode = languageCode,
+            preferredPackId = preferenceManager.getVoicePackId(languageCode),
+            isProUser = isPro
+        )
+        return if (desired != null && speechEngine.isPackInstalled(desired.id)) {
+            desired.id
+        } else {
+            ModelCatalog.voicePackForLanguage(languageCode)?.id
+        }
+    }
+
+    private fun resolveAllowedSpeaker(languageCode: String, packId: String?): String? {
+        val isPro = FeatureFlags.hasProAccess(preferenceManager)
+        val pack = packId?.let { ModelCatalog.findById(it) } ?: ModelCatalog.voicePackForLanguage(languageCode)
+        val saved = if (pack != null) {
+            preferenceManager.getVoiceSpeakerForPack(pack.id, languageCode)
+        } else {
+            preferenceManager.getVoiceSpeaker(languageCode)
+        }
+        val matched = pack?.personas?.firstOrNull { it.key.equals(saved, ignoreCase = true) }
+        return if (matched != null && (!matched.isPro || isPro)) {
+            matched.key
+        } else {
+            pack?.personas?.firstOrNull { !it.isPro }?.key ?: pack?.preferredVoiceKey
+        }
+    }
+
+    private fun resolveAllowedSoundStyle(): VoiceSoundStyle {
+        val saved = preferenceManager.getVoiceSoundStyle()
+        return if (saved.isPro && !FeatureFlags.hasProAccess(preferenceManager)) {
+            VoiceSoundStyle.NATURAL
+        } else {
+            saved
+        }
+    }
+
     private fun syncPreferencesToEngines() {
         val preferred = preferenceManager.getLanguage()
-        val effective = if (speechEngine.hasVoicePackFor(preferred.code)) {
+        val preferredPack = resolveAllowedPackId(preferred.code)
+        val effective = if (speechEngine.hasVoicePackFor(preferred.code, preferredPack)) {
             preferred
         } else {
-            com.pp.payspeak.core.language.Language.ENGLISH
+            Language.ENGLISH
         }
+        val effectivePack = resolveAllowedPackId(effective.code)
         languageManager.setLanguage(effective)
         speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
         speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
         speechEngine.setChimeSound(preferenceManager.getChimeSound())
-        speechEngine.setVoiceSpeaker(preferenceManager.getVoiceSpeaker(effective.code))
+        speechEngine.setVoicePackId(effectivePack)
+        speechEngine.setVoiceSpeaker(resolveAllowedSpeaker(effective.code, effectivePack))
+        speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
     }
 
     /**
@@ -168,7 +220,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
 
         // SMS path: short grace window so a richer UPI Notification arriving within 900ms
-        // supersedes SMS cleanly with app name + sender.
+        // supersedes SMS cleanly with app name.
         val smsJob = controllerScope.launch(Dispatchers.IO) {
             delay(SMS_GRACE_WINDOW_MS)
             val stillPending = synchronized(pendingLock) {
@@ -215,22 +267,25 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     ) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
-            val hasRequested = speechEngine.hasVoicePackFor(languageCode)
-            val (effectiveText, effectiveLang) = if (hasRequested) {
-                text to languageCode
+            val requestedPack = resolveAllowedPackId(languageCode)
+            val hasRequested = speechEngine.hasVoicePackFor(languageCode, requestedPack)
+            val (effectiveText, effectiveLang, effectivePack) = if (hasRequested) {
+                Triple(text, languageCode, requestedPack)
             } else {
                 val safeText = englishFallbackText
                     ?: if (com.pp.payspeak.core.speech.PhoneticG2p.containsIndicScript(text)) {
-                        "Received 500 rupees on PhonePe"
+                        "500 rupees credited on PhonePe"
                     } else {
                         text
                     }
-                safeText to com.pp.payspeak.core.language.Language.ENGLISH.code
+                Triple(safeText, Language.ENGLISH.code, resolveAllowedPackId(Language.ENGLISH.code))
             }
             speechEngine.announcePayment(
                 announcement = effectiveText,
                 language = effectiveLang,
-                speakerKey = preferenceManager.getVoiceSpeaker(effectiveLang),
+                speakerKey = resolveAllowedSpeaker(effectiveLang, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
                 playChime = playChime,
                 interruptPrevious = true,
                 isPreview = true,
@@ -281,10 +336,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     if (debitCount > 0) "Today you received $creditRs rupees from $creditCount payments, and sent $debitRs rupees."
                     else "Today you received a total of $creditRs rupees from $creditCount payments."
             }
+            val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = summaryText,
                 language = lang.code,
-                speakerKey = preferenceManager.getVoiceSpeaker(lang.code),
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
                 playChime = true,
                 interruptPrevious = true,
                 isPreview = true,
@@ -349,10 +407,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                         else "Congratulations! Watch 1 more video advertisement to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
                 }
             }
+            val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = phrase,
                 language = lang.code,
-                speakerKey = preferenceManager.getVoiceSpeaker(lang.code),
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
                 playChime = daysAdded > 0,
                 interruptPrevious = true,
                 isPreview = true
@@ -399,10 +460,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     else -> "Your free time has ended. Press the button and watch 3 video advertisements to get 1 full day free!"
                 }
             }
+            val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = phrase,
                 language = lang.code,
-                speakerKey = preferenceManager.getVoiceSpeaker(lang.code),
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
                 playChime = false,
                 interruptPrevious = true,
                 isPreview = true
@@ -424,10 +488,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 Language.TELUGU -> "అభినందనలు! పేస్పీక్ ప్రో యాక్టివ్ అయింది. ఇప్పుడు ప్రకటనలు లేకుండా అన్ని ఫీచర్లు పని చేస్తాయి."
                 else -> "Congratulations! PaySpeak Pro is now active. Enjoy uninterrupted ad-free voice alerts!"
             }
+            val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = phrase,
                 language = lang.code,
-                speakerKey = preferenceManager.getVoiceSpeaker(lang.code),
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
                 playChime = true,
                 interruptPrevious = true,
                 isPreview = true
@@ -522,23 +589,24 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
 
         syncPreferencesToEngines()
-        val announceSender = preferenceManager.isAnnounceSenderEnabled()
-        val displaySender = if (announceSender) event.sender else ""
-        val displayApp = if (event.appName.name.equals("UNKNOWN", ignoreCase = true)) {
-            ""
-        } else {
+        // Speak ONLY app name (when read via notification) + amount + credited/debited — NEVER sender name!
+        val displayApp = if (event.source == PaymentSource.NOTIFICATION &&
+            !event.appName.name.equals("UNKNOWN", ignoreCase = true)
+        ) {
             languageManager.getAppNameInCurrentLanguage(event.appName.name)
+        } else {
+            ""
         }
 
         val baseAnnouncement = when {
             event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT && event.source == PaymentSource.SMS ->
-                languageManager.formatDebitSmsAnnouncement(event.amount, displaySender)
+                languageManager.formatDebitSmsAnnouncement(event.amount)
             event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT ->
-                languageManager.formatDebitAnnouncement(event.amount, displayApp, displaySender)
+                languageManager.formatDebitAnnouncement(event.amount, displayApp)
             event.source == PaymentSource.SMS ->
-                languageManager.formatSmsAnnouncement(event.amount, displaySender)
+                languageManager.formatSmsAnnouncement(event.amount)
             else ->
-                languageManager.formatAnnouncement(event.amount, displayApp, displaySender)
+                languageManager.formatAnnouncement(event.amount, displayApp)
         }
         val shopPrefix = if (
             FeatureFlags.hasProAccess(preferenceManager) &&
@@ -578,13 +646,16 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
 
         val langCode = lang.code
+        val effectivePack = resolveAllowedPackId(langCode)
         DebugLogger.logLanguageSelection(langCode, announcement.length)
         DebugLogger.logSpeechStart(langCode, announcement.length)
 
         speechEngine.announcePayment(
             announcement = announcement,
             language = langCode,
-            speakerKey = preferenceManager.getVoiceSpeaker(langCode),
+            speakerKey = resolveAllowedSpeaker(langCode, effectivePack),
+            packId = effectivePack,
+            soundStyle = resolveAllowedSoundStyle(),
             playChime = true,
             interruptPrevious = interruptPrevious,
             isPreview = isPreview

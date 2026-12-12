@@ -20,17 +20,35 @@
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp">
 
-        <TextView
-            android:id="@+id/tvPackTitle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingEnd="10dp"
-            android:textColor="@color/md_theme_onSurface"
-            android:textSize="14.5sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:paddingStart="0dp"
+            android:paddingEnd="10dp">
+
+            <TextView
+                android:id="@+id/tvPackTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPackSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="11.5sp"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <!-- Download / Pause+CircularProgress / Resume control -->
         <FrameLayout

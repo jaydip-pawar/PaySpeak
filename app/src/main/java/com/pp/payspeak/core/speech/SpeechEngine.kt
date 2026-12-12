@@ -39,6 +39,8 @@ class SpeechEngine(private val context: Context) {
         val text: String,
         val language: String,
         val speakerKey: String?,
+        val packId: String?,
+        val soundStyle: VoiceSoundStyle,
         val playChime: Boolean,
         val chimeOverride: ChimeSound? = null,
         val isPreview: Boolean = false,
@@ -57,6 +59,8 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var volume: Float = 0.85f
     @Volatile private var chimeSound: ChimeSound = ChimeSound.BELL
     @Volatile private var activeSpeakerKey: String? = null
+    @Volatile private var activePackId: String? = null
+    @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
     private val neuralExecutor = Executors.newSingleThreadExecutor()
@@ -80,12 +84,19 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    fun hasVoicePackFor(languageCode: String): Boolean =
-        neuralVoiceEngine.hasVoicePackFor(languageCode)
+    fun isPackInstalled(packId: String): Boolean =
+        neuralVoiceEngine.isPackInstalled(packId)
 
-    fun preloadVoice(languageCode: String) {
+    fun invalidateVoiceCache() {
+        neuralVoiceEngine.invalidateLoadedVoice()
+    }
+
+    fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean =
+        neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
+
+    fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
         if (!isReleased) {
-            neuralVoiceEngine.preloadVoice(languageCode)
+            neuralVoiceEngine.preloadVoice(languageCode, preferredPackId)
         }
     }
 
@@ -93,6 +104,8 @@ class SpeechEngine(private val context: Context) {
         announcement: String,
         language: String = Language.ENGLISH.code,
         speakerKey: String? = activeSpeakerKey,
+        packId: String? = activePackId,
+        soundStyle: VoiceSoundStyle = activeSoundStyle,
         playChime: Boolean = true,
         interruptPrevious: Boolean = false,
         isPreview: Boolean = false,
@@ -110,6 +123,8 @@ class SpeechEngine(private val context: Context) {
             text = announcement,
             language = language,
             speakerKey = speakerKey,
+            packId = packId,
+            soundStyle = soundStyle,
             playChime = playChime,
             isPreview = isPreview,
             onComplete = onComplete
@@ -125,6 +140,8 @@ class SpeechEngine(private val context: Context) {
             text = "",
             language = Language.ENGLISH.code,
             speakerKey = null,
+            packId = null,
+            soundStyle = VoiceSoundStyle.NATURAL,
             playChime = true,
             chimeOverride = chime,
             isPreview = true,
@@ -219,10 +236,9 @@ class SpeechEngine(private val context: Context) {
                             chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
                         }
                     } else {
-                        val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language)
+                        val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language, task.packId)
                         val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
-                        // PhoneticG2p now universally transliterates embedded Indic names into Roman/Misaki
-                        // for English and across all Indian scripts for regional voices — zero dropped names!
+                        val effectivePackId = if (hasRequestedPack) task.packId else null
                         neuralVoiceEngine.synthesizeAndPlay(
                             text = task.text,
                             languageCode = effectiveLang,
@@ -231,7 +247,9 @@ class SpeechEngine(private val context: Context) {
                             audioAttributes = speechAudioAttributes,
                             speakerKey = task.speakerKey,
                             chime = effectiveChime,
-                            utteranceId = task.id
+                            utteranceId = task.id,
+                            preferredPackId = effectivePackId,
+                            soundStyle = task.soundStyle
                         )
                     }
                 } catch (e: Exception) {
@@ -412,4 +430,6 @@ class SpeechEngine(private val context: Context) {
     fun setVolume(v: Float) { volume = v.coerceIn(0.0f, 1.0f) }
     fun setChimeSound(chime: ChimeSound) { chimeSound = chime }
     fun setVoiceSpeaker(speakerKey: String?) { activeSpeakerKey = speakerKey?.takeIf { it.isNotBlank() } }
+    fun setVoicePackId(packId: String?) { activePackId = packId?.takeIf { it.isNotBlank() } }
+    fun setVoiceSoundStyle(style: VoiceSoundStyle) { activeSoundStyle = style }
 }

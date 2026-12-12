@@ -16,7 +16,6 @@ class PreferenceManager(context: Context) {
         private const val KEY_LANGUAGE_SELECTED = "language_selected"
         private const val KEY_TTS_SPEED = "tts_speed"
         private const val KEY_VOICE_VOLUME = "voice_volume"
-        private const val KEY_ANNOUNCE_SENDER = "announce_sender"
         private const val KEY_ANNOUNCEMENT_MODE = "announcement_mode"
         private const val KEY_USE_ONNX_NER = "use_onnx_ner"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
@@ -28,6 +27,10 @@ class PreferenceManager(context: Context) {
         private const val KEY_INSTALL_ID = "anon_install_id"
         private const val KEY_CHIME_SOUND = "chime_sound"
         private const val KEY_SPEAKER_PREFIX = "voice_speaker_"
+        private const val KEY_VOICE_PACK_PREFIX = "voice_pack_"
+        private const val KEY_VOICE_SOUND_STYLE = "voice_sound_style"
+        private const val KEY_PERM_RATIONALE_PREFIX = "perm_rationale_"
+        private const val KEY_PERM_BLOCKED_PREFIX = "perm_blocked_"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_QUIET_HOURS_ENABLED = "quiet_hours_enabled"
         private const val KEY_QUIET_START_MIN = "quiet_start_min"
@@ -70,9 +73,6 @@ class PreferenceManager(context: Context) {
     fun getVoiceVolume(): Int = prefs.getInt(KEY_VOICE_VOLUME, 85).coerceIn(0, 100)
     fun setVoiceVolume(volume: Int) { prefs.edit().putInt(KEY_VOICE_VOLUME, volume.coerceIn(0, 100)).apply() }
 
-    fun isAnnounceSenderEnabled(): Boolean = prefs.getBoolean(KEY_ANNOUNCE_SENDER, true)
-    fun setAnnounceSenderEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_ANNOUNCE_SENDER, enabled).apply() }
-
     fun getAnnouncementMode(): AnnouncementMode =
         AnnouncementMode.fromId(prefs.getString(KEY_ANNOUNCEMENT_MODE, AnnouncementMode.CREDIT_ONLY.id))
 
@@ -96,6 +96,49 @@ class PreferenceManager(context: Context) {
 
     fun setVoiceSpeaker(languageCode: String, speakerKey: String) {
         prefs.edit().putString(KEY_SPEAKER_PREFIX + languageCode.lowercase(), speakerKey).apply()
+    }
+
+    fun getVoiceSpeakerForPack(packId: String, fallbackLanguageCode: String): String? =
+        prefs.getString(KEY_SPEAKER_PREFIX + "pack_" + packId.lowercase(), null)?.takeIf { it.isNotBlank() }
+            ?: getVoiceSpeaker(fallbackLanguageCode)
+
+    fun setVoiceSpeakerForPack(packId: String, speakerKey: String) {
+        prefs.edit().putString(KEY_SPEAKER_PREFIX + "pack_" + packId.lowercase(), speakerKey).apply()
+    }
+
+    fun getVoicePackId(languageCode: String): String? =
+        prefs.getString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(), null)?.takeIf { it.isNotBlank() }
+
+    fun setVoicePackId(languageCode: String, packId: String) {
+        prefs.edit().putString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(), packId).apply()
+    }
+
+    fun getVoiceSoundStyle(): com.pp.payspeak.core.speech.VoiceSoundStyle =
+        com.pp.payspeak.core.speech.VoiceSoundStyle.fromId(prefs.getString(KEY_VOICE_SOUND_STYLE, "natural"))
+
+    fun setVoiceSoundStyle(style: com.pp.payspeak.core.speech.VoiceSoundStyle) {
+        prefs.edit().putString(KEY_VOICE_SOUND_STYLE, style.id).apply()
+    }
+
+    fun markPermissionRationaleSeen(permission: String) {
+        prefs.edit().putBoolean(KEY_PERM_RATIONALE_PREFIX + permission, true).apply()
+    }
+
+    fun wasPermissionRationaleSeen(permission: String): Boolean =
+        prefs.getBoolean(KEY_PERM_RATIONALE_PREFIX + permission, false)
+
+    fun markPermissionBlocked(permission: String) {
+        prefs.edit().putBoolean(KEY_PERM_BLOCKED_PREFIX + permission, true).apply()
+    }
+
+    fun isPermissionBlocked(permission: String): Boolean =
+        prefs.getBoolean(KEY_PERM_BLOCKED_PREFIX + permission, false)
+
+    fun clearPermissionDeniedState(permission: String) {
+        prefs.edit()
+            .remove(KEY_PERM_RATIONALE_PREFIX + permission)
+            .remove(KEY_PERM_BLOCKED_PREFIX + permission)
+            .apply()
     }
 
     /** Theme mode: MODE_NIGHT_FOLLOW_SYSTEM (-1), MODE_NIGHT_NO (1), MODE_NIGHT_YES (2) */

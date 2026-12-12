@@ -6,7 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.service.notification.NotificationListenerService
 import androidx.core.app.NotificationManagerCompat
+import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.utils.DebugLogger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "BootReceiver"
 
@@ -17,10 +22,25 @@ class BootReceiver : BroadcastReceiver() {
         if (!isHandledAction) return
 
         DebugLogger.logServiceStart(TAG)
-        ServiceWatchdogWorker.schedule(context)
-        PassExpiryWatchdogWorker.schedule(context)
-        PassExpiryNotificationHelper.refresh(context)
-        requestNlsRebind(context)
+        val appCtx = context.applicationContext
+        ServiceWatchdogWorker.schedule(appCtx)
+        PassExpiryWatchdogWorker.schedule(appCtx)
+        requestNlsRebind(appCtx)
+
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                // Immediately re-anchor offline monotonic clock to the new boot BEFORE network sync
+                val passMgr = PassTimeManager.getInstance(appCtx)
+                passMgr.getTrustedNowMs()
+                withTimeoutOrNull(4_500L) {
+                    passMgr.syncServerTime()
+                }
+                PassExpiryNotificationHelper.refresh(appCtx)
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     private fun requestNlsRebind(context: Context) {

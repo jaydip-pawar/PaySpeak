@@ -8,6 +8,7 @@ import com.pp.payspeak.utils.DebugLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Re-anchors PaySpeak's tamper-proof UTC clock whenever Android system time or timezone changes,
@@ -22,7 +23,11 @@ class TimeChangeReceiver : BroadcastReceiver() {
             val appCtx = context.applicationContext
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    PassTimeManager.getInstance(appCtx).syncServerTime()
+                    val passMgr = PassTimeManager.getInstance(appCtx)
+                    passMgr.getTrustedNowMs()
+                    withTimeoutOrNull(4_500L) {
+                        passMgr.syncServerTime()
+                    }
                     PassExpiryNotificationHelper.refresh(appCtx)
                 } finally {
                     pending.finish()

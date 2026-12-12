@@ -38,10 +38,6 @@
     <string name="onboard_perm_subtitle">స్క్రీన్ లాక్ ఉన్నా ఏ పేమెంట్ మిస్ కాకుండా ఈ అనుమతులు ఇవ్వండి.</string>
     <string name="onboard_perm_progress_pill">%2$d లో %1$d ఆన్</string>
     <string name="onboard_perm_privacy_note">మీ పేమెంట్ వివరాలు మీ ఫోన్‌లోనే సురక్షితంగా ఉంటాయి.</string>
-    <string name="walkthrough_notif_title">తర్వాత స్క్రీన్‌లో 3 సులభ దశలు</string>
-    <string name="walkthrough_notif_step1">జాబితాలో “PaySpeak” వెతకండి</string>
-    <string name="walkthrough_notif_step2">స్విచ్ ఆన్ చేసి అనుమతి ఇవ్వండి</string>
-    <string name="walkthrough_notif_step3">తిరిగి రావడానికి బ్యాక్ నొక్కండి</string>
     <string name="walkthrough_open_settings">ఫోన్ సెట్టింగ్స్ తెరవండి</string>
 
     <string name="onboard_ready_title">మీరు సిద్ధంగా ఉన్నారు!</string>
@@ -140,7 +136,7 @@
     <string name="voice_screen_title">వాయిస్ &amp; సౌండ్</string>
     <string name="voice_tap_to_test">వాయిస్ పరీక్షించడానికి నొక్కండి</string>
     <string name="voice_language_label">వాయిస్ భాష</string>
-    <string name="voice_change_languages">మార్చండి (7) ›</string>
+    <string name="voice_change_languages">మార్చండి ›</string>
     <string name="voice_packs_section_title">వాయిస్ భాషలు</string>
     <string name="voice_packs_sheet_subtitle">మీకు నచ్చిన భాషను డౌన్‌లోడ్ చేసి యాక్టివేట్ చేయండి</string>
     <string name="voice_announce_mode_title">ఏ పేమెంట్లు ప్రకటించాలి</string>
@@ -155,13 +151,11 @@
     <string name="chime_cash_register">క్యాష్ బాక్స్</string>
     <string name="chime_soft_ding">సాఫ్ట్ టోన్</string>
     <string name="chime_none">ఆఫ్</string>
-    <string name="voice_persona_title">వాయిస్ శైలి</string>
-    <string name="voice_announce_sender_title">పంపినవారి పేరు చెప్పండి</string>
+    <string name="voice_persona_title">వాయిస్</string>
     <string name="voice_speed_label">వాయిస్ వేగం</string>
     <string name="voice_volume_label">వాయిస్ వాల్యూమ్</string>
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">వాయిస్ పరీక్ష</string>
-    <string name="voice_sample_sender">రాహుల్</string>
     <string name="pack_btn_download">డౌన్‌లోడ్</string>
     <string name="pack_btn_pause">ఆపు</string>
     <string name="pack_btn_resume">కొనసాగించు</string>
@@ -406,4 +400,37 @@
     <string name="pro_test_checkout_pay_cta">%1$s చెల్లించి ప్రో ఆన్ చేయండి</string>
     <string name="pro_test_checkout_processing">PaySpeak Pro యాక్టివేట్ అవుతోంది…</string>
     <string name="pro_test_checkout_note">డీబగ్ టెస్ట్ పేమెంట్ — పరీక్ష కోసం అన్ని ప్రో ఫీచర్లు వెంటనే యాక్టివ్ అవుతాయి.</string>
+
+    <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
+    <string name="voice_sound_style_title">సౌండ్ స్టైల్</string>
+    <string name="voice_sound_style_natural">సహజం</string>
+    <string name="voice_sound_style_soundbox">లౌడ్ బాక్స్</string>
+    <string name="voice_sound_style_warm">మృదువు</string>
+    <string name="voice_sound_style_broadcast">స్పష్టం</string>
+    <string name="perm_guide_replay_voice">వాయిస్ వినండి</string>
+    <string name="perm_guide_open_settings">యాప్ సెట్టింగ్స్ తెరవండి</string>
+    <string name="perm_guide_sms_title">సెట్టింగ్స్‌లో బ్యాంక్ SMS ఆన్ చేయండి</string>
+    <string name="perm_guide_sms_subtitle">మీ ఫోన్ అనుమతి పాప్-అప్‌ను ఆపింది. ఈ 3 సులభ దశలు చేయండి:</string>
+    <string name="perm_guide_sms_step1">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి</string>
+    <string name="perm_guide_sms_step2">అనుమతులు (Permissions) → SMS ఎంచుకోండి</string>
+    <string name="perm_guide_sms_step3">అనుమతించండి (Allow) ఎంచుకొని వెనక్కి రండి</string>
+    <string name="perm_guide_sms_spoken">బ్యాంక్ ఎస్ ఎం ఎస్ ఆన్ చేయడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. తరువాత పర్మిషన్స్ లో ఎస్ ఎం ఎస్ అనుమతించి వెనక్కి రండి.</string>
+    <string name="perm_guide_post_notif_title">సెట్టింగ్స్‌లో నోటిఫికేషన్లు ఆన్ చేయండి</string>
+    <string name="perm_guide_post_notif_subtitle">ఉచిత సమయం ముగిసే ముందు గుర్తు చేయడానికి నోటిఫికేషన్లు ఆన్ చేయండి.</string>
+    <string name="perm_guide_post_notif_step1">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి</string>
+    <string name="perm_guide_post_notif_step2">నోటిఫికేషన్ల అనుమతి స్విచ్ ఆన్ చేయండి</string>
+    <string name="perm_guide_post_notif_step3">పేస్పీక్‌కు తిరిగి రావడానికి బ్యాక్ నొక్కండి</string>
+    <string name="perm_guide_post_notif_spoken">నోటిఫికేషన్లు ఆన్ చేయడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి, నోటిఫికేషన్ స్విచ్ ఆన్ చేసి వెనక్కి రండి.</string>
+    <string name="perm_guide_listener_title">పేమెంట్ అలర్ట్ అనుమతి ఆన్ చేయండి</string>
+    <string name="perm_guide_listener_subtitle">యూపీఐ చెల్లింపులు వినడానికి ఈ 3 సులభ దశలు చేయండి:</string>
+    <string name="perm_guide_listener_step1">జాబితాలో PaySpeak వెతికి దానిపై నొక్కండి</string>
+    <string name="perm_guide_listener_step2">స్విచ్ ఆన్ చేసి అనుమతించండి (Allow) నొక్కండి</string>
+    <string name="perm_guide_listener_step3">స్విచ్ ఆఫ్‌లో ఉంటే: యాప్ సమాచారం → ⋮ మెనూ → నిరోధిత సెట్టింగ్స్ అనుమతించండి</string>
+    <string name="perm_guide_listener_spoken">చెల్లింపుల వాయిస్ వినడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ ఎంచుకొని స్విచ్ ఆన్ చేసి అనుమతించి వెనక్కి రండి.</string>
+    <string name="perm_guide_battery_title">బ్యాక్‌గ్రౌండ్ రన్నింగ్ అనుమతించండి</string>
+    <string name="perm_guide_battery_subtitle">స్క్రీన్ ఆఫ్‌లో ఉన్నా చెల్లింపులు వినిపించడానికి ఇది ఆన్ చేయండి.</string>
+    <string name="perm_guide_battery_step1">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి</string>
+    <string name="perm_guide_battery_step2">బ్యాటరీ (Battery) ఎంపికపై నొక్కండి</string>
+    <string name="perm_guide_battery_step3">నియంత్రణ లేదు (Unrestricted) ఎంచుకొని వెనక్కి రండి</string>
+    <string name="perm_guide_battery_spoken">స్క్రీన్ ఆఫ్‌లో ఉన్నా వాయిస్ రావడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి, బ్యాటరీలో అన్‌రెస్ట్రిక్టెడ్ ఎంచుకొని వెనక్కి రండి.</string>
 </resources>

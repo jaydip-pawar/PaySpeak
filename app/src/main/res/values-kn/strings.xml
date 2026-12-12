@@ -38,10 +38,6 @@
     <string name="onboard_perm_subtitle">ಸ್ಕ್ರೀನ್ ಲಾಕ್ ಇದ್ದರೂ ಯಾವುದೇ ಪೇಮೆಂಟ್ ತಪ್ಪದಂತೆ ಈ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.</string>
     <string name="onboard_perm_progress_pill">%2$d ರಲ್ಲಿ %1$d ಸಕ್ರಿಯ</string>
     <string name="onboard_perm_privacy_note">ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿವರಗಳು ನಿಮ್ಮ ಫೋನಿನಲ್ಲಿ ಮಾತ್ರ ಸುರಕ್ಷಿತವಾಗಿರುತ್ತವೆ.</string>
-    <string name="walkthrough_notif_title">ಮುಂದಿನ ಪರದೆಯಲ್ಲಿ 3 ಸುಲಭ ಹಂತಗಳು</string>
-    <string name="walkthrough_notif_step1">ಪಟ್ಟಿಯಲ್ಲಿ “PaySpeak” ಹುಡುಕಿ</string>
-    <string name="walkthrough_notif_step2">ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಮತ್ತು ಅನುಮತಿ ನೀಡಿ</string>
-    <string name="walkthrough_notif_step3">ಹಿಂತಿರುಗಲು ಬ್ಯಾಕ್ ಒತ್ತಿ</string>
     <string name="walkthrough_open_settings">ಫೋನ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ</string>
 
     <string name="onboard_ready_title">ನೀವು ಸಿದ್ಧರಾಗಿದ್ದೀರಿ!</string>
@@ -140,7 +136,7 @@
     <string name="voice_screen_title">ಧ್ವನಿ ಮತ್ತು ಶಬ್ದ</string>
     <string name="voice_tap_to_test">ಧ್ವನಿ ಪರೀಕ್ಷಿಸಲು ಒತ್ತಿ</string>
     <string name="voice_language_label">ಧ್ವನಿ ಭಾಷೆ</string>
-    <string name="voice_change_languages">ಬದಲಿಸಿ (7) ›</string>
+    <string name="voice_change_languages">ಬದಲಿಸಿ ›</string>
     <string name="voice_packs_section_title">ಧ್ವನಿ ಭಾಷೆಗಳು</string>
     <string name="voice_packs_sheet_subtitle">ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಸಕ್ರಿಯಗೊಳಿಸಿ</string>
     <string name="voice_announce_mode_title">ಯಾವ ಪೇಮೆಂಟ್ ಘೋಷಿಸಬೇಕು</string>
@@ -155,13 +151,11 @@
     <string name="chime_cash_register">ಕ್ಯಾಶ್ ಬಾಕ್ಸ್</string>
     <string name="chime_soft_ding">ಸೌಮ್ಯ ಟೋನ್</string>
     <string name="chime_none">ಆಫ್</string>
-    <string name="voice_persona_title">ಧ್ವನಿ ಶೈಲಿ</string>
-    <string name="voice_announce_sender_title">ಕಳುಹಿಸಿದವರ ಹೆಸರು ಹೇಳಿ</string>
+    <string name="voice_persona_title">ಧ್ವನಿ</string>
     <string name="voice_speed_label">ಧ್ವನಿ ವೇಗ</string>
     <string name="voice_volume_label">ಧ್ವನಿ ಮಟ್ಟ</string>
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">ಧ್ವನಿ ಪರೀಕ್ಷೆ</string>
-    <string name="voice_sample_sender">ರಾಹುಲ್</string>
     <string name="pack_btn_download">ಡೌನ್‌ಲೋಡ್</string>
     <string name="pack_btn_pause">ವಿರಾಮ</string>
     <string name="pack_btn_resume">ಮುಂದುವರಿಸಿ</string>
@@ -406,4 +400,37 @@
     <string name="pro_test_checkout_pay_cta">%1$s ಪಾವತಿಸಿ ಮತ್ತು ಪ್ರೊ ಆನ್ ಮಾಡಿ</string>
     <string name="pro_test_checkout_processing">PaySpeak Pro ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತಿದೆ…</string>
     <string name="pro_test_checkout_note">ಡಿಬಗ್ ಟೆಸ್ಟ್ ಪಾವತಿ — ಪರೀಕ್ಷೆಗಾಗಿ ಎಲ್ಲಾ ಪ್ರೊ ಸೌಲಭ್ಯಗಳು ತಕ್ಷಣ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತವೆ.</string>
+
+    <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
+    <string name="voice_sound_style_title">ಧ್ವನಿ ಶೈಲಿ</string>
+    <string name="voice_sound_style_natural">ಸಹಜ</string>
+    <string name="voice_sound_style_soundbox">ಲೌಡ್ ಬಾಕ್ಸ್</string>
+    <string name="voice_sound_style_warm">ಮೃದು</string>
+    <string name="voice_sound_style_broadcast">ಸ್ಪಷ್ಟ</string>
+    <string name="perm_guide_replay_voice">ಧ್ವನಿ ಕೇಳಿ</string>
+    <string name="perm_guide_open_settings">ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ</string>
+    <string name="perm_guide_sms_title">ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಬ್ಯಾಂಕ್ SMS ಆನ್ ಮಾಡಿ</string>
+    <string name="perm_guide_sms_subtitle">ನಿಮ್ಮ ಫೋನ್ ಅನುಮತಿ ಪಾಪ್-ಅಪ್ ತಡೆದಿದೆ. ಈ 3 ಸುಲಭ ಹಂತಗಳನ್ನು ಅನುಸರಿಸಿ:</string>
+    <string name="perm_guide_sms_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
+    <string name="perm_guide_sms_step2">ಅನುಮತಿಗಳು (Permissions) → SMS ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="perm_guide_sms_step3">ಅನುಮತಿಸಿ (Allow) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
+    <string name="perm_guide_sms_spoken">ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ನಂತರ ಅನುಮತಿಗಳಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್ ಅನುಮತಿಸಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_post_notif_title">ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಿ</string>
+    <string name="perm_guide_post_notif_subtitle">ಉಚಿತ ಸಮಯ ಮುಗಿಯುವ ಮೊದಲು ನೆನಪಿಸಲು ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಿ.</string>
+    <string name="perm_guide_post_notif_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
+    <string name="perm_guide_post_notif_step2">ನೋಟಿಫಿಕೇಶನ್ ಅನುಮತಿ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ</string>
+    <string name="perm_guide_post_notif_step3">ಪೇಸ್ಪೀಕ್‌ಗೆ ಮರಳಲು ಬ್ಯಾಕ್ ಒತ್ತಿ</string>
+    <string name="perm_guide_post_notif_spoken">ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_listener_title">ಪಾವತಿ ಅಲರ್ಟ್ ಅನುಮತಿ ಆನ್ ಮಾಡಿ</string>
+    <string name="perm_guide_listener_subtitle">ಯುಪಿಐ ಪಾವತಿಗಳನ್ನು ಕೇಳಲು ಈ 3 ಸುಲಭ ಹಂತಗಳನ್ನು ಮಾಡಿ:</string>
+    <string name="perm_guide_listener_step1">ಪಟ್ಟಿಯಲ್ಲಿ PaySpeak ಹುಡುಕಿ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="perm_guide_listener_step2">ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಮತ್ತು ಅನುಮತಿಸಿ (Allow) ಒತ್ತಿ</string>
+    <string name="perm_guide_listener_step3">ಸ್ವಿಚ್ ಬ್ಲಾಕ್ ಆಗಿದ್ದರೆ: ಆ್ಯಪ್ ಮಾಹಿತಿ → ⋮ ಮೆನು → ನಿರ್ಬಂಧಿತ ಸೆಟ್ಟಿಂಗ್ಸ್ ಅನುಮತಿಸಿ</string>
+    <string name="perm_guide_listener_spoken">ಪಾವತಿ ಧ್ವನಿ ಕೇಳಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅನುಮತಿಸಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_battery_title">ಹಿನ್ನೆಲೆ ಚಾಲನೆಗೆ ಅನುಮತಿಸಿ</string>
+    <string name="perm_guide_battery_subtitle">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಪಾವತಿ ಘೋಷಣೆ ಆಗಲು ಇದನ್ನು ಆನ್ ಮಾಡಿ.</string>
+    <string name="perm_guide_battery_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
+    <string name="perm_guide_battery_step2">ಬ್ಯಾಟರಿ (Battery) ಆಯ್ಕೆಯನ್ನು ಒತ್ತಿ</string>
+    <string name="perm_guide_battery_step3">ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ (Unrestricted) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
+    <string name="perm_guide_battery_spoken">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಧ್ವನಿ ಬರಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ಬ್ಯಾಟರಿ ತೆರೆದು ಅನ್‌ರೆಸ್ಟ್ರಿಕ್ಟೆಡ್ ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
 </resources>

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!-- Exclude local payment ledger database from cloud auto-backup -->
+    <!-- Exclude local payment ledger database and tamper-proof pass store from cloud auto-backup -->
     <exclude domain="database" path="payspeak_database" />
     <exclude domain="database" path="payspeak_database-wal" />
     <exclude domain="database" path="payspeak_database-shm" />
+    <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
 </full-backup-content>

@@ -78,6 +78,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
     private data class LoadedVoice(
         val artifactId: String,
+        val version: String,
         val sampleRateHz: Int,
         val session: OrtSession,
         val tokens: Map<String, Long>,
@@ -116,15 +117,34 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     private fun isCancelled(utteranceId: Long): Boolean =
         utteranceId > 0L && cancelCutoffUtteranceId.get() >= utteranceId
 
-    fun hasVoicePackFor(languageCode: String): Boolean {
+    fun isPackInstalled(packId: String): Boolean = downloadManager.isInstalled(packId)
+
+    fun invalidateLoadedVoice() {
+        synchronized(cacheLock) { speechFloatCache.clear() }
+        synchronized(loadLock) {
+            runCatching { loadedVoice?.session?.close() }
+            loadedVoice = null
+        }
+    }
+
+    fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean {
+        if (!preferredPackId.isNullOrBlank()) {
+            val preferred = ModelCatalog.findById(preferredPackId)
+            if (preferred != null &&
+                preferred.languageCode.equals(languageCode, ignoreCase = true) &&
+                downloadManager.isInstalled(preferred.id)
+            ) {
+                return true
+            }
+        }
         val artifact = ModelCatalog.voicePackForLanguage(languageCode) ?: return false
         return downloadManager.isInstalled(artifact.id)
     }
 
-    /** Preloads the ONNX session for [languageCode] off the UI thread so first playback starts immediately. */
-    fun preloadVoice(languageCode: String) {
-        if (hasVoicePackFor(languageCode)) {
-            getOrLoadVoice(languageCode)
+    /** Preloads the ONNX session for [languageCode] (or [preferredPackId]) off the UI thread. */
+    fun preloadVoice(languageCode: String, preferredPackId: String? = null) {
+        if (hasVoicePackFor(languageCode, preferredPackId)) {
+            getOrLoadVoice(languageCode, preferredPackId)
         }
     }
 
@@ -156,19 +176,21 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         audioAttributes: AudioAttributes,
         speakerKey: String? = null,
         chime: ChimeSound = ChimeSound.NONE,
-        utteranceId: Long = 0L
+        utteranceId: Long = 0L,
+        preferredPackId: String? = null,
+        soundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     ): Boolean {
         if (isCancelled(utteranceId)) return false
-        val voice = getOrLoadVoice(languageCode) ?: return false
+        val voice = getOrLoadVoice(languageCode, preferredPackId) ?: return false
         return try {
             val safeSpeed = speed.coerceIn(0.5f, 2.0f)
             val safeVol = volume.coerceIn(0.0f, 1.0f)
-            val cacheKey = "$languageCode|${speakerKey?.lowercase().orEmpty()}|${(safeSpeed * 10f).roundToInt()}|$text"
+            val cacheKey = "${voice.artifactId}|${speakerKey?.lowercase().orEmpty()}|${soundStyle.id}|${(safeSpeed * 10f).roundToInt()}|$text"
             val cachedFloats = synchronized(cacheLock) { speechFloatCache[cacheKey] }
 
             val synthFuture: Future<FloatArray>? = if (cachedFloats == null) {
                 synthExecutor.submit<FloatArray> {
-                    val result = synthesizeSpeechFloats(voice, text, languageCode, safeSpeed, speakerKey, utteranceId)
+                    val result = synthesizeSpeechFloats(voice, text, languageCode, safeSpeed, speakerKey, soundStyle, utteranceId)
                     if (result.isNotEmpty() && !isCancelled(utteranceId)) {
                         synchronized(cacheLock) { speechFloatCache[cacheKey] = result }
                     }
@@ -206,6 +228,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         languageCode: String,
         speed: Float,
         speakerKey: String?,
+        soundStyle: VoiceSoundStyle,
         utteranceId: Long
     ): FloatArray {
         val t0 = System.currentTimeMillis()
@@ -259,9 +282,18 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 if (abs(vitsStyle.pitchRatio - 1.0f) > 0.01f) {
                     cleaned = resamplePitchShift(cleaned, vitsStyle.pitchRatio)
                 }
-                if (vitsStyle.presenceBoostDb > 0.1f) {
+                if (vitsStyle.presenceBoostDb > 0.1f && soundStyle == VoiceSoundStyle.NATURAL) {
                     cleaned = applyPresenceEq(cleaned, voice.sampleRateHz, freqHz = 2800.0, gainDb = vitsStyle.presenceBoostDb.toDouble(), q = 1.1)
                 }
+            }
+            if (cleaned.isNotEmpty() && soundStyle != VoiceSoundStyle.NATURAL && soundStyle.eqGainDb > 0.1) {
+                cleaned = applyPresenceEq(
+                    samples = cleaned,
+                    sampleRateHz = voice.sampleRateHz,
+                    freqHz = soundStyle.eqFreqHz,
+                    gainDb = soundStyle.eqGainDb,
+                    q = soundStyle.eqQ
+                )
             }
             if (cleaned.isNotEmpty()) {
                 synthesizedParts.add(cleaned)
@@ -274,8 +306,8 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         if (BuildConfig.DEBUG) {
             Log.d(
                 "PaySpeak",
-                "[VoiceSynth] uttId=$utteranceId lang=$languageCode arch=${if (isKittenStyle) "KITTEN" else "VITS"} " +
-                    "style=${speakerKey ?: "default"} chunks=${synthesizedParts.size} totalTokens=$totalTokens inferMs=$inferMs"
+                "[VoiceSynth] uttId=$utteranceId lang=$languageCode pack=${voice.artifactId} arch=${if (isKittenStyle) "KITTEN" else "VITS"} " +
+                    "speaker=${speakerKey ?: "default"} style=${soundStyle.id} chunks=${synthesizedParts.size} totalTokens=$totalTokens inferMs=$inferMs"
             )
         }
 
@@ -288,7 +320,12 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             pos += part.size
             if (idx < synthesizedParts.lastIndex) pos += gapSamples
         }
-        return normalizeAndSoftLimit(speechFloats, targetRms = vitsStyle?.targetRms ?: 0.18f)
+        val effectiveRms = if (soundStyle != VoiceSoundStyle.NATURAL) {
+            soundStyle.targetRms
+        } else {
+            vitsStyle?.targetRms ?: 0.18f
+        }
+        return normalizeAndSoftLimit(speechFloats, targetRms = effectiveRms)
     }
 
     fun stopPlayback(upToUtteranceId: Long = Long.MAX_VALUE) {
@@ -319,13 +356,28 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         }
     }
 
-    private fun getOrLoadVoice(languageCode: String): LoadedVoice? {
-        val artifact = ModelCatalog.voicePackForLanguage(languageCode) ?: return null
-        loadedVoice?.let { if (it.artifactId == artifact.id) return it }
+    private fun getOrLoadVoice(languageCode: String, preferredPackId: String? = null): LoadedVoice? {
+        val artifact = run {
+            if (!preferredPackId.isNullOrBlank()) {
+                val pref = ModelCatalog.findById(preferredPackId)
+                if (pref != null &&
+                    pref.languageCode.equals(languageCode, ignoreCase = true) &&
+                    downloadManager.isInstalled(pref.id)
+                ) {
+                    pref
+                } else {
+                    ModelCatalog.voicePackForLanguage(languageCode)
+                }
+            } else {
+                ModelCatalog.voicePackForLanguage(languageCode)
+            }
+        } ?: return null
+        val installedVersion = downloadManager.getInstalledVersion(artifact.id) ?: artifact.version
+        loadedVoice?.let { if (it.artifactId == artifact.id && it.version == installedVersion) return it }
 
         val dir = downloadManager.getInstalledDir(artifact.id) ?: return null
         return synchronized(loadLock) {
-            loadedVoice?.let { if (it.artifactId == artifact.id) return@synchronized it }
+            loadedVoice?.let { if (it.artifactId == artifact.id && it.version == installedVersion) return@synchronized it }
             runCatching {
                 loadedVoice?.session?.close()
                 val modelFile = listOf("voice.onnx", "voice.int8.onnx", "voice.int4.onnx")
@@ -363,6 +415,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 val session = env.createSession(modelFile.absolutePath, opts)
                 LoadedVoice(
                     artifactId = artifact.id,
+                    version = installedVersion,
                     sampleRateHz = meta.sampleRateHz,
                     session = session,
                     tokens = tokens,

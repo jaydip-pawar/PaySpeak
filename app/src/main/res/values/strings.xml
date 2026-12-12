@@ -42,10 +42,6 @@
     <string name="onboard_perm_subtitle">Allow these permissions so PaySpeak never misses a payment, even when your screen is locked.</string>
     <string name="onboard_perm_progress_pill">%1$d of %2$d enabled</string>
     <string name="onboard_perm_privacy_note">Payment details stay strictly private on your phone.</string>
-    <string name="walkthrough_notif_title">3 easy steps on next screen</string>
-    <string name="walkthrough_notif_step1">Find “PaySpeak” in the list</string>
-    <string name="walkthrough_notif_step2">Turn the switch ON and tap Allow</string>
-    <string name="walkthrough_notif_step3">Press Back to return here</string>
     <string name="walkthrough_open_settings">Open Phone Settings</string>
 
     <!-- Onboarding Step 3: Ready & Live Sound Check -->
@@ -151,7 +147,7 @@
     <string name="voice_screen_title">Voice &amp; Sound</string>
     <string name="voice_tap_to_test">Tap to test voice</string>
     <string name="voice_language_label">VOICE LANGUAGE</string>
-    <string name="voice_change_languages">Change (7) ›</string>
+    <string name="voice_change_languages">Change ›</string>
     <string name="voice_packs_section_title">Voice Languages</string>
     <string name="voice_packs_sheet_subtitle">Download and activate your preferred announcement language</string>
     <string name="voice_announce_mode_title">Announce payments for</string>
@@ -166,13 +162,11 @@
     <string name="chime_cash_register">Cash Register</string>
     <string name="chime_soft_ding">Soft Ding</string>
     <string name="chime_none">Off</string>
-    <string name="voice_persona_title">Voice style</string>
-    <string name="voice_announce_sender_title">Announce sender name</string>
+    <string name="voice_persona_title">Voice</string>
     <string name="voice_speed_label">Voice speed</string>
     <string name="voice_volume_label">Announcement volume</string>
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">Test Voice</string>
-    <string name="voice_sample_sender">Rahul</string>
     <string name="pack_btn_download">Download</string>
     <string name="pack_btn_pause">Pause download</string>
     <string name="pack_btn_resume">Resume download</string>
@@ -421,4 +415,37 @@
     <string name="pro_test_checkout_pay_cta">Pay %1$s &amp; Activate Pro</string>
     <string name="pro_test_checkout_processing">Activating PaySpeak Pro…</string>
     <string name="pro_test_checkout_note">Debug test checkout — activates all Pro features immediately for verification.</string>
+
+    <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
+    <string name="voice_sound_style_title">Sound style</string>
+    <string name="voice_sound_style_natural">Natural</string>
+    <string name="voice_sound_style_soundbox">Loud Box</string>
+    <string name="voice_sound_style_warm">Warm</string>
+    <string name="voice_sound_style_broadcast">Clear</string>
+    <string name="perm_guide_replay_voice">Listen guide</string>
+    <string name="perm_guide_open_settings">Open App Settings</string>
+    <string name="perm_guide_sms_title">Turn on Bank SMS in Settings</string>
+    <string name="perm_guide_sms_subtitle">Your phone blocked the permission pop-up. Follow these 3 quick steps:</string>
+    <string name="perm_guide_sms_step1">Tap Open App Settings below</string>
+    <string name="perm_guide_sms_step2">Tap Permissions → SMS</string>
+    <string name="perm_guide_sms_step3">Select Allow and press Back</string>
+    <string name="perm_guide_sms_spoken">To turn on bank SMS alerts, tap Open App Settings below. Then tap Permissions, choose SMS, select Allow, and press Back.</string>
+    <string name="perm_guide_post_notif_title">Turn on Notifications in Settings</string>
+    <string name="perm_guide_post_notif_subtitle">Allow notifications so PaySpeak can remind you before your free time ends.</string>
+    <string name="perm_guide_post_notif_step1">Tap Open App Settings below</string>
+    <string name="perm_guide_post_notif_step2">Turn the Allow notifications switch ON</string>
+    <string name="perm_guide_post_notif_step3">Press Back to return to PaySpeak</string>
+    <string name="perm_guide_post_notif_spoken">To allow notifications, tap Open App Settings below, turn the notifications switch on, and press Back.</string>
+    <string name="perm_guide_listener_title">Turn on Payment Alerts Access</string>
+    <string name="perm_guide_listener_subtitle">Follow these 3 quick steps so PaySpeak can announce UPI payments:</string>
+    <string name="perm_guide_listener_step1">Find PaySpeak in the list and tap it</string>
+    <string name="perm_guide_listener_step2">Turn the switch ON and tap Allow</string>
+    <string name="perm_guide_listener_step3">If greyed out: App Info → ⋮ menu → Allow restricted settings</string>
+    <string name="perm_guide_listener_spoken">To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and press Back.</string>
+    <string name="perm_guide_battery_title">Allow Background Running</string>
+    <string name="perm_guide_battery_subtitle">Keep PaySpeak awake so payments announce even when your screen is locked.</string>
+    <string name="perm_guide_battery_step1">Tap Open App Settings below</string>
+    <string name="perm_guide_battery_step2">Tap Battery or App battery usage</string>
+    <string name="perm_guide_battery_step3">Choose Unrestricted and press Back</string>
+    <string name="perm_guide_battery_spoken">To keep announcements working when the screen is off, tap Open App Settings below, open Battery, choose Unrestricted, and press Back.</string>
 </resources>

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.transition.ChangeBounds
 import android.transition.TransitionManager
@@ -25,6 +26,7 @@ import androidx.core.content.PermissionChecker
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
 import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PreferenceManager
 import androidx.core.view.ViewCompat
@@ -54,6 +56,8 @@ class SetupActivity : AppCompatActivity() {
     private var pendingOemAck = false
     private var launchedFromSettings = false
     private var askedPostNotifications = false
+    private var smsPromptStartMs = 0L
+    private var postNotifPromptStartMs = 0L
 
     companion object {
         const val EXTRA_FROM_SETTINGS = "extra_from_settings"
@@ -90,12 +94,32 @@ class SetupActivity : AppCompatActivity() {
 
     private val smsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { refreshButtonStates() }
+    ) { granted ->
+        refreshButtonStates()
+        PermissionGuideBottomSheet.handleRuntimePermissionResult(
+            activity = this,
+            permission = Manifest.permission.RECEIVE_SMS,
+            granted = granted,
+            launchElapsedMs = smsPromptStartMs,
+            prefs = preferenceManager,
+            blockedType = PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+        )
+    }
 
     private val postNotifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
         com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            PermissionGuideBottomSheet.handleRuntimePermissionResult(
+                activity = this,
+                permission = Manifest.permission.POST_NOTIFICATIONS,
+                granted = granted,
+                launchElapsedMs = postNotifPromptStartMs,
+                prefs = preferenceManager,
+                blockedType = PermissionGuideBottomSheet.BlockedPermissionType.POST_NOTIFICATIONS
+            )
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -145,9 +169,11 @@ class SetupActivity : AppCompatActivity() {
         if (!askedPostNotifications &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             isNotificationListenerGranted() &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !PermissionGuideBottomSheet.isPermanentlyDenied(this, Manifest.permission.POST_NOTIFICATIONS, preferenceManager)
         ) {
             askedPostNotifications = true
+            postNotifPromptStartMs = SystemClock.elapsedRealtime()
             runCatching { postNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
         refreshButtonStates()
@@ -296,16 +322,33 @@ class SetupActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         btnNotificationAccess.setOnClickListener {
-            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            PermissionGuideBottomSheet.show(
+                context = this,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
+            )
         }
         btnSmsAccess.setOnClickListener {
-            smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+            if (PermissionGuideBottomSheet.isPermanentlyDenied(this, Manifest.permission.RECEIVE_SMS, preferenceManager)) {
+                PermissionGuideBottomSheet.show(
+                    context = this,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+                )
+            } else {
+                smsPromptStartMs = SystemClock.elapsedRealtime()
+                smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+            }
         }
         btnBackground.setOnClickListener {
-            runCatching {
+            val ok = runCatching {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                     data = android.net.Uri.parse("package:$packageName")
                 })
+            }.isSuccess
+            if (!ok) {
+                PermissionGuideBottomSheet.show(
+                    context = this,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                )
             }
         }
         btnAutoStart.setOnClickListener {

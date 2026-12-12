@@ -734,6 +734,8 @@ object PhoneticG2p {
         // clearly in Gujarati, Bengali, Kannada, Telugu, Marathi, or Hindi — ZERO dropped characters!
         if (lang in setOf("mr", "gu", "bn", "kn", "te", "hi")) {
             out = transliterateCrossScriptToTarget(out, lang)
+        } else if (lang == "en" && containsIndicScript(out)) {
+            out = transliterateIndicToRoman(out)
         }
 
         // 4. Transliterate embedded Latin words (PaySpeak, UPI, HDFC, PNB, Rahul Sharma, Swiggy) into target script

@@ -38,10 +38,6 @@
     <string name="onboard_perm_subtitle">স্ক্রিন লক থাকলেও কোনো পেমেন্ট যেন মিস না হয় তার জন্য অনুমতি দিন।</string>
     <string name="onboard_perm_progress_pill">%2$d-টির মধ্যে %1$d-টি চালু</string>
     <string name="onboard_perm_privacy_note">আপনার পেমেন্ট তথ্য কেবল আপনার ফোনেই সুরক্ষিত থাকে।</string>
-    <string name="walkthrough_notif_title">পরের স্ক্রিনে ৩টি সহজ ধাপ</string>
-    <string name="walkthrough_notif_step1">তালিকায় “PaySpeak” খুঁজুন</string>
-    <string name="walkthrough_notif_step2">সুইচ চালু করুন এবং অনুমতি দিন</string>
-    <string name="walkthrough_notif_step3">ফিরে আসতে ব্যাক চাপুন</string>
     <string name="walkthrough_open_settings">ফোন সেটিংস খুলুন</string>
 
     <string name="onboard_ready_title">আপনি সম্পূর্ণ প্রস্তুত!</string>
@@ -140,7 +136,7 @@
     <string name="voice_screen_title">কণ্ঠস্বর ও শব্দ</string>
     <string name="voice_tap_to_test">কণ্ঠস্বর শুনতে চাপুন</string>
     <string name="voice_language_label">কণ্ঠস্বরের ভাষা</string>
-    <string name="voice_change_languages">বদলান (7) ›</string>
+    <string name="voice_change_languages">পরিবর্তন ›</string>
     <string name="voice_packs_section_title">কণ্ঠস্বরের ভাষা</string>
     <string name="voice_packs_sheet_subtitle">আপনার পছন্দের ভাষা ডাউনলোড ও চালু করুন</string>
     <string name="voice_announce_mode_title">কোন পেমেন্ট ঘোষণা করবে</string>
@@ -155,13 +151,11 @@
     <string name="chime_cash_register">ক্যাশ বক্স</string>
     <string name="chime_soft_ding">সফট টোন</string>
     <string name="chime_none">বন্ধ</string>
-    <string name="voice_persona_title">কণ্ঠস্বর শৈলী</string>
-    <string name="voice_announce_sender_title">প্রেরকের নাম বলুন</string>
+    <string name="voice_persona_title">কণ্ঠস্বর</string>
     <string name="voice_speed_label">বলার গতি</string>
     <string name="voice_volume_label">আওয়াজের মাত্রা</string>
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">কণ্ঠস্বর পরীক্ষা</string>
-    <string name="voice_sample_sender">রাহুল</string>
     <string name="pack_btn_download">ডাউনলোড</string>
     <string name="pack_btn_pause">বিরতি</string>
     <string name="pack_btn_resume">পুনরায় শুরু</string>
@@ -406,4 +400,37 @@
     <string name="pro_test_checkout_pay_cta">%1$s পে করুন ও প্রো চালু করুন</string>
     <string name="pro_test_checkout_processing">PaySpeak Pro চালু হচ্ছে…</string>
     <string name="pro_test_checkout_note">ডিবাগ টেস্ট পেমেন্ট — যাচাইয়ের জন্য সব প্রো ফিচার সাথে সাথে চালু হবে।</string>
+
+    <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
+    <string name="voice_sound_style_title">সাউন্ড স্টাইল</string>
+    <string name="voice_sound_style_natural">স্বাভাবিক</string>
+    <string name="voice_sound_style_soundbox">লাউড বক্স</string>
+    <string name="voice_sound_style_warm">মধুর</string>
+    <string name="voice_sound_style_broadcast">পরিষ্কার</string>
+    <string name="perm_guide_replay_voice">আওয়াজ শুনুন</string>
+    <string name="perm_guide_open_settings">অ্যাপ সেটিংস খুলুন</string>
+    <string name="perm_guide_sms_title">সেটিংসে ব্যাংক SMS চালু করুন</string>
+    <string name="perm_guide_sms_subtitle">ফোন অনুমতির পপ-আপ বন্ধ করেছে। এই ৩টি সহজ ধাপ অনুসরণ করুন:</string>
+    <string name="perm_guide_sms_step1">নিচে অ্যাপ সেটিংস খুলুন বোতামে ট্যাপ করুন</string>
+    <string name="perm_guide_sms_step2">অনুমতি (Permissions) → SMS বেছে নিন</string>
+    <string name="perm_guide_sms_step3">অনুমতি দিন (Allow) নির্বাচন করে ফিরে আসুন</string>
+    <string name="perm_guide_sms_spoken">ব্যাংক এস এম এস চালু করতে নিচে অ্যাপ সেটিংস খুলুন চাপুন। এরপর পারমিশনে গিয়ে এস এম এস অনুমতি দিন এবং ফিরে আসুন।</string>
+    <string name="perm_guide_post_notif_title">সেটিংসে নোটিফিকেশন চালু করুন</string>
+    <string name="perm_guide_post_notif_subtitle">ফ্রি সময় শেষ হওয়ার আগে মনে করিয়ে দিতে নোটিফিকেশন চালু করুন।</string>
+    <string name="perm_guide_post_notif_step1">নিচে অ্যাপ সেটিংস খুলুন বোতামে ট্যাপ করুন</string>
+    <string name="perm_guide_post_notif_step2">নোটিফিকেশন অনুমতির সুইচ চালু করুন</string>
+    <string name="perm_guide_post_notif_step3">পেস্পিকে ফিরতে ব্যাক বোতাম চাপুন</string>
+    <string name="perm_guide_post_notif_spoken">নোটিফিকেশন চালু করতে নিচে অ্যাপ সেটিংস খুলুন চাপুন, নোটিফিকেশন সুইচ চালু করুন এবং ফিরে আসুন।</string>
+    <string name="perm_guide_listener_title">পেমেন্ট অ্যালার্ট অনুমতি চালু করুন</string>
+    <string name="perm_guide_listener_subtitle">ইউপিআই পেমেন্ট শুনতে এই ৩টি সহজ ধাপ অনুসরণ করুন:</string>
+    <string name="perm_guide_listener_step1">তালিকায় PaySpeak খুঁজে ট্যাপ করুন</string>
+    <string name="perm_guide_listener_step2">সুইচ চালু করুন এবং অনুমতি দিন (Allow) চাপুন</string>
+    <string name="perm_guide_listener_step3">সুইচ বন্ধ থাকলে: অ্যাপ তথ্য → ⋮ মেনু → সীমাবদ্ধ সেটিংস অনুমোদন করুন</string>
+    <string name="perm_guide_listener_spoken">পেমেন্টের আওয়াজ শুনতে নিচে অ্যাপ সেটিংস খুলুন চাপুন। তালিকায় পেস্পিক বেছে নিয়ে সুইচ চালু করুন, অনুমতি দিন এবং ফিরে আসুন।</string>
+    <string name="perm_guide_battery_title">ব্যাকগ্রাউন্ডে চলার অনুমতি দিন</string>
+    <string name="perm_guide_battery_subtitle">স্ক্রিন বন্ধ থাকলেও পেমেন্ট শোনাতে এটি চালু রাখুন।</string>
+    <string name="perm_guide_battery_step1">নিচে অ্যাপ সেটিংস খুলুন বোতামে ট্যাপ করুন</string>
+    <string name="perm_guide_battery_step2">ব্যাটারি (Battery) বিকল্পে ট্যাপ করুন</string>
+    <string name="perm_guide_battery_step3">কোনো বাধা নেই (Unrestricted) বেছে ফিরে আসুন</string>
+    <string name="perm_guide_battery_spoken">স্ক্রিন বন্ধ থাকলেও ঘোষণা চালু রাখতে নিচে অ্যাপ সেটিংস খুলুন চাপুন, ব্যাটারি খুলে আনরেস্ট্রিক্টেড বেছে ফিরে আসুন।</string>
 </resources>

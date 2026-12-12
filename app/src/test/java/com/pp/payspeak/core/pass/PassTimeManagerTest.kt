@@ -18,7 +18,7 @@ class PassTimeManagerTest {
     }
 
     private class InMemoryPassStore : PassStore {
-        private val data = HashMap<String, Any>()
+        val data = HashMap<String, Any>()
         override fun getLong(key: String, def: Long): Long = (data[key] as? Long) ?: def
         override fun getInt(key: String, def: Int): Int = (data[key] as? Int) ?: def
         override fun getBoolean(key: String, def: Boolean): Boolean = (data[key] as? Boolean) ?: def
@@ -35,13 +35,11 @@ class PassTimeManagerTest {
         val clock = FakeClock()
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
 
-        // Brand new user starts at NEEDS_FIRST_ACTIVATION (0ms remaining, no free gift)
         val initial = mgr.getSnapshot()
         assertEquals(PassStatus.NEEDS_FIRST_ACTIVATION, initial.status)
         assertEquals(0L, initial.remainingMs)
         assertEquals(7, initial.nextGrantDays)
 
-        // Watch ad 1 & ad 2 -> dots progress, still 0 days until 3rd ad
         val r1 = mgr.recordAdWatched(clock.wallMs)
         assertEquals(1, r1.dotsCompleted)
         assertEquals(0, r1.daysAdded)
@@ -50,7 +48,6 @@ class PassTimeManagerTest {
         assertEquals(2, r2.dotsCompleted)
         assertEquals(0, r2.daysAdded)
 
-        // Watch ad 3 -> 7 Days Free Bonus granted, dots reset to 0!
         val r3 = mgr.recordAdWatched(clock.wallMs + 60_000L)
         assertEquals(3, r3.dotsCompleted)
         assertEquals(7, r3.daysAdded)
@@ -60,7 +57,6 @@ class PassTimeManagerTest {
         assertEquals(0, r3.snapshot.dotsCompleted)
         assertEquals(1, r3.snapshot.nextGrantDays)
 
-        // Immediately watch 3 more ads -> stacks +1 Day (8 days total!)
         mgr.recordAdWatched(clock.wallMs + 90_000L)
         mgr.recordAdWatched(clock.wallMs + 120_000L)
         val r6 = mgr.recordAdWatched(clock.wallMs + 150_000L)
@@ -74,27 +70,68 @@ class PassTimeManagerTest {
         val clock = FakeClock()
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
 
-        // Complete first 3 ads (7 days granted)
-        mgr.recordAdWatched(clock.wallMs)
-        mgr.recordAdWatched(clock.wallMs)
-        mgr.recordAdWatched(clock.wallMs)
+        repeat(3) { mgr.recordAdWatched(clock.wallMs) }
 
-        // Advance real monotonic elapsed time by 6 days + 22 hours (2 hours remaining -> EXPIRING_SOON)
         val advanceMs = 6L * PassTimeManager.DAY_MS + 22L * 3_600_000L
         clock.elapsedMs += advanceMs
-        // User tampers with Android Settings -> sets local clock back 5 YEARS!
         clock.wallMs -= 5L * 365L * PassTimeManager.DAY_MS
 
         val snap = mgr.getSnapshot()
         assertEquals(PassStatus.EXPIRING_SOON, snap.status)
         assertEquals(2L * 3_600_000L, snap.remainingMs)
 
-        // Even after a reboot with tampered backward clock, highWatermark blocks rollback!
+        // Even after an offline reboot with backward clock, timer counts down every real hour
         clock.boot += 1
-        clock.elapsedMs = 5_000L
-        val afterReboot = mgr.getSnapshot()
-        assertEquals(PassStatus.EXPIRING_SOON, afterReboot.status)
-        assertTrue(afterReboot.remainingMs <= 2L * 3_600_000L)
+        clock.elapsedMs = 3L * 3_600_000L
+        val afterOfflineReboot = mgr.getSnapshot()
+        assertEquals(PassStatus.GRACE_PERIOD, afterOfflineReboot.status)
+        assertEquals(0L, afterOfflineReboot.remainingMs)
+    }
+
+    @Test
+    fun `forward clock jump while offline plus reboot cannot freeze timer after reconnect`() {
+        val realUtc = 1_800_000_000_000L
+        val clock = FakeClock(wallMs = realUtc)
+        val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
+
+        // Attacker jumps local clock +10 years in airplane mode and reboots before watching ads
+        clock.wallMs = realUtc + 10L * 365L * PassTimeManager.DAY_MS
+        clock.boot += 1
+        clock.elapsedMs = 50_000L
+        mgr.getSnapshot() // Pollutes untrusted highWatermark with +10yr wall clock
+
+        // Attacker reconnects and watches 3 ads (server returns authoritative realUtc)
+        clock.wallMs = realUtc
+        repeat(3) { mgr.recordAdWatched(realUtc) }
+
+        val rightAfterAds = mgr.getSnapshot()
+        assertEquals(PassStatus.ACTIVE, rightAfterAds.status)
+        assertEquals(7L * PassTimeManager.DAY_MS, rightAfterAds.remainingMs)
+
+        // Advance 2 hours of real elapsed time -> timer MUST tick down cleanly (NOT frozen!)
+        clock.elapsedMs += 2L * 3_600_000L
+        val twoHoursLater = mgr.getSnapshot()
+        assertEquals(7L * PassTimeManager.DAY_MS - 2L * 3_600_000L, twoHoursLater.remainingMs)
+
+        // Advance 7 days + 1 minute -> MUST expire into GRACE_PERIOD!
+        clock.elapsedMs += 7L * PassTimeManager.DAY_MS
+        assertEquals(PassStatus.GRACE_PERIOD, mgr.getSnapshot().status)
+    }
+
+    @Test
+    fun `deleting or tampering integrity hmac immediately expires pass`() {
+        val clock = FakeClock()
+        val store = InMemoryPassStore()
+        val mgr = PassTimeManager(store, clock, { false }, "test_secret")
+
+        repeat(3) { mgr.recordAdWatched(clock.wallMs) }
+        assertEquals(PassStatus.ACTIVE, mgr.getSnapshot().status)
+
+        // Rooted attacker deletes integrity_hmac and edits expiry_utc_ms
+        store.data.remove("integrity_hmac")
+        store.data["expiry_utc_ms"] = clock.wallMs + 999L * PassTimeManager.DAY_MS
+
+        assertEquals(PassStatus.EXPIRED_PAUSED, mgr.getSnapshot().status)
     }
 
     @Test
@@ -103,21 +140,17 @@ class PassTimeManagerTest {
         val clock = FakeClock()
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { pro }, "test_secret")
 
-        // Activate 7 days
         repeat(3) { mgr.recordAdWatched(clock.wallMs) }
         assertEquals(PassStatus.ACTIVE, mgr.getSnapshot().status)
 
-        // Advance 7 days + 1 minute -> enters GRACE_PERIOD (0/2 used)
         clock.elapsedMs += 7L * PassTimeManager.DAY_MS + 60_000L
         assertEquals(PassStatus.GRACE_PERIOD, mgr.getSnapshot().status)
 
-        // Consume 2 grace payments -> transitions to EXPIRED_PAUSED
         mgr.consumeGracePayment()
         assertEquals(PassStatus.GRACE_PERIOD, mgr.getSnapshot().status)
         mgr.consumeGracePayment()
         assertEquals(PassStatus.EXPIRED_PAUSED, mgr.getSnapshot().status)
 
-        // Activate Pro -> immediately PRO_ACTIVE
         pro = true
         assertEquals(PassStatus.PRO_ACTIVE, mgr.getSnapshot().status)
     }

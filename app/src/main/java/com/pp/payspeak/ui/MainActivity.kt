@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.view.View
 import android.widget.TextView
@@ -34,6 +35,7 @@ import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.services.SetupReminderWorker
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PermissionStatusHelper
@@ -60,12 +62,23 @@ class MainActivity : AppCompatActivity() {
     var pendingHomeGreetingForSession: Boolean = true
     var suppressNextGreetingOnResume: Boolean = false
     private var notificationPromptedThisLaunch: Boolean = false
+    private var postNotifPromptStartMs: Long = 0L
 
     private val postNotificationsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
             PassExpiryNotificationHelper.refresh(this)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            PermissionGuideBottomSheet.handleRuntimePermissionResult(
+                activity = this,
+                permission = Manifest.permission.POST_NOTIFICATIONS,
+                granted = granted,
+                launchElapsedMs = postNotifPromptStartMs,
+                prefs = preferenceManager,
+                blockedType = PermissionGuideBottomSheet.BlockedPermissionType.POST_NOTIFICATIONS
+            )
         }
     }
 
@@ -184,8 +197,18 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
         if (granted) return
+        if (PermissionGuideBottomSheet.isPermanentlyDenied(this, Manifest.permission.POST_NOTIFICATIONS, preferenceManager)) {
+            if (force) {
+                PermissionGuideBottomSheet.show(
+                    context = this,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.POST_NOTIFICATIONS
+                )
+            }
+            return
+        }
         if (!force && notificationPromptedThisLaunch) return
         notificationPromptedThisLaunch = true
+        postNotifPromptStartMs = SystemClock.elapsedRealtime()
         runCatching { postNotificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
     }
 

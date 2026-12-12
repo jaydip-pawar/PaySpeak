@@ -37,11 +37,10 @@ class OnboardingReadyFragment : Fragment() {
         val mgr = LanguageManager().apply { setLanguage(lang) }
         val sampleText = mgr.formatAnnouncement(
             50000L,
-            mgr.getAppNameInCurrentLanguage("PHONEPE"),
-            getString(R.string.voice_sample_sender)
+            mgr.getAppNameInCurrentLanguage("PHONEPE")
         )
         val enFallback = LanguageManager().apply { setLanguage(Language.ENGLISH) }
-            .formatAnnouncement(50000L, "PhonePe", "Rahul")
+            .formatAnnouncement(50000L, "PhonePe")
 
         val tvQuote = view.findViewById<TextView>(R.id.tvReadySampleQuote)
         tvQuote.text = "“$sampleText”"

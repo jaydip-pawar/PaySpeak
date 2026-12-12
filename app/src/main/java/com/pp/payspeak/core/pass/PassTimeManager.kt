@@ -101,14 +101,18 @@ class SharedPrefsPassStore(private val prefs: SharedPreferences) : PassStore {
  * Tamper-proof Free Pass & Expiry Manager for PaySpeak.
  *
  * Anti-tamper guarantees:
- * 1. Authoritative UTC time is anchored against Cloudflare Worker `GET /api/time` whenever online
- *    (including on every rewarded ad completion).
- * 2. Between syncs within the same device boot (`Settings.Global.BOOT_COUNT`), trusted time is
- *    computed strictly via `anchorServerUtcMs + (SystemClock.elapsedRealtime() - anchorElapsedMs)`.
- *    Manually changing Android Date/Time backward or forward has ZERO effect on remaining time!
- * 3. Across reboots while offline, a forward-only `highWatermarkUtcMs` blocks backward clock rollbacks.
- * 4. Expiry runs strictly from when ads were watched — pausing/muting announcements NEVER freezes time.
- * 5. No Day-1 free gift: first 3 ads grant 7 Days Free bonus; every subsequent 3 ads stack +1 Day Free.
+ * 1. Authoritative UTC time is anchored against Cloudflare Worker `GET /api/time` (with Google HTTP
+ *    `Date` fallback) whenever online — including on every rewarded ad completion.
+ * 2. Within the current device boot (`Settings.Global.BOOT_COUNT`), trusted time advances strictly
+ *    via `anchorUtcMs + (SystemClock.elapsedRealtime() - anchorElapsedMs)`. Manual backward OR
+ *    forward Android Date/Time changes have ZERO effect on remaining time!
+ * 3. Across offline reboots with a backward-rolled clock, `highWatermark + elapsedRealtime()`
+ *    guarantees the timer keeps ticking forward and re-anchors cleanly to the new boot.
+ * 4. Untrusted forward wall-clock jumps while offline can NEVER poison `highWatermark` above
+ *    authoritative server time: upon reconnect, `anchorServerTime()` snaps both `highWatermark`
+ *    and any future-inflated expiry cleanly back to real UTC time (blocking forward-clock freeze exploits).
+ * 5. Expiry runs continuously from when ads were watched — pausing/muting announcements NEVER freezes time.
+ * 6. Local XML tampering (including deleting `integrity_hmac`) is detected and expires the pass.
  */
 class PassTimeManager internal constructor(
     private val store: PassStore,
@@ -123,11 +127,14 @@ class PassTimeManager internal constructor(
         const val STANDARD_TOPUP_DAYS = 1
         const val ADS_PER_TOPUP = 3
         const val MAX_GRACE_PAYMENTS = 2
+        private const val CLOCK_SKEW_TOLERANCE_MS = 60_000L
 
         private const val K_ANCHOR_UTC = "anchor_utc_ms"
         private const val K_ANCHOR_ELAPSED = "anchor_elapsed_ms"
         private const val K_ANCHOR_BOOT = "anchor_boot_count"
         private const val K_HIGH_WATERMARK = "high_watermark_utc_ms"
+        private const val K_HIGH_WATER_BOOT = "high_watermark_boot_count"
+        private const val K_HIGH_WATER_ELAPSED = "high_watermark_elapsed_ms"
         private const val K_EXPIRY_UTC = "expiry_utc_ms"
         private const val K_FIRST_BONUS = "first_bonus_claimed"
         private const val K_AD_DOTS = "ad_dots_progress"
@@ -155,90 +162,165 @@ class PassTimeManager internal constructor(
 
     private val lock = Any()
 
-    /** Computes tamper-resistant current UTC millis independent of manual Android clock edits. */
+    /**
+     * Computes tamper-resistant current UTC millis independent of manual Android clock edits,
+     * offline reboots, airplane mode, or voice-mute toggles.
+     */
     fun getTrustedNowMs(): Long = synchronized(lock) {
         verifyOrHealIntegrity()
         val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
         val highWater = store.getLong(K_HIGH_WATERMARK, 0L)
+        val highWaterBoot = store.getInt(K_HIGH_WATER_BOOT, -1)
+        val highWaterElapsed = store.getLong(K_HIGH_WATER_ELAPSED, 0L)
 
         val nowBoot = clock.bootCount()
-        val nowElapsed = clock.elapsedRealtimeMs()
+        val nowElapsed = clock.elapsedRealtimeMs().coerceAtLeast(0L)
         val nowWall = clock.wallClockMs()
 
-        val computed = if (anchorUtc > 0L && nowBoot == anchorBoot && nowElapsed >= anchorElapsed) {
-            // Monotonic path: completely ignores System.currentTimeMillis() wall clock!
-            anchorUtc + (nowElapsed - anchorElapsed)
+        val sameAnchorBoot = anchorUtc > 0L && nowBoot == anchorBoot && nowElapsed >= anchorElapsed
+        val computed: Long
+        var needReAnchorAfterReboot = false
+
+        if (sameAnchorBoot) {
+            // Monotonic path within current boot: completely ignores manual Android Date/Time changes!
+            computed = anchorUtc + (nowElapsed - anchorElapsed)
         } else {
-            // Post-reboot offline fallback: never allow clock to move backward past watermark
-            max(highWater, nowWall)
+            // Post-reboot (or first-ever call before server sync):
+            // Even completely OFFLINE with a backward-rolled clock after reboot, elapsedRealtime()
+            // since boot proves at least `nowElapsed` real ms have passed since highWater!
+            val elapsedFloor = when {
+                highWater <= 0L -> nowWall
+                highWaterBoot == nowBoot && nowElapsed >= highWaterElapsed ->
+                    highWater + (nowElapsed - highWaterElapsed)
+                else ->
+                    highWater + nowElapsed
+            }
+            computed = max(elapsedFloor, nowWall)
+            needReAnchorAfterReboot = computed > 0L
         }
 
         val monotonicNow = max(highWater, computed)
-        if (monotonicNow > highWater) {
+        if (monotonicNow > highWater || needReAnchorAfterReboot) {
+            val newAnchorUtc = if (needReAnchorAfterReboot) monotonicNow else anchorUtc
+            val newAnchorElapsed = if (needReAnchorAfterReboot) nowElapsed else anchorElapsed
+            val newAnchorBoot = if (needReAnchorAfterReboot) nowBoot else anchorBoot
             store.putValues { m ->
+                if (needReAnchorAfterReboot) {
+                    m[K_ANCHOR_UTC] = newAnchorUtc
+                    m[K_ANCHOR_ELAPSED] = newAnchorElapsed
+                    m[K_ANCHOR_BOOT] = newAnchorBoot
+                }
                 m[K_HIGH_WATERMARK] = monotonicNow
+                m[K_HIGH_WATER_BOOT] = nowBoot
+                m[K_HIGH_WATER_ELAPSED] = nowElapsed
                 m[K_HMAC] = computeHmac(
                     expiry = store.getLong(K_EXPIRY_UTC, 0L),
                     firstBonus = store.getBoolean(K_FIRST_BONUS, false),
                     dots = store.getInt(K_AD_DOTS, 0),
                     grace = store.getInt(K_GRACE_USED, 0),
-                    highWater = monotonicNow
+                    highWater = monotonicNow,
+                    anchorUtc = newAnchorUtc,
+                    anchorBoot = newAnchorBoot,
+                    anchorElapsed = newAnchorElapsed
                 )
             }
         }
         monotonicNow
     }
 
-    /** Anchors the monotonic clock against authoritative server UTC time. */
+    /**
+     * Anchors the monotonic clock against authoritative server UTC time.
+     * Also heals any forward-clock pollution caused by setting the phone date into the future
+     * while offline (e.g. +10 years) so `highWatermark` can NEVER freeze the timer above real UTC!
+     */
     fun anchorServerTime(serverUtcMs: Long) = synchronized(lock) {
         if (serverUtcMs < 1_700_000_000_000L) return@synchronized
+        verifyOrHealIntegrity()
         val prevHighWater = store.getLong(K_HIGH_WATERMARK, 0L)
-        val newHighWater = max(prevHighWater, serverUtcMs)
+        var expiry = store.getLong(K_EXPIRY_UTC, 0L)
+        val firstBonus = store.getBoolean(K_FIRST_BONUS, false)
+        val dots = store.getInt(K_AD_DOTS, 0)
+        val grace = store.getInt(K_GRACE_USED, 0)
+
+        val newHighWater: Long
+        if (prevHighWater > serverUtcMs + CLOCK_SKEW_TOLERANCE_MS) {
+            // Untrusted local clock jumped into the future while offline!
+            // Snap highWatermark back to authoritative server UTC and strip any future-clock inflation from expiry.
+            val futureExcessMs = prevHighWater - serverUtcMs
+            DebugLogger.logParserDecision(TAG, false, "healed_future_clock_jump")
+            newHighWater = serverUtcMs
+            if (expiry > serverUtcMs) {
+                val shifted = expiry - futureExcessMs
+                expiry = if (shifted > serverUtcMs) shifted else 1L
+            }
+        } else {
+            newHighWater = max(prevHighWater, serverUtcMs)
+        }
+
+        val nowElapsed = clock.elapsedRealtimeMs().coerceAtLeast(0L)
+        val nowBoot = clock.bootCount()
         store.putValues { m ->
             m[K_ANCHOR_UTC] = serverUtcMs
-            m[K_ANCHOR_ELAPSED] = clock.elapsedRealtimeMs()
-            m[K_ANCHOR_BOOT] = clock.bootCount()
+            m[K_ANCHOR_ELAPSED] = nowElapsed
+            m[K_ANCHOR_BOOT] = nowBoot
             m[K_HIGH_WATERMARK] = newHighWater
+            m[K_HIGH_WATER_BOOT] = nowBoot
+            m[K_HIGH_WATER_ELAPSED] = nowElapsed
+            m[K_EXPIRY_UTC] = expiry
             m[K_HMAC] = computeHmac(
-                expiry = store.getLong(K_EXPIRY_UTC, 0L),
-                firstBonus = store.getBoolean(K_FIRST_BONUS, false),
-                dots = store.getInt(K_AD_DOTS, 0),
-                grace = store.getInt(K_GRACE_USED, 0),
-                highWater = newHighWater
+                expiry = expiry,
+                firstBonus = firstBonus,
+                dots = dots,
+                grace = grace,
+                highWater = newHighWater,
+                anchorUtc = serverUtcMs,
+                anchorBoot = nowBoot,
+                anchorElapsed = nowElapsed
             )
         }
     }
 
-    /** Fetches real UTC time from Cloudflare Worker `/api/time` (with HTTP Date header fallback on `/health`). */
+    /**
+     * Fetches real UTC time from Cloudflare Worker `/api/time` (with fallback to HTTP `Date`
+     * header from Google `generate_204`) so server time anchoring succeeds reliably.
+     */
     suspend fun syncServerTime(baseUrl: String = BuildConfig.API_BASE_URL): Long? = withContext(Dispatchers.IO) {
         val cleanBase = baseUrl.trimEnd('/')
-        runCatching {
-            val conn = (URL("$cleanBase/api/time").openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 5_000
-                readTimeout = 5_000
-                useCaches = false
-            }
-            try {
-                val utcMs = if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    JSONObject(body).optLong("utc_ms", 0L)
-                } else {
-                    conn.date
+        val endpoints = listOf(
+            "$cleanBase/api/time" to true,
+            "https://www.google.com/generate_204" to false
+        )
+        for ((urlStr, parseJson) in endpoints) {
+            val synced = runCatching {
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    requestMethod = if (parseJson) "GET" else "HEAD"
+                    connectTimeout = 3_000
+                    readTimeout = 3_000
+                    useCaches = false
                 }
-                if (utcMs > 1_700_000_000_000L) {
-                    anchorServerTime(utcMs)
-                    return@runCatching utcMs
+                try {
+                    val utcMs = if (parseJson && conn.responseCode == HttpURLConnection.HTTP_OK) {
+                        val body = conn.inputStream.bufferedReader().use { it.readText() }
+                        JSONObject(body).optLong("utc_ms", 0L).takeIf { it > 1_700_000_000_000L } ?: conn.date
+                    } else {
+                        conn.date
+                    }
+                    if (utcMs > 1_700_000_000_000L) {
+                        anchorServerTime(utcMs)
+                        utcMs
+                    } else {
+                        null
+                    }
+                } finally {
+                    conn.disconnect()
                 }
-                null
-            } finally {
-                conn.disconnect()
-            }
-        }.onFailure {
-            DebugLogger.logParserDecision(TAG, false, "time_sync_offline")
-        }.getOrNull()
+            }.getOrNull()
+            if (synced != null) return@withContext synced
+        }
+        DebugLogger.logParserDecision(TAG, false, "time_sync_offline")
+        null
     }
 
     fun getSnapshot(): PassSnapshot = synchronized(lock) {
@@ -264,7 +346,7 @@ class PassTimeManager internal constructor(
         val status = when {
             remaining > LOW_TIME_THRESHOLD_MS -> PassStatus.ACTIVE
             remaining > 0L -> PassStatus.EXPIRING_SOON
-            expiry == 0L -> PassStatus.NEEDS_FIRST_ACTIVATION
+            expiry == 0L && !firstBonus -> PassStatus.NEEDS_FIRST_ACTIVATION
             graceUsed < MAX_GRACE_PAYMENTS -> PassStatus.GRACE_PERIOD
             else -> PassStatus.EXPIRED_PAUSED
         }
@@ -314,13 +396,16 @@ class PassTimeManager internal constructor(
 
         val updatedFirstBonus = firstBonusClaimed || grantedFirstBonus
         val highWater = max(store.getLong(K_HIGH_WATERMARK, 0L), now)
+        val anchorUtc = store.getLong(K_ANCHOR_UTC, now)
+        val anchorBoot = store.getInt(K_ANCHOR_BOOT, clock.bootCount())
+        val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, clock.elapsedRealtimeMs().coerceAtLeast(0L))
         store.putValues { m ->
             m[K_AD_DOTS] = storedDots
             m[K_EXPIRY_UTC] = expiry
             m[K_FIRST_BONUS] = updatedFirstBonus
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
-            m[K_HMAC] = computeHmac(expiry, updatedFirstBonus, storedDots, graceUsed, highWater)
+            m[K_HMAC] = computeHmac(expiry, updatedFirstBonus, storedDots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed)
         }
 
         AdProgressResult(
@@ -339,9 +424,12 @@ class PassTimeManager internal constructor(
         val firstBonus = store.getBoolean(K_FIRST_BONUS, false)
         val dots = store.getInt(K_AD_DOTS, 0)
         val highWater = max(store.getLong(K_HIGH_WATERMARK, 0L), now)
+        val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
+        val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
+        val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
         store.putValues { m ->
             m[K_GRACE_USED] = graceUsed
-            m[K_HMAC] = computeHmac(expiry, firstBonus, dots, graceUsed, highWater)
+            m[K_HMAC] = computeHmac(expiry, firstBonus, dots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed)
         }
         graceUsed
     }
@@ -356,49 +444,90 @@ class PassTimeManager internal constructor(
         }
         val firstBonus = if (resetFirstBonus) false else (remainingMs != null)
         val highWater = max(store.getLong(K_HIGH_WATERMARK, 0L), now)
+        val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
+        val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
+        val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
         store.putValues { m ->
             m[K_EXPIRY_UTC] = expiry
             m[K_FIRST_BONUS] = firstBonus
             m[K_AD_DOTS] = 0
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
-            m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater)
+            m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed)
         }
     }
 
     private fun verifyOrHealIntegrity() {
-        val savedHmac = store.getString(K_HMAC, null) ?: return
+        val savedHmac = store.getString(K_HMAC, null)
         val expiry = store.getLong(K_EXPIRY_UTC, 0L)
         val firstBonus = store.getBoolean(K_FIRST_BONUS, false)
         val dots = store.getInt(K_AD_DOTS, 0)
         val grace = store.getInt(K_GRACE_USED, 0)
         val highWater = store.getLong(K_HIGH_WATERMARK, 0L)
-        val expected = computeHmac(expiry, firstBonus, dots, grace, highWater)
-        if (savedHmac != expected) {
-            // Tampered local preference XML detected — reset expiry cleanly
-            DebugLogger.logParserDecision(TAG, false, "pass_store_hmac_mismatch")
-            store.putValues { m ->
-                m[K_EXPIRY_UTC] = 0L
-                m[K_AD_DOTS] = 0
-                m[K_GRACE_USED] = MAX_GRACE_PAYMENTS
-                m[K_HMAC] = computeHmac(0L, firstBonus, 0, MAX_GRACE_PAYMENTS, highWater)
+        val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
+        val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
+        val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
+
+        // Fresh empty store has no HMAC yet — legitimate clean state
+        if (savedHmac == null) {
+            if (expiry == 0L && !firstBonus && dots == 0 && grace == 0 && highWater == 0L) {
+                return
             }
+            // Someone deleted `integrity_hmac` on a populated XML store -> treat as tampered!
+            healTamperedState(highWater, anchorUtc, anchorBoot, anchorElapsed)
+            return
+        }
+
+        val expectedV2 = computeHmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed)
+        if (savedHmac == expectedV2) return
+
+        // Backward compatibility: seamlessly migrate legitimate v1 HMACs from prior app install
+        val expectedLegacyV1 = computeLegacyV1Hmac(expiry, firstBonus, dots, grace, highWater)
+        if (savedHmac == expectedLegacyV1) {
+            store.putValues { m ->
+                m[K_HMAC] = expectedV2
+            }
+            return
+        }
+
+        healTamperedState(highWater, anchorUtc, anchorBoot, anchorElapsed)
+    }
+
+    private fun healTamperedState(highWater: Long, anchorUtc: Long, anchorBoot: Int, anchorElapsed: Long) {
+        DebugLogger.logParserDecision(TAG, false, "pass_store_hmac_mismatch")
+        store.putValues { m ->
+            // Set expiry = 1L + firstBonus = true + grace = MAX -> transitions straight to EXPIRED_PAUSED
+            m[K_EXPIRY_UTC] = 1L
+            m[K_FIRST_BONUS] = true
+            m[K_AD_DOTS] = 0
+            m[K_GRACE_USED] = MAX_GRACE_PAYMENTS
+            m[K_HMAC] = computeHmac(1L, true, 0, MAX_GRACE_PAYMENTS, highWater, anchorUtc, anchorBoot, anchorElapsed)
         }
     }
+
+    private fun computeLegacyV1Hmac(
+        expiry: Long,
+        firstBonus: Boolean,
+        dots: Int,
+        grace: Int,
+        highWater: Long
+    ): String = signPayload("$expiry|$firstBonus|$dots|$grace|$highWater")
 
     private fun computeHmac(
         expiry: Long,
         firstBonus: Boolean,
         dots: Int,
         grace: Int,
-        highWater: Long
-    ): String {
-        val payload = "$expiry|$firstBonus|$dots|$grace|$highWater"
-        return runCatching {
-            val mac = Mac.getInstance("HmacSHA256")
-            mac.init(SecretKeySpec(hmacSecret.toByteArray(Charsets.UTF_8), "HmacSHA256"))
-            mac.doFinal(payload.toByteArray(Charsets.UTF_8))
-                .joinToString("") { "%02x".format(it) }
-        }.getOrDefault(payload.hashCode().toString())
-    }
+        highWater: Long,
+        anchorUtc: Long,
+        anchorBoot: Int,
+        anchorElapsed: Long
+    ): String = signPayload("v2|$expiry|$firstBonus|$dots|$grace|$highWater|$anchorUtc|$anchorBoot|$anchorElapsed")
+
+    private fun signPayload(payload: String): String = runCatching {
+        val mac = Mac.getInstance("HmacSHA256")
+        mac.init(SecretKeySpec(hmacSecret.toByteArray(Charsets.UTF_8), "HmacSHA256"))
+        mac.doFinal(payload.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+    }.getOrDefault(payload.hashCode().toString())
 }

@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +20,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -35,9 +37,13 @@ import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
@@ -95,6 +101,27 @@ class HomeFragment : Fragment() {
     private var pulseAnimator: ObjectAnimator? = null
     private var pendingOemAck = false
     private var isAdRequestInFlight = false
+    private var isRecordingReward = false
+    private var pendingAdCancel: (() -> Unit)? = null
+    private var smsPromptStartMs = 0L
+    // Process-safe scope so an earned reward is NEVER lost if Fragment view recreates during ad close
+    private val rewardPersistScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val adBackBlockCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            // If still waiting on network ad load (ad not yet showing), let Back cleanly cancel load
+            // so the user is never trapped on a disabled grey button.
+            if (isAdRequestInFlight && !adManager.isShowingAd() && !isRecordingReward) {
+                pendingAdCancel?.invoke()
+                pendingAdCancel = null
+                setAdRequestInFlight(false)
+                (activity as? MainActivity)?.suppressNextGreetingOnResume = false
+                if (isAdded && view != null) {
+                    refreshPassUi()
+                }
+            }
+        }
+    }
     private val uiHandler = Handler(Looper.getMainLooper())
     private val countdownTicker = object : Runnable {
         override fun run() {
@@ -107,8 +134,18 @@ class HomeFragment : Fragment() {
 
     private val smsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
-        if (isAdded) refreshAll()
+    ) { granted ->
+        if (!isAdded) return@registerForActivityResult
+        refreshAll()
+        val act = activity ?: return@registerForActivityResult
+        PermissionGuideBottomSheet.handleRuntimePermissionResult(
+            activity = act,
+            permission = Manifest.permission.RECEIVE_SMS,
+            granted = granted,
+            launchElapsedMs = smsPromptStartMs,
+            prefs = prefs,
+            blockedType = PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+        )
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -123,6 +160,7 @@ class HomeFragment : Fragment() {
         announcer = PaymentAnnouncerController.getInstance(ctx)
 
         bindViews(view)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, adBackBlockCallback)
         setupActions()
         startPulseAnimation()
         adManager.initializeAndPreload()
@@ -141,6 +179,12 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        // Only recover stale in-flight UI flag if neither ad playback, network load, nor reward sync is running.
+        if (isAdRequestInFlight && !adManager.isShowingAd() && !adManager.isLoading() && !isRecordingReward) {
+            pendingAdCancel?.invoke()
+            pendingAdCancel = null
+            setAdRequestInFlight(false)
+        }
         if (pendingOemAck && OemAutoStartHelper.isRequired(requireContext())) {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(requireContext())
@@ -152,12 +196,20 @@ class HomeFragment : Fragment() {
         uiHandler.postDelayed(countdownTicker, 30_000L)
     }
 
+    private fun setAdRequestInFlight(inFlight: Boolean) {
+        isAdRequestInFlight = inFlight
+        adBackBlockCallback.isEnabled = inFlight
+    }
+
     override fun onPause() {
         uiHandler.removeCallbacks(countdownTicker)
         super.onPause()
     }
 
     override fun onDestroyView() {
+        pendingAdCancel?.invoke()
+        pendingAdCancel = null
+        setAdRequestInFlight(false)
         uiHandler.removeCallbacks(countdownTicker)
         pulseAnimator?.cancel()
         pulseAnimator = null
@@ -211,18 +263,34 @@ class HomeFragment : Fragment() {
 
         chipServiceNotifications.applySpringPress(scaleDown = 0.96f)
         chipServiceNotifications.setOnClickListener {
-            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            val ctx = requireContext()
+            if (!PermissionStatusHelper.isNotificationListenerGranted(ctx)) {
+                PermissionGuideBottomSheet.show(
+                    context = ctx,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
+                )
+            } else {
+                runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            }
         }
 
         chipServiceSms.applySpringPress(scaleDown = 0.96f)
         chipServiceSms.setOnClickListener {
-            val ctx = requireContext()
-            if (!PermissionStatusHelper.isSmsGranted(ctx)) {
-                smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+            val act = activity ?: return@setOnClickListener
+            if (!PermissionStatusHelper.isSmsGranted(act)) {
+                if (PermissionGuideBottomSheet.isPermanentlyDenied(act, Manifest.permission.RECEIVE_SMS, prefs)) {
+                    PermissionGuideBottomSheet.show(
+                        context = act,
+                        type = PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+                    )
+                } else {
+                    smsPromptStartMs = SystemClock.elapsedRealtime()
+                    smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+                }
             } else {
                 runCatching {
                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:${ctx.packageName}")
+                        data = Uri.parse("package:${act.packageName}")
                     })
                 }
             }
@@ -232,10 +300,16 @@ class HomeFragment : Fragment() {
         chipServiceBattery.setOnClickListener {
             val ctx = requireContext()
             if (!PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)) {
-                runCatching {
+                val ok = runCatching {
                     startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                         data = Uri.parse("package:${ctx.packageName}")
                     })
+                }.isSuccess
+                if (!ok) {
+                    PermissionGuideBottomSheet.show(
+                        context = ctx,
+                        type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                    )
                 }
             } else if (OemAutoStartHelper.isRequired(ctx) && !OemAutoStartHelper.isGranted(ctx)) {
                 pendingOemAck = true
@@ -482,53 +556,68 @@ class HomeFragment : Fragment() {
 
     private fun triggerRewardedVideoTopUp() {
         val act = activity ?: return
-        if (isAdRequestInFlight) return
-        isAdRequestInFlight = true
+        if (isAdRequestInFlight || isRecordingReward) return
+        val appCtx = act.applicationContext
+        setAdRequestInFlight(true)
         (act as? MainActivity)?.suppressNextGreetingOnResume = true
         btnWatchAdTopUp.isEnabled = false
         btnWatchAdTopUp.text = getString(R.string.pass_cta_loading_video)
 
-        adManager.show(
+        pendingAdCancel = adManager.show(
             activity = act,
             onEarnedReward = {
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val serverUtc = passManager.syncServerTime()
-                    val result = passManager.recordAdWatched(serverUtc)
-                    (activity as? MainActivity)?.apply {
-                        pendingHomeGreetingForSession = false
-                        suppressNextGreetingOnResume = false
-                    }
-                    isAdRequestInFlight = false
-                    if (!isAdded) return@launch
-                    refreshAll()
-                    PassExpiryNotificationHelper.refresh(requireContext())
-                    animateCompletedDot(result.dotsCompleted)
-                    announcer.speakAdDotProgress(
-                        dotsCompleted = result.dotsCompleted,
-                        daysAdded = result.daysAdded,
-                        isFirstBonus = result.isFirstBonus
-                    )
-                    if (result.daysAdded > 0) {
-                        val msg = if (result.isFirstBonus) {
-                            getString(R.string.pass_toast_added_7d)
-                        } else {
-                            getString(R.string.pass_toast_added_1d)
+                pendingAdCancel = null
+                isRecordingReward = true
+                // Persist earned dot/days on process-safe scope so rotation or tab switch NEVER drops reward!
+                rewardPersistScope.launch {
+                    try {
+                        val serverUtc = passManager.syncServerTime()
+                        val result = passManager.recordAdWatched(serverUtc)
+                        PassExpiryNotificationHelper.refresh(appCtx)
+                        announcer.speakAdDotProgress(
+                            dotsCompleted = result.dotsCompleted,
+                            daysAdded = result.daysAdded,
+                            isFirstBonus = result.isFirstBonus
+                        )
+                        isRecordingReward = false
+                        setAdRequestInFlight(false)
+                        (activity as? MainActivity)?.apply {
+                            pendingHomeGreetingForSession = false
+                            suppressNextGreetingOnResume = false
                         }
-                        Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+                        if (!isAdded || view == null) return@launch
+                        refreshAll()
+                        animateCompletedDot(result.dotsCompleted)
+                        if (result.daysAdded > 0) {
+                            val msg = if (result.isFirstBonus) {
+                                getString(R.string.pass_toast_added_7d)
+                            } else {
+                                getString(R.string.pass_toast_added_1d)
+                            }
+                            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+                        }
+                    } finally {
+                        isRecordingReward = false
+                        if (isAdRequestInFlight && !adManager.isShowingAd()) {
+                            setAdRequestInFlight(false)
+                            if (isAdded && view != null) refreshPassUi()
+                        }
                     }
                 }
             },
             onDismissedWithoutReward = {
-                isAdRequestInFlight = false
+                pendingAdCancel = null
+                setAdRequestInFlight(false)
                 (activity as? MainActivity)?.suppressNextGreetingOnResume = false
-                if (!isAdded) return@show
+                if (!isAdded || view == null) return@show
                 refreshPassUi()
                 Toast.makeText(requireContext(), R.string.pass_toast_video_incomplete, Toast.LENGTH_SHORT).show()
             },
             onUnavailable = {
-                isAdRequestInFlight = false
+                pendingAdCancel = null
+                setAdRequestInFlight(false)
                 (activity as? MainActivity)?.suppressNextGreetingOnResume = false
-                if (!isAdded) return@show
+                if (!isAdded || view == null) return@show
                 refreshPassUi()
                 Toast.makeText(requireContext(), R.string.pass_toast_video_unavailable, Toast.LENGTH_LONG).show()
             }

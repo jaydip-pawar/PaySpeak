@@ -1,5 +1,6 @@
 package com.pp.payspeak.core.models
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -29,13 +30,35 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `default English voice pack is marked bundled in assets and Hindi pack is downloadable`() {
+    fun `default English voice pack is bundled with 10 studio speakers and Hindi is INT8 OTA`() {
         val en = ModelCatalog.voicePackForLanguage("en")
         assertNotNull(en)
         assertNotNull(en!!.bundledAssetDir)
+        assertEquals(10, en.personas.size)
+        assertEquals(2, en.personas.count { !it.isPro })
+        assertEquals(8, en.personas.count { it.isPro })
 
         val hi = ModelCatalog.voicePackForLanguage("hi")
         assertNotNull(hi)
         assertTrue(hi!!.bundledAssetDir == null)
+        assertTrue(hi.requiredFiles.contains("voice.onnx"))
+    }
+
+    @Test
+    fun `pro HD voice packs resolve only when user has Pro access`() {
+        val enPacks = ModelCatalog.voicePacksForLanguage("en")
+        assertEquals(2, enPacks.size)
+
+        val resolvedFree = ModelCatalog.resolveVoicePack("en", ModelCatalog.VOICE_EN_INDIAN_ID, isProUser = false)
+        assertEquals(ModelCatalog.VOICE_EN_ID, resolvedFree?.id)
+
+        val resolvedPro = ModelCatalog.resolveVoicePack("en", ModelCatalog.VOICE_EN_INDIAN_ID, isProUser = true)
+        assertEquals(ModelCatalog.VOICE_EN_INDIAN_ID, resolvedPro?.id)
+
+        val mrMaleFree = ModelCatalog.resolveVoicePack("mr", ModelCatalog.VOICE_MR_MALE_ID, isProUser = false)
+        assertEquals(ModelCatalog.VOICE_MR_ID, mrMaleFree?.id)
+
+        val mrMalePro = ModelCatalog.resolveVoicePack("mr", ModelCatalog.VOICE_MR_MALE_ID, isProUser = true)
+        assertEquals(ModelCatalog.VOICE_MR_MALE_ID, mrMalePro?.id)
     }
 }

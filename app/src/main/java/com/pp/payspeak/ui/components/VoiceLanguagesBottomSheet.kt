@@ -1,6 +1,7 @@
 package com.pp.payspeak.ui.components
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -24,7 +25,9 @@ import com.pp.payspeak.core.models.ModelArtifact
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
+import com.pp.payspeak.ui.ProPlanActivity
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,9 +36,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * Clean 7-language Voice Packs Bottom Sheet opened from Voice & Sound's `Change (7) ›` button.
- * Keeps the main Voice & Sound screen completely zero-scroll-pain while preserving the ultra-simple
- * language cards (ONLY language name on left + Download / Circular Progress Pause / Activate / Active).
+ * Clean Voice Packs Bottom Sheet supporting all 7 Indian languages plus PRO Studio HD packs
+ * (Indian English HD + Regional Male Studio HD packs).
+ * Free users see a clean PRO pill that opens ProPlanActivity; Pro users can download, pause,
+ * resume, and activate any pack cleanly.
  */
 object VoiceLanguagesBottomSheet {
 
@@ -43,9 +47,11 @@ object VoiceLanguagesBottomSheet {
         context: Context,
         scope: LifecycleCoroutineScope,
         activeLanguageFlow: MutableStateFlow<Language>,
-        onLanguageActivated: (Language) -> Unit
+        activePackIdFlow: MutableStateFlow<String>,
+        onPackActivated: (Language, ModelArtifact) -> Unit
     ) {
         val prefs = PreferenceManager(context)
+        val isProUser = FeatureFlags.hasProAccess(prefs)
         val downloadManager = ModelDownloadManager.getInstance(context)
         val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
         val dp = context.resources.displayMetrics.density
@@ -93,17 +99,24 @@ object VoiceLanguagesBottomSheet {
         val onActiveColor = ContextCompat.getColor(context, R.color.md_theme_onSecondary)
         val inactiveBg = ContextCompat.getColor(context, R.color.md_theme_surfaceContainerHigh)
         val inactiveText = ContextCompat.getColor(context, R.color.md_theme_onSurface)
+        val proBadgeBg = ContextCompat.getColor(context, R.color.md_theme_secondaryContainer)
+        val proBadgeText = ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer)
 
         for (artifact in ModelCatalog.allVoicePacks()) {
             val row = inflater.inflate(R.layout.item_model_pack_card, listContainer, false)
             val card = row.findViewById<MaterialCardView>(R.id.cardVoicePack)
             val tvTitle = row.findViewById<TextView>(R.id.tvPackTitle)
+            val tvSubtitle = row.findViewById<TextView>(R.id.tvPackSubtitle)
             val flDownload = row.findViewById<FrameLayout>(R.id.flDownloadControl)
             val circularProgress = row.findViewById<CircularProgressIndicator>(R.id.progressPackCircular)
             val btnDownloadPause = row.findViewById<ImageButton>(R.id.btnPackDownloadPause)
             val btnActivate = row.findViewById<MaterialButton>(R.id.btnPackActivate)
 
+            val proLocked = artifact.isPro && !isProUser
             tvTitle.text = artifact.displayName
+            tvSubtitle.text = artifact.subtitle
+            tvSubtitle.visibility = View.VISIBLE
+
             val artifactLang = Language.entries.firstOrNull {
                 it.code.equals(artifact.languageCode, ignoreCase = true)
             } ?: Language.ENGLISH
@@ -111,11 +124,28 @@ object VoiceLanguagesBottomSheet {
             btnActivate.applySpringPress()
             btnDownloadPause.applySpringPress()
 
+            if (proLocked) {
+                card.strokeWidth = 0
+                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+                flDownload.visibility = View.GONE
+                btnActivate.visibility = View.VISIBLE
+                btnActivate.text = context.getString(R.string.pro_badge_short)
+                btnActivate.backgroundTintList = ColorStateList.valueOf(proBadgeBg)
+                btnActivate.setTextColor(proBadgeText)
+                btnActivate.isEnabled = true
+                btnActivate.setOnClickListener {
+                    dialog.dismiss()
+                    context.startActivity(Intent(context, ProPlanActivity::class.java))
+                }
+                listContainer.addView(row)
+                continue
+            }
+
             val job = scope.launch {
                 combine(
                     downloadManager.stateFlowFor(artifact.id),
-                    activeLanguageFlow
-                ) { installState, activeLang -> installState to (activeLang == artifactLang) }
+                    activePackIdFlow
+                ) { installState, activePackId -> installState to (activePackId == artifact.id) }
                     .collectLatest { (state, isActive) ->
                         when (state) {
                             is ModelInstallState.Ready -> {
@@ -139,8 +169,10 @@ object VoiceLanguagesBottomSheet {
                                     btnActivate.isEnabled = true
                                     btnActivate.setOnClickListener {
                                         prefs.setLanguage(artifactLang)
+                                        prefs.setVoicePackId(artifactLang.code, artifact.id)
                                         activeLanguageFlow.value = artifactLang
-                                        onLanguageActivated(artifactLang)
+                                        activePackIdFlow.value = artifact.id
+                                        onPackActivated(artifactLang, artifact)
                                     }
                                 }
                             }
@@ -173,7 +205,7 @@ object VoiceLanguagesBottomSheet {
                                 btnDownloadPause.contentDescription = context.getString(R.string.pack_btn_resume)
                                 btnDownloadPause.isEnabled = true
                                 btnDownloadPause.setOnClickListener {
-                                    launchDownload(context, scope, downloadManager, artifact)
+                                    launchDownload(context, downloadManager, artifact)
                                 }
                             }
                             is ModelInstallState.Verifying -> {
@@ -196,7 +228,7 @@ object VoiceLanguagesBottomSheet {
                                 btnDownloadPause.contentDescription = context.getString(R.string.pack_btn_download)
                                 btnDownloadPause.isEnabled = true
                                 btnDownloadPause.setOnClickListener {
-                                    launchDownload(context, scope, downloadManager, artifact)
+                                    launchDownload(context, downloadManager, artifact)
                                 }
                             }
                         }
@@ -213,7 +245,6 @@ object VoiceLanguagesBottomSheet {
 
     private fun launchDownload(
         context: Context,
-        @Suppress("UNUSED_PARAMETER") scope: LifecycleCoroutineScope,
         downloadManager: ModelDownloadManager,
         artifact: ModelArtifact
     ) {

@@ -268,6 +268,6 @@ class LanguageStartActivity : AppCompatActivity() {
         // Update live localized preview phrase!
         val mgr = LanguageManager().apply { setLanguage(selectedLanguage) }
         val app = mgr.getAppNameInCurrentLanguage("PHONEPE")
-        tvLangLivePreview.text = mgr.formatAnnouncement(50000L, app, "")
+        tvLangLivePreview.text = mgr.formatAnnouncement(50000L, app)
     }
 }

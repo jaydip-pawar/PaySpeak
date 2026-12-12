@@ -18,6 +18,7 @@
 -keep class com.pp.payspeak.services.PaymentAnnouncementWorker { *; }
 -keep class com.pp.payspeak.services.ModelSyncWorker { *; }
 -keep class com.pp.payspeak.services.FeedbackUploadWorker { *; }
+-keep class com.pp.payspeak.services.PassExpiryWatchdogWorker { *; }
 
 # Keep Google Play Billing and Media3 classes
 -keep class com.android.billingclient.** { *; }

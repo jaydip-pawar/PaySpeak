@@ -389,7 +389,10 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
         val previousPct = (stateFlowFor(artifactId).value as? ModelInstallState.Paused)?.progressPercent ?: 0
         updateState(artifactId, ModelInstallState.Downloading(previousPct))
-        val partFile = File(modelsRootDir, "$artifactId.zip.part")
+        // Versioned `.part` file guarantees resuming across OTA version bumps (e.g. v2 -> v3)
+        // never splices new-version bytes onto old-version partial data.
+        val partFile = File(modelsRootDir, "$artifactId.$targetVersion.zip.part")
+        cleanupStalePartFiles(artifactId, keepFile = partFile)
         val stagingDir = File(modelsRootDir, "$artifactId.staging")
         val finalDir = File(modelsRootDir, artifactId)
 
@@ -486,12 +489,20 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         pauseDownload(artifactId)
         val dir = File(modelsRootDir, artifactId)
         val staging = File(modelsRootDir, "$artifactId.staging")
-        val part = File(modelsRootDir, "$artifactId.zip.part")
         if (staging.exists()) staging.deleteRecursively()
-        if (part.exists()) part.delete()
+        cleanupStalePartFiles(artifactId, keepFile = null)
         val deleted = if (dir.exists()) dir.deleteRecursively() else true
         updateState(artifactId, resolveInitialState(artifactId))
         deleted
+    }
+
+    private fun cleanupStalePartFiles(artifactId: String, keepFile: File?) {
+        val prefix = "$artifactId."
+        modelsRootDir.listFiles()?.forEach { f ->
+            if (f.isFile && f.name.startsWith(prefix) && f.name.endsWith(".zip.part") && f != keepFile) {
+                f.delete()
+            }
+        }
     }
 
     private fun resolveManifestUrl(baseUrl: String, rawUrl: String): String {
