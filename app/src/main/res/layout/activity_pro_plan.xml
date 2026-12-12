@@ -72,19 +72,19 @@
 
                 <!-- Glowing Soundwave + Gold Crown Badge -->
                 <FrameLayout
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:layout_marginTop="16dp">
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="10dp">
 
                     <FrameLayout
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
                         android:layout_gravity="center"
                         android:background="@drawable/bg_navy_inner_strip">
 
                         <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_soundwave_brand"
@@ -92,15 +92,15 @@
                     </FrameLayout>
 
                     <FrameLayout
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:layout_gravity="top|end"
                         android:background="@drawable/bg_pill_gold"
                         android:backgroundTint="@color/ps_pro_gold">
 
                         <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_crown_star"
@@ -111,22 +111,22 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="10dp"
                     android:fontFamily="@font/manrope_extrabold"
                     android:gravity="center"
                     android:text="@string/pro_headline"
                     android:textColor="@android:color/white"
-                    android:textSize="26sp" />
+                    android:textSize="21sp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:fontFamily="@font/inter_regular"
                     android:gravity="center"
                     android:text="@string/pro_subtitle"
                     android:textColor="@color/ps_on_navy_secondary"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- Benefits Card overlapping hero slightly -->
@@ -134,25 +134,25 @@
                 style="@style/Widget.PaySpeak.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="-18dp"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="3dp">
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="-16dp"
+                app:cardCornerRadius="@dimen/radius_card"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:id="@+id/llProBenefits"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp" />
+                    android:padding="15dp" />
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Plan Selector Cards: ₹99/month vs ₹499/year (Save 58% Best Value) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="14dp"
                 android:orientation="horizontal">
 
                 <!-- Monthly ₹99 -->
@@ -201,11 +201,11 @@
                             android:id="@+id/tvMonthlyPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="6dp"
                             android:fontFamily="@font/manrope_extrabold"
                             android:text="₹99"
                             android:textColor="@color/md_theme_onSurface"
-                            android:textSize="26sp" />
+                            android:textSize="21sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -272,11 +272,11 @@
                                 android:id="@+id/tvYearlyPrice"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:layout_marginTop="6dp"
                                 android:fontFamily="@font/manrope_extrabold"
                                 android:text="₹499"
                                 android:textColor="@color/md_theme_onSurface"
-                                android:textSize="26sp" />
+                                android:textSize="21sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -302,11 +302,10 @@
                         android:layout_gravity="top|center_horizontal"
                         android:background="@drawable/bg_pill_gold"
                         android:backgroundTint="@color/ps_pro_gold"
-                        android:elevation="4dp"
                         android:ellipsize="end"
                         android:fontFamily="@font/manrope_bold"
                         android:maxLines="1"
-                        android:paddingHorizontal="10dp"
+                        android:paddingHorizontal="9dp"
                         android:paddingVertical="3dp"
                         android:text="@string/pro_save_badge"
                         android:textColor="@color/ps_pro_gold_on_badge"
@@ -359,7 +358,7 @@
             style="@style/Widget.PaySpeak.Button.Emerald"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="56dp"
+            android:minHeight="@dimen/button_height"
             android:text="@string/pro_cta_trial" />
 
         <TextView

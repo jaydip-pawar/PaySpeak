@@ -77,9 +77,10 @@ class HelpFaqActivity : AppCompatActivity() {
 
         faqs.forEachIndexed { idx, (qRes, aRes) ->
             val card = MaterialCardView(this).apply {
-                radius = 20f * dp
-                cardElevation = 1f * dp
-                strokeWidth = 0
+                radius = 16f * dp
+                cardElevation = 0f
+                strokeWidth = (1 * dp).toInt()
+                strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
                 setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,

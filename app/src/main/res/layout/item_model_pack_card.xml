@@ -15,10 +15,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:minHeight="68dp"
+        android:minHeight="56dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp">
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp">
 
         <TextView
             android:id="@+id/tvPackTitle"
@@ -27,9 +27,9 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingEnd="12dp"
+            android:paddingEnd="10dp"
             android:textColor="@color/md_theme_onSurface"
-            android:textSize="16sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <!-- Download / Pause+CircularProgress / Resume control -->

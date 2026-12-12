@@ -62,17 +62,15 @@ class HomeFragment : Fragment() {
     private lateinit var tvMasterVoiceLabel: TextView
     private lateinit var switchMasterVoice: MaterialSwitch
 
-    private lateinit var rowServiceNotifications: View
-    private lateinit var flNotifIconBg: View
-    private lateinit var ivServiceNotifIcon: ImageView
-    private lateinit var tvServiceNotifBadge: TextView
+    private lateinit var chipServiceNotifications: View
+    private lateinit var ivChipNotifIcon: ImageView
+    private lateinit var tvChipNotifLabel: TextView
 
-    private lateinit var rowServiceSms: View
-    private lateinit var flSmsIconBg: View
-    private lateinit var ivServiceSmsIcon: ImageView
-    private lateinit var tvServiceSmsBadge: TextView
+    private lateinit var chipServiceSms: View
+    private lateinit var ivChipSmsIcon: ImageView
+    private lateinit var tvChipSmsLabel: TextView
 
-    private lateinit var rowServiceBattery: View
+    private lateinit var chipServiceBattery: View
 
     private lateinit var llPassHeaderBand: View
     private lateinit var flPassHeaderIcon: View
@@ -107,11 +105,6 @@ class HomeFragment : Fragment() {
         }
     }
 
-    companion object {
-        // Speak the low-time / expired greeting at most once per app session (resets on top-up)
-        private var lowTimeSpokenThisSession = false
-    }
-
     private val smsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
@@ -134,7 +127,7 @@ class HomeFragment : Fragment() {
         startPulseAnimation()
         adManager.initializeAndPreload()
 
-        // Re-anchor tamper-proof server clock quietly on Home open
+        // Re-anchor tamper-proof server clock quietly in background without blocking immediate greeting
         viewLifecycleOwner.lifecycleScope.launch {
             passManager.syncServerTime()
             if (isAdded) {
@@ -153,6 +146,7 @@ class HomeFragment : Fragment() {
             OemAutoStartHelper.acknowledge(requireContext())
         }
         refreshAll()
+        maybeSpeakLowTimeGreeting()
         PassExpiryNotificationHelper.refresh(requireContext())
         uiHandler.removeCallbacks(countdownTicker)
         uiHandler.postDelayed(countdownTicker, 30_000L)
@@ -178,17 +172,15 @@ class HomeFragment : Fragment() {
         tvMasterVoiceLabel = v.findViewById(R.id.tvMasterVoiceLabel)
         switchMasterVoice = v.findViewById(R.id.switchMasterVoice)
 
-        rowServiceNotifications = v.findViewById(R.id.rowServiceNotifications)
-        flNotifIconBg = v.findViewById(R.id.flNotifIconBg)
-        ivServiceNotifIcon = v.findViewById(R.id.ivServiceNotifIcon)
-        tvServiceNotifBadge = v.findViewById(R.id.tvServiceNotifBadge)
+        chipServiceNotifications = v.findViewById(R.id.chipServiceNotifications)
+        ivChipNotifIcon = v.findViewById(R.id.ivChipNotifIcon)
+        tvChipNotifLabel = v.findViewById(R.id.tvChipNotifLabel)
 
-        rowServiceSms = v.findViewById(R.id.rowServiceSms)
-        flSmsIconBg = v.findViewById(R.id.flSmsIconBg)
-        ivServiceSmsIcon = v.findViewById(R.id.ivServiceSmsIcon)
-        tvServiceSmsBadge = v.findViewById(R.id.tvServiceSmsBadge)
+        chipServiceSms = v.findViewById(R.id.chipServiceSms)
+        ivChipSmsIcon = v.findViewById(R.id.ivChipSmsIcon)
+        tvChipSmsLabel = v.findViewById(R.id.tvChipSmsLabel)
 
-        rowServiceBattery = v.findViewById(R.id.rowServiceBattery)
+        chipServiceBattery = v.findViewById(R.id.chipServiceBattery)
 
         llPassHeaderBand = v.findViewById(R.id.llPassHeaderBand)
         flPassHeaderIcon = v.findViewById(R.id.flPassHeaderIcon)
@@ -217,13 +209,13 @@ class HomeFragment : Fragment() {
             refreshStatusAndServices()
         }
 
-        rowServiceNotifications.applySpringPress(scaleDown = 0.985f)
-        rowServiceNotifications.setOnClickListener {
+        chipServiceNotifications.applySpringPress(scaleDown = 0.96f)
+        chipServiceNotifications.setOnClickListener {
             runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         }
 
-        rowServiceSms.applySpringPress(scaleDown = 0.985f)
-        rowServiceSms.setOnClickListener {
+        chipServiceSms.applySpringPress(scaleDown = 0.96f)
+        chipServiceSms.setOnClickListener {
             val ctx = requireContext()
             if (!PermissionStatusHelper.isSmsGranted(ctx)) {
                 smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
@@ -236,8 +228,8 @@ class HomeFragment : Fragment() {
             }
         }
 
-        rowServiceBattery.applySpringPress(scaleDown = 0.985f)
-        rowServiceBattery.setOnClickListener {
+        chipServiceBattery.applySpringPress(scaleDown = 0.96f)
+        chipServiceBattery.setOnClickListener {
             val ctx = requireContext()
             if (!PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)) {
                 runCatching {
@@ -323,30 +315,47 @@ class HomeFragment : Fragment() {
             )
         )
 
-        styleServiceRow(flNotifIconBg, ivServiceNotifIcon, tvServiceNotifBadge, notifGranted)
-        styleServiceRow(flSmsIconBg, ivServiceSmsIcon, tvServiceSmsBadge, smsGranted)
-        rowServiceBattery.visibility = if (batteryReady && oemReady) View.GONE else View.VISIBLE
+        styleStatusChip(
+            chip = chipServiceNotifications,
+            icon = ivChipNotifIcon,
+            label = tvChipNotifLabel,
+            activeText = getString(R.string.home_chip_notifications),
+            inactiveText = getString(R.string.home_chip_notifications_off),
+            isReady = notifGranted
+        )
+        styleStatusChip(
+            chip = chipServiceSms,
+            icon = ivChipSmsIcon,
+            label = tvChipSmsLabel,
+            activeText = getString(R.string.home_chip_sms),
+            inactiveText = getString(R.string.home_chip_sms_off),
+            isReady = smsGranted
+        )
+        chipServiceBattery.visibility = if (batteryReady && oemReady) View.GONE else View.VISIBLE
     }
 
-    private fun styleServiceRow(iconBg: View, icon: ImageView, badge: TextView, isReady: Boolean) {
+    private fun styleStatusChip(
+        chip: View,
+        icon: ImageView,
+        label: TextView,
+        activeText: String,
+        inactiveText: String,
+        isReady: Boolean
+    ) {
         val ctx = requireContext()
         if (isReady) {
-            iconBg.setBackgroundResource(R.drawable.bg_pill_mint)
-            iconBg.backgroundTintList = null
+            chip.setBackgroundResource(R.drawable.bg_pill_mint)
+            chip.backgroundTintList = null
             icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-            badge.setBackgroundResource(R.drawable.bg_pill_mint)
-            badge.backgroundTintList = null
-            badge.text = getString(R.string.home_service_state_ready)
-            badge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondaryContainer))
+            label.text = activeText
+            label.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondaryContainer))
         } else {
-            // Crisp monochrome Turn On pill — ZERO scary red cross icons!
-            iconBg.setBackgroundResource(R.drawable.bg_search_pill)
-            iconBg.backgroundTintList = null
+            // Clean neutral chip when off — ZERO red cross icons!
+            chip.setBackgroundResource(R.drawable.bg_search_pill)
+            chip.backgroundTintList = null
             icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
-            badge.setBackgroundResource(R.drawable.bg_pill_mint)
-            badge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_primary))
-            badge.text = getString(R.string.home_service_state_turn_on)
-            badge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onPrimary))
+            label.text = inactiveText
+            label.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
         }
     }
 
@@ -475,6 +484,7 @@ class HomeFragment : Fragment() {
         val act = activity ?: return
         if (isAdRequestInFlight) return
         isAdRequestInFlight = true
+        (act as? MainActivity)?.suppressNextGreetingOnResume = true
         btnWatchAdTopUp.isEnabled = false
         btnWatchAdTopUp.text = getString(R.string.pass_cta_loading_video)
 
@@ -484,7 +494,10 @@ class HomeFragment : Fragment() {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val serverUtc = passManager.syncServerTime()
                     val result = passManager.recordAdWatched(serverUtc)
-                    lowTimeSpokenThisSession = false
+                    (activity as? MainActivity)?.apply {
+                        pendingHomeGreetingForSession = false
+                        suppressNextGreetingOnResume = false
+                    }
                     isAdRequestInFlight = false
                     if (!isAdded) return@launch
                     refreshAll()
@@ -507,12 +520,14 @@ class HomeFragment : Fragment() {
             },
             onDismissedWithoutReward = {
                 isAdRequestInFlight = false
+                (activity as? MainActivity)?.suppressNextGreetingOnResume = false
                 if (!isAdded) return@show
                 refreshPassUi()
                 Toast.makeText(requireContext(), R.string.pass_toast_video_incomplete, Toast.LENGTH_SHORT).show()
             },
             onUnavailable = {
                 isAdRequestInFlight = false
+                (activity as? MainActivity)?.suppressNextGreetingOnResume = false
                 if (!isAdded) return@show
                 refreshPassUi()
                 Toast.makeText(requireContext(), R.string.pass_toast_video_unavailable, Toast.LENGTH_LONG).show()
@@ -532,11 +547,12 @@ class HomeFragment : Fragment() {
     }
 
     private fun maybeSpeakLowTimeGreeting() {
-        if (!isAdded || lowTimeSpokenThisSession) return
+        val host = activity as? MainActivity ?: return
+        if (!isAdded || !host.pendingHomeGreetingForSession) return
         val snap = passManager.getSnapshot()
         if (!snap.isLowOrExpired) return
         if (!prefs.isMasterAnnouncementsEnabled()) return
-        lowTimeSpokenThisSession = true
+        host.pendingHomeGreetingForSession = false
         announcer.speakLowOrExpiredGreeting(snap)
     }
 
@@ -544,11 +560,11 @@ class HomeFragment : Fragment() {
         pulseAnimator?.cancel()
         pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
             vPulseRipple,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 2.0f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.7f, 2.0f),
-            PropertyValuesHolder.ofFloat(View.ALPHA, 0.65f, 0f)
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.15f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.15f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.55f, 0f)
         ).apply {
-            duration = 1500
+            duration = 1600
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.RESTART
             interpolator = AccelerateDecelerateInterpolator()

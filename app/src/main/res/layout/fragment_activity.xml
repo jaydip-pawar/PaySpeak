@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/md_theme_background"
+    android:clipChildren="false"
     android:clipToPadding="false"
     android:fillViewport="true"
     android:scrollbars="none">
@@ -12,10 +13,12 @@
         android:id="@+id/llAnalyticsRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
+        android:paddingHorizontal="16dp"
         android:paddingTop="4dp"
-        android:paddingBottom="28dp">
+        android:paddingBottom="22dp">
 
         <!-- Period Control Bar: Today / Week / Month / Year + Missed? button -->
         <LinearLayout
@@ -27,13 +30,13 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="40dp"
+                android:minHeight="36dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_search_pill"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="4dp">
+                android:padding="3dp">
 
                 <TextView
                     android:id="@+id/tabPeriodToday"
@@ -125,14 +128,13 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="38dp"
+            android:minHeight="34dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card_surface"
-            android:elevation="1dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="6dp">
+            android:paddingHorizontal="4dp">
 
             <ImageButton
                 android:id="@+id/btnPeriodPrev"
@@ -175,14 +177,14 @@
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="24dp">
+            android:layout_marginTop="10dp"
+            app:cardCornerRadius="@dimen/radius_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -211,7 +213,7 @@
                             android:fontFamily="@font/manrope_extrabold"
                             android:text="+₹0"
                             android:textColor="@color/ps_credit_green"
-                            android:textSize="22sp" />
+                            android:textSize="19sp" />
 
                         <TextView
                             android:id="@+id/tvAnalyticsCreditCount"
@@ -243,7 +245,7 @@
                             android:fontFamily="@font/manrope_extrabold"
                             android:text="-₹0"
                             android:textColor="@color/ps_debit_coral"
-                            android:textSize="22sp" />
+                            android:textSize="19sp" />
 
                         <TextView
                             android:id="@+id/tvAnalyticsDebitCount"
@@ -288,8 +290,8 @@
                 <com.pp.payspeak.ui.components.RevenueBarChartView
                     android:id="@+id/revenueBarChart"
                     android:layout_width="match_parent"
-                    android:layout_height="156dp"
-                    android:layout_marginTop="12dp" />
+                    android:layout_height="136dp"
+                    android:layout_marginTop="10dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -299,14 +301,14 @@
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="24dp">
+            android:layout_marginTop="10dp"
+            app:cardCornerRadius="@dimen/radius_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -337,9 +339,9 @@
 
                     <com.pp.payspeak.ui.components.AppBreakdownDonutView
                         android:id="@+id/donutAppBreakdown"
-                        android:layout_width="118dp"
-                        android:layout_height="118dp"
-                        android:layout_marginEnd="16dp" />
+                        android:layout_width="98dp"
+                        android:layout_height="98dp"
+                        android:layout_marginEnd="14dp" />
 
                     <LinearLayout
                         android:id="@+id/llDonutLegend"
@@ -354,12 +356,12 @@
         <!-- Search Bar (Containerless Pill) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="42dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_search_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="14dp">
+            android:paddingHorizontal="12dp">
 
             <ImageView
                 android:layout_width="20dp"

@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/md_theme_background">
 
-    <!-- Clean Consistent Brand Top Header (ZERO profile avatar, ZERO duplicate gear icon) -->
+    <!-- Clean Compact Google-Style Top Header -->
     <LinearLayout
         android:id="@+id/appHeader"
         android:layout_width="0dp"
@@ -15,21 +15,21 @@
         android:background="@color/md_theme_background"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="10dp"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <FrameLayout
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_pill_mint">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_soundwave_brand"
@@ -40,7 +40,7 @@
             android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="9dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:ellipsize="end"
@@ -48,27 +48,27 @@
             android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/md_theme_onSurface"
-            android:textSize="21sp" />
+            android:textSize="18sp" />
 
         <!-- Compact Quick App Language Pill -->
         <LinearLayout
             android:id="@+id/btnHeaderLanguage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="34dp"
-            android:layout_marginEnd="8dp"
+            android:minHeight="30dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_search_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="6dp">
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp">
 
             <ImageView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:layout_marginEnd="5dp"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="4dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_globe"
                 app:tint="@color/md_theme_secondary" />
@@ -79,27 +79,27 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/manrope_bold"
                 android:textColor="@color/md_theme_onSurface"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 tools:text="EN" />
         </LinearLayout>
 
-        <!-- Champagne Gold PRO Pill -->
+        <!-- Compact Gold PRO Pill -->
         <LinearLayout
             android:id="@+id/btnHeaderPro"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="34dp"
+            android:minHeight="30dp"
             android:background="@drawable/bg_pill_gold"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="11dp"
-            android:paddingVertical="6dp">
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp">
 
             <ImageView
-                android:layout_width="13dp"
-                android:layout_height="13dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
                 android:layout_marginEnd="4dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_crown_star"
@@ -111,7 +111,7 @@
                 android:fontFamily="@font/manrope_extrabold"
                 android:text="@string/pro_badge_short"
                 android:textColor="@color/ps_pro_gold_text"
-                android:textSize="11sp" />
+                android:textSize="10.5sp" />
         </LinearLayout>
 
     </LinearLayout>
@@ -125,15 +125,18 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/appHeader" />
 
-    <!-- Elevated Frosted 4-Tab Bottom Navigation -->
+    <!-- Crisp Flat 4-Tab Bottom Navigation (Clean hairline top border, zero muddy drop shadow) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_floating_nav"
-        android:elevation="12dp"
+        app:elevation="0dp"
         app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
+        app:itemIconSize="22dp"
         app:itemIconTint="@color/bottom_nav_color"
+        app:itemPaddingBottom="8dp"
+        app:itemPaddingTop="6dp"
         app:itemTextColor="@color/bottom_nav_color"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -2,7 +2,9 @@ package com.pp.payspeak.ui.onboarding
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.transition.TransitionManager
@@ -42,10 +44,20 @@ class OnboardingPermissionsFragment : Fragment() {
     private lateinit var btnAllowAutostart: MaterialButton
 
     private var pendingOemAck = false
+    private var askedPostNotifications = false
 
     private val smsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { refreshStates() }
+
+    private val postNotifLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        if (isAdded) {
+            com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(requireContext())
+            refreshStates()
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_onboarding_permissions, container, false)
@@ -128,7 +140,22 @@ class OnboardingPermissionsFragment : Fragment() {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(requireContext())
         }
+        requestPostNotificationsIfNeeded()
         refreshStates()
+    }
+
+    private fun requestPostNotificationsIfNeeded() {
+        if (askedPostNotifications || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val ctx = requireContext()
+        if (!PermissionStatusHelper.isNotificationListenerGranted(ctx)) return
+        val granted = ContextCompat.checkSelfPermission(
+            ctx,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            askedPostNotifications = true
+            runCatching { postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        }
     }
 
     private fun toggleBody(target: View) {

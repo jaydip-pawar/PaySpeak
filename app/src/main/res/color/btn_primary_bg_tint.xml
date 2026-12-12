@@ -2,6 +2,6 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Disabled State -->
     <item android:alpha="0.12" android:color="@color/md_theme_onSurface" android:state_enabled="false" />
-    <!-- Primary Monochrome CTA (Obsidian in Light / Crisp White in Dark) -->
+    <!-- Primary Google Blue CTA (#1A73E8 Light / #8AB4F8 Dark) -->
     <item android:color="@color/md_theme_primary" />
 </selector>

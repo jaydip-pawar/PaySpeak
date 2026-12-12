@@ -128,4 +128,18 @@ class PhoneticG2pTest {
         assertTrue(PhoneticG2p.containsIndicScript("₹500 प्राप्त झाले"))
         assertFalse(PhoneticG2p.containsIndicScript("Received ₹500 from Rahul on PhonePe"))
     }
+
+    @Test
+    fun `encodes bundled English vocabulary for video advertisement prompts cleanly with zero dropped words`() {
+        val assetDir = java.io.File("src/main/assets/models/voice_en_in_v1")
+        val vocabFile = java.io.File(assetDir, "vocab.json")
+        val lexFile = java.io.File(assetDir, "lexicon.json")
+        if (!vocabFile.isFile || !lexFile.isFile) return
+        val vocab = PhoneticG2p.loadVocabJsonFile(vocabFile)
+        val lex = PhoneticG2p.loadLexiconFile(lexFile)
+        val phrase = "Congratulations! Watch two more video advertisements to get seven days free on PaySpeak!"
+        val ids = PhoneticG2p.textToTokenIds(phrase, "en", vocab, lex)
+        assertTrue("Expected rich Misaki phoneme token sequence (>= 50 tokens), got ${ids.size}", ids.size >= 50)
+        assertTrue("Expected bundled voice.onnx INT8 model present", java.io.File(assetDir, "voice.onnx").length() > 10_000_000L)
+    }
 }

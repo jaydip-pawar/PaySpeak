@@ -135,7 +135,23 @@ object PhoneticG2p {
         "i'm" to "ˈIm",
         "we'll" to "wˈil",
         "app" to "ˈæp",
-        "apps" to "ˈæps"
+        "apps" to "ˈæps",
+        "lakh" to "lˈɑk",
+        "lakhs" to "lˈɑks",
+        "crore" to "kɹˈɔɹ",
+        "crores" to "kɹˈɔɹz",
+        "pnb" to "piɛnbˈi",
+        "advertisement" to "ˈædvəɹtˌIzmənt",
+        "advertisements" to "ˈædvəɹtˌIzmənts",
+        "congratulations" to "kənɡɹˌæʧəlˈAʃənz",
+        "uninterrupted" to "ˌʌnəntəɹˈʌptᵻd",
+        "topup" to "tˈɑp ʌp",
+        "adfree" to "ˈæd fɹˈi",
+        "canara" to "kənˈɑɹə",
+        "baroda" to "bəɹˈOdə",
+        "bajaj" to "bəʤˈɑʤ",
+        "cred" to "kɹˈɛd",
+        "indusind" to "ˈɪndəsɪnd"
     )
 
     private val DEVANAGARI_VOWELS = mapOf(
@@ -503,6 +519,12 @@ object PhoneticG2p {
             return lookupEnglishMisaki(word.dropLast(2), lexicon) + "z"
         }
         // Simple plural / past / progressive inflection lookup in lexicon
+        if (word.endsWith("es") && word.length > 4) {
+            val base = word.dropLast(2)
+            (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "ᵻz" }
+            val baseE = base + "e"
+            (MISAKI_OVERRIDES[baseE] ?: lexicon[baseE])?.let { return it + "z" }
+        }
         if (word.endsWith("s") && word.length > 3) {
             val base = word.dropLast(1)
             (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "z" }
@@ -510,10 +532,14 @@ object PhoneticG2p {
         if (word.endsWith("ed") && word.length > 4) {
             val base = word.dropLast(2)
             (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "d" }
+            val baseE = base + "e"
+            (MISAKI_OVERRIDES[baseE] ?: lexicon[baseE])?.let { return it + "d" }
         }
         if (word.endsWith("ing") && word.length > 5) {
             val base = word.dropLast(3)
             (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "ɪŋ" }
+            val baseE = base + "e"
+            (MISAKI_OVERRIDES[baseE] ?: lexicon[baseE])?.let { return it + "ɪŋ" }
         }
         return fallbackEnglishPhonemes(word)
     }
@@ -555,7 +581,9 @@ object PhoneticG2p {
 
         val ids = ArrayList<Long>(phonemeString.length + 4)
         ids.add(padId)
+        val isEnglish = languageCode.equals("en", ignoreCase = true)
         for (ch in phonemeString) {
+            if (isEnglish && ch == 'ː') continue
             val key = ch.toString()
             val id = tokenToId[key]
                 ?: tokenToId[key.lowercase()]

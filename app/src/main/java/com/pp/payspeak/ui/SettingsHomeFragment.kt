@@ -294,11 +294,17 @@ class SettingsHomeFragment : Fragment() {
                         sender = "Rahul Sharma",
                         success = true,
                         confidenceScore = 1.0f,
-                        rawText = "Received Rs.250 from Rahul Sharma on PhonePe",
+                        rawText = "Received Rs.250 from Rahul Sharma on PhonePe UTR ${System.currentTimeMillis()}",
                         source = com.pp.payspeak.model.PaymentSource.NOTIFICATION,
                         transactionType = com.pp.payspeak.model.TransactionType.CREDIT
                     )
-                    com.pp.payspeak.services.PaymentAnnouncerController.getInstance(ctx).announcePayment(evt)
+                    com.pp.payspeak.services.PaymentAnnouncerController.getInstance(ctx).simulatePaymentTest(evt) { status ->
+                        activity?.runOnUiThread {
+                            if (isAdded) {
+                                Toast.makeText(ctx, status, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
                 }
                 addMenuRow(
                     qaCard,
@@ -308,6 +314,10 @@ class SettingsHomeFragment : Fragment() {
                 ) {
                     prefs.setProActive(false)
                     passMgr.debugSetPassState(remainingMs = 2L * 3_600_000L)
+                    (activity as? MainActivity)?.apply {
+                        pendingHomeGreetingForSession = true
+                        requestPostNotificationsIfNeeded(force = true)
+                    }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
                     rebuildMenu()
                     Toast.makeText(ctx, "Pass set to 2 hours remaining", Toast.LENGTH_SHORT).show()
@@ -320,6 +330,10 @@ class SettingsHomeFragment : Fragment() {
                 ) {
                     prefs.setProActive(false)
                     passMgr.debugSetPassState(remainingMs = -60_000L, graceUsed = 0)
+                    (activity as? MainActivity)?.apply {
+                        pendingHomeGreetingForSession = true
+                        requestPostNotificationsIfNeeded(force = true)
+                    }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
                     rebuildMenu()
                     Toast.makeText(ctx, "Pass set to Grace Period (2 grace alerts left)", Toast.LENGTH_SHORT).show()
@@ -332,6 +346,10 @@ class SettingsHomeFragment : Fragment() {
                 ) {
                     prefs.setProActive(false)
                     passMgr.debugSetPassState(remainingMs = -60_000L, graceUsed = 2)
+                    (activity as? MainActivity)?.apply {
+                        pendingHomeGreetingForSession = true
+                        requestPostNotificationsIfNeeded(force = true)
+                    }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
                     rebuildMenu()
                     Toast.makeText(ctx, "Pass set to Expired (No-Amount Teaser)", Toast.LENGTH_SHORT).show()
@@ -344,6 +362,10 @@ class SettingsHomeFragment : Fragment() {
                 ) {
                     prefs.setProActive(false)
                     passMgr.debugSetPassState(remainingMs = null, resetFirstBonus = true, graceUsed = 0)
+                    (activity as? MainActivity)?.apply {
+                        pendingHomeGreetingForSession = true
+                        requestPostNotificationsIfNeeded(force = true)
+                    }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
                     rebuildMenu()
                     Toast.makeText(ctx, "Reset to fresh user (7-day first bonus ready)", Toast.LENGTH_SHORT).show()
@@ -368,19 +390,19 @@ class SettingsHomeFragment : Fragment() {
     private fun createSectionCard(populate: (LinearLayout) -> Unit): MaterialCardView {
         val dp = resources.displayMetrics.density
         val card = MaterialCardView(requireContext()).apply {
-            radius = 22f * dp
-            cardElevation = 1f * dp
+            radius = 16f * dp
+            cardElevation = 0f
             strokeWidth = (1 * dp).toInt()
             strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = (10 * dp).toInt() }
+            ).apply { bottomMargin = (8 * dp).toInt() }
         }
         val inner = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding((6 * dp).toInt(), (6 * dp).toInt(), (6 * dp).toInt(), (6 * dp).toInt())
+            setPadding((4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt())
         }
         populate(inner)
         card.addView(inner)
@@ -405,12 +427,12 @@ class SettingsHomeFragment : Fragment() {
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             isFocusable = true
-            setPadding((12 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt())
+            setPadding((10 * dp).toInt(), (9 * dp).toInt(), (8 * dp).toInt(), (9 * dp).toInt())
         }
 
         val iconBox = LinearLayout(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (38 * dp).toInt()).apply {
-                marginEnd = (12 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams((34 * dp).toInt(), (34 * dp).toInt()).apply {
+                marginEnd = (10 * dp).toInt()
             }
             gravity = Gravity.CENTER
             setBackgroundResource(if (isDestructive) R.drawable.bg_pill_coral else R.drawable.bg_search_pill)
@@ -420,7 +442,7 @@ class SettingsHomeFragment : Fragment() {
             imageTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(ctx, if (isDestructive) R.color.ps_debit_coral else R.color.md_theme_secondary)
             )
-            layoutParams = LinearLayout.LayoutParams((19 * dp).toInt(), (19 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams((17 * dp).toInt(), (17 * dp).toInt())
         })
         row.addView(iconBox)
 
@@ -430,14 +452,14 @@ class SettingsHomeFragment : Fragment() {
         }
         textCol.addView(TextView(ctx).apply {
             text = title
-            textSize = 15f
+            textSize = 14f
             typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
             setTextColor(ContextCompat.getColor(ctx, if (isDestructive) R.color.ps_debit_coral else R.color.md_theme_onSurface))
         })
         if (!subtitle.isNullOrBlank()) {
             textCol.addView(TextView(ctx).apply {
                 text = subtitle
-                textSize = 12f
+                textSize = 11.5f
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
             })
         }
@@ -446,16 +468,16 @@ class SettingsHomeFragment : Fragment() {
         if (!pillText.isNullOrBlank()) {
             row.addView(TextView(ctx).apply {
                 text = pillText
-                textSize = 11f
+                textSize = 10.5f
                 typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
-                setTextColor(ContextCompat.getColor(ctx, if (pillIsEmerald) R.color.ps_credit_green else R.color.ps_debit_coral))
+                setTextColor(ContextCompat.getColor(ctx, if (pillIsEmerald) R.color.md_theme_onSecondaryContainer else R.color.ps_debit_coral))
                 setBackgroundResource(if (pillIsEmerald) R.drawable.bg_pill_mint else R.drawable.bg_pill_coral)
-                setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+                setPadding((9 * dp).toInt(), (3 * dp).toInt(), (9 * dp).toInt(), (3 * dp).toInt())
             })
         } else if (!trailingText.isNullOrBlank()) {
             row.addView(TextView(ctx).apply {
                 text = trailingText
-                textSize = 13f
+                textSize = 12f
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
                 setPadding((6 * dp).toInt(), 0, (4 * dp).toInt(), 0)
             })
@@ -464,7 +486,7 @@ class SettingsHomeFragment : Fragment() {
         row.addView(ImageView(ctx).apply {
             setImageResource(R.drawable.ic_chevron_right)
             imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_outline))
-            layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
+            layoutParams = LinearLayout.LayoutParams((18 * dp).toInt(), (18 * dp).toInt()).apply {
                 marginStart = (4 * dp).toInt()
             }
         })

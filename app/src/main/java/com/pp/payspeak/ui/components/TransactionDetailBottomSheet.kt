@@ -145,11 +145,11 @@ object TransactionDetailBottomSheet {
         val btnShare = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
             text = context.getString(R.string.txn_action_share)
             isAllCaps = false
-            cornerRadius = (24 * dp).toInt()
-            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_primary))
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary))
+            cornerRadius = (22 * dp).toInt()
+            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = (8 * dp).toInt() }
-            minHeight = (48 * dp).toInt()
+            minHeight = (44 * dp).toInt()
             applySpringPress()
             setOnClickListener {
                 val receipt = "$formattedAmt ($displayAppName)\n$counterparty\n$fullTime\n— ${context.getString(R.string.app_name)}"

@@ -1,15 +1,20 @@
 package com.pp.payspeak.ui
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.view.View
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -46,6 +51,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvHeaderLangCode: TextView
     private lateinit var btnHeaderPro: View
     private var currentTabId: Int = R.id.nav_home
+
+    /**
+     * Activity-scoped greeting flag so swiping PaySpeak from Recents or returning from background
+     * reliably triggers the low-time/grace/expired spoken reminder even while NotificationListenerService
+     * keeps the Linux process alive.
+     */
+    var pendingHomeGreetingForSession: Boolean = true
+    var suppressNextGreetingOnResume: Boolean = false
+    private var notificationPromptedThisLaunch: Boolean = false
+
+    private val postNotificationsLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            PassExpiryNotificationHelper.refresh(this)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,6 +137,7 @@ class MainActivity : AppCompatActivity() {
             PassTimeManager.getInstance(this@MainActivity).syncServerTime()
             PassExpiryNotificationHelper.refresh(this@MainActivity)
         }
+        requestPostNotificationsIfNeeded()
 
         if (savedInstanceState == null) {
             currentTabId = R.id.nav_home
@@ -141,6 +164,29 @@ class MainActivity : AppCompatActivity() {
             loadFragment(fragment, animate = true)
             true
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) {
+            if (suppressNextGreetingOnResume) {
+                suppressNextGreetingOnResume = false
+            } else {
+                pendingHomeGreetingForSession = true
+            }
+        }
+    }
+
+    fun requestPostNotificationsIfNeeded(force: Boolean = false) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) return
+        if (!force && notificationPromptedThisLaunch) return
+        notificationPromptedThisLaunch = true
+        runCatching { postNotificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

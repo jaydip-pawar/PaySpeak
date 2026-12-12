@@ -200,15 +200,15 @@ class ActivityFragment : Fragment() {
 
     private fun updatePeriodTabStyles() {
         val ctx = requireContext()
-        val navy = ContextCompat.getColor(ctx, R.color.md_theme_primary)
-        val onNavy = ContextCompat.getColor(ctx, R.color.md_theme_onPrimary)
+        val accent = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
+        val onAccent = ContextCompat.getColor(ctx, R.color.md_theme_onSecondary)
         val muted = ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant)
 
         periodTabs.forEach { (period, tab) ->
             if (period == selectedPeriod) {
                 tab.setBackgroundResource(R.drawable.bg_pill_mint)
-                tab.backgroundTintList = ColorStateList.valueOf(navy)
-                tab.setTextColor(onNavy)
+                tab.backgroundTintList = ColorStateList.valueOf(accent)
+                tab.setTextColor(onAccent)
             } else {
                 tab.background = null
                 tab.setTextColor(muted)
@@ -218,8 +218,8 @@ class ActivityFragment : Fragment() {
 
     private fun updateTypePillStyles() {
         val ctx = requireContext()
-        val navy = ContextCompat.getColor(ctx, R.color.md_theme_primary)
-        val onNavy = ContextCompat.getColor(ctx, R.color.md_theme_onPrimary)
+        val accent = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
+        val onAccent = ContextCompat.getColor(ctx, R.color.md_theme_onSecondary)
         val green = ContextCompat.getColor(ctx, R.color.ps_credit_green)
         val coral = ContextCompat.getColor(ctx, R.color.ps_debit_coral)
         val mutedText = ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant)
@@ -229,8 +229,8 @@ class ActivityFragment : Fragment() {
             when (filter) {
                 TypeFilter.ALL -> {
                     pill.setBackgroundResource(R.drawable.bg_search_pill)
-                    pill.backgroundTintList = if (selected) ColorStateList.valueOf(navy) else null
-                    pill.setTextColor(if (selected) onNavy else mutedText)
+                    pill.backgroundTintList = if (selected) ColorStateList.valueOf(accent) else null
+                    pill.setTextColor(if (selected) onAccent else mutedText)
                 }
                 TypeFilter.RECEIVED -> {
                     pill.setBackgroundResource(R.drawable.bg_pill_credit)

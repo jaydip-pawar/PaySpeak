@@ -2,6 +2,8 @@ package com.pp.payspeak.ui
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.transition.ChangeBounds
@@ -51,6 +53,7 @@ class SetupActivity : AppCompatActivity() {
     // Prevents falsely marking OEM autostart as granted on first screen load.
     private var pendingOemAck = false
     private var launchedFromSettings = false
+    private var askedPostNotifications = false
 
     companion object {
         const val EXTRA_FROM_SETTINGS = "extra_from_settings"
@@ -88,6 +91,12 @@ class SetupActivity : AppCompatActivity() {
     private val smsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { refreshButtonStates() }
+
+    private val postNotifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -132,6 +141,14 @@ class SetupActivity : AppCompatActivity() {
             // Always acknowledge: for MIUI this acts as fallback if reflection fails;
             // for other OEMs it is the only signal that the user visited settings.
             OemAutoStartHelper.acknowledge(this)
+        }
+        if (!askedPostNotifications &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            isNotificationListenerGranted() &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askedPostNotifications = true
+            runCatching { postNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
         refreshButtonStates()
     }

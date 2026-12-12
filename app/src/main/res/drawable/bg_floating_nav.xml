@@ -2,14 +2,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/ps_glass_stroke" />
-            <corners android:topLeftRadius="24dp" android:topRightRadius="24dp" />
+            <solid android:color="@color/md_theme_outlineVariant" />
         </shape>
     </item>
     <item android:top="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/ps_glass_surface" />
-            <corners android:topLeftRadius="23dp" android:topRightRadius="23dp" />
+            <solid android:color="@color/md_theme_surfaceContainerLowest" />
         </shape>
     </item>
 </layer-list>

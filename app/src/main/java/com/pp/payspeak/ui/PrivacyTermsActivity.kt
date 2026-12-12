@@ -59,9 +59,10 @@ class PrivacyTermsActivity : AppCompatActivity() {
         }
 
         val card = MaterialCardView(this).apply {
-            radius = 22f * dp
-            cardElevation = 1f * dp
-            strokeWidth = 0
+            radius = 16f * dp
+            cardElevation = 0f
+            strokeWidth = (1 * dp).toInt()
+            strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
         }
         val inner = LinearLayout(this).apply {

@@ -11,15 +11,15 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="16dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="12dp">
 
-        <!-- AI Presenter Video Card (4:5 aspect container) -->
+        <!-- AI Presenter Video Card -->
         <com.pp.payspeak.ui.components.OnboardingVideoCardView
             android:id="@+id/videoPresenterCard"
             android:layout_width="match_parent"
-            android:layout_height="350dp" />
+            android:layout_height="290dp" />
 
         <TextView
             android:layout_width="match_parent"

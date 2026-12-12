@@ -113,6 +113,44 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     /**
+     * Debug QA helper: runs payment announcement immediately on an IO coroutine, bypassing repeat-click
+     * dedup and interrupting any prior preview, and reports the exact pass/voice state for instant UI feedback.
+     */
+    fun simulatePaymentTest(event: PaymentEvent, onStatus: (String) -> Unit) {
+        controllerScope.launch(Dispatchers.IO) {
+            if (!preferenceManager.isMasterAnnouncementsEnabled()) {
+                onStatus("Voice is OFF on Home — switch Voice ON to test speech")
+                return@launch
+            }
+            if (!preferenceManager.getAnnouncementMode().shouldAnnounce(event.transactionType)) {
+                onStatus("Skipped: Voice mode is set to ${preferenceManager.getAnnouncementMode().name}")
+                return@launch
+            }
+            if (FeatureFlags.hasProAccess(preferenceManager)) {
+                val minRupees = preferenceManager.getMinAnnouncementAmountRupees()
+                if (minRupees > 0 && event.amount < minRupees * 100L) {
+                    onStatus("Skipped: Below Pro minimum amount (₹$minRupees)")
+                    return@launch
+                }
+                if (preferenceManager.isCurrentlyInQuietHours()) {
+                    onStatus("Skipped: Quiet Hours currently active")
+                    return@launch
+                }
+            }
+            val snap = passManager.getSnapshot()
+            val label = when (snap.status) {
+                PassStatus.PRO_ACTIVE -> "Speaking ₹250 (Pro Active)"
+                PassStatus.ACTIVE, PassStatus.EXPIRING_SOON -> "Speaking ₹250 (Active Pass)"
+                PassStatus.GRACE_PERIOD -> "Speaking ₹250 + expiry reminder (Grace ${snap.gracePaymentsUsed + 1}/${snap.maxGracePayments})"
+                PassStatus.NEEDS_FIRST_ACTIVATION -> "Not activated yet: playing teaser (no amount)"
+                PassStatus.EXPIRED_PAUSED -> "Pass expired: playing teaser (no amount)"
+            }
+            onStatus(label)
+            speakNow(event, bypassDedup = true, interruptPrevious = true, isPreview = true)
+        }
+    }
+
+    /**
      * Dispatches a payment event immediately for Notifications (0ms delay, cancelling any
      * pending SMS grace job for the same amount) or after a short 900ms grace window for SMS.
      */
@@ -123,13 +161,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             synchronized(pendingLock) {
                 pendingSmsByAmount.remove(event.amount)?.cancel()
             }
-            speakNow(event)
+            controllerScope.launch(Dispatchers.IO) {
+                speakNow(event)
+            }
             return
         }
 
         // SMS path: short grace window so a richer UPI Notification arriving within 900ms
         // supersedes SMS cleanly with app name + sender.
-        val smsJob = controllerScope.launch {
+        val smsJob = controllerScope.launch(Dispatchers.IO) {
             delay(SMS_GRACE_WINDOW_MS)
             val stillPending = synchronized(pendingLock) {
                 pendingSmsByAmount.remove(event.amount) != null
@@ -287,26 +327,26 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 val left = (3 - dotsCompleted).coerceIn(1, 2)
                 when (lang) {
                     Language.HINDI ->
-                        if (left == 2) "बधाई हो! 2 और छोटे वीडियो देखें और $targetDays दिन मुफ़्त पाएँ।"
-                        else "बधाई हो! बस 1 और छोटा वीडियो देखें और $targetDays दिन मुफ़्त पाएँ।"
+                        if (left == 2) "बधाई हो! 2 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
+                        else "बधाई हो! बस 1 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
                     Language.MARATHI ->
-                        if (left == 2) "अभिनंदन! अजून 2 छोटे व्हिडिओ पहा आणि $targetDays दिवस मोफत मिळवा."
-                        else "अभिनंदन! फक्त 1 छोटा व्हिडिओ पहा आणि $targetDays दिवस मोफत मिळवा."
+                        if (left == 2) "अभिनंदन! अजून 2 व्हिडिओ जाहिराती पहा आणि $targetDays दिवस मोफत मिळवा."
+                        else "अभिनंदन! फक्त 1 व्हिडिओ जाहिरात पहा आणि $targetDays दिवस मोफत मिळवा."
                     Language.GUJARATI ->
-                        if (left == 2) "અભિનંદન! વધુ 2 નાના વીડિયો જુઓ અને $targetDays દિવસ મફત મેળવો."
-                        else "અભિનંદન! ફક્ત 1 નાનો વીડિયો જુઓ અને $targetDays દિવસ મફત મેળવો."
+                        if (left == 2) "અભિનંદન! વધુ 2 વીડિયો જાહેરાતો જુઓ અને $targetDays દિવસ મફત મેળવો."
+                        else "અભિનંદન! ફક્ત 1 વીડિયો જાહેરાત જુઓ અને $targetDays દિવસ મફત મેળવો."
                     Language.BENGALI ->
-                        if (left == 2) "অভিনন্দন! আরও 2টি ছোট ভিডিও দেখুন আর $targetDays দিন ফ্রি পান।"
-                        else "অভিনন্দন! আর মাত্র 1টি ছোট ভিডিও দেখুন আর $targetDays দিন ফ্রি পান।"
+                        if (left == 2) "অভিনন্দন! আরও 2টি ভিডিও বিজ্ঞাপন দেখুন আর $targetDays দিন ফ্রি পান।"
+                        else "অভিনন্দন! আর মাত্র 1টি ভিডিও বিজ্ঞাপন দেখুন আর $targetDays দিন ফ্রি পান।"
                     Language.KANNADA ->
-                        if (left == 2) "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 2 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-                        else "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 1 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+                        if (left == 2) "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 2 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+                        else "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
                     Language.TELUGU ->
-                        if (left == 2) "అభినందనలు! మరో 2 చిన్న వీడియోలు చూసి $targetDays రోజులు ఉచితంగా పొందండి."
-                        else "అభినందనలు! ఇంకో 1 చిన్న వీడియో చూసి $targetDays రోజులు ఉచితంగా పొందండి."
+                        if (left == 2) "అభినందనలు! మరో 2 వీడియో ప్రకటనలు చూసి $targetDays రోజులు ఉచితంగా పొందండి."
+                        else "అభినందనలు! ఇంకో 1 వీడియో ప్రకటన చూసి $targetDays రోజులు ఉచితంగా పొందండి."
                     else ->
-                        if (left == 2) "Congratulations! Watch 2 more short videos to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
-                        else "Congratulations! Watch 1 more short video to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
+                        if (left == 2) "Congratulations! Watch 2 more video advertisements to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
+                        else "Congratulations! Watch 1 more video advertisement to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
                 }
             }
             speechEngine.announcePayment(
@@ -329,34 +369,34 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             val minsLeft = ((snapshot.remainingMs % 3_600_000L) / 60_000L).coerceAtLeast(1L)
             val phrase = when (snapshot.status) {
                 PassStatus.NEEDS_FIRST_ACTIVATION -> when (lang) {
-                    Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 3 छोटे वीडियो देखें।"
-                    Language.MARATHI -> "नमस्कार! 7 दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि 3 छोटे व्हिडिओ पहा."
-                    Language.GUJARATI -> "નમસ્તે! 7 દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને 3 નાના વીડિયો જુઓ."
-                    Language.BENGALI -> "নমস্কার! 7 দিন ফ্রি শুরু করতে বোতামে চাপ দিন আর 3টি ছোট ভিডিও দেখুন।"
-                    Language.KANNADA -> "ನಮಸ್ಕಾರ! 7 ದಿನ ಉಚಿತವಾಗಿ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 3 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ."
-                    Language.TELUGU -> "నమస్కారం! 7 రోజులు ఉచితంగా మొదలుపెట్టడానికి బటన్ నొక్కి 3 చిన్న వీడియోలు చూడండి."
-                    else -> "Welcome! Press the button and watch 3 short videos to get 7 full days free!"
+                    Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 3 वीडियो विज्ञापन देखें।"
+                    Language.MARATHI -> "नमस्कार! 7 दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि 3 व्हिडिओ जाहिराती पहा."
+                    Language.GUJARATI -> "નમસ્તે! 7 દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને 3 વીડિયો જાહેરાતો જુઓ."
+                    Language.BENGALI -> "নমস্কার! 7 দিন ফ্রি শুরু করতে বোতামে চাপ দিন আর 3টি ভিডিও বিজ্ঞাপন দেখুন।"
+                    Language.KANNADA -> "ನಮಸ್ಕಾರ! 7 ದಿನ ಉಚಿತವಾಗಿ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
+                    Language.TELUGU -> "నమస్కారం! 7 రోజులు ఉచితంగా మొదలుపెట్టడానికి బటన్ నొక్కి 3 వీడియో ప్రకటనలు చూడండి."
+                    else -> "Welcome! Press the button and watch 3 video advertisements to get 7 full days free!"
                 }
                 PassStatus.EXPIRING_SOON -> {
                     val timePartEn = if (hoursLeft > 0L) "$hoursLeft hours" else "$minsLeft minutes"
                     when (lang) {
-                        Language.HINDI -> "आपका मुफ़्त समय जल्द खत्म होने वाला है, केवल ${if (hoursLeft > 0) "$hoursLeft घंटे" else "$minsLeft मिनट"} बचे हैं। बटन दबाकर 3 छोटे वीडियो देखें और 1 दिन जोड़ें।"
-                        Language.MARATHI -> "तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त ${if (hoursLeft > 0) "$hoursLeft तास" else "$minsLeft मिनिटे"} उरले आहेत. बटण दाबून 3 छोटे व्हिडिओ पहा आणि 1 दिवस वाढवा."
-                        Language.GUJARATI -> "તમારો મફત સમય જલ્દી પૂરો થવાનો છે, માત્ર ${if (hoursLeft > 0) "$hoursLeft કલાક" else "$minsLeft મિનિટ"} બાકી છે. બટન દબાવી 3 નાના વીડિયો જુઓ."
-                        Language.BENGALI -> "আপনার ফ্রি সময় শীঘ্রই শেষ হচ্ছে, মাত্র ${if (hoursLeft > 0) "$hoursLeft ঘণ্টা" else "$minsLeft মিনিট"} বাকি আছে। বোতামে চাপ দিয়ে 3টি ছোট ভিডিও দেখুন।"
-                        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಶೀಘ್ರದಲ್ಲೇ ಮುಗಿಯಲಿದೆ, ಕೇವಲ ${if (hoursLeft > 0) "$hoursLeft ಗಂಟೆ" else "$minsLeft ನಿಮಿಷ"} ಬಾಕಿ ಇದೆ. ಬಟನ್ ಒತ್ತಿ 3 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ."
-                        Language.TELUGU -> "మీ ఉచిత సమయం త్వరలో ముగుస్తుంది, కేవలం ${if (hoursLeft > 0) "$hoursLeft గంటలు" else "$minsLeft నిమిషాలు"} మాత్రమే ఉన్నాయి. బటన్ నొక్కి 3 చిన్న వీడియోలు చూడండి."
-                        else -> "Your free time will expire soon, only $timePartEn left. Press the button and watch 3 short videos to top up!"
+                        Language.HINDI -> "आपका मुफ़्त समय जल्द खत्म होने वाला है, केवल ${if (hoursLeft > 0) "$hoursLeft घंटे" else "$minsLeft मिनट"} बचे हैं। बटन दबाकर 3 वीडियो विज्ञापन देखें और 1 दिन जोड़ें।"
+                        Language.MARATHI -> "तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त ${if (hoursLeft > 0) "$hoursLeft तास" else "$minsLeft मिनिटे"} उरले आहेत. बटण दाबून 3 व्हिडिओ जाहिराती पहा आणि 1 दिवस वाढवा."
+                        Language.GUJARATI -> "તમારો મફત સમય જલ્દી પૂરો થવાનો છે, માત્ર ${if (hoursLeft > 0) "$hoursLeft કલાક" else "$minsLeft મિનિટ"} બાકી છે. બટન દબાવી 3 વીડિયો જાહેરાતો જુઓ."
+                        Language.BENGALI -> "আপনার ফ্রি সময় শীঘ্রই শেষ হচ্ছে, মাত্র ${if (hoursLeft > 0) "$hoursLeft ঘণ্টা" else "$minsLeft মিনিট"} বাকি আছে। বোতামে চাপ দিয়ে 3টি ভিডিও বিজ্ঞাপন দেখুন।"
+                        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಶೀಘ್ರದಲ್ಲೇ ಮುಗಿಯಲಿದೆ, ಕೇವಲ ${if (hoursLeft > 0) "$hoursLeft ಗಂಟೆ" else "$minsLeft ನಿಮಿಷ"} ಬಾಕಿ ಇದೆ. ಬಟನ್ ಒತ್ತಿ 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
+                        Language.TELUGU -> "మీ ఉచిత సమయం త్వరలో ముగుస్తుంది, కేవలం ${if (hoursLeft > 0) "$hoursLeft గంటలు" else "$minsLeft నిమిషాలు"} మాత్రమే ఉన్నాయి. బటన్ నొక్కి 3 వీడియో ప్రకటనలు చూడండి."
+                        else -> "Your free time will expire soon, only $timePartEn left. Press the button and watch 3 video advertisements to top up!"
                     }
                 }
                 else -> when (lang) {
-                    Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। बटन दबाएँ और 3 छोटे वीडियो देखकर 1 पूरा दिन मुफ़्त पाएँ।"
-                    Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि 3 छोटे व्हिडिओ पाहून 1 पूर्ण दिवस मोफत मिळवा."
-                    Language.GUJARATI -> "તમારો મફત સમય પૂરો થઈ ગયો છે. બટન દબાવો અને 3 નાના વીડિયો જોઈને 1 આખો દિવસ મફત મેળવો."
-                    Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়ে গেছে। বোতামে চাপ দিন আর 3টি ছোট ভিডিও দেখে 1 দিন ফ্রি পান।"
-                    Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 3 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-                    Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. బటన్ నొక్కి 3 చిన్న వీడియోలు చూసి 1 పూర్తి రోజు ఉచితంగా పొందండి."
-                    else -> "Your free time has ended. Press the button and watch 3 short videos to get 1 full day free!"
+                    Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। बटन दबाएँ और 3 वीडियो विज्ञापन देखकर 1 पूरा दिन मुफ़्त पाएँ।"
+                    Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि 3 व्हिडिओ जाहिराती पाहून 1 पूर्ण दिवस मोफत मिळवा."
+                    Language.GUJARATI -> "તમારો મફત સમય પૂરો થઈ ગયો છે. બટન દબાવો અને 3 વીડિયો જાહેરાતો જોઈને 1 આખો દિવસ મફત મેળવો."
+                    Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়ে গেছে। বোতামে চাপ দিন আর 3টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
+                    Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+                    Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. బటన్ నొక్కి 3 వీడియో ప్రకటనలు చూసి 1 పూర్తి రోజు ఉచితంగా పొందండి."
+                    else -> "Your free time has ended. Press the button and watch 3 video advertisements to get 1 full day free!"
                 }
             }
             speechEngine.announcePayment(
@@ -408,7 +448,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
-    private fun speakNow(event: PaymentEvent, onComplete: (() -> Unit)? = null): Boolean {
+    private fun speakNow(
+        event: PaymentEvent,
+        bypassDedup: Boolean = false,
+        interruptPrevious: Boolean = false,
+        isPreview: Boolean = false,
+        onComplete: (() -> Unit)? = null
+    ): Boolean {
         // 1. Respect Master Voice Announcement switch (silences announcements WITHOUT touching pass expiry!)
         if (!preferenceManager.isMasterAnnouncementsEnabled()) {
             DebugLogger.logParserDecision(
@@ -458,18 +504,20 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         val utrKey = utrs.sorted().joinToString(",")
         val announcementKey = "${event.amount}|${event.transactionType.name}|$senderNorm|${event.appName.name}|$utrKey"
 
-        synchronized(recentAnnouncements) {
-            val now = System.currentTimeMillis()
-            val prevTs = recentAnnouncements[announcementKey]
-            // Only suppress identical replays when UTR matches (or neither has a UTR and within 5s)
-            val guardWindowMs = if (utrKey.isNotEmpty()) RECENT_ANNOUNCEMENT_TTL_MS else 5_000L
-            if (prevTs != null && (now - prevTs) < guardWindowMs) {
-                DebugLogger.logDuplicateDetected(event.amount, "recent_announcement_cache")
-                return false
-            }
-            recentAnnouncements[announcementKey] = now
-            if (event.source == PaymentSource.NOTIFICATION) {
-                recentNotificationByAmount[event.amount] = now to utrs
+        if (!bypassDedup) {
+            synchronized(recentAnnouncements) {
+                val now = System.currentTimeMillis()
+                val prevTs = recentAnnouncements[announcementKey]
+                // Only suppress identical replays when UTR matches (or neither has a UTR and within 5s)
+                val guardWindowMs = if (utrKey.isNotEmpty()) RECENT_ANNOUNCEMENT_TTL_MS else 5_000L
+                if (prevTs != null && (now - prevTs) < guardWindowMs) {
+                    DebugLogger.logDuplicateDetected(event.amount, "recent_announcement_cache")
+                    return false
+                }
+                recentAnnouncements[announcementKey] = now
+                if (event.source == PaymentSource.NOTIFICATION) {
+                    recentNotificationByAmount[event.amount] = now to utrs
+                }
             }
         }
 
@@ -537,7 +585,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             announcement = announcement,
             language = langCode,
             speakerKey = preferenceManager.getVoiceSpeaker(langCode),
-            playChime = true
+            playChime = true,
+            interruptPrevious = interruptPrevious,
+            isPreview = isPreview
         ) {
             DebugLogger.logSpeechComplete()
             onComplete?.invoke()
@@ -546,13 +596,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun localizedGraceTailPrompt(lang: Language): String = when (lang) {
-        Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और 3 छोटे वीडियो देखकर 1 दिन मुफ़्त पाएँ।"
-        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. अ‍ॅप उघडा आणि 3 छोटे व्हिडिओ पाहून 1 दिवस मोफत मिळवा."
-        Language.GUJARATI -> "તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને 3 નાના વીડિયો જોઈને 1 દિવસ મફત મેળવો."
-        Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন আর 3টি ছোট ভিডিও দেখে 1 দিন ফ্রি পান।"
-        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆದು 3 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ 1 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-        Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. యాప్ ఓపెన్ చేసి 3 చిన్న వీడియోలు చూసి 1 రోజు ఉచితంగా పొందండి."
-        else -> "Your free time has ended. Open PaySpeak and watch 3 short videos to get 1 free day."
+        Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और 3 वीडियो विज्ञापन देखकर 1 दिन मुफ़्त पाएँ।"
+        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. अ‍ॅप उघडा आणि 3 व्हिडिओ जाहिराती पाहून 1 दिवस मोफत मिळवा."
+        Language.GUJARATI -> "તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને 3 વીડિયો જાહેરાતો જોઈને 1 દિવસ મફત મેળવો."
+        Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন আর 3টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
+        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆದು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+        Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. యాప్ ఓపెన్ చేసి 3 వీడియో ప్రకటనలు చూసి 1 రోజు ఉచితంగా పొందండి."
+        else -> "Your free time has ended. Open PaySpeak and watch 3 video advertisements to get 1 free day."
     }
 
     private fun localizedTeaserNoAmountPrompt(lang: Language, appName: String, isFirstBonus: Boolean): String {
@@ -560,19 +610,19 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         val appPart = appName.takeIf { it.isNotBlank() }
         return when (lang) {
             Language.HINDI ->
-                "${if (appPart != null) "$appPart पर पेमेंट प्राप्त हुआ।" else "नया पेमेंट प्राप्त हुआ।"} राशि सुनने के लिए पेस्पीक खोलें और 3 छोटे वीडियो देखकर $days दिन मुफ़्त पाएँ।"
+                "${if (appPart != null) "$appPart पर पेमेंट प्राप्त हुआ।" else "नया पेमेंट प्राप्त हुआ।"} राशि सुनने के लिए पेस्पीक खोलें और 3 वीडियो विज्ञापन देखकर $days दिन मुफ़्त पाएँ।"
             Language.MARATHI ->
-                "${if (appPart != null) "$appPart वर पेमेंट प्राप्त झाले." else "नवीन पेमेंट प्राप्त झाले."} रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 3 छोटे व्हिडिओ पाहून $days दिवस मोफत मिळवा."
+                "${if (appPart != null) "$appPart वर पेमेंट प्राप्त झाले." else "नवीन पेमेंट प्राप्त झाले."} रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 3 व्हिडिओ जाहिराती पाहून $days दिवस मोफत मिळवा."
             Language.GUJARATI ->
-                "${if (appPart != null) "$appPart પર પેમેન્ટ મળ્યું." else "નવું પેમેન્ટ મળ્યું."} રકમ સાંભળવા માટે પેસ્પીક ખોલો અને 3 નાના વીડિયો જોઈને $days દિવસ મફત મેળવો."
+                "${if (appPart != null) "$appPart પર પેમેન્ટ મળ્યું." else "નવું પેમેન્ટ મળ્યું."} રકમ સાંભળવા માટે પેસ્પીક ખોલો અને 3 વીડિયો જાહેરાતો જોઈને $days દિવસ મફત મેળવો."
             Language.BENGALI ->
-                "${if (appPart != null) "$appPart-এ পেমেন্ট এসেছে।" else "নতুন পেমেন্ট এসেছে।"} পরিমাণ শুনতে পেস্পিক খুলুন আর 3টি ছোট ভিডিও দেখে $days দিন ফ্রি পান।"
+                "${if (appPart != null) "$appPart-এ পেমেন্ট এসেছে।" else "নতুন পেমেন্ট এসেছে।"} পরিমাণ শুনতে পেস্পিক খুলুন আর 3টি ভিডিও বিজ্ঞাপন দেখে $days দিন ফ্রি পান।"
             Language.KANNADA ->
-                "${if (appPart != null) "$appPart ನಲ್ಲಿ ಪಾವತಿ ಬಂದಿದೆ." else "ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ."} ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು 3 ಚಿಕ್ಕ ವಿಡಿಯೋ ನೋಡಿ $days ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+                "${if (appPart != null) "$appPart ನಲ್ಲಿ ಪಾವತಿ ಬಂದಿದೆ." else "ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ."} ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ $days ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
             Language.TELUGU ->
-                "${if (appPart != null) "$appPart లో చెల్లింపు వచ్చింది." else "కొత్త చెల్లింపు వచ్చింది."} మొత్తం వినడానికి పేస్పీక్ ఓపెన్ చేసి 3 చిన్న వీడియోలు చూసి $days రోజులు ఉచితంగా పొందండి."
+                "${if (appPart != null) "$appPart లో చెల్లింపు వచ్చింది." else "కొత్త చెల్లింపు వచ్చింది."} మొత్తం వినడానికి పేస్పీక్ ఓపెన్ చేసి 3 వీడియో ప్రకటనలు చూసి $days రోజులు ఉచితంగా పొందండి."
             else ->
-                "${if (appPart != null) "Payment received on $appPart." else "New payment received."} Open PaySpeak and watch 3 short videos to hear amounts free for $days ${if (days == 1) "day" else "days"}."
+                "${if (appPart != null) "Payment received on $appPart." else "New payment received."} Open PaySpeak and watch 3 video advertisements to hear amounts free for $days ${if (days == 1) "day" else "days"}."
         }
     }
 }

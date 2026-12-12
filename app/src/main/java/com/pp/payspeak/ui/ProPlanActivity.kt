@@ -192,15 +192,15 @@ class ProPlanActivity : AppCompatActivity() {
                 R.string.pro_test_checkout_pay_cta,
                 if (isYearly) tvYearlyPrice.text else tvMonthlyPrice.text
             )
-            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_primary))
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary))
-            cornerRadius = (16 * dp).toInt()
-            minHeight = (54 * dp).toInt()
+            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
+            cornerRadius = (23 * dp).toInt()
+            minHeight = (46 * dp).toInt()
             isAllCaps = false
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (18 * dp).toInt() }
+            ).apply { topMargin = (14 * dp).toInt() }
         }
         btnPay.setOnClickListener {
             btnPay.isEnabled = false

@@ -514,8 +514,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:layout_gravity="bottom"
-        android:background="@color/md_theme_surfaceContainerLowest"
-        android:elevation="4dp">
+        android:background="@color/md_theme_surfaceContainerLowest">
 
         <!-- Progress Section -->
         <TextView

@@ -24,6 +24,8 @@ import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.zip.ZipInputStream
 import kotlin.math.PI
@@ -326,7 +328,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             loadedVoice?.let { if (it.artifactId == artifact.id) return@synchronized it }
             runCatching {
                 loadedVoice?.session?.close()
-                val modelFile = listOf("voice.int4.onnx", "voice.int8.onnx")
+                val modelFile = listOf("voice.onnx", "voice.int8.onnx", "voice.int4.onnx")
                     .map { File(dir, it) }
                     .firstOrNull { it.isFile && it.length() > 0L }
                     ?: return@runCatching null
@@ -489,9 +491,9 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         if (durations != null && durations.size >= 3) {
             val totalDur = durations.sum().coerceAtLeast(1L)
             val spf = max(1, (raw.size.toDouble() / totalDur.toDouble()).roundToInt())
-            // Trim initial pad token dur[0] babble frames (keep at most 1 frame for gentle attack)
+            // Trim initial pad token dur[0] babble frames conservatively (keep 2 frames so first syllable never clips)
             val d0 = durations.first().toInt()
-            if (d0 > 2) leadCut = min(raw.size / 3, (d0 - 1) * spf)
+            if (d0 > 3) leadCut = min(raw.size / 6, (d0 - 2) * spf)
             // Trim final [10, 0] end-token frames (sum of last 2 tokens minus 1 frame)
             val dEnd = (durations[durations.size - 1] + durations[durations.size - 2]).toInt()
             if (dEnd > 2) trailCut = min(raw.size / 3, (dEnd - 1) * spf)
@@ -711,9 +713,30 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 writeChunked(leadPad)
             }
 
-            // Phase 2: Collect concurrently synthesized speech (usually already finished!) and stream seamlessly
+            // Phase 2: Collect concurrently synthesized speech (usually already finished!) and stream seamlessly.
+            // If a heavy VITS utterance is still running after the chime ends, write tiny 60ms silent keep-alive
+            // frames so AudioTrack never suffers an underrun/HAL restart!
             if (!isCancelled(utteranceId)) {
-                val speechFloats = cachedSpeechFloats ?: runCatching { speechFuture?.get() }.getOrNull() ?: FloatArray(0)
+                val speechFloats = if (cachedSpeechFloats != null) {
+                    cachedSpeechFloats
+                } else if (speechFuture != null) {
+                    var ready: FloatArray? = null
+                    val keepAlivePcm = ShortArray((sampleRateHz * 60) / 1000)
+                    while (ready == null && !isCancelled(utteranceId)) {
+                        try {
+                            ready = speechFuture.get(60L, TimeUnit.MILLISECONDS)
+                        } catch (_: TimeoutException) {
+                            if (!isCancelled(utteranceId)) {
+                                writeChunked(keepAlivePcm)
+                            }
+                        } catch (_: Exception) {
+                            ready = FloatArray(0)
+                        }
+                    }
+                    ready ?: FloatArray(0)
+                } else {
+                    FloatArray(0)
+                }
                 if (speechFloats.isNotEmpty() && !isCancelled(utteranceId)) {
                     val speechPcm = floatToPcm16(speechFloats, volume)
                     val tailPad = ShortArray((sampleRateHz * 320) / 1000)

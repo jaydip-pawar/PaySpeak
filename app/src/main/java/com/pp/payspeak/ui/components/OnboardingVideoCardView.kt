@@ -118,9 +118,10 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     }
 
     init {
-        radius = 24f * density
-        cardElevation = 4f * density
-        strokeWidth = 0
+        radius = 18f * density
+        cardElevation = 0f
+        strokeWidth = (1 * density).toInt()
+        strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
         setCardBackgroundColor(ContextCompat.getColor(context, R.color.ps_navy_start))
 
         val root = FrameLayout(context).apply {

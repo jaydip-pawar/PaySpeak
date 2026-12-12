@@ -160,16 +160,17 @@ class LanguageStartActivity : AppCompatActivity() {
     private fun createLanguageTile(lang: Language, isFullWidth: Boolean): MaterialCardView {
         val dp = resources.displayMetrics.density
         val card = MaterialCardView(this).apply {
-            radius = 20f * dp
-            cardElevation = 1f * dp
-            strokeWidth = 0
+            radius = 16f * dp
+            cardElevation = 0f
+            strokeWidth = (1 * dp).toInt()
+            strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
         }
 
         val container = LinearLayout(this).apply {
             orientation = if (isFullWidth) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             gravity = if (isFullWidth) Gravity.CENTER_VERTICAL else Gravity.START
-            setPadding((16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
+            setPadding((13 * dp).toInt(), (12 * dp).toInt(), (13 * dp).toInt(), (12 * dp).toInt())
         }
 
         val badge = TextView(this).apply {
@@ -190,13 +191,13 @@ class LanguageStartActivity : AppCompatActivity() {
 
         val tvNative = TextView(this).apply {
             text = lang.displayName
-            textSize = 20f
+            textSize = 17f
             typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         }
         val tvEnglish = TextView(this).apply {
             text = subLabels[lang] ?: lang.name
-            textSize = 13f
+            textSize = 12f
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
         }
 
