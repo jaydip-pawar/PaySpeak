@@ -28,11 +28,13 @@ RELEASES_DIR = Path(os.environ.get("PAYSPEAK_RELEASES_DIR", str(BACKEND_DIR / "r
 LIVE_DIR = RELEASES_DIR / "live"
 STAGED_DIR = RELEASES_DIR / "staged"
 ADMIN_API_KEY = os.environ.get("PAYSPEAK_ADMIN_KEY", "payspeak-dev-admin-key")
+PUBLIC_MODEL_BASE_URL = os.environ.get("PAYSPEAK_PUBLIC_MODEL_BASE_URL", "").strip().rstrip("/")
 ML_PIPELINE_SCRIPT = PROJECT_ROOT / "ml" / "payment_ner" / "feedback_pipeline.py"
 ML_VENV_PYTHON = PROJECT_ROOT / "ml" / "payment_ner" / ".venv" / "bin" / "python"
 
 VALID_INTENTS = {"GENUINE_CREDIT", "DEBIT", "COLLECT_REQUEST", "OTP_OR_INFO", "SPAM_OR_PROMO"}
 VERSION_RE = re.compile(r"^v\d+$")
+ARTIFACT_ID_RE = re.compile(r"^[a-z0-9_]+$")
 
 LIVE_DIR.mkdir(parents=True, exist_ok=True)
 STAGED_DIR.mkdir(parents=True, exist_ok=True)
@@ -139,7 +141,34 @@ def get_manifest() -> Dict[str, Any]:
     manifest = load_live_manifest()
     if not manifest.get("artifacts"):
         raise HTTPException(status_code=404, detail="No live OTA model published yet")
+    if PUBLIC_MODEL_BASE_URL:
+        rewritten = json.loads(json.dumps(manifest))
+        for entry in rewritten.get("artifacts", {}).values():
+            url = str(entry.get("url", ""))
+            if url.startswith("/models/"):
+                entry["url"] = f"{PUBLIC_MODEL_BASE_URL}/{url.removeprefix('/models/')}"
+        return rewritten
     return manifest
+
+
+@app.get("/models/voices/{artifact_id}/{version}/{filename}")
+def download_voice_pack(artifact_id: str, version: str, filename: str):
+    if (
+        not ARTIFACT_ID_RE.match(artifact_id)
+        or not VERSION_RE.match(version)
+        or "/" in filename
+        or "\\" in filename
+        or ".." in filename
+    ):
+        raise HTTPException(status_code=400, detail="Invalid voice pack path")
+    file_path = LIVE_DIR / "voices" / artifact_id / version / filename
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Voice pack not found")
+    return FileResponse(
+        path=file_path,
+        media_type="application/octet-stream",
+        filename=filename,
+    )
 
 
 @app.get("/models/{version}/{filename}")

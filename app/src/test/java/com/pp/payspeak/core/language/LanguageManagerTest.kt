@@ -41,5 +41,20 @@ class LanguageManagerTest {
             "100 रुपये प्राप्त हुए",
             mgr.formatSmsAnnouncement(10000L)
         )
+
+        mgr.setLanguage(Language.MARATHI)
+        assertEquals("500 रुपये प्राप्त झाले", mgr.formatSmsAnnouncement(50000L))
+
+        mgr.setLanguage(Language.GUJARATI)
+        assertEquals("500 રૂપિયા પ્રાપ્ત થયા", mgr.formatSmsAnnouncement(50000L))
+
+        mgr.setLanguage(Language.BENGALI)
+        assertEquals("500 টাকা প্রাপ্ত হয়েছে", mgr.formatSmsAnnouncement(50000L))
+
+        mgr.setLanguage(Language.KANNADA)
+        assertEquals("500 ರೂಪಾಯಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ", mgr.formatSmsAnnouncement(50000L))
+
+        mgr.setLanguage(Language.TELUGU)
+        assertEquals("500 రూపాయలు స్వీకరించబడింది", mgr.formatSmsAnnouncement(50000L))
     }
 }

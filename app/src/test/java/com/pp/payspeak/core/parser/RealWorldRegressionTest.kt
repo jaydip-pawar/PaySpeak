@@ -171,7 +171,7 @@ class RealWorldRegressionTest {
     fun `bundled Apache-2_0 English neural voice assets and Hindi Devanagari G2P tokenize cleanly`() {
         val enDir = File("src/main/assets/models/voice_en_in_v1")
         assertTrue("Missing voice.int4.onnx", File(enDir, "voice.int4.onnx").let { it.isFile && it.length() > 1_000_000L })
-        assertTrue("Missing style.bin", File(enDir, "style.bin").let { it.isFile && it.length() > 100_000L })
+        assertTrue("Missing voices.npz", File(enDir, "voices.npz").let { it.isFile && it.length() > 500_000L })
         val vocab = PhoneticG2p.loadVocabJsonFile(File(enDir, "vocab.json"))
         val lexicon = PhoneticG2p.loadLexiconFile(File(enDir, "lexicon.json"))
         assertTrue("Vocab should load >100 symbols", vocab.size > 100)

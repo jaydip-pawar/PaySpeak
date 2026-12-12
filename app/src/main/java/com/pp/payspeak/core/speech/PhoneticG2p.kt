@@ -301,6 +301,143 @@ object PhoneticG2p {
     }
 
     /**
+     * Encodes announcement text directly into character token IDs for MIT IISc SYSPIN Coqui VITS
+     * models (`frontend = "characters"`, `add_blank = true`, per-model `blank_id`).
+     *
+     * Handles Marathi, Gujarati, Bengali, Kannada, and Telugu cleanly with ZERO GPL `espeak-ng`.
+     */
+    fun textToVitsCharacterIds(
+        text: String,
+        languageCode: String,
+        tokenToId: Map<String, Long>,
+        addBlank: Boolean = true,
+        blankId: Long = 0L,
+        useEosBos: Boolean = false,
+        bosId: Long = 0L,
+        eosId: Long = 0L
+    ): LongArray {
+        val normalized = normalizeForIndicCharacters(text, languageCode)
+        val raw = ArrayList<Long>(normalized.length)
+        for (ch in normalized) {
+            val key = ch.toString()
+            val id = tokenToId[key] ?: tokenToId[key.lowercase()]
+            if (id != null) {
+                raw.add(id)
+            }
+        }
+        if (raw.isEmpty()) return LongArray(0)
+
+        val out = ArrayList<Long>(raw.size * 2 + 4)
+        if (useEosBos) out.add(bosId)
+        if (addBlank) {
+            out.add(blankId)
+            for (id in raw) {
+                out.add(id)
+                out.add(blankId)
+            }
+        } else {
+            out.addAll(raw)
+        }
+        if (useEosBos) out.add(eosId)
+        return out.toLongArray()
+    }
+
+    internal fun normalizeForIndicCharacters(text: String, languageCode: String): String {
+        val cleaned = text.replace(",", "").trim()
+        return when (languageCode.lowercase()) {
+            "hi" -> normalizeForHindiVoice(cleaned)
+            "mr" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
+                m.value.toLongOrNull()?.let(::numberToMarathiWords) ?: m.value
+            }
+            "gu" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
+                m.value.toLongOrNull()?.let(::numberToGujaratiWords) ?: m.value
+            }
+            "bn" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
+                m.value.toLongOrNull()?.let(::numberToBengaliWords) ?: m.value
+            }
+            "kn" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
+                m.value.toLongOrNull()?.let(::numberToKannadaWords) ?: m.value
+            }
+            "te" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
+                m.value.toLongOrNull()?.let(::numberToTeluguWords) ?: m.value
+            }
+            else -> cleaned
+        }
+    }
+
+    private fun numberToMarathiWords(n: Long): String {
+        val ones = arrayOf("शून्य", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ",
+            "दहा", "अकरा", "बारा", "तेरा", "चौदा", "पंधरा", "सोळा", "सतरा", "अठरा", "एकोणीस")
+        val tens = arrayOf("", "", "वीस", "तीस", "चाळीस", "पन्नास", "साठ", "सत्तर", "ऐंशी", "नव्वद")
+        return formatIndianGeneric(n, ones, tens, "शे", "हजार", "लाख", "कोटी")
+    }
+
+    private fun numberToGujaratiWords(n: Long): String {
+        val ones = arrayOf("શૂન્ય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત", "આઠ", "નવ",
+            "દસ", "અગિયાર", "બાર", "તેર", "ચૌદ", "પંદર", "સોળ", "સત્તર", "અઢાર", "ઓગણીસ")
+        val tens = arrayOf("", "", "વીસ", "ત્રીસ", "ચાલીસ", "પચાસ", "સાઠ", "સિત્તેર", "એંસી", "નેવું")
+        return formatIndianGeneric(n, ones, tens, "સો", "હજાર", "લાખ", "કરોડ")
+    }
+
+    private fun numberToBengaliWords(n: Long): String {
+        val ones = arrayOf("শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
+            "দশ", "এগারো", "বারো", "তেরো", "চোদ্দ", "পনেরো", "ষোলো", "সতেরো", "আঠারো", "উনিশ")
+        val tens = arrayOf("", "", "কুড়ি", "ত্রিশ", "চল্লিশ", "পঞ্চাশ", "ষাট", "সত্তর", "আশি", "নব্বই")
+        return formatIndianGeneric(n, ones, tens, "শো", "হাজার", "লাখ", "কোটি")
+    }
+
+    private fun numberToKannadaWords(n: Long): String {
+        val ones = arrayOf("ಸೊನ್ನೆ", "ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು", "ಎಂಟು", "ಒಂಬತ್ತು",
+            "ಹತ್ತು", "ಹನ್ನೊಂದು", "ಹನ್ನೆರಡು", "ಹದಿಮೂರು", "ಹದಿನಾಲ್ಕು", "ಹದಿನೈದು", "ಹದಿನಾರು", "ಹದಿನೇಳು", "ಹದಿನೆಂಟು", "ಹತ್ತೊಂಬತ್ತು")
+        val tens = arrayOf("", "", "ಇಪ್ಪತ್ತು", "ಮೂವತ್ತು", "ನಲವತ್ತು", "ಐವತ್ತು", "ಅರವತ್ತು", "ಎಪ್ಪತ್ತು", "ಎಂಬತ್ತು", "ತೊಂಬತ್ತು")
+        return formatIndianGeneric(n, ones, tens, "ನೂರು", "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ")
+    }
+
+    private fun numberToTeluguWords(n: Long): String {
+        val ones = arrayOf("సున్నా", "ఒకటి", "రెండు", "మూడు", "నాలుగు", "ఐదు", "ఆరు", "ఏడు", "ఎనిమిది", "తొమ్మిది",
+            "పది", "పదకొండు", "పన్నెండు", "పదమూడు", "పద్నాలుగు", "పదిహేను", "పదహారు", "పదిహేడు", "పద్దెనిమిది", "పందొమ్మిది")
+        val tens = arrayOf("", "", "ఇరవై", "ముప్పై", "నలభై", "యాభై", "అరవై", "డెబ్బై", "ఎనభై", "తొంభై")
+        return formatIndianGeneric(n, ones, tens, "వందల", "వేల", "లక్ష", "కోటి")
+    }
+
+    private fun formatIndianGeneric(
+        n: Long,
+        ones: Array<String>,
+        tens: Array<String>,
+        hundredWord: String,
+        thousandWord: String,
+        lakhWord: String,
+        croreWord: String
+    ): String {
+        if (n == 0L) return ones[0]
+        if (n < 0L) return formatIndianGeneric(-n, ones, tens, hundredWord, thousandWord, lakhWord, croreWord)
+        fun under1000(v: Int): String {
+            val p = mutableListOf<String>()
+            val h = v / 100
+            val r = v % 100
+            if (h > 0) p += "${ones[h]} $hundredWord"
+            if (r in 1..19) {
+                p += ones[r]
+            } else if (r >= 20) {
+                val t = r / 10
+                val o = r % 10
+                p += if (o > 0) "${tens[t]} ${ones[o]}" else tens[t]
+            }
+            return p.joinToString(" ")
+        }
+        val parts = mutableListOf<String>()
+        var rem = n
+        val crores = rem / 10_000_000L
+        if (crores > 0) { parts += "${under1000(crores.toInt())} $croreWord"; rem %= 10_000_000L }
+        val lakhs = rem / 100_000L
+        if (lakhs > 0) { parts += "${under1000(lakhs.toInt())} $lakhWord"; rem %= 100_000L }
+        val thousands = rem / 1_000L
+        if (thousands > 0) { parts += "${under1000(thousands.toInt())} $thousandWord"; rem %= 1_000L }
+        if (rem > 0) parts += under1000(rem.toInt())
+        return parts.joinToString(" ").trim()
+    }
+
+    /**
      * Lightweight deterministic fallback for unseen Indian names / OOV words in English/mixed mode.
      */
     internal fun fallbackEnglishPhonemes(word: String): String {

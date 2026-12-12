@@ -4,7 +4,12 @@ import java.util.Locale
 
 enum class Language(val code: String, val displayName: String, val bcp47Tag: String) {
     ENGLISH("en", "English", "en-IN"),
-    HINDI("hi", "हिंदी", "hi-IN")
+    HINDI("hi", "हिंदी", "hi-IN"),
+    MARATHI("mr", "मराठी", "mr-IN"),
+    GUJARATI("gu", "ગુજરાતી", "gu-IN"),
+    BENGALI("bn", "বাংলা", "bn-IN"),
+    KANNADA("kn", "ಕನ್ನಡ", "kn-IN"),
+    TELUGU("te", "తెలుగు", "te-IN")
 }
 
 interface TextFormatter {
@@ -68,8 +73,7 @@ class EnglishFormatter : TextFormatter {
 
 class HindiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
-        val parts = splitAmount(amountPaise)
-        val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
         val senderLabel = cleanSender(sender)
         val appLabel = appName.trim()
         val appPrefix = if (appLabel.isNotEmpty()) "$appLabel पर " else ""
@@ -78,11 +82,100 @@ class HindiFormatter : TextFormatter {
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
-        val parts = splitAmount(amountPaise)
-        val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
         val senderLabel = cleanSender(sender)
         val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel से " else ""
         return "${senderPart}$amountText प्राप्त हुए"
+    }
+}
+
+class MarathiFormatter : TextFormatter {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel वर " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel कडून " else ""
+        return "${appPrefix}${senderPart}$amountText प्राप्त झाले"
+    }
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel कडून " else ""
+        return "${senderPart}$amountText प्राप्त झाले"
+    }
+}
+
+class GujaratiFormatter : TextFormatter {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel પર " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel તરફથી " else ""
+        return "${appPrefix}${senderPart}$amountText પ્રાપ્ત થયા"
+    }
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel તરફથી " else ""
+        return "${senderPart}$amountText પ્રાપ્ત થયા"
+    }
+}
+
+class BengaliFormatter : TextFormatter {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel এ " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel থেকে " else ""
+        return "${appPrefix}${senderPart}$amountText প্রাপ্ত হয়েছে"
+    }
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel থেকে " else ""
+        return "${senderPart}$amountText প্রাপ্ত হয়েছে"
+    }
+}
+
+class KannadaFormatter : TextFormatter {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel ನಲ್ಲಿ " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel ಅವರಿಂದ " else ""
+        return "${appPrefix}${senderPart}$amountText ಸ್ವೀಕರಿಸಲಾಗಿದೆ"
+    }
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel ಅವರಿಂದ " else ""
+        return "${senderPart}$amountText ಸ್ವೀಕರಿಸಲಾಗಿದೆ"
+    }
+}
+
+class TeluguFormatter : TextFormatter {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")
+        val senderLabel = cleanSender(sender)
+        val appLabel = appName.trim()
+        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel లో " else ""
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel నుండి " else ""
+        return "${appPrefix}${senderPart}$amountText స్వీకరించబడింది"
+    }
+
+    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
+        val amountText = formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")
+        val senderLabel = cleanSender(sender)
+        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel నుండి " else ""
+        return "${senderPart}$amountText స్వీకరించబడింది"
     }
 }
 
@@ -97,18 +190,21 @@ class LanguageManager {
         formatter = when (language) {
             Language.ENGLISH -> EnglishFormatter()
             Language.HINDI -> HindiFormatter()
+            Language.MARATHI -> MarathiFormatter()
+            Language.GUJARATI -> GujaratiFormatter()
+            Language.BENGALI -> BengaliFormatter()
+            Language.KANNADA -> KannadaFormatter()
+            Language.TELUGU -> TeluguFormatter()
         }
     }
 
     fun getCurrentLanguage(): Language = currentLanguage
 
-    fun formatAnnouncement(amountPaise: Long, appName: String, sender: String = ""): String {
-        return formatter.formatPaymentAnnouncement(amountPaise, appName, sender)
-    }
+    fun formatAnnouncement(amountPaise: Long, appName: String, sender: String = ""): String =
+        formatter.formatPaymentAnnouncement(amountPaise, appName, sender)
 
-    fun formatSmsAnnouncement(amountPaise: Long, sender: String = ""): String {
-        return formatter.formatSmsAnnouncement(amountPaise, sender)
-    }
+    fun formatSmsAnnouncement(amountPaise: Long, sender: String = ""): String =
+        formatter.formatSmsAnnouncement(amountPaise, sender)
 
     fun getAppNameInCurrentLanguage(appName: String): String {
         val upper = appName.uppercase()
@@ -140,7 +236,7 @@ class LanguageManager {
             "AXIS_PAY" to "Axis Pay",
             "KOTAK_BANK" to "Kotak Bank"
         )
-        val mapHiMr = mapOf(
+        val mapDevanagari = mapOf(
             "PAYTM" to "पेटीएम",
             "PAYTM_BUSINESS" to "पेटीएम बिज़नेस",
             "GOOGLE_PAY" to "गूगल पे",
@@ -152,25 +248,70 @@ class LanguageManager {
             "SUPER_MONEY" to "सुपर मनी",
             "CRED" to "क्रेड",
             "AMAZON_PAY" to "अमेज़न पे",
-            "JUPITER" to "ज्युपिटर",
-            "FI_MONEY" to "फाई मनी",
-            "KIWI" to "कीवी",
-            "SLICE" to "स्लाइस",
-            "TATA_NEU" to "टाटा न्यू",
-            "MOBIKWIK" to "मोबीक्विक",
-            "AIRTEL_THANKS" to "एयरटेल थैंक्स",
             "WHATSAPP" to "व्हाट्सएप",
-            "FAMPAY" to "फैमपे",
-            "NAVI" to "नावी",
+            "MOBIKWIK" to "मोबीक्विक",
             "SBI_PAY" to "एसबीआई पे",
             "HDFC_BANK" to "एचडीएफसी बैंक",
             "ICICI_IMOBILE" to "आईसीआईसीआई मोबाइल",
             "AXIS_PAY" to "एक्सिस पे",
             "KOTAK_BANK" to "कोटक बैंक"
         )
+        val mapGu = mapOf(
+            "PAYTM" to "પેટીએમ",
+            "PAYTM_BUSINESS" to "પેટીએમ બિઝનેસ",
+            "GOOGLE_PAY" to "ગૂગલ પે",
+            "GOOGLE_PAY_BUSINESS" to "ગૂગલ પે બિઝનેસ",
+            "PHONEPE" to "ફોન પે",
+            "PHONEPE_BUSINESS" to "ફોન પે બિઝનેસ",
+            "BHARATPE" to "ભારત પે",
+            "BHIM" to "ભીમ",
+            "AMAZON_PAY" to "એમેઝોન પે",
+            "WHATSAPP" to "વોટ્સએપ"
+        )
+        val mapBn = mapOf(
+            "PAYTM" to "পেটিএম",
+            "PAYTM_BUSINESS" to "পেটিএম বিজনেস",
+            "GOOGLE_PAY" to "গুগল পে",
+            "GOOGLE_PAY_BUSINESS" to "গুগল পে বিজনেস",
+            "PHONEPE" to "ফোন পে",
+            "PHONEPE_BUSINESS" to "ফোন পে বিজনেস",
+            "BHARATPE" to "ভারত পে",
+            "BHIM" to "ভীম",
+            "AMAZON_PAY" to "অ্যামাজন পে",
+            "WHATSAPP" to "হোয়াটসঅ্যাপ"
+        )
+        val mapKn = mapOf(
+            "PAYTM" to "ಪೇಟಿಎಂ",
+            "PAYTM_BUSINESS" to "ಪೇಟಿಎಂ ಬಿಸಿನೆಸ್",
+            "GOOGLE_PAY" to "ಗೂಗಲ್ ಪೇ",
+            "GOOGLE_PAY_BUSINESS" to "ಗೂಗಲ್ ಪೇ ಬಿಸಿನೆಸ್",
+            "PHONEPE" to "ಫೋನ್ ಪೇ",
+            "PHONEPE_BUSINESS" to "ಫೋನ್ ಪೇ ಬಿಸಿನೆಸ್",
+            "BHARATPE" to "ಭಾರತ್ ಪೇ",
+            "BHIM" to "ಭೀಮ್",
+            "AMAZON_PAY" to "ಅಮೆಜಾನ್ ಪೇ",
+            "WHATSAPP" to "ವಾಟ್ಸಾಪ್"
+        )
+        val mapTe = mapOf(
+            "PAYTM" to "పేటీఎం",
+            "PAYTM_BUSINESS" to "పేటీఎం బిజినెస్",
+            "GOOGLE_PAY" to "గూగుల్ పే",
+            "GOOGLE_PAY_BUSINESS" to "గూగుల్ పే బిజినెస్",
+            "PHONEPE" to "ఫోన్ పే",
+            "PHONEPE_BUSINESS" to "ఫోన్ పే బిజినెస్",
+            "BHARATPE" to "భారత్ పే",
+            "BHIM" to "భీమ్",
+            "AMAZON_PAY" to "అమెజాన్ పే",
+            "WHATSAPP" to "వాట్సాప్"
+        )
+
         return when (currentLanguage) {
             Language.ENGLISH -> mapEn[upper] ?: appName
-            Language.HINDI -> mapHiMr[upper] ?: appName
+            Language.HINDI, Language.MARATHI -> mapDevanagari[upper] ?: mapEn[upper] ?: appName
+            Language.GUJARATI -> mapGu[upper] ?: mapEn[upper] ?: appName
+            Language.BENGALI -> mapBn[upper] ?: mapEn[upper] ?: appName
+            Language.KANNADA -> mapKn[upper] ?: mapEn[upper] ?: appName
+            Language.TELUGU -> mapTe[upper] ?: mapEn[upper] ?: appName
         }
     }
 
@@ -178,6 +319,11 @@ class LanguageManager {
         fun detectSystemLanguage(): Language {
             return when (Locale.getDefault().language) {
                 "hi" -> Language.HINDI
+                "mr" -> Language.MARATHI
+                "gu" -> Language.GUJARATI
+                "bn" -> Language.BENGALI
+                "kn" -> Language.KANNADA
+                "te" -> Language.TELUGU
                 else -> Language.ENGLISH
             }
         }

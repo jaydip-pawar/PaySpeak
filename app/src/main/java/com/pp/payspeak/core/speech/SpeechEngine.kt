@@ -17,13 +17,13 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
 private const val TAG = "SpeechEngine"
-private const val SPEECH_WATCHDOG_TIMEOUT_MS = 15_000L
+private const val SPEECH_WATCHDOG_TIMEOUT_MS = 18_000L
 
 /**
- * Pure PaySpeak offline neural speech engine.
+ * Pure PaySpeak offline neural speech engine with pre-announcement soundbox chime.
  *
- * Uses bundled/downloaded Apache-2.0 ONNX neural voice packs via [OnnxNeuralVoiceEngine]
- * and [android.media.AudioTrack] — zero dependency on Android device TTS voice packs.
+ * Uses bundled/OTA Apache-2.0 & MIT ONNX neural voice packs via [OnnxNeuralVoiceEngine]
+ * and [PaymentChimePlayer] — zero dependency on Android device TTS voice packs.
  */
 class SpeechEngine(private val context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -35,6 +35,9 @@ class SpeechEngine(private val context: Context) {
         val id: Long,
         val text: String,
         val language: String,
+        val speakerKey: String?,
+        val playChime: Boolean,
+        val chimeOverride: ChimeSound? = null,
         val onComplete: (() -> Unit)? = null
     )
 
@@ -43,7 +46,10 @@ class SpeechEngine(private val context: Context) {
 
     @Volatile private var speechRate: Float = 1.0f
     @Volatile private var volume: Float = 0.8f
+    @Volatile private var chimeSound: ChimeSound = ChimeSound.BELL
+    @Volatile private var activeSpeakerKey: String? = null
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
+    private val chimePlayer = PaymentChimePlayer()
     private val neuralExecutor = Executors.newSingleThreadExecutor()
     private val isSpeaking = AtomicBoolean(false)
     @Volatile private var isReleased = false
@@ -72,13 +78,36 @@ class SpeechEngine(private val context: Context) {
     fun hasVoicePackFor(languageCode: String): Boolean =
         neuralVoiceEngine.hasVoicePackFor(languageCode)
 
-    fun announcePayment(announcement: String, language: String = Language.ENGLISH.code, onComplete: (() -> Unit)? = null) {
+    fun announcePayment(
+        announcement: String,
+        language: String = Language.ENGLISH.code,
+        speakerKey: String? = activeSpeakerKey,
+        playChime: Boolean = true,
+        onComplete: (() -> Unit)? = null
+    ) {
         if (isReleased) return
         val task = SpeechTask(
             id = nextUtteranceSeq.incrementAndGet(),
             text = announcement,
             language = language,
+            speakerKey = speakerKey,
+            playChime = playChime,
             onComplete = onComplete
+        )
+        speechQueue.offer(task)
+        processQueue()
+    }
+
+    fun previewChime(chime: ChimeSound) {
+        if (isReleased || chime == ChimeSound.NONE) return
+        val task = SpeechTask(
+            id = nextUtteranceSeq.incrementAndGet(),
+            text = "",
+            language = Language.ENGLISH.code,
+            speakerKey = null,
+            playChime = true,
+            chimeOverride = chime,
+            onComplete = null
         )
         speechQueue.offer(task)
         processQueue()
@@ -106,26 +135,37 @@ class SpeechEngine(private val context: Context) {
 
             neuralExecutor.execute {
                 try {
-                    val effectiveLang = if (neuralVoiceEngine.hasVoicePackFor(task.language)) {
-                        task.language
-                    } else {
-                        Language.ENGLISH.code
+                    if (task.playChime) {
+                        val effectiveChime = task.chimeOverride ?: chimeSound
+                        if (effectiveChime != ChimeSound.NONE) {
+                            chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
+                        }
                     }
-                    val spoken = neuralVoiceEngine.synthesizeAndPlay(
-                        text = task.text,
-                        languageCode = effectiveLang,
-                        speed = speechRate,
-                        volume = playbackGain,
-                        audioAttributes = speechAudioAttributes
-                    )
-                    if (!spoken && effectiveLang != Language.ENGLISH.code && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)) {
-                        neuralVoiceEngine.synthesizeAndPlay(
+
+                    if (task.text.isNotBlank()) {
+                        val effectiveLang = if (neuralVoiceEngine.hasVoicePackFor(task.language)) {
+                            task.language
+                        } else {
+                            Language.ENGLISH.code
+                        }
+                        val spoken = neuralVoiceEngine.synthesizeAndPlay(
                             text = task.text,
-                            languageCode = Language.ENGLISH.code,
+                            languageCode = effectiveLang,
                             speed = speechRate,
                             volume = playbackGain,
-                            audioAttributes = speechAudioAttributes
+                            audioAttributes = speechAudioAttributes,
+                            speakerKey = task.speakerKey
                         )
+                        if (!spoken && effectiveLang != Language.ENGLISH.code && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)) {
+                            neuralVoiceEngine.synthesizeAndPlay(
+                                text = task.text,
+                                languageCode = Language.ENGLISH.code,
+                                speed = speechRate,
+                                volume = playbackGain,
+                                audioAttributes = speechAudioAttributes,
+                                speakerKey = null
+                            )
+                        }
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Offline neural voice playback error", e)
@@ -145,6 +185,7 @@ class SpeechEngine(private val context: Context) {
             val current = activeTask
             if (current != null && "payspeak_utt_${current.id}" == expectedUtteranceId && isSpeaking.get()) {
                 DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
+                chimePlayer.stop()
                 neuralVoiceEngine.stopPlayback()
                 completeTask(expectedUtteranceId)
             }
@@ -251,6 +292,7 @@ class SpeechEngine(private val context: Context) {
     fun stop() {
         cancelWatchdog()
         activeTask = null
+        chimePlayer.stop()
         neuralVoiceEngine.stopPlayback()
         speechQueue.clear()
         val wasSpeaking = isSpeaking.getAndSet(false)
@@ -272,4 +314,6 @@ class SpeechEngine(private val context: Context) {
     fun isReady(): Boolean = !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
     fun setSpeechRate(rate: Float) { speechRate = rate.coerceIn(0.5f, 2.0f) }
     fun setVolume(v: Float) { volume = v.coerceIn(0.0f, 1.0f) }
+    fun setChimeSound(chime: ChimeSound) { chimeSound = chime }
+    fun setVoiceSpeaker(speakerKey: String?) { activeSpeakerKey = speakerKey?.takeIf { it.isNotBlank() } }
 }

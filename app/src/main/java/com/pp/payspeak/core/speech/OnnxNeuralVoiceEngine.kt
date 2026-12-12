@@ -10,6 +10,7 @@ import android.media.AudioTrack
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.utils.DebugLogger
+import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -29,13 +30,25 @@ private const val STYLE_DIM = 256
  * Pure Apache-2.0 / MIT on-device neural speech synthesizer backed by ONNX Runtime Android.
  *
  * Supports:
- * - KittenTTS v2 Nano / Kokoro ONNX (`input_ids` or `tokens`, length-indexed `style [1, 256]`, `speed [1]`)
- * - VITS-style Indic ONNX (`input`, `input_lengths`, `scales`)
- * - Loads speaker styles directly from raw `style.bin` OR standard NumPy `.npz` (`voices.npz`)
+ * - KittenTTS v2 Nano ONNX (`input_ids` / `tokens`, multi-speaker `voices.npz` style tables, `speed`)
+ * - IISc Bengaluru SYSPIN Coqui VITS INT8 ONNX (`input`, `input_lengths`, `scales`, `voice_meta.json`
+ *   with exact per-language `blank_id`, `add_blank`, `sample_rate`) for Marathi, Gujarati, Bengali,
+ *   Kannada, and Telugu.
  *
- * Zero GPL `espeak-ng` dependencies: uses [PhoneticG2p] (Misaki Apache-2.0 lexicon + pure-Kotlin Devanagari IPA).
+ * Zero GPL `espeak-ng` dependencies and zero `CC-BY-NC` models.
  */
 class OnnxNeuralVoiceEngine(private val context: Context) {
+
+    private data class VoiceMeta(
+        val architecture: String = "",
+        val sampleRateHz: Int = 24000,
+        val addBlank: Boolean = true,
+        val blankId: Long = 0L,
+        val useEosBos: Boolean = false,
+        val bosId: Long = 0L,
+        val eosId: Long = 0L,
+        val defaultSpeaker: String? = null
+    )
 
     private data class LoadedVoice(
         val artifactId: String,
@@ -43,16 +56,20 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         val session: OrtSession,
         val tokens: Map<String, Long>,
         val lexicon: Map<String, String>,
-        /** Flattened `[numRows * STYLE_DIM]` little-endian float32 table (510 x 256 for KittenTTS v2). */
-        val styleTableFlat: FloatArray?
+        val stylesByKey: Map<String, FloatArray>,
+        val defaultSpeakerKey: String?,
+        val meta: VoiceMeta
     ) {
-        fun styleRowForLength(tokenCount: Int): FloatArray {
-            val flat = styleTableFlat ?: return FloatArray(STYLE_DIM)
-            if (flat.size <= STYLE_DIM) return flat
-            val numRows = flat.size / STYLE_DIM
+        fun styleRowForLength(tokenCount: Int, requestedSpeaker: String?): FloatArray {
+            val table = requestedSpeaker?.lowercase()?.let { stylesByKey[it] }
+                ?: defaultSpeakerKey?.lowercase()?.let { stylesByKey[it] }
+                ?: stylesByKey.values.firstOrNull()
+                ?: return FloatArray(STYLE_DIM)
+            if (table.size <= STYLE_DIM) return table
+            val numRows = table.size / STYLE_DIM
             val rowIdx = tokenCount.coerceIn(0, (numRows - 1).coerceAtLeast(0))
             val start = rowIdx * STYLE_DIM
-            return flat.copyOfRange(start, min(start + STYLE_DIM, flat.size))
+            return table.copyOfRange(start, min(start + STYLE_DIM, table.size))
         }
     }
 
@@ -69,30 +86,42 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
     /**
      * Synthesizes and plays [text] synchronously on the calling background thread.
-     * Returns `true` if neural synthesis + playback succeeded, or `false` so [SpeechEngine]
-     * can seamlessly fall back to Android system TTS.
      */
     fun synthesizeAndPlay(
         text: String,
         languageCode: String,
         speed: Float,
         volume: Float,
-        audioAttributes: AudioAttributes
+        audioAttributes: AudioAttributes,
+        speakerKey: String? = null
     ): Boolean {
         val voice = getOrLoadVoice(languageCode) ?: return false
         return try {
             val isKittenStyle = "input_ids" in voice.session.inputNames || "tokens" in voice.session.inputNames
-            val tokenIds = PhoneticG2p.textToTokenIds(
-                text = text,
-                languageCode = languageCode,
-                tokenToId = voice.tokens,
-                lexicon = voice.lexicon,
-                padId = 0L,
-                endTokenId = if (isKittenStyle) 10L else null
-            )
+            val tokenIds = if (isKittenStyle) {
+                PhoneticG2p.textToTokenIds(
+                    text = text,
+                    languageCode = languageCode,
+                    tokenToId = voice.tokens,
+                    lexicon = voice.lexicon,
+                    padId = 0L,
+                    endTokenId = 10L
+                )
+            } else {
+                PhoneticG2p.textToVitsCharacterIds(
+                    text = text,
+                    languageCode = languageCode,
+                    tokenToId = voice.tokens,
+                    addBlank = voice.meta.addBlank,
+                    blankId = voice.meta.blankId,
+                    useEosBos = voice.meta.useEosBos,
+                    bosId = voice.meta.bosId,
+                    eosId = voice.meta.eosId
+                )
+            }
             if (tokenIds.size <= 3) return false
 
-            val pcmFloats = runOnnxInference(voice, tokenIds, speed.coerceIn(0.5f, 2.0f))
+            val pcmFloats = runOnnxInference(voice, tokenIds, speed.coerceIn(0.5f, 2.0f), speakerKey)
                 ?: return false
             if (pcmFloats.isEmpty()) return false
 
@@ -100,7 +129,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             playPcm16(trimmed, voice.sampleRateHz, volume.coerceIn(0.0f, 1.0f), audioAttributes)
             true
         } catch (e: Exception) {
-            DebugLogger.logError(TAG, "Neural voice synthesis failed — falling back to system TTS", e)
+            DebugLogger.logError(TAG, "Neural voice synthesis failed for lang=$languageCode", e)
             false
         }
     }
@@ -146,9 +175,18 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 }
                 if (tokens.isEmpty()) return@runCatching null
 
+                val meta = loadVoiceMeta(File(dir, "voice_meta.json"), artifact.sampleRateHz, artifact.preferredVoiceKey)
                 val lexicon = PhoneticG2p.loadLexiconFile(File(dir, "lexicon.json"))
-                val styleTable = loadStyleBin(File(dir, "style.bin"))
-                    ?: loadStyleFromNpz(File(dir, "voices.npz"), artifact.preferredVoiceKey)
+                val stylesByKey = LinkedHashMap<String, FloatArray>()
+                val npzFile = File(dir, "voices.npz")
+                if (npzFile.isFile) {
+                    stylesByKey.putAll(loadAllStylesFromNpz(npzFile))
+                }
+                if (stylesByKey.isEmpty()) {
+                    loadStyleBin(File(dir, "style.bin"))?.let {
+                        stylesByKey[artifact.preferredVoiceKey?.lowercase() ?: "default"] = it
+                    }
+                }
 
                 val opts = OrtSession.SessionOptions().apply {
                     setIntraOpNumThreads(2)
@@ -157,11 +195,13 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 val session = env.createSession(modelFile.absolutePath, opts)
                 LoadedVoice(
                     artifactId = artifact.id,
-                    sampleRateHz = artifact.sampleRateHz,
+                    sampleRateHz = meta.sampleRateHz,
                     session = session,
                     tokens = tokens,
                     lexicon = lexicon,
-                    styleTableFlat = styleTable
+                    stylesByKey = stylesByKey,
+                    defaultSpeakerKey = meta.defaultSpeaker ?: artifact.preferredVoiceKey,
+                    meta = meta
                 ).also { loadedVoice = it }
             }.onFailure {
                 DebugLogger.logError(TAG, "Failed to load ONNX voice pack ${artifact.id}", it)
@@ -169,7 +209,33 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         }
     }
 
-    private fun runOnnxInference(voice: LoadedVoice, tokenIds: LongArray, speed: Float): FloatArray? {
+    private fun loadVoiceMeta(file: File, fallbackRate: Int, fallbackSpeaker: String?): VoiceMeta {
+        if (!file.isFile) {
+            return VoiceMeta(sampleRateHz = fallbackRate, defaultSpeaker = fallbackSpeaker)
+        }
+        return runCatching {
+            val obj = JSONObject(file.readText(Charsets.UTF_8))
+            VoiceMeta(
+                architecture = obj.optString("architecture", ""),
+                sampleRateHz = obj.optInt("sample_rate", fallbackRate),
+                addBlank = obj.optBoolean("add_blank", true),
+                blankId = obj.optLong("blank_id", 0L),
+                useEosBos = obj.optBoolean("use_eos_bos", false),
+                bosId = obj.optLong("bos_id", 0L),
+                eosId = obj.optLong("eos_id", 0L),
+                defaultSpeaker = obj.optString("default_speaker", "").ifBlank { fallbackSpeaker }
+            )
+        }.getOrElse {
+            VoiceMeta(sampleRateHz = fallbackRate, defaultSpeaker = fallbackSpeaker)
+        }
+    }
+
+    private fun runOnnxInference(
+        voice: LoadedVoice,
+        tokenIds: LongArray,
+        speed: Float,
+        speakerKey: String?
+    ): FloatArray? {
         val inputNames = voice.session.inputNames
         val inputs = LinkedHashMap<String, OnnxTensor>()
         try {
@@ -180,14 +246,13 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             }
 
             if (tokenKey != null) {
-                // KittenTTS v2 Nano / Kokoro ONNX interface
                 inputs[tokenKey] = OnnxTensor.createTensor(
                     env,
                     LongBuffer.wrap(tokenIds),
                     longArrayOf(1L, tokenIds.size.toLong())
                 )
                 if ("style" in inputNames) {
-                    val style = voice.styleRowForLength(tokenIds.size)
+                    val style = voice.styleRowForLength(tokenIds.size, speakerKey)
                     inputs["style"] = OnnxTensor.createTensor(
                         env,
                         FloatBuffer.wrap(style),
@@ -202,15 +267,17 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                     )
                 }
             } else {
-                // Standard VITS ONNX interface
-                val inputName = inputNames.firstOrNull() ?: "input"
+                val inputName = inputNames.firstOrNull { it == "input" || it == "x" }
+                    ?: inputNames.firstOrNull()
+                    ?: "input"
                 inputs[inputName] = OnnxTensor.createTensor(
                     env,
                     LongBuffer.wrap(tokenIds),
                     longArrayOf(1L, tokenIds.size.toLong())
                 )
-                if ("input_lengths" in inputNames) {
-                    inputs["input_lengths"] = OnnxTensor.createTensor(
+                val lenName = inputNames.firstOrNull { "len" in it }
+                if (lenName != null) {
+                    inputs[lenName] = OnnxTensor.createTensor(
                         env,
                         LongBuffer.wrap(longArrayOf(tokenIds.size.toLong())),
                         longArrayOf(1L)
@@ -236,14 +303,13 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     }
 
     private fun trimAndFade(samples: FloatArray, sampleRateHz: Int): FloatArray {
-        // Trim trailing silence from end-token pause and apply smooth 5 ms fade-in / fade-out
         var end = samples.size
         while (end > sampleRateHz / 4 && kotlin.math.abs(samples[end - 1]) < 0.004f) {
             end--
         }
-        val tailPad = min(samples.size, end + sampleRateHz / 20) // keep 50 ms natural tail
+        val tailPad = min(samples.size, end + sampleRateHz / 20)
         val out = samples.copyOfRange(0, tailPad)
-        val fadeSamples = min(out.size / 4, (sampleRateHz * 5) / 1000) // 5 ms fade
+        val fadeSamples = min(out.size / 4, (sampleRateHz * 5) / 1000)
         for (i in 0 until fadeSamples) {
             val gain = i.toFloat() / fadeSamples.coerceAtLeast(1)
             out[i] *= gain
@@ -317,36 +383,28 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         return floats
     }
 
-    /**
-     * Reads a single speaker's `[510, 256]` float32 style table directly from a NumPy `.npz` archive
-     * (`voices_hi.npz` / `voices_en.npz`) in pure Kotlin without external dependencies.
-     */
-    private fun loadStyleFromNpz(npzFile: File, preferredKey: String?): FloatArray? {
-        if (!npzFile.isFile) return null
-        return runCatching {
-            val entries = LinkedHashMap<String, ByteArray>()
+    private fun loadAllStylesFromNpz(npzFile: File): Map<String, FloatArray> {
+        val out = LinkedHashMap<String, FloatArray>()
+        if (!npzFile.isFile) return out
+        runCatching {
             ZipInputStream(BufferedInputStream(FileInputStream(npzFile))).use { zis ->
                 var entry = zis.nextEntry
                 while (entry != null) {
                     if (!entry.isDirectory && entry.name.endsWith(".npy")) {
-                        val key = entry.name.removeSuffix(".npy").substringAfterLast('/')
+                        val key = entry.name.removeSuffix(".npy").substringAfterLast('/').lowercase()
                         val baos = ByteArrayOutputStream()
                         zis.copyTo(baos)
-                        entries[key.lowercase()] = baos.toByteArray()
+                        parseFloat32Npy(baos.toByteArray())?.let { out[key] = it }
                     }
                     zis.closeEntry()
                     entry = zis.nextEntry
                 }
             }
-            val targetBytes = preferredKey?.lowercase()?.let { entries[it] }
-                ?: entries.values.firstOrNull()
-                ?: return@runCatching null
-            parseFloat32Npy(targetBytes)
-        }.getOrNull()
+        }
+        return out
     }
 
     private fun parseFloat32Npy(bytes: ByteArray): FloatArray? {
-        // NumPy .npy magic: \x93NUMPY (6 bytes) + major (1) + minor (1) + headerLen (2 or 4)
         if (bytes.size < 16 || bytes[0] != 0x93.toByte() || bytes[1] != 'N'.code.toByte()) return null
         val major = bytes[6].toInt() and 0xFF
         val (headerLen, dataOffset) = if (major == 1) {

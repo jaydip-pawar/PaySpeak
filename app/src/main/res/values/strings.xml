@@ -123,6 +123,14 @@
     <string name="home_status_paused">Announcements paused</string>
 
     <!-- Voice & Downloads Screen -->
+    <string name="voice_chime_title">Notification sound</string>
+    <string name="voice_chime_desc">Play a short tone before announcing each payment.</string>
+    <string name="chime_bell">Bell</string>
+    <string name="chime_coin">Coin</string>
+    <string name="chime_cash_register">Cash Register</string>
+    <string name="chime_soft_ding">Soft Ding</string>
+    <string name="chime_none">Off</string>
+    <string name="voice_persona_title">Voice style</string>
     <string name="voice_announce_sender_title">Announce sender name</string>
     <string name="voice_announce_sender_desc">Say who sent the payment along with the amount and app.</string>
     <string name="voice_speed_label">Voice speed</string>

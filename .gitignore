@@ -24,6 +24,7 @@ __pycache__/
 ml/**/.venv/
 ml/**/data/
 ml/**/dist/
+ml/**/cache/
 backend/.venv/
 backend/data/
 backend/releases/

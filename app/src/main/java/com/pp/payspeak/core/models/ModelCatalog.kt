@@ -19,6 +19,11 @@ enum class ApprovedLicense(val spdxId: String) {
     CC_BY_4_0("CC-BY-4.0")
 }
 
+data class VoicePersona(
+    val key: String,
+    val displayName: String
+)
+
 data class RemoteFileSpec(
     val url: String,
     val fileName: String,
@@ -41,10 +46,16 @@ data class ModelArtifact(
     val requiredFiles: List<String>,
     val sampleRateHz: Int = 24000,
     val preferredVoiceKey: String? = null,
+    val personas: List<VoicePersona> = emptyList(),
     val directFiles: List<RemoteFileSpec> = emptyList()
 ) {
     fun resolveDownloadUrl(baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL): String {
-        return "${baseUrl.trimEnd('/')}/$version/$downloadFileName"
+        val cleanBase = baseUrl.trimEnd('/')
+        return if (kind == ModelKind.VOICE_PACK) {
+            "$cleanBase/voices/$id/$version/$downloadFileName"
+        } else {
+            "$cleanBase/$version/$downloadFileName"
+        }
     }
 }
 
@@ -52,10 +63,12 @@ object ModelCatalog {
 
     const val VOICE_EN_ID = "voice_en_in_v1"
     const val VOICE_HI_ID = "voice_hi_in_v1"
+    const val VOICE_MR_ID = "voice_mr_in_v1"
+    const val VOICE_GU_ID = "voice_gu_in_v1"
+    const val VOICE_BN_ID = "voice_bn_in_v1"
+    const val VOICE_KN_ID = "voice_kn_in_v1"
+    const val VOICE_TE_ID = "voice_te_in_v1"
     const val NER_PAYMENT_ID = "ner_payment_intent_v1"
-
-    private const val KITTEN_TTS_V2_NANO_BASE =
-        "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/main"
 
     val defaultArtifacts: List<ModelArtifact> = listOf(
         ModelArtifact(
@@ -66,48 +79,123 @@ object ModelCatalog {
             subtitle = "Built-in offline voice",
             license = ApprovedLicense.APACHE_2_0,
             licenseNotice = "KittenTTS 2 Nano INT4 ONNX + Misaki lexicon (Apache-2.0, zero GPL espeak-ng)",
-            version = "v2",
+            version = "v3",
             bundledAssetDir = "models/$VOICE_EN_ID",
             downloadFileName = "$VOICE_EN_ID.zip",
             sha256 = "",
-            approxSizeMb = 11,
-            requiredFiles = listOf("voice.int4.onnx", "vocab.json", "style.bin", "lexicon.json"),
+            approxSizeMb = 12,
+            requiredFiles = listOf("voice.int4.onnx", "vocab.json", "voices.npz", "lexicon.json"),
             sampleRateHz = 24000,
-            preferredVoiceKey = "serena"
+            preferredVoiceKey = "serena",
+            personas = listOf(
+                VoicePersona("serena", "Serena"),
+                VoicePersona("max", "Max"),
+                VoicePersona("otis", "Otis"),
+                VoicePersona("danny", "Danny")
+            )
         ),
         ModelArtifact(
             id = VOICE_HI_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "hi",
             displayName = "हिंदी (Hindi)",
-            subtitle = "Offline voice (~10 MB)",
+            subtitle = "Offline voice (~9 MB)",
             license = ApprovedLicense.APACHE_2_0,
-            licenseNotice = "KittenTTS 2 Nano Hindi INT4 ONNX + pure-Kotlin Devanagari G2P (Apache-2.0, zero GPL)",
+            licenseNotice = "KittenTTS 2 Nano Hindi INT4 ONNX + pure-Kotlin Devanagari G2P (Apache-2.0, self-hosted OTA)",
             version = "v2",
             bundledAssetDir = null,
             downloadFileName = "$VOICE_HI_ID.zip",
             sha256 = "",
-            approxSizeMb = 10,
+            approxSizeMb = 9,
             requiredFiles = listOf("voice.int4.onnx", "vocab.json", "voices.npz"),
             sampleRateHz = 24000,
             preferredVoiceKey = "priya",
-            directFiles = listOf(
-                RemoteFileSpec(
-                    url = "$KITTEN_TTS_V2_NANO_BASE/kitten_tts_2_nano_hi_int4.onnx",
-                    fileName = "voice.int4.onnx",
-                    sha256 = "f3279d0028314d6e3658b80ebbce1dcf28e1f6618925308a25b75315d8870a08"
-                ),
-                RemoteFileSpec(
-                    url = "$KITTEN_TTS_V2_NANO_BASE/voices_hi.npz",
-                    fileName = "voices.npz",
-                    sha256 = "10a0e6474419bfda843adede81ca3cb22cfd428319a40979ecb26761fb2cce3d"
-                ),
-                RemoteFileSpec(
-                    url = "$KITTEN_TTS_V2_NANO_BASE/vocab.json",
-                    fileName = "vocab.json",
-                    sha256 = "f96ba7baac25095152c28d9d23bca33685cd7411aad802f9fb1c9a3d2b06d046"
-                )
+            personas = listOf(
+                VoicePersona("priya", "Priya"),
+                VoicePersona("ananya", "Ananya"),
+                VoicePersona("arjun", "Arjun"),
+                VoicePersona("vikram", "Vikram")
             )
+        ),
+        ModelArtifact(
+            id = VOICE_MR_ID,
+            kind = ModelKind.VOICE_PACK,
+            languageCode = "mr",
+            displayName = "मराठी (Marathi)",
+            subtitle = "Offline voice (~28 MB)",
+            license = ApprovedLicense.MIT,
+            licenseNotice = "IISc Bengaluru SYSPIN Marathi VITS INT8 ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            version = "v1",
+            bundledAssetDir = null,
+            downloadFileName = "$VOICE_MR_ID.zip",
+            sha256 = "",
+            approxSizeMb = 28,
+            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
+            sampleRateHz = 22050
+        ),
+        ModelArtifact(
+            id = VOICE_GU_ID,
+            kind = ModelKind.VOICE_PACK,
+            languageCode = "gu",
+            displayName = "ગુજરાતી (Gujarati)",
+            subtitle = "Offline voice (~28 MB)",
+            license = ApprovedLicense.MIT,
+            licenseNotice = "IISc Bengaluru SYSPIN Gujarati VITS INT8 ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            version = "v1",
+            bundledAssetDir = null,
+            downloadFileName = "$VOICE_GU_ID.zip",
+            sha256 = "",
+            approxSizeMb = 28,
+            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
+            sampleRateHz = 22050
+        ),
+        ModelArtifact(
+            id = VOICE_BN_ID,
+            kind = ModelKind.VOICE_PACK,
+            languageCode = "bn",
+            displayName = "বাংলা (Bengali)",
+            subtitle = "Offline voice (~28 MB)",
+            license = ApprovedLicense.MIT,
+            licenseNotice = "IISc Bengaluru SYSPIN Bengali VITS INT8 ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            version = "v1",
+            bundledAssetDir = null,
+            downloadFileName = "$VOICE_BN_ID.zip",
+            sha256 = "",
+            approxSizeMb = 28,
+            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
+            sampleRateHz = 22050
+        ),
+        ModelArtifact(
+            id = VOICE_KN_ID,
+            kind = ModelKind.VOICE_PACK,
+            languageCode = "kn",
+            displayName = "ಕನ್ನಡ (Kannada)",
+            subtitle = "Offline voice (~28 MB)",
+            license = ApprovedLicense.MIT,
+            licenseNotice = "IISc Bengaluru SYSPIN Kannada VITS INT8 ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            version = "v1",
+            bundledAssetDir = null,
+            downloadFileName = "$VOICE_KN_ID.zip",
+            sha256 = "",
+            approxSizeMb = 28,
+            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
+            sampleRateHz = 22050
+        ),
+        ModelArtifact(
+            id = VOICE_TE_ID,
+            kind = ModelKind.VOICE_PACK,
+            languageCode = "te",
+            displayName = "తెలుగు (Telugu)",
+            subtitle = "Offline voice (~28 MB)",
+            license = ApprovedLicense.MIT,
+            licenseNotice = "IISc Bengaluru SYSPIN Telugu VITS INT8 ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            version = "v1",
+            bundledAssetDir = null,
+            downloadFileName = "$VOICE_TE_ID.zip",
+            sha256 = "",
+            approxSizeMb = 28,
+            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
+            sampleRateHz = 22050
         ),
         ModelArtifact(
             id = NER_PAYMENT_ID,
@@ -118,7 +206,7 @@ object ModelCatalog {
             license = ApprovedLicense.MIT,
             licenseNotice = "PaySpeak Multi-Scale DilatedConv Joint Intent+NER INT8 ONNX (MIT, OTA-managed)",
             version = "v5",
-            bundledAssetDir = null, // OTA auto-downloaded (not bundled in APK) for seamless upgrades
+            bundledAssetDir = null,
             downloadFileName = "$NER_PAYMENT_ID.zip",
             sha256 = "",
             approxSizeMb = 1,

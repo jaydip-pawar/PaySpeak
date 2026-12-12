@@ -85,6 +85,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         languageManager.setLanguage(effective)
         speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
         speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
+        speechEngine.setChimeSound(preferenceManager.getChimeSound())
+        speechEngine.setVoiceSpeaker(preferenceManager.getVoiceSpeaker(effective.code))
     }
 
     /**
@@ -143,7 +145,18 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     fun speakPreview(text: String, languageCode: String, onComplete: (() -> Unit)? = null) {
         syncPreferencesToEngines()
-        speechEngine.announcePayment(text, languageCode, onComplete)
+        speechEngine.announcePayment(
+            announcement = text,
+            language = languageCode,
+            speakerKey = preferenceManager.getVoiceSpeaker(languageCode),
+            playChime = true,
+            onComplete = onComplete
+        )
+    }
+
+    fun previewChime(chime: com.pp.payspeak.core.speech.ChimeSound) {
+        syncPreferencesToEngines()
+        speechEngine.previewChime(chime)
     }
 
     private fun wasRecentlyAnnouncedByNotification(amount: Long, smsUtrs: Set<String>): Boolean {
@@ -199,7 +212,12 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         DebugLogger.logLanguageSelection(langCode, announcement.length)
         DebugLogger.logSpeechStart(langCode, announcement.length)
 
-        speechEngine.announcePayment(announcement, langCode) {
+        speechEngine.announcePayment(
+            announcement = announcement,
+            language = langCode,
+            speakerKey = preferenceManager.getVoiceSpeaker(langCode),
+            playChime = true
+        ) {
             DebugLogger.logSpeechComplete()
             onComplete?.invoke()
         }

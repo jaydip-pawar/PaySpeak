@@ -15,6 +15,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.slider.Slider
@@ -25,6 +27,7 @@ import com.pp.payspeak.core.models.ModelArtifact
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
+import com.pp.payspeak.core.speech.ChimeSound
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,13 +56,14 @@ class VoiceFragment : Fragment() {
         downloadManager = ModelDownloadManager.getInstance(ctx)
         announcer = PaymentAnnouncerController.getInstance(ctx)
 
-        // Ensure active language always points to an installed voice pack
         val savedLang = prefs.getLanguage()
         val effectiveLang = if (isVoiceReady(savedLang.code)) savedLang else Language.ENGLISH
         if (effectiveLang != savedLang) prefs.setLanguage(effectiveLang)
         activeLanguageFlow = MutableStateFlow(effectiveLang)
 
         setupVoicePackCards(view)
+        setupChimePicker(view)
+        setupVoicePersonaPicker(view)
         setupVoiceControls(view)
     }
 
@@ -204,6 +208,78 @@ class VoiceFragment : Fragment() {
         }
 
         return root
+    }
+
+    private fun setupChimePicker(view: View) {
+        val group = view.findViewById<ChipGroup>(R.id.chipGroupChime)
+        val initialId = when (prefs.getChimeSound()) {
+            ChimeSound.BELL -> R.id.chipChimeBell
+            ChimeSound.COIN -> R.id.chipChimeCoin
+            ChimeSound.CASH_REGISTER -> R.id.chipChimeRegister
+            ChimeSound.SOFT_DING -> R.id.chipChimeSoft
+            ChimeSound.NONE -> R.id.chipChimeNone
+        }
+        group.check(initialId)
+
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            val selected = when (checkedIds.firstOrNull()) {
+                R.id.chipChimeCoin -> ChimeSound.COIN
+                R.id.chipChimeRegister -> ChimeSound.CASH_REGISTER
+                R.id.chipChimeSoft -> ChimeSound.SOFT_DING
+                R.id.chipChimeNone -> ChimeSound.NONE
+                else -> ChimeSound.BELL
+            }
+            prefs.setChimeSound(selected)
+            if (selected != ChimeSound.NONE) {
+                announcer.previewChime(selected)
+            }
+        }
+    }
+
+    private fun setupVoicePersonaPicker(view: View) {
+        val section = view.findViewById<LinearLayout>(R.id.llVoicePersonaSection)
+        val group = view.findViewById<ChipGroup>(R.id.chipGroupPersona)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            activeLanguageFlow.collectLatest { lang ->
+                val artifact = ModelCatalog.voicePackForLanguage(lang.code)
+                val personas = artifact?.personas.orEmpty()
+                if (personas.size <= 1) {
+                    section.visibility = View.GONE
+                    return@collectLatest
+                }
+                section.visibility = View.VISIBLE
+                group.setOnCheckedStateChangeListener(null)
+                group.removeAllViews()
+
+                val currentKey = prefs.getVoiceSpeaker(lang.code)
+                    ?: artifact?.preferredVoiceKey
+                    ?: personas.first().key
+
+                var checkedChipId = View.NO_ID
+                for (persona in personas) {
+                    val chip = Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle).apply {
+                        id = View.generateViewId()
+                        text = persona.displayName
+                        isCheckable = true
+                        tag = persona.key
+                    }
+                    group.addView(chip)
+                    if (persona.key.equals(currentKey, ignoreCase = true)) {
+                        checkedChipId = chip.id
+                    }
+                }
+                if (checkedChipId != View.NO_ID) {
+                    group.check(checkedChipId)
+                }
+
+                group.setOnCheckedStateChangeListener { g, checkedIds ->
+                    val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+                    val chosenKey = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
+                    prefs.setVoiceSpeaker(lang.code, chosenKey)
+                }
+            }
+        }
     }
 
     private fun setupVoiceControls(view: View) {

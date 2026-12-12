@@ -102,3 +102,12 @@ def test_feedback_scrubber_dedup_approve_and_publish_gate(tmp_path: Path):
     dl_partial = client.get(art["url"], headers={"Range": "bytes=0-15"})
     assert dl_partial.status_code == 206
     assert len(dl_partial.content) == 16
+
+    # Verify voice pack OTA endpoint serves with HTTP Range resume support
+    voice_dir = server_module.LIVE_DIR / "voices" / "voice_mr_in_v1" / "v1"
+    voice_dir.mkdir(parents=True, exist_ok=True)
+    voice_zip = voice_dir / "voice_mr_in_v1.zip"
+    voice_zip.write_bytes(b"PK\x03\x04" + b"A" * 64)
+    v_res = client.get("/models/voices/voice_mr_in_v1/v1/voice_mr_in_v1.zip", headers={"Range": "bytes=0-19"})
+    assert v_res.status_code == 206
+    assert len(v_res.content) == 20
