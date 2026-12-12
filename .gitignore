@@ -25,5 +25,10 @@ ml/**/.venv/
 ml/**/data/
 ml/**/dist/
 
+# Local release signing secrets
+keystore.properties
+*.jks
+*.keystore
+
 
 

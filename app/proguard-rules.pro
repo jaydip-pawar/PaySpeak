@@ -1,21 +1,21 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# PaySpeak R8 / ProGuard Rules
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep ONNX Runtime JNI classes/methods invoked from libonnxruntime4j_jni.so
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep AndroidSVG classes
+-keep class com.caverock.androidsvg.** { *; }
+-dontwarn com.caverock.androidsvg.**
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Room entities, DAOs, and database classes
+-keep class com.pp.payspeak.database.** { *; }
+-keep class com.pp.payspeak.model.** { *; }
+
+# Keep WorkManager workers instantiated by reflection
+-keep class com.pp.payspeak.services.ServiceWatchdogWorker { *; }
+-keep class com.pp.payspeak.services.SetupReminderWorker { *; }
+-keep class com.pp.payspeak.services.PaymentAnnouncementWorker { *; }
+
+# Preserve line numbers for readable crash diagnostics
+-keepattributes SourceFile,LineNumberTable
