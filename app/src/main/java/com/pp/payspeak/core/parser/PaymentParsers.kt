@@ -25,7 +25,7 @@ class CommonPaymentParser : PaymentParser {
         RegexOption.IGNORE_CASE
     )
     private val debitOrNonCreditRegex = Regex(
-        """\b(debited|deducted|spent|withdrawn|you\s+paid|paid\s+to\s+(?!you\b)|sent\s+to\s+(?!you\b)|transferred\s+to\s+(?!you\b|your\s+account\b)|transfer\s+to\s+(?!you\b|your\s+account\b)|requested|collect\s+request|request\s+from|approve\s+to\s+pay|pay\s+now|autopay|mandate|will\s+be\s+(?:credited|debited|transferred)|failed|declined|unsuccessful|pending|expired|cancelled|canceled|reversed|otp|one\s+time\s+password|cashback\s+offer|win\s+up\s+to)\b""",
+        """\b(debited|deducted|spent|withdrawn|you\s+paid|paid\s+to\s+(?!you\b)|sent\s+to\s+(?!you\b)|transferred\s+to\s+(?!you\b|your\s+account\b)|transfer\s+to\s+(?!you\b|your\s+account\b)|requested|collect\s+request|request\s+from|approve\s+to\s+pay|pay\s+now|autopay|mandate|will\s+be\s+(?:credited|debited|transferred)|failed|declined|unsuccessful|pending|expired|cancelled|canceled|reversed|otp|one\s+time\s+password|cashback|scratch\s+card|win\s+up\s+to|won\s+a\s+reward|refer\s+a\s+friend|referral|pre-?approved|personal\s+loan|merchant\s+loan|bonus\s+wallet|reward\s+points?|voucher|settlement|settled\s+to|daily\s+summary|weekly\s+summary|total\s+collection|total\s+today|received\s+today|across\s+\d+\s+(?:payments?|transactions?)|from\s+\d+\s+(?:payments?|transactions?)|bill\s+reminder|bill\s+generated|due\s+on|due\s+in|complete\s+kyc|split\s+bill|gold\s+locker|claim\s+now|unlock\s+now)\b""",
         RegexOption.IGNORE_CASE
     )
     private val creditedDebitedToVpaRegex = Regex(

@@ -282,6 +282,8 @@ class CompactDilatedJointModel:
             "conv2_b": np.zeros(dim, dtype=np.float32),
             "conv3_w": xavier((dim, dim, 5)),
             "conv3_b": np.zeros(dim, dtype=np.float32),
+            "conv4_w": xavier((dim, dim, 5)),
+            "conv4_b": np.zeros(dim, dtype=np.float32),
             "int_w1": xavier((dim * 2, hidden)),
             "int_b1": np.zeros(hidden, dtype=np.float32),
             "int_w2": xavier((hidden, len(INTENT_LABELS))),
@@ -309,19 +311,22 @@ class CompactDilatedJointModel:
         c3_pre, c3_win = conv1d_dilated_forward(h2, self.params["conv3_w"], self.params["conv3_b"], dilation=4)
         h3 = (np.maximum(0.0, c3_pre) + h2) * mask3
 
+        c4_pre, c4_win = conv1d_dilated_forward(h3, self.params["conv4_w"], self.params["conv4_b"], dilation=8)
+        h4 = (np.maximum(0.0, c4_pre) + h3) * mask3
+
         drop_mask = None
         if dropout > 0.0 and rng is not None:
             keep = 1.0 - dropout
-            drop_mask = (rng.random(h3.shape) < keep).astype(np.float32) / keep
-            h3_out = h3 * drop_mask
+            drop_mask = (rng.random(h4.shape) < keep).astype(np.float32) / keep
+            h4_out = h4 * drop_mask
         else:
-            h3_out = h3
+            h4_out = h4
 
         lengths = np.maximum(mask.sum(axis=1, keepdims=True), 1.0)
-        mean_pool = h3_out.sum(axis=1) / lengths
-        h3_masked = h3_out + (1.0 - mask3) * (-1e4)
-        max_idx = h3_masked.argmax(axis=1)
-        max_pool = h3_masked.max(axis=1)
+        mean_pool = h4_out.sum(axis=1) / lengths
+        h4_masked = h4_out + (1.0 - mask3) * (-1e4)
+        max_idx = h4_masked.argmax(axis=1)
+        max_pool = h4_masked.max(axis=1)
 
         glob = np.concatenate([mean_pool, max_pool], axis=-1)
 
@@ -330,7 +335,7 @@ class CompactDilatedJointModel:
         intent_logits = int_h @ self.params["int_w2"] + self.params["int_b2"]
 
         glob_exp = np.broadcast_to(glob[:, None, :], (B, T, self.dim * 2))
-        ner_in = np.concatenate([h3_out, glob_exp], axis=-1)
+        ner_in = np.concatenate([h4_out, glob_exp], axis=-1)
         ner_in_2d = ner_in.reshape(B * T, self.dim * 3)
         ner_pre = ner_in_2d @ self.params["ner_w1"] + self.params["ner_b1"]
         ner_h = np.maximum(0.0, ner_pre)
@@ -338,7 +343,7 @@ class CompactDilatedJointModel:
 
         cache = (
             input_ids, mask, mask3, drop_mask,
-            c1_pre, c1_win, h1, c2_pre, c2_win, h2, c3_pre, c3_win,
+            c1_pre, c1_win, h1, c2_pre, c2_win, h2, c3_pre, c3_win, h3, c4_pre, c4_win,
             lengths, max_idx, glob, int_pre, int_h, ner_in_2d, ner_pre, ner_h,
         )
         return intent_logits, ner_logits, cache
@@ -346,7 +351,7 @@ class CompactDilatedJointModel:
     def backward_and_step(self, cache, d_intent: np.ndarray, d_ner: np.ndarray, lr: float):
         (
             input_ids, mask, mask3, drop_mask,
-            c1_pre, c1_win, h1, c2_pre, c2_win, h2, c3_pre, c3_win,
+            c1_pre, c1_win, h1, c2_pre, c2_win, h2, c3_pre, c3_win, h3, c4_pre, c4_win,
             lengths, max_idx, glob, int_pre, int_h, ner_in_2d, ner_pre, ner_h,
         ) = cache
         B, T = input_ids.shape
@@ -367,16 +372,20 @@ class CompactDilatedJointModel:
         grads["ner_b1"] = d_ner_pre.sum(axis=0)
         d_ner_in = (d_ner_pre @ self.params["ner_w1"].T).reshape(B, T, self.dim * 3)
 
-        d_h3_out = d_ner_in[:, :, :self.dim].copy()
+        d_h4_out = d_ner_in[:, :, :self.dim].copy()
         d_glob = d_glob + d_ner_in[:, :, self.dim:].sum(axis=1)
 
         d_mean = d_glob[:, :self.dim]
         d_max = d_glob[:, self.dim:]
-        d_h3_out += (d_mean / lengths)[:, None, :] * mask3
+        d_h4_out += (d_mean / lengths)[:, None, :] * mask3
         b_idx = np.arange(B)[:, None]
         d_idx = np.arange(self.dim)[None, :]
-        np.add.at(d_h3_out, (b_idx, max_idx, d_idx), d_max)
-        d_h3 = (d_h3_out * drop_mask if drop_mask is not None else d_h3_out) * mask3
+        np.add.at(d_h4_out, (b_idx, max_idx, d_idx), d_max)
+        d_h4 = (d_h4_out * drop_mask if drop_mask is not None else d_h4_out) * mask3
+
+        d_c4_pre = d_h4 * (c4_pre > 0)
+        d_h3_c4, grads["conv4_w"], grads["conv4_b"] = conv1d_dilated_backward(d_c4_pre, c4_win, self.params["conv4_w"], dilation=8)
+        d_h3 = (d_h3_c4 + d_h4) * mask3
 
         d_c3_pre = d_h3 * (c3_pre > 0)
         d_h2_c3, grads["conv3_w"], grads["conv3_b"] = conv1d_dilated_backward(d_c3_pre, c3_win, self.params["conv3_w"], dilation=4)
@@ -444,15 +453,22 @@ class CompactDilatedJointModel:
             helper.make_node("Relu", ["c3_pre"], ["c3_relu"]),
             helper.make_node("Add", ["c3_relu", "h2"], ["h3_res"]),
             helper.make_node("Mul", ["h3_res", "mask3"], ["h3"]),
+            # Conv4 residual (d=8, pad=16 -> +/-30 token full-SMS receptive field)
+            helper.make_node("Transpose", ["h3"], ["h3_nct"], perm=[0, 2, 1]),
+            helper.make_node("Conv", ["h3_nct", "conv4_w", "conv4_b"], ["c4_nct"], kernel_shape=[5], dilations=[8], pads=[16, 16]),
+            helper.make_node("Transpose", ["c4_nct"], ["c4_pre"], perm=[0, 2, 1]),
+            helper.make_node("Relu", ["c4_pre"], ["c4_relu"]),
+            helper.make_node("Add", ["c4_relu", "h3"], ["h4_res"]),
+            helper.make_node("Mul", ["h4_res", "mask3"], ["h4"]),
             # Masked Mean + Max Pooling
-            helper.make_node("ReduceSum", ["h3", "axes_1"], ["h3_sum"], keepdims=0),
+            helper.make_node("ReduceSum", ["h4", "axes_1"], ["h4_sum"], keepdims=0),
             helper.make_node("ReduceSum", ["mask_f", "axes_1"], ["mask_sum"], keepdims=1),
             helper.make_node("Max", ["mask_sum", "c_one_f"], ["lengths"]),
-            helper.make_node("Div", ["h3_sum", "lengths"], ["mean_pool"]),
+            helper.make_node("Div", ["h4_sum", "lengths"], ["mean_pool"]),
             helper.make_node("Sub", ["c_one_f", "mask3"], ["inv_mask"]),
             helper.make_node("Mul", ["inv_mask", "c_neginf_f"], ["neg_pad"]),
-            helper.make_node("Add", ["h3", "neg_pad"], ["h3_masked"]),
-            helper.make_node("ReduceMax", ["h3_masked"], ["max_pool"], axes=[1], keepdims=0),
+            helper.make_node("Add", ["h4", "neg_pad"], ["h4_masked"]),
+            helper.make_node("ReduceMax", ["h4_masked"], ["max_pool"], axes=[1], keepdims=0),
             helper.make_node("Concat", ["mean_pool", "max_pool"], ["glob"], axis=-1),
             # Intent head
             helper.make_node("MatMul", ["glob", "int_w1"], ["int_mm1"]),
@@ -462,10 +478,10 @@ class CompactDilatedJointModel:
             helper.make_node("Add", ["int_mm2", "int_b2"], ["intent_logits"]),
             # NER head
             helper.make_node("Unsqueeze", ["glob", "axes_1"], ["glob_3d"]),
-            helper.make_node("Concat", ["h3", "h3"], ["h3_2d"], axis=-1),
-            helper.make_node("Mul", ["h3_2d", "c_zero_f"], ["zeros_bt2d"]),
+            helper.make_node("Concat", ["h4", "h4"], ["h4_2d"], axis=-1),
+            helper.make_node("Mul", ["h4_2d", "c_zero_f"], ["zeros_bt2d"]),
             helper.make_node("Add", ["zeros_bt2d", "glob_3d"], ["glob_exp"]),
-            helper.make_node("Concat", ["h3", "glob_exp"], ["ner_in"], axis=-1),
+            helper.make_node("Concat", ["h4", "glob_exp"], ["ner_in"], axis=-1),
             helper.make_node("MatMul", ["ner_in", "ner_w1"], ["ner_mm1"]),
             helper.make_node("Add", ["ner_mm1", "ner_b1"], ["ner_pre"]),
             helper.make_node("Relu", ["ner_pre"], ["ner_h"]),
@@ -579,7 +595,16 @@ def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows
         status = "PASS" if passed else "FAIL"
         print(f"  [{status}] ({ms:.2f}ms, p={conf:.2f}) pred={INTENT_LABELS[pred_intent]} true={INTENT_LABELS[row['intent']]} amt={amt_span!r} snd={snd_span!r} | {row['text'][:64]}")
     print(f"  HARD BENCHMARK  : {hard_ok}/{len(hard_rows)} passed")
-    return hard_ok, len(hard_rows)
+    return {
+        "val_total": len(val_encoded),
+        "val_correct": intent_correct,
+        "val_accuracy_pct": round(100.0 * intent_correct / max(1, len(val_encoded)), 3),
+        "false_positives": credit_fp,
+        "false_negatives": credit_fn,
+        "bio_accuracy_pct": round(100.0 * ner_correct / max(1, ner_total), 3),
+        "hard_passed": hard_ok,
+        "hard_total": len(hard_rows),
+    }
 
 
 def main() -> None:
@@ -589,8 +614,9 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=14)
     parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--lr", type=float, default=3e-3)
-    parser.add_argument("--dim", type=int, default=96)
-    parser.add_argument("--hidden", type=int, default=96)
+    parser.add_argument("--dim", type=int, default=128)
+    parser.add_argument("--hidden", type=int, default=128)
+    parser.add_argument("--version", type=str, default="v5")
     args = parser.parse_args()
 
     train_rows = [json.loads(l) for l in (args.data_dir / "train.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -654,7 +680,7 @@ def main() -> None:
 
     print(f"\nExported FP32 ONNX: {fp32_onnx.stat().st_size / 1024:.1f} KB")
     print(f"Exported INT8 ONNX: {int8_onnx.stat().st_size / 1024:.1f} KB")
-    evaluate_onnx(int8_onnx, vocab, val_enc, hard_rows)
+    metrics = evaluate_onnx(int8_onnx, vocab, val_enc, hard_rows)
 
     zip_path = args.out_dir / "ner_payment_intent_v1.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -663,7 +689,25 @@ def main() -> None:
         zf.write(labels_path, arcname="labels.json")
     fp32_onnx.unlink(missing_ok=True)
     digest = sha256_file(zip_path)
-    print(f"\nPackaged ZIP: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB) sha256={digest}")
+    quality_gate_passed = (
+        metrics["hard_passed"] == metrics["hard_total"]
+        and metrics["false_positives"] == 0
+        and metrics["val_accuracy_pct"] >= 99.5
+    )
+    eval_report = {
+        "version": args.version,
+        "architecture": "PaySpeakDilatedConv4JointNerV5",
+        "dim": args.dim,
+        "hidden": args.hidden,
+        "vocab_size": len(vocab),
+        "int8_size_kb": round(int8_onnx.stat().st_size / 1024.0, 1),
+        "zip_size_kb": round(zip_path.stat().st_size / 1024.0, 1),
+        "sha256": digest,
+        "quality_gate_passed": quality_gate_passed,
+        **metrics,
+    }
+    (args.out_dir / "eval_report.json").write_text(json.dumps(eval_report, indent=2), encoding="utf-8")
+    print(f"\nPackaged ZIP: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB) sha256={digest} gate={quality_gate_passed}")
 
 
 if __name__ == "__main__":

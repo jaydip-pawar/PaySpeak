@@ -5,14 +5,11 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.utils.DebugLogger
-import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicBoolean
@@ -22,10 +19,13 @@ import kotlin.math.roundToInt
 private const val TAG = "SpeechEngine"
 private const val SPEECH_WATCHDOG_TIMEOUT_MS = 15_000L
 
+/**
+ * Pure PaySpeak offline neural speech engine.
+ *
+ * Uses bundled/downloaded Apache-2.0 ONNX neural voice packs via [OnnxNeuralVoiceEngine]
+ * and [android.media.AudioTrack] — zero dependency on Android device TTS voice packs.
+ */
 class SpeechEngine(private val context: Context) {
-    private var textToSpeech: TextToSpeech? = null
-    @Volatile private var isReady = false
-    private val initLock = Any()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var wakeLock: PowerManager.WakeLock? = null
@@ -40,17 +40,11 @@ class SpeechEngine(private val context: Context) {
 
     private val nextUtteranceSeq = AtomicLong(0L)
     private val speechQueue = LinkedBlockingQueue<SpeechTask>()
-    private val pendingBeforeReady = LinkedBlockingQueue<SpeechTask>()
 
     @Volatile private var speechRate: Float = 1.0f
-    @Volatile private var pitch: Float = 1.0f
     @Volatile private var volume: Float = 0.8f
-    @Volatile private var useNeuralVoice: Boolean = true
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val neuralExecutor = Executors.newSingleThreadExecutor()
-    private var initializeAttempts = 0
-    private val maxInitializeAttempts = 3
-    @Volatile private var isInitializing = false
     private val isSpeaking = AtomicBoolean(false)
     @Volatile private var isReleased = false
     private var previousMusicVolume: Int? = null
@@ -65,50 +59,6 @@ class SpeechEngine(private val context: Context) {
     }
 
     init {
-        initialize()
-    }
-
-    private fun initialize() {
-        if (isReleased || isInitializing) return
-        isInitializing = true
-        isReady = false
-        try {
-            textToSpeech = TextToSpeech(context.applicationContext) { status ->
-                try {
-                    isInitializing = false
-                    if (status == TextToSpeech.SUCCESS) {
-                        val deferred = mutableListOf<SpeechTask>()
-                        synchronized(initLock) {
-                            textToSpeech?.let { tts ->
-                                tts.setAudioAttributes(speechAudioAttributes)
-                                tts.setSpeechRate(speechRate)
-                                tts.setPitch(pitch)
-                                tts.language = Locale.ENGLISH
-                                isReady = true
-                                initializeAttempts = 0
-                                pendingBeforeReady.drainTo(deferred)
-                            }
-                        }
-                        if (deferred.isNotEmpty()) {
-                            deferred.forEach { speechQueue.offer(it) }
-                            processQueue()
-                        }
-                    } else {
-                        DebugLogger.logError(TAG, "TTS init failed with status=$status", null)
-                        retryInitialize()
-                    }
-                } catch (e: Exception) {
-                    isInitializing = false
-                    DebugLogger.logError(TAG, "Error in TTS init callback", e)
-                    retryInitialize()
-                }
-            }
-        } catch (e: Exception) {
-            isInitializing = false
-            DebugLogger.logError(TAG, "Error creating TextToSpeech instance", e)
-            retryInitialize()
-        }
-
         try {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PaySpeak::SpeechEngine").apply {
@@ -119,19 +69,10 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun retryInitialize() {
-        if (initializeAttempts >= maxInitializeAttempts) {
-            DebugLogger.logError(TAG, "TTS init permanently failed after $maxInitializeAttempts attempts", null)
-            return
-        }
-        initializeAttempts++
-        mainHandler.postDelayed({
-            isInitializing = false
-            if (!isReleased) initialize()
-        }, 500L)
-    }
+    fun hasVoicePackFor(languageCode: String): Boolean =
+        neuralVoiceEngine.hasVoicePackFor(languageCode)
 
-    fun announcePayment(announcement: String, language: String = "en", onComplete: (() -> Unit)? = null) {
+    fun announcePayment(announcement: String, language: String = Language.ENGLISH.code, onComplete: (() -> Unit)? = null) {
         if (isReleased) return
         val task = SpeechTask(
             id = nextUtteranceSeq.incrementAndGet(),
@@ -139,19 +80,8 @@ class SpeechEngine(private val context: Context) {
             language = language,
             onComplete = onComplete
         )
-        val shouldProcessNow = synchronized(initLock) {
-            val neuralAvailable = useNeuralVoice && neuralVoiceEngine.hasVoicePackFor(language)
-            if (!isReady && !neuralAvailable) {
-                pendingBeforeReady.offer(task)
-                false
-            } else {
-                speechQueue.offer(task)
-                true
-            }
-        }
-        if (shouldProcessNow) {
-            processQueue()
-        }
+        speechQueue.offer(task)
+        processQueue()
     }
 
     private fun processQueue() {
@@ -174,106 +104,37 @@ class SpeechEngine(private val context: Context) {
             requestAudioFocus()
             scheduleWatchdog(utteranceId)
 
-            if (useNeuralVoice && neuralVoiceEngine.hasVoicePackFor(task.language)) {
-                neuralExecutor.execute {
+            neuralExecutor.execute {
+                try {
+                    val effectiveLang = if (neuralVoiceEngine.hasVoicePackFor(task.language)) {
+                        task.language
+                    } else {
+                        Language.ENGLISH.code
+                    }
                     val spoken = neuralVoiceEngine.synthesizeAndPlay(
                         text = task.text,
-                        languageCode = task.language,
+                        languageCode = effectiveLang,
                         speed = speechRate,
                         volume = playbackGain,
                         audioAttributes = speechAudioAttributes
                     )
-                    if (spoken) {
-                        completeTask(utteranceId)
-                    } else {
-                        speakWithSystemTts(task, utteranceId, playbackGain)
+                    if (!spoken && effectiveLang != Language.ENGLISH.code && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)) {
+                        neuralVoiceEngine.synthesizeAndPlay(
+                            text = task.text,
+                            languageCode = Language.ENGLISH.code,
+                            speed = speechRate,
+                            volume = playbackGain,
+                            audioAttributes = speechAudioAttributes
+                        )
                     }
+                } catch (e: Exception) {
+                    DebugLogger.logError(TAG, "Offline neural voice playback error", e)
+                } finally {
+                    completeTask(utteranceId)
                 }
-                return
             }
-
-            speakWithSystemTts(task, utteranceId, playbackGain)
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error announcing payment", e)
-            completeTask(utteranceId)
-        }
-    }
-
-    private fun speakWithSystemTts(task: SpeechTask, utteranceId: String, playbackGain: Float) {
-        try {
-            val locale = when (task.language) {
-                "hi" -> Locale.forLanguageTag("hi-IN")
-                "mr" -> Locale.forLanguageTag("mr-IN")
-                "gu" -> Locale.forLanguageTag("gu-IN")
-                "ta" -> Locale.forLanguageTag("ta-IN")
-                "te" -> Locale.forLanguageTag("te-IN")
-                else -> Locale.ENGLISH
-            }
-
-            val tts = textToSpeech
-            if (tts == null || !isReady) {
-                // Re-queue if system TTS is still warming up so cold-boot announcements are never lost
-                synchronized(initLock) {
-                    if (!isReady) {
-                        pendingBeforeReady.offer(task)
-                        activeTask = null
-                        cancelWatchdog()
-                        isSpeaking.set(false)
-                        restoreVolume()
-                        abandonAudioFocus()
-                        safeReleaseWakeLock()
-                        return
-                    }
-                }
-            }
-            val readyTts = textToSpeech ?: run {
-                completeTask(utteranceId)
-                return
-            }
-
-            val langResult = readyTts.setLanguage(locale)
-            if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                readyTts.setLanguage(Locale.ENGLISH)
-            }
-            readyTts.setAudioAttributes(speechAudioAttributes)
-            readyTts.setPitch(pitch)
-            readyTts.setSpeechRate(speechRate)
-            readyTts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {}
-
-                override fun onDone(id: String?) {
-                    completeTask(id ?: utteranceId)
-                }
-
-                @Deprecated("Deprecated in Android API")
-                override fun onError(id: String?) {
-                    DebugLogger.logError(TAG, "TTS playback error (legacy callback)", null)
-                    completeTask(id ?: utteranceId)
-                }
-
-                override fun onError(id: String?, errorCode: Int) {
-                    DebugLogger.logError(TAG, "TTS playback error code=$errorCode", null)
-                    completeTask(id ?: utteranceId)
-                }
-
-                override fun onStop(id: String?, interrupted: Boolean) {
-                    completeTask(id ?: utteranceId)
-                }
-            })
-
-            val params = Bundle().apply {
-                putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
-                putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
-                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, playbackGain)
-            }
-
-            val speakResult = readyTts.speak(task.text, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
-            if (speakResult == TextToSpeech.ERROR) {
-                DebugLogger.logError(TAG, "tts.speak returned TextToSpeech.ERROR — recovering queue", null)
-                completeTask(utteranceId)
-            }
-        } catch (e: Exception) {
-            DebugLogger.logError(TAG, "Error speaking via system TTS", e)
             completeTask(utteranceId)
         }
     }
@@ -283,8 +144,8 @@ class SpeechEngine(private val context: Context) {
         val runnable = Runnable {
             val current = activeTask
             if (current != null && "payspeak_utt_${current.id}" == expectedUtteranceId && isSpeaking.get()) {
-                DebugLogger.logError(TAG, "TTS watchdog timeout — recovering stuck SpeechEngine", null)
-                runCatching { textToSpeech?.stop() }
+                DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
+                neuralVoiceEngine.stopPlayback()
                 completeTask(expectedUtteranceId)
             }
         }
@@ -391,7 +252,6 @@ class SpeechEngine(private val context: Context) {
         cancelWatchdog()
         activeTask = null
         neuralVoiceEngine.stopPlayback()
-        runCatching { textToSpeech?.stop() }
         speechQueue.clear()
         val wasSpeaking = isSpeaking.getAndSet(false)
         if (wasSpeaking) {
@@ -406,18 +266,10 @@ class SpeechEngine(private val context: Context) {
         stop()
         neuralVoiceEngine.release()
         runCatching { neuralExecutor.shutdownNow() }
-        synchronized(initLock) {
-            pendingBeforeReady.clear()
-            isReady = false
-            runCatching { textToSpeech?.shutdown() }
-            textToSpeech = null
-        }
         safeReleaseWakeLock()
     }
 
-    fun isReady(): Boolean = isReady
+    fun isReady(): Boolean = !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
     fun setSpeechRate(rate: Float) { speechRate = rate.coerceIn(0.5f, 2.0f) }
-    fun setPitch(p: Float) { pitch = p.coerceIn(0.5f, 2.0f) }
     fun setVolume(v: Float) { volume = v.coerceIn(0.0f, 1.0f) }
-    fun setUseNeuralVoice(enabled: Boolean) { useNeuralVoice = enabled }
 }

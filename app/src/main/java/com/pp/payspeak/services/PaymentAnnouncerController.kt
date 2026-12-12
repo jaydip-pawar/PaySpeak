@@ -76,11 +76,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun syncPreferencesToEngines() {
-        languageManager.setLanguage(preferenceManager.getLanguage())
+        val preferred = preferenceManager.getLanguage()
+        val effective = if (speechEngine.hasVoicePackFor(preferred.code)) {
+            preferred
+        } else {
+            com.pp.payspeak.core.language.Language.ENGLISH
+        }
+        languageManager.setLanguage(effective)
         speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
-        speechEngine.setPitch(preferenceManager.getTTSPitch())
         speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
-        speechEngine.setUseNeuralVoice(preferenceManager.isUseNeuralVoiceEnabled())
     }
 
     /**

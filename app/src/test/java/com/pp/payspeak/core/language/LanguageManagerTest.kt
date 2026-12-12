@@ -29,7 +29,7 @@ class LanguageManagerTest {
     }
 
     @Test
-    fun `formats Hindi and Marathi announcements with sender and app`() {
+    fun `formats Hindi announcements with sender and app`() {
         val mgr = LanguageManager()
 
         mgr.setLanguage(Language.HINDI)
@@ -37,10 +37,8 @@ class LanguageManagerTest {
             "पेटीएम पर राहुल से 200 रुपये प्राप्त हुए",
             mgr.formatAnnouncement(20000L, mgr.getAppNameInCurrentLanguage("PAYTM"), "राहुल")
         )
-
-        mgr.setLanguage(Language.MARATHI)
         assertEquals(
-            "100 रुपये प्राप्त झाले",
+            "100 रुपये प्राप्त हुए",
             mgr.formatSmsAnnouncement(10000L)
         )
     }

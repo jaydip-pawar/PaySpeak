@@ -11,6 +11,7 @@ import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.core.parser.PackageAppMapper
 import com.pp.payspeak.database.PaySpeakDatabase
+import com.pp.payspeak.model.CapturedMessage
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentSource
 import com.pp.payspeak.utils.DebugLogger
@@ -100,6 +101,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                     false,
                     "skip_whatsapp_filter ch=$channelId flags=$flags cat=${notification.category} isGroup=$isGroup textLen=${latestLine.length}"
                 )
+                // Capture only money-looking WhatsApp notifications in case WhatsApp changes format
+                if (looksMoneyRelated(latestLine)) {
+                    captureUnannounced(latestLine, packageName, appHint, "skip_whatsapp_filter")
+                }
                 return
             }
 
@@ -112,9 +117,15 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
             coroutineScope.launch {
                 try {
-                    val event = extractionEngine.extractPayment(text, PaymentSource.NOTIFICATION, appHint)
+                    val outcome = extractionEngine.extractPaymentWithReason(
+                        rawText = text,
+                        source = PaymentSource.NOTIFICATION,
+                        packageApp = appHint,
+                        sourceIdentifier = packageName
+                    )
+                    val event = outcome.event
                     if (event != null) {
-                        val adjusted = event.copy(appName = appHint)
+                        val adjusted = event.copy(appName = appHint, sourceIdentifier = packageName)
                         DebugLogger.logExtractionResult(
                             adjusted.amount,
                             adjusted.appName.name,
@@ -129,6 +140,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                         } else {
                             DebugLogger.logDuplicateDetected(adjusted.amount, "notification")
                         }
+                    } else {
+                        captureUnannounced(text, packageName, appHint, outcome.reason)
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Error processing notification", e)
@@ -140,6 +153,35 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {}
+
+    private fun looksMoneyRelated(text: String): Boolean {
+        val lower = text.lowercase()
+        return "₹" in text || "rs" in lower || "inr" in lower || "paid" in lower ||
+            "received" in lower || "credited" in lower || "sent" in lower || "payment" in lower
+    }
+
+    private fun captureUnannounced(
+        rawText: String,
+        packageName: String,
+        appHint: PaymentApp,
+        reason: String
+    ) {
+        coroutineScope.launch(Dispatchers.IO) {
+            runCatching {
+                val dao = PaySpeakDatabase.getInstance(applicationContext).capturedMessageDao()
+                dao.insertCaptured(
+                    CapturedMessage(
+                        rawText = rawText.take(600),
+                        source = PaymentSource.NOTIFICATION.name,
+                        sourceIdentifier = packageName,
+                        appName = appHint.name,
+                        rejectionReason = reason
+                    )
+                )
+                dao.pruneToMaxRows(50)
+            }
+        }
+    }
 
     internal data class LatestMessage(
         val text: String,

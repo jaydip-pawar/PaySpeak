@@ -25,11 +25,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField(
-            "String",
-            "MODEL_CDN_BASE_URL",
-            "\"https://huggingface.co/payspeak-models/payspeak-packs/resolve/main\""
-        )
+        val customApiUrl = (project.findProperty("PAYSPEAK_API_URL") as String?)?.trim()?.trimEnd('/')
+        val debugApiUrl = customApiUrl ?: "http://127.0.0.1:8000"
+        val releaseApiUrl = customApiUrl ?: "https://api.payspeak.app"
+        buildConfigField("String", "API_BASE_URL", "\"$releaseApiUrl\"")
+        buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$releaseApiUrl/models\"")
+        manifestPlaceholders["debugApiUrl"] = debugApiUrl
     }
 
     buildFeatures {
@@ -53,6 +54,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            val customApiUrl = (project.findProperty("PAYSPEAK_API_URL") as String?)?.trim()?.trimEnd('/')
+            val debugApiUrl = customApiUrl ?: "http://127.0.0.1:8000"
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
+            buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$debugApiUrl/models\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

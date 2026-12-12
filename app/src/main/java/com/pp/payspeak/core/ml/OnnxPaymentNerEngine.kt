@@ -42,6 +42,15 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
 
     fun isModelAvailable(): Boolean = downloadManager.isInstalled(ModelCatalog.NER_PAYMENT_ID)
 
+    fun installedModelVersion(): String =
+        downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "rules_fallback"
+
+    /** Hot-reloads the ONNX session after an OTA model update finishes downloading. */
+    fun reload() {
+        release()
+        getOrLoadModel()
+    }
+
     fun predict(rawText: String): NerPredictionResult {
         val model = getOrLoadModel() ?: return NerPredictionResult.Uncertain
         return try {

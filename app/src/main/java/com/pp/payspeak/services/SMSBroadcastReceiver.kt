@@ -8,6 +8,7 @@ import android.telephony.SmsMessage
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.database.PaySpeakDatabase
+import com.pp.payspeak.model.CapturedMessage
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentSource
 import com.pp.payspeak.utils.DebugLogger
@@ -31,7 +32,9 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val extractionEngine = PaymentExtractionEngine(appContext)
-                val eventManager = PaymentEventManager(PaySpeakDatabase.getInstance(appContext))
+                val db = PaySpeakDatabase.getInstance(appContext)
+                val eventManager = PaymentEventManager(db)
+                val capturedDao = db.capturedMessageDao()
                 val currentLang = PreferenceManager(appContext).getLanguage().code
                 val controller = PaymentAnnouncerController.getInstance(appContext)
                 val groupedMessages = extractConcatenatedSmsMessages(intent)
@@ -43,13 +46,21 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                     // 10-digit mobile numbers or TRAI -P promotional headers.
                     if (!com.pp.payspeak.core.parser.SmsSenderTrustGate.isTrusted(sender)) {
                         DebugLogger.logParserDecision("SMS", accepted = false, reason = "untrusted_sms_sender")
+                        if (isBankSMS(sender, messageBody)) {
+                            recordCapturedSms(capturedDao, messageBody, sender, "untrusted_sms_sender")
+                        }
                         continue
                     }
 
                     if (!isBankSMS(sender, messageBody)) continue
 
                     try {
-                        val event = extractionEngine.extractPayment(messageBody, PaymentSource.SMS)
+                        val outcome = extractionEngine.extractPaymentWithReason(
+                            rawText = messageBody,
+                            source = PaymentSource.SMS,
+                            sourceIdentifier = sender
+                        )
+                        val event = outcome.event
                         if (event != null) {
                             DebugLogger.logExtractionResult(
                                 event.amount,
@@ -72,6 +83,8 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                             } else {
                                 DebugLogger.logDuplicateDetected(event.amount, "sms")
                             }
+                        } else {
+                            recordCapturedSms(capturedDao, messageBody, sender, outcome.reason)
                         }
                     } catch (e: Exception) {
                         DebugLogger.logError(TAG, "Error processing SMS", e)
@@ -98,6 +111,26 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
             }
         }
         return grouped.entries.map { it.key to it.value.toString() }
+    }
+
+    private suspend fun recordCapturedSms(
+        dao: com.pp.payspeak.database.CapturedMessageDao,
+        body: String,
+        sender: String,
+        reason: String
+    ) {
+        runCatching {
+            dao.insertCaptured(
+                CapturedMessage(
+                    rawText = body.take(600),
+                    source = PaymentSource.SMS.name,
+                    sourceIdentifier = sender,
+                    appName = PaymentApp.BANK_SMS.name,
+                    rejectionReason = reason
+                )
+            )
+            dao.pruneToMaxRows(50)
+        }
     }
 
     private fun isBankSMS(sender: String, text: String): Boolean {

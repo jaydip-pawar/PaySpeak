@@ -179,7 +179,13 @@ class PaymentEventManager(
                     sender = event.sender,
                     appName = event.appName.name,
                     timestamp = event.timestamp,
-                    language = language
+                    language = language,
+                    rawText = event.rawText,
+                    source = event.source.name,
+                    sourceIdentifier = event.sourceIdentifier,
+                    confidence = event.confidenceScore,
+                    modelVersion = event.modelVersion,
+                    reportedFalse = false
                 )
                 db.announcedPaymentDao().insertAnnouncedPayment(announcedPayment)
             }.onFailure { DebugLogger.logError("DuplicateDetector", "Error storing announced payment", it) }

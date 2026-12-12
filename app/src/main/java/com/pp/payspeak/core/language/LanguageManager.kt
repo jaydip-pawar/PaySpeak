@@ -4,8 +4,7 @@ import java.util.Locale
 
 enum class Language(val code: String, val displayName: String, val bcp47Tag: String) {
     ENGLISH("en", "English", "en-IN"),
-    HINDI("hi", "हिंदी", "hi-IN"),
-    MARATHI("mr", "मराठी", "mr-IN")
+    HINDI("hi", "हिंदी", "hi-IN")
 }
 
 interface TextFormatter {
@@ -87,26 +86,6 @@ class HindiFormatter : TextFormatter {
     }
 }
 
-class MarathiFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, sender: String): String {
-        val parts = splitAmount(amountPaise)
-        val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
-        val senderLabel = cleanSender(sender)
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel वर " else ""
-        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel कडून " else ""
-        return "${appPrefix}${senderPart}$amountText प्राप्त झाले"
-    }
-
-    override fun formatSmsAnnouncement(amountPaise: Long, sender: String): String {
-        val parts = splitAmount(amountPaise)
-        val amountText = formatRupeePaise(parts, "रुपये", "पैसे")
-        val senderLabel = cleanSender(sender)
-        val senderPart = if (senderLabel.isNotEmpty()) "$senderLabel कडून " else ""
-        return "${senderPart}$amountText प्राप्त झाले"
-    }
-}
-
 class LanguageManager {
     private var currentLanguage: Language = Language.ENGLISH
     private var formatter: TextFormatter = EnglishFormatter()
@@ -118,7 +97,6 @@ class LanguageManager {
         formatter = when (language) {
             Language.ENGLISH -> EnglishFormatter()
             Language.HINDI -> HindiFormatter()
-            Language.MARATHI -> MarathiFormatter()
         }
     }
 
@@ -192,16 +170,14 @@ class LanguageManager {
         )
         return when (currentLanguage) {
             Language.ENGLISH -> mapEn[upper] ?: appName
-            Language.HINDI, Language.MARATHI -> mapHiMr[upper] ?: appName
+            Language.HINDI -> mapHiMr[upper] ?: appName
         }
     }
 
     companion object {
         fun detectSystemLanguage(): Language {
-            val systemLanguage = Locale.getDefault().language
-            return when (systemLanguage) {
+            return when (Locale.getDefault().language) {
                 "hi" -> Language.HINDI
-                "mr" -> Language.MARATHI
                 else -> Language.ENGLISH
             }
         }

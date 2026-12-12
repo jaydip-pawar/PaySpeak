@@ -150,6 +150,24 @@ class RealWorldRegressionTest {
     }
 
     @Test
+    fun `Paytm PhonePe GPay look-alike promos, daily summaries, and settlements are blocked`() {
+        val parser = CommonPaymentParser()
+        val lookAlikes = listOf(
+            "Paytm for Business: Today's total collection is ₹12,500 across 24 payments",
+            "PhonePe Business: You received ₹8,450 total today from 19 transactions",
+            "Google Pay for Business: Daily summary — ₹9,300 received today",
+            "PhonePe Business: Settlement of ₹4,200 credited to HDFC Bank A/c XX1234",
+            "Paytm: Pre-approved Personal Loan of ₹2,00,000 credited to your bank in 2 mins",
+            "Paytm: Your ₹100 Scratch Card is unlocked! Cashback credited to your wallet",
+            "Google Pay: Refer a friend and get ₹201 directly in your bank account",
+            "BharatPe: Daily settlement of ₹6,200 transferred to your bank account"
+        )
+        for (fake in lookAlikes) {
+            assertNull("Must reject look-alike notification: $fake", parser.parse(fake, PaymentSource.NOTIFICATION))
+        }
+    }
+
+    @Test
     fun `bundled Apache-2_0 English neural voice assets and Hindi Devanagari G2P tokenize cleanly`() {
         val enDir = File("src/main/assets/models/voice_en_in_v1")
         assertTrue("Missing voice.int4.onnx", File(enDir, "voice.int4.onnx").let { it.isFile && it.length() > 1_000_000L })

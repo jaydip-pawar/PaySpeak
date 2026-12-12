@@ -18,12 +18,15 @@ local.properties
 tools/free-gemini-api
 tools/free-gemini-api/
 
-# Python bytecode & local ML artifacts
+# Python bytecode & local ML / backend runtime artifacts
 __pycache__/
 *.py[cod]
 ml/**/.venv/
 ml/**/data/
 ml/**/dist/
+backend/.venv/
+backend/data/
+backend/releases/
 
 # Local release signing secrets
 keystore.properties

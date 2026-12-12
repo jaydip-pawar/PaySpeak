@@ -25,26 +25,41 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
         RegexOption.IGNORE_CASE
     )
 
+    data class ExtractionOutcome(
+        val event: PaymentEvent?,
+        val reason: String
+    )
+
     suspend fun extractPayment(
         rawText: String,
         source: PaymentSource,
-        packageApp: PaymentApp? = null
-    ): PaymentEvent? {
+        packageApp: PaymentApp? = null,
+        sourceIdentifier: String = ""
+    ): PaymentEvent? = extractPaymentWithReason(rawText, source, packageApp, sourceIdentifier).event
+
+    suspend fun extractPaymentWithReason(
+        rawText: String,
+        source: PaymentSource,
+        packageApp: PaymentApp? = null,
+        sourceIdentifier: String = ""
+    ): ExtractionOutcome {
         return withContext(Dispatchers.Default) {
             try {
-                // 1. Try on-device quantized ONNX NER + Intent model first when downloaded & enabled
+                // 1. Try on-device quantized ONNX NER + Intent model first when OTA-downloaded & enabled
                 val ctx = appContext
                 if (ctx != null && PreferenceManager(ctx).isUseOnnxNerEnabled()) {
                     val nerEngine = OnnxPaymentNerEngine.getInstance(ctx)
                     if (nerEngine.isModelAvailable()) {
+                        val modelVer = nerEngine.installedModelVersion()
                         when (val mlResult = nerEngine.predict(rawText)) {
                             is NerPredictionResult.RejectedNonCredit -> {
+                                val reason = "onnx_ner_rejected_${mlResult.intent.name.lowercase()}"
                                 DebugLogger.logParserDecision(
                                     source = source.name,
                                     accepted = false,
-                                    reason = "onnx_ner_rejected_${mlResult.intent.name.lowercase()}"
+                                    reason = reason
                                 )
-                                return@withContext null
+                                return@withContext ExtractionOutcome(null, reason)
                             }
                             is NerPredictionResult.GenuineCredit -> {
                                 val resolvedApp = when (source) {
@@ -57,14 +72,19 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                     accepted = true,
                                     reason = "onnx_ner_credit"
                                 )
-                                return@withContext PaymentEvent(
-                                    amount = mlResult.amountPaise,
-                                    sender = mlResult.sender,
-                                    appName = resolvedApp,
-                                    success = true,
-                                    source = source,
-                                    confidenceScore = mlResult.confidence,
-                                    rawText = rawText
+                                return@withContext ExtractionOutcome(
+                                    PaymentEvent(
+                                        amount = mlResult.amountPaise,
+                                        sender = mlResult.sender,
+                                        appName = resolvedApp,
+                                        success = true,
+                                        source = source,
+                                        confidenceScore = mlResult.confidence,
+                                        rawText = rawText,
+                                        sourceIdentifier = sourceIdentifier,
+                                        modelVersion = modelVer
+                                    ),
+                                    "onnx_ner_credit"
                                 )
                             }
                             NerPredictionResult.Uncertain -> {
@@ -90,13 +110,18 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                             packageApp?.takeIf { it != PaymentApp.UNKNOWN }
                         else -> null
                     }
-                    return@withContext if (appOverride != null) bestEvent.copy(appName = appOverride) else bestEvent
+                    val enriched = bestEvent.copy(
+                        appName = appOverride ?: bestEvent.appName,
+                        sourceIdentifier = sourceIdentifier,
+                        modelVersion = "rules_fallback"
+                    )
+                    return@withContext ExtractionOutcome(enriched, "rules_fallback_credit")
                 }
 
-                null
+                ExtractionOutcome(null, "rules_rejected")
             } catch (e: Exception) {
                 DebugLogger.logError(TAG, "Error extracting payment", e)
-                null
+                ExtractionOutcome(null, "extraction_error")
             }
         }
     }

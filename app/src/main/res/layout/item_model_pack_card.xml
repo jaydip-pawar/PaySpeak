@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardVoicePack"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_sm"
@@ -13,63 +14,68 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/spacing_lg">
+        android:gravity="center_vertical"
+        android:minHeight="68dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tvPackTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingEnd="12dp"
+            android:textColor="@color/md_theme_onSurface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/spacing_sm">
+        <!-- Download / Pause+CircularProgress / Resume control -->
+        <FrameLayout
+            android:id="@+id/flDownloadControl"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/tvPackTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.PaySpeak.LabelLarge"
-                    android:textColor="@color/md_theme_onSurface" />
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progressPackCircular"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:max="100"
+                android:visibility="invisible"
+                app:indicatorColor="@color/md_theme_secondary"
+                app:indicatorSize="44dp"
+                app:trackColor="@color/md_theme_outlineVariant"
+                app:trackThickness="3dp" />
 
-                <TextView
-                    android:id="@+id/tvPackSubtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
-                    android:textColor="@color/md_theme_onSurfaceVariant" />
-
-                <TextView
-                    android:id="@+id/tvPackStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAppearance="@style/TextAppearance.PaySpeak.LabelSmall"
-                    android:textColor="@color/md_theme_secondary" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPackAction"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
+            <ImageButton
+                android:id="@+id/btnPackDownloadPause"
+                android:layout_width="38dp"
                 android:layout_height="38dp"
-                android:minWidth="88dp"
-                android:textAllCaps="false"
-                android:textSize="13sp" />
-        </LinearLayout>
+                android:layout_gravity="center"
+                android:background="@drawable/bg_circle_gray"
+                android:contentDescription="@string/pack_btn_download"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_download"
+                app:tint="@color/md_theme_secondary" />
+        </FrameLayout>
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progressPackDownload"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_sm"
+        <!-- Activate / Active pill shown once voice pack is downloaded -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPackActivate"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="92dp"
+            android:text="@string/pack_btn_activate"
+            android:textAllCaps="false"
+            android:textSize="13sp"
             android:visibility="gone"
-            app:trackCornerRadius="4dp" />
+            app:cornerRadius="20dp" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

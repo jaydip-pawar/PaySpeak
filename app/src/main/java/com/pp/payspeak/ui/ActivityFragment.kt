@@ -57,10 +57,18 @@ class ActivityFragment : Fragment() {
         adapter = PaymentHistoryAdapter(
             bankSmsLabel = getString(R.string.payment_bank_sms),
             bankTransferLabel = getString(R.string.payment_bank_transfer),
-            onReplayClick = ::replayPayment
+            onReplayClick = ::replayPayment,
+            onReportFalseClick = { payment ->
+                ReportDialogs.showReportFalseDialog(requireContext(), viewLifecycleOwner.lifecycleScope, payment)
+            }
         )
         rvPayments.layoutManager = LinearLayoutManager(ctx)
         rvPayments.adapter = adapter
+
+        view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnReportMissedPayment)
+            .setOnClickListener {
+                ReportDialogs.showReportMissedDialog(requireContext(), viewLifecycleOwner.lifecycleScope)
+            }
 
         view.findViewById<TextInputEditText>(R.id.etActivitySearch).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -102,12 +110,13 @@ class ActivityFragment : Fragment() {
             matchesChip && matchesQuery
         }
 
-        val totalPaise = filtered.sumOf { it.amount }
+        val validFiltered = filtered.filterNot { it.reportedFalse }
+        val totalPaise = validFiltered.sumOf { it.amount }
         tvTotal.text = CurrencyFormatter.formatRupees(totalPaise)
-        tvCount.text = if (filtered.size == 1) {
+        tvCount.text = if (validFiltered.size == 1) {
             getString(R.string.home_today_tx_count_one)
         } else {
-            getString(R.string.home_today_tx_count_format, filtered.size)
+            getString(R.string.home_today_tx_count_format, validFiltered.size)
         }
 
         adapter.submitList(filtered)

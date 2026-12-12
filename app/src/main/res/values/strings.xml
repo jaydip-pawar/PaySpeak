@@ -123,11 +123,6 @@
     <string name="home_status_paused">Announcements paused</string>
 
     <!-- Voice & Downloads Screen -->
-    <string name="voice_section_language">Announcement language</string>
-    <string name="voice_section_language_hint">All 3 languages work right away. English includes PaySpeak\'s built-in offline HD voice; Hindi &amp; Marathi use your phone\'s voice unless you download an HD voice pack below.</string>
-    <string name="lang_english">English</string>
-    <string name="lang_hindi">हिंदी</string>
-    <string name="lang_marathi">मराठी</string>
     <string name="voice_announce_sender_title">Announce sender name</string>
     <string name="voice_announce_sender_desc">Say who sent the payment along with the amount and app.</string>
     <string name="voice_speed_label">Voice speed</string>
@@ -135,22 +130,37 @@
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">Test Payment Announcement</string>
     <string name="voice_sample_sender">Rahul</string>
-    <string name="voice_packs_section_title">PaySpeak offline HD voices</string>
-    <string name="voice_packs_section_desc">Optional natural offline voices that work without depending on phone audio packs.</string>
-    <string name="smart_detector_section_title">Smart payment detection</string>
-    <string name="smart_detector_section_desc">Improves accuracy on bank alerts and blocks fake payment messages on your device.</string>
-    <string name="pack_status_builtin">Included · Ready offline</string>
-    <string name="pack_status_ready">Downloaded · Ready offline</string>
-    <string name="pack_status_available">Available · ~%1$d MB</string>
-    <string name="pack_status_downloading">Downloading… %1$d%%</string>
-    <string name="pack_status_verifying">Finishing setup…</string>
-    <string name="pack_status_failed">Could not download. Please check your internet connection.</string>
-    <string name="pack_btn_ready">Ready</string>
+    <string name="voice_packs_section_title">Voices</string>
     <string name="pack_btn_download">Download</string>
-    <string name="pack_btn_downloading">Wait…</string>
-    <string name="pack_btn_retry">Retry</string>
-    <string name="pack_btn_remove">Remove</string>
+    <string name="pack_btn_pause">Pause download</string>
+    <string name="pack_btn_resume">Resume download</string>
+    <string name="pack_btn_activate">Activate</string>
+    <string name="pack_btn_active">Active</string>
     <string name="pack_download_error_friendly">Unable to download right now. Please check your internet connection and try again.</string>
+
+    <!-- Reporting False & Missed Payments -->
+    <string name="action_report_false">Report false alert</string>
+    <string name="report_badge_reported">Reported</string>
+    <string name="report_false_dialog_title">Report false alert</string>
+    <string name="report_message_preview">Message preview:\n%1$s</string>
+    <string name="report_reason_not_payment">Not a payment (offer, ad, or summary)</string>
+    <string name="report_reason_debit">Money I sent (not received)</string>
+    <string name="report_reason_wrong_amount">Wrong amount announced</string>
+    <string name="report_reason_duplicate">Announced more than once</string>
+    <string name="report_expected_amount_hint">Correct amount in ₹ (optional)</string>
+    <string name="report_expected_sender_hint">Sender name (optional)</string>
+    <string name="report_privacy_note">Account numbers, mobile numbers, and private IDs are hidden before sending.</string>
+    <string name="report_submit_button">Submit Report</string>
+    <string name="report_already_submitted">This alert has already been reported.</string>
+    <string name="report_false_submitted_toast">Thanks! Report saved to improve accuracy.</string>
+    <string name="report_submit_failed_toast">Could not save your report right now. Please try again.</string>
+    <string name="activity_report_missed_button">Missed a payment? Report it</string>
+    <string name="report_missed_picker_title">Choose the missed message</string>
+    <string name="report_missed_paste_manual">Paste message manually</string>
+    <string name="report_missed_dialog_title">Report missed payment</string>
+    <string name="report_missed_message_hint">Paste the payment SMS or alert text here</string>
+    <string name="report_missed_empty_toast">Please enter or select the missed message first.</string>
+    <string name="report_missed_submitted_toast">Thanks! Missed payment reported to improve detection.</string>
 
     <!-- Live Dashboard, Activity Ledger & Settings -->
     <string name="action_replay_announcement">Replay announcement</string>
@@ -173,11 +183,17 @@
     <string name="settings_permissions_needs_attention">Some recommended settings are turned off. Open setup to keep payment announcements reliable.</string>
     <string name="status_on">on</string>
     <string name="status_off">off</string>
-    <string name="settings_section_preferences">Detection &amp; voice</string>
+    <string name="settings_section_preferences">Detection &amp; updates</string>
     <string name="settings_smart_ai_title">Smart payment detection</string>
-    <string name="settings_smart_ai_desc">Uses downloaded on-device model to block fake messages and find exact amounts.</string>
-    <string name="settings_offline_voice_title">Use PaySpeak offline voices</string>
-    <string name="settings_offline_voice_desc">Speaks using PaySpeak voice packs instead of phone voices when downloaded.</string>
+    <string name="settings_smart_ai_desc">Automatically downloads detection updates to block fake alerts and read exact amounts.</string>
+    <string name="settings_smart_ai_ready">Ready offline · updates automatically</string>
+    <string name="settings_smart_ai_ready_version">Up to date (%1$s) · updates automatically</string>
+    <string name="settings_smart_ai_downloading">Downloading update… %1$d%%</string>
+    <string name="settings_smart_ai_verifying">Verifying update…</string>
+    <string name="settings_smart_ai_retry_hint">Waiting for connection to download update</string>
+    <string name="settings_check_model_update">Check for update</string>
+    <string name="settings_model_updated_toast">Smart payment detection updated.</string>
+    <string name="settings_model_up_to_date_toast">Smart payment detection is already up to date.</string>
     <string name="settings_improve_detection_title">Improve detection</string>
     <string name="settings_improve_detection_desc">Keep personal details hidden while helping recognize new payment formats.</string>
     <string name="settings_section_history">Payment history</string>

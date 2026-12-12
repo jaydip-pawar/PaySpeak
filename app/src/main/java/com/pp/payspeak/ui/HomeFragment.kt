@@ -232,11 +232,18 @@ class HomeFragment : Fragment() {
 
     private fun bindPaymentRow(row: View, payment: AnnouncedPayment) {
         row.findViewById<TextView>(R.id.tvPaymentAmount).text = CurrencyFormatter.formatRupees(payment.amount)
+        row.findViewById<TextView>(R.id.tvReportedBadge).visibility =
+            if (payment.reportedFalse) View.VISIBLE else View.GONE
         val appLabel = formatDisplayApp(payment.appName)
         val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
         row.findViewById<TextView>(R.id.tvPaymentMeta).text =
             listOfNotNull(senderLabel, appLabel).joinToString(" · ").ifEmpty { getString(R.string.payment_bank_transfer) }
         row.findViewById<TextView>(R.id.tvPaymentTime).text = CurrencyFormatter.formatTimestamp(payment.timestamp)
+        val btnReport = row.findViewById<ImageButton>(R.id.btnReportFalse)
+        btnReport.alpha = if (payment.reportedFalse) 0.35f else 1.0f
+        btnReport.setOnClickListener {
+            ReportDialogs.showReportFalseDialog(requireContext(), viewLifecycleOwner.lifecycleScope, payment)
+        }
         row.findViewById<ImageButton>(R.id.btnReplayPayment).setOnClickListener {
             replayPayment(payment)
         }

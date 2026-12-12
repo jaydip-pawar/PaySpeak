@@ -1,19 +1,22 @@
 package com.pp.payspeak.ui
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.slider.Slider
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.Language
@@ -24,7 +27,9 @@ import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -33,6 +38,7 @@ class VoiceFragment : Fragment() {
     private lateinit var prefs: PreferenceManager
     private lateinit var downloadManager: ModelDownloadManager
     private lateinit var announcer: PaymentAnnouncerController
+    private lateinit var activeLanguageFlow: MutableStateFlow<Language>
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -47,31 +53,157 @@ class VoiceFragment : Fragment() {
         downloadManager = ModelDownloadManager.getInstance(ctx)
         announcer = PaymentAnnouncerController.getInstance(ctx)
 
-        setupLanguagePicker(view)
+        // Ensure active language always points to an installed voice pack
+        val savedLang = prefs.getLanguage()
+        val effectiveLang = if (isVoiceReady(savedLang.code)) savedLang else Language.ENGLISH
+        if (effectiveLang != savedLang) prefs.setLanguage(effectiveLang)
+        activeLanguageFlow = MutableStateFlow(effectiveLang)
+
+        setupVoicePackCards(view)
         setupVoiceControls(view)
-        setupDownloadablePacks(view)
     }
 
-    private fun setupLanguagePicker(view: View) {
-        val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupLanguage)
-        val chipEn = view.findViewById<Chip>(R.id.chipLangEn)
-        val chipHi = view.findViewById<Chip>(R.id.chipLangHi)
-        val chipMr = view.findViewById<Chip>(R.id.chipLangMr)
+    private fun isVoiceReady(langCode: String): Boolean {
+        val pack = ModelCatalog.voicePackForLanguage(langCode) ?: return false
+        return downloadManager.stateFlowFor(pack.id).value is ModelInstallState.Ready ||
+            downloadManager.isInstalled(pack.id)
+    }
 
-        when (prefs.getLanguage()) {
-            Language.ENGLISH -> chipEn.isChecked = true
-            Language.HINDI -> chipHi.isChecked = true
-            Language.MARATHI -> chipMr.isChecked = true
+    private fun setupVoicePackCards(view: View) {
+        val container = view.findViewById<LinearLayout>(R.id.llVoicePacksContainer)
+        val inflater = LayoutInflater.from(requireContext())
+
+        container.removeAllViews()
+        for (artifact in ModelCatalog.allVoicePacks()) {
+            val card = buildVoicePackCard(inflater, container, artifact)
+            container.addView(card)
+        }
+    }
+
+    private fun buildVoicePackCard(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        artifact: ModelArtifact
+    ): View {
+        val root = inflater.inflate(R.layout.item_model_pack_card, parent, false)
+        val card = root.findViewById<MaterialCardView>(R.id.cardVoicePack)
+        val tvTitle = root.findViewById<TextView>(R.id.tvPackTitle)
+        val flDownload = root.findViewById<FrameLayout>(R.id.flDownloadControl)
+        val circularProgress = root.findViewById<CircularProgressIndicator>(R.id.progressPackCircular)
+        val btnDownloadPause = root.findViewById<ImageButton>(R.id.btnPackDownloadPause)
+        val btnActivate = root.findViewById<MaterialButton>(R.id.btnPackActivate)
+
+        tvTitle.text = artifact.displayName
+        val artifactLang = Language.entries.firstOrNull {
+            it.code.equals(artifact.languageCode, ignoreCase = true)
+        } ?: Language.ENGLISH
+
+        val ctx = requireContext()
+        val activeColor = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
+        val onActiveColor = ContextCompat.getColor(ctx, R.color.md_theme_onSecondary)
+        val inactiveBg = ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerHigh)
+        val inactiveText = ContextCompat.getColor(ctx, R.color.md_theme_onSurface)
+        val defaultStroke = ContextCompat.getColor(ctx, R.color.md_theme_outlineVariant)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            combine(
+                downloadManager.stateFlowFor(artifact.id),
+                activeLanguageFlow
+            ) { installState, activeLang -> installState to (activeLang == artifactLang) }
+                .collectLatest { (state, isActive) ->
+                    when (state) {
+                        is ModelInstallState.Ready -> {
+                            flDownload.visibility = View.GONE
+                            btnActivate.visibility = View.VISIBLE
+                            if (isActive) {
+                                card.strokeColor = activeColor
+                                card.strokeWidth = resources.getDimensionPixelSize(R.dimen.card_stroke_active)
+                                btnActivate.text = getString(R.string.pack_btn_active)
+                                btnActivate.backgroundTintList = ColorStateList.valueOf(activeColor)
+                                btnActivate.setTextColor(onActiveColor)
+                                btnActivate.isEnabled = false
+                                btnActivate.setOnClickListener(null)
+                            } else {
+                                card.strokeColor = defaultStroke
+                                card.strokeWidth = resources.getDimensionPixelSize(R.dimen.card_stroke_default)
+                                btnActivate.text = getString(R.string.pack_btn_activate)
+                                btnActivate.backgroundTintList = ColorStateList.valueOf(inactiveBg)
+                                btnActivate.setTextColor(inactiveText)
+                                btnActivate.isEnabled = true
+                                btnActivate.setOnClickListener {
+                                    prefs.setLanguage(artifactLang)
+                                    activeLanguageFlow.value = artifactLang
+                                }
+                            }
+                        }
+
+                        is ModelInstallState.Downloading -> {
+                            card.strokeColor = defaultStroke
+                            card.strokeWidth = resources.getDimensionPixelSize(R.dimen.card_stroke_default)
+                            btnActivate.visibility = View.GONE
+                            flDownload.visibility = View.VISIBLE
+                            circularProgress.visibility = View.VISIBLE
+                            if (state.progressPercent <= 0) {
+                                circularProgress.isIndeterminate = true
+                            } else {
+                                circularProgress.isIndeterminate = false
+                                circularProgress.setProgressCompat(state.progressPercent, true)
+                            }
+                            btnDownloadPause.setImageResource(R.drawable.ic_pause)
+                            btnDownloadPause.contentDescription = getString(R.string.pack_btn_pause)
+                            btnDownloadPause.isEnabled = true
+                            btnDownloadPause.setOnClickListener {
+                                downloadManager.pauseDownload(artifact.id)
+                            }
+                        }
+
+                        is ModelInstallState.Paused -> {
+                            card.strokeColor = defaultStroke
+                            card.strokeWidth = resources.getDimensionPixelSize(R.dimen.card_stroke_default)
+                            btnActivate.visibility = View.GONE
+                            flDownload.visibility = View.VISIBLE
+                            circularProgress.visibility = View.VISIBLE
+                            circularProgress.isIndeterminate = false
+                            circularProgress.setProgressCompat(state.progressPercent.coerceIn(1, 99), false)
+                            btnDownloadPause.setImageResource(R.drawable.ic_play_arrow)
+                            btnDownloadPause.contentDescription = getString(R.string.pack_btn_resume)
+                            btnDownloadPause.isEnabled = true
+                            btnDownloadPause.setOnClickListener {
+                                triggerDownload(artifact)
+                            }
+                        }
+
+                        is ModelInstallState.Verifying -> {
+                            card.strokeColor = defaultStroke
+                            card.strokeWidth = resources.getDimensionPixelSize(R.dimen.card_stroke_default)
+                            btnActivate.visibility = View.GONE
+                            flDownload.visibility = View.VISIBLE
+                            circularProgress.visibility = View.VISIBLE
+                            circularProgress.isIndeterminate = true
+                            btnDownloadPause.setImageResource(R.drawable.ic_pause)
+                            btnDownloadPause.isEnabled = false
+                            btnDownloadPause.setOnClickListener(null)
+                        }
+
+                        is ModelInstallState.NotInstalled,
+                        is ModelInstallState.Failed -> {
+                            card.strokeColor = defaultStroke
+                            card.strokeWidth = resources.getDimensionPixelSize(R.dimen.card_stroke_default)
+                            btnActivate.visibility = View.GONE
+                            flDownload.visibility = View.VISIBLE
+                            circularProgress.visibility = View.INVISIBLE
+                            btnDownloadPause.setImageResource(R.drawable.ic_download)
+                            btnDownloadPause.contentDescription = getString(R.string.pack_btn_download)
+                            btnDownloadPause.isEnabled = true
+                            btnDownloadPause.setOnClickListener {
+                                triggerDownload(artifact)
+                            }
+                        }
+                    }
+                }
         }
 
-        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            val selected = when (checkedIds.firstOrNull()) {
-                R.id.chipLangHi -> Language.HINDI
-                R.id.chipLangMr -> Language.MARATHI
-                else -> Language.ENGLISH
-            }
-            prefs.setLanguage(selected)
-        }
+        return root
     }
 
     private fun setupVoiceControls(view: View) {
@@ -114,7 +246,7 @@ class VoiceFragment : Fragment() {
         })
 
         btnTest.setOnClickListener {
-            val lang = prefs.getLanguage()
+            val lang = activeLanguageFlow.value
             val mgr = LanguageManager().apply { setLanguage(lang) }
             val sampleSender = if (prefs.isAnnounceSenderEnabled()) getString(R.string.voice_sample_sender) else ""
             val appName = mgr.getAppNameInCurrentLanguage("PHONEPE")
@@ -123,104 +255,11 @@ class VoiceFragment : Fragment() {
         }
     }
 
-    private fun setupDownloadablePacks(view: View) {
-        val voiceContainer = view.findViewById<LinearLayout>(R.id.llVoicePacksContainer)
-        val detectorContainer = view.findViewById<LinearLayout>(R.id.llSmartDetectorContainer)
-        val inflater = LayoutInflater.from(requireContext())
-
-        voiceContainer.removeAllViews()
-        for (artifact in ModelCatalog.allVoicePacks()) {
-            val card = buildArtifactCard(inflater, voiceContainer, artifact)
-            voiceContainer.addView(card)
-        }
-
-        detectorContainer.removeAllViews()
-        val nerCard = buildArtifactCard(inflater, detectorContainer, ModelCatalog.nerModel())
-        detectorContainer.addView(nerCard)
-    }
-
-    private fun buildArtifactCard(
-        inflater: LayoutInflater,
-        parent: ViewGroup,
-        artifact: ModelArtifact
-    ): View {
-        val card = inflater.inflate(R.layout.item_model_pack_card, parent, false)
-        val tvTitle = card.findViewById<TextView>(R.id.tvPackTitle)
-        val tvSubtitle = card.findViewById<TextView>(R.id.tvPackSubtitle)
-        val tvStatus = card.findViewById<TextView>(R.id.tvPackStatus)
-        val btnAction = card.findViewById<MaterialButton>(R.id.btnPackAction)
-        val progress = card.findViewById<LinearProgressIndicator>(R.id.progressPackDownload)
-
-        tvTitle.text = artifact.displayName
-        tvSubtitle.text = artifact.subtitle
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            downloadManager.stateFlowFor(artifact.id).collectLatest { state ->
-                when (state) {
-                    is ModelInstallState.Ready -> {
-                        progress.visibility = View.GONE
-                        tvStatus.text = if (state.isBundled) {
-                            getString(R.string.pack_status_builtin)
-                        } else {
-                            getString(R.string.pack_status_ready)
-                        }
-                        if (state.isBundled) {
-                            btnAction.text = getString(R.string.pack_btn_ready)
-                            btnAction.isEnabled = false
-                        } else {
-                            btnAction.text = getString(R.string.pack_btn_remove)
-                            btnAction.isEnabled = true
-                            btnAction.setOnClickListener {
-                                viewLifecycleOwner.lifecycleScope.launch {
-                                    downloadManager.deleteArtifact(artifact.id)
-                                }
-                            }
-                        }
-                    }
-
-                    is ModelInstallState.Downloading -> {
-                        progress.visibility = View.VISIBLE
-                        progress.isIndeterminate = state.progressPercent <= 0
-                        if (state.progressPercent > 0) progress.setProgress(state.progressPercent, true)
-                        tvStatus.text = getString(R.string.pack_status_downloading, state.progressPercent)
-                        btnAction.text = getString(R.string.pack_btn_downloading)
-                        btnAction.isEnabled = false
-                    }
-
-                    is ModelInstallState.Verifying -> {
-                        progress.visibility = View.VISIBLE
-                        progress.isIndeterminate = true
-                        tvStatus.text = getString(R.string.pack_status_verifying)
-                        btnAction.text = getString(R.string.pack_btn_downloading)
-                        btnAction.isEnabled = false
-                    }
-
-                    is ModelInstallState.Failed -> {
-                        progress.visibility = View.GONE
-                        tvStatus.text = getString(R.string.pack_status_failed)
-                        btnAction.text = getString(R.string.pack_btn_retry)
-                        btnAction.isEnabled = true
-                        btnAction.setOnClickListener { triggerDownload(artifact) }
-                    }
-
-                    is ModelInstallState.NotInstalled -> {
-                        progress.visibility = View.GONE
-                        tvStatus.text = getString(R.string.pack_status_available, artifact.approxSizeMb)
-                        btnAction.text = getString(R.string.pack_btn_download)
-                        btnAction.isEnabled = true
-                        btnAction.setOnClickListener { triggerDownload(artifact) }
-                    }
-                }
-            }
-        }
-
-        return card
-    }
-
     private fun triggerDownload(artifact: ModelArtifact) {
         viewLifecycleOwner.lifecycleScope.launch {
             val ok = downloadManager.downloadArtifact(artifact.id)
-            if (!ok && isAdded) {
+            val finalState = downloadManager.stateFlowFor(artifact.id).value
+            if (!ok && finalState is ModelInstallState.Failed && isAdded) {
                 Toast.makeText(
                     requireContext(),
                     R.string.pack_download_error_friendly,

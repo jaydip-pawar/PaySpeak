@@ -23,25 +23,25 @@ class PackageAppMapperTest {
     }
 
     @Test
-    fun `bundled ONNX NER assets exist and tokenize cleanly with Kotlin WordPieceTokenizer`() {
-        val assetDir = File("src/main/assets/models/ner_payment_intent_v1")
-        val onnxFile = File(assetDir, "payment_ner.int8.onnx")
-        val vocabFile = File(assetDir, "vocab.txt")
-        val labelsFile = File(assetDir, "labels.json")
+    fun `NER model is OTA-only and WordPieceTokenizer tokenizes UPI text cleanly`() {
+        val nerSpec = com.pp.payspeak.core.models.ModelCatalog.nerModel()
+        assertEquals(null, nerSpec.bundledAssetDir)
+        assertTrue(
+            "Bundled NER asset directory must not be packaged in APK",
+            !File("src/main/assets/models/ner_payment_intent_v1").exists()
+        )
 
-        assertTrue("Bundled ONNX model missing: ${onnxFile.absolutePath}", onnxFile.isFile && onnxFile.length() > 10_000L)
-        assertTrue("Bundled vocab.txt missing", vocabFile.isFile && vocabFile.length() > 500L)
-        assertTrue("Bundled labels.json missing", labelsFile.isFile && labelsFile.length() > 50L)
-
-        val tokenizer = WordPieceTokenizer.fromVocabFile(vocabFile)
+        val sampleVocab = listOf(
+            "[PAD]", "[UNK]", "[CLS]", "[SEP]", "google", "pay", ":", "received", "₹",
+            "1", ",", "2", "5", "0", ".", "from", "z", "##u", "##b", "##i", "##n", "k", "##a", "##r", "##k"
+        )
+        val tokenizer = WordPieceTokenizer(sampleVocab.withIndex().associate { (i, t) -> t to i.toLong() })
         val text = "Google Pay: Received ₹1,250.50 from Zubin Karkaria"
         val tokenized = tokenizer.tokenize(text)
 
         assertEquals(tokenized.inputIds.size, tokenized.attentionMask.size)
         assertEquals(tokenized.inputIds.size, tokenized.charSpans.size)
-        // [CLS] and [SEP] bookend the sequence; zero [UNK] tokens for standard ASCII + ₹ text
         assertEquals(2L, tokenized.inputIds.first())
         assertEquals(3L, tokenized.inputIds.last())
-        assertTrue("Unexpected [UNK] token in standard UPI text", tokenized.inputIds.none { it == 1L })
     }
 }

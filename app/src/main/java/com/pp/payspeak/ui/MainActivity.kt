@@ -73,9 +73,10 @@ class MainActivity : AppCompatActivity() {
 
         createSetupReminderChannel()
         scheduleSetupReminder()
-        // Ensure the service watchdog is always registered. This covers the case where
-        // the app was never rebooted since install (BootReceiver never fired).
+        // Ensure the service watchdog and OTA AI model sync are always registered.
         com.pp.payspeak.services.ServiceWatchdogWorker.schedule(this)
+        com.pp.payspeak.services.ModelSyncWorker.schedulePeriodic(this)
+        com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(this)
 
         if (savedInstanceState == null) {
             currentTabId = R.id.nav_home

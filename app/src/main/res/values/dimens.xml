@@ -19,6 +19,8 @@
     <!-- Components -->
     <dimen name="button_height">56dp</dimen>
     <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_stroke_default">1dp</dimen>
+    <dimen name="card_stroke_active">2dp</dimen>
     <dimen name="icon_container_size">48dp</dimen>
     <dimen name="icon_container_small">40dp</dimen>
     <dimen name="icon_size_medium">24dp</dimen>

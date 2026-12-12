@@ -14,6 +14,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.CurrencyFormatter
+import com.pp.payspeak.core.ml.OnnxPaymentNerEngine
+import com.pp.payspeak.core.models.ModelCatalog
+import com.pp.payspeak.core.models.ModelDownloadManager
+import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
@@ -47,15 +51,49 @@ class SettingsHomeFragment : Fragment() {
         }
 
         val switchSmartAi = view.findViewById<MaterialSwitch>(R.id.switchUseSmartAi)
+        val tvSmartAiStatus = view.findViewById<TextView>(R.id.tvSmartAiStatus)
+        val btnCheckUpdate = view.findViewById<MaterialButton>(R.id.btnCheckModelUpdate)
+        val downloadManager = ModelDownloadManager.getInstance(ctx)
+
         switchSmartAi.isChecked = prefs.isUseOnnxNerEnabled()
         switchSmartAi.setOnCheckedChangeListener { _, isChecked ->
             prefs.setUseOnnxNerEnabled(isChecked)
         }
 
-        val switchOfflineVoice = view.findViewById<MaterialSwitch>(R.id.switchOfflineVoice)
-        switchOfflineVoice.isChecked = prefs.isUseNeuralVoiceEnabled()
-        switchOfflineVoice.setOnCheckedChangeListener { _, isChecked ->
-            prefs.setUseNeuralVoiceEnabled(isChecked)
+        viewLifecycleOwner.lifecycleScope.launch {
+            downloadManager.stateFlowFor(ModelCatalog.NER_PAYMENT_ID).collectLatest { state ->
+                tvSmartAiStatus.text = when (state) {
+                    is ModelInstallState.Ready -> {
+                        val ver = state.version.ifBlank { downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "" }
+                        if (ver.isNotBlank()) getString(R.string.settings_smart_ai_ready_version, ver)
+                        else getString(R.string.settings_smart_ai_ready)
+                    }
+                    is ModelInstallState.Downloading -> getString(R.string.settings_smart_ai_downloading, state.progressPercent)
+                    is ModelInstallState.Verifying -> getString(R.string.settings_smart_ai_verifying)
+                    is ModelInstallState.Paused -> getString(R.string.settings_smart_ai_desc)
+                    is ModelInstallState.Failed -> getString(R.string.settings_smart_ai_retry_hint)
+                    is ModelInstallState.NotInstalled -> getString(R.string.settings_smart_ai_desc)
+                }
+            }
+        }
+
+        btnCheckUpdate.setOnClickListener {
+            btnCheckUpdate.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                val updated = downloadManager.syncOtaModel(ModelCatalog.NER_PAYMENT_ID)
+                if (updated) {
+                    OnnxPaymentNerEngine.getInstance(ctx).reload()
+                }
+                if (isAdded) {
+                    btnCheckUpdate.isEnabled = true
+                    val msgRes = when {
+                        updated -> R.string.settings_model_updated_toast
+                        downloadManager.isInstalled(ModelCatalog.NER_PAYMENT_ID) -> R.string.settings_model_up_to_date_toast
+                        else -> R.string.pack_download_error_friendly
+                    }
+                    Toast.makeText(ctx, msgRes, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         val switchImprove = view.findViewById<MaterialSwitch>(R.id.switchImproveDetectionSettings)
