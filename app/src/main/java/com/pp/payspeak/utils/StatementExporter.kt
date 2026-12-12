@@ -11,20 +11,34 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+data class StatementLabels(
+    val todayReceivedFmt: String = "Today Received: +%s (%d)",
+    val todaySentFmt: String = "Today Sent: -%s (%d)",
+    val allTimeReceivedFmt: String = "All-Time Received: +%s (%d)",
+    val allTimeSentFmt: String = "All-Time Sent: -%s (%d)",
+    val receivedWord: String = "Received",
+    val sentWord: String = "Sent",
+    val unknownWord: String = "Unknown",
+    val shareSubject: String = "PaySpeak Payment Statement"
+)
+
 /**
- * Generates merchant-ready CSV statements and plain-text WhatsApp summaries (Received, Sent, Net).
+ * Generates merchant-ready CSV statements and localized plain-text WhatsApp summaries (Received & Sent).
  */
 object StatementExporter {
 
-    fun buildCsvContent(payments: List<AnnouncedPayment>): String {
+    fun buildCsvContent(
+        payments: List<AnnouncedPayment>,
+        labels: StatementLabels = StatementLabels()
+    ): String {
         val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
         sb.appendLine("Date,Type,Amount (INR),Counterparty,App,Source")
         for (p in payments) {
             val date = dateFmt.format(Date(p.timestamp))
-            val type = if (p.resolvedType() == TransactionType.DEBIT) "Sent" else "Received"
+            val type = if (p.resolvedType() == TransactionType.DEBIT) labels.sentWord else labels.receivedWord
             val amountRupees = String.format(Locale.US, "%.2f", p.amount / 100.0)
-            val counterparty = csvEscape(p.sender.ifBlank { "Unknown" })
+            val counterparty = csvEscape(p.sender.ifBlank { labels.unknownWord })
             val app = csvEscape(p.appName.replace('_', ' '))
             val source = csvEscape(p.source)
             sb.appendLine("$date,$type,$amountRupees,$counterparty,$app,$source")
@@ -32,22 +46,30 @@ object StatementExporter {
         return sb.toString()
     }
 
-    fun exportCsvAndCreateShareIntent(context: Context, payments: List<AnnouncedPayment>): Intent {
+    fun exportCsvAndCreateShareIntent(
+        context: Context,
+        payments: List<AnnouncedPayment>,
+        labels: StatementLabels = AppLocaleHelper.statementLabels(context)
+    ): Intent {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
         val file = File(dir, "PaySpeak_Statement_$stamp.csv")
-        file.writeText(buildCsvContent(payments), Charsets.UTF_8)
+        file.writeText(buildCsvContent(payments, labels), Charsets.UTF_8)
 
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         return Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "PaySpeak Payment Statement")
+            putExtra(Intent.EXTRA_SUBJECT, labels.shareSubject)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }
 
-    fun buildTextSummary(payments: List<AnnouncedPayment>, header: String): String {
+    fun buildTextSummary(
+        payments: List<AnnouncedPayment>,
+        header: String,
+        labels: StatementLabels = StatementLabels()
+    ): String {
         val startOfToday = CurrencyFormatter.startOfTodayMillis()
         val todayCredit = payments.filter { it.timestamp >= startOfToday && it.resolvedType() == TransactionType.CREDIT }
         val todayDebit = payments.filter { it.timestamp >= startOfToday && it.resolvedType() == TransactionType.DEBIT }
@@ -56,13 +78,13 @@ object StatementExporter {
 
         return buildString {
             appendLine(header)
-            appendLine("Today Received: +${CurrencyFormatter.formatRupees(todayCredit.sumOf { it.amount })} (${todayCredit.size})")
+            appendLine(String.format(labels.todayReceivedFmt, CurrencyFormatter.formatRupees(todayCredit.sumOf { it.amount }), todayCredit.size))
             if (todayDebit.isNotEmpty()) {
-                appendLine("Today Sent: -${CurrencyFormatter.formatRupees(todayDebit.sumOf { it.amount })} (${todayDebit.size})")
+                appendLine(String.format(labels.todaySentFmt, CurrencyFormatter.formatRupees(todayDebit.sumOf { it.amount }), todayDebit.size))
             }
-            appendLine("All-Time Received: +${CurrencyFormatter.formatRupees(allCredit.sumOf { it.amount })} (${allCredit.size})")
+            appendLine(String.format(labels.allTimeReceivedFmt, CurrencyFormatter.formatRupees(allCredit.sumOf { it.amount }), allCredit.size))
             if (allDebit.isNotEmpty()) {
-                appendLine("All-Time Sent: -${CurrencyFormatter.formatRupees(allDebit.sumOf { it.amount })} (${allDebit.size})")
+                appendLine(String.format(labels.allTimeSentFmt, CurrencyFormatter.formatRupees(allDebit.sumOf { it.amount }), allDebit.size))
             }
         }
     }

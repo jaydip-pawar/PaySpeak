@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
@@ -15,6 +16,7 @@ import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.PreferenceManager
 
 /**
@@ -34,17 +36,17 @@ object AppLanguageBottomSheet {
 
     fun show(context: Context, onSelected: (Language) -> Unit) {
         val prefs = PreferenceManager(context)
-        val current = prefs.getAppLanguage()
+        val current = AppLocaleHelper.resolveAppLanguage(context, prefs)
         val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
         val dp = context.resources.displayMetrics.density
 
-        val root = LinearLayout(context).apply {
+        val outer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
         }
 
         // Handle bar
-        root.addView(View(context).apply {
+        outer.addView(View(context).apply {
             layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (4 * dp).toInt()).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 bottomMargin = (16 * dp).toInt()
@@ -52,7 +54,7 @@ object AppLanguageBottomSheet {
             setBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant))
         })
 
-        root.addView(TextView(context).apply {
+        outer.addView(TextView(context).apply {
             text = context.getString(R.string.lang_sheet_title)
             textSize = 20f
             typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
@@ -60,12 +62,17 @@ object AppLanguageBottomSheet {
             setPadding(0, 0, 0, (4 * dp).toInt())
         })
 
-        root.addView(TextView(context).apply {
+        outer.addView(TextView(context).apply {
             text = context.getString(R.string.lang_sheet_subtitle)
             textSize = 13f
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             setPadding(0, 0, 0, (14 * dp).toInt())
         })
+
+        val scroll = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
+        val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(root)
+        outer.addView(scroll)
 
         for (lang in Language.entries) {
             val isSelected = lang == current
@@ -142,14 +149,14 @@ object AppLanguageBottomSheet {
             card.applySpringPress()
             card.setOnClickListener {
                 prefs.setAppLanguage(lang)
-                MotionExtensions.applyAppLocale(lang.code)
                 dialog.dismiss()
                 onSelected(lang)
+                MotionExtensions.applyAppLocale(lang.code)
             }
             root.addView(card)
         }
 
-        dialog.setContentView(root)
+        dialog.setContentView(outer)
         dialog.show()
     }
 

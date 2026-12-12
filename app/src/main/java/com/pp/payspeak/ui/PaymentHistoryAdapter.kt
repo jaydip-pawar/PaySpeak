@@ -13,6 +13,7 @@ import com.pp.payspeak.R
 import com.pp.payspeak.core.language.CurrencyFormatter
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.LanguageManager
+import com.pp.payspeak.core.language.RelativeTimeLabels
 import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.TransactionType
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
@@ -25,6 +26,7 @@ import com.pp.payspeak.ui.components.PaymentAppIconView
 class PaymentHistoryAdapter(
     private val bankSmsLabel: String,
     private val bankTransferLabel: String,
+    private val timeLabels: RelativeTimeLabels = RelativeTimeLabels(),
     private val onRowClick: (AnnouncedPayment, String) -> Unit,
     private val onReportFalseClick: (AnnouncedPayment) -> Unit
 ) : ListAdapter<AnnouncedPayment, PaymentHistoryAdapter.PaymentViewHolder>(DIFF_CALLBACK) {
@@ -63,7 +65,7 @@ class PaymentHistoryAdapter(
             }
             val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
                 ?: appLabel.ifBlank { bankTransferLabel }
-            val timeLabel = CurrencyFormatter.formatTimestamp(payment.timestamp)
+            val timeLabel = CurrencyFormatter.formatTimestamp(payment.timestamp, labels = timeLabels)
 
             ivAppIcon.bind(payment.appName, payment.sourcePackage)
             tvSender.text = senderLabel

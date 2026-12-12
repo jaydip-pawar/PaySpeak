@@ -29,8 +29,8 @@
     <string name="onboarding_video_cap_4">“కొనసాగండి నొక్కి 2 సులభమైన అనుమతులు ఇవ్వండి!”</string>
     <string name="onboarding_trust_loud">గట్టి వాయిస్</string>
     <string name="onboarding_trust_no_login">లాగిన్ లేదు</string>
-    <string name="onboarding_trust_private">100% ప్రైవేట్</string>
-    <string name="onboarding_voice_help_step1">PaySpeak కు స్వాగతం. ప్రతి UPI మరియు బ్యాంక్ పేమెంట్ వెంటనే గట్టిగా వినిపిస్తుంది. ప్రారంభించడానికి కింద కొనసాగండి నొక్కండి.</string>
+    <string name="onboarding_trust_private" formatted="false">100% ప్రైవేట్</string>
+    <string name="onboarding_voice_help_step1">పేస్పీక్ కు స్వాగతం. ప్రతి యూపీఐ మరియు బ్యాంక్ పేమెంట్ వెంటనే గట్టిగా వినిపిస్తుంది. ప్రారంభించడానికి కింద కొనసాగండి నొక్కండి.</string>
     <string name="onboarding_voice_help_step2">స్క్రీన్ ఆఫ్ ఉన్నా ఏ పేమెంట్ మిస్ కాకుండా నోటిఫికేషన్ మరియు బ్యాక్‌గ్రౌండ్ అనుమతి ఇవ్వండి.</string>
     <string name="onboarding_voice_help_step3">అంతా సిద్ధం! నమూనా పేమెంట్ వినడానికి ఆకుపచ్చ ప్లే బటన్ నొక్కండి.</string>
 
@@ -295,6 +295,30 @@
 
     <string name="privacy_summary_body">PaySpeak గోప్యతా హామీ\n\n• లాగిన్ అవసరం లేదు: ఖాతా లేదా ఫోన్ నంబర్ లేకుండా వాడండి.\n\n• ఫోన్‌లో సురక్షిత డేటా: మీ లావాదేవీలన్నీ మీ ఫోన్‌లోనే ఉంటాయి.\n\n• సురక్షిత రిపోర్ట్: తప్పు అలర్ట్ పంపేటప్పుడు ఖాతా నంబర్ మరియు OTP ఆటోమేటిక్‌గా దాచబడతాయి.\n\n• సహాయం: support@payspeak.in</string>
     <string name="privacy_open_full_policy">పూర్తి గోప్యతా విధానం చూడండి</string>
+
+    <string name="time_just_now">ఇప్పుడే</string>
+    <string name="time_minutes_ago_fmt">%d ని. క్రితం</string>
+    <string name="time_today_fmt">ఈరోజు, %s</string>
+    <string name="time_yesterday_fmt">నిన్న, %s</string>
+    <string name="chart_week_prefix">వా</string>
+    <string name="chart_slot_0">12రా</string>
+    <string name="chart_slot_4">4ఉ</string>
+    <string name="chart_slot_8">8ఉ</string>
+    <string name="chart_slot_12">12మ</string>
+    <string name="chart_slot_16">4సా</string>
+    <string name="chart_slot_20">8రా</string>
+    <string name="statement_today_received">ఈరోజు వచ్చినవి: +%1$s (%2$d)</string>
+    <string name="statement_today_sent">ఈరోజు పంపినవి: -%1$s (%2$d)</string>
+    <string name="statement_all_received">మొత్తం వచ్చినవి: +%1$s (%2$d)</string>
+    <string name="statement_all_sent">మొత్తం పంపినవి: -%1$s (%2$d)</string>
+    <string name="voice_downloading_inline">%s వాయిస్ డౌన్‌లోడ్ అవుతోంది…</string>
+    <string name="walkthrough_autostart_step1">ఆటోస్టార్ట్ జాబితాలో PaySpeak ను కనుగొనండి</string>
+    <string name="walkthrough_autostart_step2">అలర్ట్‌లు కొనసాగడానికి ఆటోస్టార్ట్ ఆన్ చేయండి</string>
+    <string name="walkthrough_autostart_step3">PaySpeak కు తిరిగి రావడానికి బ్యాక్ నొక్కండి</string>
+    <string name="support_email_subject">PaySpeak సహాయం</string>
+    <string name="support_whatsapp_prefill">నమస్కారం PaySpeak సహాయం</string>
+    <string name="onboarding_play_pause_cd">గైడ్ వీడియో ప్లే లేదా పాజ్ చేయండి</string>
+    <string name="onboarding_mute_cd">వీడియో శబ్దం మ్యూట్ లేదా ఆన్ చేయండి</string>
 
     <string name="cancel">రద్దు చేయి</string>
 </resources>

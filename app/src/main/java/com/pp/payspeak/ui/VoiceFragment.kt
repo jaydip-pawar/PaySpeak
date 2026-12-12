@@ -32,7 +32,7 @@ import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Production Voice & Sound Studio (v3):
@@ -64,9 +64,7 @@ class VoiceFragment : Fragment() {
         announcer = PaymentAnnouncerController.getInstance(ctx)
 
         val savedLang = prefs.getLanguage()
-        val effectiveLang = if (isVoiceReady(savedLang.code)) savedLang else Language.ENGLISH
-        if (effectiveLang != savedLang) prefs.setLanguage(effectiveLang)
-        activeLanguageFlow = MutableStateFlow(effectiveLang)
+        activeLanguageFlow = MutableStateFlow(savedLang)
 
         wavePreview = view.findViewById(R.id.waveVoicePreview)
         tvTestSample = view.findViewById(R.id.tvVoiceTestSample)
@@ -95,14 +93,9 @@ class VoiceFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        announcer.stopPreviews()
         wavePreview.setIdle()
         super.onDestroyView()
-    }
-
-    private fun isVoiceReady(langCode: String): Boolean {
-        val pack = ModelCatalog.voicePackForLanguage(langCode) ?: return false
-        return downloadManager.stateFlowFor(pack.id).value is ModelInstallState.Ready ||
-            downloadManager.isInstalled(pack.id)
     }
 
     private fun setupLiveTestCard(view: View) {
@@ -114,8 +107,14 @@ class VoiceFragment : Fragment() {
         val triggerPlay = {
             val lang = activeLanguageFlow.value
             val sampleText = buildCurrentSamplePhrase(lang)
+            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
             wavePreview.startAnimating(intense = true)
-            announcer.speakPreview(sampleText, lang.code) {
+            announcer.speakPreview(
+                text = sampleText,
+                languageCode = lang.code,
+                englishFallbackText = enFallback,
+                playChime = true
+            ) {
                 activity?.runOnUiThread { wavePreview.setIdle() }
             }
         }
@@ -139,8 +138,20 @@ class VoiceFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             activeLanguageFlow.collectLatest { lang ->
                 val artifact = ModelCatalog.voicePackForLanguage(lang.code)
-                tvActiveLanguage.text = artifact?.displayName ?: lang.displayName
-                updatePreviewText()
+                val packId = artifact?.id
+                if (packId != null && lang != Language.ENGLISH) {
+                    downloadManager.stateFlowFor(packId).collectLatest { st ->
+                        tvActiveLanguage.text = when (st) {
+                            is ModelInstallState.Downloading ->
+                                getString(R.string.voice_downloading_inline, lang.displayName)
+                            else -> artifact.displayName
+                        }
+                        updatePreviewText()
+                    }
+                } else {
+                    tvActiveLanguage.text = artifact?.displayName ?: lang.displayName
+                    updatePreviewText()
+                }
             }
         }
     }
@@ -261,15 +272,20 @@ class VoiceFragment : Fragment() {
             updatePreviewText()
         }
 
-        val currentSpeed = ((prefs.getTTSSpeed() * 10f).toInt() / 10f).coerceIn(0.5f, 2.0f)
-        sliderSpeed.value = currentSpeed
-        tvSpeed.text = String.format(Locale.US, "%.1fx", currentSpeed)
+        val currentSpeedInt = (prefs.getTTSSpeed() * 10f).roundToInt().coerceIn(5, 20)
+        val locale = com.pp.payspeak.utils.AppLocaleHelper.activeLocale(requireContext())
+        sliderSpeed.valueFrom = 5f
+        sliderSpeed.valueTo = 20f
+        sliderSpeed.stepSize = 1f
+        sliderSpeed.value = currentSpeedInt.toFloat()
+        sliderSpeed.setLabelFormatter { v -> String.format(locale, "%.1fx", v / 10f) }
+        tvSpeed.text = String.format(locale, "%.1fx", currentSpeedInt / 10f)
         sliderSpeed.addOnChangeListener { _, value, _ ->
-            tvSpeed.text = String.format(Locale.US, "%.1fx", value)
+            tvSpeed.text = String.format(locale, "%.1fx", value / 10f)
         }
         sliderSpeed.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) {}
-            override fun onStopTrackingTouch(slider: Slider) { prefs.setTTSSpeed(slider.value) }
+            override fun onStopTrackingTouch(slider: Slider) { prefs.setTTSSpeed(slider.value / 10f) }
         })
 
         val currentVol = (prefs.getVoiceVolume() / 5 * 5).coerceIn(10, 100).toFloat()

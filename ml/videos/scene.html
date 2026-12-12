@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=720, height=900, initial-scale=1.0" />
+<title>PaySpeak Responsive Onboarding Explainer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 720px;
+    height: 900px;
+    overflow: hidden;
+    background: #0B132B;
+    font-family: -apple-system, "SF Pro Display", "Kohinoor Devanagari", "Devanagari Sangam MN",
+                 "Kohinoor Gujarati", "Gujarati Sangam MN", "Kohinoor Bangla", "Bangla Sangam MN",
+                 "Kannada Sangam MN", "Kohinoor Telugu", "Telugu Sangam MN", sans-serif;
+    color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 720px;
+    height: 900px;
+    background: radial-gradient(circle at 22% 14%, #18345E 0%, #0E1A38 45%, #070E20 100%);
+    overflow: hidden;
+  }
+
+  /* Ambient animated background light orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(55px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  #orb1 { width: 340px; height: 340px; background: #059669; top: -90px; right: -70px; }
+  #orb2 { width: 300px; height: 300px; background: #1D4ED8; bottom: 130px; left: -110px; opacity: 0.25; }
+  #orb3 { width: 220px; height: 220px; background: #34D399; top: 360px; right: -80px; opacity: 0.18; }
+
+  /* Subtle background grid pattern */
+  #gridOverlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 82%);
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 82%);
+  }
+
+  /* Top Brand Header */
+  #topBar {
+    position: absolute;
+    top: 28px;
+    left: 32px;
+    right: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 27, 56, 0.78);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 8px 16px 8px 10px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #007A53, #34D399);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: #FFFFFF;
+  }
+
+  .step-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 27, 56, 0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 16px;
+    border-radius: 999px;
+  }
+  .step-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.28);
+  }
+  .step-dot.active {
+    width: 26px;
+    background: #34D399;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+  }
+
+  /* Expressive Lip-Synced Merchant Guide Avatar Bubble (Top-Right Floating) */
+  #presenterBubble {
+    position: absolute;
+    top: 94px;
+    right: 28px;
+    width: 122px;
+    height: 122px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #presenterAura {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(52, 211, 153, 0.7);
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.28), transparent 72%);
+  }
+  #presenterRing {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #E6F8F1 0%, #B7F0D8 100%);
+    border: 3.5px solid #34D399;
+    overflow: hidden;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  }
+  #presenterLiveTag {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #007A53;
+    border: 1.5px solid #6EE7B7;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  /* Main Interactive Stage Area (y: 100px .. 648px) */
+  #heroStage {
+    position: absolute;
+    top: 98px;
+    left: 0;
+    right: 0;
+    height: 552px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Concentric Soundwaves Behind Phone (Beat 2) */
+  #soundWavesLayer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wave-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 3px solid rgba(52, 211, 153, 0.75);
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.35);
+    opacity: 0;
+  }
+
+  /* Realistic Responsive Smartphone Frame */
+  #phoneRig {
+    position: relative;
+    width: 344px;
+    height: 514px;
+    z-index: 10;
+    transform-origin: center center;
+  }
+  #phoneShell {
+    position: relative;
+    width: 344px;
+    height: 514px;
+    border-radius: 44px;
+    background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%);
+    padding: 11px;
+    border: 2px solid rgba(255,255,255,0.16);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(52, 211, 153, 0.12),
+      inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  #phoneScreen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 34px;
+    background: #F6F8FA;
+    overflow: hidden;
+    color: #0F172A;
+  }
+  .phone-notch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 82px;
+    height: 18px;
+    border-radius: 999px;
+    background: #0B132B;
+    z-index: 30;
+  }
+  .phone-status {
+    position: absolute;
+    top: 11px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    z-index: 25;
+  }
+
+  /* Beat Scenes inside Phone */
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: 40px 18px 18px 18px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* --- BEAT 1: QR SCAN + PAYMENT FLOW --- */
+  #scene1 {
+    background: linear-gradient(180deg, #F0FBF6 0%, #FFFFFF 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .qr-card {
+    margin-top: 16px;
+    width: 224px;
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 14px 32px rgba(11, 19, 43, 0.1);
+    border: 1.5px solid #DCF5EB;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .qr-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0B132B;
+    margin-bottom: 10px;
+  }
+  .qr-box {
+    position: relative;
+    width: 158px;
+    height: 158px;
+    border-radius: 14px;
+    background: #F8FAFC;
+    border: 2px solid #007A53;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #qrLaser {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #10B981, #34D399, #10B981, transparent);
+    box-shadow: 0 0 16px #10B981, 0 0 8px #34D399;
+    border-radius: 4px;
+    top: 8px;
+  }
+  .qr-paid-pill {
+    margin-top: 14px;
+    background: #007A53;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 24px rgba(0, 122, 83, 0.35);
+    transform: scale(0);
+    opacity: 0;
+  }
+  .upi-row {
+    margin-top: 22px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  .upi-chip {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: #FFFFFF;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+  }
+
+  /* --- BEAT 2: INSTANT VOICE ALERT & SOUNDWAVE --- */
+  #scene2 {
+    background: linear-gradient(180deg, #0B132B 0%, #10203E 100%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #scene2 .status-light { color: #CBD5E1; }
+  #notifCard {
+    width: 100%;
+    margin-top: 10px;
+    background: #FFFFFF;
+    color: #0F172A;
+    border-radius: 20px;
+    padding: 13px 14px;
+    box-shadow: 0 16px 34px rgba(0,0,0,0.42);
+    border-left: 5px solid #007A53;
+    transform: translateY(-110px);
+    opacity: 0;
+  }
+  .notif-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 5px;
+  }
+  .notif-app-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .notif-dot-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .notif-body {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0B132B;
+    line-height: 1.3;
+  }
+
+  #soundboxHero {
+    margin-top: 26px;
+    width: 100%;
+    background: linear-gradient(155deg, rgba(0, 122, 83, 0.28), rgba(16, 185, 129, 0.12));
+    border: 1.5px solid rgba(52, 211, 153, 0.55);
+    border-radius: 26px;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 18px 36px rgba(0, 122, 83, 0.25);
+  }
+  .voice-badge-sm {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #6EE7B7;
+    background: rgba(5, 150, 105, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  #voiceBigAmount {
+    margin-top: 10px;
+    font-size: 46px;
+    font-weight: 900;
+    color: #FFFFFF;
+    letter-spacing: -1px;
+    text-shadow: 0 4px 20px rgba(52, 211, 153, 0.45);
+  }
+  #voiceSpokenSub {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #A7F3D0;
+    text-align: center;
+  }
+  #eqBars {
+    margin-top: 18px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .eq-bar {
+    width: 7px;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #6EE7B7, #059669);
+  }
+
+  /* --- BEAT 3: LIVE LEDGER & DUAL BAR CHART (RECEIVED + SENT) --- */
+  #scene3 {
+    background: #F6F8FA;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-navy-card {
+    margin-top: 6px;
+    background: linear-gradient(135deg, #0B132B, #16213E);
+    border-radius: 22px;
+    padding: 16px;
+    color: #FFFFFF;
+    box-shadow: 0 12px 26px rgba(11, 19, 43, 0.24);
+  }
+  .hero-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hero-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    letter-spacing: 0.7px;
+  }
+  .hero-in-pill {
+    font-size: 11px;
+    font-weight: 800;
+    background: #007A53;
+    color: #FFFFFF;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  #odometerTotal {
+    margin-top: 6px;
+    font-size: 32px;
+    font-weight: 900;
+    color: #FFFFFF;
+  }
+  .hero-sent-strip {
+    margin-top: 10px;
+    background: #1E2B4B;
+    border-radius: 12px;
+    padding: 8px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sent-coral { color: #FDA4AF; }
+  .accent-mint { color: #34D399; }
+
+  .chart-card {
+    margin-top: 12px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    color: #475569;
+    margin-bottom: 10px;
+  }
+  .bars-wrap {
+    height: 112px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 6px;
+    gap: 8px;
+  }
+  .bar-group {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .bar-pair {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 92px;
+  }
+  .bar-in {
+    width: 14px;
+    border-radius: 5px 5px 2px 2px;
+    background: #007A53;
+    height: 4px;
+  }
+  .bar-out {
+    width: 9px;
+    border-radius: 4px 4px 2px 2px;
+    background: #F43F5E;
+    height: 4px;
+  }
+  .bar-lbl {
+    margin-top: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #64748B;
+  }
+
+  #noLoginPill {
+    margin-top: 14px;
+    background: #E6F8F1;
+    border: 1.5px solid #34D399;
+    border-radius: 16px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #065F46;
+    font-size: 13px;
+    font-weight: 800;
+    transform: translateY(16px);
+    opacity: 0;
+  }
+
+  /* --- BEAT 4: 2 QUICK PERMISSIONS & READY --- */
+  #scene4 {
+    background: linear-gradient(180deg, #F0FBF6 0%, #FFFFFF 100%);
+    display: flex;
+    flex-direction: column;
+  }
+  .perm-heading {
+    margin-top: 8px;
+    font-size: 17px;
+    font-weight: 900;
+    color: #0B132B;
+    text-align: center;
+  }
+  .perm-card {
+    margin-top: 14px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 15px 14px;
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .perm-card.done {
+    border-color: #34D399;
+    background: #F0FBF6;
+  }
+  .perm-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #E6F8F1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .perm-title {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .toggle-track {
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: #CBD5E1;
+    padding: 3px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .toggle-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    transform: translateX(0px);
+  }
+  #ctaDemoBtn {
+    margin-top: auto;
+    margin-bottom: 10px;
+    height: 52px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #007A53, #059669);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 12px 26px rgba(0, 122, 83, 0.42);
+    position: relative;
+  }
+  #ctaRipple {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.85);
+    opacity: 0;
+  }
+
+  /* Floating Side Callout Pills (Desktop-quality motion graphics around phone) */
+  .side-pill {
+    position: absolute;
+    background: rgba(15, 27, 56, 0.9);
+    border: 1.5px solid rgba(52, 211, 153, 0.48);
+    border-radius: 18px;
+    padding: 10px 14px;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.4);
+    z-index: 25;
+    opacity: 0;
+  }
+  #floatPillLeft { left: 26px; top: 220px; }
+  #floatPillRight { right: 26px; top: 430px; }
+
+  /* Bottom Broadcast Subtitle Pill — safely ABOVE y=785px (zero overlap with Android controls!) */
+  #captionZone {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 112px;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+  }
+  #captionBox {
+    background: rgba(8, 15, 34, 0.88);
+    border: 1.5px solid rgba(52, 211, 153, 0.35);
+    border-radius: 22px;
+    padding: 15px 22px;
+    max-width: 660px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.48);
+  }
+  #captionText {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.38;
+    color: #FFFFFF;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="orb1" class="orb"></div>
+  <div id="orb2" class="orb"></div>
+  <div id="orb3" class="orb"></div>
+  <div id="gridOverlay"></div>
+
+  <!-- Top Header -->
+  <div id="topBar">
+    <div class="brand-pill">
+      <div class="brand-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="9" width="3" height="6" rx="1.5" fill="#fff"/>
+          <rect x="8" y="5" width="3" height="14" rx="1.5" fill="#fff"/>
+          <rect x="13" y="3" width="3" height="18" rx="1.5" fill="#fff"/>
+          <rect x="18" y="7" width="3" height="10" rx="1.5" fill="#fff"/>
+        </svg>
+      </div>
+      <span class="brand-name" id="brandName">PaySpeak</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot active" id="dot0"></div>
+      <div class="step-dot" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+  </div>
+
+  <!-- Expressive Lip-Synced Friendly Shopkeeper Guide -->
+  <div id="presenterBubble">
+    <div id="presenterAura"></div>
+    <div id="presenterRing">
+      <svg id="presenterSvg" viewBox="0 0 120 120" width="112" height="112">
+        <!-- Warm emerald kurta shoulders -->
+        <path d="M16 122 C20 90 36 82 60 82 C84 82 100 90 104 122 Z" fill="#007A53"/>
+        <path d="M48 82 L60 102 L72 82 Z" fill="#FDE68A"/>
+        <!-- Neck -->
+        <rect x="51" y="68" width="18" height="18" rx="8" fill="#D99B6C"/>
+        <!-- Head group (animates nod) -->
+        <g id="avatarHead" transform="translate(0,0)">
+          <!-- Ears -->
+          <circle cx="33" cy="52" r="6" fill="#D99B6C"/>
+          <circle cx="87" cy="52" r="6" fill="#D99B6C"/>
+          <!-- Face -->
+          <ellipse cx="60" cy="50" rx="26" ry="29" fill="#E6AD80"/>
+          <!-- Neat Hair -->
+          <path d="M33 48 C32 24 44 17 60 17 C76 17 88 25 87 48 C83 34 74 29 60 29 C46 29 37 34 33 48 Z" fill="#1E293B"/>
+          <!-- Eyebrows -->
+          <path d="M43 41 Q49 38 54 41" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M66 41 Q71 38 77 41" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <!-- Eyes (blinking animated) -->
+          <g id="avatarEyes">
+            <ellipse cx="49" cy="48" rx="3.2" ry="3.5" fill="#0F172A"/>
+            <ellipse cx="71" cy="48" rx="3.2" ry="3.5" fill="#0F172A"/>
+            <circle cx="50" cy="47" r="1.1" fill="#FFFFFF"/>
+            <circle cx="72" cy="47" r="1.1" fill="#FFFFFF"/>
+          </g>
+          <!-- Warm Cheeks -->
+          <ellipse cx="42" cy="57" rx="4.5" ry="2.4" fill="#E11D48" opacity="0.18"/>
+          <ellipse cx="78" cy="57" rx="4.5" ry="2.4" fill="#E11D48" opacity="0.18"/>
+          <!-- Nose -->
+          <path d="M60 49 L58.5 56 Q60 57.5 62 56" stroke="#B77B4E" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Lip-Synced Mouth (animated via RMS!) -->
+          <path id="avatarMouthSmile" d="M51 62 Q60 68 69 62" stroke="#7C2D12" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <ellipse id="avatarMouthOpen" cx="60" cy="64" rx="7.5" ry="2" fill="#7C2D12" opacity="0"/>
+          <ellipse id="avatarTeeth" cx="60" cy="62.2" rx="5.5" ry="1.4" fill="#FFFFFF" opacity="0"/>
+        </g>
+      </svg>
+    </div>
+    <div id="presenterLiveTag">VOICE GUIDE</div>
+  </div>
+
+  <!-- Floating Motion Graphic Callouts -->
+  <div id="floatPillLeft" class="side-pill">
+    <span style="width:10px;height:10px;border-radius:50%;background:#34D399;display:inline-block;"></span>
+    <span id="floatLeftText">+₹500 PhonePe</span>
+  </div>
+  <div id="floatPillRight" class="side-pill">
+    <span style="width:10px;height:10px;border-radius:50%;background:#FBBF24;display:inline-block;"></span>
+    <span id="floatRightText">UPI Soundbox</span>
+  </div>
+
+  <!-- Centerpiece Responsive Smartphone Rig -->
+  <div id="heroStage">
+    <div id="soundWavesLayer">
+      <div class="wave-ring" id="ring0" style="width:260px;height:260px;"></div>
+      <div class="wave-ring" id="ring1" style="width:260px;height:260px;"></div>
+      <div class="wave-ring" id="ring2" style="width:260px;height:260px;"></div>
+    </div>
+
+    <div id="phoneRig">
+      <div id="phoneShell">
+        <div id="phoneScreen">
+          <div class="phone-notch"></div>
+          <div class="phone-status" id="phoneStatus">
+            <span>9:41</span>
+            <span>5G 100%</span>
+          </div>
+
+          <!-- BEAT 1: QR SCAN & UPI APPS -->
+          <div id="scene1" class="scene">
+            <div class="qr-card">
+              <div class="qr-title" id="uiQrTitle">Scan &amp; Pay UPI</div>
+              <div class="qr-box">
+                <svg width="132" height="132" viewBox="0 0 132 132">
+                  <rect x="6" y="6" width="34" height="34" rx="5" fill="none" stroke="#0B132B" stroke-width="6"/>
+                  <rect x="15" y="15" width="16" height="16" rx="2" fill="#0B132B"/>
+                  <rect x="92" y="6" width="34" height="34" rx="5" fill="none" stroke="#0B132B" stroke-width="6"/>
+                  <rect x="101" y="15" width="16" height="16" rx="2" fill="#0B132B"/>
+                  <rect x="6" y="92" width="34" height="34" rx="5" fill="none" stroke="#0B132B" stroke-width="6"/>
+                  <rect x="15" y="101" width="16" height="16" rx="2" fill="#0B132B"/>
+                  <rect x="52" y="12" width="10" height="10" rx="2" fill="#0B132B"/>
+                  <rect x="68" y="12" width="10" height="10" rx="2" fill="#0B132B"/>
+                  <rect x="52" y="28" width="26" height="10" rx="2" fill="#0B132B"/>
+                  <rect x="12" y="54" width="14" height="14" rx="2" fill="#0B132B"/>
+                  <rect x="34" y="54" width="12" height="24" rx="2" fill="#0B132B"/>
+                  <rect x="54" y="52" width="24" height="24" rx="5" fill="#007A53"/>
+                  <text x="66" y="69" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">₹</text>
+                  <rect x="86" y="54" width="14" height="14" rx="2" fill="#0B132B"/>
+                  <rect x="108" y="54" width="14" height="26" rx="2" fill="#0B132B"/>
+                  <rect x="54" y="88" width="14" height="14" rx="2" fill="#0B132B"/>
+                  <rect x="74" y="88" width="26" height="14" rx="2" fill="#0B132B"/>
+                  <rect x="54" y="108" width="30" height="14" rx="2" fill="#0B132B"/>
+                  <rect x="96" y="108" width="24" height="14" rx="2" fill="#0B132B"/>
+                </svg>
+                <div id="qrLaser"></div>
+              </div>
+              <div class="qr-paid-pill" id="qrPaidPill">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" fill="#34D399"/>
+                  <path d="M7.5 12.5 L10.5 15.5 L16.5 9" stroke="#0B132B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="uiQrPaid">₹500 Paid!</span>
+              </div>
+            </div>
+            <div class="upi-row" id="upiRow">
+              <div class="upi-chip" style="background:#5F259F;">Pe</div>
+              <div class="upi-chip" style="background:#2563EB;">G</div>
+              <div class="upi-chip" style="background:#00BAF2;">Pay</div>
+              <div class="upi-chip" style="background:#25D366;">WA</div>
+            </div>
+          </div>
+
+          <!-- BEAT 2: INSTANT LOUD VOICE NOTIFICATION -->
+          <div id="scene2" class="scene">
+            <div id="notifCard">
+              <div class="notif-top">
+                <span class="notif-app-dot">
+                  <span class="notif-dot-circle" id="notifAppBadge" style="background:#5F259F;">Pe</span>
+                  <span id="notifAppName">PhonePe</span>
+                </span>
+                <span id="uiNotifNow">now</span>
+              </div>
+              <div class="notif-body" id="notifBody">Received ₹500 from Rahul</div>
+            </div>
+
+            <div id="soundboxHero">
+              <div class="voice-badge-sm" id="uiSpeakingBadge">SPEAKING ALOUD</div>
+              <div id="voiceBigAmount">+₹500</div>
+              <div id="voiceSpokenSub">Received ₹500 on PhonePe</div>
+              <div id="eqBars">
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BEAT 3: RECEIVED + SENT DASHBOARD & NO LOGIN -->
+          <div id="scene3" class="scene">
+            <div class="hero-navy-card">
+              <div class="hero-top-row">
+                <span class="hero-kicker" id="uiTodayLabel">TODAY'S RECEIVED</span>
+                <span class="hero-in-pill" id="uiInCount">14 IN</span>
+              </div>
+              <div id="odometerTotal">+₹12,950</div>
+              <div class="hero-sent-strip">
+                <span class="sent-coral" id="uiSentSummary">Sent ₹1,800 (3)</span>
+                <span class="accent-mint" id="uiAnalyticsLink">Analytics →</span>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-head">
+                <span id="uiChartTitle">Cashflow</span>
+                <span style="color:#007A53;" id="uiNetBadge">Net +₹11,150</span>
+              </div>
+              <div class="bars-wrap" id="barsWrap">
+                <div class="bar-group"><div class="bar-pair"><div class="bar-in" data-h="46"></div><div class="bar-out" data-h="16"></div></div><div class="bar-lbl">M</div></div>
+                <div class="bar-group"><div class="bar-pair"><div class="bar-in" data-h="68"></div><div class="bar-out" data-h="22"></div></div><div class="bar-lbl">T</div></div>
+                <div class="bar-group"><div class="bar-pair"><div class="bar-in" data-h="54"></div><div class="bar-out" data-h="18"></div></div><div class="bar-lbl">W</div></div>
+                <div class="bar-group"><div class="bar-pair"><div class="bar-in" data-h="86"></div><div class="bar-out" data-h="26"></div></div><div class="bar-lbl">T</div></div>
+                <div class="bar-group"><div class="bar-pair"><div class="bar-in" data-h="74"></div><div class="bar-out" data-h="20"></div></div><div class="bar-lbl">F</div></div>
+                <div class="bar-group"><div class="bar-pair"><div class="bar-in" data-h="62"></div><div class="bar-out" data-h="14"></div></div><div class="bar-lbl">S</div></div>
+              </div>
+            </div>
+
+            <div id="noLoginPill">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#007A53"/>
+                <path d="M7.5 12.5 L10.5 15.5 L16.5 9" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="uiNoLogin">No Login Needed · Private</span>
+            </div>
+          </div>
+
+          <!-- BEAT 4: 2 QUICK PERMISSIONS & CONTINUE -->
+          <div id="scene4" class="scene">
+            <div class="perm-heading" id="uiPermHead">2 Quick Steps</div>
+
+            <div class="perm-card" id="permCard1">
+              <div class="perm-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#007A53">
+                  <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                </svg>
+              </div>
+              <div class="perm-title" id="uiPerm1">Read Payment Alerts</div>
+              <div class="toggle-track" id="togTrack1"><div class="toggle-thumb" id="togThumb1"></div></div>
+            </div>
+
+            <div class="perm-card" id="permCard2">
+              <div class="perm-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#007A53">
+                  <path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66l.1-.16L13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15L11 21z"/>
+                </svg>
+              </div>
+              <div class="perm-title" id="uiPerm2">Keep Active All Day</div>
+              <div class="toggle-track" id="togTrack2"><div class="toggle-thumb" id="togThumb2"></div></div>
+            </div>
+
+            <div id="ctaDemoBtn">
+              <span id="uiContinueBtn">Continue →</span>
+              <div id="ctaRipple"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Large Accessible Subtitle Pill -->
+  <div id="captionZone">
+    <div id="captionBox">
+      <div id="captionText">Busy serving customers? Stop checking your phone for every UPI payment!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeOutBack = t => {
+    const x = clamp(t, 0, 1) - 1;
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * x * x * x + c1 * x * x;
+  };
+
+  let CFG = {
+    lang: "en",
+    duration: 24.0,
+    captions: [
+      { start: 0, end: 6, text: "Busy serving customers? Stop checking your phone!" },
+      { start: 6, end: 14, text: "Every UPI payment is spoken out loud instantly." },
+      { start: 14, end: 20, text: "Tracks received & sent payments — no login needed." },
+      { start: 20, end: 24, text: "Tap Continue, allow 2 quick permissions & you're ready!" }
+    ],
+    ui: {
+      brand: "PaySpeak",
+      liveTag: "VOICE GUIDE",
+      qrTitle: "Scan & Pay UPI",
+      qrPaid: "₹500 Paid!",
+      now: "now",
+      speaking: "SPEAKING ALOUD",
+      alerts: [
+        { app: "PhonePe", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "Received ₹500 from Rahul", sub: "₹500 received on PhonePe" },
+        { app: "Google Pay", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "Received ₹1,250 from Priya", sub: "₹1,250 received on Google Pay" },
+        { app: "Paytm", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "Received ₹280 from Amit", sub: "₹280 received on Paytm" }
+      ],
+      todayLabel: "TODAY'S RECEIVED",
+      inCount: "14 IN",
+      sentSummary: "Sent ₹1,800 (3)",
+      analyticsLink: "Analytics →",
+      chartTitle: "Cashflow",
+      netBadge: "Net +₹11,150",
+      noLogin: "No Login Needed · Private",
+      permHead: "2 Quick Steps",
+      perm1: "Read Payment Alerts",
+      perm2: "Keep Active All Day",
+      continueBtn: "Continue →",
+      floatLeft: "+₹500 PhonePe",
+      floatRight: "Smart Soundbox"
+    }
+  };
+
+  window.initScene = function(cfg) {
+    CFG = Object.assign({}, CFG, cfg);
+    const u = CFG.ui;
+    document.getElementById("brandName").textContent = u.brand;
+    document.getElementById("presenterLiveTag").textContent = u.liveTag;
+    document.getElementById("uiQrTitle").textContent = u.qrTitle;
+    document.getElementById("uiQrPaid").textContent = u.qrPaid;
+    document.getElementById("uiNotifNow").textContent = u.now;
+    document.getElementById("uiSpeakingBadge").textContent = u.speaking;
+    document.getElementById("uiTodayLabel").textContent = u.todayLabel;
+    document.getElementById("uiInCount").textContent = u.inCount;
+    document.getElementById("uiSentSummary").textContent = u.sentSummary;
+    document.getElementById("uiAnalyticsLink").textContent = u.analyticsLink;
+    document.getElementById("uiChartTitle").textContent = u.chartTitle;
+    document.getElementById("uiNetBadge").textContent = u.netBadge;
+    document.getElementById("uiNoLogin").textContent = u.noLogin;
+    document.getElementById("uiPermHead").textContent = u.permHead;
+    document.getElementById("uiPerm1").textContent = u.perm1;
+    document.getElementById("uiPerm2").textContent = u.perm2;
+    document.getElementById("uiContinueBtn").textContent = u.continueBtn;
+    document.getElementById("floatLeftText").textContent = u.floatLeft;
+    document.getElementById("floatRightText").textContent = u.floatRight;
+  };
+
+  function formatIndianInt(n) {
+    const s = Math.round(n).toString();
+    if (s.length <= 3) return s;
+    const last3 = s.slice(-3);
+    let rest = s.slice(0, -3);
+    const groups = [];
+    while (rest.length > 2) {
+      groups.unshift(rest.slice(-2));
+      rest = rest.slice(0, -2);
+    }
+    if (rest.length) groups.unshift(rest);
+    return groups.join(",") + "," + last3;
+  }
+
+  window.renderFrame = function(t, rms) {
+    const D = CFG.duration || 24.0;
+    const p = clamp(t / D, 0, 1);
+
+    // Beat boundaries proportional to total audio duration
+    const b1End = D * 0.23;
+    const b2End = D * 0.56;
+    const b3End = D * 0.79;
+    let beat = 0;
+    if (t >= b3End) beat = 3;
+    else if (t >= b2End) beat = 2;
+    else if (t >= b1End) beat = 1;
+
+    // 1. Ambient orbs gentle motion
+    document.getElementById("orb1").style.transform = `translate(${Math.sin(t * 0.5) * 26}px, ${Math.cos(t * 0.4) * 18}px)`;
+    document.getElementById("orb2").style.transform = `translate(${Math.cos(t * 0.45) * 22}px, ${Math.sin(t * 0.35) * 22}px)`;
+
+    // 2. Top step indicator dots
+    for (let i = 0; i < 4; i++) {
+      document.getElementById("dot" + i).className = (i === beat) ? "step-dot active" : "step-dot";
+    }
+
+    // 3. Expressive Lip-Synced Presenter Animation driven by REAL audio RMS!
+    const energy = clamp(rms * 3.8, 0, 1);
+    const auraScale = 1.0 + energy * 0.16 + Math.sin(t * 3.0) * 0.025;
+    document.getElementById("presenterAura").style.transform = `scale(${auraScale.toFixed(3)})`;
+    document.getElementById("presenterAura").style.opacity = (0.35 + energy * 0.65).toFixed(3);
+    const headBob = Math.sin(t * 2.4) * 2.2 - energy * 1.4;
+    const headTilt = Math.sin(t * 1.3) * 2.4;
+    document.getElementById("avatarHead").setAttribute("transform", `translate(0, ${headBob.toFixed(2)}) rotate(${headTilt.toFixed(2)} 60 55)`);
+    // Natural eye blink every 3.4s
+    const blinkCycle = t % 3.4;
+    const eyeScaleY = (blinkCycle > 3.24 && blinkCycle < 3.36) ? 0.12 : 1.0;
+    document.getElementById("avatarEyes").setAttribute("transform", `translate(0, ${(1 - eyeScaleY) * 48}) scale(1, ${eyeScaleY.toFixed(2)})`);
+    // Mouth lip-sync
+    const mouthOpen = document.getElementById("avatarMouthOpen");
+    const teeth = document.getElementById("avatarTeeth");
+    const smile = document.getElementById("avatarMouthSmile");
+    if (energy > 0.12) {
+      const ry = 2.0 + energy * 5.2;
+      mouthOpen.setAttribute("ry", ry.toFixed(2));
+      mouthOpen.setAttribute("opacity", "1");
+      teeth.setAttribute("opacity", energy > 0.25 ? "0.92" : "0");
+      smile.setAttribute("opacity", "0");
+    } else {
+      mouthOpen.setAttribute("opacity", "0");
+      teeth.setAttribute("opacity", "0");
+      smile.setAttribute("opacity", "1");
+    }
+
+    // 4. Phone gentle 3D floating breathing motion
+    const phoneFloatY = Math.sin(t * 1.6) * 5.0;
+    const phoneTilt = beat === 1 ? (Math.sin(t * 3.2) * 1.2) : (Math.sin(t * 0.9) * 1.0);
+    document.getElementById("phoneRig").style.transform = `translateY(${phoneFloatY.toFixed(2)}px) rotate(${phoneTilt.toFixed(2)}deg)`;
+
+    // 5. Cross-fade the 4 phone scenes cleanly
+    const scenes = [
+      document.getElementById("scene1"),
+      document.getElementById("scene2"),
+      document.getElementById("scene3"),
+      document.getElementById("scene4")
+    ];
+    scenes.forEach((sc, idx) => {
+      sc.style.opacity = (idx === beat) ? "1" : "0";
+    });
+    document.getElementById("phoneStatus").style.color = (beat === 1) ? "#CBD5E1" : "#334155";
+
+    // Floating side pills visibility
+    const pillL = document.getElementById("floatPillLeft");
+    const pillR = document.getElementById("floatPillRight");
+    if (beat === 1) {
+      const u2 = clamp((t - b1End) / 0.8, 0, 1);
+      pillL.style.opacity = easeOutCubic(u2).toFixed(3);
+      pillL.style.transform = `translateX(${lerp(-28, 0, easeOutCubic(u2)).toFixed(1)}px) translateY(${Math.sin(t * 2.1) * 5}px)`;
+      pillR.style.opacity = easeOutCubic(clamp((t - b1End - 0.35) / 0.8, 0, 1)).toFixed(3);
+      pillR.style.transform = `translateX(${lerp(28, 0, easeOutCubic(clamp((t - b1End - 0.35) / 0.8, 0, 1))).toFixed(1)}px) translateY(${Math.cos(t * 2.1) * 5}px)`;
+    } else {
+      pillL.style.opacity = "0";
+      pillR.style.opacity = "0";
+    }
+
+    // Soundwaves layer (Beat 2 only)
+    for (let i = 0; i < 3; i++) {
+      const ring = document.getElementById("ring" + i);
+      if (beat === 1) {
+        const phase = ((t - b1End) * 0.65 + i * 0.33) % 1.0;
+        const sc = 0.85 + phase * 1.45;
+        const op = (1 - phase) * (0.45 + energy * 0.55);
+        ring.style.transform = `scale(${sc.toFixed(3)})`;
+        ring.style.opacity = op.toFixed(3);
+      } else {
+        ring.style.opacity = "0";
+      }
+    }
+
+    // --- BEAT 1 ANIMATION ---
+    if (beat === 0) {
+      const bt = t / b1End;
+      // QR laser sweeps cleanly up and down
+      const laserY = 12 + (0.5 - 0.5 * Math.cos(t * 3.8)) * 132;
+      document.getElementById("qrLaser").style.top = `${laserY.toFixed(1)}px`;
+      // Paid pill pops in at 45% of beat 1
+      const paidT = clamp((bt - 0.42) / 0.18, 0, 1);
+      const paidScale = easeOutBack(paidT);
+      const paidPill = document.getElementById("qrPaidPill");
+      paidPill.style.transform = `scale(${paidScale.toFixed(3)})`;
+      paidPill.style.opacity = clamp(paidT * 2, 0, 1).toFixed(3);
+      // UPI app icons staggered bounce
+      const chips = document.querySelectorAll("#upiRow .upi-chip");
+      chips.forEach((ch, idx) => {
+        const ct = clamp((bt - 0.12 - idx * 0.08) / 0.18, 0, 1);
+        const bob = Math.sin(t * 3.2 + idx * 0.9) * 3.5;
+        ch.style.transform = `translateY(${(lerp(24, 0, easeOutBack(ct)) + bob).toFixed(1)}px) scale(${easeOutCubic(ct).toFixed(3)})`;
+        ch.style.opacity = easeOutCubic(ct).toFixed(3);
+      });
+    }
+
+    // --- BEAT 2 ANIMATION ---
+    if (beat === 1) {
+      const b2Dur = b2End - b1End;
+      const localT = t - b1End;
+      const alerts = CFG.ui.alerts || [];
+      const slotDur = b2Dur / Math.max(1, alerts.length);
+      const alertIdx = Math.min(alerts.length - 1, Math.floor(localT / slotDur));
+      const slotLocal = localT - alertIdx * slotDur;
+      const al = alerts[alertIdx];
+
+      if (al) {
+        document.getElementById("notifAppBadge").textContent = al.badge;
+        document.getElementById("notifAppBadge").style.background = al.color;
+        document.getElementById("notifAppName").textContent = al.app;
+        document.getElementById("notifBody").textContent = al.title;
+        document.getElementById("voiceBigAmount").textContent = al.amount;
+        document.getElementById("voiceSpokenSub").textContent = al.sub;
+        document.getElementById("floatLeftText").textContent = `${al.amount} ${al.app}`;
+      }
+
+      // Heads-up notification spring drop
+      const dropT = clamp(slotLocal / 0.45, 0, 1);
+      const notifCard = document.getElementById("notifCard");
+      notifCard.style.transform = `translateY(${lerp(-90, 0, easeOutBack(dropT)).toFixed(1)}px)`;
+      notifCard.style.opacity = clamp(dropT * 2.2, 0, 1).toFixed(3);
+
+      // Amount pop scale
+      const amtPop = 1.0 + Math.sin(clamp(slotLocal / 0.45, 0, 1) * Math.PI) * 0.1;
+      document.getElementById("voiceBigAmount").style.transform = `scale(${amtPop.toFixed(3)})`;
+
+      // 13-bar real audio-RMS reactive equalizer
+      const eqBars = document.querySelectorAll("#eqBars .eq-bar");
+      eqBars.forEach((bar, i) => {
+        const wave = 0.5 + 0.5 * Math.sin(t * 11.0 + i * 0.65);
+        const centerWeight = 1.0 - Math.abs(i - 6) / 8.5;
+        const h = 10 + (energy * 0.8 + 0.2) * centerWeight * wave * 42;
+        bar.style.height = `${h.toFixed(1)}px`;
+      });
+    }
+
+    // --- BEAT 3 ANIMATION ---
+    if (beat === 2) {
+      const b3Dur = b3End - b2End;
+      const localT = t - b2End;
+      const bt = clamp(localT / b3Dur, 0, 1);
+      // Odometer tick up 0 -> 12,950
+      const curAmt = 12950 * easeOutCubic(clamp(bt / 0.42, 0, 1));
+      document.getElementById("odometerTotal").textContent = "+₹" + formatIndianInt(curAmt);
+      // Staggered dual bars grow up
+      const groups = document.querySelectorAll("#barsWrap .bar-group");
+      groups.forEach((grp, idx) => {
+        const gt = easeOutCubic(clamp((bt - 0.08 - idx * 0.055) / 0.28, 0, 1));
+        const bIn = grp.querySelector(".bar-in");
+        const bOut = grp.querySelector(".bar-out");
+        bIn.style.height = `${Math.max(4, parseFloat(bIn.dataset.h) * gt).toFixed(1)}px`;
+        bOut.style.height = `${Math.max(4, parseFloat(bOut.dataset.h) * gt).toFixed(1)}px`;
+      });
+      // No login pill slides up
+      const nlT = easeOutCubic(clamp((bt - 0.45) / 0.22, 0, 1));
+      const nl = document.getElementById("noLoginPill");
+      nl.style.transform = `translateY(${lerp(18, 0, nlT).toFixed(1)}px)`;
+      nl.style.opacity = nlT.toFixed(3);
+    }
+
+    // --- BEAT 4 ANIMATION ---
+    if (beat === 3) {
+      const b4Dur = D - b3End;
+      const localT = t - b3End;
+      const bt = clamp(localT / b4Dur, 0, 1);
+
+      const t1 = easeOutCubic(clamp((bt - 0.14) / 0.18, 0, 1));
+      document.getElementById("togThumb1").style.transform = `translateX(${(t1 * 20).toFixed(1)}px)`;
+      document.getElementById("togTrack1").style.background = t1 > 0.5 ? "#007A53" : "#CBD5E1";
+      document.getElementById("permCard1").className = t1 > 0.5 ? "perm-card done" : "perm-card";
+
+      const t2 = easeOutCubic(clamp((bt - 0.42) / 0.18, 0, 1));
+      document.getElementById("togThumb2").style.transform = `translateX(${(t2 * 20).toFixed(1)}px)`;
+      document.getElementById("togTrack2").style.background = t2 > 0.5 ? "#007A53" : "#CBD5E1";
+      document.getElementById("permCard2").className = t2 > 0.5 ? "perm-card done" : "perm-card";
+
+      // Continue CTA button pulse + tap ripple
+      const btn = document.getElementById("ctaDemoBtn");
+      const ripple = document.getElementById("ctaRipple");
+      if (bt > 0.65) {
+        const pulse = Math.sin((bt - 0.65) * 20);
+        btn.style.transform = `scale(${(1.0 + pulse * 0.03).toFixed(3)})`;
+        const rp = ((bt - 0.65) * 3.0) % 1.0;
+        ripple.style.transform = `scale(${(0.7 + rp * 1.9).toFixed(2)})`;
+        ripple.style.opacity = ((1 - rp) * 0.85).toFixed(3);
+      } else {
+        btn.style.transform = "scale(1)";
+        ripple.style.opacity = "0";
+      }
+    }
+
+    // 6. Synced bottom caption text
+    const caps = CFG.captions || [];
+    let activeCap = caps[caps.length - 1] || { text: "" };
+    for (let i = 0; i < caps.length; i++) {
+      if (t >= caps[i].start && t < caps[i].end) {
+        activeCap = caps[i];
+        break;
+      }
+    }
+    const capEl = document.getElementById("captionText");
+    if (capEl.textContent !== activeCap.text) {
+      capEl.textContent = activeCap.text;
+    }
+  };
+</script>
+</body>
+</html>

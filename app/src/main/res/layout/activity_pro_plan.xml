@@ -47,7 +47,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:padding="8dp"
                         android:text="@string/pro_restore"
-                        android:textColor="#CBD5E1"
+                        android:textColor="@color/ps_on_navy_secondary"
                         android:textSize="13sp" />
 
                     <TextView
@@ -88,7 +88,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_soundwave_brand"
-                            app:tint="#34D399" />
+                            app:tint="@color/ps_on_navy_accent" />
                     </FrameLayout>
 
                     <FrameLayout
@@ -104,7 +104,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_crown_star"
-                            app:tint="@android:color/white" />
+                            app:tint="@color/ps_pro_gold_on_badge" />
                     </FrameLayout>
                 </FrameLayout>
 
@@ -125,7 +125,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:gravity="center"
                     android:text="@string/pro_subtitle"
-                    android:textColor="#CBD5E1"
+                    android:textColor="@color/ps_on_navy_secondary"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -234,7 +234,7 @@
                         style="@style/Widget.PaySpeak.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         app:cardCornerRadius="20dp">
 
                         <LinearLayout
@@ -246,7 +246,7 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
@@ -303,11 +303,13 @@
                         android:background="@drawable/bg_pill_gold"
                         android:backgroundTint="@color/ps_pro_gold"
                         android:elevation="4dp"
+                        android:ellipsize="end"
                         android:fontFamily="@font/manrope_bold"
+                        android:maxLines="1"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="3dp"
                         android:text="@string/pro_save_badge"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/ps_pro_gold_on_badge"
                         android:textSize="10sp" />
                 </FrameLayout>
 
@@ -356,7 +358,8 @@
             android:id="@+id/btnProSubscribe"
             style="@style/Widget.PaySpeak.Button.Emerald"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:text="@string/pro_cta_trial" />
 
         <TextView

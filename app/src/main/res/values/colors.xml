@@ -64,6 +64,10 @@
     <color name="ps_navy_start">#0B132B</color>
     <color name="ps_navy_end">#16213E</color>
     <color name="ps_navy_inner_strip">#1E2B4B</color>
+    <color name="ps_on_navy_secondary">#CBD5E1</color>
+    <color name="ps_on_navy_muted">#94A3B8</color>
+    <color name="ps_on_navy_accent">#34D399</color>
+    <color name="ps_pro_gold_icon_bg">#3B2B0C</color>
     <color name="ps_emerald_start">#007A53</color>
     <color name="ps_emerald_end">#059669</color>
     <color name="ps_credit_green">#007A53</color>
@@ -72,6 +76,7 @@
     <color name="ps_debit_bg">#FFE4E6</color>
     <color name="ps_debit_soft_on_dark">#FDA4AF</color>
     <color name="ps_pro_gold">#D97706</color>
+    <color name="ps_pro_gold_on_badge">#FFFFFF</color>
     <color name="ps_pro_gold_bg">#FEF3C7</color>
     <color name="ps_pro_gold_text">#92400E</color>
 

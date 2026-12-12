@@ -36,6 +36,7 @@ import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
+import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import com.pp.payspeak.utils.StatementExporter
@@ -43,7 +44,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /**
  * Full Production Settings Menu (Stitch Screen 8):
@@ -90,6 +90,7 @@ class SettingsHomeFragment : Fragment() {
                 if (isAdded) rebuildMenu()
             }
         }
+        view.findViewById<LinearLayout>(R.id.llSettingsRoot)?.staggerVisibleChildren(stepDelayMs = 40L)
     }
 
     override fun onResume() {
@@ -102,7 +103,6 @@ class SettingsHomeFragment : Fragment() {
             tvProBannerCta.text = getString(R.string.settings_pro_upgrade_cta)
         }
         rebuildMenu()
-        view?.findViewById<LinearLayout>(R.id.llSettingsRoot)?.staggerVisibleChildren(stepDelayMs = 40L)
     }
 
     private fun rebuildMenu() {
@@ -116,7 +116,7 @@ class SettingsHomeFragment : Fragment() {
                 prefCard,
                 iconRes = R.drawable.ic_globe,
                 title = getString(R.string.settings_app_language),
-                pillText = prefs.getAppLanguage().displayName,
+                pillText = AppLocaleHelper.resolveAppLanguage(ctx, prefs).displayName,
                 pillIsEmerald = true
             ) {
                 AppLanguageBottomSheet.show(ctx) { rebuildMenu() }
@@ -158,7 +158,9 @@ class SettingsHomeFragment : Fragment() {
                 pillText = getString(if (allActive) R.string.settings_all_active else R.string.settings_needs_setup),
                 pillIsEmerald = allActive
             ) {
-                startActivity(Intent(ctx, SetupActivity::class.java))
+                startActivity(Intent(ctx, SetupActivity::class.java).apply {
+                    putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true)
+                })
             }
             addMenuRow(
                 protCard,
@@ -250,9 +252,10 @@ class SettingsHomeFragment : Fragment() {
     }
 
     private fun addSectionHeader(label: String) {
+        val ctx = requireContext()
         val dp = resources.displayMetrics.density
-        llMenuContainer.addView(TextView(requireContext()).apply {
-            text = label.uppercase(Locale.getDefault())
+        llMenuContainer.addView(TextView(ctx).apply {
+            text = label.uppercase(AppLocaleHelper.activeLocale(ctx))
             textSize = 11f
             letterSpacing = 0.07f
             typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
@@ -386,17 +389,8 @@ class SettingsHomeFragment : Fragment() {
         return "${formatMinutes(prefs.getQuietHoursStartMinutes())}–${formatMinutes(prefs.getQuietHoursEndMinutes())}"
     }
 
-    private fun formatMinutes(totalMin: Int): String {
-        val h24 = (totalMin / 60) % 24
-        val m = totalMin % 60
-        val amPm = if (h24 < 12) "AM" else "PM"
-        val h12 = when {
-            h24 == 0 -> 12
-            h24 > 12 -> h24 - 12
-            else -> h24
-        }
-        return String.format(Locale.US, "%d:%02d %s", h12, m, amPm)
-    }
+    private fun formatMinutes(totalMin: Int): String =
+        AppLocaleHelper.formatClockMinutes(requireContext(), totalMin)
 
     private fun showAppearancePicker() {
         val options = arrayOf(
@@ -604,8 +598,13 @@ class SettingsHomeFragment : Fragment() {
                         Toast.makeText(ctx, R.string.settings_nothing_to_share, Toast.LENGTH_SHORT).show()
                         return@launch
                     }
+                    val stmtLabels = AppLocaleHelper.statementLabels(ctx)
                     if (which == 0) {
-                        val summary = StatementExporter.buildTextSummary(all, getString(R.string.share_summary_header))
+                        val summary = StatementExporter.buildTextSummary(
+                            all,
+                            getString(R.string.share_summary_header),
+                            stmtLabels
+                        )
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, summary)
@@ -613,7 +612,7 @@ class SettingsHomeFragment : Fragment() {
                         runCatching { startActivity(Intent.createChooser(intent, getString(R.string.settings_share_summary))) }
                     } else {
                         val csvIntent = withContext(Dispatchers.IO) {
-                            StatementExporter.exportCsvAndCreateShareIntent(ctx, all)
+                            StatementExporter.exportCsvAndCreateShareIntent(ctx, all, stmtLabels)
                         }
                         runCatching { startActivity(Intent.createChooser(csvIntent, getString(R.string.export_option_csv))) }
                     }
@@ -633,12 +632,13 @@ class SettingsHomeFragment : Fragment() {
             .setItems(options) { _, which ->
                 if (which == 0) {
                     val digits = BuildConfig.SUPPORT_WHATSAPP.filter { it.isDigit() }
-                    val msg = Uri.encode("Hi PaySpeak Support (v${BuildConfig.VERSION_NAME}, ${Build.MANUFACTURER} ${Build.MODEL}): ")
-                    val uri = Uri.parse("https://wa.me/$digits?text=$msg")
+                    val prefill = "${getString(R.string.support_whatsapp_prefill)} (v${BuildConfig.VERSION_NAME}, ${Build.MANUFACTURER} ${Build.MODEL}): "
+                    val uri = Uri.parse("https://wa.me/$digits?text=${Uri.encode(prefill)}")
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                 } else {
-                    val body = "\n\n---\nApp: PaySpeak ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-                    val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode("PaySpeak Support")}&body=${Uri.encode(body)}")
+                    val subject = getString(R.string.support_email_subject)
+                    val body = "\n\n---\nApp: ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+                    val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
                     runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
                 }
             }

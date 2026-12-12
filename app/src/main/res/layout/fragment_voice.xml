@@ -131,11 +131,13 @@
 
                 <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="34dp"
                     android:background="@drawable/bg_pill_mint"
                     android:fontFamily="@font/inter_semibold"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
                     android:text="@string/voice_change_languages"
                     android:textColor="@color/md_theme_secondary"
                     android:textSize="12sp" />
@@ -172,41 +174,64 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_search_pill"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="4dp">
 
                     <TextView
                         android:id="@+id/pillAnnounceCredit"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="32dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="6dp"
                         android:text="@string/txn_type_received"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:id="@+id/pillAnnounceDebit"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="32dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="6dp"
                         android:text="@string/txn_type_sent"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:id="@+id/pillAnnounceBoth"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="32dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="6dp"
                         android:text="@string/announce_mode_both"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform" />
                 </LinearLayout>
 
                 <!-- Notification Sound Chime -->
@@ -356,10 +381,10 @@
                     android:id="@+id/sliderSpeed"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="0.1"
-                    android:value="1.0"
-                    android:valueFrom="0.5"
-                    android:valueTo="2.0"
+                    android:stepSize="1.0"
+                    android:value="10.0"
+                    android:valueFrom="5.0"
+                    android:valueTo="20.0"
                     app:thumbColor="@color/md_theme_secondary"
                     app:trackColorActive="@color/md_theme_secondary" />
 

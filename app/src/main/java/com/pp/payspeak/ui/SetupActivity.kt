@@ -10,6 +10,7 @@ import android.transition.TransitionSet
 import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,6 +50,11 @@ class SetupActivity : AppCompatActivity() {
     // Set true when user taps the OEM autostart button; cleared in onResume after acknowledging.
     // Prevents falsely marking OEM autostart as granted on first screen load.
     private var pendingOemAck = false
+    private var launchedFromSettings = false
+
+    companion object {
+        const val EXTRA_FROM_SETTINGS = "extra_from_settings"
+    }
 
     // Computed dynamically so it reflects whether the OEM card is included
     private val totalPermissions get() = cards.size
@@ -88,6 +94,7 @@ class SetupActivity : AppCompatActivity() {
         setContentView(R.layout.activity_setup)
 
         preferenceManager = PreferenceManager(this)
+        launchedFromSettings = intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false)
 
         initViews()
 
@@ -141,6 +148,11 @@ class SetupActivity : AppCompatActivity() {
         setupScrollView = findViewById(R.id.setupScrollView)
         tvSetupProgress = findViewById(R.id.tvSetupProgress)
         llScrollContent = findViewById(R.id.llScrollContent)
+        val btnBack = findViewById<ImageButton>(R.id.btnSetupBack)
+        if (launchedFromSettings) {
+            btnBack.visibility = View.VISIBLE
+            btnBack.setOnClickListener { finish() }
+        }
     }
 
     private fun buildCards() {
@@ -405,9 +417,11 @@ class SetupActivity : AppCompatActivity() {
                 )
             }
         }
-        startActivity(Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        })
+        if (!launchedFromSettings) {
+            startActivity(Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            })
+        }
         finish()
     }
 

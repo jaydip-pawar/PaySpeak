@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.pp.payspeak.R
@@ -39,10 +40,11 @@ class SetupReminderWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val locCtx = ContextCompat.getContextForLanguage(appContext)
         val notification = NotificationCompat.Builder(appContext, SETUP_REMINDER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notifications_active)
-            .setContentTitle(appContext.getString(R.string.setup_reminder_notif_title))
-            .setContentText(appContext.getString(R.string.setup_reminder_notif_text))
+            .setContentTitle(locCtx.getString(R.string.setup_reminder_notif_title))
+            .setContentText(locCtx.getString(R.string.setup_reminder_notif_text))
             .setContentIntent(tapIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

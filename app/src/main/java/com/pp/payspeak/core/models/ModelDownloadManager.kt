@@ -3,10 +3,13 @@ package com.pp.payspeak.core.models
 import android.content.Context
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.utils.DebugLogger
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -65,10 +68,26 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     private val modelsRootDir: File = File(appContext.filesDir, "payspeak_models").apply { mkdirs() }
+    private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val statesMap = HashMap<String, MutableStateFlow<ModelInstallState>>()
     private val manifestOverrides = HashMap<String, RemoteArtifactManifestEntry>()
     private val pauseFlags = ConcurrentHashMap<String, AtomicBoolean>()
     private val activeDownloads = ConcurrentHashMap<String, Boolean>()
+
+    /**
+     * Launches a download on a process-wide scope so navigating between Activities/Tabs
+     * (e.g. leaving LanguageStartActivity or VoiceFragment) never cancels in-flight voice packs.
+     */
+    fun enqueueDownload(
+        artifactId: String,
+        forceUpdate: Boolean = false,
+        onFinished: ((Boolean) -> Unit)? = null
+    ) {
+        downloadScope.launch {
+            val ok = downloadArtifact(artifactId, forceUpdate)
+            onFinished?.invoke(ok)
+        }
+    }
 
     fun stateFlowFor(artifactId: String): StateFlow<ModelInstallState> {
         synchronized(statesMap) {

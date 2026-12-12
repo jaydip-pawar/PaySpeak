@@ -1,5 +1,6 @@
 package com.pp.payspeak.ui
 
+import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
@@ -16,6 +17,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -34,9 +36,11 @@ import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.ui.components.PaymentAppIconView
 import com.pp.payspeak.ui.components.TransactionDetailBottomSheet
+import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -83,7 +87,18 @@ class HomeFragment : Fragment() {
     private var pulseAnimator: ObjectAnimator? = null
     private val dismissedIndices = mutableSetOf<Int>()
     private var pendingOemAck = false
+    private var observedStartOfDay: Long = 0L
+    private var ledgerJobs: List<Job> = emptyList()
     private val enLangMgr = LanguageManager().apply { setLanguage(Language.ENGLISH) }
+
+    private val smsPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        if (isAdded) {
+            updatePermissionCards()
+            updateStatusCard()
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_home, container, false)
@@ -106,6 +121,9 @@ class HomeFragment : Fragment() {
             OemAutoStartHelper.acknowledge(requireContext())
         }
         dismissedIndices.clear()
+        if (observedStartOfDay != CurrencyFormatter.startOfTodayMillis()) {
+            observeLedger()
+        }
         updatePermissionCards()
         updateStatusCard()
     }
@@ -157,19 +175,26 @@ class HomeFragment : Fragment() {
             runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         }
         chipSms.setOnClickListener {
-            runCatching {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.parse("package:${requireContext().packageName}")
-                })
+            val ctx = requireContext()
+            if (!PermissionStatusHelper.isSmsGranted(ctx)) {
+                smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+            } else {
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:${ctx.packageName}")
+                    })
+                }
             }
         }
     }
 
     private fun observeLedger() {
+        ledgerJobs.forEach { it.cancel() }
         val dao = PaySpeakDatabase.getInstance(requireContext()).announcedPaymentDao()
         val startOfDay = CurrencyFormatter.startOfTodayMillis()
+        observedStartOfDay = startOfDay
 
-        viewLifecycleOwner.lifecycleScope.launch {
+        val job1 = viewLifecycleOwner.lifecycleScope.launch {
             combine(
                 dao.observeTodayTotalPaise(startOfDay),
                 dao.observeTodayCount(startOfDay)
@@ -181,7 +206,7 @@ class HomeFragment : Fragment() {
                 }
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
+        val job2 = viewLifecycleOwner.lifecycleScope.launch {
             combine(
                 dao.observeTodayDebitTotalPaise(startOfDay),
                 dao.observeTodayDebitCount(startOfDay)
@@ -195,7 +220,7 @@ class HomeFragment : Fragment() {
                 }
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
+        val job3 = viewLifecycleOwner.lifecycleScope.launch {
             dao.observeRecentPayments(5).collectLatest { recentList ->
                 if (recentList.isEmpty()) {
                     llRecentTransactions.visibility = View.GONE
@@ -213,6 +238,7 @@ class HomeFragment : Fragment() {
                 }
             }
         }
+        ledgerJobs = listOf(job1, job2, job3)
     }
 
     private fun bindCleanPaymentRow(row: View, payment: AnnouncedPayment) {
@@ -224,8 +250,9 @@ class HomeFragment : Fragment() {
 
         row.findViewById<PaymentAppIconView>(R.id.ivPaymentAppIcon).bind(payment.appName, payment.sourcePackage)
         row.findViewById<TextView>(R.id.tvPaymentSender).text = senderLabel
+        val timeLabels = AppLocaleHelper.relativeTimeLabels(ctx)
         row.findViewById<TextView>(R.id.tvPaymentMeta).text =
-            "$appLabel · ${CurrencyFormatter.formatTimestamp(payment.timestamp)}"
+            "$appLabel · ${CurrencyFormatter.formatTimestamp(payment.timestamp, labels = timeLabels)}"
 
         val tvAmt = row.findViewById<TextView>(R.id.tvPaymentAmount)
         tvAmt.text = "${if (isDebit) "-" else "+"}${CurrencyFormatter.formatRupees(payment.amount)}"

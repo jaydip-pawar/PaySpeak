@@ -25,8 +25,10 @@ import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.services.SetupReminderWorker
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
@@ -69,8 +71,12 @@ class MainActivity : AppCompatActivity() {
                 appHeader.paddingEnd,
                 appHeader.paddingBottom
             )
-            bottomNavView.setPadding(0, 0, 0, systemBars.bottom)
             insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNavView) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
+            WindowInsetsCompat.CONSUMED
         }
 
         bottomNav = bottomNavView
@@ -84,7 +90,7 @@ class MainActivity : AppCompatActivity() {
 
         btnHeaderLang.setOnClickListener {
             AppLanguageBottomSheet.show(this) { lang ->
-                tvHeaderLangCode.text = lang.code.uppercase()
+                tvHeaderLangCode.text = lang.code.uppercase(Locale.US)
             }
         }
         btnHeaderPro.setOnClickListener {
@@ -137,7 +143,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        tvHeaderLangCode.text = preferenceManager.getAppLanguage().code.uppercase()
+        tvHeaderLangCode.text = AppLocaleHelper.resolveAppLanguage(this, preferenceManager).code.uppercase(Locale.US)
         btnHeaderPro.visibility = if (preferenceManager.isProActive()) View.GONE else View.VISIBLE
         PaymentAnnouncerController.getInstance(this).warmUp()
         if (isNotificationListenerGranted()) {

@@ -44,13 +44,25 @@ data class PeriodAnalyticsSummary(
     val appShares: List<AppShareBreakdown>
 )
 
+data class ChartAxisLabels(
+    val todaySlots: List<String> = listOf("12a", "4a", "8a", "12p", "4p", "8p"),
+    val weekDays: List<String> = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+    val monthWeeks: List<String> = listOf("W1", "W2", "W3", "W4", "W5"),
+    val yearMonths: List<String> = listOf("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
+)
+
 /**
  * Pure-Kotlin transaction analytics engine powering Today / Week / Month / Year filtering,
  * dual Received+Sent bar chart bucketing, and Payment App Donut breakdown.
  */
 object AnalyticsAggregator {
 
-    fun buildWindow(period: AnalyticsPeriod, offset: Int, nowMs: Long = System.currentTimeMillis()): PeriodWindow {
+    fun buildWindow(
+        period: AnalyticsPeriod,
+        offset: Int,
+        nowMs: Long = System.currentTimeMillis(),
+        locale: Locale = Locale.getDefault()
+    ): PeriodWindow {
         val cal = Calendar.getInstance().apply { timeInMillis = nowMs }
         cal.set(Calendar.HOUR_OF_DAY, 0)
         cal.set(Calendar.MINUTE, 0)
@@ -64,8 +76,8 @@ object AnalyticsAggregator {
                 cal.add(Calendar.DAY_OF_YEAR, 1)
                 val end = cal.timeInMillis
                 val label = when (offset) {
-                    0 -> SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(start))
-                    else -> SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(Date(start))
+                    0 -> SimpleDateFormat("d MMM yyyy", locale).format(Date(start))
+                    else -> SimpleDateFormat("EEE, d MMM", locale).format(Date(start))
                 }
                 PeriodWindow(period, offset, start, end, label)
             }
@@ -77,7 +89,7 @@ object AnalyticsAggregator {
                 val start = cal.timeInMillis
                 val endCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 7) }
                 val displayEnd = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 6) }
-                val fmt = SimpleDateFormat("d MMM", Locale.getDefault())
+                val fmt = SimpleDateFormat("d MMM", locale)
                 val label = "${fmt.format(Date(start))} – ${fmt.format(Date(displayEnd.timeInMillis))}"
                 PeriodWindow(period, offset, start, endCal.timeInMillis, label)
             }
@@ -86,7 +98,7 @@ object AnalyticsAggregator {
                 cal.add(Calendar.MONTH, offset)
                 val start = cal.timeInMillis
                 val endCal = (cal.clone() as Calendar).apply { add(Calendar.MONTH, 1) }
-                val label = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(start))
+                val label = SimpleDateFormat("MMMM yyyy", locale).format(Date(start))
                 PeriodWindow(period, offset, start, endCal.timeInMillis, label)
             }
             AnalyticsPeriod.YEAR -> {
@@ -95,7 +107,7 @@ object AnalyticsAggregator {
                 cal.add(Calendar.YEAR, offset)
                 val start = cal.timeInMillis
                 val endCal = (cal.clone() as Calendar).apply { add(Calendar.YEAR, 1) }
-                val label = SimpleDateFormat("yyyy", Locale.getDefault()).format(Date(start))
+                val label = SimpleDateFormat("yyyy", locale).format(Date(start))
                 PeriodWindow(period, offset, start, endCal.timeInMillis, label)
             }
         }
@@ -104,7 +116,8 @@ object AnalyticsAggregator {
     fun summarize(
         window: PeriodWindow,
         payments: List<AnnouncedPayment>,
-        bankSmsLabel: String
+        bankSmsLabel: String,
+        axisLabels: ChartAxisLabels = ChartAxisLabels()
     ): PeriodAnalyticsSummary {
         val valid = payments.filter { !it.reportedFalse && it.timestamp >= window.startMs && it.timestamp < window.endMs }
         val credits = valid.filter { it.resolvedType() == TransactionType.CREDIT }
@@ -114,7 +127,7 @@ object AnalyticsAggregator {
         val debitTotal = debits.sumOf { it.amount }
         val avgCredit = if (credits.isNotEmpty()) creditTotal / credits.size else 0L
 
-        val buckets = buildBuckets(window, valid)
+        val buckets = buildBuckets(window, valid, axisLabels)
         val shareSource = if (credits.isNotEmpty()) credits else valid
         val shares = buildAppShares(shareSource, bankSmsLabel)
 
@@ -131,11 +144,15 @@ object AnalyticsAggregator {
         )
     }
 
-    private fun buildBuckets(window: PeriodWindow, items: List<AnnouncedPayment>): List<BarChartBucket> {
+    private fun buildBuckets(
+        window: PeriodWindow,
+        items: List<AnnouncedPayment>,
+        axisLabels: ChartAxisLabels
+    ): List<BarChartBucket> {
         val cal = Calendar.getInstance()
         return when (window.period) {
             AnalyticsPeriod.TODAY -> {
-                val labels = listOf("12a", "4a", "8a", "12p", "4p", "8p")
+                val labels = axisLabels.todaySlots
                 val cTotals = LongArray(6)
                 val dTotals = LongArray(6)
                 val cCounts = IntArray(6)
@@ -152,7 +169,7 @@ object AnalyticsAggregator {
                 labels.indices.map { i -> BarChartBucket(labels[i], cTotals[i], dTotals[i], cCounts[i], dCounts[i]) }
             }
             AnalyticsPeriod.WEEK -> {
-                val labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+                val labels = axisLabels.weekDays
                 val cTotals = LongArray(7)
                 val dTotals = LongArray(7)
                 val cCounts = IntArray(7)
@@ -168,7 +185,7 @@ object AnalyticsAggregator {
                 labels.indices.map { i -> BarChartBucket(labels[i], cTotals[i], dTotals[i], cCounts[i], dCounts[i]) }
             }
             AnalyticsPeriod.MONTH -> {
-                val labels = listOf("W1", "W2", "W3", "W4", "W5")
+                val labels = axisLabels.monthWeeks
                 val cTotals = LongArray(5)
                 val dTotals = LongArray(5)
                 val cCounts = IntArray(5)
@@ -186,7 +203,7 @@ object AnalyticsAggregator {
                 (0 until usedCount).map { i -> BarChartBucket(labels[i], cTotals[i], dTotals[i], cCounts[i], dCounts[i]) }
             }
             AnalyticsPeriod.YEAR -> {
-                val labels = listOf("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
+                val labels = axisLabels.yearMonths
                 val cTotals = LongArray(12)
                 val dTotals = LongArray(12)
                 val cCounts = IntArray(12)

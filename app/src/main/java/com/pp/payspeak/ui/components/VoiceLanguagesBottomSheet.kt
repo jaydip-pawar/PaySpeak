@@ -213,15 +213,17 @@ object VoiceLanguagesBottomSheet {
 
     private fun launchDownload(
         context: Context,
-        scope: LifecycleCoroutineScope,
+        @Suppress("UNUSED_PARAMETER") scope: LifecycleCoroutineScope,
         downloadManager: ModelDownloadManager,
         artifact: ModelArtifact
     ) {
-        scope.launch {
-            val ok = downloadManager.downloadArtifact(artifact.id)
+        val appCtx = context.applicationContext
+        downloadManager.enqueueDownload(artifact.id) { ok ->
             val finalState = downloadManager.stateFlowFor(artifact.id).value
             if (!ok && finalState is ModelInstallState.Failed) {
-                Toast.makeText(context, R.string.pack_download_error_friendly, Toast.LENGTH_SHORT).show()
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    Toast.makeText(appCtx, R.string.pack_download_error_friendly, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

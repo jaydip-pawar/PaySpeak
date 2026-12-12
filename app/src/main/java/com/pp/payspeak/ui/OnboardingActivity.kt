@@ -76,6 +76,10 @@ class OnboardingActivity : AppCompatActivity() {
 
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
+                PaymentAnnouncerController.getInstance(this@OnboardingActivity).stopPreviews()
+                if (position != 0) {
+                    pauseStep1Video()
+                }
                 updateProgressBar(position)
                 btnAction.text = when (position) {
                     2 -> getString(R.string.onboarding_start_listening)
@@ -120,14 +124,41 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        PaymentAnnouncerController.getInstance(this).stopPreviews()
+    }
+
+    override fun onDestroy() {
+        PaymentAnnouncerController.getInstance(this).stopPreviews()
+        super.onDestroy()
+    }
+
+    private fun pauseStep1Video() {
+        supportFragmentManager.fragments.filterIsInstance<OnboardingVideoFragment>().forEach {
+            it.pauseVideoForVoiceHelp()
+        }
+    }
+
     private fun speakCurrentStepHelp() {
-        val text = when (viewPager.currentItem) {
-            0 -> getString(R.string.onboarding_voice_help_step1)
-            1 -> getString(R.string.onboarding_voice_help_step2)
-            else -> getString(R.string.onboarding_voice_help_step3)
+        if (viewPager.currentItem == 0) {
+            pauseStep1Video()
+        }
+        val (text, enFallback) = when (viewPager.currentItem) {
+            0 -> getString(R.string.onboarding_voice_help_step1) to
+                "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
+            1 -> getString(R.string.onboarding_voice_help_step2) to
+                "Allow payment alert access so PaySpeak can read incoming payment alerts and speak the exact amount right away."
+            else -> getString(R.string.onboarding_voice_help_step3) to
+                "Tap the green play button to hear a sample payment announcement, then tap Start Listening."
         }
         val langCode = prefs.getLanguage().code
-        PaymentAnnouncerController.getInstance(this).speakPreview(text, langCode)
+        PaymentAnnouncerController.getInstance(this).speakPreview(
+            text = text,
+            languageCode = langCode,
+            englishFallbackText = enFallback,
+            playChime = false
+        )
     }
 
     private fun completeOnboardingAndEnterApp() {

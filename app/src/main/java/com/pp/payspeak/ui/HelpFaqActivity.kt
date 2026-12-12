@@ -142,8 +142,9 @@ class HelpFaqActivity : AppCompatActivity() {
             ).apply { topMargin = (12 * dp).toInt() }
             applySpringPress()
             setOnClickListener {
-                val body = "\n\n---\nApp: PaySpeak ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-                val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode("PaySpeak Support")}&body=${Uri.encode(body)}")
+                val subject = getString(R.string.support_email_subject)
+                val body = "\n\n---\nApp: ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+                val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
                 runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
             }
         }

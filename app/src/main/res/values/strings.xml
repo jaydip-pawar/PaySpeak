@@ -32,7 +32,7 @@
     <string name="onboarding_video_cap_4">“Tap Continue below and allow 2 quick permissions!”</string>
     <string name="onboarding_trust_loud">Loud Voice</string>
     <string name="onboarding_trust_no_login">No Login</string>
-    <string name="onboarding_trust_private">100% Private</string>
+    <string name="onboarding_trust_private" formatted="false">100% Private</string>
     <string name="onboarding_voice_help_step1">Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.</string>
     <string name="onboarding_voice_help_step2">Allow notification access and background running so PaySpeak never misses any payment even when your screen is off.</string>
     <string name="onboarding_voice_help_step3">You are all set! Tap the green Play button to hear a sample payment announcement, then tap Start Listening.</string>
@@ -310,6 +310,30 @@
 
     <string name="privacy_summary_body">PaySpeak Privacy Promise\n\n• No Login Required: Use PaySpeak without creating an account or sharing your phone number.\n\n• On-Device Payment History: All received and sent payment records stay strictly inside your phone\'s private storage.\n\n• Masked Accuracy Feedback: Only when you report a false or missed alert, account numbers, phone numbers, OTPs, and UPI IDs are automatically hidden before sharing.\n\n• Contact &amp; Support: support@payspeak.in</string>
     <string name="privacy_open_full_policy">Open Full Privacy Policy</string>
+
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago_fmt">%dm ago</string>
+    <string name="time_today_fmt">Today, %s</string>
+    <string name="time_yesterday_fmt">Yesterday, %s</string>
+    <string name="chart_week_prefix">W</string>
+    <string name="chart_slot_0">12a</string>
+    <string name="chart_slot_4">4a</string>
+    <string name="chart_slot_8">8a</string>
+    <string name="chart_slot_12">12p</string>
+    <string name="chart_slot_16">4p</string>
+    <string name="chart_slot_20">8p</string>
+    <string name="statement_today_received">Today Received: +%1$s (%2$d)</string>
+    <string name="statement_today_sent">Today Sent: -%1$s (%2$d)</string>
+    <string name="statement_all_received">All-Time Received: +%1$s (%2$d)</string>
+    <string name="statement_all_sent">All-Time Sent: -%1$s (%2$d)</string>
+    <string name="voice_downloading_inline">Downloading %s voice…</string>
+    <string name="walkthrough_autostart_step1">Find PaySpeak in the Autostart list</string>
+    <string name="walkthrough_autostart_step2">Turn Autostart ON so alerts stay active</string>
+    <string name="walkthrough_autostart_step3">Press Back to return to PaySpeak</string>
+    <string name="support_email_subject">PaySpeak Support</string>
+    <string name="support_whatsapp_prefill">Hi PaySpeak Support</string>
+    <string name="onboarding_play_pause_cd">Play or pause guide video</string>
+    <string name="onboarding_mute_cd">Mute or unmute guide video</string>
 
     <string name="cancel">Cancel</string>
 </resources>

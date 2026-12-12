@@ -67,12 +67,18 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     init {
-        syncPreferencesToEngines()
+        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines() }
         rawPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
     }
 
     fun warmUp() {
-        syncPreferencesToEngines()
+        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines() }
+    }
+
+    fun hasVoicePackFor(languageCode: String): Boolean = speechEngine.hasVoicePackFor(languageCode)
+
+    fun stopPreviews() {
+        speechEngine.stopPreviews()
     }
 
     private fun syncPreferencesToEngines() {
@@ -143,20 +149,44 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
-    fun speakPreview(text: String, languageCode: String, onComplete: (() -> Unit)? = null) {
-        syncPreferencesToEngines()
-        speechEngine.announcePayment(
-            announcement = text,
-            language = languageCode,
-            speakerKey = preferenceManager.getVoiceSpeaker(languageCode),
-            playChime = true,
-            onComplete = onComplete
-        )
+    fun speakPreview(
+        text: String,
+        languageCode: String,
+        englishFallbackText: String? = null,
+        playChime: Boolean = true,
+        onComplete: (() -> Unit)? = null
+    ) {
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            val hasRequested = speechEngine.hasVoicePackFor(languageCode)
+            val (effectiveText, effectiveLang) = if (hasRequested) {
+                text to languageCode
+            } else {
+                val safeText = englishFallbackText
+                    ?: if (com.pp.payspeak.core.speech.PhoneticG2p.containsIndicScript(text)) {
+                        "Received 500 rupees on PhonePe"
+                    } else {
+                        text
+                    }
+                safeText to com.pp.payspeak.core.language.Language.ENGLISH.code
+            }
+            speechEngine.announcePayment(
+                announcement = effectiveText,
+                language = effectiveLang,
+                speakerKey = preferenceManager.getVoiceSpeaker(effectiveLang),
+                playChime = playChime,
+                interruptPrevious = true,
+                isPreview = true,
+                onComplete = onComplete
+            )
+        }
     }
 
     fun previewChime(chime: com.pp.payspeak.core.speech.ChimeSound) {
-        syncPreferencesToEngines()
-        speechEngine.previewChime(chime)
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            speechEngine.previewChime(chime)
+        }
     }
 
     private fun wasRecentlyAnnouncedByNotification(amount: Long, smsUtrs: Set<String>): Boolean {

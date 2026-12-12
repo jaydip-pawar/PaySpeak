@@ -33,6 +33,7 @@ import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PaymentAppIconView
 import com.pp.payspeak.ui.components.RevenueBarChartView
 import com.pp.payspeak.ui.components.TransactionDetailBottomSheet
+import com.pp.payspeak.utils.AppLocaleHelper
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -110,6 +111,7 @@ class ActivityFragment : Fragment() {
         adapter = PaymentHistoryAdapter(
             bankSmsLabel = getString(R.string.payment_bank_sms),
             bankTransferLabel = getString(R.string.payment_bank_transfer),
+            timeLabels = AppLocaleHelper.relativeTimeLabels(ctx),
             onRowClick = { payment, appLabel ->
                 TransactionDetailBottomSheet.show(ctx, viewLifecycleOwner.lifecycleScope, payment, appLabel)
             },
@@ -237,12 +239,18 @@ class ActivityFragment : Fragment() {
 
     private fun renderPeriod(animateCharts: Boolean) {
         val ctx = requireContext()
-        val window = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset)
+        val locale = AppLocaleHelper.activeLocale(ctx)
+        val window = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset, locale = locale)
         tvPeriodLabel.text = window.label
         btnPeriodNext.alpha = if (periodOffset < 0) 1.0f else 0.3f
         btnPeriodNext.isEnabled = periodOffset < 0
 
-        val summary = AnalyticsAggregator.summarize(window, allPayments, getString(R.string.payment_bank_sms))
+        val summary = AnalyticsAggregator.summarize(
+            window = window,
+            payments = allPayments,
+            bankSmsLabel = getString(R.string.payment_bank_sms),
+            axisLabels = AppLocaleHelper.chartAxisLabels(ctx)
+        )
         tvCredit.setAmountPaise(summary.creditTotalPaise, prefix = "+", animate = animateCharts)
         tvDebit.setAmountPaise(summary.debitTotalPaise, prefix = "-", animate = animateCharts)
         tvCreditCount.text = getString(R.string.home_in_count_pill, summary.creditCount)
@@ -312,21 +320,33 @@ class ActivityFragment : Fragment() {
     }
 
     private fun renderFilteredList(
-        startMs: Long = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset).startMs,
-        endMs: Long = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset).endMs
+        startMs: Long? = null,
+        endMs: Long? = null
     ) {
-        val q = searchQuery.lowercase()
+        val ctx = requireContext()
+        val locale = AppLocaleHelper.activeLocale(ctx)
+        val resolvedStart: Long
+        val resolvedEnd: Long
+        if (startMs != null && endMs != null) {
+            resolvedStart = startMs
+            resolvedEnd = endMs
+        } else {
+            val w = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset, locale = locale)
+            resolvedStart = w.startMs
+            resolvedEnd = w.endMs
+        }
+        val q = searchQuery.lowercase(locale)
         val filtered = allPayments.filter { p ->
-            val inPeriod = p.timestamp >= startMs && p.timestamp < endMs
+            val inPeriod = p.timestamp >= resolvedStart && p.timestamp < resolvedEnd
             val matchesType = when (typeFilter) {
                 TypeFilter.ALL -> true
                 TypeFilter.RECEIVED -> p.resolvedType() == TransactionType.CREDIT
                 TypeFilter.SENT -> p.resolvedType() == TransactionType.DEBIT
             }
             val matchesQuery = q.isEmpty() ||
-                p.sender.lowercase().contains(q) ||
-                p.appName.lowercase().contains(q) ||
-                CurrencyFormatter.formatRupees(p.amount).lowercase().contains(q)
+                p.sender.lowercase(locale).contains(q) ||
+                p.appName.lowercase(locale).contains(q) ||
+                CurrencyFormatter.formatRupees(p.amount).lowercase(locale).contains(q)
             inPeriod && matchesType && matchesQuery
         }
 

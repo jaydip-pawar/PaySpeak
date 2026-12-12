@@ -1,7 +1,9 @@
 package com.pp.payspeak.core.language
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class CurrencyFormatterTest {
 
@@ -12,5 +14,22 @@ class CurrencyFormatterTest {
         assertEquals("₹1,250.50", CurrencyFormatter.formatRupees(125050L))
         assertEquals("₹1,25,000", CurrencyFormatter.formatRupees(12_500_000L))
         assertEquals("₹2,50,00,000.05", CurrencyFormatter.formatRupees(2_500_000_005L))
+    }
+
+    @Test
+    fun `formats relative timestamps using localized RelativeTimeLabels`() {
+        val mrLabels = RelativeTimeLabels(
+            justNow = "आत्ताच",
+            minutesAgoFmt = "%d मिनिटांपूर्वी",
+            todayFmt = "आज, %s",
+            yesterdayFmt = "काल, %s",
+            locale = Locale.forLanguageTag("mr")
+        )
+        val now = System.currentTimeMillis()
+        assertEquals("आत्ताच", CurrencyFormatter.formatTimestamp(now - 5_000L, nowMs = now, labels = mrLabels))
+        val fiveMinAgo = CurrencyFormatter.formatTimestamp(now - 5 * 60_000L, nowMs = now, labels = mrLabels)
+        assertTrue("Expected Marathi minutes-ago string, got: $fiveMinAgo", fiveMinAgo.endsWith("मिनिटांपूर्वी"))
+        val yesterday = CurrencyFormatter.startOfTodayMillis(now) - 3_600_000L
+        assertTrue(CurrencyFormatter.formatTimestamp(yesterday, nowMs = now, labels = mrLabels).startsWith("काल, "))
     }
 }

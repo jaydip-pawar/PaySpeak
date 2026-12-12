@@ -21,7 +21,7 @@ class OnboardingVideoFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val ctx = requireContext()
         val prefs = PreferenceManager(ctx)
-        val langCode = prefs.getAppLanguage().code
+        val langCode = com.pp.payspeak.utils.AppLocaleHelper.resolveAppLanguage(ctx, prefs).code
 
         videoCard = view.findViewById(R.id.videoPresenterCard)
         val captions = listOf(
@@ -32,10 +32,16 @@ class OnboardingVideoFragment : Fragment() {
         )
         videoCard?.startForLanguage(langCode, captions) {
             PaymentAnnouncerController.getInstance(ctx).speakPreview(
-                getString(R.string.onboarding_voice_help_step1),
-                prefs.getLanguage().code
+                text = getString(R.string.onboarding_voice_help_step1),
+                languageCode = prefs.getLanguage().code,
+                englishFallbackText = "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly.",
+                playChime = false
             )
         }
+    }
+
+    fun pauseVideoForVoiceHelp() {
+        videoCard?.pausePlayback()
     }
 
     override fun onPause() {

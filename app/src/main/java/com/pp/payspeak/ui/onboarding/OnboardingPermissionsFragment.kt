@@ -101,9 +101,9 @@ class OnboardingPermissionsFragment : Fragment() {
                 context = requireContext(),
                 iconRes = R.drawable.ic_bolt,
                 title = getString(R.string.setup_autostart_title),
-                step1 = getString(R.string.walkthrough_notif_step1),
-                step2 = getString(R.string.walkthrough_notif_step2),
-                step3 = getString(R.string.walkthrough_notif_step3),
+                step1 = getString(R.string.walkthrough_autostart_step1),
+                step2 = getString(R.string.walkthrough_autostart_step2),
+                step3 = getString(R.string.walkthrough_autostart_step3),
                 buttonLabel = getString(R.string.walkthrough_open_settings)
             ) {
                 pendingOemAck = true

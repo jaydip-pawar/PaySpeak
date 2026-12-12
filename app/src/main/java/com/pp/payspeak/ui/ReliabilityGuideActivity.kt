@@ -28,6 +28,16 @@ import com.pp.payspeak.utils.OemAutoStartHelper
  */
 class ReliabilityGuideActivity : AppCompatActivity() {
 
+    private var pendingOemAck = false
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingOemAck && OemAutoStartHelper.isRequired(this)) {
+            pendingOemAck = false
+            OemAutoStartHelper.acknowledge(this)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val dp = resources.displayMetrics.density
@@ -138,12 +148,15 @@ class ReliabilityGuideActivity : AppCompatActivity() {
             }
         }
 
-        addStepCard(
-            getString(R.string.reliability_step3_title),
-            getString(R.string.reliability_step3_desc),
-            getString(R.string.setup_autostart_btn)
-        ) {
-            runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
+        if (OemAutoStartHelper.isRequired(this)) {
+            addStepCard(
+                getString(R.string.reliability_step3_title),
+                getString(R.string.reliability_step3_desc),
+                getString(R.string.setup_autostart_btn)
+            ) {
+                pendingOemAck = true
+                runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
+            }
         }
 
         scroll.addView(content)

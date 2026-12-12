@@ -90,14 +90,16 @@
                 <LinearLayout
                     android:id="@+id/chipNotification"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="32dp"
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_chip_active"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="12dp">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp">
 
                     <ImageView
                         android:id="@+id/ivChipNotifIcon"
@@ -119,13 +121,15 @@
                 <LinearLayout
                     android:id="@+id/chipSms"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="32dp"
                     android:background="@drawable/bg_chip_active"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="12dp">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp">
 
                     <ImageView
                         android:id="@+id/ivChipSmsIcon"
@@ -195,7 +199,7 @@
                     android:fontFamily="@font/inter_semibold"
                     android:letterSpacing="0.08"
                     android:text="@string/home_today_received_label"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/ps_on_navy_muted"
                     android:textSize="11sp" />
 
                 <TextView
@@ -203,7 +207,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_pill_mint"
-                    android:backgroundTint="#007A53"
+                    android:backgroundTint="@color/ps_emerald_start"
                     android:fontFamily="@font/inter_semibold"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="4dp"
@@ -245,7 +249,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/inter_semibold"
                     android:text="@string/home_view_analytics"
-                    android:textColor="#34D399"
+                    android:textColor="@color/ps_on_navy_accent"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -260,8 +264,11 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="@string/home_recent_transactions"
                 android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium"
                 android:textSize="18sp" />
@@ -270,7 +277,7 @@
                 android:id="@+id/btnHomeMissed"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginHorizontal="8dp"
                 android:background="@drawable/bg_search_pill"
                 android:clickable="true"
                 android:focusable="true"
@@ -280,11 +287,6 @@
                 android:text="@string/action_missed_short"
                 android:textColor="@color/md_theme_onSurfaceVariant"
                 android:textSize="11sp" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/btnViewAll"

@@ -21,6 +21,7 @@ import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.CapturedMessage
 import com.pp.payspeak.model.PaymentSource
+import com.pp.payspeak.utils.AppLocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -143,8 +144,9 @@ object ReportDialogs {
                 return@launch
             }
 
+            val timeLabels = AppLocaleHelper.relativeTimeLabels(context)
             val items = capturedList.map { msg ->
-                val time = CurrencyFormatter.formatTimestamp(msg.timestamp)
+                val time = CurrencyFormatter.formatTimestamp(msg.timestamp, labels = timeLabels)
                 val sourceLabel = if (msg.source == PaymentSource.SMS.name) {
                     context.getString(R.string.payment_bank_sms)
                 } else {

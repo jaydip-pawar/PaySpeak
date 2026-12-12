@@ -39,35 +39,35 @@ KITTEN_BASE = "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/main"
 SYSPIN_PACKS: List[Dict[str, Any]] = [
     {
         "id": "voice_mr_in_v1",
-        "version": "v1",
+        "version": "v2",
         "language": "mr",
         "repo": "codebucketsolutions/bolo-syspin-marathi-female",
         "smoke_text": "पाचशे रुपये प्राप्त झाले.",
     },
     {
         "id": "voice_gu_in_v1",
-        "version": "v1",
+        "version": "v2",
         "language": "gu",
         "repo": "codebucketsolutions/bolo-syspin-gujarati-female",
         "smoke_text": "પાંચ સો રૂપિયા પ્રાપ્ત થયા.",
     },
     {
         "id": "voice_bn_in_v1",
-        "version": "v1",
+        "version": "v2",
         "language": "bn",
         "repo": "codebucketsolutions/bolo-syspin-bengali-female",
         "smoke_text": "পাঁচশো টাকা প্রাপ্ত হয়েছে.",
     },
     {
         "id": "voice_kn_in_v1",
-        "version": "v1",
+        "version": "v2",
         "language": "kn",
         "repo": "codebucketsolutions/bolo-syspin-kannada-female",
         "smoke_text": "ಐನೂರು ರೂಪಾಯಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.",
     },
     {
         "id": "voice_te_in_v1",
-        "version": "v1",
+        "version": "v2",
         "language": "te",
         "repo": "codebucketsolutions/bolo-syspin-telugu-female",
         "smoke_text": "ఐదు వందల రూపాయలు స్వీకరించబడింది.",
@@ -210,11 +210,11 @@ def build_english_bundled_personas() -> None:
     print(f"Updated bundled English multi-persona pack: {subset_path} ({subset_path.stat().st_size / 1024:.1f} KB, voices={wanted})")
 
 
-def build_syspin_pack(spec: Dict[str, Any], live_dir: Path) -> Dict[str, Any]:
+def build_syspin_pack(spec: Dict[str, Any], live_dir: Path, rebuild: bool = False) -> Dict[str, Any]:
     artifact_id = spec["id"]
     version = spec["version"]
     repo = spec["repo"]
-    print(f"\n==> Building {artifact_id} ({version}) from {repo} (MIT + CC-BY-4.0)...")
+    print(f"\n==> Building {artifact_id} ({version}) from {repo} (MIT + CC-BY-4.0, FP32 HiFi-GAN vocoder)...")
     work = CACHE_DIR / artifact_id
     work.mkdir(parents=True, exist_ok=True)
 
@@ -241,12 +241,25 @@ def build_syspin_pack(spec: Dict[str, Any], live_dir: Path) -> Dict[str, Any]:
         "eos_id": int(raw_meta.get("eos_id", 0)),
         "license": "MIT (weights) / CC-BY-4.0 (SYSPIN IISc Bengaluru corpus)",
         "source_repo": repo,
+        "quantization": "selective_int8_fp32_vocoder",
     }
     meta_path = work / "voice_meta.json"
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-    if not int8_path.is_file() or int8_path.stat().st_size == 0:
-        quantize_dynamic(str(fp32_path), str(int8_path), weight_type=QuantType.QInt8)
+    if rebuild or not int8_path.is_file() or int8_path.stat().st_size == 0:
+        # Exclude HiFi-GAN waveform_decoder layers from INT8 quantization to eliminate metallic buzzing
+        # and ARM64 ConvInteger slowdown (sherpa-onnx#575 / #3754).
+        vocoder_nodes = [
+            n.name for n in proto.graph.node
+            if n.name and ("/waveform_decoder/" in n.name or "dec." in n.name or "/dec/" in n.name)
+        ]
+        print(f"    Selective INT8 quantization: keeping {len(vocoder_nodes)} HiFi-GAN vocoder nodes in pure FP32")
+        quantize_dynamic(
+            str(fp32_path),
+            str(int8_path),
+            weight_type=QuantType.QInt8,
+            nodes_to_exclude=vocoder_nodes,
+        )
 
     smoke_test_vits(int8_path, tokens_path, meta, spec["smoke_text"])
 
@@ -310,6 +323,11 @@ def main() -> None:
         default="en,hi,mr,gu,bn,kn,te",
         help="Comma-separated languages to build (en updates bundled personas; hi,mr,gu,bn,kn,te build OTA zips)",
     )
+    parser.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="Force re-quantization of cached SYSPIN voice packs",
+    )
     args = parser.parse_args()
     selected = {x.strip().lower() for x in args.langs.split(",") if x.strip()}
     args.live_dir.mkdir(parents=True, exist_ok=True)
@@ -321,7 +339,7 @@ def main() -> None:
         manifest_entries.append(build_hindi_kitten_pack(args.live_dir))
     for spec in SYSPIN_PACKS:
         if spec["language"] in selected:
-            manifest_entries.append(build_syspin_pack(spec, args.live_dir))
+            manifest_entries.append(build_syspin_pack(spec, args.live_dir, rebuild=args.rebuild))
 
     if manifest_entries:
         update_live_manifest(args.live_dir, manifest_entries)

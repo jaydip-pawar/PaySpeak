@@ -127,9 +127,20 @@ class AppBreakdownDonutView @JvmOverloads constructor(
             }
         }
 
-        // Center KPI text
+        // Center KPI text — dynamically shrink secondary label so long Indic words never touch the donut ring
+        val innerMaxWidth = ((size - strokeW * 2f) * 0.84f).coerceAtLeast(24f * density)
+        centerTitlePaint.textSize = 18f * density
+        val primaryW = centerTitlePaint.measureText(centerPrimary)
+        if (primaryW > innerMaxWidth) {
+            centerTitlePaint.textSize = (18f * density * (innerMaxWidth / primaryW)).coerceAtLeast(12f * density)
+        }
         canvas.drawText(centerPrimary, cx, cy - 1f * density, centerTitlePaint)
         if (centerSecondary.isNotBlank()) {
+            centerSubPaint.textSize = 11f * density
+            val subW = centerSubPaint.measureText(centerSecondary)
+            if (subW > innerMaxWidth) {
+                centerSubPaint.textSize = (11f * density * (innerMaxWidth / subW)).coerceAtLeast(8f * density)
+            }
             canvas.drawText(centerSecondary, cx, cy + 15f * density, centerSubPaint)
         }
     }

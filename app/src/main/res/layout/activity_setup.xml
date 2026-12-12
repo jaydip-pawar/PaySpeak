@@ -22,6 +22,17 @@
             android:paddingHorizontal="@dimen/spacing_lg"
             android:paddingVertical="@dimen/spacing_lg">
 
+            <ImageButton
+                android:id="@+id/btnSetupBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_arrow_back"
+                android:visibility="gone"
+                app:tint="@color/md_theme_onSurface" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -169,7 +180,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotificationAccess"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:visibility="gone"
                     android:text="@string/setup_btn_allow"
                     android:textColor="@color/md_theme_onSecondary"
@@ -267,7 +279,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSmsAccess"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:visibility="gone"
                     android:text="@string/setup_btn_enable"
                     android:textColor="@color/md_theme_onSecondary"
@@ -365,7 +378,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBackground"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:visibility="gone"
                     android:text="@string/setup_btn_enable"
                     android:textColor="@color/md_theme_onSecondary"
@@ -464,7 +478,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAutoStart"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
                     android:visibility="gone"
                     android:text="@string/setup_autostart_btn"
                     android:textColor="@color/md_theme_onSecondary"

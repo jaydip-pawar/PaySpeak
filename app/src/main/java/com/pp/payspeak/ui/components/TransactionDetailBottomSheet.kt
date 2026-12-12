@@ -18,9 +18,9 @@ import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.TransactionType
 import com.pp.payspeak.ui.ReportDialogs
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.AppLocaleHelper
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Clean Transaction Detail Bottom Sheet opened on tapping any payment row.
@@ -102,7 +102,8 @@ object TransactionDetailBottomSheet {
 
         val counterparty = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
             ?: context.getString(R.string.payment_bank_transfer)
-        val fullTime = SimpleDateFormat("d MMM yyyy, h:mm a", Locale.getDefault()).format(Date(payment.timestamp))
+        val fullTime = SimpleDateFormat("d MMM yyyy, h:mm a", AppLocaleHelper.activeLocale(context))
+            .format(Date(payment.timestamp))
         val sourceLabel = if (payment.source.equals("SMS", true)) {
             context.getString(R.string.payment_bank_sms)
         } else {
@@ -147,10 +148,11 @@ object TransactionDetailBottomSheet {
             cornerRadius = (24 * dp).toInt()
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_primary))
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary))
-            layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply { marginEnd = (8 * dp).toInt() }
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = (8 * dp).toInt() }
+            minHeight = (48 * dp).toInt()
             applySpringPress()
             setOnClickListener {
-                val receipt = "$formattedAmt ($displayAppName)\n$counterparty\n$fullTime\n— PaySpeak"
+                val receipt = "$formattedAmt ($displayAppName)\n$counterparty\n$fullTime\n— ${context.getString(R.string.app_name)}"
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, receipt)
@@ -166,7 +168,8 @@ object TransactionDetailBottomSheet {
             cornerRadius = (24 * dp).toInt()
             strokeColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ps_debit_coral))
             setTextColor(ContextCompat.getColor(context, R.color.ps_debit_coral))
-            layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply { marginStart = (8 * dp).toInt() }
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (8 * dp).toInt() }
+            minHeight = (48 * dp).toInt()
             applySpringPress()
             setOnClickListener {
                 dialog.dismiss()

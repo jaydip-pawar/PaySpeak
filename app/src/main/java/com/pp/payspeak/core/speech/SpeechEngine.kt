@@ -8,22 +8,25 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.util.Log
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.utils.DebugLogger
+import java.util.ArrayDeque
 import java.util.concurrent.Executors
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
 private const val TAG = "SpeechEngine"
-private const val SPEECH_WATCHDOG_TIMEOUT_MS = 18_000L
+private const val SPEECH_WATCHDOG_TIMEOUT_MS = 22_000L
 
 /**
- * Pure PaySpeak offline neural speech engine with pre-announcement soundbox chime.
+ * Pure PaySpeak neural speech engine with unified single-stream soundbox chime + voice.
  *
  * Uses bundled/OTA Apache-2.0 & MIT ONNX neural voice packs via [OnnxNeuralVoiceEngine]
  * and [PaymentChimePlayer] — zero dependency on Android device TTS voice packs.
+ * All queue state, AudioFocus, volume, and WakeLock transitions are strictly serialized under
+ * [stateLock] to prevent races between incoming payments and UI preview preemption.
  */
 class SpeechEngine(private val context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -38,24 +41,26 @@ class SpeechEngine(private val context: Context) {
         val speakerKey: String?,
         val playChime: Boolean,
         val chimeOverride: ChimeSound? = null,
+        val isPreview: Boolean = false,
         val onComplete: (() -> Unit)? = null
     )
 
+    private val stateLock = Any()
     private val nextUtteranceSeq = AtomicLong(0L)
-    private val speechQueue = LinkedBlockingQueue<SpeechTask>()
+    private val speechQueue = ArrayDeque<SpeechTask>()
+    private var isSpeaking = false
+    private var activeTask: SpeechTask? = null
+    private var previousMusicVolume: Int? = null
+    private var watchdogRunnable: Runnable? = null
 
     @Volatile private var speechRate: Float = 1.0f
-    @Volatile private var volume: Float = 0.8f
+    @Volatile private var volume: Float = 0.85f
     @Volatile private var chimeSound: ChimeSound = ChimeSound.BELL
     @Volatile private var activeSpeakerKey: String? = null
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
     private val neuralExecutor = Executors.newSingleThreadExecutor()
-    private val isSpeaking = AtomicBoolean(false)
     @Volatile private var isReleased = false
-    private var previousMusicVolume: Int? = null
-    @Volatile private var activeTask: SpeechTask? = null
-    private var watchdogRunnable: Runnable? = null
 
     private val speechAudioAttributes: AudioAttributes by lazy {
         AudioAttributes.Builder()
@@ -83,23 +88,32 @@ class SpeechEngine(private val context: Context) {
         language: String = Language.ENGLISH.code,
         speakerKey: String? = activeSpeakerKey,
         playChime: Boolean = true,
+        interruptPrevious: Boolean = false,
+        isPreview: Boolean = false,
         onComplete: (() -> Unit)? = null
     ) {
-        if (isReleased) return
+        if (isReleased) {
+            onComplete?.invoke()
+            return
+        }
+        if (interruptPrevious) {
+            preemptPreviews("PREVIEW_REPLACE")
+        }
         val task = SpeechTask(
             id = nextUtteranceSeq.incrementAndGet(),
             text = announcement,
             language = language,
             speakerKey = speakerKey,
             playChime = playChime,
+            isPreview = isPreview,
             onComplete = onComplete
         )
-        speechQueue.offer(task)
-        processQueue()
+        enqueueAndDispatch(task)
     }
 
     fun previewChime(chime: ChimeSound) {
         if (isReleased || chime == ChimeSound.NONE) return
+        preemptPreviews("CHIME_PREVIEW")
         val task = SpeechTask(
             id = nextUtteranceSeq.incrementAndGet(),
             text = "",
@@ -107,68 +121,120 @@ class SpeechEngine(private val context: Context) {
             speakerKey = null,
             playChime = true,
             chimeOverride = chime,
+            isPreview = true,
             onComplete = null
         )
-        speechQueue.offer(task)
-        processQueue()
+        enqueueAndDispatch(task)
     }
 
-    private fun processQueue() {
-        if (isReleased) return
-        if (!isSpeaking.compareAndSet(false, true)) return
+    /**
+     * Cancels ONLY UI preview utterances (`isPreview == true`) — never drops or interrupts
+     * real incoming payment announcements in flight or queued.
+     */
+    fun stopPreviews() {
+        preemptPreviews("UI_STOP")
+    }
 
-        val task = speechQueue.poll()
-        if (task == null) {
-            isSpeaking.set(false)
-            return
+    private fun preemptPreviews(reason: String) {
+        val t0 = System.currentTimeMillis()
+        val removedCallbacks = ArrayList<() -> Unit>()
+        var previewToStopId: Long? = null
+
+        synchronized(stateLock) {
+            val it = speechQueue.iterator()
+            while (it.hasNext()) {
+                val queued = it.next()
+                if (queued.isPreview) {
+                    it.remove()
+                    queued.onComplete?.let { cb -> removedCallbacks.add(cb) }
+                }
+            }
+            val current = activeTask
+            if (current != null && current.isPreview) {
+                previewToStopId = current.id
+            }
         }
 
-        activeTask = task
-        val utteranceId = "payspeak_utt_${task.id}"
+        if (previewToStopId != null) {
+            chimePlayer.stop()
+            neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
+            if (BuildConfig.DEBUG) {
+                Log.d("PaySpeak", "[VoicePreempt] prevUttId=$previewToStopId reason=$reason cancelLatencyMs=${System.currentTimeMillis() - t0}")
+            }
+        }
 
+        for (cb in removedCallbacks) {
+            runCatching { cb.invoke() }
+        }
+    }
+
+    private fun enqueueAndDispatch(task: SpeechTask) {
+        val taskToStart: SpeechTask? = synchronized(stateLock) {
+            if (isReleased) {
+                null
+            } else if (!isSpeaking) {
+                isSpeaking = true
+                activeTask = task
+                task
+            } else {
+                speechQueue.addLast(task)
+                null
+            }
+        }
+        if (isReleased) {
+            runCatching { task.onComplete?.invoke() }
+            return
+        }
+        if (taskToStart != null) {
+            startTaskLockedOrDispatch(taskToStart)
+        }
+    }
+
+    private fun startTaskLockedOrDispatch(task: SpeechTask) {
+        val utteranceId = "payspeak_utt_${task.id}"
         try {
-            val streamVolumeApplied = applyConfiguredVolume()
-            val playbackGain = if (streamVolumeApplied) 1.0f else volume.coerceIn(0.0f, 1.0f)
-            runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 2_000L) }
-            requestAudioFocus()
-            scheduleWatchdog(utteranceId)
+            synchronized(stateLock) {
+                runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 2_000L) }
+                scheduleWatchdogLocked(utteranceId, task.id)
+            }
 
             neuralExecutor.execute {
                 try {
-                    if (task.playChime) {
-                        val effectiveChime = task.chimeOverride ?: chimeSound
+                    val playbackGain = synchronized(stateLock) {
+                        val applied = applyConfiguredVolumeLocked()
+                        requestAudioFocusLocked()
+                        if (applied) 1.0f else volume.coerceIn(0.0f, 1.0f)
+                    }
+
+                    val effectiveChime = if (task.playChime) (task.chimeOverride ?: chimeSound) else ChimeSound.NONE
+
+                    if (task.text.isBlank()) {
                         if (effectiveChime != ChimeSound.NONE) {
                             chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
                         }
-                    }
+                    } else {
+                        val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language)
+                        val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
 
-                    if (task.text.isNotBlank()) {
-                        val effectiveLang = if (neuralVoiceEngine.hasVoicePackFor(task.language)) {
-                            task.language
-                        } else {
-                            Language.ENGLISH.code
-                        }
-                        val spoken = neuralVoiceEngine.synthesizeAndPlay(
-                            text = task.text,
-                            languageCode = effectiveLang,
-                            speed = speechRate,
-                            volume = playbackGain,
-                            audioAttributes = speechAudioAttributes,
-                            speakerKey = task.speakerKey
-                        )
-                        if (!spoken && effectiveLang != Language.ENGLISH.code && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)) {
+                        // Guard: NEVER feed Indic script into English KittenTTS (produces space-only hiss!)
+                        val textIsSafeForLang = !(effectiveLang == Language.ENGLISH.code && PhoneticG2p.containsIndicScript(task.text))
+                        if (textIsSafeForLang) {
                             neuralVoiceEngine.synthesizeAndPlay(
                                 text = task.text,
-                                languageCode = Language.ENGLISH.code,
+                                languageCode = effectiveLang,
                                 speed = speechRate,
                                 volume = playbackGain,
                                 audioAttributes = speechAudioAttributes,
-                                speakerKey = null
+                                speakerKey = task.speakerKey,
+                                chime = effectiveChime,
+                                utteranceId = task.id
                             )
+                        } else if (effectiveChime != ChimeSound.NONE) {
+                            chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
                         }
                     }
                 } catch (e: Exception) {
-                    DebugLogger.logError(TAG, "Offline neural voice playback error", e)
+                    DebugLogger.logError(TAG, "Neural voice playback error", e)
                 } finally {
                     completeTask(utteranceId)
                 }
@@ -179,14 +245,17 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun scheduleWatchdog(expectedUtteranceId: String) {
-        cancelWatchdog()
+    private fun scheduleWatchdogLocked(expectedUtteranceId: String, taskId: Long) {
+        cancelWatchdogLocked()
         val runnable = Runnable {
-            val current = activeTask
-            if (current != null && "payspeak_utt_${current.id}" == expectedUtteranceId && isSpeaking.get()) {
+            val shouldRecover = synchronized(stateLock) {
+                val current = activeTask
+                current != null && "payspeak_utt_${current.id}" == expectedUtteranceId && isSpeaking
+            }
+            if (shouldRecover) {
                 DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
                 chimePlayer.stop()
-                neuralVoiceEngine.stopPlayback()
+                neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
                 completeTask(expectedUtteranceId)
             }
         }
@@ -194,40 +263,48 @@ class SpeechEngine(private val context: Context) {
         mainHandler.postDelayed(runnable, SPEECH_WATCHDOG_TIMEOUT_MS)
     }
 
-    private fun cancelWatchdog() {
+    private fun cancelWatchdogLocked() {
         watchdogRunnable?.let { mainHandler.removeCallbacks(it) }
         watchdogRunnable = null
     }
 
     private fun completeTask(utteranceId: String) {
-        val finishedTask = synchronized(this) {
+        var finishedTask: SpeechTask? = null
+        var nextTask: SpeechTask? = null
+
+        synchronized(stateLock) {
             val current = activeTask
             if (current == null || "payspeak_utt_${current.id}" != utteranceId) {
                 return
             }
-            activeTask = null
-            cancelWatchdog()
-            current
+            finishedTask = current
+            cancelWatchdogLocked()
+
+            if (!isReleased && speechQueue.isNotEmpty()) {
+                // Atomically keep isSpeaking=true & hold AudioFocus/volume/WakeLock across consecutive items!
+                nextTask = speechQueue.removeFirst()
+                activeTask = nextTask
+            } else {
+                activeTask = null
+                isSpeaking = false
+                restoreVolumeLocked()
+                abandonAudioFocusLocked()
+                safeReleaseWakeLockLocked()
+            }
         }
+
         try {
-            finishedTask.onComplete?.invoke()
+            finishedTask?.onComplete?.invoke()
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error in onComplete callback", e)
         }
-        finishCurrent()
-    }
 
-    private fun finishCurrent() {
-        isSpeaking.set(false)
-        restoreVolume()
-        abandonAudioFocus()
-        safeReleaseWakeLock()
-        if (!isReleased) {
-            processQueue()
+        if (nextTask != null) {
+            startTaskLockedOrDispatch(nextTask!!)
         }
     }
 
-    private fun safeReleaseWakeLock() {
+    private fun safeReleaseWakeLockLocked() {
         runCatching {
             if (wakeLock?.isHeld == true) {
                 wakeLock?.release()
@@ -235,23 +312,27 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun applyConfiguredVolume(): Boolean {
+    private fun applyConfiguredVolumeLocked(): Boolean {
         return try {
-            val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
             val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            previousMusicVolume = current
+            val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            if (previousMusicVolume == null) {
+                previousMusicVolume = current
+            }
             val target = (max * volume.coerceIn(0.0f, 1.0f)).roundToInt().coerceIn(0, max)
             if (target != current) {
                 audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
             }
-            true
+            val applied = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            // If fixed-volume Bluetooth / DND ignored setStreamVolume, fall back to PCM volume scaling
+            applied == target || target == 0
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error applying configured volume", e)
             false
         }
     }
 
-    private fun restoreVolume() {
+    private fun restoreVolumeLocked() {
         try {
             previousMusicVolume?.let { audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, it, 0) }
         } catch (e: Exception) {
@@ -261,7 +342,8 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun requestAudioFocus() {
+    private fun requestAudioFocusLocked() {
+        if (audioFocusRequest != null) return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -272,16 +354,22 @@ class SpeechEngine(private val context: Context) {
                 if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                     audioFocusRequest = focusRequest
                 }
+                if (BuildConfig.DEBUG) {
+                    Log.d("PaySpeak", "[VoiceFocus] event=REQUEST result=${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED"}")
+                }
             }
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error requesting audio focus", e)
         }
     }
 
-    private fun abandonAudioFocus() {
+    private fun abandonAudioFocusLocked() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+                audioFocusRequest?.let {
+                    audioManager.abandonAudioFocusRequest(it)
+                    if (BuildConfig.DEBUG) Log.d("PaySpeak", "[VoiceFocus] event=ABANDON result=OK")
+                }
                 audioFocusRequest = null
             }
         } catch (e: Exception) {
@@ -290,16 +378,24 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun stop() {
-        cancelWatchdog()
-        activeTask = null
+        val pendingCallbacks = ArrayList<() -> Unit>()
+        val cutoffId = nextUtteranceSeq.get()
+        synchronized(stateLock) {
+            cancelWatchdogLocked()
+            activeTask?.onComplete?.let { pendingCallbacks.add(it) }
+            activeTask = null
+            while (speechQueue.isNotEmpty()) {
+                speechQueue.removeFirst().onComplete?.let { pendingCallbacks.add(it) }
+            }
+            isSpeaking = false
+            restoreVolumeLocked()
+            abandonAudioFocusLocked()
+            safeReleaseWakeLockLocked()
+        }
         chimePlayer.stop()
-        neuralVoiceEngine.stopPlayback()
-        speechQueue.clear()
-        val wasSpeaking = isSpeaking.getAndSet(false)
-        if (wasSpeaking) {
-            restoreVolume()
-            abandonAudioFocus()
-            safeReleaseWakeLock()
+        neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
+        for (cb in pendingCallbacks) {
+            runCatching { cb.invoke() }
         }
     }
 
@@ -308,7 +404,6 @@ class SpeechEngine(private val context: Context) {
         stop()
         neuralVoiceEngine.release()
         runCatching { neuralExecutor.shutdownNow() }
-        safeReleaseWakeLock()
     }
 
     fun isReady(): Boolean = !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)

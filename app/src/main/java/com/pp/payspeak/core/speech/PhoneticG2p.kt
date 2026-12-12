@@ -3,14 +3,9 @@ package com.pp.payspeak.core.speech
 import java.io.File
 
 /**
- * Pure-Kotlin, 100% GPL-free Grapheme-to-Phoneme (G2P) & Indian number normalizer for
- * PaySpeak's Apache-2.0 KittenTTS v2 Nano ONNX offline voice packs.
- *
- * Strictly avoids GPLv3 `espeak-ng`:
- * - English: Indian numbering system (Thousand, Lakh, Crore) + Apache-2.0 Misaki lexicon (`lexicon.json`)
- *   + deterministic English/Indian-name IPA fallback for unseen sender names.
- * - Hindi (Devanagari): Indian Hindi number verbalizer (0–99,99,999 in Devanagari words) +
- *   deterministic phonetic Devanagari -> IPA phonemizer covering all KittenTTS v2 Hindi IPA tokens.
+ * Pure-Kotlin, 100% GPL-free Grapheme-to-Phoneme (G2P), Indian number verbalizer,
+ * and Latin-to-Indic phonetic transliterator for PaySpeak's Apache-2.0 KittenTTS v2 Nano
+ * and MIT/CC-BY-4.0 IISc SYSPIN VITS offline neural voice packs.
  */
 object PhoneticG2p {
 
@@ -37,7 +32,111 @@ object PhoneticG2p {
         "नब्बे", "इक्यानवे", "बानवे", "तिरानवे", "चौरानवे", "पचानवे", "छियानवे", "सत्तानवे", "अट्ठानवे", "निन्यानवे"
     )
 
+    // Exact Marathi words for 0..99 (Devanagari)
+    private val MARATHI_0_TO_99 = arrayOf(
+        "शून्य", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ",
+        "दहा", "अकरा", "बारा", "तेरा", "चौदा", "पंधरा", "सोळा", "सतरा", "अठरा", "एकोणीस",
+        "वीस", "एकवीस", "बावीस", "तेवीस", "चोवीस", "पंचवीस", "सव्वीस", "सत्तावीस", "अठ्ठावीस", "एकोणतीस",
+        "तीस", "एकतीस", "बत्तीस", "तेहतीस", "चौतीस", "पस्तीस", "छत्तीस", "सदतीस", "अडतीस", "एकोणचाळीस",
+        "चाळीस", "एक्केचाळीस", "बेचाळीस", "त्रेचाळीस", "चव्वेचाळीस", "पंचेचाळीस", "शेहेचाळीस", "सत्तेचाळीस", "अठ्ठेचाळीस", "एकोणपन्नास",
+        "पन्नास", "एक्कावन्न", "बावन्न", "त्रेपन्न", "चोपन्न", "पंचावन्न", "छप्पन्न", "सत्तावन्न", "अठ्ठावन्न", "एकोणसाठ",
+        "साठ", "एकसष्ठ", "बासष्ठ", "त्रेसष्ठ", "चौसष्ठ", "पासष्ठ", "सहासष्ठ", "सदुसष्ठ", "अडुसष्ठ", "एकोणसत्तर",
+        "सत्तर", "एक्काहत्तर", "बाहत्तर", "त्र्याहत्तर", "चौऱ्याहत्तर", "पंच्याहत्तर", "शहात्तर", "सत्याहत्तर", "अठ्ठ्याहत्तर", "एकोणऐंशी",
+        "ऐंशी", "एक्क्याऐंशी", "ब्याऐंशी", "त्र्याऐंशी", "चौऱ्याऐंशी", "पंच्याऐंशी", "शहाऐंशी", "सत्याऐंशी", "अठ्ठ्याऐंशी", "एकोणनव्वद",
+        "नव्वद", "एक्क्याण्णव", "ब्याण्णव", "त्र्याण्णव", "चौऱ्याण्णव", "पंच्याण्णव", "शहाण्णव", "सत्याण्णव", "अठ्ठ्याण्णव", "नव्व्याण्णव"
+    )
+
+    // Exact Gujarati words for 0..99
+    private val GUJARATI_0_TO_99 = arrayOf(
+        "શૂન્ય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત", "આઠ", "નવ",
+        "દસ", "અગિયાર", "બાર", "તેર", "ચૌદ", "પંદર", "સોળ", "સત્તર", "અઢાર", "ઓગણીસ",
+        "વીસ", "એકવીસ", "બાવીસ", "તેવીસ", "ચોવીસ", "પચ્ચીસ", "છવ્વીસ", "સત્તાવીસ", "અઠ્ઠાવીસ", "ઓગણત્રીસ",
+        "ત્રીસ", "એકત્રીસ", "બત્રીસ", "તેત્રીસ", "ચોત્રીસ", "પાંત્રીસ", "છત્રીસ", "સાડત્રીસ", "આડત્રીસ", "ઓગણચાલીસ",
+        "ચાલીસ", "એકતાલીસ", "બેતાલીસ", "તેતાલીસ", "ચુમ્માલીસ", "પિસ્તાલીસ", "છેતાલીસ", "સુડતાલીસ", "અડતાલીસ", "ઓગણપચાસ",
+        "પચાસ", "એકાવન", "બાવન", "ત્રેપન", "ચોપન", "પંચાવન", "છપ્પન", "સત્તાવન", "અઠ્ઠાવન", "ઓગણસાઠ",
+        "સાઠ", "એકસઠ", "બાસઠ", "ત્રેસઠ", "ચોસઠ", "પાંસઠ", "છાસઠ", "સડસઠ", "અડસઠ", "ઓગણસિત્તેર",
+        "સિત્તેર", "એકોતેર", "બોતેર", "તોતેર", "ચુમોતેર", "પંચોતેર", "છોતેર", "સિત્યોતેર", "ઇઠ્યોતેર", "ઓગણએંસી",
+        "એંસી", "એક્યાસી", "બ્યાસી", "ત્યાસી", "ચોર્યાસી", "પંચ્યાસી", "છ્યાસી", "સિત્યાસી", "ઇઠ્યાસી", "નેવ્યાસી",
+        "નેવું", "એકાણું", "બાણું", "ત્રાણું", "ચોરાણું", "પંચાણું", "છન્નું", "સત્તાણું", "અઠ્ઠાણું", "નવ્વાણું"
+    )
+
+    // Exact Bengali words for 0..99
+    private val BENGALI_0_TO_99 = arrayOf(
+        "শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
+        "দশ", "এগারো", "বারো", "তেরো", "চোদ্দ", "পনেরো", "ষোলো", "সতেরো", "আঠারো", "উনিশ",
+        "কুড়ি", "একুশ", "বাইশ", "তেইশ", "চব্বিশ", "পঁচিশ", "ছাব্বিশ", "সাতাশ", "আটাশ", "ঊনত্রিশ",
+        "ত্রিশ", "একত্রিশ", "বত্রিশ", "তেত্রিশ", "চৌত্রিশ", "পঁয়ত্রিশ", "ছত্রিশ", "সাঁইত্রিশ", "আটত্রিশ", "ঊনচল্লিশ",
+        "চল্লিশ", "একচল্লিশ", "বিয়াল্লিশ", "তেতাল্লিশ", "চুয়াল্লিশ", "পঁয়তাল্লিশ", "ছেচল্লিশ", "সাতচল্লিশ", "আটচল্লিশ", "ঊনপঞ্চাশ",
+        "পঞ্চাশ", "একান্ন", "বাহান্ন", "তিপ্পান্ন", "চুয়ান্ন", "পঞ্চান্ন", "ছাপ্পান্ন", "সাতান্ন", "আটান্ন", "ঊনষাট",
+        "ষাট", "একষট্টি", "বাষট্টি", "তেষট্টি", "চৌষট্টি", "পঁয়ষট্টি", "ছেষট্টি", "সাতষট্টি", "আটষট্টি", "ঊনসত্তর",
+        "সত্তর", "একাত্তর", "বাহাত্তর", "তিয়াত্তর", "চুয়াত্তর", "পঁচাত্তর", "ছিয়াত্তর", "সাতাত্তর", "আটাত্তর", "ঊনআশি",
+        "আশি", "একাশি", "বিরাশি", "তিরাশি", "চুরাশি", "পঁচাশি", "ছিয়াশি", "সাতাশি", "আটাশি", "ঊননব্বই",
+        "নব্বই", "একানব্বই", "বিরানব্বই", "তিরানব্বই", "চুরানব্বই", "পঁচানব্বই", "ছিয়ানব্বই", "সাতানব্বই", "আটানব্বই", "নিরানব্বই"
+    )
+
+    private val CURRENCY_DECIMAL_RE = Regex("""(?:₹|Rs\.?|INR)\s*(\d[\d,]*)(?:\.(\d{1,2}))?""", RegexOption.IGNORE_CASE)
+    private val PERCENT_RE = Regex("""\b(\d{1,3})%""")
+    private val DECIMAL_NUMBER_RE = Regex("""\b(\d+)\.(\d{1,2})\b""")
     private val NUMBER_TOKEN_RE = Regex("""\b\d{1,9}\b""")
+    private val SENTENCE_SPLIT_RE = Regex("""(?<=[.!?…।])\s+|\n+""")
+    private val WORD_AND_PUNCT_RE = Regex("""([A-Za-z']+)|([.,!?;:])""")
+    private val LATIN_WORD_RE = Regex("""[A-Za-z][A-Za-z0-9']*""")
+
+    /**
+     * Exact Misaki IPA overrides matching KittenTTS 2 Nano's trained phoneme alphabet
+     * (`A`=/eɪ/, `I`=/aɪ/, `O`=/oʊ/, `W`=/aʊ/, `Y`=/ɔɪ/, `ʧ`, `ʤ`, no `ː`).
+     * Fixes all 17 Indian finance words that used raw eSpeak IPA in lexicon.json + adds missing
+     * app/onboarding/Indian words so zero core words hit crude fallback.
+     */
+    private val MISAKI_OVERRIDES = mapOf(
+        "payspeak" to "pˈAspik",
+        "phonepe" to "fˈOnpA",
+        "paytm" to "pˈAtiɛm",
+        "upi" to "jupiˈI",
+        "gpay" to "ʤˈipA",
+        "bharatpe" to "bˈɑɹətpA",
+        "bhim" to "bˈim",
+        "rupee" to "ɹupˈi",
+        "rupees" to "ɹupˈiz",
+        "paisa" to "pˈIsə",
+        "paise" to "pˈIsA",
+        "fampay" to "fˈæmpA",
+        "hdfc" to "ˈAʧdiɛfsˈi",
+        "icici" to "ˈIsiˈIsiˈI",
+        "imobile" to "ˈImObəl",
+        "kotak" to "kˈOTək",
+        "mobikwik" to "mˈObikwɪk",
+        "navi" to "nˈɑvi",
+        "sbi" to "ˈɛsbiˈI",
+        "sms" to "ˌɛsɛmˈɛs",
+        "whatsapp" to "wˈɑtsæp",
+        "airtel" to "ˈɛɹtɛl",
+        "soundbox" to "sˈWndbɑks",
+        "notification" to "nˌOTəfəkˈAʃən",
+        "notifications" to "nˌOTəfəkˈAʃənz",
+        "announcement" to "ənˈWnsmənt",
+        "announcements" to "ənˈWnsmənts",
+        "background" to "bˈækɡɹWnd",
+        "autostart" to "ˈɔTOstɑɹt",
+        "automatically" to "ˌɔTəmˈæTɪkli",
+        "namaste" to "nəmˈɑstA",
+        "priya" to "pɹˈijə",
+        "jaydip" to "ʤˈIdip",
+        "rahul" to "ɹˈɑhʊl",
+        "swiggy" to "swˈɪɡi",
+        "zomato" to "zOmˈɑTO",
+        "kirana" to "kɪɹˈɑnə",
+        "you're" to "jʊɹ",
+        "don't" to "dˈOnt",
+        "won't" to "wˈOnt",
+        "can't" to "kˈænt",
+        "it's" to "ˈɪts",
+        "that's" to "ðˈæts",
+        "i'm" to "ˈIm",
+        "we'll" to "wˈil",
+        "app" to "ˈæp",
+        "apps" to "ˈæps"
+    )
 
     private val DEVANAGARI_VOWELS = mapOf(
         'अ' to "ə", 'आ' to "aː", 'इ' to "ɪ", 'ई' to "iː", 'उ' to "ʊ", 'ऊ' to "uː",
@@ -49,18 +148,69 @@ object PhoneticG2p {
         'ृ' to "ɾɪ", 'े' to "eː", 'ै' to "ɛː", 'ो' to "oː", 'ौ' to "ɔː", 'ॉ' to "ɔː", 'ॅ' to "æ"
     )
 
+    // Uses Misaki single-token affricates ʧ / ʤ matching KittenTTS 2 Nano Hindi vocab!
     private val DEVANAGARI_CONSONANTS = mapOf(
         'क' to "k", 'ख' to "kʰ", 'ग' to "ɡ", 'घ' to "ɡʰ", 'ङ' to "ŋ",
-        'च' to "tʃ", 'छ' to "tʃʰ", 'ज' to "dʒ", 'झ' to "dʒʰ", 'ञ' to "ɲ",
+        'च' to "ʧ", 'छ' to "ʧʰ", 'ज' to "ʤ", 'झ' to "ʤʰ", 'ञ' to "ɲ",
         'ट' to "ʈ", 'ठ' to "ʈʰ", 'ड' to "ɖ", 'ढ' to "ɖʰ", 'ण' to "ɳ",
         'त' to "t", 'थ' to "tʰ", 'द' to "d", 'ध' to "dʰ", 'न' to "n",
         'प' to "p", 'फ' to "pʰ", 'ब' to "b", 'भ' to "bʰ", 'म' to "m",
         'य' to "j", 'र' to "ɾ", 'ल' to "l", 'ळ' to "l", 'व' to "ʋ",
         'श' to "ʃ", 'ष' to "ʂ", 'स' to "s", 'ह' to "h",
-        // Precomposed nukta consonants (combining \u093C also handled dynamically below)
         '\u0958' to "q", '\u0959' to "x", '\u095A' to "ɣ", '\u095B' to "z",
         '\u095C' to "ɽ", '\u095D' to "ɽʰ", '\u095E' to "f"
     )
+
+    /** Returns true if text contains non-Latin Indic script characters. */
+    fun containsIndicScript(text: String): Boolean =
+        text.any { ch -> ch in '\u0900'..'\u0D7F' }
+
+    /**
+     * Splits long multi-sentence announcements into clean chunks (<= [maxChars] chars) at natural
+     * sentence/clause boundaries so ONNX attention & duration alignment never collapse.
+     */
+    fun splitIntoChunks(text: String, maxChars: Int = 150): List<String> {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        val sentences = trimmed.split(SENTENCE_SPLIT_RE).map { it.trim() }.filter { it.isNotEmpty() }
+        val chunks = mutableListOf<String>()
+        val cur = StringBuilder()
+
+        fun flush() {
+            val s = cur.toString().trim()
+            if (s.isNotEmpty()) chunks += s
+            cur.setLength(0)
+        }
+
+        for (sent in sentences) {
+            if (sent.length <= maxChars) {
+                if (cur.isNotEmpty() && cur.length + 1 + sent.length > maxChars) flush()
+                if (cur.isNotEmpty()) cur.append(' ')
+                cur.append(sent)
+            } else {
+                flush()
+                // Split extra-long sentence on commas/dashes or word boundaries
+                val parts = sent.split(Regex("""(?<=[,;—–])\s+"""))
+                for (p in parts) {
+                    if (p.length <= maxChars) {
+                        if (cur.isNotEmpty() && cur.length + 1 + p.length > maxChars) flush()
+                        if (cur.isNotEmpty()) cur.append(' ')
+                        cur.append(p)
+                    } else {
+                        flush()
+                        for (w in p.split(Regex("""\s+"""))) {
+                            if (cur.isNotEmpty() && cur.length + 1 + w.length > maxChars) flush()
+                            if (cur.isNotEmpty()) cur.append(' ')
+                            cur.append(w)
+                        }
+                    }
+                }
+                flush()
+            }
+        }
+        flush()
+        return chunks
+    }
 
     fun numberToIndianEnglishWords(n: Long): String {
         if (n == 0L) return "zero"
@@ -104,67 +254,148 @@ object PhoneticG2p {
     }
 
     fun numberToHindiWords(n: Long): String {
-        if (n == 0L) return HINDI_0_TO_99[0]
-        if (n < 0L) return "माइनस ${numberToHindiWords(-n)}"
+        return formatIndianWithTable(n, HINDI_0_TO_99, "सौ", "हज़ार", "लाख", "करोड़", "माइनस")
+    }
+
+    fun numberToMarathiWords(n: Long): String {
+        return formatIndianWithTable(
+            n, MARATHI_0_TO_99, "शे", "हजार", "लाख", "कोटी", "वजा",
+            singleHundredWord = "शंभर", singleThousandWord = "एक हजार"
+        )
+    }
+
+    fun numberToGujaratiWords(n: Long): String {
+        return formatIndianWithTable(
+            n, GUJARATI_0_TO_99, "સો", "હજાર", "લાખ", "કરોડ", "માઇનસ",
+            singleHundredWord = "સો"
+        )
+    }
+
+    fun numberToBengaliWords(n: Long): String {
+        return formatIndianWithTable(
+            n, BENGALI_0_TO_99, "শো", "হাজার", "লাখ", "কোটি", "মাইনাস",
+            singleHundredWord = "একশো"
+        )
+    }
+
+    private fun formatIndianWithTable(
+        n: Long,
+        table0To99: Array<String>,
+        hundredWord: String,
+        thousandWord: String,
+        lakhWord: String,
+        croreWord: String,
+        minusWord: String,
+        singleHundredWord: String? = null,
+        singleThousandWord: String? = null
+    ): String {
+        if (n == 0L) return table0To99[0]
+        if (n < 0L) return "$minusWord ${formatIndianWithTable(-n, table0To99, hundredWord, thousandWord, lakhWord, croreWord, minusWord, singleHundredWord, singleThousandWord)}"
+        fun under1000(v: Int): String {
+            val p = mutableListOf<String>()
+            val h = v / 100
+            val r = v % 100
+            if (h > 0) {
+                p += if (h == 1 && r == 0 && singleHundredWord != null) singleHundredWord else "${table0To99[h]} $hundredWord"
+            }
+            if (r > 0) p += table0To99[r]
+            return p.joinToString(" ")
+        }
         val parts = mutableListOf<String>()
         var rem = n
         val crores = rem / 10_000_000L
-        if (crores > 0) {
-            parts += "${underThousandHi(crores.toInt())} करोड़"
-            rem %= 10_000_000L
-        }
+        if (crores > 0) { parts += "${under1000(crores.toInt())} $croreWord"; rem %= 10_000_000L }
         val lakhs = rem / 100_000L
-        if (lakhs > 0) {
-            parts += "${underThousandHi(lakhs.toInt())} लाख"
-            rem %= 100_000L
-        }
+        if (lakhs > 0) { parts += "${under1000(lakhs.toInt())} $lakhWord"; rem %= 100_000L }
         val thousands = rem / 1_000L
         if (thousands > 0) {
-            parts += "${underThousandHi(thousands.toInt())} हज़ार"
+            parts += if (thousands == 1L && singleThousandWord != null) singleThousandWord else "${under1000(thousands.toInt())} $thousandWord"
             rem %= 1_000L
         }
-        if (rem > 0) {
-            parts += underThousandHi(rem.toInt())
-        }
+        if (rem > 0) parts += under1000(rem.toInt())
         return parts.joinToString(" ").trim()
     }
 
-    private fun underThousandHi(n: Int): String {
-        val parts = mutableListOf<String>()
-        val hundreds = n / 100
-        val rem = n % 100
-        if (hundreds > 0) parts += "${HINDI_0_TO_99[hundreds]} सौ"
-        if (rem > 0) parts += HINDI_0_TO_99[rem]
-        return parts.joinToString(" ")
-    }
-
     fun normalizeForEnglishVoice(text: String): String {
-        val cleaned = text.replace(",", "")
-        return NUMBER_TOKEN_RE.replace(cleaned) { match ->
+        var out = text
+            .replace("—", ", ")
+            .replace("–", ", ")
+            .replace("(", ", ")
+            .replace(")", ", ")
+            .replace("&", " and ")
+            .replace("+", " ")
+
+        // Expand currency + optional decimals cleanly: ₹1,250.50 -> "one thousand two hundred fifty rupees and fifty paise"
+        out = CURRENCY_DECIMAL_RE.replace(out) { m ->
+            val whole = m.groupValues[1].replace(",", "").toLongOrNull()
+            val decRaw = m.groupValues[2]
+            if (whole == null) m.value else {
+                val rupeeWord = if (whole == 1L) "rupee" else "rupees"
+                val decVal = if (decRaw.isNotEmpty()) decRaw.padEnd(2, '0').toLongOrNull() ?: 0L else 0L
+                if (decVal > 0L) {
+                    val paiseWord = if (decVal == 1L) "paisa" else "paise"
+                    "${numberToIndianEnglishWords(whole)} $rupeeWord and ${numberToIndianEnglishWords(decVal)} $paiseWord"
+                } else {
+                    "${numberToIndianEnglishWords(whole)} $rupeeWord"
+                }
+            }
+        }
+        out = PERCENT_RE.replace(out) { m ->
+            val v = m.groupValues[1].toLongOrNull()
+            if (v != null) "${numberToIndianEnglishWords(v)} percent" else m.value
+        }
+        out = DECIMAL_NUMBER_RE.replace(out) { m ->
+            val a = m.groupValues[1].toLongOrNull()
+            val b = m.groupValues[2].toLongOrNull()
+            if (a != null && b != null) "${numberToIndianEnglishWords(a)} point ${numberToIndianEnglishWords(b)}" else m.value
+        }
+        out = out.replace(Regex("""(?<=\d),(?=\d)"""), "")
+        out = NUMBER_TOKEN_RE.replace(out) { match ->
             val value = match.value.toLongOrNull()
             if (value != null) numberToIndianEnglishWords(value) else match.value
         }
+        return out.replace(Regex("""\s+"""), " ").trim()
     }
 
     fun normalizeForHindiVoice(text: String): String {
-        val cleaned = text.replace(",", "").replace("।", ".").replace("॥", ".")
-        return NUMBER_TOKEN_RE.replace(cleaned) { match ->
+        var out = text
+            .replace("—", ", ")
+            .replace("–", ", ")
+            .replace("।", ".")
+            .replace("॥", ".")
+        out = CURRENCY_DECIMAL_RE.replace(out) { m ->
+            val whole = m.groupValues[1].replace(",", "").toLongOrNull()
+            val decRaw = m.groupValues[2]
+            if (whole == null) m.value else {
+                val decVal = if (decRaw.isNotEmpty()) decRaw.padEnd(2, '0').toLongOrNull() ?: 0L else 0L
+                if (decVal > 0L) {
+                    "${numberToHindiWords(whole)} रुपये ${numberToHindiWords(decVal)} पैसे"
+                } else {
+                    "${numberToHindiWords(whole)} रुपये"
+                }
+            }
+        }
+        out = out.replace(Regex("""(?<=\d),(?=\d)"""), "")
+        return NUMBER_TOKEN_RE.replace(out) { match ->
             val value = match.value.toLongOrNull()
             if (value != null) numberToHindiWords(value) else match.value
-        }
+        }.replace(Regex("""\s+"""), " ").trim()
     }
 
     /**
-     * Converts Devanagari + mixed Latin payment announcements into standard IPA matching
-     * KittenTTS 2 Nano's `vocab.json` (zero GPL `espeak-ng`).
+     * Converts Devanagari + mixed Latin payment announcements into Misaki-compatible IPA matching
+     * KittenTTS 2 Nano Hindi's `vocab.json` (zero GPL `espeak-ng`).
      */
-    internal fun devanagariToIpa(text: String): String {
+    internal fun devanagariToIpa(text: String, lexicon: Map<String, String> = emptyMap()): String {
         val words = normalizeForHindiVoice(text).trim().split(Regex("""\s+""")).filter { it.isNotBlank() }
         return words.joinToString(" ") { word ->
             if (word.any { it in '\u0900'..'\u097F' }) {
                 devanagariWordToIpa(word)
             } else {
-                fallbackEnglishPhonemes(word.lowercase().trim('.', ',', '!', '?', ':', ';'))
+                val clean = word.lowercase().trim('.', ',', '!', '?', ':', ';', '"', '\'')
+                val trailingPunct = word.lastOrNull()?.takeIf { it in ".,!?;:" }?.toString().orEmpty()
+                val ipa = lookupEnglishMisaki(clean, lexicon)
+                if (trailingPunct.isNotEmpty()) "$ipa$trailingPunct" else ipa
             }
         }
     }
@@ -182,7 +413,6 @@ object PhoneticG2p {
                     i++
                 }
                 ch in DEVANAGARI_CONSONANTS -> {
-                    // Handle nukta combining mark (\u093C)
                     var cons = DEVANAGARI_CONSONANTS[ch]!!
                     var step = 1
                     if (next == '\u093C') {
@@ -203,7 +433,6 @@ object PhoneticG2p {
                     val after = if (afterIdx < n) word[afterIdx] else '\u0000'
                     when {
                         after == '\u094D' -> {
-                            // Virama / halant suppresses inherent schwa
                             i = afterIdx + 1
                         }
                         after in DEVANAGARI_MATRAS -> {
@@ -211,9 +440,7 @@ object PhoneticG2p {
                             i = afterIdx + 1
                         }
                         else -> {
-                            // Standard Hindi schwa-deletion rule: keep inherent 'ə' internally, drop word-final schwa
-                            // unless single-consonant syllable or preceded by virama cluster.
-                            val isWordEnd = afterIdx >= n || word[afterIdx] in ".,!?"
+                            val isWordEnd = afterIdx >= n || word[afterIdx] in ".,!?;:"
                             val prevWasHalant = i > 0 && word[i - 1] == '\u094D'
                             if (!isWordEnd || prevWasHalant || sb.length <= 2) {
                                 sb.append('ə')
@@ -222,15 +449,29 @@ object PhoneticG2p {
                         }
                     }
                 }
-                ch == 'ं' || ch == 'ँ' -> {
-                    sb.append('n')
+                ch == 'ँ' -> {
+                    // Chandrabindu nasalizes preceding vowel (combining tilde ̃ = vocab id 17)
+                    sb.append('\u0303')
+                    i++
+                }
+                ch == 'ं' -> {
+                    // Word-final anusvara nasalizes vowel (में, हैं); before stops uses homorganic nasal
+                    val afterChar = if (i + 1 < n) word[i + 1] else '\u0000'
+                    when (afterChar) {
+                        '\u0000', '.', ',', '!', '?', ';', ':' -> sb.append('\u0303')
+                        'क', 'ख', 'ग', 'घ' -> sb.append('ŋ')
+                        'च', 'छ', 'ज', 'झ' -> sb.append('ɲ')
+                        'ट', 'ठ', 'ड', 'ढ' -> sb.append('ɳ')
+                        'प', 'फ', 'ब', 'भ', 'म' -> sb.append('m')
+                        else -> sb.append('n')
+                    }
                     i++
                 }
                 ch == 'ः' -> {
                     sb.append('h')
                     i++
                 }
-                ch in ".,!?" -> {
+                ch in ".,!?;:" -> {
                     sb.append(ch)
                     i++
                 }
@@ -238,6 +479,35 @@ object PhoneticG2p {
             }
         }
         return sb.toString()
+    }
+
+    private fun lookupEnglishMisaki(word: String, lexicon: Map<String, String>): String {
+        if (word.isEmpty()) return ""
+        MISAKI_OVERRIDES[word]?.let { return it }
+        lexicon[word]?.let { return it }
+
+        // Hyphenated or compound split (e.g., "ad-free", "real-time")
+        if ('-' in word) {
+            return word.split('-').filter { it.isNotEmpty() }.joinToString(" ") { lookupEnglishMisaki(it, lexicon) }
+        }
+        // Possessive 's
+        if (word.endsWith("'s") && word.length > 2) {
+            return lookupEnglishMisaki(word.dropLast(2), lexicon) + "z"
+        }
+        // Simple plural / past / progressive inflection lookup in lexicon
+        if (word.endsWith("s") && word.length > 3) {
+            val base = word.dropLast(1)
+            (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "z" }
+        }
+        if (word.endsWith("ed") && word.length > 4) {
+            val base = word.dropLast(2)
+            (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "d" }
+        }
+        if (word.endsWith("ing") && word.length > 5) {
+            val base = word.dropLast(3)
+            (MISAKI_OVERRIDES[base] ?: lexicon[base])?.let { return it + "ɪŋ" }
+        }
+        return fallbackEnglishPhonemes(word)
     }
 
     /**
@@ -256,21 +526,21 @@ object PhoneticG2p {
         val phonemeString = when {
             languageCode.equals("en", ignoreCase = true) -> {
                 val normalized = normalizeForEnglishVoice(text).lowercase()
-                if (lexicon.isNotEmpty()) {
-                    normalized.split(Regex("""\s+"""))
-                        .filter { it.isNotBlank() }
-                        .joinToString(" ") { word ->
-                            val stripped = word.trim('.', ',', '!', '?', ':', ';')
-                            lexicon[stripped] ?: fallbackEnglishPhonemes(stripped)
-                        }
-                } else {
-                    normalized.split(Regex("""\s+"""))
-                        .filter { it.isNotBlank() }
-                        .joinToString(" ") { fallbackEnglishPhonemes(it.trim('.', ',', '!', '?', ':', ';')) }
+                val sb = StringBuilder(normalized.length * 2)
+                for (m in WORD_AND_PUNCT_RE.findAll(normalized)) {
+                    val word = m.groupValues[1]
+                    val punct = m.groupValues[2]
+                    if (word.isNotEmpty()) {
+                        if (sb.isNotEmpty() && sb.last() != ' ') sb.append(' ')
+                        sb.append(lookupEnglishMisaki(word, lexicon))
+                    } else if (punct.isNotEmpty()) {
+                        sb.append(punct)
+                    }
                 }
+                sb.toString().trim()
             }
             languageCode.equals("hi", ignoreCase = true) || languageCode.equals("mr", ignoreCase = true) -> {
-                if (hasDevanagariVocab) normalizeForHindiVoice(text) else devanagariToIpa(text)
+                if (hasDevanagariVocab) normalizeForHindiVoice(text) else devanagariToIpa(text, lexicon)
             }
             else -> text.trim()
         }
@@ -279,8 +549,6 @@ object PhoneticG2p {
         ids.add(padId)
         for (ch in phonemeString) {
             val key = ch.toString()
-            // Preserve Misaki uppercase IPA tokens (A, I, O, W, Y, Q, T) before lowercasing;
-            // also map IPA ɹ/ɡ back to ASCII r/g if a simplified vocab doesn't carry IPA glyphs.
             val id = tokenToId[key]
                 ?: tokenToId[key.lowercase()]
                 ?: when (ch) {
@@ -292,7 +560,6 @@ object PhoneticG2p {
                 ids.add(id)
             }
         }
-        // KittenTTS v2 uses end-of-utterance ellipsis token "…" (id 10) before final pad 0
         if (endTokenId != null && tokenToId["…"] == endTokenId) {
             ids.add(endTokenId)
         }
@@ -304,7 +571,8 @@ object PhoneticG2p {
      * Encodes announcement text directly into character token IDs for MIT IISc SYSPIN Coqui VITS
      * models (`frontend = "characters"`, `add_blank = true`, per-model `blank_id`).
      *
-     * Handles Marathi, Gujarati, Bengali, Kannada, and Telugu cleanly with ZERO GPL `espeak-ng`.
+     * Handles Marathi, Gujarati, Bengali, Kannada, and Telugu cleanly with ZERO GPL `espeak-ng`,
+     * including automatic Latin -> Indic script transliteration for brand names & UPI senders!
      */
     fun textToVitsCharacterIds(
         text: String,
@@ -318,11 +586,15 @@ object PhoneticG2p {
     ): LongArray {
         val normalized = normalizeForIndicCharacters(text, languageCode)
         val raw = ArrayList<Long>(normalized.length)
+        var prevWasSpace = false
         for (ch in normalized) {
             val key = ch.toString()
             val id = tokenToId[key] ?: tokenToId[key.lowercase()]
             if (id != null) {
+                val isSpace = ch == ' '
+                if (isSpace && prevWasSpace) continue
                 raw.add(id)
+                prevWasSpace = isSpace
             }
         }
         if (raw.isEmpty()) return LongArray(0)
@@ -343,61 +615,63 @@ object PhoneticG2p {
     }
 
     internal fun normalizeForIndicCharacters(text: String, languageCode: String): String {
-        val cleaned = text.replace(",", "").trim()
-        return when (languageCode.lowercase()) {
-            "hi" -> normalizeForHindiVoice(cleaned)
-            "mr" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
-                m.value.toLongOrNull()?.let(::numberToMarathiWords) ?: m.value
-            }
-            "gu" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
-                m.value.toLongOrNull()?.let(::numberToGujaratiWords) ?: m.value
-            }
-            "bn" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
-                m.value.toLongOrNull()?.let(::numberToBengaliWords) ?: m.value
-            }
-            "kn" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
-                m.value.toLongOrNull()?.let(::numberToKannadaWords) ?: m.value
-            }
-            "te" -> NUMBER_TOKEN_RE.replace(cleaned) { m ->
-                m.value.toLongOrNull()?.let(::numberToTeluguWords) ?: m.value
-            }
-            else -> cleaned
+        val lang = languageCode.lowercase()
+        var out = text.replace("—", ", ").replace("–", ", ").replace("।", ".").trim()
+
+        // 1. Expand ₹ / Rs. currency expressions with native rupee/paise words
+        val (rupeeW, paiseW) = when (lang) {
+            "hi", "mr" -> "रुपये" to "पैसे"
+            "gu" -> "રૂપિયા" to "પૈસા"
+            "bn" -> "টাকা" to "পয়সা"
+            "kn" -> "ರೂಪಾಯಿ" to "ಪೈಸೆ"
+            "te" -> "రూపాయలు" to "పైసలు"
+            else -> "rupees" to "paise"
         }
+        out = CURRENCY_DECIMAL_RE.replace(out) { m ->
+            val whole = m.groupValues[1].replace(",", "").toLongOrNull()
+            val decRaw = m.groupValues[2]
+            if (whole == null) m.value else {
+                val decVal = if (decRaw.isNotEmpty()) decRaw.padEnd(2, '0').toLongOrNull() ?: 0L else 0L
+                val wWords = numberToIndicWords(whole, lang)
+                if (decVal > 0L) "$wWords $rupeeW ${numberToIndicWords(decVal, lang)} $paiseW" else "$wWords $rupeeW"
+            }
+        }
+        out = out.replace(Regex("""(?<=\d),(?=\d)"""), "")
+
+        // 2. Verbalize standalone digits in native script
+        out = NUMBER_TOKEN_RE.replace(out) { m ->
+            m.value.toLongOrNull()?.let { numberToIndicWords(it, lang) } ?: m.value
+        }
+
+        // 3. Transliterate embedded Latin words (PaySpeak, UPI, Rahul Sharma, Swiggy) into native Indic script
+        if (lang in setOf("mr", "gu", "bn", "kn", "te")) {
+            out = LATIN_WORD_RE.replace(out) { m -> latinWordToIndic(m.value, lang) }
+        }
+        return out.replace(Regex("""\s+"""), " ").trim()
     }
 
-    private fun numberToMarathiWords(n: Long): String {
-        val ones = arrayOf("शून्य", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ",
-            "दहा", "अकरा", "बारा", "तेरा", "चौदा", "पंधरा", "सोळा", "सतरा", "अठरा", "एकोणीस")
-        val tens = arrayOf("", "", "वीस", "तीस", "चाळीस", "पन्नास", "साठ", "सत्तर", "ऐंशी", "नव्वद")
-        return formatIndianGeneric(n, ones, tens, "शे", "हजार", "लाख", "कोटी")
-    }
-
-    private fun numberToGujaratiWords(n: Long): String {
-        val ones = arrayOf("શૂન્ય", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત", "આઠ", "નવ",
-            "દસ", "અગિયાર", "બાર", "તેર", "ચૌદ", "પંદર", "સોળ", "સત્તર", "અઢાર", "ઓગણીસ")
-        val tens = arrayOf("", "", "વીસ", "ત્રીસ", "ચાલીસ", "પચાસ", "સાઠ", "સિત્તેર", "એંસી", "નેવું")
-        return formatIndianGeneric(n, ones, tens, "સો", "હજાર", "લાખ", "કરોડ")
-    }
-
-    private fun numberToBengaliWords(n: Long): String {
-        val ones = arrayOf("শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
-            "দশ", "এগারো", "বারো", "তেরো", "চোদ্দ", "পনেরো", "ষোলো", "সতেরো", "আঠারো", "উনিশ")
-        val tens = arrayOf("", "", "কুড়ি", "ত্রিশ", "চল্লিশ", "পঞ্চাশ", "ষাট", "সত্তর", "আশি", "নব্বই")
-        return formatIndianGeneric(n, ones, tens, "শো", "হাজার", "লাখ", "কোটি")
+    private fun numberToIndicWords(n: Long, lang: String): String = when (lang) {
+        "hi" -> numberToHindiWords(n)
+        "mr" -> numberToMarathiWords(n)
+        "gu" -> numberToGujaratiWords(n)
+        "bn" -> numberToBengaliWords(n)
+        "kn" -> numberToKannadaWords(n)
+        "te" -> numberToTeluguWords(n)
+        else -> numberToIndianEnglishWords(n)
     }
 
     private fun numberToKannadaWords(n: Long): String {
         val ones = arrayOf("ಸೊನ್ನೆ", "ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು", "ಎಂಟು", "ಒಂಬತ್ತು",
             "ಹತ್ತು", "ಹನ್ನೊಂದು", "ಹನ್ನೆರಡು", "ಹದಿಮೂರು", "ಹದಿನಾಲ್ಕು", "ಹದಿನೈದು", "ಹದಿನಾರು", "ಹದಿನೇಳು", "ಹದಿನೆಂಟು", "ಹತ್ತೊಂಬತ್ತು")
         val tens = arrayOf("", "", "ಇಪ್ಪತ್ತು", "ಮೂವತ್ತು", "ನಲವತ್ತು", "ಐವತ್ತು", "ಅರವತ್ತು", "ಎಪ್ಪತ್ತು", "ಎಂಬತ್ತು", "ತೊಂಬತ್ತು")
-        return formatIndianGeneric(n, ones, tens, "ನೂರು", "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ")
+        return formatIndianGeneric(n, ones, tens, "ನೂರು", "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ", singleHundred = "ನೂರು", singleThousand = "ಒಂದು ಸಾವಿರ")
     }
 
     private fun numberToTeluguWords(n: Long): String {
         val ones = arrayOf("సున్నా", "ఒకటి", "రెండు", "మూడు", "నాలుగు", "ఐదు", "ఆరు", "ఏడు", "ఎనిమిది", "తొమ్మిది",
             "పది", "పదకొండు", "పన్నెండు", "పదమూడు", "పద్నాలుగు", "పదిహేను", "పదహారు", "పదిహేడు", "పద్దెనిమిది", "పందొమ్మిది")
         val tens = arrayOf("", "", "ఇరవై", "ముప్పై", "నలభై", "యాభై", "అరవై", "డెబ్బై", "ఎనభై", "తొంభై")
-        return formatIndianGeneric(n, ones, tens, "వందల", "వేల", "లక్ష", "కోటి")
+        return formatIndianGeneric(n, ones, tens, "వందల", "వేల", "లక్ష", "కోటి", singleHundred = "వంద", singleThousand = "వెయ్యి")
     }
 
     private fun formatIndianGeneric(
@@ -407,15 +681,17 @@ object PhoneticG2p {
         hundredWord: String,
         thousandWord: String,
         lakhWord: String,
-        croreWord: String
+        croreWord: String,
+        singleHundred: String? = null,
+        singleThousand: String? = null
     ): String {
         if (n == 0L) return ones[0]
-        if (n < 0L) return formatIndianGeneric(-n, ones, tens, hundredWord, thousandWord, lakhWord, croreWord)
+        if (n < 0L) return formatIndianGeneric(-n, ones, tens, hundredWord, thousandWord, lakhWord, croreWord, singleHundred, singleThousand)
         fun under1000(v: Int): String {
             val p = mutableListOf<String>()
             val h = v / 100
             val r = v % 100
-            if (h > 0) p += "${ones[h]} $hundredWord"
+            if (h > 0) p += if (h == 1 && singleHundred != null) singleHundred else "${ones[h]} $hundredWord"
             if (r in 1..19) {
                 p += ones[r]
             } else if (r >= 20) {
@@ -432,45 +708,198 @@ object PhoneticG2p {
         val lakhs = rem / 100_000L
         if (lakhs > 0) { parts += "${under1000(lakhs.toInt())} $lakhWord"; rem %= 100_000L }
         val thousands = rem / 1_000L
-        if (thousands > 0) { parts += "${under1000(thousands.toInt())} $thousandWord"; rem %= 1_000L }
+        if (thousands > 0) {
+            parts += if (thousands == 1L && singleThousand != null) singleThousand else "${under1000(thousands.toInt())} $thousandWord"
+            rem %= 1_000L
+        }
         if (rem > 0) parts += under1000(rem.toInt())
         return parts.joinToString(" ").trim()
     }
 
     /**
-     * Lightweight deterministic fallback for unseen Indian names / OOV words in English/mixed mode.
+     * Deterministic Latin -> Indic phonetic transliterator for VITS character models (`mr/gu/bn/kn/te`)
+     * whose vocabularies lack Latin letters. Converts brands (`PaySpeak`, `UPI`, `PhonePe`, `Swiggy`)
+     * and customer names (`Rahul Sharma`) into pronounceable native-script syllables.
+     */
+    internal fun latinWordToIndic(word: String, lang: String): String {
+        val low = word.lowercase().trim('\'')
+        val brandDevanagari = mapOf(
+            "payspeak" to "पेस्पीक",
+            "upi" to "यूपीआय",
+            "phonepe" to "फोनपे",
+            "gpay" to "जीपे",
+            "google" to "गूगल",
+            "paytm" to "पेटीएम",
+            "bharatpe" to "भारतपे",
+            "whatsapp" to "व्हाट्सएप",
+            "amazon" to "अमेझॉन",
+            "swiggy" to "स्विगी",
+            "zomato" to "झोमॅटो",
+            "sms" to "एसएमएस",
+            "hdfc" to "एचडीएफसी",
+            "icici" to "आयसीआयसीआय",
+            "sbi" to "एसबीआय",
+            "axis" to "एक्सिस",
+            "kotak" to "कोटक",
+            "cred" to "क्रेड",
+            "bhim" to "भीम",
+            "pay" to "पे",
+            "bank" to "बँक",
+            "business" to "बिझनेस"
+        )
+        val devanagari = brandDevanagari[low] ?: latinToDevanagariPhonetic(low)
+        return when (lang) {
+            "mr", "hi" -> devanagari
+            "gu" -> transliterateDevanagariOffset(devanagari, 0x0A80 - 0x0900)
+            "bn" -> transliterateDevanagariOffset(devanagari, 0x0980 - 0x0900)
+            "kn" -> transliterateDevanagariOffset(devanagari, 0x0C80 - 0x0900)
+            "te" -> transliterateDevanagariOffset(devanagari, 0x0C00 - 0x0900)
+            else -> word
+        }
+    }
+
+    /** Unicode Indic blocks share parallel offsets from Devanagari (U+0900) for standard vowels/consonants/matras! */
+    private fun transliterateDevanagariOffset(deva: String, delta: Int): String {
+        val sb = StringBuilder(deva.length)
+        for (ch in deva) {
+            val c = when (ch) {
+                'ॅ' -> 'े'
+                'ॉ' -> 'ो'
+                'झ' -> 'ज'
+                else -> ch
+            }
+            if (c in '\u0905'..'\u094D') {
+                val mapped = (c.code + delta).toChar()
+                // Replace rare holes in Bengali/Kannada/Telugu blocks safely
+                val safe = when (mapped) {
+                    '\u098D', '\u098E', '\u0991', '\u0992', '\u09A9', '\u09B1', '\u09B3', '\u09B4', '\u09B5' -> 'ব'
+                    else -> mapped
+                }
+                sb.append(safe)
+            } else {
+                sb.append(c)
+            }
+        }
+        return sb.toString()
+    }
+
+    private fun latinToDevanagariPhonetic(word: String): String {
+        val sb = StringBuilder(word.length * 2)
+        val n = word.length
+        var i = 0
+        var prevWasCons = false
+
+        fun appendCons(c: Char) {
+            if (prevWasCons) sb.append('\u094D') // halant for consonant cluster
+            sb.append(c)
+            prevWasCons = true
+        }
+        fun appendVowel(indep: Char, matra: Char?) {
+            if (prevWasCons) {
+                if (matra != null) sb.append(matra)
+            } else {
+                sb.append(indep)
+            }
+            prevWasCons = false
+        }
+
+        while (i < n) {
+            val rem = word.substring(i)
+            when {
+                rem.startsWith("sh") -> { appendCons('श'); i += 2 }
+                rem.startsWith("ch") -> { appendCons('च'); i += 2 }
+                rem.startsWith("th") -> { appendCons('थ'); i += 2 }
+                rem.startsWith("dh") -> { appendCons('ध'); i += 2 }
+                rem.startsWith("bh") -> { appendCons('भ'); i += 2 }
+                rem.startsWith("kh") -> { appendCons('ख'); i += 2 }
+                rem.startsWith("gh") -> { appendCons('घ'); i += 2 }
+                rem.startsWith("ph") -> { appendCons('फ'); i += 2 }
+                rem.startsWith("ee") -> { appendVowel('ई', 'ी'); i += 2 }
+                rem.startsWith("oo") -> { appendVowel('ऊ', 'ू'); i += 2 }
+                rem.startsWith("aa") -> { appendVowel('आ', 'ा'); i += 2 }
+                rem.startsWith("ai") || rem.startsWith("ay") -> { appendVowel('ऐ', 'ै'); i += 2 }
+                rem.startsWith("au") || rem.startsWith("ow") -> { appendVowel('औ', 'ौ'); i += 2 }
+                else -> {
+                    when (word[i]) {
+                        'a' -> appendVowel('अ', if (i == n - 1) 'ा' else null)
+                        'e' -> if (i == n - 1 && n > 2) { prevWasCons = false } else appendVowel('ए', 'े')
+                        'i' -> appendVowel('इ', 'ि')
+                        'o' -> appendVowel('ओ', 'ो')
+                        'u' -> appendVowel('उ', 'ु')
+                        'b' -> appendCons('ब')
+                        'c' -> appendCons(if (i + 1 < n && word[i + 1] in "eiy") 'स' else 'क')
+                        'd' -> appendCons('द')
+                        'f' -> appendCons('फ')
+                        'g' -> appendCons('ग')
+                        'h' -> appendCons('ह')
+                        'j' -> appendCons('ज')
+                        'k' -> appendCons('क')
+                        'l' -> appendCons('ल')
+                        'm' -> appendCons('म')
+                        'n' -> appendCons('न')
+                        'p' -> appendCons('प')
+                        'q' -> appendCons('क')
+                        'r' -> appendCons('र')
+                        's' -> appendCons('स')
+                        't' -> appendCons('त')
+                        'v', 'w' -> appendCons('व')
+                        'x' -> { appendCons('क'); appendCons('स') }
+                        'y' -> if (i == n - 1) appendVowel('ई', 'ी') else appendCons('य')
+                        'z' -> appendCons('ज')
+                        else -> prevWasCons = false
+                    }
+                    i++
+                }
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Misaki-compatible deterministic fallback for unseen Indian names & OOV English words.
+     * Emits valid KittenTTS v2 Misaki IPA tokens (`A`, `I`, `O`, `W`, `ʧ`, `ʤ`, `ks`, silent final `e`).
      */
     internal fun fallbackEnglishPhonemes(word: String): String {
         if (word.isEmpty()) return ""
-        val sb = StringBuilder(word.length)
+        val sb = StringBuilder(word.length + 2)
+        val n = word.length
         var i = 0
-        while (i < word.length) {
+        while (i < n) {
             val rem = word.substring(i)
             when {
+                rem.startsWith("tion") -> { sb.append("ʃən"); i += 4 }
+                rem.startsWith("sion") -> { sb.append("ʒən"); i += 4 }
                 rem.startsWith("sh") -> { sb.append('ʃ'); i += 2 }
-                rem.startsWith("ch") -> { sb.append("tʃ"); i += 2 }
-                rem.startsWith("th") -> { sb.append('t'); i += 2 }
-                rem.startsWith("dh") -> { sb.append("dʰ"); i += 2 }
-                rem.startsWith("bh") -> { sb.append("bʰ"); i += 2 }
-                rem.startsWith("kh") -> { sb.append("kʰ"); i += 2 }
-                rem.startsWith("gh") -> { sb.append("ɡʰ"); i += 2 }
+                rem.startsWith("ch") -> { sb.append('ʧ'); i += 2 }
+                rem.startsWith("th") -> { sb.append('θ'); i += 2 }
+                rem.startsWith("dh") -> { sb.append('d'); i += 2 }
+                rem.startsWith("bh") -> { sb.append('b'); i += 2 }
+                rem.startsWith("kh") -> { sb.append('k'); i += 2 }
+                rem.startsWith("gh") -> { sb.append('ɡ'); i += 2 }
                 rem.startsWith("ph") -> { sb.append('f'); i += 2 }
-                rem.startsWith("ee") -> { sb.append("iː"); i += 2 }
-                rem.startsWith("oo") -> { sb.append("uː"); i += 2 }
-                rem.startsWith("ai") || rem.startsWith("ay") -> { sb.append("aɪ"); i += 2 }
+                rem.startsWith("ng") -> { sb.append('ŋ'); i += 2 }
+                rem.startsWith("ee") || rem.startsWith("ea") -> { sb.append('i'); i += 2 }
+                rem.startsWith("oo") -> { sb.append('u'); i += 2 }
+                rem.startsWith("ai") || rem.startsWith("ay") -> { sb.append('A'); i += 2 }
+                rem.startsWith("ou") || rem.startsWith("ow") -> { sb.append('W'); i += 2 }
+                rem.startsWith("oi") || rem.startsWith("oy") -> { sb.append('Y'); i += 2 }
+                rem.startsWith("oa") -> { sb.append('O'); i += 2 }
                 else -> {
                     val c = word[i]
+                    val next = if (i + 1 < n) word[i + 1] else '\u0000'
                     when (c) {
-                        'a' -> sb.append('ɑ')
-                        'e' -> sb.append('ɛ')
+                        'a' -> sb.append(if (i == n - 1) 'ə' else 'ɑ')
+                        'e' -> if (!(i == n - 1 && n > 2)) sb.append('ɛ')
                         'i' -> sb.append('ɪ')
-                        'o' -> sb.append('o')
+                        'o' -> sb.append('O')
                         'u' -> sb.append('ʊ')
-                        'y' -> sb.append('j')
-                        'c' -> sb.append('k')
-                        'g' -> sb.append('ɡ')
+                        'y' -> sb.append(if (i == n - 1) 'i' else 'j')
+                        'c' -> sb.append(if (next in "eiy") 's' else 'k')
+                        'g' -> sb.append(if (next in "eiy") 'ʤ' else 'ɡ')
+                        'j' -> sb.append('ʤ')
                         'r' -> sb.append('ɹ')
-                        else -> sb.append(c)
+                        'x' -> sb.append("ks")
+                        else -> if (c in 'a'..'z') sb.append(c)
                     }
                     i++
                 }

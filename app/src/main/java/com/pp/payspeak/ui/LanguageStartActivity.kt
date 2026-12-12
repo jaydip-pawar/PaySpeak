@@ -13,7 +13,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
@@ -25,7 +24,6 @@ import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.utils.PreferenceManager
-import kotlinx.coroutines.launch
 
 /**
  * First-launch Language Selection Screen (Stitch Screen 1).
@@ -90,25 +88,26 @@ class LanguageStartActivity : AppCompatActivity() {
         btnLangContinue.setOnClickListener {
             prefs.setAppLanguage(selectedLanguage)
             prefs.setLanguageSelected(true)
-            // Switch App UI Locale immediately for Onboarding and the rest of the app
-            MotionExtensions.applyAppLocale(selectedLanguage.code)
+            prefs.setLanguage(selectedLanguage)
 
-            // If user picked English, activate immediately; if regional, trigger background voice pack download
+            // Prefetch regional voice pack on process-wide scope so finish() NEVER cancels download
             val dm = ModelDownloadManager.getInstance(applicationContext)
             val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
-            if (pack != null && dm.isInstalled(pack.id)) {
-                prefs.setLanguage(selectedLanguage)
-            } else if (pack != null && selectedLanguage != Language.ENGLISH) {
-                prefs.setLanguage(selectedLanguage)
-                lifecycleScope.launch { dm.downloadArtifact(pack.id) }
+            if (pack != null && selectedLanguage != Language.ENGLISH && !dm.isInstalled(pack.id)) {
+                dm.enqueueDownload(pack.id)
             }
+
+            // Switch App UI Locale cleanly before launching Onboarding
+            MotionExtensions.applyAppLocale(selectedLanguage.code)
 
             val nextIntent = when {
                 !prefs.isOnboardingCompleted() -> Intent(this, OnboardingActivity::class.java)
                 else -> Intent(this, MainActivity::class.java)
             }
-            startActivity(nextIntent)
-            finish()
+            window.decorView.post {
+                startActivity(nextIntent)
+                finish()
+            }
         }
     }
 
