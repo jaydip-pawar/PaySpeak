@@ -125,7 +125,11 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                     )
                     val event = outcome.event
                     if (event != null) {
-                        val adjusted = event.copy(appName = appHint, sourceIdentifier = packageName)
+                        val adjusted = event.copy(
+                            appName = appHint,
+                            sourceIdentifier = packageName,
+                            sourcePackage = packageName
+                        )
                         DebugLogger.logExtractionResult(
                             adjusted.amount,
                             adjusted.appName.name,
@@ -310,12 +314,16 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 "(?:${Regex.escape(cleanSelf)}|You)"
             }
 
-            // 1. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You"
+            // 1. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You" (Credit) or "You sent ₹1.00 to <Title>" (Debit)
             if (cleanTitle.isNotEmpty()) {
-                val exactSenderPattern = Regex(
+                val exactCreditPattern = Regex(
                     """^${Regex.escape(cleanTitle)}\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$selfAlternation$"""
                 )
-                if (exactSenderPattern.matches(msg)) return true
+                if (exactCreditPattern.matches(msg)) return true
+                val exactDebitPattern = Regex(
+                    """^$selfAlternation\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+${Regex.escape(cleanTitle)}$"""
+                )
+                if (exactDebitPattern.matches(msg)) return true
             }
 
             // 2. WhatsApp system notification (not from a chat contact): title == "WhatsApp" / "WhatsApp Payments"

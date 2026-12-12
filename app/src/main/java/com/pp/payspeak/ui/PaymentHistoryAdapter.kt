@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -13,11 +14,18 @@ import com.pp.payspeak.core.language.CurrencyFormatter
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.LanguageManager
 import com.pp.payspeak.model.AnnouncedPayment
+import com.pp.payspeak.model.TransactionType
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PaymentAppIconView
 
+/**
+ * Ultra-clean borderless transaction row adapter featuring real Payment App icons,
+ * Credit (+) vs Debit (-) color hierarchy, and zero speak/replay clutter.
+ */
 class PaymentHistoryAdapter(
     private val bankSmsLabel: String,
     private val bankTransferLabel: String,
-    private val onReplayClick: (AnnouncedPayment) -> Unit,
+    private val onRowClick: (AnnouncedPayment, String) -> Unit,
     private val onReportFalseClick: (AnnouncedPayment) -> Unit
 ) : ListAdapter<AnnouncedPayment, PaymentHistoryAdapter.PaymentViewHolder>(DIFF_CALLBACK) {
 
@@ -34,28 +42,42 @@ class PaymentHistoryAdapter(
     }
 
     inner class PaymentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvAmount: TextView = itemView.findViewById(R.id.tvPaymentAmount)
-        private val tvReportedBadge: TextView = itemView.findViewById(R.id.tvReportedBadge)
+        private val ivAppIcon: PaymentAppIconView = itemView.findViewById(R.id.ivPaymentAppIcon)
+        private val tvSender: TextView = itemView.findViewById(R.id.tvPaymentSender)
         private val tvMeta: TextView = itemView.findViewById(R.id.tvPaymentMeta)
-        private val tvTime: TextView = itemView.findViewById(R.id.tvPaymentTime)
+        private val tvAmount: TextView = itemView.findViewById(R.id.tvPaymentAmount)
+        private val tvTypeTag: TextView = itemView.findViewById(R.id.tvTxnTypeTag)
         private val btnReportFalse: ImageButton = itemView.findViewById(R.id.btnReportFalse)
-        private val btnReplay: ImageButton = itemView.findViewById(R.id.btnReplayPayment)
+
+        init {
+            itemView.applySpringPress(scaleDown = 0.985f, haptic = false)
+        }
 
         fun bind(payment: AnnouncedPayment) {
-            tvAmount.text = CurrencyFormatter.formatRupees(payment.amount)
-            tvReportedBadge.visibility = if (payment.reportedFalse) View.VISIBLE else View.GONE
-            val appLabel = if (payment.appName.isBlank() || payment.appName.equals("UNKNOWN", true)) {
+            val ctx = itemView.context
+            val isDebit = payment.resolvedType() == TransactionType.DEBIT
+            val appLabel = if (payment.appName.isBlank() || payment.appName.equals("UNKNOWN", true) || payment.appName.equals("BANK_SMS", true)) {
                 bankSmsLabel
             } else {
                 enLangManager.getAppNameInCurrentLanguage(payment.appName)
             }
             val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
-            tvMeta.text = listOfNotNull(senderLabel, appLabel).joinToString(" · ")
-                .ifEmpty { bankTransferLabel }
-            tvTime.text = CurrencyFormatter.formatTimestamp(payment.timestamp)
-            btnReportFalse.alpha = if (payment.reportedFalse) 0.35f else 1.0f
+                ?: appLabel.ifBlank { bankTransferLabel }
+            val timeLabel = CurrencyFormatter.formatTimestamp(payment.timestamp)
+
+            ivAppIcon.bind(payment.appName, payment.sourcePackage)
+            tvSender.text = senderLabel
+            tvMeta.text = "$appLabel · $timeLabel"
+
+            val sign = if (isDebit) "-" else "+"
+            tvAmount.text = "$sign${CurrencyFormatter.formatRupees(payment.amount)}"
+            tvAmount.setTextColor(
+                ContextCompat.getColor(ctx, if (isDebit) R.color.ps_debit_coral else R.color.ps_credit_green)
+            )
+            tvTypeTag.visibility = if (isDebit) View.VISIBLE else View.GONE
+
+            itemView.setOnClickListener { onRowClick(payment, appLabel) }
             btnReportFalse.setOnClickListener { onReportFalseClick(payment) }
-            btnReplay.setOnClickListener { onReplayClick(payment) }
         }
     }
 

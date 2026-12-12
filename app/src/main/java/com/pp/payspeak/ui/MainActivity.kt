@@ -8,7 +8,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.view.View
-import android.widget.ImageButton
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,8 +18,13 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.pp.payspeak.R
+import com.pp.payspeak.services.ModelSyncWorker
+import com.pp.payspeak.services.NotificationListenerServiceImpl
 import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.services.SetupReminderWorker
+import com.pp.payspeak.ui.components.AppLanguageBottomSheet
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.concurrent.TimeUnit
@@ -28,7 +33,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var preferenceManager: PreferenceManager
     private lateinit var bottomNav: BottomNavigationView
-    private lateinit var btnHeaderSettings: ImageButton
+    private lateinit var tvHeaderTitle: TextView
+    private lateinit var tvHeaderLangCode: TextView
+    private lateinit var btnHeaderPro: View
     private var currentTabId: Int = R.id.nav_home
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,51 +43,67 @@ class MainActivity : AppCompatActivity() {
 
         preferenceManager = PreferenceManager(this)
 
+        // First-launch flow: Language Start -> 3-Step Video & Permissions Onboarding -> Main App
+        if (!preferenceManager.isLanguageSelected() && !preferenceManager.isOnboardingCompleted()) {
+            startActivity(Intent(this, LanguageStartActivity::class.java))
+            finish()
+            return
+        }
         if (!preferenceManager.isOnboardingCompleted()) {
             startActivity(Intent(this, OnboardingActivity::class.java))
             finish()
             return
         }
 
-        if (!preferenceManager.isSetupCompleted()) {
-            startActivity(Intent(this, SetupActivity::class.java))
-            finish()
-            return
-        }
-
         setContentView(R.layout.activity_main)
 
-        // Handle edge-to-edge insets: top padding on header, bottom on nav
         val appHeader = findViewById<View>(R.id.appHeader)
         val bottomNavView = findViewById<BottomNavigationView>(R.id.bottomNav)
+        val baseHeaderTop = appHeader.paddingTop
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             appHeader.setPadding(
                 appHeader.paddingStart,
-                systemBars.top,
+                baseHeaderTop + systemBars.top,
                 appHeader.paddingEnd,
                 appHeader.paddingBottom
             )
-            bottomNavView.setPadding(
-                0, 0, 0, systemBars.bottom
-            )
+            bottomNavView.setPadding(0, 0, 0, systemBars.bottom)
             insets
         }
 
         bottomNav = bottomNavView
-        btnHeaderSettings = findViewById(R.id.btnHeaderSettings)
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
+        tvHeaderLangCode = findViewById(R.id.tvHeaderLangCode)
+        btnHeaderPro = findViewById(R.id.btnHeaderPro)
+        val btnHeaderLang = findViewById<View>(R.id.btnHeaderLanguage)
+
+        btnHeaderLang.applySpringPress()
+        btnHeaderPro.applySpringPress()
+
+        btnHeaderLang.setOnClickListener {
+            AppLanguageBottomSheet.show(this) { lang ->
+                tvHeaderLangCode.text = lang.code.uppercase()
+            }
+        }
+        btnHeaderPro.setOnClickListener {
+            startActivity(Intent(this, ProPlanActivity::class.java))
+        }
 
         createSetupReminderChannel()
         scheduleSetupReminder()
-        // Ensure the service watchdog and OTA AI model sync are always registered.
-        com.pp.payspeak.services.ServiceWatchdogWorker.schedule(this)
-        com.pp.payspeak.services.ModelSyncWorker.schedulePeriodic(this)
-        com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(this)
+        ServiceWatchdogWorker.schedule(this)
+        ModelSyncWorker.schedulePeriodic(this)
+        ModelSyncWorker.enqueueImmediate(this)
 
         if (savedInstanceState == null) {
             currentTabId = R.id.nav_home
-            loadFragment(HomeFragment())
+            loadFragment(HomeFragment(), animate = false)
+            updateHeaderForTab(R.id.nav_home)
+        } else {
+            currentTabId = savedInstanceState.getInt("current_tab", R.id.nav_home)
+            updateHeaderForTab(currentTabId)
         }
 
         bottomNav.setOnItemSelectedListener { item ->
@@ -95,13 +118,15 @@ class MainActivity : AppCompatActivity() {
                 else -> return@setOnItemSelectedListener false
             }
             currentTabId = item.itemId
-            loadFragment(fragment)
+            updateHeaderForTab(item.itemId)
+            loadFragment(fragment, animate = true)
             true
         }
+    }
 
-        btnHeaderSettings.setOnClickListener {
-            navigateToTab(R.id.nav_settings)
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("current_tab", currentTabId)
     }
 
     fun navigateToTab(menuItemId: Int) {
@@ -112,22 +137,34 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        tvHeaderLangCode.text = preferenceManager.getAppLanguage().code.uppercase()
+        btnHeaderPro.visibility = if (preferenceManager.isProActive()) View.GONE else View.VISIBLE
         PaymentAnnouncerController.getInstance(this).warmUp()
         if (isNotificationListenerGranted()) {
             runCatching {
                 NotificationListenerService.requestRebind(
-                    ComponentName(this, com.pp.payspeak.services.NotificationListenerServiceImpl::class.java)
+                    ComponentName(this, NotificationListenerServiceImpl::class.java)
                 )
             }
         }
         refreshSettingsBadge()
-        maybeRepromptSetup()
     }
 
-    private fun loadFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+    private fun updateHeaderForTab(tabId: Int) {
+        tvHeaderTitle.text = when (tabId) {
+            R.id.nav_activity -> getString(R.string.nav_transactions)
+            R.id.nav_voice -> getString(R.string.voice_screen_title)
+            R.id.nav_settings -> getString(R.string.nav_settings)
+            else -> getString(R.string.app_name)
+        }
+    }
+
+    private fun loadFragment(fragment: Fragment, animate: Boolean) {
+        val tx = supportFragmentManager.beginTransaction()
+        if (animate) {
+            tx.setCustomAnimations(R.anim.fade_slide_up, android.R.anim.fade_out)
+        }
+        tx.replace(R.id.fragmentContainer, fragment).commit()
     }
 
     private fun createSetupReminderChannel() {
@@ -153,30 +190,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshSettingsBadge() {
-        if (preferenceManager.isSetupDeferred() && !allRecommendedGranted()) {
+        if (!PermissionStatusHelper.allRecommendedGranted(this)) {
             bottomNav.getOrCreateBadge(R.id.nav_settings)
         } else {
             bottomNav.removeBadge(R.id.nav_settings)
         }
     }
-
-    private fun maybeRepromptSetup() {
-        if (!preferenceManager.isSetupDeferred()) return
-        if (allRecommendedGranted()) {
-            preferenceManager.setSetupDeferred(false)
-            bottomNav.removeBadge(R.id.nav_settings)
-            return
-        }
-        val elapsed = System.currentTimeMillis() - preferenceManager.getSetupDeferredAt()
-        if (elapsed >= 24L * 60 * 60 * 1000) {
-            // Reset the timer so the next prompt is 24h from now
-            preferenceManager.setSetupDeferred(true)
-            startActivity(Intent(this, SetupActivity::class.java))
-        }
-    }
-
-    private fun allRecommendedGranted(): Boolean =
-        PermissionStatusHelper.allRecommendedGranted(this)
 
     private fun isNotificationListenerGranted(): Boolean =
         PermissionStatusHelper.isNotificationListenerGranted(this)

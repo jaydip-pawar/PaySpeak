@@ -1,0 +1,109 @@
+package com.pp.payspeak.core.analytics
+
+import com.pp.payspeak.model.AnnouncedPayment
+import com.pp.payspeak.model.PaymentApp
+import com.pp.payspeak.model.TransactionType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.Calendar
+
+class AnalyticsAggregatorTest {
+
+    private fun makePayment(
+        id: Long,
+        amount: Long,
+        timestamp: Long,
+        app: String = PaymentApp.PHONEPE.name,
+        type: TransactionType = TransactionType.CREDIT,
+        reportedFalse: Boolean = false
+    ) = AnnouncedPayment(
+        id = id,
+        amount = amount,
+        sender = "Customer $id",
+        appName = app,
+        source = "NOTIFICATION",
+        timestamp = timestamp,
+        rawText = "",
+        sourceIdentifier = "",
+        confidence = 0.98f,
+        reportedFalse = reportedFalse,
+        transactionType = type.name,
+        sourcePackage = ""
+    )
+
+    @Test
+    fun `month window summarizes credits, debits, net, excludes reportedFalse, and builds app shares`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 15, 14, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val window = AnalyticsAggregator.buildWindow(AnalyticsPeriod.MONTH, offset = 0, nowMs = cal.timeInMillis)
+
+        val day2 = (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 2) }.timeInMillis
+        val day10 = (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 10) }.timeInMillis
+        val day22 = (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 22) }.timeInMillis
+
+        val items = listOf(
+            makePayment(1, 50000L, day2, PaymentApp.PHONEPE_BUSINESS.name, TransactionType.CREDIT),
+            makePayment(2, 30000L, day10, PaymentApp.GOOGLE_PAY.name, TransactionType.CREDIT),
+            makePayment(3, 20000L, day10, PaymentApp.PHONEPE.name, TransactionType.CREDIT),
+            makePayment(4, 15000L, day22, PaymentApp.PAYTM.name, TransactionType.DEBIT),
+            makePayment(5, 99900L, day10, PaymentApp.PAYTM.name, TransactionType.CREDIT, reportedFalse = true)
+        )
+
+        val summary = AnalyticsAggregator.summarize(window, items, bankSmsLabel = "Bank SMS")
+        assertEquals(100000L, summary.creditTotalPaise)
+        assertEquals(15000L, summary.debitTotalPaise)
+        assertEquals(85000L, summary.netPaise)
+        assertEquals(3, summary.creditCount)
+        assertEquals(1, summary.debitCount)
+        assertEquals(33333L, summary.averageCreditPaise)
+
+        // PhonePe + PhonePe Business merge into single PhonePe bucket = 70%
+        assertEquals(2, summary.appShares.size)
+        assertEquals("PhonePe", summary.appShares[0].displayName)
+        assertEquals(70, summary.appShares[0].percent)
+        assertEquals("Google Pay", summary.appShares[1].displayName)
+        assertEquals(30, summary.appShares[1].percent)
+        assertTrue(summary.buckets.size in 4..5)
+    }
+
+    @Test
+    fun `year window produces 12 monthly buckets and steps cleanly across offsets`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.JULY, 10, 10, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val curr = AnalyticsAggregator.buildWindow(AnalyticsPeriod.YEAR, 0, cal.timeInMillis)
+        val prev = AnalyticsAggregator.buildWindow(AnalyticsPeriod.YEAR, -1, cal.timeInMillis)
+        assertEquals("2026", curr.label)
+        assertEquals("2025", prev.label)
+        assertEquals(prev.endMs, curr.startMs)
+
+        val summary = AnalyticsAggregator.summarize(
+            curr,
+            listOf(makePayment(1, 25000L, cal.timeInMillis)),
+            "Bank SMS"
+        )
+        assertEquals(12, summary.buckets.size)
+        assertEquals(25000L, summary.buckets[Calendar.JULY].creditPaise)
+    }
+
+    @Test
+    fun `today and week windows produce expected 6 and 7 buckets`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 12, 13, 30, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val today = AnalyticsAggregator.buildWindow(AnalyticsPeriod.TODAY, 0, cal.timeInMillis)
+        val todaySum = AnalyticsAggregator.summarize(today, listOf(makePayment(1, 10000L, cal.timeInMillis)), "Bank SMS")
+        assertEquals(6, todaySum.buckets.size)
+        assertEquals(10000L, todaySum.buckets[3].creditPaise) // 13:30 -> 12p..4p slot
+
+        val week = AnalyticsAggregator.buildWindow(AnalyticsPeriod.WEEK, 0, cal.timeInMillis)
+        val weekSum = AnalyticsAggregator.summarize(week, listOf(makePayment(2, 40000L, cal.timeInMillis)), "Bank SMS")
+        assertEquals(7, weekSum.buckets.size)
+        assertEquals(40000L, weekSum.creditTotalPaise)
+    }
+}

@@ -22,29 +22,50 @@ interface AnnouncedPaymentDao {
     @Query("SELECT * FROM announced_payments WHERE timestamp > :sinceTimeMillis ORDER BY timestamp DESC")
     suspend fun getRecentPayments(sinceTimeMillis: Long): List<AnnouncedPayment>
 
-    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC LIMIT :limit")
+    @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 ORDER BY timestamp DESC LIMIT :limit")
     fun observeRecentPayments(limit: Int): Flow<List<AnnouncedPayment>>
 
-    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC")
+    @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 ORDER BY timestamp DESC")
     fun observeAllPayments(): Flow<List<AnnouncedPayment>>
 
-    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC LIMIT 1")
+    @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 AND timestamp >= :startMs AND timestamp < :endMs ORDER BY timestamp DESC")
+    fun observePaymentsInRange(startMs: Long, endMs: Long): Flow<List<AnnouncedPayment>>
+
+    @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 ORDER BY timestamp DESC LIMIT 1")
     fun observeLastPayment(): Flow<AnnouncedPayment?>
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
     fun observeTodayTotalPaise(startOfDayMs: Long): Flow<Long>
 
-    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0")
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
     fun observeTodayCount(startOfDayMs: Long): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM announced_payments")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    fun observeTodayDebitTotalPaise(startOfDayMs: Long): Flow<Long>
+
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    fun observeTodayDebitCount(startOfDayMs: Long): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startMs AND timestamp < :endMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    fun observeCreditTotalInRange(startMs: Long, endMs: Long): Flow<Long>
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startMs AND timestamp < :endMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    fun observeDebitTotalInRange(startMs: Long, endMs: Long): Flow<Long>
+
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE reportedFalse = 0")
     fun observeTotalCount(): Flow<Int>
 
-    @Query("SELECT * FROM announced_payments ORDER BY timestamp DESC")
+    @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 ORDER BY timestamp DESC")
     suspend fun getAllPaymentsSnapshot(): List<AnnouncedPayment>
 
     @Query("UPDATE announced_payments SET reportedFalse = 1 WHERE id = :paymentId")
     suspend fun markReportedFalse(paymentId: Long)
+
+    @Query("UPDATE announced_payments SET amount = :newAmountPaise WHERE id = :paymentId")
+    suspend fun updateCorrectedAmount(paymentId: Long, newAmountPaise: Long)
+
+    @Query("UPDATE announced_payments SET transactionType = :newType WHERE id = :paymentId")
+    suspend fun updateTransactionType(paymentId: Long, newType: String)
 
     @Query("DELETE FROM announced_payments")
     suspend fun clearAllPayments()
@@ -104,7 +125,7 @@ interface PendingFeedbackDao {
         CapturedMessage::class,
         PendingFeedbackReport::class
     ],
-    version = 2
+    version = 3
 )
 abstract class PaySpeakDatabase : RoomDatabase() {
     abstract fun announcedPaymentDao(): AnnouncedPaymentDao
@@ -161,6 +182,13 @@ abstract class PaySpeakDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE announced_payments ADD COLUMN transactionType TEXT NOT NULL DEFAULT 'CREDIT'")
+                db.execSQL("ALTER TABLE announced_payments ADD COLUMN sourcePackage TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getInstance(context: Context): PaySpeakDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -168,7 +196,7 @@ abstract class PaySpeakDatabase : RoomDatabase() {
                     PaySpeakDatabase::class.java,
                     "payspeak_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                 INSTANCE = instance
                 instance

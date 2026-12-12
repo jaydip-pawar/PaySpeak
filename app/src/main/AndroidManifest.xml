@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Android 11+ package visibility for OemAutoStartHelper -->
+    <!-- Android 11+ package visibility for OemAutoStartHelper & real payment app icons -->
     <queries>
         <package android:name="com.miui.securitycenter" />
         <package android:name="com.samsung.android.lool" />
@@ -23,23 +23,57 @@
         <package android:name="com.oppo.safe" />
         <package android:name="com.vivo.permissionmanager" />
         <package android:name="com.oneplus.security" />
+        <package android:name="com.phonepe.app" />
+        <package android:name="com.phonepe.app.business" />
+        <package android:name="com.google.android.apps.nbu.paisa.user" />
+        <package android:name="com.google.android.apps.nbu.paisa.merchant" />
+        <package android:name="net.one97.paytm" />
+        <package android:name="net.one97.paytm.merchant" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.bharatpe.app" />
+        <package android:name="in.org.npci.upiapp" />
+        <package android:name="in.amazon.mShop.android.shopping" />
+        <package android:name="com.dreamplug.androidapp" />
         <intent>
             <action android:name="huawei.intent.action.HSM_BOOTAPP_MANAGER" />
         </intent>
     </queries>
 
     <application
+        android:name=".PaySpeakApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PaySpeak"
         android:enableOnBackInvokedCallback="true">
 
         <property android:name="android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED" android:value="true" />
+
+        <!-- Per-app locale persistence for Android 8-12 (API 26-32) -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <!-- FileProvider for CSV Statement Exports -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <activity android:name=".ui.MainActivity" android:exported="true">
             <intent-filter>
@@ -48,8 +82,13 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".ui.LanguageStartActivity" android:exported="false" />
         <activity android:name=".ui.OnboardingActivity" android:exported="false" />
         <activity android:name=".ui.SetupActivity" android:exported="false" />
+        <activity android:name=".ui.ProPlanActivity" android:exported="false" />
+        <activity android:name=".ui.HelpFaqActivity" android:exported="false" />
+        <activity android:name=".ui.ReliabilityGuideActivity" android:exported="false" />
+        <activity android:name=".ui.PrivacyTermsActivity" android:exported="false" />
 
         <service
             android:name=".services.NotificationListenerServiceImpl"

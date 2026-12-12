@@ -173,10 +173,32 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun speakNow(event: PaymentEvent, onComplete: (() -> Unit)? = null): Boolean {
+        // Respect user's AnnouncementMode (default CREDIT_ONLY) and Shop Quiet Hours.
+        // Note: transaction is ALREADY saved to Room by PaymentEventManager so both Credit & Debit
+        // are always tracked in analytics regardless of speech preference.
+        if (!preferenceManager.getAnnouncementMode().shouldAnnounce(event.transactionType)) {
+            DebugLogger.logParserDecision(
+                source = event.source.name,
+                accepted = false,
+                reason = "tracked_silent_mode_${event.transactionType.name.lowercase()}"
+            )
+            onComplete?.invoke()
+            return false
+        }
+        if (preferenceManager.isCurrentlyInQuietHours()) {
+            DebugLogger.logParserDecision(
+                source = event.source.name,
+                accepted = false,
+                reason = "tracked_silent_quiet_hours"
+            )
+            onComplete?.invoke()
+            return false
+        }
+
         val senderNorm = event.sender.trim().lowercase()
         val utrs = PaymentEventManager.extractUtrsStatic(event.rawText)
         val utrKey = utrs.sorted().joinToString(",")
-        val announcementKey = "${event.amount}|$senderNorm|${event.appName.name}|$utrKey"
+        val announcementKey = "${event.amount}|${event.transactionType.name}|$senderNorm|${event.appName.name}|$utrKey"
 
         synchronized(recentAnnouncements) {
             val now = System.currentTimeMillis()
@@ -202,10 +224,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             languageManager.getAppNameInCurrentLanguage(event.appName.name)
         }
 
-        val announcement = if (event.source == PaymentSource.SMS) {
-            languageManager.formatSmsAnnouncement(event.amount, displaySender)
-        } else {
-            languageManager.formatAnnouncement(event.amount, displayApp, displaySender)
+        val announcement = when {
+            event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT && event.source == PaymentSource.SMS ->
+                languageManager.formatDebitSmsAnnouncement(event.amount, displaySender)
+            event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT ->
+                languageManager.formatDebitAnnouncement(event.amount, displayApp, displaySender)
+            event.source == PaymentSource.SMS ->
+                languageManager.formatSmsAnnouncement(event.amount, displaySender)
+            else ->
+                languageManager.formatAnnouncement(event.amount, displayApp, displaySender)
         }
 
         val langCode = languageManager.getCurrentLanguage().code

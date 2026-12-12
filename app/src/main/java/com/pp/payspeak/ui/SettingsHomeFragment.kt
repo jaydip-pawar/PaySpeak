@@ -1,176 +1,665 @@
 package com.pp.payspeak.ui
 
+import android.app.TimePickerDialog
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
-import com.pp.payspeak.core.language.CurrencyFormatter
 import com.pp.payspeak.core.ml.OnnxPaymentNerEngine
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
-import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.database.PaySpeakDatabase
+import com.pp.payspeak.model.AnnouncementMode
+import com.pp.payspeak.ui.components.AppLanguageBottomSheet
+import com.pp.payspeak.ui.components.MotionExtensions
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import com.pp.payspeak.utils.StatementExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
+/**
+ * Full Production Settings Menu (Stitch Screen 8):
+ * - Top PaySpeak Pro upgrade card
+ * - PREFERENCES: App language, Appearance, Announce payments for, Shop quiet hours
+ * - PROTECTION & RELIABILITY: Permissions & setup, Phone reliability guide, Detection & privacy
+ * - DATA & STATEMENTS: Export & share statement (Text + CSV), Clear payment history
+ * - SUPPORT & ABOUT: Help & FAQs, Contact us (WhatsApp + Email), Share PaySpeak, Rate on Play Store, Privacy & Terms
+ */
 class SettingsHomeFragment : Fragment() {
 
     private lateinit var prefs: PreferenceManager
-    private lateinit var tvPermissionsSummary: TextView
-    private lateinit var tvHistoryCountInfo: TextView
+    private lateinit var llMenuContainer: LinearLayout
+    private lateinit var tvProBannerTitle: TextView
+    private lateinit var tvProBannerCta: TextView
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.fragment_settings_home, container, false)
+    private var savedPaymentsCount: Int = 0
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_settings_home, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val ctx = requireContext()
         prefs = PreferenceManager(ctx)
 
-        tvPermissionsSummary = view.findViewById(R.id.tvPermissionsSummary)
-        tvHistoryCountInfo = view.findViewById(R.id.tvHistoryCountInfo)
+        llMenuContainer = view.findViewById(R.id.llSettingsMenuContainer)
+        tvProBannerTitle = view.findViewById(R.id.tvProBannerTitle)
+        tvProBannerCta = view.findViewById(R.id.tvProBannerCta)
 
-        view.findViewById<MaterialButton>(R.id.btnOpenSetup).setOnClickListener {
-            startActivity(Intent(ctx, SetupActivity::class.java))
+        val proBanner = view.findViewById<View>(R.id.cardSettingsProBanner)
+        proBanner.applySpringPress(scaleDown = 0.985f)
+        proBanner.setOnClickListener {
+            startActivity(Intent(ctx, ProPlanActivity::class.java))
         }
 
-        val switchSmartAi = view.findViewById<MaterialSwitch>(R.id.switchUseSmartAi)
-        val tvSmartAiStatus = view.findViewById<TextView>(R.id.tvSmartAiStatus)
-        val btnCheckUpdate = view.findViewById<MaterialButton>(R.id.btnCheckModelUpdate)
-        val downloadManager = ModelDownloadManager.getInstance(ctx)
-
-        switchSmartAi.isChecked = prefs.isUseOnnxNerEnabled()
-        switchSmartAi.setOnCheckedChangeListener { _, isChecked ->
-            prefs.setUseOnnxNerEnabled(isChecked)
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            downloadManager.stateFlowFor(ModelCatalog.NER_PAYMENT_ID).collectLatest { state ->
-                tvSmartAiStatus.text = when (state) {
-                    is ModelInstallState.Ready -> {
-                        val ver = state.version.ifBlank { downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "" }
-                        if (ver.isNotBlank()) getString(R.string.settings_smart_ai_ready_version, ver)
-                        else getString(R.string.settings_smart_ai_ready)
-                    }
-                    is ModelInstallState.Downloading -> getString(R.string.settings_smart_ai_downloading, state.progressPercent)
-                    is ModelInstallState.Verifying -> getString(R.string.settings_smart_ai_verifying)
-                    is ModelInstallState.Paused -> getString(R.string.settings_smart_ai_desc)
-                    is ModelInstallState.Failed -> getString(R.string.settings_smart_ai_retry_hint)
-                    is ModelInstallState.NotInstalled -> getString(R.string.settings_smart_ai_desc)
-                }
-            }
-        }
-
-        btnCheckUpdate.setOnClickListener {
-            btnCheckUpdate.isEnabled = false
-            viewLifecycleOwner.lifecycleScope.launch {
-                val updated = downloadManager.syncOtaModel(ModelCatalog.NER_PAYMENT_ID)
-                if (updated) {
-                    OnnxPaymentNerEngine.getInstance(ctx).reload()
-                }
-                if (isAdded) {
-                    btnCheckUpdate.isEnabled = true
-                    val msgRes = when {
-                        updated -> R.string.settings_model_updated_toast
-                        downloadManager.isInstalled(ModelCatalog.NER_PAYMENT_ID) -> R.string.settings_model_up_to_date_toast
-                        else -> R.string.pack_download_error_friendly
-                    }
-                    Toast.makeText(ctx, msgRes, Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
-        val switchImprove = view.findViewById<MaterialSwitch>(R.id.switchImproveDetectionSettings)
-        switchImprove.isChecked = prefs.isImproveDetectionEnabled()
-        switchImprove.setOnCheckedChangeListener { _, isChecked ->
-            prefs.setImproveDetectionEnabled(isChecked)
-        }
+        view.findViewById<TextView>(R.id.tvSettingsFooter).text =
+            getString(R.string.settings_footer_version, BuildConfig.VERSION_NAME)
 
         val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
         viewLifecycleOwner.lifecycleScope.launch {
             dao.observeTotalCount().collectLatest { count ->
-                tvHistoryCountInfo.text = getString(R.string.settings_history_count_info, count)
+                savedPaymentsCount = count
+                if (isAdded) rebuildMenu()
             }
-        }
-
-        view.findViewById<MaterialButton>(R.id.btnShareSummary).setOnClickListener {
-            sharePaymentSummary()
-        }
-
-        view.findViewById<MaterialButton>(R.id.btnClearHistory).setOnClickListener {
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle(R.string.settings_clear_history_dialog_title)
-                .setMessage(R.string.settings_clear_history_dialog_msg)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.settings_clear_history_confirm) { _, _ ->
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        withContext(Dispatchers.IO) { dao.clearAllPayments() }
-                        if (isAdded) {
-                            Toast.makeText(ctx, R.string.settings_history_cleared, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-                .show()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        updatePermissionSummary()
-    }
-
-    private fun updatePermissionSummary() {
-        val ctx = requireContext()
-        val notif = PermissionStatusHelper.isNotificationListenerGranted(ctx)
-        val sms = PermissionStatusHelper.isSmsGranted(ctx)
-        val battery = PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
-        tvPermissionsSummary.text = if (notif && battery) {
-            getString(R.string.settings_permissions_all_good, if (sms) getString(R.string.status_on) else getString(R.string.status_off))
+        if (prefs.isProActive()) {
+            tvProBannerTitle.text = getString(R.string.pro_status_active)
+            tvProBannerCta.text = getString(R.string.pack_btn_active)
         } else {
-            getString(R.string.settings_permissions_needs_attention)
+            tvProBannerTitle.text = getString(R.string.pro_title_short)
+            tvProBannerCta.text = getString(R.string.settings_pro_upgrade_cta)
         }
+        rebuildMenu()
+        view?.findViewById<LinearLayout>(R.id.llSettingsRoot)?.staggerVisibleChildren(stepDelayMs = 40L)
     }
 
-    private fun sharePaymentSummary() {
+    private fun rebuildMenu() {
+        val ctx = requireContext()
+        llMenuContainer.removeAllViews()
+
+        // 1. PREFERENCES
+        addSectionHeader(getString(R.string.settings_group_preferences))
+        llMenuContainer.addView(createSectionCard { prefCard ->
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_globe,
+                title = getString(R.string.settings_app_language),
+                pillText = prefs.getAppLanguage().displayName,
+                pillIsEmerald = true
+            ) {
+                AppLanguageBottomSheet.show(ctx) { rebuildMenu() }
+            }
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_dark_mode,
+                title = getString(R.string.settings_appearance),
+                trailingText = themeLabel(prefs.getThemeMode())
+            ) {
+                showAppearancePicker()
+            }
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_volume_up,
+                title = getString(R.string.voice_announce_mode_title),
+                trailingText = announceModeLabel(prefs.getAnnouncementMode())
+            ) {
+                showAnnounceModePicker()
+            }
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_quiet_hours,
+                title = getString(R.string.settings_quiet_hours),
+                trailingText = quietHoursLabel()
+            ) {
+                showQuietHoursSheet()
+            }
+        })
+
+        // 2. PROTECTION & RELIABILITY
+        addSectionHeader(getString(R.string.settings_group_protection))
+        llMenuContainer.addView(createSectionCard { protCard ->
+            val allActive = PermissionStatusHelper.allRecommendedGranted(ctx)
+            addMenuRow(
+                protCard,
+                iconRes = R.drawable.ic_verified_user,
+                title = getString(R.string.settings_permissions_setup),
+                pillText = getString(if (allActive) R.string.settings_all_active else R.string.settings_needs_setup),
+                pillIsEmerald = allActive
+            ) {
+                startActivity(Intent(ctx, SetupActivity::class.java))
+            }
+            addMenuRow(
+                protCard,
+                iconRes = R.drawable.ic_bolt,
+                title = getString(R.string.settings_reliability_guide),
+                subtitle = getString(R.string.settings_reliability_guide_sub)
+            ) {
+                startActivity(Intent(ctx, ReliabilityGuideActivity::class.java))
+            }
+            val ver = ModelDownloadManager.getInstance(ctx).getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "v6"
+            addMenuRow(
+                protCard,
+                iconRes = R.drawable.ic_lock,
+                title = getString(R.string.settings_detection_privacy),
+                trailingText = getString(R.string.settings_protected_ver, ver)
+            ) {
+                showDetectionPrivacySheet()
+            }
+        })
+
+        // 3. DATA & STATEMENTS
+        addSectionHeader(getString(R.string.settings_group_data))
+        llMenuContainer.addView(createSectionCard { dataCard ->
+            addMenuRow(
+                dataCard,
+                iconRes = R.drawable.ic_share,
+                title = getString(R.string.settings_export_statement),
+                subtitle = getString(R.string.settings_history_count_info, savedPaymentsCount)
+            ) {
+                showExportSheet()
+            }
+            addMenuRow(
+                dataCard,
+                iconRes = R.drawable.ic_delete,
+                title = getString(R.string.settings_clear_history),
+                isDestructive = true
+            ) {
+                confirmClearHistory()
+            }
+        })
+
+        // 4. SUPPORT & ABOUT
+        addSectionHeader(getString(R.string.settings_group_support))
+        llMenuContainer.addView(createSectionCard { supCard ->
+            addMenuRow(
+                supCard,
+                iconRes = R.drawable.ic_help,
+                title = getString(R.string.settings_help_faq)
+            ) {
+                startActivity(Intent(ctx, HelpFaqActivity::class.java))
+            }
+            addMenuRow(
+                supCard,
+                iconRes = R.drawable.ic_support,
+                title = getString(R.string.settings_contact_us),
+                subtitle = getString(R.string.settings_contact_us_sub)
+            ) {
+                showContactUsSheet()
+            }
+            addMenuRow(
+                supCard,
+                iconRes = R.drawable.ic_share,
+                title = getString(R.string.settings_share_app)
+            ) {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app_message))
+                }
+                runCatching { startActivity(Intent.createChooser(shareIntent, getString(R.string.settings_share_app))) }
+            }
+            addMenuRow(
+                supCard,
+                iconRes = R.drawable.ic_crown_star,
+                title = getString(R.string.settings_rate_us)
+            ) {
+                val marketUri = Uri.parse("market://details?id=${ctx.packageName}")
+                val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${ctx.packageName}")
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, marketUri)) }
+                    .onFailure { runCatching { startActivity(Intent(Intent.ACTION_VIEW, webUri)) } }
+            }
+            addMenuRow(
+                supCard,
+                iconRes = R.drawable.ic_info,
+                title = getString(R.string.settings_privacy_terms)
+            ) {
+                startActivity(Intent(ctx, PrivacyTermsActivity::class.java))
+            }
+        })
+    }
+
+    private fun addSectionHeader(label: String) {
+        val dp = resources.displayMetrics.density
+        llMenuContainer.addView(TextView(requireContext()).apply {
+            text = label.uppercase(Locale.getDefault())
+            textSize = 11f
+            letterSpacing = 0.07f
+            typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+            setPadding((4 * dp).toInt(), (10 * dp).toInt(), 0, (8 * dp).toInt())
+        })
+    }
+
+    private fun createSectionCard(populate: (LinearLayout) -> Unit): MaterialCardView {
+        val dp = resources.displayMetrics.density
+        val card = MaterialCardView(requireContext()).apply {
+            radius = 22f * dp
+            cardElevation = 1f * dp
+            strokeWidth = 0
+            setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (10 * dp).toInt() }
+        }
+        val inner = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((6 * dp).toInt(), (6 * dp).toInt(), (6 * dp).toInt(), (6 * dp).toInt())
+        }
+        populate(inner)
+        card.addView(inner)
+        return card
+    }
+
+    private fun addMenuRow(
+        container: LinearLayout,
+        @DrawableRes iconRes: Int,
+        title: String,
+        subtitle: String? = null,
+        trailingText: String? = null,
+        pillText: String? = null,
+        pillIsEmerald: Boolean = true,
+        isDestructive: Boolean = false,
+        onClick: () -> Unit
+    ) {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            setPadding((12 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt())
+        }
+
+        val iconBox = LinearLayout(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (38 * dp).toInt()).apply {
+                marginEnd = (12 * dp).toInt()
+            }
+            gravity = Gravity.CENTER
+            setBackgroundResource(if (isDestructive) R.drawable.bg_pill_coral else R.drawable.bg_search_pill)
+        }
+        iconBox.addView(ImageView(ctx).apply {
+            setImageResource(iconRes)
+            imageTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(ctx, if (isDestructive) R.color.ps_debit_coral else R.color.md_theme_secondary)
+            )
+            layoutParams = LinearLayout.LayoutParams((19 * dp).toInt(), (19 * dp).toInt())
+        })
+        row.addView(iconBox)
+
+        val textCol = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        textCol.addView(TextView(ctx).apply {
+            text = title
+            textSize = 15f
+            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            setTextColor(ContextCompat.getColor(ctx, if (isDestructive) R.color.ps_debit_coral else R.color.md_theme_onSurface))
+        })
+        if (!subtitle.isNullOrBlank()) {
+            textCol.addView(TextView(ctx).apply {
+                text = subtitle
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            })
+        }
+        row.addView(textCol)
+
+        if (!pillText.isNullOrBlank()) {
+            row.addView(TextView(ctx).apply {
+                text = pillText
+                textSize = 11f
+                typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+                setTextColor(ContextCompat.getColor(ctx, if (pillIsEmerald) R.color.ps_credit_green else R.color.ps_debit_coral))
+                setBackgroundResource(if (pillIsEmerald) R.drawable.bg_pill_mint else R.drawable.bg_pill_coral)
+                setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+            })
+        } else if (!trailingText.isNullOrBlank()) {
+            row.addView(TextView(ctx).apply {
+                text = trailingText
+                textSize = 13f
+                setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+                setPadding((6 * dp).toInt(), 0, (4 * dp).toInt(), 0)
+            })
+        }
+
+        row.addView(ImageView(ctx).apply {
+            setImageResource(R.drawable.ic_chevron_right)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_outline))
+            layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
+                marginStart = (4 * dp).toInt()
+            }
+        })
+
+        row.applySpringPress(scaleDown = 0.985f, haptic = false)
+        row.setOnClickListener { onClick() }
+        container.addView(row)
+    }
+
+    private fun themeLabel(mode: Int): String = when (mode) {
+        AppCompatDelegate.MODE_NIGHT_NO -> getString(R.string.theme_light)
+        AppCompatDelegate.MODE_NIGHT_YES -> getString(R.string.theme_dark)
+        else -> getString(R.string.theme_system)
+    }
+
+    private fun announceModeLabel(mode: AnnouncementMode): String = when (mode) {
+        AnnouncementMode.CREDIT_ONLY -> getString(R.string.txn_type_received)
+        AnnouncementMode.DEBIT_ONLY -> getString(R.string.txn_type_sent)
+        AnnouncementMode.BOTH -> getString(R.string.announce_mode_both)
+    }
+
+    private fun quietHoursLabel(): String {
+        if (!prefs.isQuietHoursEnabled()) return getString(R.string.chime_none)
+        return "${formatMinutes(prefs.getQuietHoursStartMinutes())}–${formatMinutes(prefs.getQuietHoursEndMinutes())}"
+    }
+
+    private fun formatMinutes(totalMin: Int): String {
+        val h24 = (totalMin / 60) % 24
+        val m = totalMin % 60
+        val amPm = if (h24 < 12) "AM" else "PM"
+        val h12 = when {
+            h24 == 0 -> 12
+            h24 > 12 -> h24 - 12
+            else -> h24
+        }
+        return String.format(Locale.US, "%d:%02d %s", h12, m, amPm)
+    }
+
+    private fun showAppearancePicker() {
+        val options = arrayOf(
+            getString(R.string.theme_system),
+            getString(R.string.theme_light),
+            getString(R.string.theme_dark)
+        )
+        val modes = intArrayOf(
+            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+            AppCompatDelegate.MODE_NIGHT_NO,
+            AppCompatDelegate.MODE_NIGHT_YES
+        )
+        val currentIdx = modes.indexOf(prefs.getThemeMode()).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_appearance)
+            .setSingleChoiceItems(options, currentIdx) { dialog, which ->
+                prefs.setThemeMode(modes[which])
+                MotionExtensions.applySavedTheme(prefs)
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showAnnounceModePicker() {
+        val modes = listOf(AnnouncementMode.CREDIT_ONLY, AnnouncementMode.DEBIT_ONLY, AnnouncementMode.BOTH)
+        val labels = arrayOf(
+            getString(R.string.announce_option_credit),
+            getString(R.string.announce_option_debit),
+            getString(R.string.announce_option_both)
+        )
+        val curIdx = modes.indexOf(prefs.getAnnouncementMode()).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.voice_announce_mode_title)
+            .setSingleChoiceItems(labels, curIdx) { dialog, which ->
+                prefs.setAnnouncementMode(modes[which])
+                rebuildMenu()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showQuietHoursSheet() {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        val dialog = BottomSheetDialog(ctx, R.style.ThemeOverlay_PaySpeak_BottomSheet)
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt(), (28 * dp).toInt())
+        }
+        root.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_quiet_hours)
+            textSize = 20f
+            typeface = ResourcesCompat.getFont(ctx, R.font.manrope_bold)
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
+        })
+        root.addView(TextView(ctx).apply {
+            text = getString(R.string.quiet_hours_desc)
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            setPadding(0, (4 * dp).toInt(), 0, (16 * dp).toInt())
+        })
+
+        val toggleRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (14 * dp).toInt())
+        }
+        toggleRow.addView(TextView(ctx).apply {
+            text = getString(R.string.quiet_hours_enable)
+            textSize = 15f
+            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        val sw = MaterialSwitch(ctx).apply {
+            isChecked = prefs.isQuietHoursEnabled()
+            setOnCheckedChangeListener { _, checked ->
+                prefs.setQuietHoursEnabled(checked)
+                rebuildMenu()
+            }
+        }
+        toggleRow.addView(sw)
+        root.addView(toggleRow)
+
+        val btnStart = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.quiet_hours_start, formatMinutes(prefs.getQuietHoursStartMinutes()))
+            isAllCaps = false
+            setOnClickListener {
+                val cur = prefs.getQuietHoursStartMinutes()
+                TimePickerDialog(ctx, { _, h, m ->
+                    prefs.setQuietHoursStartMinutes(h * 60 + m)
+                    text = getString(R.string.quiet_hours_start, formatMinutes(h * 60 + m))
+                    rebuildMenu()
+                }, cur / 60, cur % 60, false).show()
+            }
+        }
+        val btnEnd = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.quiet_hours_end, formatMinutes(prefs.getQuietHoursEndMinutes()))
+            isAllCaps = false
+            setOnClickListener {
+                val cur = prefs.getQuietHoursEndMinutes()
+                TimePickerDialog(ctx, { _, h, m ->
+                    prefs.setQuietHoursEndMinutes(h * 60 + m)
+                    text = getString(R.string.quiet_hours_end, formatMinutes(h * 60 + m))
+                    rebuildMenu()
+                }, cur / 60, cur % 60, false).show()
+            }
+        }
+        root.addView(btnStart)
+        root.addView(btnEnd)
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun showDetectionPrivacySheet() {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        val dialog = BottomSheetDialog(ctx, R.style.ThemeOverlay_PaySpeak_BottomSheet)
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt(), (28 * dp).toInt())
+        }
+        root.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_detection_privacy)
+            textSize = 20f
+            typeface = ResourcesCompat.getFont(ctx, R.font.manrope_bold)
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
+        })
+        root.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_smart_ai_desc)
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            setPadding(0, (6 * dp).toInt(), 0, (16 * dp).toInt())
+        })
+
+        val rowImprove = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (16 * dp).toInt())
+        }
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        col.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_improve_detection_title)
+            textSize = 15f
+            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
+        })
+        col.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_improve_detection_desc)
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+        })
+        rowImprove.addView(col)
+        rowImprove.addView(MaterialSwitch(ctx).apply {
+            isChecked = prefs.isImproveDetectionEnabled()
+            setOnCheckedChangeListener { _, checked -> prefs.setImproveDetectionEnabled(checked) }
+        })
+        root.addView(rowImprove)
+
+        val btnCheck = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.settings_check_model_update)
+            isAllCaps = false
+            cornerRadius = (24 * dp).toInt()
+            setOnClickListener {
+                isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val dm = ModelDownloadManager.getInstance(ctx)
+                    val updated = dm.syncOtaModel(ModelCatalog.NER_PAYMENT_ID)
+                    if (updated) OnnxPaymentNerEngine.getInstance(ctx).reload()
+                    if (isAdded) {
+                        isEnabled = true
+                        Toast.makeText(
+                            ctx,
+                            if (updated) R.string.settings_model_updated_toast else R.string.settings_model_up_to_date_toast,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        rebuildMenu()
+                    }
+                }
+            }
+        }
+        root.addView(btnCheck)
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun showExportSheet() {
+        val ctx = requireContext()
+        val options = arrayOf(
+            getString(R.string.export_option_summary),
+            getString(R.string.export_option_csv)
+        )
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_export_statement)
+            .setItems(options) { _, which ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val all = withContext(Dispatchers.IO) {
+                        PaySpeakDatabase.getInstance(ctx).announcedPaymentDao().getAllPaymentsSnapshot()
+                    }
+                    if (!isAdded) return@launch
+                    if (all.isEmpty()) {
+                        Toast.makeText(ctx, R.string.settings_nothing_to_share, Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    if (which == 0) {
+                        val summary = StatementExporter.buildTextSummary(all, getString(R.string.share_summary_header))
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, summary)
+                        }
+                        runCatching { startActivity(Intent.createChooser(intent, getString(R.string.settings_share_summary))) }
+                    } else {
+                        val csvIntent = withContext(Dispatchers.IO) {
+                            StatementExporter.exportCsvAndCreateShareIntent(ctx, all)
+                        }
+                        runCatching { startActivity(Intent.createChooser(csvIntent, getString(R.string.export_option_csv))) }
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun showContactUsSheet() {
+        val ctx = requireContext()
+        val options = arrayOf(
+            getString(R.string.contact_whatsapp_support),
+            getString(R.string.contact_email_support)
+        )
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_contact_us)
+            .setItems(options) { _, which ->
+                if (which == 0) {
+                    val digits = BuildConfig.SUPPORT_WHATSAPP.filter { it.isDigit() }
+                    val msg = Uri.encode("Hi PaySpeak Support (v${BuildConfig.VERSION_NAME}, ${Build.MANUFACTURER} ${Build.MODEL}): ")
+                    val uri = Uri.parse("https://wa.me/$digits?text=$msg")
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                } else {
+                    val body = "\n\n---\nApp: PaySpeak ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+                    val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode("PaySpeak Support")}&body=${Uri.encode(body)}")
+                    runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
+                }
+            }
+            .show()
+    }
+
+    private fun confirmClearHistory() {
         val ctx = requireContext()
         val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
-        viewLifecycleOwner.lifecycleScope.launch {
-            val all = withContext(Dispatchers.IO) { dao.getAllPaymentsSnapshot() }
-            if (!isAdded) return@launch
-            if (all.isEmpty()) {
-                Toast.makeText(ctx, R.string.settings_nothing_to_share, Toast.LENGTH_SHORT).show()
-                return@launch
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_clear_history_dialog_title)
+            .setMessage(R.string.settings_clear_history_dialog_msg)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.settings_clear_history_confirm) { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { dao.clearAllPayments() }
+                    if (isAdded) {
+                        Toast.makeText(ctx, R.string.settings_history_cleared, Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
-            val startOfToday = CurrencyFormatter.startOfTodayMillis()
-            val todayList = all.filter { it.timestamp >= startOfToday }
-            val todayTotal = CurrencyFormatter.formatRupees(todayList.sumOf { it.amount })
-            val allTotal = CurrencyFormatter.formatRupees(all.sumOf { it.amount })
-            val summary = buildString {
-                appendLine(getString(R.string.share_summary_header))
-                appendLine(getString(R.string.share_summary_today, todayTotal, todayList.size))
-                appendLine(getString(R.string.share_summary_all_time, allTotal, all.size))
-            }
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, summary)
-            }
-            runCatching { startActivity(Intent.createChooser(shareIntent, getString(R.string.settings_share_summary))) }
-        }
+            .show()
     }
 }

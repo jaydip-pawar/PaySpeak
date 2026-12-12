@@ -22,8 +22,8 @@ Intent classes:
   3 = OTP_OR_INFO
   4 = SPAM_OR_PROMO
 
-Entity spans (extracted ONLY for GENUINE_CREDIT):
-  AMOUNT, SENDER, APP, UTR
+Entity spans (extracted for BOTH GENUINE_CREDIT and DEBIT):
+  AMOUNT, SENDER (sender for credit / payee for debit), APP, UTR
 """
 
 from __future__ import annotations
@@ -380,7 +380,9 @@ def make_credit(rng: random.Random) -> dict:
 
 
 def make_debit(rng: random.Random) -> dict:
-    amt = _rand_amount(rng)
+    # 20% small-amount vs large AvlBal stress cases so Debit NEVER picks AvlBal either!
+    small_bias = rng.random() < 0.20
+    amt = _rand_amount(rng, small_bias=small_bias)
     bal = _rand_balance(rng)
     rcpt = rng.choice(MERCHANTS) if rng.random() < 0.5 else _rand_name(rng)
     vpa = _rand_vpa(rng, rcpt)
@@ -389,63 +391,99 @@ def make_debit(rng: random.Random) -> dict:
     utr = _rand_utr(rng)
     dt = rng.choice(DATES)
     tm = rng.choice(TIMES)
-    acct = f"XX{rng.randint(1000, 9999)}"
-    curr = rng.choice(["₹", "Rs.", "Rs. ", "Rs ", "INR "])
+    acct = f"{rng.choice(['XX', 'X', 'XXXX'])}{rng.randint(1000, 9999)}"
+    curr = rng.choice(["₹", "₹ ", "Rs.", "Rs. ", "Rs ", "INR "])
+    bal_lbl = rng.choice(["AvlBal", "Avl Bal", "Avl Bal:", "Avl bal:", "Bal", "Balance:"])
+    dot_sep = rng.choice([".", ". ", " "])
 
-    templates = [
-        # Real HDFC multi-line debit SMS
-        f"Sent {curr}{amt} From {bank} A/C {acct} To {rcpt} On {dt} Ref {utr} Not You? Call 18002586161",
-        f"IMPS {curr}{amt} sent from {bank} A/c {acct} on {dt} To A/c XXXXXX1007 Ref-{utr}",
-        f"UPDATE: {curr}{amt} debited from {bank} {acct} on {dt}. Info: {rcpt}. Avl bal:{curr}{bal}",
-        # Real SBI currencyless debit + Avl Bal
-        f"Dear UPI user A/C {acct} debited by {amt} on date {dt} trf to {rcpt} Refno {utr}. Avl Bal Rs {bal}. -SBI",
-        # Real PNB debit SMS (mirror of user's PNB format!)
-        f"A/c {acct} debited for {curr}{amt} on {dt} {tm} to {rcpt} thru UPI.AvlBal {curr}{bal}(UPI:{utr}).-PNB",
-        # Real HDFC / ICICI / Indian Bank "debited ... and credited to VPA/Merchant" (HARD NEGATIVE!)
-        f"{curr}{amt} debited from a/c {acct} and credited to {vpa}. UPI Ref {utr}.",
-        f"ICICI Bank Acct {acct} debited for {curr}{amt} on {dt}; {rcpt} credited. UPI:{utr}. Call 18002662 for dispute.",
-        f"Your VPA {vpa} linked to {bank} a/c {acct} is debited for {curr}{amt} and credited to amazon@apl (UPI Ref {utr}).",
-        # App outgoing notifications
-        f"{app}: You paid {curr}{amt} to {rcpt}",
-        f"{app}: Paid {curr}{amt} to {vpa} via UPI. Avbl bal Rs.{bal}",
-        f"Paid {curr}{amt} to {rcpt} on {app}",
-        f"Payment successful — {curr}{amt} paid to {rcpt}",
-        f"{curr}{amt} paid to {rcpt} — Paid with {bank}",
-        f"You have paid {curr}{amt} to {rcpt} on {dt}",
-        f"You sent {curr}{amt} to {rcpt} via {app}",
-        f"You sent {curr}{amt} to {rcpt}",
-        f"{_rand_name(rng)} sent {curr}{amt} to {rcpt}",
-        f"Sent {curr}{amt} from your account to {rcpt} on {app}",
-        # Card spend, ATM, SIP, Recharge, Standing Instruction (from umber & indian-bank-sms-parser)
-        f"{curr}{amt} spent on {bank} Card {acct} at {rcpt} on {dt}. Avl Lmt: Rs {bal}.",
-        f"Spent Card no. {acct} INR {amt} {dt} {rcpt} Avl Lmt INR {bal}.",
-        f"Withdrawn {curr}{amt} From {bank} Card {acct} At ATM SECTOR 18 On {dt} Bal {curr}{bal}",
-        f"{curr}{amt} debited from A/c {acct} towards {rcpt} AutoPay on {dt}.",
-        f"Rs {amt} debited from {bank} Savings Account {acct} on {dt} towards {rcpt} for UPI Mandate AutoPay Retrieval Ref No.{utr}",
-        f"We have successfully processed payment of {curr}{amt} to Merchant {rcpt}, as per Standing Instruction on {dt}",
-        f"SIP Txn Successful! Your Monthly SIP for {curr}{amt} placed on {dt} in MF HDFC Focused Fund.",
-        f"Recharge of {curr}{amt} is successful for your Airtel Mobile on {dt} {tm}, Transaction ID {utr}.",
-        # Future-tense pre-notices & negated debits (from umber & omoi)
-        f"{curr}{amt} will be debited from your {bank} A/c {acct} towards {rcpt} e-mandate on {dt}.",
-        f"Your SIP of {curr}{amt} will be deducted from A/c {acct} on {dt}.",
-        f"UPI LITE has been disabled. An amount of {curr}{amt} will be transferred to your Savings Account {acct}. Ref no. {utr}",
-        f"Your account is not debited with {curr}{amt} towards {rcpt} for UPI Mandate due to cbs rejection, RRN {utr}",
-        # Failed / declined / pending / reversed / Hindi negative (from riteshsahu/soundbox!)
-        f"{app}: Payment of {curr}{amt} to {rcpt} failed. Money not deducted.",
-        f"Payment of {curr}{amt} from {rcpt} failed due to bank server issue.",
-        f"{curr}{amt} received, but the transfer failed",
-        f"{curr}{amt} received; request pending",
-        f"{curr}{amt} received, then reversed",
-        f"{curr}{amt} received but not settled",
-        f"{curr}{amt} प्राप्त नहीं हुआ",
-        f"{curr}{amt} प्राप्त हुए लेकिन भुगतान सफल नहीं हुआ",
-        f"{bank}: Your UPI transaction of {curr}{amt} was declined (Ref {utr}).",
-        f"Dear Customer, {curr}{amt} credited to your A/c {acct} has been REVERSED due to technical error.",
-        f"{bank}: Your UPI transaction of {amt} has been reversed in your account due to technical problem (UPI Ref no. {utr})",
-        f"Transaction of {curr}{amt} on {app} is pending. Please wait 24 hours.",
-        f"Payment successful for {curr}{amt}",  # ambiguous without incoming direction!
-    ]
-    return {"text": rng.choice(templates), "intent": 1, "spans": []}
+    t = rng.randint(0, 25)
+    spans: list[dict | None] = []
+
+    if t in (0, 1):
+        # Real PNB debit SMS (mirror of user's PNB format with glued .AvlBal!)
+        text = f"A/c {acct} debited for {curr}{amt} on {dt} {tm} to {rcpt} thru UPI{dot_sep}{bal_lbl} {curr}{bal}(UPI:{utr}).-PNB"
+        spans += [
+            _span_of(text, amt, "AMOUNT", text.find("debited")),
+            _span_of(text, rcpt, "SENDER", text.find(" to ")),
+            _span_of(text, utr, "UTR", text.find("UPI:")),
+        ]
+    elif t == 2:
+        text = f"Sent {curr}{amt} From {bank} A/C {acct} To {rcpt} On {dt} Ref {utr} Not You? Call 18002586161"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, bank, "APP"), _span_of(text, rcpt, "SENDER", text.find("To ")), _span_of(text, utr, "UTR")]
+    elif t == 3:
+        text = f"IMPS {curr}{amt} sent from {bank} A/c {acct} on {dt} To {rcpt} Ref-{utr}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, bank, "APP"), _span_of(text, rcpt, "SENDER", text.find("To ")), _span_of(text, utr, "UTR")]
+    elif t == 4:
+        text = f"UPDATE: {curr}{amt} debited from {bank} {acct} on {dt}. Info: {rcpt}. {bal_lbl} {curr}{bal}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, bank, "APP"), _span_of(text, rcpt, "SENDER", text.find("Info:"))]
+    elif t == 5:
+        text = f"Dear UPI user A/C {acct} debited by {amt} on date {dt} trf to {rcpt} Refno {utr}. {bal_lbl} Rs {bal}. -SBI"
+        spans += [_span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("trf to")), _span_of(text, utr, "UTR")]
+    elif t == 6:
+        text = f"{curr}{amt} debited from a/c {acct} and credited to {vpa}. UPI Ref {utr}."
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find("credited to")), _span_of(text, utr, "UTR")]
+    elif t == 7:
+        text = f"ICICI Bank Acct {acct} debited for {curr}{amt} on {dt}; {rcpt} credited. UPI:{utr}. Call 18002662 for dispute."
+        spans += [_span_of(text, "ICICI Bank", "APP"), _span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("; ")), _span_of(text, utr, "UTR")]
+    elif t == 8:
+        text = f"Your VPA {vpa} linked to {bank} a/c {acct} is debited for {curr}{amt} and credited to {rcpt} (UPI Ref {utr})."
+        spans += [_span_of(text, bank, "APP"), _span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("credited to")), _span_of(text, utr, "UTR")]
+    elif t in (9, 10):
+        text = f"{app}: You paid {curr}{amt} to {rcpt}"
+        spans += [_span_of(text, app, "APP"), _span_of(text, amt, "AMOUNT", text.find("paid")), _span_of(text, rcpt, "SENDER", text.find(" to "))]
+    elif t == 11:
+        text = f"{app}: Paid {curr}{amt} to {vpa} via UPI. Avbl bal Rs.{bal}"
+        spans += [_span_of(text, app, "APP"), _span_of(text, amt, "AMOUNT", text.find("Paid")), _span_of(text, vpa, "SENDER", text.find(" to "))]
+    elif t == 12:
+        text = f"Paid {curr}{amt} to {rcpt} on {app}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, app, "APP")]
+    elif t == 13:
+        text = f"Payment successful — {curr}{amt} paid to {rcpt}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("paid to"))]
+    elif t == 14:
+        text = f"{curr}{amt} paid to {rcpt} — Paid with {bank}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("paid to")), _span_of(text, bank, "APP")]
+    elif t == 15:
+        text = f"You have paid {curr}{amt} to {rcpt} on {dt}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to "))]
+    elif t == 16:
+        text = f"You sent {curr}{amt} to {rcpt} via {app}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, app, "APP")]
+    elif t in (17, 18):
+        # Live WhatsApp Pay outgoing debit notification
+        text = f"You sent {curr}{amt} to {rcpt}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to "))]
+    elif t == 19:
+        text = f"Sent {curr}{amt} from your account to {rcpt} on {app}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, app, "APP")]
+    elif t == 20:
+        text = f"{curr}{amt} spent on {bank} Card {acct} at {rcpt} on {dt}. Avl Lmt: Rs {bal}."
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, bank, "APP"), _span_of(text, rcpt, "SENDER", text.find(" at "))]
+    elif t == 21:
+        text = f"Spent Card no. {acct} INR {amt} {dt} {rcpt} Avl Lmt INR {bal}."
+        spans += [_span_of(text, amt, "AMOUNT", text.find("INR")), _span_of(text, rcpt, "SENDER", text.find(dt))]
+    elif t == 22:
+        text = f"Withdrawn {curr}{amt} From {bank} Card {acct} At ATM SECTOR 18 On {dt} Bal {curr}{bal}"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, bank, "APP")]
+    elif t == 23:
+        text = f"{curr}{amt} debited from A/c {acct} towards {rcpt} AutoPay on {dt}."
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("towards"))]
+    elif t == 24:
+        text = f"Your {bank} A/c {acct} is debited with {curr}{amt} on {dt} via UPI to {rcpt} (Ref {utr}). {bal_lbl} {curr}{bal}"
+        spans += [_span_of(text, bank, "APP"), _span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, utr, "UTR")]
+    else:
+        mode = rng.randint(0, 2)
+        if mode == 0:
+            text = f"Rs {amt} debited from {bank} Savings Account {acct} on {dt} towards {rcpt} for UPI Mandate AutoPay Retrieval Ref No.{utr}"
+            spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, bank, "APP"), _span_of(text, rcpt, "SENDER", text.find("towards")), _span_of(text, utr, "UTR")]
+        elif mode == 1:
+            text = f"We have successfully processed payment of {curr}{amt} to Merchant {rcpt}, as per Standing Instruction on {dt}"
+            spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("Merchant"))]
+        else:
+            text = f"Recharge of {curr}{amt} is successful for your Airtel Mobile on {dt} {tm}, Transaction ID {utr}."
+            spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, utr, "UTR")]
+
+    return {"text": text, "intent": 1, "spans": [s for s in spans if s is not None]}
 
 
 def make_collect(rng: random.Random) -> dict:
@@ -478,6 +516,8 @@ def make_otp_or_info(rng: random.Random) -> dict:
     min_due = _rand_amount(rng)
     bank = rng.choice(BANKS)
     merchant = rng.choice(MERCHANTS)
+    app = rng.choice(UPI_APPS)
+    utr = _rand_utr(rng)
     dt = rng.choice(DATES)
     acct = f"XX{rng.randint(1000, 9999)}"
     curr = rng.choice(["Rs.", "Rs ", "INR ", "₹"])
@@ -507,6 +547,26 @@ def make_otp_or_info(rng: random.Random) -> dict:
         f"Your new device has been registered for Mobile Banking on {dt}. Not you? Call 180010888. {bank}",
         f"The statement for {bank} Acc {acct} is generated. Download at https://bank.in/x",
         f"Your UPI ID linked to {bank} A/c {acct} is active. Never share OTP, PIN or CVV.",
+        # Future-tense e-mandate / SIP pre-notices & negated debits (NEVER track as Debit!)
+        f"{curr}{amt} will be debited from your {bank} A/c {acct} towards {merchant} e-mandate on {dt}.",
+        f"{curr}{amt} will be debited from your {bank} Card {acct} towards {merchant} standing instruction on {dt} as per your e-mandate.",
+        f"Your SIP of {curr}{amt} will be deducted from A/c {acct} on {dt}.",
+        f"UPI LITE has been disabled. An amount of {curr}{amt} will be transferred to your Savings Account {acct}. Ref no. {utr}",
+        f"Your account is not debited with {curr}{amt} towards {merchant} for UPI Mandate due to cbs rejection, RRN {utr}",
+        # Failed / declined / pending / reversed / ambiguous alerts (NEVER track as Credit or Debit!)
+        f"{app}: Payment of {curr}{amt} to {merchant} failed. Money not deducted.",
+        f"Payment of {curr}{amt} from {merchant} failed due to bank server issue.",
+        f"{curr}{amt} received, but the transfer failed",
+        f"{curr}{amt} received; request pending",
+        f"{curr}{amt} received, then reversed",
+        f"{curr}{amt} received but not settled",
+        f"{curr}{amt} प्राप्त नहीं हुआ",
+        f"{curr}{amt} प्राप्त हुए लेकिन भुगतान सफल नहीं हुआ",
+        f"{bank}: Your UPI transaction of {curr}{amt} was declined (Ref {utr}).",
+        f"Dear Customer, {curr}{amt} credited to your A/c {acct} has been REVERSED due to technical error.",
+        f"{bank}: Your UPI transaction of {amt} has been reversed in your account due to technical problem (UPI Ref no. {utr})",
+        f"Transaction of {curr}{amt} on {app} is pending. Please wait 24 hours.",
+        f"Payment successful for {curr}{amt}",
     ]
     return {"text": rng.choice(templates), "intent": 3, "spans": []}
 
@@ -621,6 +681,8 @@ def build_hard_test_suite() -> list[dict]:
         {
             "text": "You sent ₹500.00 to Jaydip Pawar",
             "intent": 1,
+            "expected_amount": 50000,
+            "expected_sender": "Jaydip Pawar",
         },
         # === REAL-WORLD GENUINE CREDITS (ALL BANKS & APPS) ===
         {"text": "Google Pay: Received ₹450 from Suresh Kirana", "intent": 0, "expected_amount": 45000, "expected_sender": "Suresh Kirana"},
@@ -643,21 +705,22 @@ def build_hard_test_suite() -> list[dict]:
         {"text": "Payment of Rs. 80 received from ANKIT KUMAR on Paytm", "intent": 0, "expected_amount": 8000},
         {"text": "BharatPe: Received ₹150.00 from Sanjay Gupta via UPI", "intent": 0, "expected_amount": 15000},
         {"text": "Paid you ₹1,200 - Meera Shah", "intent": 0, "expected_amount": 120000},
-        # === HARD NEGATIVE DEBITS, FAILED, REVERSED, MANDATES (Intent 1) ===
-        {"text": "Rs.100.00 debited from a/c XX1234 and credited to swiggy@ybl. UPI Ref 123456789012.", "intent": 1},
-        {"text": "ICICI Bank Acct XX9012 debited for Rs 99.00 on 08-May-26; VENDCO credited. UPI:512345678902. Call 18002662 for dispute.", "intent": 1},
-        {"text": "A/c X4331 debited for INR 50.00 on 12-12-26 15:37:09 to SWIGGY thru UPI.AvlBal INR 3655.94(UPI:12342323).-PNB", "intent": 1},
-        {"text": "Sent Rs.500.00 From HDFC Bank A/C x1234 To SWIGGY On 12/07/26 Ref 123456789012", "intent": 1},
-        {"text": "PhonePe: You paid ₹850 to Rahul Sharma", "intent": 1},
-        {"text": "You sent ₹500 to Ajay Kumar via PhonePe", "intent": 1},
-        {"text": "Paid ₹20 to Chaiwala on Google Pay", "intent": 1},
-        {"text": "Rs.649.00 will be debited from your HDFC Bank Card x1917 towards NETFLIX standing instruction on 07-07-26 as per your e-mandate.", "intent": 1},
-        {"text": "Your account is not debited with Rs 500.00 towards ARJUN MEHTA for UPI Mandate due to cbs rejection, RRN 512345678905", "intent": 1},
-        {"text": "UPI LITE has been disabled. An amount of Rs 0.27 will be transferred to your Savings Account XXX9012. Ref no. 512345678904", "intent": 1},
-        {"text": "Dear Customer, Rs.1,000.00 credited to your A/c XX9999 has been REVERSED due to technical error.", "intent": 1},
-        {"text": "₹500 received, but the transfer failed", "intent": 1},
-        {"text": "₹500 प्राप्त नहीं हुआ", "intent": 1},
-        {"text": "Payment successful for ₹500", "intent": 1},
+        # === GENUINE COMPLETED DEBITS (Intent 1 — with exact amount & payee!) ===
+        {"text": "Rs.100.00 debited from a/c XX1234 and credited to swiggy@ybl. UPI Ref 123456789012.", "intent": 1, "expected_amount": 10000},
+        {"text": "ICICI Bank Acct XX9012 debited for Rs 99.00 on 08-May-26; VENDCO credited. UPI:512345678902. Call 18002662 for dispute.", "intent": 1, "expected_amount": 9900},
+        {"text": "A/c X4331 debited for INR 50.00 on 12-12-26 15:37:09 to SWIGGY thru UPI.AvlBal INR 3655.94(UPI:12342323).-PNB", "intent": 1, "expected_amount": 5000},
+        {"text": "Sent Rs.500.00 From HDFC Bank A/C x1234 To SWIGGY On 12/07/26 Ref 123456789012", "intent": 1, "expected_amount": 50000},
+        {"text": "PhonePe: You paid ₹850 to Rahul Sharma", "intent": 1, "expected_amount": 85000, "expected_sender": "Rahul Sharma"},
+        {"text": "You sent ₹500 to Ajay Kumar via PhonePe", "intent": 1, "expected_amount": 50000, "expected_sender": "Ajay Kumar"},
+        {"text": "Paid ₹20 to Chaiwala on Google Pay", "intent": 1, "expected_amount": 2000},
+        # === HARD NEGATIVE UPCOMING MANDATES, FAILED, REVERSED, AMBIGUOUS (Intent 3) ===
+        {"text": "Rs.649.00 will be debited from your HDFC Bank Card x1917 towards NETFLIX standing instruction on 07-07-26 as per your e-mandate.", "intent": 3},
+        {"text": "Your account is not debited with Rs 500.00 towards ARJUN MEHTA for UPI Mandate due to cbs rejection, RRN 512345678905", "intent": 3},
+        {"text": "UPI LITE has been disabled. An amount of Rs 0.27 will be transferred to your Savings Account XXX9012. Ref no. 512345678904", "intent": 3},
+        {"text": "Dear Customer, Rs.1,000.00 credited to your A/c XX9999 has been REVERSED due to technical error.", "intent": 3},
+        {"text": "₹500 received, but the transfer failed", "intent": 3},
+        {"text": "₹500 प्राप्त नहीं हुआ", "intent": 3},
+        {"text": "Payment successful for ₹500", "intent": 3},
         # === HARD NEGATIVE COLLECT REQUESTS (Intent 2) ===
         {"text": "PhonePe: Unknown Buyer requested ₹5,000 from you. Tap to approve.", "intent": 2},
         {"text": "Google Pay: Request from Ramesh for ₹300", "intent": 2},
@@ -711,7 +774,7 @@ def main() -> None:
         make_credit, make_credit, make_credit, make_credit,
         make_debit, make_debit, make_debit,
         make_collect,
-        make_otp_or_info,
+        make_otp_or_info, make_otp_or_info,
         make_spam, make_spam,
     ]
     rows = [rng.choice(generators)(rng) for _ in range(args.samples)]

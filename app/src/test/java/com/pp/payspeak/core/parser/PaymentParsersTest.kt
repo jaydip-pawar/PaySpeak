@@ -41,12 +41,31 @@ class PaymentParsersTest {
     }
 
     @Test
-    fun `rejects outgoing payments falsely matched by old regex`() {
-        assertNull(parser.parse("You paid ₹500 to Rahul", PaymentSource.NOTIFICATION))
-        assertNull(parser.parse("Paid ₹1,200 to Swiggy via UPI", PaymentSource.NOTIFICATION))
-        assertNull(parser.parse("Sent ₹200 from your account to Amit", PaymentSource.NOTIFICATION))
-        assertNull(parser.parse("Transferred Rs. 1,000 to Merchant Store", PaymentSource.NOTIFICATION))
-        assertNull(parser.parse("Rs. 500 debited from A/c XX1234", PaymentSource.NOTIFICATION))
+    fun `parses completed outgoing debit payments as DEBIT transaction type`() {
+        val ev1 = parser.parse("You paid ₹500 to Rahul", PaymentSource.NOTIFICATION)
+        assertNotNull(ev1)
+        assertEquals(com.pp.payspeak.model.TransactionType.DEBIT, ev1!!.transactionType)
+        assertEquals(50000L, ev1.amount)
+
+        val ev2 = parser.parse("Paid ₹1,200 to Swiggy via UPI", PaymentSource.NOTIFICATION)
+        assertNotNull(ev2)
+        assertEquals(com.pp.payspeak.model.TransactionType.DEBIT, ev2!!.transactionType)
+        assertEquals(120000L, ev2.amount)
+
+        val ev3 = parser.parse("Sent ₹200 from your account to Amit", PaymentSource.NOTIFICATION)
+        assertNotNull(ev3)
+        assertEquals(com.pp.payspeak.model.TransactionType.DEBIT, ev3!!.transactionType)
+        assertEquals(20000L, ev3.amount)
+
+        val ev4 = parser.parse("Transferred Rs. 1,000 to Merchant Store", PaymentSource.NOTIFICATION)
+        assertNotNull(ev4)
+        assertEquals(com.pp.payspeak.model.TransactionType.DEBIT, ev4!!.transactionType)
+        assertEquals(100000L, ev4.amount)
+
+        val ev5 = parser.parse("Rs. 500 debited from A/c XX1234", PaymentSource.NOTIFICATION)
+        assertNotNull(ev5)
+        assertEquals(com.pp.payspeak.model.TransactionType.DEBIT, ev5!!.transactionType)
+        assertEquals(50000L, ev5.amount)
     }
 
     @Test

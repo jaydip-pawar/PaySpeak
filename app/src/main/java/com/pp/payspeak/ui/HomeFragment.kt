@@ -22,25 +22,40 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.CurrencyFormatter
+import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.LanguageManager
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
-import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.model.AnnouncementMode
+import com.pp.payspeak.model.TransactionType
+import com.pp.payspeak.ui.components.AcousticWaveView
+import com.pp.payspeak.ui.components.AnimatedAmountTextView
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
+import com.pp.payspeak.ui.components.PaymentAppIconView
+import com.pp.payspeak.ui.components.TransactionDetailBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+/**
+ * Production Home Dashboard (v3):
+ * - Zero speak/replay buttons on transaction rows
+ * - Zero redundant Test Alert or duplicate Last Payment card
+ * - Tracks BOTH Received (Credit) and Sent (Debit) today in Sovereign Navy Hero card
+ */
 class HomeFragment : Fragment() {
 
     private lateinit var vPulseRipple: View
+    private lateinit var waveListening: AcousticWaveView
     private lateinit var tvStatusTitle: TextView
     private lateinit var tvStatusSubtitle: TextView
     private lateinit var llActionRequired: View
     private lateinit var llPermissionCards: LinearLayout
 
-    // Chips
     private lateinit var chipNotification: LinearLayout
     private lateinit var chipSms: LinearLayout
     private lateinit var ivChipNotifIcon: ImageView
@@ -48,17 +63,11 @@ class HomeFragment : Fragment() {
     private lateinit var ivChipSmsIcon: ImageView
     private lateinit var tvChipSms: TextView
 
-    // Live dashboard views
-    private lateinit var tvLastPaymentTitle: TextView
-    private lateinit var tvLastPaymentMeta: TextView
-    private lateinit var btnLastPaymentReplay: View
-    private lateinit var ivLastPaymentIcon: ImageView
-    private lateinit var tvTodayAmount: TextView
-    private lateinit var tvTodayTxCount: TextView
-    private lateinit var btnViewAll: Button
+    private lateinit var tvTodayAmount: AnimatedAmountTextView
+    private lateinit var tvTodayInPill: TextView
+    private lateinit var tvTodaySentSummary: TextView
     private lateinit var llRecentTransactions: LinearLayout
     private lateinit var cardRecentEmpty: View
-    private lateinit var btnHomeTestAlert: MaterialButton
 
     private data class PermissionInfo(
         val key: String,
@@ -71,28 +80,23 @@ class HomeFragment : Fragment() {
 
     private lateinit var permissions: List<PermissionInfo>
     private lateinit var prefs: PreferenceManager
-    private lateinit var announcer: PaymentAnnouncerController
     private var pulseAnimator: ObjectAnimator? = null
     private val dismissedIndices = mutableSetOf<Int>()
     private var pendingOemAck = false
-    private var latestPayment: AnnouncedPayment? = null
+    private val enLangMgr = LanguageManager().apply { setLanguage(Language.ENGLISH) }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.fragment_home, container, false)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_home, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val ctx = requireContext()
-        prefs = PreferenceManager(ctx)
-        announcer = PaymentAnnouncerController.getInstance(ctx)
+        prefs = PreferenceManager(requireContext())
         bindViews(view)
         buildPermissions()
-        setupDashboardActions()
-        observePaymentLedger()
+        setupActions(view)
+        observeLedger()
         startPulseAnimation()
+        view.findViewById<LinearLayout>(R.id.llHomeRoot).staggerVisibleChildren(stepDelayMs = 45L)
     }
 
     override fun onResume() {
@@ -102,18 +106,20 @@ class HomeFragment : Fragment() {
             OemAutoStartHelper.acknowledge(requireContext())
         }
         dismissedIndices.clear()
-        updatePermissionCard()
-        updateChips()
+        updatePermissionCards()
+        updateStatusCard()
     }
 
     override fun onDestroyView() {
         pulseAnimator?.cancel()
         pulseAnimator = null
+        waveListening.setIdle()
         super.onDestroyView()
     }
 
     private fun bindViews(v: View) {
         vPulseRipple = v.findViewById(R.id.vPulseRipple)
+        waveListening = v.findViewById(R.id.waveHomeListening)
         tvStatusTitle = v.findViewById(R.id.tvStatusTitle)
         tvStatusSubtitle = v.findViewById(R.id.tvStatusSubtitle)
         llActionRequired = v.findViewById(R.id.llActionRequired)
@@ -126,88 +132,67 @@ class HomeFragment : Fragment() {
         ivChipSmsIcon = v.findViewById(R.id.ivChipSmsIcon)
         tvChipSms = v.findViewById(R.id.tvChipSms)
 
-        tvLastPaymentTitle = v.findViewById(R.id.tvLastPaymentTitle)
-        tvLastPaymentMeta = v.findViewById(R.id.tvLastPaymentMeta)
-        btnLastPaymentReplay = v.findViewById(R.id.btnLastPaymentReplay)
-        ivLastPaymentIcon = v.findViewById(R.id.ivLastPaymentIcon)
         tvTodayAmount = v.findViewById(R.id.tvTodayAmount)
-        tvTodayTxCount = v.findViewById(R.id.tvTodayTxCount)
-        btnViewAll = v.findViewById(R.id.btnViewAll)
+        tvTodayInPill = v.findViewById(R.id.tvTodayInPill)
+        tvTodaySentSummary = v.findViewById(R.id.tvTodaySentSummary)
         llRecentTransactions = v.findViewById(R.id.llRecentTransactions)
         cardRecentEmpty = v.findViewById(R.id.cardRecentEmpty)
-        btnHomeTestAlert = v.findViewById(R.id.btnHomeTestAlert)
     }
 
-    private fun setupDashboardActions() {
-        btnViewAll.setOnClickListener {
+    private fun setupActions(v: View) {
+        val cardHero = v.findViewById<View>(R.id.cardTodayHero)
+        cardHero.applySpringPress(scaleDown = 0.985f)
+        cardHero.setOnClickListener { (activity as? MainActivity)?.navigateToTab(R.id.nav_activity) }
+
+        v.findViewById<View>(R.id.btnViewAll).setOnClickListener {
             (activity as? MainActivity)?.navigateToTab(R.id.nav_activity)
+        }
+        v.findViewById<View>(R.id.btnHomeMissed).apply {
+            applySpringPress()
+            setOnClickListener {
+                ReportDialogs.showReportMissedDialog(requireContext(), viewLifecycleOwner.lifecycleScope)
+            }
         }
         chipNotification.setOnClickListener {
             runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         }
         chipSms.setOnClickListener {
             runCatching {
-                startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:${requireContext().packageName}")
-                    }
-                )
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:${requireContext().packageName}")
+                })
             }
-        }
-        btnLastPaymentReplay.setOnClickListener {
-            latestPayment?.let { replayPayment(it) }
-        }
-        btnHomeTestAlert.setOnClickListener {
-            val lang = prefs.getLanguage()
-            val mgr = LanguageManager().apply { setLanguage(lang) }
-            val sampleSender = if (prefs.isAnnounceSenderEnabled()) getString(R.string.voice_sample_sender) else ""
-            val text = mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE"), sampleSender)
-            announcer.speakPreview(text, lang.code)
         }
     }
 
-    private fun observePaymentLedger() {
+    private fun observeLedger() {
         val dao = PaySpeakDatabase.getInstance(requireContext()).announcedPaymentDao()
         val startOfDay = CurrencyFormatter.startOfTodayMillis()
 
         viewLifecycleOwner.lifecycleScope.launch {
-            dao.observeLastPayment().collectLatest { payment ->
-                latestPayment = payment
-                if (payment == null) {
-                    tvLastPaymentTitle.text = getString(R.string.home_no_payments_detected)
-                    tvLastPaymentMeta.text = getString(R.string.home_no_payments_hint)
-                    ivLastPaymentIcon.setImageResource(R.drawable.ic_receipt_long)
-                    ivLastPaymentIcon.alpha = 0.35f
-                } else {
-                    val amountStr = CurrencyFormatter.formatRupees(payment.amount)
-                    val appLabel = formatDisplayApp(payment.appName)
-                    val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
-                    val timeLabel = CurrencyFormatter.formatTimestamp(payment.timestamp)
-                    tvLastPaymentTitle.text = amountStr
-                    tvLastPaymentMeta.text = listOfNotNull(senderLabel, appLabel, timeLabel).joinToString(" · ")
-                    ivLastPaymentIcon.setImageResource(R.drawable.ic_record_voice_over)
-                    ivLastPaymentIcon.alpha = 1.0f
-                    ivLastPaymentIcon.setColorFilter(
-                        ContextCompat.getColor(requireContext(), R.color.md_theme_secondary)
+            combine(
+                dao.observeTodayTotalPaise(startOfDay),
+                dao.observeTodayCount(startOfDay)
+            ) { creditPaise, creditCount -> creditPaise to creditCount }
+                .collectLatest { (creditPaise, creditCount) ->
+                    val prefix = if (creditPaise > 0L) "+" else ""
+                    tvTodayAmount.setAmountPaise(creditPaise, prefix = prefix, animate = true)
+                    tvTodayInPill.text = getString(R.string.home_in_count_pill, creditCount)
+                }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            combine(
+                dao.observeTodayDebitTotalPaise(startOfDay),
+                dao.observeTodayDebitCount(startOfDay)
+            ) { debitPaise, debitCount -> debitPaise to debitCount }
+                .collectLatest { (debitPaise, debitCount) ->
+                    tvTodaySentSummary.text = getString(
+                        R.string.home_sent_today_summary,
+                        CurrencyFormatter.formatRupees(debitPaise),
+                        debitCount
                     )
                 }
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            dao.observeTodayTotalPaise(startOfDay).collectLatest { totalPaise ->
-                tvTodayAmount.text = CurrencyFormatter.formatRupees(totalPaise)
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            dao.observeTodayCount(startOfDay).collectLatest { count ->
-                tvTodayTxCount.text = if (count == 1) {
-                    getString(R.string.home_today_tx_count_one)
-                } else {
-                    getString(R.string.home_today_tx_count_format, count)
-                }
-            }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -222,7 +207,7 @@ class HomeFragment : Fragment() {
                     val inflater = LayoutInflater.from(requireContext())
                     for (payment in recentList) {
                         val row = inflater.inflate(R.layout.item_payment_row, llRecentTransactions, false)
-                        bindPaymentRow(row, payment)
+                        bindCleanPaymentRow(row, payment)
                         llRecentTransactions.addView(row)
                     }
                 }
@@ -230,74 +215,51 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun bindPaymentRow(row: View, payment: AnnouncedPayment) {
-        row.findViewById<TextView>(R.id.tvPaymentAmount).text = CurrencyFormatter.formatRupees(payment.amount)
-        row.findViewById<TextView>(R.id.tvReportedBadge).visibility =
-            if (payment.reportedFalse) View.VISIBLE else View.GONE
+    private fun bindCleanPaymentRow(row: View, payment: AnnouncedPayment) {
+        val ctx = requireContext()
+        val isDebit = payment.resolvedType() == TransactionType.DEBIT
         val appLabel = formatDisplayApp(payment.appName)
         val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
-        row.findViewById<TextView>(R.id.tvPaymentMeta).text =
-            listOfNotNull(senderLabel, appLabel).joinToString(" · ").ifEmpty { getString(R.string.payment_bank_transfer) }
-        row.findViewById<TextView>(R.id.tvPaymentTime).text = CurrencyFormatter.formatTimestamp(payment.timestamp)
-        val btnReport = row.findViewById<ImageButton>(R.id.btnReportFalse)
-        btnReport.alpha = if (payment.reportedFalse) 0.35f else 1.0f
-        btnReport.setOnClickListener {
-            ReportDialogs.showReportFalseDialog(requireContext(), viewLifecycleOwner.lifecycleScope, payment)
-        }
-        row.findViewById<ImageButton>(R.id.btnReplayPayment).setOnClickListener {
-            replayPayment(payment)
-        }
-    }
+            ?: appLabel.ifBlank { getString(R.string.payment_bank_transfer) }
 
-    private fun replayPayment(payment: AnnouncedPayment) {
-        val lang = prefs.getLanguage()
-        val mgr = LanguageManager().apply { setLanguage(lang) }
-        val sender = if (prefs.isAnnounceSenderEnabled()) payment.sender else ""
-        val text = if (payment.appName.equals("UNKNOWN", true) || payment.appName.isBlank()) {
-            mgr.formatSmsAnnouncement(payment.amount, sender)
-        } else {
-            mgr.formatAnnouncement(payment.amount, mgr.getAppNameInCurrentLanguage(payment.appName), sender)
+        row.findViewById<PaymentAppIconView>(R.id.ivPaymentAppIcon).bind(payment.appName, payment.sourcePackage)
+        row.findViewById<TextView>(R.id.tvPaymentSender).text = senderLabel
+        row.findViewById<TextView>(R.id.tvPaymentMeta).text =
+            "$appLabel · ${CurrencyFormatter.formatTimestamp(payment.timestamp)}"
+
+        val tvAmt = row.findViewById<TextView>(R.id.tvPaymentAmount)
+        tvAmt.text = "${if (isDebit) "-" else "+"}${CurrencyFormatter.formatRupees(payment.amount)}"
+        tvAmt.setTextColor(ContextCompat.getColor(ctx, if (isDebit) R.color.ps_debit_coral else R.color.ps_credit_green))
+        row.findViewById<View>(R.id.tvTxnTypeTag).visibility = if (isDebit) View.VISIBLE else View.GONE
+
+        row.applySpringPress(scaleDown = 0.985f, haptic = false)
+        row.setOnClickListener {
+            TransactionDetailBottomSheet.show(ctx, viewLifecycleOwner.lifecycleScope, payment, appLabel)
         }
-        announcer.speakPreview(text, lang.code)
+        row.findViewById<ImageButton>(R.id.btnReportFalse).setOnClickListener {
+            ReportDialogs.showReportFalseDialog(ctx, viewLifecycleOwner.lifecycleScope, payment)
+        }
     }
 
     private fun formatDisplayApp(rawAppName: String): String {
-        if (rawAppName.isBlank() || rawAppName.equals("UNKNOWN", true)) {
+        if (rawAppName.isBlank() || rawAppName.equals("UNKNOWN", true) || rawAppName.equals("BANK_SMS", true)) {
             return getString(R.string.payment_bank_sms)
         }
-        return LanguageManager().apply {
-            setLanguage(com.pp.payspeak.core.language.Language.ENGLISH)
-        }.getAppNameInCurrentLanguage(rawAppName)
+        return enLangMgr.getAppNameInCurrentLanguage(rawAppName)
     }
 
     private fun buildPermissions() {
         val ctx = requireContext()
-        permissions = listOf(
-            PermissionInfo(
+        permissions = buildList {
+            add(PermissionInfo(
                 key = "notif_access",
                 titleRes = R.string.home_perm_notif_access_title,
                 descRes = R.string.home_perm_notif_access_desc,
                 iconRes = R.drawable.ic_notifications_active,
                 isGranted = { PermissionStatusHelper.isNotificationListenerGranted(ctx) },
                 onFix = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }
-            ),
-            PermissionInfo(
-                key = "sms",
-                titleRes = R.string.home_perm_sms_title,
-                descRes = R.string.home_perm_sms_desc,
-                iconRes = R.drawable.ic_sms,
-                isGranted = { PermissionStatusHelper.isSmsGranted(ctx) },
-                onFix = {
-                    runCatching {
-                        startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = Uri.parse("package:${ctx.packageName}")
-                            }
-                        )
-                    }
-                }
-            ),
-            PermissionInfo(
+            ))
+            add(PermissionInfo(
                 key = "battery",
                 titleRes = R.string.home_perm_battery_title,
                 descRes = R.string.home_perm_battery_desc,
@@ -305,27 +267,25 @@ class HomeFragment : Fragment() {
                 isGranted = { PermissionStatusHelper.isBatteryOptimizationDisabled(ctx) },
                 onFix = {
                     runCatching {
-                        startActivity(
-                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                data = Uri.parse("package:${ctx.packageName}")
-                            }
-                        )
+                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                            data = Uri.parse("package:${ctx.packageName}")
+                        })
                     }
                 }
-            )
-        )
-        if (OemAutoStartHelper.isRequired(ctx)) {
-            permissions = permissions + PermissionInfo(
-                key = "oem_autostart",
-                titleRes = R.string.home_perm_autostart_title,
-                descRes = R.string.home_perm_autostart_desc,
-                iconRes = R.drawable.ic_bolt,
-                isGranted = { OemAutoStartHelper.isGranted(ctx) },
-                onFix = {
-                    pendingOemAck = true
-                    runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
-                }
-            )
+            ))
+            if (OemAutoStartHelper.isRequired(ctx)) {
+                add(PermissionInfo(
+                    key = "oem_autostart",
+                    titleRes = R.string.home_perm_autostart_title,
+                    descRes = R.string.home_perm_autostart_desc,
+                    iconRes = R.drawable.ic_bolt,
+                    isGranted = { OemAutoStartHelper.isGranted(ctx) },
+                    onFix = {
+                        pendingOemAck = true
+                        runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
+                    }
+                ))
+            }
         }
     }
 
@@ -333,50 +293,32 @@ class HomeFragment : Fragment() {
         pulseAnimator?.cancel()
         pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
             vPulseRipple,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 0.6f, 2.0f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.6f, 2.0f),
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 2.1f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.7f, 2.1f),
             PropertyValuesHolder.ofFloat(View.ALPHA, 0.7f, 0f)
         ).apply {
-            duration = 1400
+            duration = 1500
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.RESTART
             interpolator = AccelerateDecelerateInterpolator()
-            startDelay = 300
+            start()
         }
-        pulseAnimator?.start()
     }
 
-    private fun updatePermissionCard() {
-        val totalCount = permissions.size
-        val grantedCount = permissions.count { it.isGranted() }
-        val anyMissing = grantedCount < totalCount
-
-        if (!anyMissing) {
-            llActionRequired.visibility = View.GONE
-            llPermissionCards.visibility = View.GONE
-            llPermissionCards.removeAllViews()
-            tvStatusSubtitle.text = getString(R.string.home_status_subtitle_all_active)
-            return
-        }
-
-        llActionRequired.visibility = View.VISIBLE
-        tvStatusSubtitle.text = ""
-
+    private fun updatePermissionCards() {
         val now = System.currentTimeMillis()
         val pending = permissions.withIndex()
             .filter { !it.value.isGranted() && it.index !in dismissedIndices && now >= prefs.getCardSnoozedUntil(it.value.key) }
 
         if (pending.isEmpty()) {
             llActionRequired.visibility = View.GONE
-            llPermissionCards.visibility = View.GONE
             llPermissionCards.removeAllViews()
             return
         }
 
+        llActionRequired.visibility = View.VISIBLE
         llPermissionCards.removeAllViews()
         val inflater = LayoutInflater.from(requireContext())
-        val cards = mutableListOf<View>()
-
         for ((cardIndex, indexedPerm) in pending.withIndex()) {
             val perm = indexedPerm.value
             val permIndex = indexedPerm.index
@@ -387,62 +329,49 @@ class HomeFragment : Fragment() {
             card.findViewById<MaterialButton>(R.id.btnPermFixNow).setOnClickListener { perm.onFix() }
             card.findViewById<Button>(R.id.btnPermLater).setOnClickListener {
                 dismissedIndices.add(permIndex)
-                val interval = if (prefs.isSetupDeferred()) 3_600_000L else 48L * 3_600_000L
-                prefs.setCardSnoozedUntil(perm.key, System.currentTimeMillis() + interval)
-                cards.remove(card)
+                prefs.setCardSnoozedUntil(perm.key, System.currentTimeMillis() + 24L * 3_600_000L)
                 llPermissionCards.removeView(card)
-                if (llPermissionCards.childCount == 0) {
-                    llActionRequired.visibility = View.GONE
-                    llPermissionCards.visibility = View.GONE
-                }
+                if (llPermissionCards.childCount == 0) llActionRequired.visibility = View.GONE
             }
-
             val body = card.findViewById<View>(R.id.llCardBody)
             val arrow = card.findViewById<ImageView>(R.id.ivExpandArrow)
             body.visibility = if (cardIndex == 0) View.VISIBLE else View.GONE
             arrow.rotation = if (cardIndex == 0) 180f else 0f
-
             card.findViewById<View>(R.id.llCardHeader).setOnClickListener {
-                val isExpanded = body.visibility == View.VISIBLE
-                for (other in cards) {
-                    other.findViewById<View>(R.id.llCardBody).visibility = View.GONE
-                    other.findViewById<ImageView>(R.id.ivExpandArrow).rotation = 0f
-                }
-                if (!isExpanded) {
-                    body.visibility = View.VISIBLE
-                    arrow.rotation = 180f
-                }
+                val show = body.visibility != View.VISIBLE
+                body.visibility = if (show) View.VISIBLE else View.GONE
+                arrow.rotation = if (show) 180f else 0f
             }
-
-            cards.add(card)
             llPermissionCards.addView(card)
         }
-        llPermissionCards.visibility = View.VISIBLE
     }
 
-    private fun updateChips() {
+    private fun updateStatusCard() {
         val ctx = requireContext()
         val notifGranted = PermissionStatusHelper.isNotificationListenerGranted(ctx)
         val smsGranted = PermissionStatusHelper.isSmsGranted(ctx)
-        val anyDetectionActive = notifGranted || smsGranted
+        val active = notifGranted || smsGranted
 
-        tvStatusTitle.text = getString(
-            if (anyDetectionActive) R.string.home_status_listening else R.string.home_status_paused
-        )
-        vPulseRipple.visibility = if (anyDetectionActive) View.VISIBLE else View.INVISIBLE
+        tvStatusTitle.text = getString(if (active) R.string.home_status_listening else R.string.home_status_paused)
+        vPulseRipple.visibility = if (active) View.VISIBLE else View.INVISIBLE
+        if (active) waveListening.startAnimating(intense = false) else waveListening.setIdle()
 
-        applyChipState(
-            chipNotification, ivChipNotifIcon, tvChipNotif,
-            granted = notifGranted,
-            grantedLabel = getString(R.string.home_chip_notifications) + " ✓",
-            deniedLabel = getString(R.string.home_chip_notifications) + " ✕"
-        )
-        applyChipState(
-            chipSms, ivChipSmsIcon, tvChipSms,
-            granted = smsGranted,
-            grantedLabel = getString(R.string.home_chip_sms) + " ✓",
-            deniedLabel = getString(R.string.home_chip_sms) + " ✕"
-        )
+        tvStatusSubtitle.text = when {
+            !active -> getString(R.string.home_action_required_hint)
+            prefs.isCurrentlyInQuietHours() -> getString(R.string.home_status_quiet_hours)
+            else -> when (prefs.getAnnouncementMode()) {
+                AnnouncementMode.CREDIT_ONLY -> getString(R.string.home_status_subtitle_credit_only)
+                AnnouncementMode.DEBIT_ONLY -> getString(R.string.home_status_subtitle_debit_only)
+                AnnouncementMode.BOTH -> getString(R.string.home_status_subtitle_both)
+            }
+        }
+
+        applyChipState(chipNotification, ivChipNotifIcon, tvChipNotif, notifGranted,
+            getString(R.string.home_chip_notifications) + " ✓",
+            getString(R.string.home_chip_notifications) + " ✕")
+        applyChipState(chipSms, ivChipSmsIcon, tvChipSms, smsGranted,
+            getString(R.string.home_chip_sms) + " ✓",
+            getString(R.string.home_chip_sms) + " ✕")
     }
 
     private fun applyChipState(
@@ -453,15 +382,13 @@ class HomeFragment : Fragment() {
         grantedLabel: String,
         deniedLabel: String
     ) {
-        chip.setBackgroundResource(
-            if (granted) R.drawable.bg_chip_active else R.drawable.bg_chip_inactive
-        )
-        val tintColor = ContextCompat.getColor(
+        chip.setBackgroundResource(if (granted) R.drawable.bg_chip_active else R.drawable.bg_chip_inactive)
+        val tint = ContextCompat.getColor(
             requireContext(),
             if (granted) R.color.md_theme_secondary else R.color.md_theme_errorSoft
         )
-        icon.setColorFilter(tintColor)
+        icon.setColorFilter(tint)
         label.text = if (granted) grantedLabel else deniedLabel
-        label.setTextColor(tintColor)
+        label.setTextColor(tint)
     }
 }

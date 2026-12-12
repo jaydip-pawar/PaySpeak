@@ -70,4 +70,58 @@ class PaymentNerPostProcessorTest {
         val result = PaymentNerPostProcessor.decode(raw, spans, intentLogits, nerLogits)
         assertEquals(NerPredictionResult.Uncertain, result)
     }
+
+    @Test
+    fun `decodes genuine debit with BIO amount and payee spans`() {
+        val raw = "PhonePe: You paid ₹850 to Rahul Sharma"
+        val spans = listOf(
+            -1 to -1,
+            0 to 7,   // PhonePe -> B-APP
+            19 to 22, // 850 -> B-AMOUNT
+            26 to 31, // Rahul -> B-SENDER (payee)
+            32 to 38, // Sharma -> I-SENDER
+            -1 to -1
+        )
+        val intentLogits = oneHot(5, PaymentIntent.DEBIT.id)
+        val nerLogits = arrayOf(
+            oneHot(9, NerTag.O.id),
+            oneHot(9, NerTag.B_APP.id),
+            oneHot(9, NerTag.B_AMOUNT.id),
+            oneHot(9, NerTag.B_SENDER.id),
+            oneHot(9, NerTag.I_SENDER.id),
+            oneHot(9, NerTag.O.id)
+        )
+
+        val result = PaymentNerPostProcessor.decode(raw, spans, intentLogits, nerLogits)
+        assertTrue(result is NerPredictionResult.GenuineDebit)
+        val debit = result as NerPredictionResult.GenuineDebit
+        assertEquals(85000L, debit.amountPaise)
+        assertEquals("Rahul Sharma", debit.payee)
+        assertEquals(PaymentApp.PHONEPE, debit.appHint)
+    }
+
+    @Test
+    fun `blocks upcoming e-mandate and failed debit notifications even if DEBIT intent fires`() {
+        val raw = "Rs.649.00 will be debited from your HDFC Bank Card x1917 towards NETFLIX e-mandate on 07-07-26"
+        val spans = listOf(-1 to -1, 3 to 9, -1 to -1)
+        val intentLogits = oneHot(5, PaymentIntent.DEBIT.id)
+        val nerLogits = arrayOf(oneHot(9, 0), oneHot(9, NerTag.B_AMOUNT.id), oneHot(9, 0))
+
+        val result = PaymentNerPostProcessor.decode(raw, spans, intentLogits, nerLogits)
+        assertTrue(result is NerPredictionResult.RejectedNonCredit)
+    }
+
+    @Test
+    fun `debit fallback extractor ignores available balance and extracts debit amount`() {
+        val raw = "A/c X4331 debited for INR 50.00 on 12-12-26 to SWIGGY thru UPI.AvlBal INR 3655.94(UPI:12342323).-PNB"
+        val spans = listOf(-1 to -1, 0 to 3, -1 to -1) // simulates v5 model with no debit BIO tags
+        val intentLogits = oneHot(5, PaymentIntent.DEBIT.id)
+        val nerLogits = arrayOf(oneHot(9, 0), oneHot(9, 0), oneHot(9, 0))
+
+        val result = PaymentNerPostProcessor.decode(raw, spans, intentLogits, nerLogits)
+        assertTrue(result is NerPredictionResult.GenuineDebit)
+        val debit = result as NerPredictionResult.GenuineDebit
+        assertEquals(5000L, debit.amountPaise)
+        assertEquals("SWIGGY", debit.payee)
+    }
 }

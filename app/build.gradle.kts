@@ -30,6 +30,15 @@ android {
         val apiUrl = customApiUrl ?: defaultCloudflareUrl
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
         buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$apiUrl/models\"")
+        buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"$apiUrl/videos\"")
+        buildConfigField("String", "SUPPORT_EMAIL", "\"support@payspeak.in\"")
+        buildConfigField("String", "SUPPORT_WHATSAPP", "\"+919999999999\"")
+        buildConfigField("String", "PRIVACY_URL", "\"https://payspeak.in/privacy\"")
+        buildConfigField("String", "TERMS_URL", "\"https://payspeak.in/terms\"")
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "hi", "mr", "gu", "bn", "kn", "te")
     }
 
     buildFeatures {
@@ -58,6 +67,7 @@ android {
             val debugApiUrl = customApiUrl ?: "https://payspeak-api.payspeak-in.workers.dev"
             buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
             buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$debugApiUrl/models\"")
+            buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"$debugApiUrl/videos\"")
         }
         release {
             isMinifyEnabled = true
@@ -102,6 +112,9 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidsvg)
     implementation(libs.onnxruntime.android)
+    implementation(libs.billing.ktx)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

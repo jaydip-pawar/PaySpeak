@@ -50,5 +50,8 @@ object PackageAppMapper {
     }
 
     fun isSupported(packageName: String): Boolean = mapPackage(packageName) != PaymentApp.UNKNOWN
+
+    fun primaryPackageFor(app: PaymentApp): String? =
+        map.firstOrNull { it.second == app }?.first
 }
 

@@ -2,16 +2,22 @@ package com.pp.payspeak.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.appcompat.app.AppCompatDelegate
 import com.pp.payspeak.core.language.Language
+import com.pp.payspeak.model.AnnouncementMode
+import java.util.Calendar
 
 class PreferenceManager(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("com.pp.payspeak.preferences", Context.MODE_PRIVATE)
 
     companion object {
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_APP_LANGUAGE = "app_ui_language"
+        private const val KEY_LANGUAGE_SELECTED = "language_selected"
         private const val KEY_TTS_SPEED = "tts_speed"
         private const val KEY_VOICE_VOLUME = "voice_volume"
         private const val KEY_ANNOUNCE_SENDER = "announce_sender"
+        private const val KEY_ANNOUNCEMENT_MODE = "announcement_mode"
         private const val KEY_USE_ONNX_NER = "use_onnx_ner"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_SETUP_COMPLETED = "setup_completed"
@@ -22,26 +28,56 @@ class PreferenceManager(context: Context) {
         private const val KEY_INSTALL_ID = "anon_install_id"
         private const val KEY_CHIME_SOUND = "chime_sound"
         private const val KEY_SPEAKER_PREFIX = "voice_speaker_"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_QUIET_HOURS_ENABLED = "quiet_hours_enabled"
+        private const val KEY_QUIET_START_MIN = "quiet_start_min"
+        private const val KEY_QUIET_END_MIN = "quiet_end_min"
+        private const val KEY_PRO_ACTIVE = "pro_active"
+        private const val KEY_PRO_PLAN = "pro_plan"
     }
 
+    /** Voice announcement language */
     fun getLanguage(): Language {
         val languageCode = prefs.getString(KEY_LANGUAGE, "en") ?: "en"
-        return Language.values().find { it.code == languageCode } ?: Language.ENGLISH
+        return Language.entries.find { it.code == languageCode } ?: Language.ENGLISH
     }
 
     fun setLanguage(language: Language) {
         prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
     }
 
+    /** App UI display language (7 Indian languages) */
+    fun getAppLanguage(): Language {
+        val code = prefs.getString(KEY_APP_LANGUAGE, "en") ?: "en"
+        return Language.entries.find { it.code == code } ?: Language.ENGLISH
+    }
+
+    fun setAppLanguage(language: Language) {
+        prefs.edit().putString(KEY_APP_LANGUAGE, language.code).apply()
+    }
+
+    fun isLanguageSelected(): Boolean = prefs.getBoolean(KEY_LANGUAGE_SELECTED, false)
+    fun setLanguageSelected(selected: Boolean) {
+        prefs.edit().putBoolean(KEY_LANGUAGE_SELECTED, selected).apply()
+    }
+
     fun getTTSSpeed(): Float = prefs.getFloat(KEY_TTS_SPEED, 1.0f).coerceIn(0.5f, 2.0f)
     fun setTTSSpeed(speed: Float) { prefs.edit().putFloat(KEY_TTS_SPEED, speed.coerceIn(0.5f, 2.0f)).apply() }
 
-    fun getVoiceVolume(): Int = prefs.getInt(KEY_VOICE_VOLUME, 80).coerceIn(0, 100)
+    fun getVoiceVolume(): Int = prefs.getInt(KEY_VOICE_VOLUME, 85).coerceIn(0, 100)
     fun setVoiceVolume(volume: Int) { prefs.edit().putInt(KEY_VOICE_VOLUME, volume.coerceIn(0, 100)).apply() }
 
     fun isAnnounceSenderEnabled(): Boolean = prefs.getBoolean(KEY_ANNOUNCE_SENDER, true)
     fun setAnnounceSenderEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_ANNOUNCE_SENDER, enabled).apply() }
 
+    fun getAnnouncementMode(): AnnouncementMode =
+        AnnouncementMode.fromId(prefs.getString(KEY_ANNOUNCEMENT_MODE, AnnouncementMode.CREDIT_ONLY.id))
+
+    fun setAnnouncementMode(mode: AnnouncementMode) {
+        prefs.edit().putString(KEY_ANNOUNCEMENT_MODE, mode.id).apply()
+    }
+
+    /** Smart detection stays always on by default for safety against fake alerts. */
     fun isUseOnnxNerEnabled(): Boolean = prefs.getBoolean(KEY_USE_ONNX_NER, true)
     fun setUseOnnxNerEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_USE_ONNX_NER, enabled).apply() }
 
@@ -58,6 +94,36 @@ class PreferenceManager(context: Context) {
     fun setVoiceSpeaker(languageCode: String, speakerKey: String) {
         prefs.edit().putString(KEY_SPEAKER_PREFIX + languageCode.lowercase(), speakerKey).apply()
     }
+
+    /** Theme mode: MODE_NIGHT_FOLLOW_SYSTEM (-1), MODE_NIGHT_NO (1), MODE_NIGHT_YES (2) */
+    fun getThemeMode(): Int = prefs.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+    fun setThemeMode(mode: Int) { prefs.edit().putInt(KEY_THEME_MODE, mode).apply() }
+
+    /** Shop Quiet Hours (silences announcements while still tracking transactions in ledger). */
+    fun isQuietHoursEnabled(): Boolean = prefs.getBoolean(KEY_QUIET_HOURS_ENABLED, false)
+    fun setQuietHoursEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_QUIET_HOURS_ENABLED, enabled).apply() }
+
+    fun getQuietHoursStartMinutes(): Int = prefs.getInt(KEY_QUIET_START_MIN, 22 * 60) // 10:00 PM
+    fun setQuietHoursStartMinutes(minutes: Int) { prefs.edit().putInt(KEY_QUIET_START_MIN, minutes.coerceIn(0, 1439)).apply() }
+
+    fun getQuietHoursEndMinutes(): Int = prefs.getInt(KEY_QUIET_END_MIN, 7 * 60) // 7:00 AM
+    fun setQuietHoursEndMinutes(minutes: Int) { prefs.edit().putInt(KEY_QUIET_END_MIN, minutes.coerceIn(0, 1439)).apply() }
+
+    fun isCurrentlyInQuietHours(nowMillis: Long = System.currentTimeMillis()): Boolean {
+        if (!isQuietHoursEnabled()) return false
+        val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        return isMinuteInsideWindow(nowMin, getQuietHoursStartMinutes(), getQuietHoursEndMinutes())
+    }
+
+    fun isProActive(): Boolean = prefs.getBoolean(KEY_PRO_ACTIVE, false)
+    fun setProActive(active: Boolean, planId: String = "") {
+        prefs.edit()
+            .putBoolean(KEY_PRO_ACTIVE, active)
+            .putString(KEY_PRO_PLAN, if (active) planId else "")
+            .apply()
+    }
+    fun getProPlan(): String = prefs.getString(KEY_PRO_PLAN, "") ?: ""
 
     /** Random opaque per-install UUID used strictly for report deduplication (never PII). */
     fun getOrCreateAnonymousInstallId(): String {
@@ -92,4 +158,19 @@ class PreferenceManager(context: Context) {
     fun getCardSnoozedUntil(key: String): Long = prefs.getLong(KEY_CARD_SNOOZE_PREFIX + key, 0L)
 
     fun clearAll() { prefs.edit().clear().apply() }
+
+    object QuietHoursHelper {
+        fun isMinuteInsideWindow(nowMin: Int, startMin: Int, endMin: Int): Boolean {
+            if (startMin == endMin) return false
+            return if (startMin < endMin) {
+                nowMin in startMin until endMin
+            } else {
+                // Overnight window (e.g., 22:00 to 07:00)
+                nowMin >= startMin || nowMin < endMin
+            }
+        }
+    }
+
+    private fun isMinuteInsideWindow(nowMin: Int, startMin: Int, endMin: Int): Boolean =
+        QuietHoursHelper.isMinuteInsideWindow(nowMin, startMin, endMin)
 }

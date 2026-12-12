@@ -57,4 +57,21 @@ class LanguageManagerTest {
         mgr.setLanguage(Language.TELUGU)
         assertEquals("500 రూపాయలు స్వీకరించబడింది", mgr.formatSmsAnnouncement(50000L))
     }
+
+    @Test
+    fun `formats debit announcements across all 7 Indian languages`() {
+        val mgr = LanguageManager()
+
+        mgr.setLanguage(Language.ENGLISH)
+        assertEquals("Sent 500 rupees to Swiggy on PhonePe", mgr.formatDebitAnnouncement(50000L, "PhonePe", "Swiggy"))
+        assertEquals("Payment of 250 rupees debited", mgr.formatDebitSmsAnnouncement(25000L, ""))
+
+        for (lang in Language.entries) {
+            mgr.setLanguage(lang)
+            val spoken = mgr.formatDebitAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE"), "Rahul")
+            assert(spoken.contains("500") && spoken.contains("Rahul")) { "Missing amount/payee in ${lang.code}: $spoken" }
+            val smsSpoken = mgr.formatDebitSmsAnnouncement(10000L, "")
+            assert(smsSpoken.contains("100")) { "Missing amount in SMS debit for ${lang.code}: $smsSpoken" }
+        }
+    }
 }

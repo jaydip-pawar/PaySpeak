@@ -1,139 +1,350 @@
 package com.pp.payspeak.ui
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
 import com.pp.payspeak.R
+import com.pp.payspeak.core.analytics.AnalyticsAggregator
+import com.pp.payspeak.core.analytics.AnalyticsPeriod
 import com.pp.payspeak.core.language.CurrencyFormatter
-import com.pp.payspeak.core.language.LanguageManager
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
-import com.pp.payspeak.services.PaymentAnnouncerController
-import com.pp.payspeak.utils.PreferenceManager
+import com.pp.payspeak.model.PaymentApp
+import com.pp.payspeak.model.TransactionType
+import com.pp.payspeak.ui.components.AnimatedAmountTextView
+import com.pp.payspeak.ui.components.AppBreakdownDonutView
+import com.pp.payspeak.ui.components.DonutSlice
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PaymentAppIconView
+import com.pp.payspeak.ui.components.RevenueBarChartView
+import com.pp.payspeak.ui.components.TransactionDetailBottomSheet
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
+/**
+ * Production Transactions & Analytics Screen (v2):
+ * - Today / Week / Month / Year filters + `< December 2026 >` stepper
+ * - Animated paired Received (Emerald) + Sent (Coral) Bar Chart
+ * - Animated Circular Donut Chart with real payment app icons
+ * - ONLY All / Received / Sent pills (ZERO UPI app filter chips, ZERO speak buttons!)
+ * - False-reported rows vanish immediately & recalculate every total and graph
+ */
 class ActivityFragment : Fragment() {
 
-    private lateinit var prefs: PreferenceManager
-    private lateinit var announcer: PaymentAnnouncerController
+    private enum class TypeFilter { ALL, RECEIVED, SENT }
+
     private lateinit var adapter: PaymentHistoryAdapter
-    private lateinit var tvTotal: TextView
-    private lateinit var tvCount: TextView
+    private lateinit var tvPeriodLabel: TextView
+    private lateinit var btnPeriodNext: ImageButton
+    private lateinit var tvCredit: AnimatedAmountTextView
+    private lateinit var tvDebit: AnimatedAmountTextView
+    private lateinit var tvCreditCount: TextView
+    private lateinit var tvDebitCount: TextView
+    private lateinit var tvNet: TextView
+    private lateinit var tvBarHint: TextView
+    private lateinit var barChart: RevenueBarChartView
+    private lateinit var cardDonut: View
+    private lateinit var donutChart: AppBreakdownDonutView
+    private lateinit var llDonutLegend: LinearLayout
     private lateinit var rvPayments: RecyclerView
     private lateinit var llEmpty: View
 
-    private var allPayments: List<AnnouncedPayment> = emptyList()
-    private var searchQuery: String = ""
-    private var selectedFilterId: Int = R.id.chipFilterAll
+    private lateinit var periodTabs: Map<AnalyticsPeriod, TextView>
+    private lateinit var typePills: Map<TypeFilter, TextView>
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.fragment_activity, container, false)
+    private var allPayments: List<AnnouncedPayment> = emptyList()
+    private var selectedPeriod: AnalyticsPeriod = AnalyticsPeriod.MONTH
+    private var periodOffset: Int = 0
+    private var typeFilter: TypeFilter = TypeFilter.ALL
+    private var searchQuery: String = ""
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_activity, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val ctx = requireContext()
-        prefs = PreferenceManager(ctx)
-        announcer = PaymentAnnouncerController.getInstance(ctx)
 
-        tvTotal = view.findViewById(R.id.tvActivityTotal)
-        tvCount = view.findViewById(R.id.tvActivityCount)
+        tvPeriodLabel = view.findViewById(R.id.tvPeriodLabel)
+        btnPeriodNext = view.findViewById(R.id.btnPeriodNext)
+        tvCredit = view.findViewById(R.id.tvAnalyticsCredit)
+        tvDebit = view.findViewById(R.id.tvAnalyticsDebit)
+        tvCreditCount = view.findViewById(R.id.tvAnalyticsCreditCount)
+        tvDebitCount = view.findViewById(R.id.tvAnalyticsDebitCount)
+        tvNet = view.findViewById(R.id.tvAnalyticsNet)
+        tvBarHint = view.findViewById(R.id.tvAnalyticsBarHint)
+        barChart = view.findViewById(R.id.revenueBarChart)
+        cardDonut = view.findViewById(R.id.cardDonutBreakdown)
+        donutChart = view.findViewById(R.id.donutAppBreakdown)
+        llDonutLegend = view.findViewById(R.id.llDonutLegend)
         rvPayments = view.findViewById(R.id.rvActivityPayments)
         llEmpty = view.findViewById(R.id.llActivityEmpty)
+
+        periodTabs = mapOf(
+            AnalyticsPeriod.TODAY to view.findViewById(R.id.tabPeriodToday),
+            AnalyticsPeriod.WEEK to view.findViewById(R.id.tabPeriodWeek),
+            AnalyticsPeriod.MONTH to view.findViewById(R.id.tabPeriodMonth),
+            AnalyticsPeriod.YEAR to view.findViewById(R.id.tabPeriodYear)
+        )
+        typePills = mapOf(
+            TypeFilter.ALL to view.findViewById(R.id.pillFilterAll),
+            TypeFilter.RECEIVED to view.findViewById(R.id.pillFilterReceived),
+            TypeFilter.SENT to view.findViewById(R.id.pillFilterSent)
+        )
 
         adapter = PaymentHistoryAdapter(
             bankSmsLabel = getString(R.string.payment_bank_sms),
             bankTransferLabel = getString(R.string.payment_bank_transfer),
-            onReplayClick = ::replayPayment,
+            onRowClick = { payment, appLabel ->
+                TransactionDetailBottomSheet.show(ctx, viewLifecycleOwner.lifecycleScope, payment, appLabel)
+            },
             onReportFalseClick = { payment ->
-                ReportDialogs.showReportFalseDialog(requireContext(), viewLifecycleOwner.lifecycleScope, payment)
+                ReportDialogs.showReportFalseDialog(ctx, viewLifecycleOwner.lifecycleScope, payment)
             }
         )
         rvPayments.layoutManager = LinearLayoutManager(ctx)
         rvPayments.adapter = adapter
 
-        view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnReportMissedPayment)
-            .setOnClickListener {
-                ReportDialogs.showReportMissedDialog(requireContext(), viewLifecycleOwner.lifecycleScope)
+        view.findViewById<View>(R.id.btnReportMissedPayment).apply {
+            applySpringPress()
+            setOnClickListener {
+                ReportDialogs.showReportMissedDialog(ctx, viewLifecycleOwner.lifecycleScope)
             }
+        }
 
-        view.findViewById<TextInputEditText>(R.id.etActivitySearch).addTextChangedListener(object : TextWatcher {
+        periodTabs.forEach { (period, tab) ->
+            tab.setOnClickListener {
+                if (selectedPeriod != period) {
+                    selectedPeriod = period
+                    periodOffset = 0
+                    updatePeriodTabStyles()
+                    renderPeriod(animateCharts = true)
+                }
+            }
+        }
+
+        view.findViewById<ImageButton>(R.id.btnPeriodPrev).setOnClickListener {
+            periodOffset -= 1
+            renderPeriod(animateCharts = true)
+        }
+        btnPeriodNext.setOnClickListener {
+            if (periodOffset < 0) {
+                periodOffset += 1
+                renderPeriod(animateCharts = true)
+            }
+        }
+
+        typePills.forEach { (filter, pill) ->
+            pill.applySpringPress()
+            pill.setOnClickListener {
+                typeFilter = filter
+                updateTypePillStyles()
+                renderFilteredList()
+            }
+        }
+
+        view.findViewById<EditText>(R.id.etActivitySearch).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 searchQuery = s?.toString()?.trim().orEmpty()
-                applyFilter()
+                renderFilteredList()
             }
         })
 
-        view.findViewById<ChipGroup>(R.id.chipGroupFilter).setOnCheckedStateChangeListener { _, checkedIds ->
-            selectedFilterId = checkedIds.firstOrNull() ?: R.id.chipFilterAll
-            applyFilter()
+        barChart.onBucketSelected = { bucket ->
+            tvBarHint.text = if (bucket == null) {
+                getString(R.string.analytics_net_cashflow)
+            } else {
+                "${bucket.label}: +${CurrencyFormatter.formatRupees(bucket.creditPaise)} · -${CurrencyFormatter.formatRupees(bucket.debitPaise)}"
+            }
         }
+
+        updatePeriodTabStyles()
+        updateTypePillStyles()
 
         val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
         viewLifecycleOwner.lifecycleScope.launch {
             dao.observeAllPayments().collectLatest { list ->
                 allPayments = list
-                applyFilter()
+                renderPeriod(animateCharts = true)
             }
         }
     }
 
-    private fun applyFilter() {
+    private fun updatePeriodTabStyles() {
+        val ctx = requireContext()
+        val navy = ContextCompat.getColor(ctx, R.color.md_theme_primary)
+        val onNavy = ContextCompat.getColor(ctx, R.color.md_theme_onPrimary)
+        val muted = ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant)
+
+        periodTabs.forEach { (period, tab) ->
+            if (period == selectedPeriod) {
+                tab.setBackgroundResource(R.drawable.bg_pill_mint)
+                tab.backgroundTintList = ColorStateList.valueOf(navy)
+                tab.setTextColor(onNavy)
+            } else {
+                tab.background = null
+                tab.setTextColor(muted)
+            }
+        }
+    }
+
+    private fun updateTypePillStyles() {
+        val ctx = requireContext()
+        val navy = ContextCompat.getColor(ctx, R.color.md_theme_primary)
+        val onNavy = ContextCompat.getColor(ctx, R.color.md_theme_onPrimary)
+        val green = ContextCompat.getColor(ctx, R.color.ps_credit_green)
+        val coral = ContextCompat.getColor(ctx, R.color.ps_debit_coral)
+        val mutedText = ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant)
+
+        typePills.forEach { (filter, pill) ->
+            val selected = filter == typeFilter
+            when (filter) {
+                TypeFilter.ALL -> {
+                    pill.setBackgroundResource(R.drawable.bg_search_pill)
+                    pill.backgroundTintList = if (selected) ColorStateList.valueOf(navy) else null
+                    pill.setTextColor(if (selected) onNavy else mutedText)
+                }
+                TypeFilter.RECEIVED -> {
+                    pill.setBackgroundResource(R.drawable.bg_pill_mint)
+                    pill.backgroundTintList = if (selected) ColorStateList.valueOf(green) else null
+                    pill.setTextColor(if (selected) ContextCompat.getColor(ctx, R.color.md_theme_onSecondary) else green)
+                }
+                TypeFilter.SENT -> {
+                    pill.setBackgroundResource(R.drawable.bg_pill_coral)
+                    pill.backgroundTintList = if (selected) ColorStateList.valueOf(coral) else null
+                    pill.setTextColor(if (selected) ContextCompat.getColor(ctx, R.color.md_theme_onError) else coral)
+                }
+            }
+        }
+    }
+
+    private fun renderPeriod(animateCharts: Boolean) {
+        val ctx = requireContext()
+        val window = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset)
+        tvPeriodLabel.text = window.label
+        btnPeriodNext.alpha = if (periodOffset < 0) 1.0f else 0.3f
+        btnPeriodNext.isEnabled = periodOffset < 0
+
+        val summary = AnalyticsAggregator.summarize(window, allPayments, getString(R.string.payment_bank_sms))
+        tvCredit.setAmountPaise(summary.creditTotalPaise, prefix = "+", animate = animateCharts)
+        tvDebit.setAmountPaise(summary.debitTotalPaise, prefix = "-", animate = animateCharts)
+        tvCreditCount.text = getString(R.string.home_in_count_pill, summary.creditCount)
+        tvDebitCount.text = getString(R.string.home_out_count_pill, summary.debitCount)
+
+        val netSign = if (summary.netPaise < 0L) "-" else ""
+        val absNet = if (summary.netPaise < 0L) -summary.netPaise else summary.netPaise
+        tvNet.text = getString(R.string.analytics_net_badge, "$netSign${CurrencyFormatter.formatRupees(absNet)}")
+        tvBarHint.text = getString(R.string.analytics_net_cashflow)
+
+        barChart.setData(summary.buckets, animate = animateCharts)
+
+        // Donut chart & legend with real payment app icons
+        val slices = summary.appShares.map { share ->
+            DonutSlice(
+                label = share.displayName,
+                amountPaise = share.amountPaise,
+                count = share.count,
+                colorInt = colorForAppKey(share.appKey),
+                appKey = share.appKey
+            )
+        }
+        val totalCount = summary.creditCount + summary.debitCount
+        donutChart.setData(
+            newSlices = slices,
+            primaryText = "$totalCount",
+            secondaryText = getString(R.string.analytics_payments_word),
+            animate = animateCharts
+        )
+        cardDonut.visibility = if (slices.isEmpty()) View.GONE else View.VISIBLE
+        renderDonutLegend(summary.appShares)
+
+        renderFilteredList(window.startMs, window.endMs)
+    }
+
+    private fun renderDonutLegend(shares: List<com.pp.payspeak.core.analytics.AppShareBreakdown>) {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        llDonutLegend.removeAllViews()
+        for (share in shares) {
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
+            }
+            row.addView(PaymentAppIconView(ctx).apply {
+                bind(share.appKey)
+                layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
+                    marginEnd = (8 * dp).toInt()
+                }
+            })
+            row.addView(TextView(ctx).apply {
+                text = share.displayName
+                textSize = 13f
+                typeface = ResourcesCompat.getFont(ctx, R.font.inter_medium)
+                setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(ctx).apply {
+                text = "${share.percent}%"
+                textSize = 13f
+                typeface = ResourcesCompat.getFont(ctx, R.font.manrope_bold)
+                setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
+            })
+            llDonutLegend.addView(row)
+        }
+    }
+
+    private fun renderFilteredList(
+        startMs: Long = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset).startMs,
+        endMs: Long = AnalyticsAggregator.buildWindow(selectedPeriod, periodOffset).endMs
+    ) {
         val q = searchQuery.lowercase()
         val filtered = allPayments.filter { p ->
-            val matchesChip = when (selectedFilterId) {
-                R.id.chipFilterPhonePe -> p.appName.equals("PHONEPE", true)
-                R.id.chipFilterGPay -> p.appName.equals("GOOGLE_PAY", true)
-                R.id.chipFilterPaytm -> p.appName.equals("PAYTM", true)
-                R.id.chipFilterSms -> p.appName.isBlank() || p.appName.equals("UNKNOWN", true) || p.appName.equals("BANK_SMS", true)
-                else -> true
+            val inPeriod = p.timestamp >= startMs && p.timestamp < endMs
+            val matchesType = when (typeFilter) {
+                TypeFilter.ALL -> true
+                TypeFilter.RECEIVED -> p.resolvedType() == TransactionType.CREDIT
+                TypeFilter.SENT -> p.resolvedType() == TransactionType.DEBIT
             }
             val matchesQuery = q.isEmpty() ||
                 p.sender.lowercase().contains(q) ||
                 p.appName.lowercase().contains(q) ||
                 CurrencyFormatter.formatRupees(p.amount).lowercase().contains(q)
-            matchesChip && matchesQuery
-        }
-
-        val validFiltered = filtered.filterNot { it.reportedFalse }
-        val totalPaise = validFiltered.sumOf { it.amount }
-        tvTotal.text = CurrencyFormatter.formatRupees(totalPaise)
-        tvCount.text = if (validFiltered.size == 1) {
-            getString(R.string.home_today_tx_count_one)
-        } else {
-            getString(R.string.home_today_tx_count_format, validFiltered.size)
+            inPeriod && matchesType && matchesQuery
         }
 
         adapter.submitList(filtered)
-        val isEmpty = filtered.isEmpty()
-        rvPayments.visibility = if (isEmpty) View.GONE else View.VISIBLE
-        llEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        val empty = filtered.isEmpty()
+        rvPayments.visibility = if (empty) View.GONE else View.VISIBLE
+        llEmpty.visibility = if (empty) View.VISIBLE else View.GONE
     }
 
-    private fun replayPayment(payment: AnnouncedPayment) {
-        val lang = prefs.getLanguage()
-        val mgr = LanguageManager().apply { setLanguage(lang) }
-        val sender = if (prefs.isAnnounceSenderEnabled()) payment.sender else ""
-        val text = if (payment.appName.equals("UNKNOWN", true) || payment.appName.isBlank()) {
-            mgr.formatSmsAnnouncement(payment.amount, sender)
-        } else {
-            mgr.formatAnnouncement(payment.amount, mgr.getAppNameInCurrentLanguage(payment.appName), sender)
+    private fun colorForAppKey(appKey: String): Int {
+        val resId = when (appKey) {
+            PaymentApp.PHONEPE.name -> R.color.ps_chart_phonepe
+            PaymentApp.GOOGLE_PAY.name -> R.color.ps_chart_gpay
+            PaymentApp.PAYTM.name -> R.color.ps_chart_paytm
+            PaymentApp.WHATSAPP.name -> R.color.ps_chart_whatsapp
+            PaymentApp.BANK_SMS.name -> R.color.ps_chart_bank
+            else -> R.color.ps_chart_other
         }
-        announcer.speakPreview(text, lang.code)
+        return ContextCompat.getColor(requireContext(), resId)
     }
 }

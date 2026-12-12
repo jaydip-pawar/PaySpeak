@@ -581,14 +581,14 @@ def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows
         amt_span = extract_first_span(row["text"], spans, pred_tags, 1, 2)
         snd_span = extract_first_span(row["text"], spans, pred_tags, 3, 4)
         passed = pred_intent == row["intent"]
-        if passed and row["intent"] == 0 and "expected_amount" in row:
+        if passed and row["intent"] in (0, 1) and "expected_amount" in row:
             cleaned = re.sub(r"(?i)rs\.?|inr|₹|[,\s]", "", amt_span or "")
             try:
                 paise = round(float(cleaned) * 100)
                 passed = paise == row["expected_amount"]
             except ValueError:
                 passed = False
-        if passed and row["intent"] == 0 and "expected_sender" in row:
+        if passed and row["intent"] in (0, 1) and "expected_sender" in row:
             passed = (snd_span or "").lower() == row["expected_sender"].lower()
         if passed:
             hard_ok += 1
@@ -616,7 +616,7 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=3e-3)
     parser.add_argument("--dim", type=int, default=128)
     parser.add_argument("--hidden", type=int, default=128)
-    parser.add_argument("--version", type=str, default="v5")
+    parser.add_argument("--version", type=str, default="v6")
     args = parser.parse_args()
 
     train_rows = [json.loads(l) for l in (args.data_dir / "train.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]

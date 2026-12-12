@@ -46,7 +46,25 @@ class FeedbackRepository(private val appContext: Context) {
                 modelVersion = payment.modelVersion.ifBlank { "unknown" }
             )
             db.pendingFeedbackDao().insert(report)
-            db.announcedPaymentDao().markReportedFalse(payment.id)
+            when {
+                subReason == "WRONG_AMOUNT" && expectedAmountPaise > 0L -> {
+                    // Correct the recorded amount directly so analytics & totals match immediately
+                    db.announcedPaymentDao().updateCorrectedAmount(payment.id, expectedAmountPaise)
+                }
+                subReason == "DEBIT" -> {
+                    // Flip between Credit and Debit so it leaves Received total and tracks accurately
+                    val flipped = if (payment.resolvedType() == com.pp.payspeak.model.TransactionType.CREDIT) {
+                        com.pp.payspeak.model.TransactionType.DEBIT.name
+                    } else {
+                        com.pp.payspeak.model.TransactionType.CREDIT.name
+                    }
+                    db.announcedPaymentDao().updateTransactionType(payment.id, flipped)
+                }
+                else -> {
+                    // False payment / duplicate: immediately hidden from lists & excluded from all totals
+                    db.announcedPaymentDao().markReportedFalse(payment.id)
+                }
+            }
             FeedbackUploadWorker.enqueueNow(appContext)
             true
         }.onFailure {

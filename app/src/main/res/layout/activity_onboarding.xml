@@ -1,118 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/onboardingRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/md_theme_background"
-    tools:context=".ui.OnboardingActivity">
+    android:background="@color/md_theme_background">
 
-    <!-- Top Bar -->
+    <!-- Top Progress Header -->
     <LinearLayout
         android:id="@+id/topBar"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/spacing_lg"
-        android:paddingVertical="@dimen/spacing_lg">
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
+        <ImageButton
             android:id="@+id/btnBack"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:padding="8dp"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/md_theme_secondary"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/back"
-            android:visibility="gone" />
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/md_theme_onSurface" />
 
-        <TextView
+        <!-- 3-Segment Sleek Emerald Progress Bar -->
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
             android:layout_weight="1"
-            android:text="@string/app_name"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/md_theme_onSurface" />
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/seg0"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_dot_active" />
+
+            <View
+                android:id="@+id/seg1"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_dot_inactive" />
+
+            <View
+                android:id="@+id/seg2"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_dot_inactive" />
+        </LinearLayout>
+
+        <!-- Accessible Voice Helper Pill (for low-tech / non-reader users) -->
+        <LinearLayout
+            android:id="@+id/btnListenStep"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_pill_mint"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_volume_up"
+                app:tint="@color/md_theme_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_semibold"
+                android:text="@string/onboarding_listen_pill"
+                android:textColor="@color/md_theme_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- 3-Step ViewPager -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar" />
+
+    <!-- Sticky Bottom Action Bar -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/md_theme_background"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAction"
+            style="@style/Widget.PaySpeak.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/onboarding_continue" />
 
         <TextView
             android:id="@+id/tvSkip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/onboarding_skip"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="@color/md_theme_onPrimaryContainer"
-            android:padding="@dimen/spacing_sm"
-            android:background="?attr/selectableItemBackgroundBorderless" />
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/inter_semibold"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="@string/setup_later"
+            android:textColor="@color/md_theme_onSurfaceVariant"
+            android:textSize="13sp"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- ViewPager fills remaining space -->
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <!-- Bottom Bar: Progress dots + CTA button -->
-    <LinearLayout
-        android:id="@+id/bottomBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingHorizontal="@dimen/onboarding_horizontal_padding"
-        android:paddingTop="@dimen/spacing_lg"
-        android:paddingBottom="@dimen/spacing_xxxl"
-        android:background="@color/md_theme_background">
-
-        <!-- Progress Dots -->
-        <LinearLayout
-            android:id="@+id/dotsContainer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginBottom="@dimen/spacing_xl">
-
-            <View
-                android:id="@+id/dot0"
-                android:layout_width="@dimen/dot_active_width"
-                android:layout_height="@dimen/dot_height"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_dot_active" />
-
-            <View
-                android:id="@+id/dot1"
-                android:layout_width="@dimen/dot_inactive_width"
-                android:layout_height="@dimen/dot_height"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_dot_inactive" />
-
-            <View
-                android:id="@+id/dot2"
-                android:layout_width="@dimen/dot_inactive_width"
-                android:layout_height="@dimen/dot_height"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_dot_inactive" />
-
-            <View
-                android:id="@+id/dot3"
-                android:layout_width="@dimen/dot_inactive_width"
-                android:layout_height="@dimen/dot_height"
-                android:background="@drawable/bg_dot_inactive" />
-        </LinearLayout>
-
-        <!-- CTA Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAction"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height"
-            android:text="@string/onboarding_continue"
-            style="@style/Widget.PaySpeak.Button.Primary" />
-    </LinearLayout>
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

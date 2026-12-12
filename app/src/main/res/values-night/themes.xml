@@ -35,6 +35,9 @@
         <!-- Outline color. -->
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.PaySpeak.BottomSheet</item>
         <!-- Status bar color. -->
         <item name="android:statusBarColor">@color/md_theme_background</item>
         <item name="android:navigationBarColor">@color/md_theme_background</item>

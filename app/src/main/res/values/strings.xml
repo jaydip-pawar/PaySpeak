@@ -6,66 +6,71 @@
     <string name="setup_reminder_channel_name">Setup Reminders</string>
     <string name="setup_reminder_channel_description">Reminds you to complete PaySpeak setup</string>
     <string name="setup_reminder_notif_title">Finish setting up PaySpeak</string>
-    <string name="setup_reminder_notif_text">A few quick steps left to unlock full payment detection.</string>
+    <string name="setup_reminder_notif_text">A few quick steps left to unlock instant payment alerts.</string>
     <string name="service_listening">Listening for payments…</string>
 
-    <!-- Onboarding - Common -->
+    <!-- Language Start Screen & Picker -->
+    <string name="lang_start_title">Choose your language</string>
+    <string name="lang_start_subtitle">Select your preferred app language. You can change it anytime in Settings.</string>
+    <string name="lang_sheet_title">App language</string>
+    <string name="lang_sheet_subtitle">Switch the entire app across 7 Indian languages</string>
+
+    <!-- Onboarding Common -->
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_start_listening">Start Listening</string>
+    <string name="onboarding_listen_pill">Listen</string>
     <string name="back">Back</string>
 
-    <!-- Onboarding - Screen 1: Core Value -->
-    <string name="onboarding_core_value_title">Hear every payment instantly</string>
-    <string name="onboarding_core_value_highlight">instantly</string>
-    <string name="onboarding_core_value_description">PaySpeak announces incoming payments out loud, so you never miss a payment while working, driving, or serving customers.</string>
+    <!-- Onboarding Step 1: AI Presenter Video (Zero '100% offline' claims!) -->
+    <string name="onboarding_video_headline">Hear every payment aloud</string>
+    <string name="onboarding_video_subtitle">No reading needed. Just listen while serving customers.</string>
+    <string name="onboarding_video_cap_1">“Every UPI payment is spoken out loud instantly!”</string>
+    <string name="onboarding_video_cap_2">“Works with PhonePe, Google Pay, Paytm, WhatsApp &amp; Bank SMS.”</string>
+    <string name="onboarding_video_cap_3">“Tracks both money received and money sent automatically.”</string>
+    <string name="onboarding_video_cap_4">“Tap Continue below and allow 2 quick permissions!”</string>
+    <string name="onboarding_trust_loud">Loud Voice</string>
+    <string name="onboarding_trust_no_login">No Login</string>
+    <string name="onboarding_trust_private">100% Private</string>
+    <string name="onboarding_voice_help_step1">Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.</string>
+    <string name="onboarding_voice_help_step2">Allow notification access and background running so PaySpeak never misses any payment even when your screen is off.</string>
+    <string name="onboarding_voice_help_step3">You are all set! Tap the green Play button to hear a sample payment announcement, then tap Start Listening.</string>
 
-    <!-- Onboarding - Screen 2: How it Works -->
-    <string name="onboarding_how_it_works_title">Smart payment detection</string>
-    <string name="onboarding_how_it_works_description">PaySpeak detects payments instantly from app notifications, with bank SMS as an optional backup.</string>
-    <string name="onboarding_how_it_works_hint">Notifications are recommended for instant detection, while SMS adds extra backup reliability.</string>
-    <string name="onboarding_badge_recommended">Recommended</string>
-    <string name="onboarding_badge_optional">Optional</string>
-    <string name="onboarding_method_notifications">Notifications</string>
-    <string name="onboarding_method_notifications_desc">Fastest and recommended</string>
-    <string name="onboarding_method_sms">SMS</string>
-    <string name="onboarding_method_sms_desc">Detects bank transaction messages</string>
+    <!-- Onboarding Step 2: Interactive Permissions & Visual Walkthrough -->
+    <string name="onboard_perm_title">Quick 30-second setup</string>
+    <string name="onboard_perm_subtitle">Allow these permissions so PaySpeak never misses a payment, even when your screen is locked.</string>
+    <string name="onboard_perm_progress_pill">%1$d of %2$d enabled</string>
+    <string name="onboard_perm_privacy_note">Payment details stay strictly private on your phone.</string>
+    <string name="walkthrough_notif_title">3 easy steps on next screen</string>
+    <string name="walkthrough_notif_step1">Find “PaySpeak” in the list</string>
+    <string name="walkthrough_notif_step2">Turn the switch ON and tap Allow</string>
+    <string name="walkthrough_notif_step3">Press Back to return here</string>
+    <string name="walkthrough_open_settings">Open Phone Settings</string>
 
-    <!-- Onboarding - Screen 3: Privacy -->
-    <string name="onboarding_privacy_title">Private, simple, and in your control</string>
-    <string name="onboarding_privacy_description">PaySpeak processes payment detection locally on your phone. Your transaction history stays on your device.</string>
-    <string name="onboarding_privacy_info">You stay in control of which permissions to enable.</string>
-    <string name="onboarding_privacy_no_login_title">No login required</string>
-    <string name="onboarding_privacy_no_login_desc">Access all core features without creating an account or sharing email.</string>
-    <string name="onboarding_privacy_permissions_title">Permissions are optional</string>
-    <string name="onboarding_privacy_permissions_desc">Enable only what you need. We respect the choices you make.</string>
-    <string name="onboarding_privacy_notifications_title">Works with just notifications</string>
-    <string name="onboarding_privacy_notifications_desc">Privacy-first monitoring through system notifications only.</string>
+    <!-- Onboarding Step 3: Ready & Live Sound Check -->
+    <string name="onboard_ready_title">You\'re all set!</string>
+    <string name="onboard_ready_subtitle">Tap Play below to hear how PaySpeak announces payments on your phone.</string>
+    <string name="onboard_ready_test_title">Hear a test payment</string>
+    <string name="onboard_ready_volume_tip">Turn up your phone volume for clear shop alerts</string>
 
-    <!-- Onboarding - Screen 4: Improve Detection -->
-    <string name="onboarding_improve_title">Help improve payment detection</string>
-    <string name="onboarding_improve_description">If a payment cannot be recognized properly, PaySpeak can share an anonymized example to help improve detection accuracy.</string>
-    <string name="onboarding_improve_privacy_note">Sensitive numbers and identifiers are masked before sharing.</string>
-    <string name="onboarding_improve_toggle_title">Improve detection</string>
-    <string name="onboarding_improve_toggle_desc">Help improve payment detection in future updates.</string>
-
-    <!-- Setup Screen -->
+    <!-- Setup Screen (Reusable from Settings) -->
     <string name="setup_title">Set up PaySpeak</string>
     <string name="setup_description">Choose how PaySpeak detects and announces payments. Enable only what you need.</string>
-    <string name="setup_tip">You can start with just notifications and add more later.</string>
-    <string name="setup_notification_access_title">Notification access</string>
-    <string name="setup_notification_access_desc">Detect payments from apps like GPay, PhonePe, Paytm, and WhatsApp automatically.</string>
-    <string name="setup_sms_title">SMS access</string>
-    <string name="setup_sms_desc">Read bank SMS to detect payments when app notifications are missed.</string>
-    <string name="setup_background_title">Allow background activity</string>
-    <string name="setup_background_desc">Keeps announcements working even when your phone is idle or screen is off.</string>
+    <string name="setup_tip">Start with notifications for instant voice alerts, and add SMS for extra backup.</string>
+    <string name="setup_notification_access_title">Payment alerts access</string>
+    <string name="setup_notification_access_desc">Detect payments from PhonePe, Google Pay, Paytm, and WhatsApp automatically.</string>
+    <string name="setup_sms_title">Bank SMS backup</string>
+    <string name="setup_sms_desc">Read bank SMS to track payments when app notifications do not arrive.</string>
+    <string name="setup_background_title">Keep active in background</string>
+    <string name="setup_background_desc">Prevents your phone from silencing announcements when idle or screen is off.</string>
     <string name="setup_autostart_title">Keep app always active</string>
-    <string name="setup_autostart_desc">Your device may stop PaySpeak after clearing recent apps or restarting. Enable autostart so payment announcements are never missed.</string>
+    <string name="setup_autostart_desc">Your phone may pause PaySpeak after clearing recent apps. Allow autostart so payments are never missed.</string>
     <string name="setup_autostart_btn">Open settings</string>
     <string name="setup_badge_recommended">Recommended</string>
     <string name="setup_badge_optional">Optional</string>
     <string name="setup_badge_reliability">Reliability</string>
-    <string name="setup_btn_allow">Allow</string>
+    <string name="setup_btn_allow">Allow Now</string>
     <string name="setup_btn_enable">Enable</string>
     <string name="setup_btn_granted">Granted</string>
     <string name="setup_continue_home">Continue to Home</string>
@@ -75,56 +80,87 @@
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_activity">Activity</string>
+    <string name="nav_activity">Transactions</string>
+    <string name="nav_transactions">Transactions</string>
     <string name="nav_voice">Voice</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Home Dashboard -->
+    <!-- Home Dashboard v3 -->
     <string name="home_status_listening">Listening for payments</string>
-    <string name="home_status_subtitle_all_active">Ready to announce payments instantly</string>
-    <string name="home_status_subtitle_partial">%1$d of %2$d protections active</string>
+    <string name="home_status_paused">Announcements paused</string>
+    <string name="home_status_subtitle_credit_only">Speaking received payments aloud</string>
+    <string name="home_status_subtitle_debit_only">Speaking sent payments aloud</string>
+    <string name="home_status_subtitle_both">Speaking received &amp; sent payments aloud</string>
+    <string name="home_status_quiet_hours">Shop quiet hours active · tracking silently</string>
     <string name="home_chip_notifications">Notifications</string>
-    <string name="home_chip_sms">SMS</string>
+    <string name="home_chip_sms">Bank SMS</string>
     <string name="home_action_required">ACTION REQUIRED</string>
-    <string name="home_action_required_hint">Enable remaining permissions for best accuracy</string>
+    <string name="home_action_required_hint">Enable permissions so no payment is missed</string>
     <string name="home_fix_now">Fix now</string>
     <string name="home_later">Later</string>
-    <string name="home_last_payment">LAST PAYMENT</string>
-    <string name="home_no_payments_detected">No payments detected</string>
-    <string name="home_no_payments_hint">Make a test payment to verify announcements</string>
-        <!-- Subtle activity feedback -->
-        <string name="home_status_listening_feedback">Listening for new transactions...</string>
-    <string name="home_today">TODAY</string>
-    <string name="home_today_amount">&#8377;0</string>
-    <string name="home_today_tx_count">0 transactions received</string>
-    <string name="home_recent_transactions">Recent Transactions</string>
+    <string name="home_today_received_label">TODAY\'S RECEIVED</string>
+    <string name="home_today_amount">₹0</string>
+    <string name="home_in_count_pill">%1$d in</string>
+    <string name="home_out_count_pill">%1$d out</string>
+    <string name="home_sent_today_summary">Sent today: -%1$s (%2$d out)</string>
+    <string name="home_view_analytics">Analytics →</string>
+    <string name="home_recent_transactions">Recent Payments</string>
     <string name="home_view_all">View All</string>
-    <string name="home_no_transactions_yet">No transactions yet</string>
-    <string name="home_no_transactions_hint">Your recent payments will appear here</string>
+    <string name="home_no_transactions_yet">No payments yet</string>
+    <string name="home_no_transactions_hint">Your received and sent payments will appear here automatically</string>
+    <string name="action_missed_short">Missed?</string>
 
-    <!-- Permission fix card titles and descriptions -->
-    <string name="perm_fix_notif_access_title">Enable notification access</string>
-    <string name="perm_fix_notif_access_desc">Allow PaySpeak to read payment alerts from apps like GPay, PhonePe, Paytm, and WhatsApp.</string>
-    <string name="perm_fix_sms_title">Enable SMS access</string>
-    <string name="perm_fix_sms_desc">Read bank messages to detect payments that may not appear in notifications.</string>
-    <string name="perm_fix_battery_title">Allow background activity</string>
-    <string name="perm_fix_battery_desc">Prevent your device from stopping PaySpeak so announcements work reliably.</string>
-
-    <!-- Home screen permission card titles and descriptions (consequence-focused) -->
-    <string name="home_perm_notif_access_title">Notification access disabled</string>
-    <string name="home_perm_notif_access_desc">You may miss instant payment alerts from apps like GPay, PhonePe, and WhatsApp.</string>
-    <string name="home_perm_sms_title">SMS access not enabled</string>
-    <string name="home_perm_sms_desc">Some bank payments may not be detected if they don\'t send app notifications.</string>
+    <!-- Home permission cards -->
+    <string name="home_perm_notif_access_title">Payment alerts turned off</string>
+    <string name="home_perm_notif_access_desc">Turn on notification access to announce payments from PhonePe, GPay, Paytm, and WhatsApp.</string>
+    <string name="home_perm_sms_title">Bank SMS backup off</string>
+    <string name="home_perm_sms_desc">Some bank transfers only send SMS and not app alerts.</string>
     <string name="home_perm_battery_title">Background activity restricted</string>
-    <string name="home_perm_battery_desc">Announcements may stop working when your screen is off.</string>
-    <string name="home_perm_autostart_title">Autostart blocked by your device</string>
-    <string name="home_perm_autostart_desc">Your device may stop PaySpeak after clearing recent apps. Enable autostart in your device settings to make sure payment announcements always work.</string>
-    <string name="service_start_failed_notice">PaySpeak could not start in the background. Tap to open app settings.</string>
-    <string name="home_status_paused">Announcements paused</string>
+    <string name="home_perm_battery_desc">Announcements may stop when your screen is locked.</string>
+    <string name="home_perm_autostart_title">Autostart restricted by phone</string>
+    <string name="home_perm_autostart_desc">Allow autostart in phone settings so PaySpeak keeps running after restart.</string>
 
-    <!-- Voice & Downloads Screen -->
+    <!-- Transactions & Analytics v2 -->
+    <string name="period_today">Today</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+    <string name="analytics_received_upper">RECEIVED</string>
+    <string name="analytics_sent_upper">SENT</string>
+    <string name="analytics_net_cashflow">Net Cashflow</string>
+    <string name="analytics_net_badge">Net %1$s</string>
+    <string name="analytics_breakdown_title">Payment Breakdown</string>
+    <string name="analytics_by_source">By source</string>
+    <string name="analytics_payments_word">Payments</string>
+    <string name="activity_search_hint">Search name or amount…</string>
+    <string name="activity_filter_all">All</string>
+    <string name="txn_type_received">Received</string>
+    <string name="txn_type_sent">Sent</string>
+    <string name="txn_detail_from">From</string>
+    <string name="txn_detail_to">To</string>
+    <string name="txn_detail_app">App</string>
+    <string name="txn_detail_time">Date &amp; Time</string>
+    <string name="txn_detail_source">Detected via</string>
+    <string name="txn_action_share">Share Receipt</string>
+    <string name="activity_empty_title">No payments found</string>
+    <string name="activity_empty_desc">Payments for this period will appear here automatically.</string>
+    <string name="payment_bank_sms">Bank SMS</string>
+    <string name="payment_bank_transfer">Bank payment</string>
+
+    <!-- Voice & Sound Studio v3 -->
+    <string name="voice_screen_title">Voice &amp; Sound</string>
+    <string name="voice_tap_to_test">Tap to test voice</string>
+    <string name="voice_language_label">VOICE LANGUAGE</string>
+    <string name="voice_change_languages">Change (7) ›</string>
+    <string name="voice_packs_section_title">Voice Languages</string>
+    <string name="voice_packs_sheet_subtitle">Download and activate your preferred announcement language</string>
+    <string name="voice_announce_mode_title">Announce payments for</string>
+    <string name="voice_announce_mode_desc">Both received &amp; sent are always tracked in your history</string>
+    <string name="announce_mode_both">Both</string>
+    <string name="announce_option_credit">Received only (Default)</string>
+    <string name="announce_option_debit">Sent only</string>
+    <string name="announce_option_both">Both received &amp; sent</string>
     <string name="voice_chime_title">Notification sound</string>
-    <string name="voice_chime_desc">Play a short tone before announcing each payment.</string>
     <string name="chime_bell">Bell</string>
     <string name="chime_coin">Coin</string>
     <string name="chime_cash_register">Cash Register</string>
@@ -132,37 +168,35 @@
     <string name="chime_none">Off</string>
     <string name="voice_persona_title">Voice style</string>
     <string name="voice_announce_sender_title">Announce sender name</string>
-    <string name="voice_announce_sender_desc">Say who sent the payment along with the amount and app.</string>
     <string name="voice_speed_label">Voice speed</string>
     <string name="voice_volume_label">Announcement volume</string>
     <string name="voice_percent_format">%1$d%%</string>
-    <string name="voice_test_button">Test Payment Announcement</string>
+    <string name="voice_test_button">Test Voice</string>
     <string name="voice_sample_sender">Rahul</string>
-    <string name="voice_packs_section_title">Voices</string>
     <string name="pack_btn_download">Download</string>
     <string name="pack_btn_pause">Pause download</string>
     <string name="pack_btn_resume">Resume download</string>
     <string name="pack_btn_activate">Activate</string>
     <string name="pack_btn_active">Active</string>
-    <string name="pack_download_error_friendly">Unable to download right now. Please check your internet connection and try again.</string>
+    <string name="pack_download_error_friendly">Unable to download right now. Please check your internet and try again.</string>
 
     <!-- Reporting False & Missed Payments -->
-    <string name="action_report_false">Report false alert</string>
-    <string name="report_badge_reported">Reported</string>
+    <string name="action_report_false">Report false</string>
     <string name="report_false_dialog_title">Report false alert</string>
     <string name="report_message_preview">Message preview:\n%1$s</string>
     <string name="report_reason_not_payment">Not a payment (offer, ad, or summary)</string>
-    <string name="report_reason_debit">Money I sent (not received)</string>
-    <string name="report_reason_wrong_amount">Wrong amount announced</string>
-    <string name="report_reason_duplicate">Announced more than once</string>
+    <string name="report_reason_debit">Wrong type (Sent vs Received)</string>
+    <string name="report_reason_wrong_amount">Wrong amount recorded</string>
+    <string name="report_reason_duplicate">Duplicate payment alert</string>
     <string name="report_expected_amount_hint">Correct amount in ₹ (optional)</string>
-    <string name="report_expected_sender_hint">Sender name (optional)</string>
-    <string name="report_privacy_note">Account numbers, mobile numbers, and private IDs are hidden before sending.</string>
-    <string name="report_submit_button">Submit Report</string>
+    <string name="report_expected_sender_hint">Name (optional)</string>
+    <string name="report_privacy_note">Account numbers, phone numbers, and private IDs are hidden before sending.</string>
+    <string name="report_submit_button">Submit &amp; Fix</string>
     <string name="report_already_submitted">This alert has already been reported.</string>
-    <string name="report_false_submitted_toast">Thanks! Report saved to improve accuracy.</string>
+    <string name="report_false_removed_toast">Removed &amp; reported — totals updated!</string>
+    <string name="report_amount_updated_toast">Amount corrected — totals updated!</string>
+    <string name="report_type_updated_toast">Payment type updated — totals adjusted!</string>
     <string name="report_submit_failed_toast">Could not save your report right now. Please try again.</string>
-    <string name="activity_report_missed_button">Missed a payment? Report it</string>
     <string name="report_missed_picker_title">Choose the missed message</string>
     <string name="report_missed_paste_manual">Paste message manually</string>
     <string name="report_missed_dialog_title">Report missed payment</string>
@@ -170,51 +204,112 @@
     <string name="report_missed_empty_toast">Please enter or select the missed message first.</string>
     <string name="report_missed_submitted_toast">Thanks! Missed payment reported to improve detection.</string>
 
-    <!-- Live Dashboard, Activity Ledger & Settings -->
-    <string name="action_replay_announcement">Replay announcement</string>
-    <string name="payment_bank_sms">Bank SMS</string>
-    <string name="payment_bank_transfer">Bank payment</string>
-    <string name="home_today_tx_count_one">1 payment today</string>
-    <string name="home_today_tx_count_format">%1$d payments today</string>
-    <string name="activity_total_label">Total collected</string>
-    <string name="activity_search_hint">Search by name, app, or amount</string>
-    <string name="activity_filter_all">All</string>
-    <string name="activity_filter_phonepe">PhonePe</string>
-    <string name="activity_filter_gpay">Google Pay</string>
-    <string name="activity_filter_paytm">Paytm</string>
-    <string name="activity_filter_sms">Bank SMS</string>
-    <string name="activity_empty_title">No payments found</string>
-    <string name="activity_empty_desc">Detected payments will appear here automatically.</string>
-    <string name="settings_section_protection">Protection &amp; permissions</string>
-    <string name="settings_manage_permissions">Manage Setup &amp; Permissions</string>
-    <string name="settings_permissions_all_good">Instant alerts are active. Bank SMS backup is %1$s.</string>
-    <string name="settings_permissions_needs_attention">Some recommended settings are turned off. Open setup to keep payment announcements reliable.</string>
-    <string name="status_on">on</string>
-    <string name="status_off">off</string>
-    <string name="settings_section_preferences">Detection &amp; updates</string>
-    <string name="settings_smart_ai_title">Smart payment detection</string>
-    <string name="settings_smart_ai_desc">Automatically downloads detection updates to block fake alerts and read exact amounts.</string>
-    <string name="settings_smart_ai_ready">Ready offline · updates automatically</string>
-    <string name="settings_smart_ai_ready_version">Up to date (%1$s) · updates automatically</string>
-    <string name="settings_smart_ai_downloading">Downloading update… %1$d%%</string>
-    <string name="settings_smart_ai_verifying">Verifying update…</string>
-    <string name="settings_smart_ai_retry_hint">Waiting for connection to download update</string>
+    <!-- Production Settings Menu -->
+    <string name="settings_pro_banner_sub">7-day free trial · ₹99/mo or ₹499/yr</string>
+    <string name="settings_pro_upgrade_cta">Upgrade</string>
+    <string name="settings_group_preferences">Preferences</string>
+    <string name="settings_group_protection">Protection &amp; reliability</string>
+    <string name="settings_group_data">Data &amp; statements</string>
+    <string name="settings_group_support">Support &amp; about</string>
+    <string name="settings_app_language">App language</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_quiet_hours">Shop quiet hours</string>
+    <string name="quiet_hours_desc">Pause voice announcements when your shop is closed. Payments are still recorded safely.</string>
+    <string name="quiet_hours_enable">Enable quiet hours</string>
+    <string name="quiet_hours_start">Start time: %1$s</string>
+    <string name="quiet_hours_end">End time: %1$s</string>
+    <string name="settings_permissions_setup">Permissions &amp; setup</string>
+    <string name="settings_all_active">All active</string>
+    <string name="settings_needs_setup">Action needed</string>
+    <string name="settings_reliability_guide">Phone reliability guide</string>
+    <string name="settings_reliability_guide_sub">Keep running on Xiaomi, Vivo, Oppo &amp; Samsung</string>
+    <string name="settings_detection_privacy">Detection &amp; privacy</string>
+    <string name="settings_protected_ver">Protected · %1$s</string>
+    <string name="settings_smart_ai_desc">Automatically updates to block fake alerts and read exact credit &amp; debit amounts.</string>
     <string name="settings_check_model_update">Check for update</string>
     <string name="settings_model_updated_toast">Smart payment detection updated.</string>
     <string name="settings_model_up_to_date_toast">Smart payment detection is already up to date.</string>
     <string name="settings_improve_detection_title">Improve detection</string>
     <string name="settings_improve_detection_desc">Keep personal details hidden while helping recognize new payment formats.</string>
-    <string name="settings_section_history">Payment history</string>
-    <string name="settings_history_count_info">Unlimited local history · %1$d saved payments</string>
+    <string name="settings_export_statement">Export &amp; share statement</string>
+    <string name="export_option_summary">Share text summary (WhatsApp)</string>
+    <string name="export_option_csv">Export CSV statement (Excel / CA)</string>
+    <string name="settings_history_count_info">Unlimited history · %1$d saved payments</string>
     <string name="settings_share_summary">Share Summary</string>
-    <string name="settings_clear_history">Clear History</string>
+    <string name="settings_clear_history">Clear payment history</string>
     <string name="settings_clear_history_dialog_title">Clear all payment history?</string>
-    <string name="settings_clear_history_dialog_msg">This removes all saved payment records from this phone. New payments will continue to be saved.</string>
+    <string name="settings_clear_history_dialog_msg">This removes all saved payment records from this phone. New payments will continue to be tracked.</string>
     <string name="settings_clear_history_confirm">Clear</string>
     <string name="settings_history_cleared">Payment history cleared.</string>
     <string name="settings_nothing_to_share">No payments saved yet to share.</string>
     <string name="share_summary_header">PaySpeak Payment Summary</string>
-    <string name="share_summary_today">Today: %1$s (%2$d payments)</string>
-    <string name="share_summary_all_time">All time: %1$s (%2$d payments)</string>
+    <string name="settings_help_faq">Help &amp; FAQs</string>
+    <string name="settings_contact_us">Contact us</string>
+    <string name="settings_contact_us_sub">WhatsApp &amp; email support</string>
+    <string name="contact_whatsapp_support">Chat on WhatsApp</string>
+    <string name="contact_email_support">Email Support</string>
+    <string name="settings_share_app">Share PaySpeak</string>
+    <string name="share_app_message">Turn your phone into a smart UPI voice soundbox! Try PaySpeak — announces PhonePe, GPay, Paytm &amp; WhatsApp payments aloud in 7 Indian languages.</string>
+    <string name="settings_rate_us">Rate us on Play Store</string>
+    <string name="settings_privacy_terms">Privacy policy &amp; terms</string>
+    <string name="settings_footer_version">PaySpeak v%1$s · Made in India</string>
+
+    <!-- PaySpeak Pro Payment Screen (₹99/mo & ₹499/yr Save 58%) -->
+    <string name="pro_badge_short">PRO</string>
+    <string name="pro_title_short">PaySpeak Pro</string>
+    <string name="pro_restore">Restore</string>
+    <string name="pro_headline">Upgrade to PaySpeak Pro</string>
+    <string name="pro_subtitle">Turn your phone into a complete smart business soundbox.</string>
+    <string name="pro_benefit_1">All 7 Indian Studio Voices &amp; Custom Chimes</string>
+    <string name="pro_benefit_2">Monthly &amp; Yearly Credit/Debit Analytics Graphs</string>
+    <string name="pro_benefit_3">One-Tap CSV &amp; WhatsApp Business Statements</string>
+    <string name="pro_benefit_4">Smart Shop Quiet Hours Scheduling</string>
+    <string name="pro_benefit_5" formatted="false">100% Ad-Free &amp; Priority WhatsApp Support</string>
+    <string name="pro_plan_monthly">Monthly</string>
+    <string name="pro_plan_yearly">Yearly</string>
+    <string name="pro_per_month">/ month</string>
+    <string name="pro_per_year">/ year</string>
+    <string name="pro_monthly_desc">Flexible monthly plan</string>
+    <string name="pro_yearly_desc">Just ₹42/mo · 7 days free</string>
+    <string name="pro_save_badge">SAVE 58% · BEST VALUE</string>
+    <string name="pro_trust_strip">✓ 7-day free trial · Cancel anytime in 1 tap · UPI &amp; Google Play</string>
+    <string name="pro_cta_trial">Start 7-Day Free Trial</string>
+    <string name="pro_cta_monthly">Subscribe ₹99/month</string>
+    <string name="pro_billing_note_yearly">Then ₹499/year. No charge today.</string>
+    <string name="pro_billing_note_monthly">Billed ₹99 every month. Cancel anytime.</string>
+    <string name="pro_status_active">PaySpeak Pro Active ✓</string>
+    <string name="pro_status_pending_upi">Waiting for UPI AutoPay approval in your UPI app…</string>
+    <string name="pro_restore_success">PaySpeak Pro subscription restored!</string>
+    <string name="pro_restore_none">No active subscription found on this Google account.</string>
+    <string name="pro_play_store_unavailable">Google Play billing will be live once published on Play Store.</string>
+
+    <!-- Reliability Guide & FAQs & Privacy -->
+    <string name="reliability_device_banner">Tips for your %1$s phone to keep announcements working 24/7</string>
+    <string name="reliability_step1_title">1. Keep Notification Access ON</string>
+    <string name="reliability_step1_desc">Check that PaySpeak is switched ON in Notification Access settings.</string>
+    <string name="reliability_step2_title">2. Set Battery to Unrestricted</string>
+    <string name="reliability_step2_desc">Prevents your phone from putting PaySpeak to sleep when the screen is off.</string>
+    <string name="reliability_step3_title">3. Enable Autostart</string>
+    <string name="reliability_step3_desc">Allows PaySpeak to restart automatically after you clear recent apps or reboot.</string>
+
+    <string name="faq_q1">Why didn\'t a payment announce out loud?</string>
+    <string name="faq_a1">Check three quick things: (1) Phone media volume is turned up, (2) Shop Quiet Hours is not active, and (3) Notification Access is switched ON in Settings → Permissions.</string>
+    <string name="faq_q2">Does PaySpeak track money I send (debits) too?</string>
+    <string name="faq_a2">Yes! PaySpeak tracks both received and sent payments automatically in your ledger and graphs. By default, it only speaks received payments out loud, which you can customize anytime in Voice or Settings.</string>
+    <string name="faq_q3">What if a promotional message gets detected by mistake?</string>
+    <string name="faq_a3">Tap the small flag icon on that row and select “Not a payment”. It is removed immediately, your totals adjust automatically, and it helps block similar fake alerts.</string>
+    <string name="faq_q4">Is my bank account or UPI PIN safe?</string>
+    <string name="faq_a4">Yes. PaySpeak never asks for login, passwords, UPI PIN, or bank access. It only reads payment alerts on your phone, and your transaction history stays private on your device.</string>
+    <string name="faq_q5">Can I use Hindi, Marathi, or other regional languages?</string>
+    <string name="faq_a5">Yes! Both the app menus and voice announcements support 7 Indian languages: English, Hindi, Marathi, Gujarati, Bengali, Kannada, and Telugu.</string>
+    <string name="faq_q6">How do I cancel PaySpeak Pro if I change my mind?</string>
+    <string name="faq_a6">You can cancel anytime in 1 tap from Google Play Store → Payments &amp; subscriptions. There are no hidden fees or lock-in contracts.</string>
+
+    <string name="privacy_summary_body">PaySpeak Privacy Promise\n\n• No Login Required: Use PaySpeak without creating an account or sharing your phone number.\n\n• On-Device Payment History: All received and sent payment records stay strictly inside your phone\'s private storage.\n\n• Masked Accuracy Feedback: Only when you report a false or missed alert, account numbers, phone numbers, OTPs, and UPI IDs are automatically hidden before sharing.\n\n• Contact &amp; Support: support@payspeak.in</string>
+    <string name="privacy_open_full_policy">Open Full Privacy Policy</string>
+
     <string name="cancel">Cancel</string>
 </resources>

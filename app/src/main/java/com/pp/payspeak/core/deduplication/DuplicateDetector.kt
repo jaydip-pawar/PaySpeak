@@ -16,6 +16,7 @@ private data class RecentEvent(
     val senderNorm: String,
     val app: PaymentApp,
     val source: PaymentSource,
+    val transactionType: com.pp.payspeak.model.TransactionType,
     val rawHash: String,
     val utrs: Set<String>,
     val timestamp: Long
@@ -75,6 +76,7 @@ class PaymentEventManager(
                     val timeDelta = now - prev.timestamp
                     if (timeDelta > txnWindowMs) return@forEach
                     if (prev.amount != event.amount) return@forEach
+                    if (prev.transactionType != event.transactionType) return@forEach
 
                     // If both events carry valid UTRs and share NONE, they are distinct transactions!
                     val utrOverlap = prev.utrs.intersect(utrs)
@@ -138,11 +140,12 @@ class PaymentEventManager(
                     null
                 } else {
                     val recentEvent = RecentEvent(
-                        keyHash = "$rawHash:${event.source}:${event.appName}",
+                        keyHash = "$rawHash:${event.source}:${event.appName}:${event.transactionType}",
                         amount = event.amount,
                         senderNorm = senderNorm,
                         app = event.appName,
                         source = event.source,
+                        transactionType = event.transactionType,
                         rawHash = rawHash,
                         utrs = utrs,
                         timestamp = now
@@ -185,7 +188,9 @@ class PaymentEventManager(
                     sourceIdentifier = event.sourceIdentifier,
                     confidence = event.confidenceScore,
                     modelVersion = event.modelVersion,
-                    reportedFalse = false
+                    reportedFalse = false,
+                    transactionType = event.transactionType.name,
+                    sourcePackage = event.sourcePackage
                 )
                 db.announcedPaymentDao().insertAnnouncedPayment(announcedPayment)
             }.onFailure { DebugLogger.logError("DuplicateDetector", "Error storing announced payment", it) }

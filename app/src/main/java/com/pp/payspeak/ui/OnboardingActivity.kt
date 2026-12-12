@@ -3,114 +3,144 @@ package com.pp.payspeak.ui
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
-import com.pp.payspeak.ui.onboarding.OnboardingPagerAdapter
+import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.services.ServiceWatchdogWorker
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.onboarding.OnboardingPermissionsFragment
+import com.pp.payspeak.ui.onboarding.OnboardingReadyFragment
+import com.pp.payspeak.ui.onboarding.OnboardingVideoFragment
+import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 
+/**
+ * Streamlined, mass-market 3-Step Onboarding Experience:
+ *   Step 1: AI Presenter Video Guide (localized + captions + 🔊 Listen)
+ *   Step 2: Interactive Permissions Setup (with 3-second visual walkthroughs)
+ *   Step 3: Live Sound Check & All Set -> Start Listening
+ */
 class OnboardingActivity : AppCompatActivity() {
 
-    private lateinit var preferenceManager: PreferenceManager
+    private lateinit var prefs: PreferenceManager
     private lateinit var viewPager: ViewPager2
-    private lateinit var btnBack: ImageView
+    private lateinit var btnBack: ImageButton
+    private lateinit var btnListenStep: View
     private lateinit var tvSkip: TextView
     private lateinit var btnAction: MaterialButton
-    private lateinit var dots: List<View>
+    private lateinit var segments: List<View>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_onboarding)
 
-        preferenceManager = PreferenceManager(this)
+        prefs = PreferenceManager(this)
 
-        // Edge-to-edge safe area: apply status bar inset to top bar and nav bar inset to bottom bar
         val topBar = findViewById<View>(R.id.topBar)
         val bottomBar = findViewById<View>(R.id.bottomBar)
-        val bottomBarBasePaddingBottom = bottomBar.paddingBottom
+        val baseTop = topBar.paddingTop
+        val baseBottom = bottomBar.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.onboardingRoot)) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            topBar.setPadding(topBar.paddingStart, systemBars.top, topBar.paddingEnd, topBar.paddingBottom)
-            bottomBar.setPadding(bottomBar.paddingStart, bottomBar.paddingTop, bottomBar.paddingEnd, bottomBarBasePaddingBottom + systemBars.bottom)
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            topBar.setPadding(topBar.paddingStart, baseTop + bars.top, topBar.paddingEnd, topBar.paddingBottom)
+            bottomBar.setPadding(bottomBar.paddingStart, bottomBar.paddingTop, bottomBar.paddingEnd, baseBottom + bars.bottom)
             insets
         }
 
-        initViews()
-        setupViewPager()
-        setupListeners()
-        updateDots(0)
-    }
-
-    private fun initViews() {
         viewPager = findViewById(R.id.viewPager)
         btnBack = findViewById(R.id.btnBack)
+        btnListenStep = findViewById(R.id.btnListenStep)
         tvSkip = findViewById(R.id.tvSkip)
         btnAction = findViewById(R.id.btnAction)
-        dots = listOf(
-            findViewById(R.id.dot0),
-            findViewById(R.id.dot1),
-            findViewById(R.id.dot2),
-            findViewById(R.id.dot3)
-        )
-    }
+        segments = listOf(findViewById(R.id.seg0), findViewById(R.id.seg1), findViewById(R.id.seg2))
 
-    private fun setupViewPager() {
-        viewPager.adapter = OnboardingPagerAdapter(this)
+        btnAction.applySpringPress()
+        btnListenStep.applySpringPress()
+
+        viewPager.adapter = object : FragmentStateAdapter(this) {
+            override fun getItemCount(): Int = 3
+            override fun createFragment(position: Int): Fragment = when (position) {
+                0 -> OnboardingVideoFragment()
+                1 -> OnboardingPermissionsFragment()
+                else -> OnboardingReadyFragment()
+            }
+        }
 
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                updateDots(position)
-                btnBack.visibility = if (position > 0) View.VISIBLE else View.GONE
-                btnAction.text = if (position == 3) getString(R.string.onboarding_get_started)
-                                 else getString(R.string.onboarding_continue)
+                updateProgressBar(position)
+                btnAction.text = when (position) {
+                    2 -> getString(R.string.onboarding_start_listening)
+                    else -> getString(R.string.onboarding_continue)
+                }
+                tvSkip.visibility = if (position == 1) View.VISIBLE else View.GONE
             }
         })
-    }
 
-    private fun setupListeners() {
         btnBack.setOnClickListener {
-            val current = viewPager.currentItem
-            if (current > 0) viewPager.currentItem = current - 1
+            val cur = viewPager.currentItem
+            if (cur > 0) {
+                viewPager.currentItem = cur - 1
+            } else {
+                startActivity(Intent(this, LanguageStartActivity::class.java))
+                finish()
+            }
         }
 
-        tvSkip.setOnClickListener { finishOnboarding() }
+        btnListenStep.setOnClickListener { speakCurrentStepHelp() }
+
+        tvSkip.setOnClickListener {
+            prefs.setSetupDeferred(true)
+            viewPager.currentItem = 2
+        }
 
         btnAction.setOnClickListener {
-            val current = viewPager.currentItem
-            if (current < 3) {
-                viewPager.currentItem = current + 1
+            val cur = viewPager.currentItem
+            if (cur < 2) {
+                viewPager.currentItem = cur + 1
             } else {
-                finishOnboarding()
+                completeOnboardingAndEnterApp()
             }
+        }
+
+        updateProgressBar(0)
+    }
+
+    private fun updateProgressBar(position: Int) {
+        segments.forEachIndexed { i, seg ->
+            seg.setBackgroundResource(if (i <= position) R.drawable.bg_dot_active else R.drawable.bg_dot_inactive)
         }
     }
 
-    private fun updateDots(position: Int) {
-        val activeWidth = resources.getDimensionPixelSize(R.dimen.dot_active_width)
-        val inactiveWidth = resources.getDimensionPixelSize(R.dimen.dot_inactive_width)
-
-        dots.forEachIndexed { i, dot ->
-            val params = dot.layoutParams as LinearLayout.LayoutParams
-            if (i == position) {
-                params.width = activeWidth
-                dot.setBackgroundResource(R.drawable.bg_dot_active)
-            } else {
-                params.width = inactiveWidth
-                dot.setBackgroundResource(R.drawable.bg_dot_inactive)
-            }
-            dot.layoutParams = params
+    private fun speakCurrentStepHelp() {
+        val text = when (viewPager.currentItem) {
+            0 -> getString(R.string.onboarding_voice_help_step1)
+            1 -> getString(R.string.onboarding_voice_help_step2)
+            else -> getString(R.string.onboarding_voice_help_step3)
         }
+        val langCode = prefs.getLanguage().code
+        PaymentAnnouncerController.getInstance(this).speakPreview(text, langCode)
     }
 
-    private fun finishOnboarding() {
-        preferenceManager.setOnboardingCompleted(true)
-        startActivity(Intent(this, SetupActivity::class.java))
+    private fun completeOnboardingAndEnterApp() {
+        prefs.setOnboardingCompleted(true)
+        prefs.setSetupCompleted(true)
+        if (PermissionStatusHelper.allRecommendedGranted(this)) {
+            prefs.setSetupDeferred(false)
+        }
+        PaymentAnnouncerController.getInstance(this).warmUp()
+        ServiceWatchdogWorker.schedule(this)
+        startActivity(Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
         finish()
     }
 }

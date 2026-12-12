@@ -1,0 +1,270 @@
+package com.pp.payspeak.ui
+
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.pp.payspeak.R
+import com.pp.payspeak.core.language.Language
+import com.pp.payspeak.core.language.LanguageManager
+import com.pp.payspeak.core.models.ModelCatalog
+import com.pp.payspeak.core.models.ModelDownloadManager
+import com.pp.payspeak.ui.components.MotionExtensions
+import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
+import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.launch
+
+/**
+ * First-launch Language Selection Screen (Stitch Screen 1).
+ * Lets merchants choose from all 7 Indian languages in native scripts before Onboarding,
+ * immediately applying AppCompatDelegate.setApplicationLocales and prefetching their
+ * matching voice pack quietly in the background.
+ */
+class LanguageStartActivity : AppCompatActivity() {
+
+    private lateinit var prefs: PreferenceManager
+    private lateinit var llLanguageGrid: LinearLayout
+    private lateinit var tvLangLivePreview: TextView
+    private lateinit var btnLangContinue: MaterialButton
+
+    private var selectedLanguage: Language = Language.ENGLISH
+    private val cardRefs = LinkedHashMap<Language, CardHolder>()
+
+    private data class CardHolder(
+        val card: MaterialCardView,
+        val badge: TextView,
+        val check: ImageView
+    )
+
+    private val subLabels = mapOf(
+        Language.ENGLISH to "India",
+        Language.HINDI to "Hindi",
+        Language.MARATHI to "Marathi",
+        Language.GUJARATI to "Gujarati",
+        Language.BENGALI to "Bengali",
+        Language.KANNADA to "Kannada",
+        Language.TELUGU to "Telugu"
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_language_start)
+
+        prefs = PreferenceManager(this)
+        selectedLanguage = prefs.getAppLanguage()
+
+        val llContent = findViewById<LinearLayout>(R.id.llLangContent)
+        val llBottom = findViewById<LinearLayout>(R.id.llLangBottomBar)
+        val baseTop = llContent.paddingTop
+        val baseBottom = llBottom.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.langStartRoot)) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            llContent.setPadding(llContent.paddingStart, baseTop + bars.top, llContent.paddingEnd, llContent.paddingBottom)
+            llBottom.setPadding(llBottom.paddingStart, llBottom.paddingTop, llBottom.paddingEnd, baseBottom + bars.bottom)
+            insets
+        }
+
+        llLanguageGrid = findViewById(R.id.llLanguageGrid)
+        tvLangLivePreview = findViewById(R.id.tvLangLivePreview)
+        btnLangContinue = findViewById(R.id.btnLangContinue)
+        btnLangContinue.applySpringPress()
+
+        buildLanguageGrid()
+        updateSelectionUi()
+        llLanguageGrid.staggerVisibleChildren(stepDelayMs = 35L)
+
+        btnLangContinue.setOnClickListener {
+            prefs.setAppLanguage(selectedLanguage)
+            prefs.setLanguageSelected(true)
+            // Switch App UI Locale immediately for Onboarding and the rest of the app
+            MotionExtensions.applyAppLocale(selectedLanguage.code)
+
+            // If user picked English, activate immediately; if regional, trigger background voice pack download
+            val dm = ModelDownloadManager.getInstance(applicationContext)
+            val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
+            if (pack != null && dm.isInstalled(pack.id)) {
+                prefs.setLanguage(selectedLanguage)
+            } else if (pack != null && selectedLanguage != Language.ENGLISH) {
+                prefs.setLanguage(selectedLanguage)
+                lifecycleScope.launch { dm.downloadArtifact(pack.id) }
+            }
+
+            val nextIntent = when {
+                !prefs.isOnboardingCompleted() -> Intent(this, OnboardingActivity::class.java)
+                else -> Intent(this, MainActivity::class.java)
+            }
+            startActivity(nextIntent)
+            finish()
+        }
+    }
+
+    private fun buildLanguageGrid() {
+        llLanguageGrid.removeAllViews()
+        cardRefs.clear()
+        val dp = resources.displayMetrics.density
+        val all = Language.entries
+
+        // 3 rows of 2 cards (EN/HI, MR/GU, BN/KN)
+        var i = 0
+        while (i + 1 < all.size) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (12 * dp).toInt() }
+            }
+            val leftCard = createLanguageTile(all[i], isFullWidth = false).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (6 * dp).toInt()
+                }
+            }
+            val rightCard = createLanguageTile(all[i + 1], isFullWidth = false).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (6 * dp).toInt()
+                }
+            }
+            row.addView(leftCard)
+            row.addView(rightCard)
+            llLanguageGrid.addView(row)
+            i += 2
+        }
+
+        // Balanced full-width 7th card (Telugu)
+        if (i < all.size) {
+            val lastCard = createLanguageTile(all[i], isFullWidth = true).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+            llLanguageGrid.addView(lastCard)
+        }
+    }
+
+    private fun createLanguageTile(lang: Language, isFullWidth: Boolean): MaterialCardView {
+        val dp = resources.displayMetrics.density
+        val card = MaterialCardView(this).apply {
+            radius = 20f * dp
+            cardElevation = 1f * dp
+            strokeWidth = 0
+            setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
+        }
+
+        val container = LinearLayout(this).apply {
+            orientation = if (isFullWidth) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            gravity = if (isFullWidth) Gravity.CENTER_VERTICAL else Gravity.START
+            setPadding((16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
+        }
+
+        val badge = TextView(this).apply {
+            text = lang.code.uppercase()
+            textSize = 11f
+            gravity = Gravity.CENTER
+            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+            setBackgroundResource(R.drawable.bg_search_pill)
+        }
+
+        val check = ImageView(this).apply {
+            setImageResource(R.drawable.ic_check_circle)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            layoutParams = LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt())
+            visibility = View.INVISIBLE
+        }
+
+        val tvNative = TextView(this).apply {
+            text = lang.displayName
+            textSize = 20f
+            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
+        }
+        val tvEnglish = TextView(this).apply {
+            text = subLabels[lang] ?: lang.name
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+        }
+
+        if (isFullWidth) {
+            badge.layoutParams = LinearLayout.LayoutParams((42 * dp).toInt(), (42 * dp).toInt()).apply {
+                marginEnd = (14 * dp).toInt()
+            }
+            container.addView(badge)
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            col.addView(tvNative)
+            col.addView(tvEnglish)
+            container.addView(col)
+            container.addView(check)
+        } else {
+            val topRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (14 * dp).toInt() }
+            }
+            topRow.addView(badge)
+            topRow.addView(View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+            })
+            topRow.addView(check)
+            container.addView(topRow)
+            container.addView(tvNative)
+            container.addView(tvEnglish)
+        }
+
+        card.addView(container)
+        card.applySpringPress()
+        card.setOnClickListener {
+            selectedLanguage = lang
+            updateSelectionUi()
+        }
+
+        cardRefs[lang] = CardHolder(card, badge, check)
+        return card
+    }
+
+    private fun updateSelectionUi() {
+        val dp = resources.displayMetrics.density
+        val emerald = ContextCompat.getColor(this, R.color.md_theme_secondary)
+        val mintBg = ContextCompat.getColor(this, R.color.md_theme_secondarySurfaceDim)
+        val whiteBg = ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLowest)
+        val mutedText = ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant)
+        val onEmerald = ContextCompat.getColor(this, R.color.md_theme_onSecondary)
+
+        for ((lang, holder) in cardRefs) {
+            val isSelected = lang == selectedLanguage
+            holder.card.strokeWidth = if (isSelected) (2 * dp).toInt() else 0
+            holder.card.strokeColor = emerald
+            holder.card.setCardBackgroundColor(if (isSelected) mintBg else whiteBg)
+            holder.check.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
+            holder.badge.backgroundTintList = ColorStateList.valueOf(
+                if (isSelected) emerald else ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLow)
+            )
+            holder.badge.setTextColor(if (isSelected) onEmerald else mutedText)
+        }
+
+        // Update live localized preview phrase!
+        val mgr = LanguageManager().apply { setLanguage(selectedLanguage) }
+        val app = mgr.getAppNameInCurrentLanguage("PHONEPE")
+        tvLangLivePreview.text = mgr.formatAnnouncement(50000L, app, "")
+    }
+}

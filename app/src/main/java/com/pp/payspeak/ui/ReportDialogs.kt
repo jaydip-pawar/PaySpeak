@@ -116,11 +116,13 @@ object ReportDialogs {
                 scope.launch {
                     val ok = FeedbackRepository(context.applicationContext)
                         .queueFalsePaymentReport(payment, reason, expectedPaise)
-                    Toast.makeText(
-                        context,
-                        if (ok) R.string.report_false_submitted_toast else R.string.report_submit_failed_toast,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    val toastRes = when {
+                        !ok -> R.string.report_submit_failed_toast
+                        reason == "WRONG_AMOUNT" && expectedPaise > 0L -> R.string.report_amount_updated_toast
+                        reason == "DEBIT" -> R.string.report_type_updated_toast
+                        else -> R.string.report_false_removed_toast
+                    }
+                    Toast.makeText(context, toastRes, Toast.LENGTH_SHORT).show()
                 }
             }
             .show()

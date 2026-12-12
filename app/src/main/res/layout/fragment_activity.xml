@@ -1,188 +1,443 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/md_theme_background"
-    android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="8dp">
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
-    <!-- Summary bar -->
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
+        android:id="@+id/llAnalyticsRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        app:cardBackgroundColor="@color/md_theme_surfaceContainerLowest"
-        app:cardCornerRadius="@dimen/radius_card"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/md_theme_outlineVariant"
-        app:strokeWidth="1dp">
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="28dp">
 
+        <!-- Period Control Bar: Today / Week / Month / Year + Missed? button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:background="@drawable/bg_search_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="4dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/activity_total_label"
-                    android:textAllCaps="true"
-                    android:textColor="@color/md_theme_outline"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:id="@+id/tabPeriodToday"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:text="@string/period_today"
+                    android:textSize="12sp" />
 
                 <TextView
-                    android:id="@+id/tvActivityTotal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/home_today_amount"
-                    android:textColor="@color/md_theme_onBackground"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:id="@+id/tabPeriodWeek"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:text="@string/period_week"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tabPeriodMonth"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:text="@string/period_month"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tabPeriodYear"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:text="@string/period_year"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvActivityCount"
+                android:id="@+id/btnReportMissedPayment"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_pill_mint"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/action_missed_short"
+                android:textColor="@color/md_theme_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Date Stepper Pill (< December 2026 >) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_surface"
+            android:elevation="1dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <ImageButton
+                android:id="@+id/btnPeriodPrev"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="@color/md_theme_onSurface" />
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginHorizontal="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_calendar_today"
+                app:tint="@color/md_theme_secondary" />
+
+            <TextView
+                android:id="@+id/tvPeriodLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/md_theme_secondary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/manrope_bold"
+                android:paddingEnd="6dp"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="13sp" />
+
+            <ImageButton
+                android:id="@+id/btnPeriodNext"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/onboarding_continue"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="@color/md_theme_onSurface" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- Report missed payment action -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnReportMissedPayment"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/activity_report_missed_button"
-        android:textAllCaps="false"
-        android:textSize="13sp"
-        app:cornerRadius="12dp"
-        app:icon="@drawable/ic_flag"
-        app:iconSize="16dp" />
-
-    <!-- Search box -->
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:hint="@string/activity_search_hint"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etActivitySearch"
+        <!-- Analytics Card 1: Received / Sent / Net Cashflow + Dual Bar Chart -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginTop="14dp"
+            app:cardCornerRadius="24dp">
 
-    <!-- Filter chips -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:scrollbars="none">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupFilter"
-            android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="@string/analytics_received_upper"
+                            android:textColor="@color/ps_credit_green"
+                            android:textSize="11sp" />
+
+                        <com.pp.payspeak.ui.components.AnimatedAmountTextView
+                            android:id="@+id/tvAnalyticsCredit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/manrope_extrabold"
+                            android:text="+₹0"
+                            android:textColor="@color/ps_credit_green"
+                            android:textSize="22sp" />
+
+                        <TextView
+                            android:id="@+id/tvAnalyticsCreditCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="@string/analytics_sent_upper"
+                            android:textColor="@color/ps_debit_coral"
+                            android:textSize="11sp" />
+
+                        <com.pp.payspeak.ui.components.AnimatedAmountTextView
+                            android:id="@+id/tvAnalyticsDebit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/manrope_extrabold"
+                            android:text="-₹0"
+                            android:textColor="@color/ps_debit_coral"
+                            android:textSize="22sp" />
+
+                        <TextView
+                            android:id="@+id/tvAnalyticsDebitCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Net Cashflow Strip -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_search_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="9dp">
+
+                    <TextView
+                        android:id="@+id/tvAnalyticsBarHint"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/analytics_net_cashflow"
+                        android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+
+                    <TextView
+                        android:id="@+id/tvAnalyticsNet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_mint"
+                        android:fontFamily="@font/manrope_bold"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:textColor="@color/ps_credit_green"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- Animated Dual Bar Chart -->
+                <com.pp.payspeak.ui.components.RevenueBarChartView
+                    android:id="@+id/revenueBarChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="156dp"
+                    android:layout_marginTop="12dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Analytics Card 2: Circular Donut Chart (Payment Breakdown) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardDonutBreakdown"
+            style="@style/Widget.PaySpeak.Card"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="24dp">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterAll"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/activity_filter_all" />
+                android:orientation="vertical"
+                android:padding="18dp">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterPhonePe"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/activity_filter_phonepe" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterGPay"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/activity_filter_gpay" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/analytics_breakdown_title"
+                        android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterPaytm"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/activity_filter_paytm" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/analytics_by_source"
+                        android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                </LinearLayout>
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterSms"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/activity_filter_sms" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-    <!-- Payment list -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvActivityPayments"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+                    <com.pp.payspeak.ui.components.AppBreakdownDonutView
+                        android:id="@+id/donutAppBreakdown"
+                        android:layout_width="118dp"
+                        android:layout_height="118dp"
+                        android:layout_marginEnd="16dp" />
 
-    <!-- Empty state -->
-    <LinearLayout
-        android:id="@+id/llActivityEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
+                    <LinearLayout
+                        android:id="@+id/llDonutLegend"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Search Bar (Containerless Pill) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_search_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="@color/md_theme_onSurfaceVariant" />
+
+            <EditText
+                android:id="@+id/etActivitySearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/activity_search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/md_theme_onSurface"
+                android:textColorHint="@color/md_theme_onSurfaceVariant"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- ONLY 3 Simple Cashflow Pills: All / Received / Sent (STRICTLY NO UPI app chips!) -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/activity_empty_title"
-            android:textColor="@color/md_theme_onBackground"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:id="@+id/pillFilterAll"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:text="@string/activity_filter_all"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/pillFilterReceived"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:text="@string/txn_type_received"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/pillFilterSent"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:text="@string/txn_type_sent"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Transaction List -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvActivityPayments"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/activity_empty_desc"
-            android:textColor="@color/md_theme_onSurfaceVariant"
-            android:textSize="13sp" />
+            android:nestedScrollingEnabled="false" />
+
+        <!-- Empty State -->
+        <LinearLayout
+            android:id="@+id/llActivityEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="36dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:alpha="0.4"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_receipt_long"
+                app:tint="@color/md_theme_onSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/activity_empty_title"
+                android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/activity_empty_desc"
+                android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+        </LinearLayout>
+
     </LinearLayout>
-</LinearLayout>
+</androidx.core.widget.NestedScrollView>

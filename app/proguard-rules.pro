@@ -16,6 +16,14 @@
 -keep class com.pp.payspeak.services.ServiceWatchdogWorker { *; }
 -keep class com.pp.payspeak.services.SetupReminderWorker { *; }
 -keep class com.pp.payspeak.services.PaymentAnnouncementWorker { *; }
+-keep class com.pp.payspeak.services.ModelSyncWorker { *; }
+-keep class com.pp.payspeak.services.FeedbackUploadWorker { *; }
+
+# Keep Google Play Billing and Media3 classes
+-keep class com.android.billingclient.** { *; }
+-dontwarn com.android.billingclient.**
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**
 
 # Preserve line numbers for readable crash diagnostics
 -keepattributes SourceFile,LineNumberTable

@@ -1,70 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary -->
-    <color name="md_theme_primary">#FFFFFF</color>
-    <color name="md_theme_onPrimary">#000000</color>
-    <color name="md_theme_primaryContainer">#BEC6E0</color>
-    <color name="md_theme_onPrimaryContainer">#131B2E</color>
+    <!-- OLED Dark Mode Primary -->
+    <color name="md_theme_primary">#F8FAFC</color>
+    <color name="md_theme_onPrimary">#0B132B</color>
+    <color name="md_theme_primaryContainer">#1E293B</color>
+    <color name="md_theme_onPrimaryContainer">#CBD5E1</color>
 
-    <!-- Secondary (Brand Green - lighter for dark bg) -->
-    <color name="md_theme_secondary">#6CF8BB</color>
-    <color name="md_theme_onSecondary">#003825</color>
-    <color name="md_theme_secondaryContainer">#005236</color>
-    <color name="md_theme_onSecondaryContainer">#6CF8BB</color>
+    <!-- Glowing Mint Accent -->
+    <color name="md_theme_secondary">#34D399</color>
+    <color name="md_theme_onSecondary">#052E1E</color>
+    <color name="md_theme_secondaryContainer">#064E3B</color>
+    <color name="md_theme_onSecondaryContainer">#6EE7B7</color>
 
     <!-- Tertiary -->
-    <color name="md_theme_tertiary">#ADC6FF</color>
+    <color name="md_theme_tertiary">#93C5FD</color>
     <color name="md_theme_onTertiary">#00295E</color>
     <color name="md_theme_tertiaryContainer">#004395</color>
     <color name="md_theme_onTertiaryContainer">#D8E2FF</color>
 
-    <!-- Error -->
-    <color name="md_theme_error">#FFB4AB</color>
-    <color name="md_theme_onError">#690005</color>
-    <color name="md_theme_errorContainer">#93000A</color>
-    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+    <!-- Error / Debit -->
+    <color name="md_theme_error">#FB7185</color>
+    <color name="md_theme_onError">#4C0519</color>
+    <color name="md_theme_errorContainer">#4C1D24</color>
+    <color name="md_theme_onErrorContainer">#FECDD3</color>
 
-    <!-- Background & Surface -->
-    <color name="md_theme_background">#191C1E</color>
-    <color name="md_theme_onBackground">#E0E3E5</color>
-    <color name="md_theme_surface">#191C1E</color>
-    <color name="md_theme_onSurface">#E0E3E5</color>
-    <color name="md_theme_surfaceVariant">#45464D</color>
-    <color name="md_theme_onSurfaceVariant">#C6C6CD</color>
+    <!-- Deep Obsidian Background & Elevated Slate Cards -->
+    <color name="md_theme_background">#0B0F14</color>
+    <color name="md_theme_onBackground">#F1F5F9</color>
+    <color name="md_theme_surface">#0B0F14</color>
+    <color name="md_theme_onSurface">#F1F5F9</color>
+    <color name="md_theme_surfaceVariant">#26303D</color>
+    <color name="md_theme_onSurfaceVariant">#94A3B8</color>
 
     <!-- Surface Containers -->
-    <color name="md_theme_surfaceContainerLowest">#0F1113</color>
-    <color name="md_theme_surfaceContainerLow">#1E2123</color>
-    <color name="md_theme_surfaceContainer">#232628</color>
-    <color name="md_theme_surfaceContainerHigh">#2D3133</color>
-    <color name="md_theme_surfaceContainerHighest">#383B3E</color>
+    <color name="md_theme_surfaceContainerLowest">#141A22</color>
+    <color name="md_theme_surfaceContainerLow">#18202A</color>
+    <color name="md_theme_surfaceContainer">#1E2733</color>
+    <color name="md_theme_surfaceContainerHigh">#263242</color>
+    <color name="md_theme_surfaceContainerHighest">#303E52</color>
 
     <!-- Outline -->
-    <color name="md_theme_outline">#8F9193</color>
-    <color name="md_theme_outlineVariant">#45464D</color>
+    <color name="md_theme_outline">#64748B</color>
+    <color name="md_theme_outlineVariant">#2A3544</color>
 
     <!-- Inverse -->
-    <color name="md_theme_inverseSurface">#E0E3E5</color>
-    <color name="md_theme_inverseOnSurface">#2D3133</color>
-    <color name="md_theme_inversePrimary">#565E74</color>
+    <color name="md_theme_inverseSurface">#F1F5F9</color>
+    <color name="md_theme_inverseOnSurface">#0F172A</color>
+    <color name="md_theme_inversePrimary">#334155</color>
 
-    <!-- Secondary-tinted Surfaces (dark variants) -->
-    <color name="md_theme_secondarySurface">#1A2420</color>
-    <color name="md_theme_secondarySurfaceDim">#1E2823</color>
-    <color name="md_theme_secondarySurfaceBright">#1C2621</color>
-    <color name="md_theme_secondarySurfaceContainer">#1E3A2E</color>
+    <!-- Secondary-tinted Dark Surfaces -->
+    <color name="md_theme_secondarySurface">#11231C</color>
+    <color name="md_theme_secondarySurfaceDim">#132B23</color>
+    <color name="md_theme_secondarySurfaceBright">#152E25</color>
+    <color name="md_theme_secondarySurfaceContainer">#16382C</color>
 
-    <!-- Secondary Alpha Overlays (dark variants) -->
-    <color name="md_theme_secondaryAlpha10">#1A6CF8BB</color>
-    <color name="md_theme_secondaryAlpha20">#336CF8BB</color>
-    <color name="md_theme_secondaryContainerAlpha20">#33005236</color>
-    <color name="md_theme_secondaryContainerAlpha0">#00005236</color>
+    <!-- Secondary Alpha Overlays -->
+    <color name="md_theme_secondaryAlpha10">#1A34D399</color>
+    <color name="md_theme_secondaryAlpha20">#3334D399</color>
+    <color name="md_theme_secondaryContainerAlpha20">#33064E3B</color>
+    <color name="md_theme_secondaryContainerAlpha0">#00064E3B</color>
 
-    <!-- Status Text Colors (dark variants) -->
-    <color name="md_theme_statusActive">#6CF8BB</color>
+    <!-- Semantic Fintech Tokens (Dark) -->
+    <color name="ps_navy_start">#0F172A</color>
+    <color name="ps_navy_end">#1E293B</color>
+    <color name="ps_navy_inner_strip">#24344D</color>
+    <color name="ps_emerald_start">#059669</color>
+    <color name="ps_emerald_end">#10B981</color>
+    <color name="ps_credit_green">#34D399</color>
+    <color name="ps_credit_bg">#123026</color>
+    <color name="ps_debit_coral">#FB7185</color>
+    <color name="ps_debit_bg">#3B1822</color>
+    <color name="ps_debit_soft_on_dark">#FDA4AF</color>
+    <color name="ps_pro_gold">#FBBF24</color>
+    <color name="ps_pro_gold_bg">#3B2B0C</color>
+    <color name="ps_pro_gold_text">#FDE68A</color>
+
+    <!-- Analytics Series (Brightened for OLED Dark) -->
+    <color name="ps_chart_phonepe">#818CF8</color>
+    <color name="ps_chart_gpay">#60A5FA</color>
+    <color name="ps_chart_paytm">#22D3EE</color>
+    <color name="ps_chart_whatsapp">#34D399</color>
+    <color name="ps_chart_bank">#FBBF24</color>
+    <color name="ps_chart_other">#94A3B8</color>
+    <color name="ps_chart_bar_muted">#1E3830</color>
+    <color name="ps_chart_bar_debit">#FB7185</color>
+
+    <!-- Status Text Colors -->
+    <color name="md_theme_statusActive">#6EE7B7</color>
     <color name="md_theme_statusSubtitle">#5CDBA3</color>
     <color name="md_theme_statusMuted">#4AA88A</color>
-
-    <!-- Soft Error (light red for non-critical states) -->
-    <color name="md_theme_errorSoft">#EF9A9A</color>
+    <color name="md_theme_errorSoft">#FDA4AF</color>
 </resources>

@@ -9,6 +9,37 @@ enum class PaymentSource(val priority: Int) {
     UNKNOWN(3)
 }
 
+enum class TransactionType {
+    CREDIT,
+    DEBIT;
+
+    companion object {
+        fun fromString(value: String?): TransactionType =
+            if (value.equals("DEBIT", ignoreCase = true)) DEBIT else CREDIT
+    }
+}
+
+/**
+ * Controls which payment types are announced aloud.
+ * Note: BOTH Credit and Debit payments are always tracked in the local ledger regardless of this setting.
+ */
+enum class AnnouncementMode(val id: String) {
+    CREDIT_ONLY("CREDIT_ONLY"),
+    DEBIT_ONLY("DEBIT_ONLY"),
+    BOTH("BOTH");
+
+    fun shouldAnnounce(type: TransactionType): Boolean = when (this) {
+        CREDIT_ONLY -> type == TransactionType.CREDIT
+        DEBIT_ONLY -> type == TransactionType.DEBIT
+        BOTH -> true
+    }
+
+    companion object {
+        fun fromId(id: String?): AnnouncementMode =
+            entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: CREDIT_ONLY
+    }
+}
+
 enum class PaymentApp {
     PAYTM,
     PAYTM_BUSINESS,
@@ -50,7 +81,9 @@ data class PaymentEvent(
     val rawText: String,
     val timestamp: Long = System.currentTimeMillis(),
     val sourceIdentifier: String = "",
-    val modelVersion: String = ""
+    val modelVersion: String = "",
+    val transactionType: TransactionType = TransactionType.CREDIT,
+    val sourcePackage: String = ""
 ) {
     fun getAmountInRupees(): Double = amount.toDouble() / 100
     fun getAmountAsString(): String = String.format("%.2f", getAmountInRupees())
@@ -70,8 +103,12 @@ data class AnnouncedPayment(
     val sourceIdentifier: String = "",
     val confidence: Float = 0f,
     val modelVersion: String = "",
-    val reportedFalse: Boolean = false
-)
+    val reportedFalse: Boolean = false,
+    val transactionType: String = TransactionType.CREDIT.name,
+    val sourcePackage: String = ""
+) {
+    fun resolvedType(): TransactionType = TransactionType.fromString(transactionType)
+}
 
 /**
  * Rolling local-only buffer of recent unannounced SMS & payment-app notifications (pruned to 50 rows).

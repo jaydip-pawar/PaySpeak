@@ -32,6 +32,7 @@ class PaymentAnnouncementWorker(
         private const val KEY_SOURCE = "source"
         private const val KEY_CONFIDENCE = "confidence"
         private const val KEY_TIMESTAMP = "timestamp"
+        private const val KEY_TXN_TYPE = "txn_type"
 
         fun enqueue(context: Context, event: PaymentEvent) {
             val data = Data.Builder()
@@ -41,6 +42,7 @@ class PaymentAnnouncementWorker(
                 .putString(KEY_SOURCE, event.source.name)
                 .putFloat(KEY_CONFIDENCE, event.confidenceScore)
                 .putLong(KEY_TIMESTAMP, event.timestamp)
+                .putString(KEY_TXN_TYPE, event.transactionType.name)
                 .build()
 
             val builder = OneTimeWorkRequestBuilder<PaymentAnnouncementWorker>()
@@ -65,6 +67,7 @@ class PaymentAnnouncementWorker(
         }.getOrDefault(PaymentSource.SMS)
         val confidence = inputData.getFloat(KEY_CONFIDENCE, 0.8f)
         val timestamp = inputData.getLong(KEY_TIMESTAMP, System.currentTimeMillis())
+        val txnType = com.pp.payspeak.model.TransactionType.fromString(inputData.getString(KEY_TXN_TYPE))
 
         val event = PaymentEvent(
             amount = amount,
@@ -74,7 +77,8 @@ class PaymentAnnouncementWorker(
             source = source,
             confidenceScore = confidence,
             rawText = "",
-            timestamp = timestamp
+            timestamp = timestamp,
+            transactionType = txnType
         )
 
         return try {

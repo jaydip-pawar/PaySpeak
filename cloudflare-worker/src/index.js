@@ -162,7 +162,13 @@ async function handleModelGet(request, env, key) {
   headers.set("Content-Length", String(obj.size));
   headers.set(
     "Content-Type",
-    key.endsWith(".json") ? "application/json; charset=utf-8" : "application/octet-stream"
+    key.endsWith(".json")
+      ? "application/json; charset=utf-8"
+      : key.endsWith(".mp4")
+        ? "video/mp4"
+        : key.endsWith(".webp")
+          ? "image/webp"
+          : "application/octet-stream"
   );
   headers.set("Cache-Control", key === "manifest.json" ? "public, max-age=60" : "public, max-age=86400, immutable");
   return new Response(obj.body, { status: 200, headers });
@@ -360,6 +366,11 @@ export default {
         return await handleModelGet(request, env, key);
       }
 
+      if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/videos/")) {
+        const key = "videos/" + path.slice("/videos/".length);
+        return await handleModelGet(request, env, key);
+      }
+
       if (request.method === "POST" && path === "/api/v1/feedback") {
         const res = await handleFeedbackPost(request, env);
         console.log(JSON.stringify({ event: "feedback_ingested", status: res.status }));
@@ -384,7 +395,9 @@ export default {
           }
           const contentType = key.endsWith(".json")
             ? "application/json; charset=utf-8"
-            : "application/octet-stream";
+            : key.endsWith(".mp4")
+              ? "video/mp4"
+              : "application/octet-stream";
           const stored = await env.OTA_BUCKET.put(key, request.body, {
             httpMetadata: { contentType },
           });
