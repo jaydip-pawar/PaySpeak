@@ -154,17 +154,18 @@ class ProPlanActivity : AppCompatActivity() {
     private fun updatePlanSelectionUi() {
         val dp = resources.displayMetrics.density
         val emerald = ContextCompat.getColor(this, R.color.md_theme_secondary)
+        val borderLight = ContextCompat.getColor(this, R.color.md_theme_outlineVariant)
         val mintBg = ContextCompat.getColor(this, R.color.md_theme_secondarySurfaceDim)
         val whiteBg = ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLowest)
 
         val isYearly = selectedPlan == BillingRepository.PLAN_YEARLY
-        cardYearly.strokeWidth = if (isYearly) (2 * dp).toInt() else 0
-        cardYearly.strokeColor = emerald
+        cardYearly.strokeWidth = if (isYearly) (2 * dp).toInt() else (1 * dp).toInt()
+        cardYearly.strokeColor = if (isYearly) emerald else borderLight
         cardYearly.setCardBackgroundColor(if (isYearly) mintBg else whiteBg)
         ivYearlyCheck.visibility = if (isYearly) View.VISIBLE else View.INVISIBLE
 
-        cardMonthly.strokeWidth = if (!isYearly) (2 * dp).toInt() else 0
-        cardMonthly.strokeColor = emerald
+        cardMonthly.strokeWidth = if (!isYearly) (2 * dp).toInt() else (1 * dp).toInt()
+        cardMonthly.strokeColor = if (!isYearly) emerald else borderLight
         cardMonthly.setCardBackgroundColor(if (!isYearly) mintBg else whiteBg)
         ivMonthlyCheck.visibility = if (!isYearly) View.VISIBLE else View.INVISIBLE
 
@@ -195,7 +196,12 @@ class ProPlanActivity : AppCompatActivity() {
                         tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
                     }
                     else -> {
-                        tvStatusBanner.visibility = View.GONE
+                        if (!com.pp.payspeak.utils.FeatureFlags.PRO_PAYWALL_ENFORCED) {
+                            tvStatusBanner.visibility = View.VISIBLE
+                            tvStatusBanner.text = getString(R.string.pro_all_unlocked_banner)
+                        } else {
+                            tvStatusBanner.visibility = View.GONE
+                        }
                     }
                 }
             }

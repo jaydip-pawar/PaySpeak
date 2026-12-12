@@ -559,54 +559,67 @@
     opacity: 0;
   }
 
-  /* --- BEAT 4: 2 QUICK PERMISSIONS & READY --- */
+  /* --- BEAT 4: 2 QUICK PERMISSIONS & READY CELEBRATION --- */
   #scene4 {
-    background: linear-gradient(180deg, #F0FBF6 0%, #FFFFFF 100%);
+    background: linear-gradient(180deg, #ECFDF5 0%, #F8FAFC 55%, #FFFFFF 100%);
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
-  .perm-heading {
-    margin-top: 8px;
-    font-size: 17px;
+  .perm-head-pill {
+    margin: 4px auto 0 auto;
+    background: #D1FAE5;
+    color: #065F46;
+    font-size: 13px;
     font-weight: 900;
-    color: #0B132B;
-    text-align: center;
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid #A7F3D0;
   }
   .perm-card {
-    margin-top: 14px;
+    margin-top: 10px;
     background: #FFFFFF;
-    border-radius: 20px;
-    padding: 15px 14px;
-    border: 1.5px solid #E2E8F0;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    border-radius: 18px;
+    padding: 12px 13px;
+    border: 1.5px solid #DCE4EE;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .perm-card.done {
-    border-color: #34D399;
-    background: #F0FBF6;
+    border-color: #10B981;
+    background: #F0FDF7;
   }
   .perm-ico {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 12px;
-    background: #E6F8F1;
+    background: #D1FAE5;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .perm-title {
+  .perm-copy {
     flex: 1;
+    min-width: 0;
+  }
+  .perm-title {
     font-size: 13px;
     font-weight: 800;
     color: #0F172A;
     line-height: 1.25;
   }
+  .perm-sub {
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748B;
+  }
   .toggle-track {
-    width: 48px;
-    height: 28px;
+    width: 46px;
+    height: 26px;
     border-radius: 999px;
     background: #CBD5E1;
     padding: 3px;
@@ -614,33 +627,74 @@
     flex-shrink: 0;
   }
   .toggle-thumb {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     transform: translateX(0px);
+  }
+  #readyCelebrationCard {
+    margin-top: 14px;
+    background: linear-gradient(145deg, #0B132B 0%, #14284D 100%);
+    border: 1.5px solid #34D399;
+    border-radius: 22px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #FFFFFF;
+    box-shadow: 0 14px 28px rgba(11, 19, 43, 0.28);
+    transform: scale(0.84) translateY(14px);
+    opacity: 0;
+  }
+  .ready-badge-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #007A53, #34D399);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(52, 211, 153, 0.55);
+  }
+  #uiReadyTitle {
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #FFFFFF;
+  }
+  .ready-mini-pill {
+    margin-top: 6px;
+    background: rgba(52, 211, 153, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #6EE7B7;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
   }
   #ctaDemoBtn {
     margin-top: auto;
-    margin-bottom: 10px;
-    height: 52px;
+    margin-bottom: 6px;
+    height: 50px;
     border-radius: 999px;
     background: linear-gradient(135deg, #007A53, #059669);
     color: #FFFFFF;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    box-shadow: 0 12px 26px rgba(0, 122, 83, 0.42);
+    box-shadow: 0 10px 24px rgba(0, 122, 83, 0.42);
     position: relative;
   }
   #ctaRipple {
     position: absolute;
-    width: 56px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     border: 3px solid rgba(255,255,255,0.85);
     opacity: 0;
@@ -903,9 +957,9 @@
             </div>
           </div>
 
-          <!-- BEAT 4: 2 QUICK PERMISSIONS & CONTINUE -->
+          <!-- BEAT 4: 2 QUICK PERMISSIONS & READY CELEBRATION -->
           <div id="scene4" class="scene">
-            <div class="perm-heading" id="uiPermHead">2 Quick Steps</div>
+            <div class="perm-head-pill" id="uiPermHead">2 Quick Steps</div>
 
             <div class="perm-card" id="permCard1">
               <div class="perm-ico">
@@ -913,7 +967,10 @@
                   <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
                 </svg>
               </div>
-              <div class="perm-title" id="uiPerm1">Read Payment Alerts</div>
+              <div class="perm-copy">
+                <div class="perm-title" id="uiPerm1">Read Payment Alerts</div>
+                <div class="perm-sub" id="uiPerm1Sub">PhonePe · GPay · Paytm</div>
+              </div>
               <div class="toggle-track" id="togTrack1"><div class="toggle-thumb" id="togThumb1"></div></div>
             </div>
 
@@ -923,8 +980,21 @@
                   <path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66l.1-.16L13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15L11 21z"/>
                 </svg>
               </div>
-              <div class="perm-title" id="uiPerm2">Keep Active All Day</div>
+              <div class="perm-copy">
+                <div class="perm-title" id="uiPerm2">Keep Active All Day</div>
+                <div class="perm-sub" id="uiPerm2Sub">24/7 Screen-Off Alerts</div>
+              </div>
               <div class="toggle-track" id="togTrack2"><div class="toggle-thumb" id="togThumb2"></div></div>
+            </div>
+
+            <div id="readyCelebrationCard">
+              <div class="ready-badge-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 13l4 4L19 7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div id="uiReadyTitle">Smart Soundbox Ready!</div>
+              <div class="ready-mini-pill" id="uiReadySub">🔊 +₹500 · Instant Voice</div>
             </div>
 
             <div id="ctaDemoBtn">
@@ -1011,7 +1081,11 @@
     document.getElementById("uiNoLogin").textContent = u.noLogin;
     document.getElementById("uiPermHead").textContent = u.permHead;
     document.getElementById("uiPerm1").textContent = u.perm1;
+    document.getElementById("uiPerm1Sub").textContent = u.perm1Sub || "PhonePe · GPay · Paytm";
     document.getElementById("uiPerm2").textContent = u.perm2;
+    document.getElementById("uiPerm2Sub").textContent = u.perm2Sub || "24/7 Screen-Off Alerts";
+    document.getElementById("uiReadyTitle").textContent = u.readyTitle || "Smart Soundbox Ready!";
+    document.getElementById("uiReadySub").textContent = u.readySub || "+₹500 · Instant Voice";
     document.getElementById("uiContinueBtn").textContent = u.continueBtn;
     document.getElementById("floatLeftText").textContent = u.floatLeft;
     document.getElementById("floatRightText").textContent = u.floatRight;
@@ -1218,24 +1292,32 @@
       const localT = t - b3End;
       const bt = clamp(localT / b4Dur, 0, 1);
 
-      const t1 = easeOutCubic(clamp((bt - 0.14) / 0.18, 0, 1));
+      const t1 = easeOutCubic(clamp((bt - 0.10) / 0.16, 0, 1));
       document.getElementById("togThumb1").style.transform = `translateX(${(t1 * 20).toFixed(1)}px)`;
       document.getElementById("togTrack1").style.background = t1 > 0.5 ? "#007A53" : "#CBD5E1";
       document.getElementById("permCard1").className = t1 > 0.5 ? "perm-card done" : "perm-card";
 
-      const t2 = easeOutCubic(clamp((bt - 0.42) / 0.18, 0, 1));
+      const t2 = easeOutCubic(clamp((bt - 0.30) / 0.16, 0, 1));
       document.getElementById("togThumb2").style.transform = `translateX(${(t2 * 20).toFixed(1)}px)`;
       document.getElementById("togTrack2").style.background = t2 > 0.5 ? "#007A53" : "#CBD5E1";
       document.getElementById("permCard2").className = t2 > 0.5 ? "perm-card done" : "perm-card";
 
+      // Spring-in Ready Soundbox Celebration Card filling center cleanly!
+      const rcT = clamp((bt - 0.44) / 0.18, 0, 1);
+      const rcCard = document.getElementById("readyCelebrationCard");
+      const rcScale = lerp(0.84, 1.0, easeOutBack(rcT));
+      const rcY = lerp(16, 0, easeOutCubic(rcT));
+      rcCard.style.transform = `scale(${rcScale.toFixed(3)}) translateY(${rcY.toFixed(1)}px)`;
+      rcCard.style.opacity = clamp(rcT * 2.2, 0, 1).toFixed(3);
+
       // Continue CTA button pulse + tap ripple
       const btn = document.getElementById("ctaDemoBtn");
       const ripple = document.getElementById("ctaRipple");
-      if (bt > 0.65) {
-        const pulse = Math.sin((bt - 0.65) * 20);
-        btn.style.transform = `scale(${(1.0 + pulse * 0.03).toFixed(3)})`;
-        const rp = ((bt - 0.65) * 3.0) % 1.0;
-        ripple.style.transform = `scale(${(0.7 + rp * 1.9).toFixed(2)})`;
+      if (bt > 0.58) {
+        const pulse = Math.sin((bt - 0.58) * 18);
+        btn.style.transform = `scale(${(1.0 + pulse * 0.035).toFixed(3)})`;
+        const rp = ((bt - 0.58) * 2.8) % 1.0;
+        ripple.style.transform = `scale(${(0.7 + rp * 2.0).toFixed(2)})`;
         ripple.style.opacity = ((1 - rp) * 0.85).toFixed(3);
       } else {
         btn.style.transform = "scale(1)";

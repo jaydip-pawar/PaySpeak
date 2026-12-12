@@ -72,7 +72,17 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     fun warmUp() {
-        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines() }
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            val activeLang = languageManager.getCurrentLanguage().code
+            speechEngine.preloadVoice(activeLang)
+        }
+    }
+
+    fun preloadVoice(languageCode: String) {
+        controllerScope.launch(Dispatchers.IO) {
+            speechEngine.preloadVoice(languageCode)
+        }
     }
 
     fun hasVoicePackFor(languageCode: String): Boolean = speechEngine.hasVoicePackFor(languageCode)
@@ -189,6 +199,53 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
+    fun speakDailySummary(
+        creditPaise: Long,
+        creditCount: Int,
+        debitPaise: Long,
+        debitCount: Int,
+        onComplete: (() -> Unit)? = null
+    ) {
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            val lang = languageManager.getCurrentLanguage()
+            val creditRs = creditPaise / 100L
+            val debitRs = debitPaise / 100L
+            val summaryText = when (lang) {
+                com.pp.payspeak.core.language.Language.HINDI ->
+                    if (debitCount > 0) "आज $creditCount पेमेंट से $creditRs रुपये प्राप्त हुए, और $debitRs रुपये भेजे गए।"
+                    else "आज $creditCount पेमेंट से कुल $creditRs रुपये प्राप्त हुए।"
+                com.pp.payspeak.core.language.Language.MARATHI ->
+                    if (debitCount > 0) "आज $creditCount व्यवहारांतून $creditRs रुपये प्राप्त झाले, आणि $debitRs रुपये पाठवले."
+                    else "आज $creditCount व्यवहारांतून एकूण $creditRs रुपये प्राप्त झाले."
+                com.pp.payspeak.core.language.Language.GUJARATI ->
+                    if (debitCount > 0) "આજે $creditCount પેમેન્ટથી $creditRs રૂપિયા મળ્યા, અને $debitRs રૂપિયા મોકલ્યા."
+                    else "આજે $creditCount પેમેન્ટથી કુલ $creditRs રૂપિયા મળ્યા."
+                com.pp.payspeak.core.language.Language.BENGALI ->
+                    if (debitCount > 0) "আজ $creditCount টি পেমেন্টে $creditRs টাকা প্রাপ্ত হয়েছে, এবং $debitRs টাকা পাঠানো হয়েছে।"
+                    else "আজ $creditCount টি পেমেন্টে মোট $creditRs টাকা প্রাপ্ত হয়েছে।"
+                com.pp.payspeak.core.language.Language.KANNADA ->
+                    if (debitCount > 0) "ಇಂದು $creditCount ಪಾವತಿಗಳಿಂದ $creditRs ರೂಪಾಯಿ ಬಂದಿದೆ, ಮತ್ತು $debitRs ರೂಪಾಯಿ ಕಳುಹಿಸಲಾಗಿದೆ."
+                    else "ಇಂದು $creditCount ಪಾವತಿಗಳಿಂದ ಒಟ್ಟು $creditRs ರೂಪಾಯಿ ಬಂದಿದೆ."
+                com.pp.payspeak.core.language.Language.TELUGU ->
+                    if (debitCount > 0) "ఈరోజు $creditCount చెల్లింపులలో $creditRs రూపాయలు వచ్చాయి, మరియు $debitRs రూపాయలు పంపబడ్డాయి."
+                    else "ఈరోజు $creditCount చెల్లింపులలో మొత్తం $creditRs రూపాయలు వచ్చాయి."
+                else ->
+                    if (debitCount > 0) "Today you received $creditRs rupees from $creditCount payments, and sent $debitRs rupees."
+                    else "Today you received a total of $creditRs rupees from $creditCount payments."
+            }
+            speechEngine.announcePayment(
+                announcement = summaryText,
+                language = lang.code,
+                speakerKey = preferenceManager.getVoiceSpeaker(lang.code),
+                playChime = true,
+                interruptPrevious = true,
+                isPreview = true,
+                onComplete = onComplete
+            )
+        }
+    }
+
     private fun wasRecentlyAnnouncedByNotification(amount: Long, smsUtrs: Set<String>): Boolean {
         val now = System.currentTimeMillis()
         synchronized(recentAnnouncements) {
@@ -214,6 +271,18 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             )
             onComplete?.invoke()
             return false
+        }
+        if (com.pp.payspeak.utils.FeatureFlags.hasProAccess(preferenceManager)) {
+            val minRupees = preferenceManager.getMinAnnouncementAmountRupees()
+            if (minRupees > 0 && event.amount < minRupees * 100L) {
+                DebugLogger.logParserDecision(
+                    source = event.source.name,
+                    accepted = false,
+                    reason = "tracked_silent_below_min_amount"
+                )
+                onComplete?.invoke()
+                return false
+            }
         }
         if (preferenceManager.isCurrentlyInQuietHours()) {
             DebugLogger.logParserDecision(
@@ -254,7 +323,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             languageManager.getAppNameInCurrentLanguage(event.appName.name)
         }
 
-        val announcement = when {
+        val baseAnnouncement = when {
             event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT && event.source == PaymentSource.SMS ->
                 languageManager.formatDebitSmsAnnouncement(event.amount, displaySender)
             event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT ->
@@ -264,6 +333,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             else ->
                 languageManager.formatAnnouncement(event.amount, displayApp, displaySender)
         }
+        val shopPrefix = if (
+            com.pp.payspeak.utils.FeatureFlags.hasProAccess(preferenceManager) &&
+            event.transactionType == com.pp.payspeak.model.TransactionType.CREDIT
+        ) {
+            preferenceManager.getCustomShopName()
+        } else {
+            ""
+        }
+        val announcement = if (shopPrefix.isNotBlank()) "$shopPrefix. $baseAnnouncement" else baseAnnouncement
 
         val langCode = languageManager.getCurrentLanguage().code
         DebugLogger.logLanguageSelection(langCode, announcement.length)

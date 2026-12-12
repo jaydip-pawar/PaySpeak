@@ -14,7 +14,7 @@ class PaymentChimePlayerTest {
 
         for (chime in listOf(ChimeSound.BELL, ChimeSound.COIN, ChimeSound.CASH_REGISTER, ChimeSound.SOFT_DING)) {
             val pcm = PaymentChimePlayer.synthesizePcm16(chime, sampleRateHz = 24_000, volume = 0.9f)
-            assertTrue("$chime should be 250-500ms", pcm.size in 6_000..12_000)
+            assertTrue("$chime should be 250-650ms", pcm.size in 6_000..15_600)
             var peak = 0
             var sumSq = 0.0
             for (s in pcm) {

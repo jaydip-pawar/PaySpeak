@@ -34,6 +34,8 @@ class PreferenceManager(context: Context) {
         private const val KEY_QUIET_END_MIN = "quiet_end_min"
         private const val KEY_PRO_ACTIVE = "pro_active"
         private const val KEY_PRO_PLAN = "pro_plan"
+        private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
+        private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
     }
 
     /** Voice announcement language */
@@ -124,6 +126,18 @@ class PreferenceManager(context: Context) {
             .apply()
     }
     fun getProPlan(): String = prefs.getString(KEY_PRO_PLAN, "") ?: ""
+
+    /** Minimum payment amount (in whole rupees) to speak aloud; 0 = announce every payment. */
+    fun getMinAnnouncementAmountRupees(): Int = prefs.getInt(KEY_MIN_ANNOUNCE_RUPEES, 0).coerceAtLeast(0)
+    fun setMinAnnouncementAmountRupees(rupees: Int) {
+        prefs.edit().putInt(KEY_MIN_ANNOUNCE_RUPEES, rupees.coerceAtLeast(0)).apply()
+    }
+
+    /** Optional custom shop greeting spoken before payment announcements (e.g. "Shree Ganesh Stores"). */
+    fun getCustomShopName(): String = (prefs.getString(KEY_CUSTOM_SHOP_NAME, "") ?: "").trim()
+    fun setCustomShopName(name: String) {
+        prefs.edit().putString(KEY_CUSTOM_SHOP_NAME, name.trim().take(40)).apply()
+    }
 
     /** Random opaque per-install UUID used strictly for report deduplication (never PII). */
     fun getOrCreateAnonymousInstallId(): String {

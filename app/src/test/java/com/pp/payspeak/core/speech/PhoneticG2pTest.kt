@@ -68,13 +68,50 @@ class PhoneticG2pTest {
 
     @Test
     fun `transliterates Latin brand and sender names into Indic scripts for SYSPIN VITS`() {
-        val mrTrans = PhoneticG2p.normalizeForIndicCharacters("PaySpeak PhonePe Rahul", "mr")
+        val mrTrans = PhoneticG2p.normalizeForIndicCharacters("PaySpeak PhonePe HDFC PNB Rahul", "mr")
         assertFalse("Latin letters should be transliterated to Devanagari: $mrTrans", mrTrans.any { it in 'a'..'z' || it in 'A'..'Z' })
         assertTrue("Expected Devanagari output: $mrTrans", PhoneticG2p.containsIndicScript(mrTrans))
 
         val teTrans = PhoneticG2p.normalizeForIndicCharacters("PhonePe Rahul", "te")
         assertFalse("Latin letters should be transliterated to Telugu: $teTrans", teTrans.any { it in 'a'..'z' || it in 'A'..'Z' })
         assertTrue("Expected Telugu script output: $teTrans", PhoneticG2p.containsIndicScript(teTrans))
+    }
+
+    @Test
+    fun `universally transliterates cross-script Indic names so ZERO names are ever dropped`() {
+        // Devanagari sender name "राहुल शर्मा" inside Gujarati, Bengali, Kannada, Telugu, and English announcements!
+        val guCross = PhoneticG2p.normalizeForIndicCharacters("ફોન પે પર राहुल शर्मा તરફથી 500 રૂપિયા", "gu")
+        assertFalse("Devanagari should be shifted to Gujarati script: $guCross", guCross.any { it in '\u0900'..'\u097F' })
+        assertTrue("Expected Gujarati transliteration of Rahul: $guCross", guCross.contains("રાહુલ"))
+
+        val bnCross = PhoneticG2p.normalizeForIndicCharacters("ফোন পে এ राहुल शर्मा থেকে 500 টাকা", "bn")
+        assertFalse("Devanagari should be shifted to Bengali script: $bnCross", bnCross.any { it in '\u0900'..'\u097F' })
+        assertTrue("Expected Bengali transliteration of Rahul: $bnCross", bnCross.contains("রাহুল"))
+
+        val knCross = PhoneticG2p.normalizeForIndicCharacters("ಫೋನ್ ಪೇ ನಲ್ಲಿ राहुल शर्मा 500", "kn")
+        assertFalse("Devanagari should be shifted to Kannada script: $knCross", knCross.any { it in '\u0900'..'\u097F' })
+        assertTrue("Expected Kannada transliteration of Rahul: $knCross", knCross.contains("ರಾಹುಲ್"))
+
+        val teCross = PhoneticG2p.normalizeForIndicCharacters("ఫోన్ పే లో राहुल शर्मा 500", "te")
+        assertFalse("Devanagari should be shifted to Telugu script: $teCross", teCross.any { it in '\u0900'..'\u097F' })
+        assertTrue("Expected Telugu transliteration of Rahul: $teCross", teCross.contains("రాహుల్"))
+
+        val enCross = PhoneticG2p.normalizeForEnglishVoice("Received ₹500 from राहुल शर्मा")
+        assertFalse("Indic name should be Romanized for English voice: $enCross", PhoneticG2p.containsIndicScript(enCross))
+        assertTrue("Expected Romanized rahul: $enCross", enCross.lowercase().contains("rahul"))
+    }
+
+    @Test
+    fun `synthesizes 4 acoustically distinct realistic chimes matching their names`() {
+        val bell = PaymentChimePlayer.synthesizePcm16(ChimeSound.BELL)
+        val coin = PaymentChimePlayer.synthesizePcm16(ChimeSound.COIN)
+        val register = PaymentChimePlayer.synthesizePcm16(ChimeSound.CASH_REGISTER)
+        val soft = PaymentChimePlayer.synthesizePcm16(ChimeSound.SOFT_DING)
+        assertTrue(bell.isNotEmpty() && coin.isNotEmpty() && register.isNotEmpty() && soft.isNotEmpty())
+        // Verify lengths & waveform signatures are genuinely distinct
+        assertTrue("Bell and Coin must differ", !bell.contentEquals(coin))
+        assertTrue("Coin and Register must differ", !coin.contentEquals(register))
+        assertTrue("Register and Soft Ding must differ", !register.contentEquals(soft))
     }
 
     @Test

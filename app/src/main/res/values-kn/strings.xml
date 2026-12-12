@@ -319,6 +319,20 @@
     <string name="support_whatsapp_prefill">ನಮಸ್ಕಾರ PaySpeak ಸಹಾಯ</string>
     <string name="onboarding_play_pause_cd">ಗೈಡ್ ವೀಡಿಯೊ ಪ್ಲೇ ಅಥವಾ ವಿರಾಮಗೊಳಿಸಿ</string>
     <string name="onboarding_mute_cd">ವೀಡಿಯೊ ಧ್ವನಿ ಮ್ಯೂಟ್ ಅಥವಾ ಆನ್ ಮಾಡಿ</string>
+    <string name="voice_style_classic">ಕ್ಲಾಸಿಕ್</string>
+    <string name="voice_style_deep">ಗಂಭೀರ</string>
+    <string name="voice_style_bright">ಸ್ಪಷ್ಟ</string>
+    <string name="voice_style_soundbox">ಲೌಡ್ ಬಾಕ್ಸ್</string>
+    <string name="settings_min_amount_title">ಹೇಳಲು ಕನಿಷ್ಠ ಮೊತ್ತ</string>
+    <string name="settings_min_amount_all">ಎಲ್ಲಾ ಪಾವತಿಗಳು</string>
+    <string name="settings_min_amount_above">₹%1$d ಮತ್ತು ಹೆಚ್ಚು</string>
+    <string name="settings_shop_name_title">ಅಲರ್ಟ್‌ನಲ್ಲಿ ಅಂಗಡಿ ಹೆಸರು</string>
+    <string name="settings_shop_name_none">ಸೆಟ್ ಇಲ್ಲ</string>
+    <string name="settings_shop_name_hint">ಉದಾ. ಶ್ರೀ ಗಣೇಶ್ ಸ್ಟೋರ್ಸ್</string>
+    <string name="settings_shop_name_desc">ಪ್ರತಿ ಪಾವತಿ ಅಲರ್ಟ್ ಮೊದಲು ಹೇಳುವ ಐಚ್ಛಿಕ ಅಂಗಡಿ ಹೆಸರು.</string>
+    <string name="settings_save">ಉಳಿಸಿ</string>
+    <string name="home_speak_today_cd">ಇಂದಿನ ಒಟ್ಟು ಮೊತ್ತ ಜೋರಾಗಿ ಕೇಳಿ</string>
+    <string name="pro_all_unlocked_banner">ಎಲ್ಲಾ ಪ್ರೊ ವೈಶಿಷ್ಟ್ಯಗಳು ಈಗ ನಿಮಗಾಗಿ ಉಚಿತವಾಗಿ ತೆರೆದಿವೆ!</string>
 
     <string name="cancel">ರದ್ದುಗೊಳಿಸಿ</string>
 </resources>

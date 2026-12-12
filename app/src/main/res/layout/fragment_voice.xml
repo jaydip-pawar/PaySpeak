@@ -385,8 +385,10 @@
                     android:value="10.0"
                     android:valueFrom="5.0"
                     android:valueTo="20.0"
+                    app:haloColor="@color/md_theme_secondaryAlpha20"
                     app:thumbColor="@color/md_theme_secondary"
-                    app:trackColorActive="@color/md_theme_secondary" />
+                    app:trackColorActive="@color/md_theme_secondary"
+                    app:trackColorInactive="@color/md_theme_surfaceContainerHighest" />
 
                 <!-- Announcement Volume -->
                 <LinearLayout
@@ -428,8 +430,10 @@
                     android:value="85"
                     android:valueFrom="10"
                     android:valueTo="100"
+                    app:haloColor="@color/md_theme_secondaryAlpha20"
                     app:thumbColor="@color/md_theme_secondary"
-                    app:trackColorActive="@color/md_theme_secondary" />
+                    app:trackColorActive="@color/md_theme_secondary"
+                    app:trackColorInactive="@color/md_theme_surfaceContainerHighest" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

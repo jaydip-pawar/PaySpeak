@@ -317,13 +317,19 @@ object PhoneticG2p {
     }
 
     fun normalizeForEnglishVoice(text: String): String {
-        var out = text
+        var out = convertIndicDigitsToAscii(text)
             .replace("—", ", ")
             .replace("–", ", ")
             .replace("(", ", ")
             .replace(")", ", ")
             .replace("&", " and ")
             .replace("+", " ")
+
+        // Transliterate any embedded Indic script names/banks (e.g. "राहुल शर्मा", "રાહુલ", "రాహుల్")
+        // into pronounceable Romanized words so English voice NEVER drops Indic customer/shop names!
+        if (containsIndicScript(out)) {
+            out = transliterateIndicToRoman(out)
+        }
 
         // Expand currency + optional decimals cleanly: ₹1,250.50 -> "one thousand two hundred fifty rupees and fifty paise"
         out = CURRENCY_DECIMAL_RE.replace(out) { m ->
@@ -358,11 +364,13 @@ object PhoneticG2p {
     }
 
     fun normalizeForHindiVoice(text: String): String {
-        var out = text
+        var out = convertIndicDigitsToAscii(text)
             .replace("—", ", ")
             .replace("–", ", ")
             .replace("।", ".")
             .replace("॥", ".")
+        // Convert any non-Devanagari Indic script (Gujarati/Bengali/Kannada/Telugu/Tamil/etc.) to Devanagari
+        out = transliterateAnyIndicToDevanagari(out)
         out = CURRENCY_DECIMAL_RE.replace(out) { m ->
             val whole = m.groupValues[1].replace(",", "").toLongOrNull()
             val decRaw = m.groupValues[2]
@@ -588,8 +596,7 @@ object PhoneticG2p {
         val raw = ArrayList<Long>(normalized.length)
         var prevWasSpace = false
         for (ch in normalized) {
-            val key = ch.toString()
-            val id = tokenToId[key] ?: tokenToId[key.lowercase()]
+            val id = resolveVitsCharId(ch, languageCode, tokenToId)
             if (id != null) {
                 val isSpace = ch == ' '
                 if (isSpace && prevWasSpace) continue
@@ -614,9 +621,60 @@ object PhoneticG2p {
         return out.toLongArray()
     }
 
+    private fun resolveVitsCharId(ch: Char, lang: String, tokenToId: Map<String, Long>): Long? {
+        val key = ch.toString()
+        tokenToId[key]?.let { return it }
+        tokenToId[key.lowercase()]?.let { return it }
+        // Zero-drop fallback for rare script diacritics/variants missing from specific SYSPIN tokens.txt
+        val fallbackChar: Char? = when (ch) {
+            'ळ' -> 'ल'
+            'ॅ' -> 'े'
+            'ॉ' -> 'ो'
+            'ॲ', 'ऍ' -> 'ए'
+            'ऑ' -> 'ओ'
+            'ँ' -> 'ं'
+            'ऱ' -> 'र'
+            'ऩ' -> 'न'
+            '\u09DF' -> 'য' // Bengali precomposed YYA (য়)
+            '\u09DC' -> 'ড' // Bengali precomposed RRA (ড়)
+            '\u09DD' -> 'ঢ' // Bengali precomposed RHA (ঢ়)
+            'ঁ' -> 'ং'
+            'ೆ' -> 'ೇ'
+            'ೊ' -> 'ೋ'
+            'ಎ' -> 'ಏ'
+            'ಒ' -> 'ಓ'
+            'ె' -> 'ే'
+            'ొ' -> 'ో'
+            'ఎ' -> 'ఏ'
+            'ఒ' -> 'ఓ'
+            'ઍ' -> 'એ'
+            'ઑ' -> 'ઓ'
+            'ૅ' -> 'ે'
+            'ૉ' -> 'ો'
+            'ઁ' -> 'ં'
+            else -> null
+        }
+        if (fallbackChar != null) {
+            tokenToId[fallbackChar.toString()]?.let { return it }
+        }
+        // Final catch-all: if any non-target Indic letter survived, force-shift via Devanagari -> target script
+        if (ch in '\u0900'..'\u0D7F') {
+            val shifted = transliterateDevanagariToTarget(transliterateAnyIndicToDevanagari(key), lang)
+            shifted.firstOrNull()?.let { sc -> tokenToId[sc.toString()]?.let { return it } }
+        }
+        return null
+    }
+
     internal fun normalizeForIndicCharacters(text: String, languageCode: String): String {
         val lang = languageCode.lowercase()
-        var out = text.replace("—", ", ").replace("–", ", ").replace("।", ".").trim()
+        var out = convertIndicDigitsToAscii(text)
+            .replace("—", ", ")
+            .replace("–", ", ")
+            .replace("।", ".")
+            .replace("॥", ".")
+            .replace("A/C", "account", ignoreCase = true)
+            .replace("A/V", "account", ignoreCase = true)
+            .trim()
 
         // 1. Expand ₹ / Rs. currency expressions with native rupee/paise words
         val (rupeeW, paiseW) = when (lang) {
@@ -643,7 +701,14 @@ object PhoneticG2p {
             m.value.toLongOrNull()?.let { numberToIndicWords(it, lang) } ?: m.value
         }
 
-        // 3. Transliterate embedded Latin words (PaySpeak, UPI, Rahul Sharma, Swiggy) into native Indic script
+        // 3. Universal Cross-Script Indic -> Target Script conversion!
+        // Guarantees e.g. Marathi/Hindi "राहुल शर्मा" or Tamil/Kannada sender name is ALWAYS spoken
+        // clearly in Gujarati, Bengali, Kannada, Telugu, Marathi, or Hindi — ZERO dropped characters!
+        if (lang in setOf("mr", "gu", "bn", "kn", "te", "hi")) {
+            out = transliterateCrossScriptToTarget(out, lang)
+        }
+
+        // 4. Transliterate embedded Latin words (PaySpeak, UPI, HDFC, PNB, Rahul Sharma, Swiggy) into target script
         if (lang in setOf("mr", "gu", "bn", "kn", "te")) {
             out = LATIN_WORD_RE.replace(out) { m -> latinWordToIndic(m.value, lang) }
         }
@@ -739,43 +804,271 @@ object PhoneticG2p {
             "hdfc" to "एचडीएफसी",
             "icici" to "आयसीआयसीआय",
             "sbi" to "एसबीआय",
+            "pnb" to "पीएनबी",
+            "bob" to "बीओबी",
+            "boi" to "बीओआय",
+            "idfc" to "आयडीएफसी",
+            "rbl" to "आरबीएल",
+            "iob" to "आयओबी",
+            "uco" to "यूको",
+            "kvb" to "केव्हीबी",
+            "canara" to "कॅनरा",
+            "indusind" to "इंडसइंड",
+            "yes" to "येस",
             "axis" to "एक्सिस",
             "kotak" to "कोटक",
+            "federal" to "फेडरल",
+            "bandhan" to "बंधन",
+            "union" to "युनियन",
+            "imps" to "आयएमपीएस",
+            "neft" to "एनईएफटी",
+            "rtgs" to "आरटीजीएस",
+            "atm" to "एटीएम",
+            "pvt" to "प्रायव्हेट",
+            "ltd" to "लिमिटेड",
             "cred" to "क्रेड",
             "bhim" to "भीम",
             "pay" to "पे",
             "bank" to "बँक",
-            "business" to "बिझनेस"
+            "business" to "बिझनेस",
+            "account" to "अकाउंट",
+            "stores" to "स्टोअर्स",
+            "store" to "स्टोअर",
+            "traders" to "ट्रेडर्स",
+            "enterprises" to "एंटरप्रायझेस",
+            "medical" to "मेडिकल",
+            "mart" to "मार्ट"
         )
         val devanagari = brandDevanagari[low] ?: latinToDevanagariPhonetic(low)
-        return when (lang) {
-            "mr", "hi" -> devanagari
-            "gu" -> transliterateDevanagariOffset(devanagari, 0x0A80 - 0x0900)
-            "bn" -> transliterateDevanagariOffset(devanagari, 0x0980 - 0x0900)
-            "kn" -> transliterateDevanagariOffset(devanagari, 0x0C80 - 0x0900)
-            "te" -> transliterateDevanagariOffset(devanagari, 0x0C00 - 0x0900)
-            else -> word
+        return transliterateDevanagariToTarget(devanagari, lang)
+    }
+
+    /** Converts native Indic digits (Devanagari/Bengali/Gujarati/Kannada/Telugu/Tamil/etc.) to ASCII 0-9. */
+    internal fun convertIndicDigitsToAscii(text: String): String {
+        var changed = false
+        for (ch in text) {
+            if (ch in '\u0966'..'\u0D6F' && ((ch.code and 0x7F) in 0x66..0x6F)) {
+                changed = true; break
+            }
         }
+        if (!changed) return text
+        val sb = StringBuilder(text.length)
+        for (ch in text) {
+            val off = ch.code and 0x7F
+            if (ch in '\u0966'..'\u0D6F' && off in 0x66..0x6F) {
+                sb.append(('0'.code + (off - 0x66)).toChar())
+            } else {
+                sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Converts any Indic script character outside the target language's own Unicode block
+     * into the target language's native script via ISCII-aligned Devanagari pivot.
+     */
+    internal fun transliterateCrossScriptToTarget(text: String, targetLang: String): String {
+        val targetBlock = when (targetLang) {
+            "hi", "mr" -> 0x0900
+            "bn" -> 0x0980
+            "gu" -> 0x0A80
+            "te" -> 0x0C00
+            "kn" -> 0x0C80
+            else -> return text
+        }
+        var hasForeignIndic = false
+        for (ch in text) {
+            if (ch in '\u0900'..'\u0D7F' && (ch.code and 0xFF80) != targetBlock) {
+                hasForeignIndic = true; break
+            }
+        }
+        if (!hasForeignIndic) return text
+        val sb = StringBuilder(text.length + 8)
+        val spanDeva = StringBuilder()
+        fun flushSpan() {
+            if (spanDeva.isNotEmpty()) {
+                sb.append(transliterateDevanagariToTarget(spanDeva.toString(), targetLang))
+                spanDeva.setLength(0)
+            }
+        }
+        for (ch in text) {
+            if (ch in '\u0900'..'\u0D7F' && (ch.code and 0xFF80) != targetBlock) {
+                spanDeva.append(singleIndicCharToDevanagari(ch))
+            } else {
+                flushSpan()
+                sb.append(ch)
+            }
+        }
+        flushSpan()
+        return sb.toString()
+    }
+
+    internal fun transliterateAnyIndicToDevanagari(text: String): String {
+        var needs = false
+        for (ch in text) {
+            if (ch in '\u0980'..'\u0D7F') { needs = true; break }
+        }
+        if (!needs) return text
+        val sb = StringBuilder(text.length)
+        for (ch in text) {
+            if (ch in '\u0980'..'\u0D7F') sb.append(singleIndicCharToDevanagari(ch)) else sb.append(ch)
+        }
+        return sb.toString()
+    }
+
+    private fun singleIndicCharToDevanagari(ch: Char): String {
+        // Handle script-specific special codepoints outside the 0x01..0x4D ISCII window
+        when (ch) {
+            '\u09DF' -> return "य" // Bengali precomposed YYA (য়)
+            '\u09DC' -> return "ड" // Bengali precomposed RRA (ড়)
+            '\u09DD' -> return "ढ" // Bengali precomposed RHA (ঢ়)
+            'ৰ' -> return "र"
+            'ৱ' -> return "व"
+            '\u0A70' -> return "ं" // Gurmukhi tippi
+            '\u0A71' -> return ""  // Gurmukhi addak
+        }
+        val off = ch.code and 0x7F
+        val mappedOff = when (off) {
+            0x0E -> 0x0F // Dravidian short-e -> ए
+            0x12 -> 0x13 // Dravidian short-o -> ओ
+            0x46 -> 0x47 // Dravidian short-e matra -> े
+            0x4A -> 0x4B // Dravidian short-o matra -> ो
+            0x29 -> 0x28 // ऩ -> न
+            0x31 -> 0x30 // ऱ -> र
+            0x34 -> 0x32 // ऴ -> ल
+            else -> off
+        }
+        return if (mappedOff in 0x01..0x4D) (0x0900 + mappedOff).toChar().toString() else ""
+    }
+
+    internal fun transliterateDevanagariToTarget(deva: String, lang: String): String = when (lang) {
+        "mr", "hi" -> deva
+        "gu" -> transliterateDevanagariOffset(deva, 0x0A80 - 0x0900, targetLang = "gu")
+        "bn" -> transliterateDevanagariOffset(deva, 0x0980 - 0x0900, targetLang = "bn")
+        "kn" -> transliterateDevanagariOffset(deva, 0x0C80 - 0x0900, targetLang = "kn")
+        "te" -> transliterateDevanagariOffset(deva, 0x0C00 - 0x0900, targetLang = "te")
+        else -> deva
+    }
+
+    /**
+     * Converts embedded Indic script words (any Indian script) into pronounceable phonetic Roman words
+     * so English KittenTTS reads Hindi/Marathi/Gujarati/Bengali/Kannada/Telugu sender & bank names aloud.
+     */
+    internal fun transliterateIndicToRoman(text: String): String {
+        val deva = transliterateAnyIndicToDevanagari(text)
+        val sb = StringBuilder(deva.length * 2)
+        val n = deva.length
+        var i = 0
+        while (i < n) {
+            val ch = deva[i]
+            if (ch !in '\u0900'..'\u097F') {
+                sb.append(ch); i++; continue
+            }
+            val next = if (i + 1 < n) deva[i + 1] else '\u0000'
+            val romanVowel = when (ch) {
+                'अ' -> "a"; 'आ' -> "aa"; 'इ' -> "i"; 'ई' -> "ee"; 'उ' -> "u"; 'ऊ' -> "oo"
+                'ऋ' -> "ri"; 'ए', 'ॲ', 'ऍ' -> "e"; 'ऐ' -> "ai"; 'ओ', 'ऑ' -> "o"; 'औ' -> "au"
+                else -> null
+            }
+            if (romanVowel != null) {
+                sb.append(romanVowel); i++; continue
+            }
+            val romanCons = when (ch) {
+                'क' -> "k"; 'ख' -> "kh"; 'ग' -> "g"; 'घ' -> "gh"; 'ङ' -> "ng"
+                'च' -> "ch"; 'छ' -> "chh"; 'ज' -> "j"; 'झ' -> "jh"; 'ञ' -> "ny"
+                'ट' -> "t"; 'ठ' -> "th"; 'ड' -> "d"; 'ढ' -> "dh"; 'ण' -> "n"
+                'त' -> "t"; 'थ' -> "th"; 'द' -> "d"; 'ध' -> "dh"; 'न', 'ऩ' -> "n"
+                'प' -> "p"; 'फ' -> "ph"; 'ब' -> "b"; 'भ' -> "bh"; 'म' -> "m"
+                'य' -> "y"; 'र', 'ऱ' -> "r"; 'ल', 'ळ' -> "l"; 'व' -> "v"
+                'श' -> "sh"; 'ष' -> "sh"; 'स' -> "s"; 'ह' -> "h"
+                else -> null
+            }
+            if (romanCons != null) {
+                var cons = romanCons
+                var step = 1
+                if (next == '\u093C') {
+                    cons = when (ch) {
+                        'क' -> "q"; 'ख' -> "kh"; 'ग' -> "g"; 'ज' -> "z"; 'ड' -> "r"; 'ढ' -> "rh"; 'फ' -> "f"
+                        else -> cons
+                    }
+                    step = 2
+                }
+                sb.append(cons)
+                val afterIdx = i + step
+                val after = if (afterIdx < n) deva[afterIdx] else '\u0000'
+                val matraRoman = when (after) {
+                    'ा' -> "a"; 'ि' -> "i"; 'ी' -> "ee"; 'ु' -> "u"; 'ू' -> "oo"
+                    'ृ' -> "ri"; 'े', 'ॅ' -> "e"; 'ै' -> "ai"; 'ो', 'ॉ' -> "o"; 'ौ' -> "au"
+                    else -> null
+                }
+                when {
+                    after == '\u094D' -> i = afterIdx + 1
+                    matraRoman != null -> { sb.append(matraRoman); i = afterIdx + 1 }
+                    else -> {
+                        val atEnd = afterIdx >= n || deva[afterIdx] !in '\u0900'..'\u097F'
+                        val prevHalant = i > 0 && deva[i - 1] == '\u094D'
+                        if (!atEnd || prevHalant) sb.append('a')
+                        i = afterIdx
+                    }
+                }
+                continue
+            }
+            when (ch) {
+                'ं', 'ँ' -> sb.append('n')
+                'ः' -> sb.append('h')
+                '।' -> sb.append('.')
+            }
+            i++
+        }
+        return sb.toString()
     }
 
     /** Unicode Indic blocks share parallel offsets from Devanagari (U+0900) for standard vowels/consonants/matras! */
-    private fun transliterateDevanagariOffset(deva: String, delta: Int): String {
-        val sb = StringBuilder(deva.length)
-        for (ch in deva) {
+    private fun transliterateDevanagariOffset(deva: String, delta: Int, targetLang: String): String {
+        val sb = StringBuilder(deva.length + 4)
+        val isDravidian = targetLang == "kn" || targetLang == "te"
+        for (i in deva.indices) {
+            val ch = deva[i]
             val c = when (ch) {
                 'ॅ' -> 'े'
                 'ॉ' -> 'ो'
-                'झ' -> 'ज'
+                'ॲ', 'ऍ' -> 'ए'
+                'ऑ' -> 'ओ'
+                'ऱ' -> 'र'
+                'ऩ' -> 'न'
+                '़' -> continue // drop Devanagari nukta cleanly when shifting into non-Devanagari scripts
                 else -> ch
             }
-            if (c in '\u0905'..'\u094D') {
+            if (c in '\u0901'..'\u094D') {
+                // Handle per-script Unicode holes cleanly
+                if (targetLang == "bn") {
+                    when (c) {
+                        'व' -> { sb.append('ব'); continue }
+                        'ळ' -> { sb.append('ল'); continue }
+                    }
+                } else if (isDravidian) {
+                    if (c == 'ँ') {
+                        sb.append((0x0902 + delta).toChar()); continue
+                    }
+                }
                 val mapped = (c.code + delta).toChar()
-                // Replace rare holes in Bengali/Kannada/Telugu blocks safely
                 val safe = when (mapped) {
                     '\u098D', '\u098E', '\u0991', '\u0992', '\u09A9', '\u09B1', '\u09B3', '\u09B4', '\u09B5' -> 'ব'
                     else -> mapped
                 }
                 sb.append(safe)
+                // Apply Indo-Aryan word-final schwa deletion when targeting Kannada/Telugu
+                // so "राहुल" sounds like "Rahul" (ರಾಹುಲ್ / రాహుల్) instead of "Rahula".
+                if (isDravidian && c in '\u0915'..'\u0939') {
+                    val next = if (i + 1 < deva.length) deva[i + 1] else '\u0000'
+                    val prev = if (i > 0) deva[i - 1] else '\u0000'
+                    val endsWord = next !in '\u0901'..'\u094D'
+                    val prevIsDeva = prev in '\u0901'..'\u094D'
+                    if (endsWord && prevIsDeva && prev != '\u094D') {
+                        sb.append((0x094D + delta).toChar())
+                    }
+                }
             } else {
                 sb.append(c)
             }

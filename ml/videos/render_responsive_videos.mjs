@@ -46,9 +46,13 @@ const LOCALIZED_UI = {
     chartTitle: "Cashflow",
     netBadge: "Net +₹11,150",
     noLogin: "No Login Needed · Private",
-    permHead: "2 Quick Steps",
+    permHead: "2 Easy Steps",
     perm1: "Read Payment Alerts",
+    perm1Sub: "PhonePe · GPay · Paytm",
     perm2: "Keep Active All Day",
+    perm2Sub: "24/7 Screen-Off Alerts",
+    readyTitle: "Smart Soundbox Ready!",
+    readySub: "+₹500 · Instant Voice",
     continueBtn: "Continue →",
     floatLeft: "+₹500 PhonePe",
     floatRight: "Smart Soundbox"
@@ -72,9 +76,13 @@ const LOCALIZED_UI = {
     chartTitle: "लेन-देन",
     netBadge: "शुद्ध +₹11,150",
     noLogin: "बिना लॉगिन · सुरक्षित",
-    permHead: "2 आसान कदम",
+    permHead: "बस 2 आसान कदम",
     perm1: "पेमेंट अलर्ट पढ़ें",
+    perm1Sub: "फोनपे · गूगल पे · पेटीएम",
     perm2: "दिन भर सक्रिय रहें",
+    perm2Sub: "स्क्रीन बंद होने पर भी अलर्ट",
+    readyTitle: "साउंडबॉक्स तैयार है!",
+    readySub: "+₹500 · तुरंत आवाज़",
     continueBtn: "जारी रखें →",
     floatLeft: "+₹500 फोनपे",
     floatRight: "स्मार्ट साउंडबॉक्स"
@@ -98,9 +106,13 @@ const LOCALIZED_UI = {
     chartTitle: "व्यवहार",
     netBadge: "निव्वळ +₹11,150",
     noLogin: "लॉगिन नाही · सुरक्षित",
-    permHead: "२ सोप्या पायऱ्या",
+    permHead: "फक्त २ सोपे टप्पे",
     perm1: "पेमेंट अलर्ट वाचा",
+    perm1Sub: "फोनपे · गूगल पे · पेटीएम",
     perm2: "दिवसभर सुरू ठेवा",
+    perm2Sub: "स्क्रीन बंद असतानाही आवाज",
+    readyTitle: "साउंडबॉक्स तयार आहे!",
+    readySub: "+₹500 · त्वरित आवाज",
     continueBtn: "पुढे जा →",
     floatLeft: "+₹500 फोनपे",
     floatRight: "स्मार्ट साउंडबॉक्स"
@@ -124,9 +136,13 @@ const LOCALIZED_UI = {
     chartTitle: "હિસાબ",
     netBadge: "કુલ +₹11,150",
     noLogin: "લોગિન વગર · સુરક્ષિત",
-    permHead: "2 સરળ પગલાં",
+    permHead: "ફક્ત 2 સરળ પગલાં",
     perm1: "પેમેન્ટ એલર્ટ વાંચો",
+    perm1Sub: "ફોનપે · ગૂગલ પે · પેટીએમ",
     perm2: "આખો દિવસ ચાલુ રાખો",
+    perm2Sub: "સ્ક્રીન બંધ હોય ત્યારે પણ અવાજ",
+    readyTitle: "સાઉન્ડબોક્સ તૈયાર છે!",
+    readySub: "+₹500 · તરત અવાજ",
     continueBtn: "આગળ વધો →",
     floatLeft: "+₹500 ફોનપે",
     floatRight: "સ્માર્ટ સાઉન્ડબોક્સ"
@@ -150,9 +166,13 @@ const LOCALIZED_UI = {
     chartTitle: "লেনদেন",
     netBadge: "নিট +₹11,150",
     noLogin: "লগইন ছাড়াই · নিরাপদ",
-    permHead: "২টি সহজ ধাপ",
+    permHead: "মাত্র ২টি সহজ ধাপ",
     perm1: "পেমেন্ট অ্যালার্ট পড়ুন",
+    perm1Sub: "ফোনপে · গুগল পে · পেটিএম",
     perm2: "সারাদিন চালু রাখুন",
+    perm2Sub: "স্ক্রিন বন্ধ থাকলেও আওয়াজ",
+    readyTitle: "সাউন্ডবক্স প্রস্তুত!",
+    readySub: "+₹500 · তাৎক্ষণিক ভয়েস",
     continueBtn: "এগিয়ে যান →",
     floatLeft: "+₹500 ফোনপে",
     floatRight: "স্মার্ট সাউন্ডবক্স"
@@ -176,9 +196,13 @@ const LOCALIZED_UI = {
     chartTitle: "ವಹಿವಾಟು",
     netBadge: "ನಿವ್ವಳ +₹11,150",
     noLogin: "ಲಾಗಿನ್ ಇಲ್ಲ · ಸುರಕ್ಷಿತ",
-    permHead: "2 ಸರಳ ಹಂತಗಳು",
+    permHead: "ಕೇವಲ 2 ಸರಳ ಹಂತಗಳು",
     perm1: "ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ಓದಿ",
+    perm1Sub: "ಫೋನ್‌ಪೇ · ಗೂಗಲ್ ಪೇ · ಪೇಟಿಎಂ",
     perm2: "ದಿನವಿಡೀ ಸಕ್ರಿಯವಾಗಿರಿ",
+    perm2Sub: "ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಧ್ವನಿ",
+    readyTitle: "ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಿದ್ಧವಾಗಿದೆ!",
+    readySub: "+₹500 · ತಕ್ಷಣದ ಧ್ವನಿ",
     continueBtn: "ಮುಂದುವರಿಸಿ →",
     floatLeft: "+₹500 ಫೋನ್‌ಪೇ",
     floatRight: "ಸ್ಮಾರ್ಟ್ ಸೌಂಡ್‌ಬಾಕ್ಸ್"
@@ -202,9 +226,13 @@ const LOCALIZED_UI = {
     chartTitle: "లావాదేవీలు",
     netBadge: "నికర +₹11,150",
     noLogin: "లాగిన్ లేదు · సురక్షితం",
-    permHead: "2 సులభ దశలు",
+    permHead: "కేవలం 2 సులభ దశలు",
     perm1: "పేమెంట్ అలర్ట్ చదవండి",
+    perm1Sub: "ఫోన్‌పే · గూగుల్ పే · పేటీఎం",
     perm2: "రోజంతా యాక్టివ్ ఉంచండి",
+    perm2Sub: "స్క్రీన్ ఆఫ్‌లో ఉన్నా వాయిస్",
+    readyTitle: "సౌండ్‌బాక్స్ సిద్ధంగా ఉంది!",
+    readySub: "+₹500 · తక్షణ వాయిస్",
     continueBtn: "కొనసాగండి →",
     floatLeft: "+₹500 ఫోన్‌పే",
     floatRight: "స్మార్ట్ సౌండ్‌బాక్స్"
@@ -408,19 +436,9 @@ async function renderLanguage(cdp, ffmpegBin, lang, scriptEntry) {
   console.log(`[VIDEO OK] ${lang}: ${totalFrames} frames (${durationSec.toFixed(1)}s) -> ${outMp4} (${kb} KB) in ${elapsed}s`);
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  let langs = ["en", "hi", "mr", "gu", "bn", "kn", "te"];
-  const idx = args.indexOf("--langs");
-  if (idx >= 0 && args[idx + 1]) {
-    langs = args[idx + 1].split(",").map(s => s.trim()).filter(Boolean);
-  }
-
-  const scripts = JSON.parse(fs.readFileSync(SCRIPTS_JSON, "utf8")).languages;
-  const ffmpegBin = resolveFfmpeg();
-  const port = 9333;
+async function renderWorker(workerIdx, queue, scripts, ffmpegBin) {
+  const port = 9333 + workerIdx;
   const { proc, userDataDir, wsUrl } = await launchChrome(port);
-
   try {
     const cdp = new CdpClient(wsUrl);
     await cdp.connect();
@@ -432,9 +450,10 @@ async function main() {
       mobile: false
     });
     await cdp.send("Page.navigate", { url: `file://${SCENE_HTML}` });
-    await new Promise(r => setTimeout(r, 600));
+    await new Promise(r => setTimeout(r, 500));
 
-    for (const lang of langs) {
+    while (queue.length > 0) {
+      const lang = queue.shift();
       await renderLanguage(cdp, ffmpegBin, lang, scripts[lang]);
     }
     cdp.close();
@@ -442,6 +461,23 @@ async function main() {
     proc.kill("SIGKILL");
     fs.rmSync(userDataDir, { recursive: true, force: true });
   }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  let langs = ["en", "hi", "mr", "gu", "bn", "kn", "te"];
+  const idx = args.indexOf("--langs");
+  if (idx >= 0 && args[idx + 1]) {
+    langs = args[idx + 1].split(",").map(s => s.trim()).filter(Boolean);
+  }
+  const concurrency = Math.min(langs.length, 3);
+  const scripts = JSON.parse(fs.readFileSync(SCRIPTS_JSON, "utf8")).languages;
+  const ffmpegBin = resolveFfmpeg();
+  const queue = [...langs];
+  await Promise.all(
+    Array.from({ length: concurrency }, (_, i) => renderWorker(i, queue, scripts, ffmpegBin))
+  );
+  process.exit(0);
 }
 
 main().catch(err => {

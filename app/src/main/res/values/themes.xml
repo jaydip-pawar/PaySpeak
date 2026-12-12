@@ -38,9 +38,10 @@
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.PaySpeak.BottomSheet</item>
-        <!-- Status bar color. -->
+        <!-- Status & Navigation bar polish for crisp Light Mode -->
         <item name="android:statusBarColor">@color/md_theme_background</item>
-        <item name="android:navigationBarColor">@color/md_theme_background</item>
+        <item name="android:navigationBarColor">@color/md_theme_surfaceContainerLowest</item>
         <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 </resources>

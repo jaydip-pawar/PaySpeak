@@ -70,6 +70,13 @@ object ModelCatalog {
     const val VOICE_TE_ID = "voice_te_in_v1"
     const val NER_PAYMENT_ID = "ner_payment_intent_v1"
 
+    private val regionalVoiceStyles: List<VoicePersona> = listOf(
+        VoicePersona("classic", "Classic"),
+        VoicePersona("deep", "Deep"),
+        VoicePersona("bright", "Bright"),
+        VoicePersona("soundbox", "Loud Box")
+    )
+
     val defaultArtifacts: List<ModelArtifact> = listOf(
         ModelArtifact(
             id = VOICE_EN_ID,
@@ -131,7 +138,9 @@ object ModelCatalog {
             sha256 = "",
             approxSizeMb = 60,
             requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050
+            sampleRateHz = 22050,
+            preferredVoiceKey = "classic",
+            personas = regionalVoiceStyles
         ),
         ModelArtifact(
             id = VOICE_GU_ID,
@@ -147,7 +156,9 @@ object ModelCatalog {
             sha256 = "",
             approxSizeMb = 60,
             requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050
+            sampleRateHz = 22050,
+            preferredVoiceKey = "classic",
+            personas = regionalVoiceStyles
         ),
         ModelArtifact(
             id = VOICE_BN_ID,
@@ -163,7 +174,9 @@ object ModelCatalog {
             sha256 = "",
             approxSizeMb = 60,
             requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050
+            sampleRateHz = 22050,
+            preferredVoiceKey = "classic",
+            personas = regionalVoiceStyles
         ),
         ModelArtifact(
             id = VOICE_KN_ID,
@@ -179,7 +192,9 @@ object ModelCatalog {
             sha256 = "",
             approxSizeMb = 60,
             requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050
+            sampleRateHz = 22050,
+            preferredVoiceKey = "classic",
+            personas = regionalVoiceStyles
         ),
         ModelArtifact(
             id = VOICE_TE_ID,
@@ -195,7 +210,9 @@ object ModelCatalog {
             sha256 = "",
             approxSizeMb = 60,
             requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050
+            sampleRateHz = 22050,
+            preferredVoiceKey = "classic",
+            personas = regionalVoiceStyles
         ),
         ModelArtifact(
             id = NER_PAYMENT_ID,

@@ -244,6 +244,7 @@ class LanguageStartActivity : AppCompatActivity() {
     private fun updateSelectionUi() {
         val dp = resources.displayMetrics.density
         val emerald = ContextCompat.getColor(this, R.color.md_theme_secondary)
+        val borderLight = ContextCompat.getColor(this, R.color.md_theme_outlineVariant)
         val mintBg = ContextCompat.getColor(this, R.color.md_theme_secondarySurfaceDim)
         val whiteBg = ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLowest)
         val mutedText = ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant)
@@ -251,8 +252,8 @@ class LanguageStartActivity : AppCompatActivity() {
 
         for ((lang, holder) in cardRefs) {
             val isSelected = lang == selectedLanguage
-            holder.card.strokeWidth = if (isSelected) (2 * dp).toInt() else 0
-            holder.card.strokeColor = emerald
+            holder.card.strokeWidth = if (isSelected) (2 * dp).toInt() else (1 * dp).toInt()
+            holder.card.strokeColor = if (isSelected) emerald else borderLight
             holder.card.setCardBackgroundColor(if (isSelected) mintBg else whiteBg)
             holder.check.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
             holder.badge.backgroundTintList = ColorStateList.valueOf(

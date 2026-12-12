@@ -6,11 +6,11 @@
     <color name="md_theme_primaryContainer">#16213E</color>
     <color name="md_theme_onPrimaryContainer">#94A3B8</color>
 
-    <!-- Jewel Emerald (Brand Money-In Accent) -->
+    <!-- Jewel Emerald (Brand Money-In Accent — refined soft mint container for Light Mode!) -->
     <color name="md_theme_secondary">#007A53</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#6CF8BB</color>
-    <color name="md_theme_onSecondaryContainer">#006142</color>
+    <color name="md_theme_secondaryContainer">#D1FAE5</color>
+    <color name="md_theme_onSecondaryContainer">#065F46</color>
 
     <!-- Tertiary -->
     <color name="md_theme_tertiary">#0B132B</color>
@@ -24,41 +24,43 @@
     <color name="md_theme_errorContainer">#FFE4E6</color>
     <color name="md_theme_onErrorContainer">#9F1239</color>
 
-    <!-- Porcelain Editorial Background & Surfaces -->
-    <color name="md_theme_background">#F6F8FA</color>
-    <color name="md_theme_onBackground">#111827</color>
-    <color name="md_theme_surface">#F6F8FA</color>
-    <color name="md_theme_onSurface">#111827</color>
-    <color name="md_theme_surfaceVariant">#E5E7EB</color>
-    <color name="md_theme_onSurfaceVariant">#4B5563</color>
+    <!-- Refined Cool-Slate Editorial Light Background & Crisp White Cards -->
+    <color name="md_theme_background">#F1F5F9</color>
+    <color name="md_theme_onBackground">#0F172A</color>
+    <color name="md_theme_surface">#F1F5F9</color>
+    <color name="md_theme_onSurface">#0F172A</color>
+    <color name="md_theme_surfaceVariant">#E2E8F0</color>
+    <color name="md_theme_onSurfaceVariant">#475569</color>
 
-    <!-- Surface Containers (Tonal Layering — No-Line Rule) -->
+    <!-- Surface Containers (Crisp Light Mode Elevation & Hairline Contrast) -->
     <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
-    <color name="md_theme_surfaceContainerLow">#F1F4F8</color>
-    <color name="md_theme_surfaceContainer">#ECEFF4</color>
-    <color name="md_theme_surfaceContainerHigh">#E5E9F0</color>
-    <color name="md_theme_surfaceContainerHighest">#DCE2EC</color>
+    <color name="md_theme_surfaceContainerLow">#E8EEF5</color>
+    <color name="md_theme_surfaceContainer">#E2E8F0</color>
+    <color name="md_theme_surfaceContainerHigh">#D7E0EB</color>
+    <color name="md_theme_surfaceContainerHighest">#CBD5E1</color>
 
-    <!-- Outline (Ghost Borders max 15-20% opacity) -->
-    <color name="md_theme_outline">#6B7280</color>
-    <color name="md_theme_outlineVariant">#D1D5DB</color>
+    <!-- Outline (Subtle Crisp Borders for Light Mode Separation) -->
+    <color name="md_theme_outline">#64748B</color>
+    <color name="md_theme_outlineVariant">#DCE4EE</color>
 
     <!-- Inverse -->
     <color name="md_theme_inverseSurface">#1F2937</color>
     <color name="md_theme_inverseOnSurface">#F3F4F6</color>
     <color name="md_theme_inversePrimary">#CBD5E1</color>
 
-    <!-- Soft Mint Tinted Surfaces -->
-    <color name="md_theme_secondarySurface">#F0FBF6</color>
-    <color name="md_theme_secondarySurfaceDim">#E6F8F1</color>
-    <color name="md_theme_secondarySurfaceBright">#F4FCF9</color>
-    <color name="md_theme_secondarySurfaceContainer">#DCF5EB</color>
+    <!-- Soft Mint Tinted Surfaces (Crisp Editorial Emerald in Light Mode) -->
+    <color name="md_theme_secondarySurface">#ECFDF5</color>
+    <color name="md_theme_secondarySurfaceDim">#E2F8EE</color>
+    <color name="md_theme_secondarySurfaceBright">#F0FDF7</color>
+    <color name="md_theme_secondarySurfaceContainer">#D1FAE5</color>
+    <color name="ps_mint_card_stroke">#A7F3D0</color>
+    <color name="ps_coral_chip_stroke">#FECDD3</color>
 
     <!-- Secondary Alpha Overlays -->
     <color name="md_theme_secondaryAlpha10">#1A007A53</color>
     <color name="md_theme_secondaryAlpha20">#33007A53</color>
-    <color name="md_theme_secondaryContainerAlpha20">#336CF8BB</color>
-    <color name="md_theme_secondaryContainerAlpha0">#006CF8BB</color>
+    <color name="md_theme_secondaryContainerAlpha20">#3310B981</color>
+    <color name="md_theme_secondaryContainerAlpha0">#0010B981</color>
 
     <!-- Semantic Fintech Tokens -->
     <color name="ps_navy_start">#0B132B</color>
@@ -92,7 +94,7 @@
 
     <!-- Status Text Colors -->
     <color name="md_theme_statusActive">#065F46</color>
-    <color name="md_theme_statusSubtitle">#2E6F5E</color>
-    <color name="md_theme_statusMuted">#6B998C</color>
-    <color name="md_theme_errorSoft">#E57373</color>
+    <color name="md_theme_statusSubtitle">#0F5F48</color>
+    <color name="md_theme_statusMuted">#4D7C6F</color>
+    <color name="md_theme_errorSoft">#DC2626</color>
 </resources>

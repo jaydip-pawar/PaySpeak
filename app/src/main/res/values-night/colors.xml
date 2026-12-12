@@ -53,6 +53,8 @@
     <color name="md_theme_secondarySurfaceDim">#132B23</color>
     <color name="md_theme_secondarySurfaceBright">#152E25</color>
     <color name="md_theme_secondarySurfaceContainer">#16382C</color>
+    <color name="ps_mint_card_stroke">#1E4D3B</color>
+    <color name="ps_coral_chip_stroke">#6B2133</color>
 
     <!-- Secondary Alpha Overlays -->
     <color name="md_theme_secondaryAlpha10">#1A34D399</color>

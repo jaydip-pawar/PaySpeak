@@ -89,6 +89,10 @@ class HomeFragment : Fragment() {
     private var pendingOemAck = false
     private var observedStartOfDay: Long = 0L
     private var ledgerJobs: List<Job> = emptyList()
+    private var latestTodayCreditPaise: Long = 0L
+    private var latestTodayCreditCount: Int = 0
+    private var latestTodayDebitPaise: Long = 0L
+    private var latestTodayDebitCount: Int = 0
     private val enLangMgr = LanguageManager().apply { setLanguage(Language.ENGLISH) }
 
     private val smsPermissionLauncher = registerForActivityResult(
@@ -162,6 +166,19 @@ class HomeFragment : Fragment() {
         cardHero.applySpringPress(scaleDown = 0.985f)
         cardHero.setOnClickListener { (activity as? MainActivity)?.navigateToTab(R.id.nav_activity) }
 
+        v.findViewById<ImageButton>(R.id.btnSpeakTodaySummary).apply {
+            applySpringPress(scaleDown = 0.90f)
+            setOnClickListener {
+                com.pp.payspeak.services.PaymentAnnouncerController.getInstance(requireContext())
+                    .speakDailySummary(
+                        creditPaise = latestTodayCreditPaise,
+                        creditCount = latestTodayCreditCount,
+                        debitPaise = latestTodayDebitPaise,
+                        debitCount = latestTodayDebitCount
+                    )
+            }
+        }
+
         v.findViewById<View>(R.id.btnViewAll).setOnClickListener {
             (activity as? MainActivity)?.navigateToTab(R.id.nav_activity)
         }
@@ -200,6 +217,8 @@ class HomeFragment : Fragment() {
                 dao.observeTodayCount(startOfDay)
             ) { creditPaise, creditCount -> creditPaise to creditCount }
                 .collectLatest { (creditPaise, creditCount) ->
+                    latestTodayCreditPaise = creditPaise
+                    latestTodayCreditCount = creditCount
                     val prefix = if (creditPaise > 0L) "+" else ""
                     tvTodayAmount.setAmountPaise(creditPaise, prefix = prefix, animate = true)
                     tvTodayInPill.text = getString(R.string.home_in_count_pill, creditCount)
@@ -212,6 +231,8 @@ class HomeFragment : Fragment() {
                 dao.observeTodayDebitCount(startOfDay)
             ) { debitPaise, debitCount -> debitPaise to debitCount }
                 .collectLatest { (debitPaise, debitCount) ->
+                    latestTodayDebitPaise = debitPaise
+                    latestTodayDebitCount = debitCount
                     tvTodaySentSummary.text = getString(
                         R.string.home_sent_today_summary,
                         CurrencyFormatter.formatRupees(debitPaise),

@@ -319,6 +319,20 @@
     <string name="support_whatsapp_prefill">নমস্কার PaySpeak সহায়তা</string>
     <string name="onboarding_play_pause_cd">গাইড ভিডিও চালান বা থামান</string>
     <string name="onboarding_mute_cd">ভিডিওর শব্দ মিউট বা চালু করুন</string>
+    <string name="voice_style_classic">ক্লাসিক</string>
+    <string name="voice_style_deep">গভীর</string>
+    <string name="voice_style_bright">স্পষ্ট</string>
+    <string name="voice_style_soundbox">লাউড বক্স</string>
+    <string name="settings_min_amount_title">ঘোষণার ন্যূনতম পরিমাণ</string>
+    <string name="settings_min_amount_all">সব পেমেন্ট</string>
+    <string name="settings_min_amount_above">₹%1$d এবং তার বেশি</string>
+    <string name="settings_shop_name_title">অ্যালার্টে দোকানের নাম</string>
+    <string name="settings_shop_name_none">সেট করা নেই</string>
+    <string name="settings_shop_name_hint">যেমন: শ্রী গণেশ স্টোর্স</string>
+    <string name="settings_shop_name_desc">প্রতিটি প্রাপ্ত পেমেন্ট অ্যালার্টের আগে বলার জন্য ঐচ্ছিক দোকানের নাম।</string>
+    <string name="settings_save">সংরক্ষণ</string>
+    <string name="home_speak_today_cd">আজকের মোট হিসাব জোরে শুনুন</string>
+    <string name="pro_all_unlocked_banner">সব প্রো ফিচার এখন আপনার জন্য বিনামূল্যে খোলা আছে!</string>
 
     <string name="cancel">বাতিল</string>
 </resources>

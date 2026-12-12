@@ -82,6 +82,7 @@ class VoiceFragment : Fragment() {
         setupChimePicker(view)
         setupVoicePersonaPicker(view)
         setupVoiceControls(view)
+        announcer.preloadVoice(savedLang.code)
 
         view.findViewById<LinearLayout>(R.id.llVoiceRoot).staggerVisibleChildren(stepDelayMs = 45L)
     }
@@ -139,6 +140,7 @@ class VoiceFragment : Fragment() {
             activeLanguageFlow.collectLatest { lang ->
                 val artifact = ModelCatalog.voicePackForLanguage(lang.code)
                 val packId = artifact?.id
+                announcer.preloadVoice(lang.code)
                 if (packId != null && lang != Language.ENGLISH) {
                     downloadManager.stateFlowFor(packId).collectLatest { st ->
                         tvActiveLanguage.text = when (st) {
@@ -233,9 +235,16 @@ class VoiceFragment : Fragment() {
 
                 var checkedChipId = View.NO_ID
                 for (persona in personas) {
+                    val localizedStyleLabel = when (persona.key.lowercase()) {
+                        "classic" -> getString(R.string.voice_style_classic)
+                        "deep" -> getString(R.string.voice_style_deep)
+                        "bright" -> getString(R.string.voice_style_bright)
+                        "soundbox" -> getString(R.string.voice_style_soundbox)
+                        else -> persona.displayName
+                    }
                     val chip = Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle).apply {
                         id = View.generateViewId()
-                        text = persona.displayName
+                        text = localizedStyleLabel
                         isCheckable = true
                         isCheckedIconVisible = false
                         chipStrokeWidth = 0f
@@ -254,6 +263,18 @@ class VoiceFragment : Fragment() {
                     val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
                     val chosenKey = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
                     prefs.setVoiceSpeaker(lang.code, chosenKey)
+                    // Play a quick sample immediately so the user hears the new voice style right away!
+                    if (announcer.hasVoicePackFor(lang.code)) {
+                        wavePreview.startAnimating(intense = true)
+                        announcer.speakPreview(
+                            text = buildCurrentSamplePhrase(lang),
+                            languageCode = lang.code,
+                            englishFallbackText = buildCurrentSamplePhrase(Language.ENGLISH),
+                            playChime = false
+                        ) {
+                            activity?.runOnUiThread { wavePreview.setIdle() }
+                        }
+                    }
                 }
             }
         }
@@ -307,12 +328,27 @@ class VoiceFragment : Fragment() {
 
     private fun buildCurrentSamplePhrase(lang: Language): String {
         val mgr = LanguageManager().apply { setLanguage(lang) }
-        val sampleSender = if (prefs.isAnnounceSenderEnabled()) getString(R.string.voice_sample_sender) else ""
+        val sampleSender = if (prefs.isAnnounceSenderEnabled()) sampleSenderForLanguage(lang) else ""
         val appName = mgr.getAppNameInCurrentLanguage("PHONEPE")
-        return if (prefs.getAnnouncementMode() == AnnouncementMode.DEBIT_ONLY) {
+        val base = if (prefs.getAnnouncementMode() == AnnouncementMode.DEBIT_ONLY) {
             mgr.formatDebitAnnouncement(50000L, appName, sampleSender)
         } else {
             mgr.formatAnnouncement(50000L, appName, sampleSender)
         }
+        val shopPrefix = prefs.getCustomShopName()
+        return if (shopPrefix.isNotBlank() && prefs.getAnnouncementMode() != AnnouncementMode.DEBIT_ONLY) {
+            "$shopPrefix. $base"
+        } else {
+            base
+        }
+    }
+
+    private fun sampleSenderForLanguage(lang: Language): String = when (lang) {
+        Language.ENGLISH -> "Rahul Sharma"
+        Language.HINDI, Language.MARATHI -> "राहुल शर्मा"
+        Language.GUJARATI -> "રાહુલ શર્મા"
+        Language.BENGALI -> "রাহুল শর্মা"
+        Language.KANNADA -> "ರಾಹುಲ್ ಶರ್ಮಾ"
+        Language.TELUGU -> "రాహుల్ శర్మ"
     }
 }

@@ -83,6 +83,12 @@ class SpeechEngine(private val context: Context) {
     fun hasVoicePackFor(languageCode: String): Boolean =
         neuralVoiceEngine.hasVoicePackFor(languageCode)
 
+    fun preloadVoice(languageCode: String) {
+        if (!isReleased) {
+            neuralVoiceEngine.preloadVoice(languageCode)
+        }
+    }
+
     fun announcePayment(
         announcement: String,
         language: String = Language.ENGLISH.code,
@@ -215,23 +221,18 @@ class SpeechEngine(private val context: Context) {
                     } else {
                         val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language)
                         val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
-
-                        // Guard: NEVER feed Indic script into English KittenTTS (produces space-only hiss!)
-                        val textIsSafeForLang = !(effectiveLang == Language.ENGLISH.code && PhoneticG2p.containsIndicScript(task.text))
-                        if (textIsSafeForLang) {
-                            neuralVoiceEngine.synthesizeAndPlay(
-                                text = task.text,
-                                languageCode = effectiveLang,
-                                speed = speechRate,
-                                volume = playbackGain,
-                                audioAttributes = speechAudioAttributes,
-                                speakerKey = task.speakerKey,
-                                chime = effectiveChime,
-                                utteranceId = task.id
-                            )
-                        } else if (effectiveChime != ChimeSound.NONE) {
-                            chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
-                        }
+                        // PhoneticG2p now universally transliterates embedded Indic names into Roman/Misaki
+                        // for English and across all Indian scripts for regional voices — zero dropped names!
+                        neuralVoiceEngine.synthesizeAndPlay(
+                            text = task.text,
+                            languageCode = effectiveLang,
+                            speed = speechRate,
+                            volume = playbackGain,
+                            audioAttributes = speechAudioAttributes,
+                            speakerKey = task.speakerKey,
+                            chime = effectiveChime,
+                            utteranceId = task.id
+                        )
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Neural voice playback error", e)

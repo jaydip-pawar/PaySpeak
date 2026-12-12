@@ -334,6 +334,20 @@
     <string name="support_whatsapp_prefill">Hi PaySpeak Support</string>
     <string name="onboarding_play_pause_cd">Play or pause guide video</string>
     <string name="onboarding_mute_cd">Mute or unmute guide video</string>
+    <string name="voice_style_classic">Classic</string>
+    <string name="voice_style_deep">Deep</string>
+    <string name="voice_style_bright">Bright</string>
+    <string name="voice_style_soundbox">Loud Box</string>
+    <string name="settings_min_amount_title">Minimum amount to speak</string>
+    <string name="settings_min_amount_all">All payments</string>
+    <string name="settings_min_amount_above">₹%1$d &amp; above</string>
+    <string name="settings_shop_name_title">Shop name in alerts</string>
+    <string name="settings_shop_name_none">Not set</string>
+    <string name="settings_shop_name_hint">e.g. Shree Ganesh Stores</string>
+    <string name="settings_shop_name_desc">Optional business name spoken before every received payment alert.</string>
+    <string name="settings_save">Save</string>
+    <string name="home_speak_today_cd">Speak today\'s total aloud</string>
+    <string name="pro_all_unlocked_banner">All Pro features are unlocked for you right now!</string>
 
     <string name="cancel">Cancel</string>
 </resources>

@@ -319,6 +319,20 @@
     <string name="support_whatsapp_prefill">નમસ્તે PaySpeak મદદ</string>
     <string name="onboarding_play_pause_cd">ગાઇડ વિડિઓ ચલાવો અથવા રોકો</string>
     <string name="onboarding_mute_cd">વિડિઓનો અવાજ બંધ કે ચાલુ કરો</string>
+    <string name="voice_style_classic">ક્લાસિક</string>
+    <string name="voice_style_deep">ઘેરો</string>
+    <string name="voice_style_bright">સ્પષ્ટ</string>
+    <string name="voice_style_soundbox">લાઉડ બોક્સ</string>
+    <string name="settings_min_amount_title">બોલવા માટે લઘુતમ રકમ</string>
+    <string name="settings_min_amount_all">બધા પેમેન્ટ</string>
+    <string name="settings_min_amount_above">₹%1$d અને વધુ</string>
+    <string name="settings_shop_name_title">એલર્ટમાં દુકાનનું નામ</string>
+    <string name="settings_shop_name_none">સેટ નથી</string>
+    <string name="settings_shop_name_hint">દા.ત. શ્રી ગણેશ સ્ટોર્સ</string>
+    <string name="settings_shop_name_desc">દરેક મળેલા પેમેન્ટ એલર્ટ પહેલા બોલાતું વૈકલ્પિક દુકાનનું નામ.</string>
+    <string name="settings_save">સાચવો</string>
+    <string name="home_speak_today_cd">આજનો કુલ હિસાબ મોટેથી સાંભળો</string>
+    <string name="pro_all_unlocked_banner">બધી પ્રો સુવિધાઓ હાલમાં તમારા માટે મફત ખુલ્લી છે!</string>
 
     <string name="cancel">રદ કરો</string>
 </resources>

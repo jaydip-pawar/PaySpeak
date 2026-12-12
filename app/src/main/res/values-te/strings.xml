@@ -319,6 +319,20 @@
     <string name="support_whatsapp_prefill">నమస్కారం PaySpeak సహాయం</string>
     <string name="onboarding_play_pause_cd">గైడ్ వీడియో ప్లే లేదా పాజ్ చేయండి</string>
     <string name="onboarding_mute_cd">వీడియో శబ్దం మ్యూట్ లేదా ఆన్ చేయండి</string>
+    <string name="voice_style_classic">క్లాసిక్</string>
+    <string name="voice_style_deep">గంభీరమైన</string>
+    <string name="voice_style_bright">స్పష్టమైన</string>
+    <string name="voice_style_soundbox">లౌడ్ బాక్స్</string>
+    <string name="settings_min_amount_title">చెప్పే కనీస మొత్తం</string>
+    <string name="settings_min_amount_all">అన్ని చెల్లింపులు</string>
+    <string name="settings_min_amount_above">₹%1$d మరియు పైన</string>
+    <string name="settings_shop_name_title">అలర్ట్‌లో షాప్ పేరు</string>
+    <string name="settings_shop_name_none">సెట్ చేయలేదు</string>
+    <string name="settings_shop_name_hint">ఉదా. శ్రీ గణేష్ స్టోర్స్</string>
+    <string name="settings_shop_name_desc">ప్రతి అందుకున్న పేమెంట్ అలర్ట్ ముందు చెప్పే ఐచ్ఛిక షాప్ పేరు.</string>
+    <string name="settings_save">సేవ్ చేయి</string>
+    <string name="home_speak_today_cd">ఈరోజు మొత్తం గట్టిగా వినండి</string>
+    <string name="pro_all_unlocked_banner">అన్ని ప్రో ఫీచర్లు ఇప్పుడు మీ కోసం ఉచితంగా తెరిచి ఉన్నాయి!</string>
 
     <string name="cancel">రద్దు చేయి</string>
 </resources>

@@ -145,6 +145,22 @@ class SettingsHomeFragment : Fragment() {
             ) {
                 showQuietHoursSheet()
             }
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_receipt_long,
+                title = getString(R.string.settings_min_amount_title),
+                trailingText = minAmountLabel()
+            ) {
+                showMinAmountPicker()
+            }
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_soundwave_brand,
+                title = getString(R.string.settings_shop_name_title),
+                trailingText = prefs.getCustomShopName().ifBlank { getString(R.string.settings_shop_name_none) }
+            ) {
+                showShopNameDialog()
+            }
         })
 
         // 2. PROTECTION & RELIABILITY
@@ -269,7 +285,8 @@ class SettingsHomeFragment : Fragment() {
         val card = MaterialCardView(requireContext()).apply {
             radius = 22f * dp
             cardElevation = 1f * dp
-            strokeWidth = 0
+            strokeWidth = (1 * dp).toInt()
+            strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -387,6 +404,60 @@ class SettingsHomeFragment : Fragment() {
     private fun quietHoursLabel(): String {
         if (!prefs.isQuietHoursEnabled()) return getString(R.string.chime_none)
         return "${formatMinutes(prefs.getQuietHoursStartMinutes())}–${formatMinutes(prefs.getQuietHoursEndMinutes())}"
+    }
+
+    private fun minAmountLabel(): String {
+        val minRs = prefs.getMinAnnouncementAmountRupees()
+        return if (minRs <= 0) getString(R.string.settings_min_amount_all)
+        else getString(R.string.settings_min_amount_above, minRs)
+    }
+
+    private fun showMinAmountPicker() {
+        val values = intArrayOf(0, 10, 50, 100, 500)
+        val labels = values.map { v ->
+            if (v == 0) getString(R.string.settings_min_amount_all)
+            else getString(R.string.settings_min_amount_above, v)
+        }.toTypedArray()
+        val curIdx = values.indexOf(prefs.getMinAnnouncementAmountRupees()).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_min_amount_title)
+            .setSingleChoiceItems(labels, curIdx) { dialog, which ->
+                prefs.setMinAnnouncementAmountRupees(values[which])
+                rebuildMenu()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showShopNameDialog() {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((22 * dp).toInt(), (12 * dp).toInt(), (22 * dp).toInt(), (4 * dp).toInt())
+        }
+        container.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_shop_name_desc)
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            setPadding(0, 0, 0, (12 * dp).toInt())
+        })
+        val edit = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.settings_shop_name_hint)
+            setText(prefs.getCustomShopName())
+            maxLines = 1
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        }
+        container.addView(edit)
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_shop_name_title)
+            .setView(container)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.settings_save) { _, _ ->
+                prefs.setCustomShopName(edit.text?.toString().orEmpty())
+                rebuildMenu()
+            }
+            .show()
     }
 
     private fun formatMinutes(totalMin: Int): String =
