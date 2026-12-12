@@ -26,11 +26,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val customApiUrl = (project.findProperty("PAYSPEAK_API_URL") as String?)?.trim()?.trimEnd('/')
-        val debugApiUrl = customApiUrl ?: "http://127.0.0.1:8000"
-        val releaseApiUrl = customApiUrl ?: "https://api.payspeak.app"
-        buildConfigField("String", "API_BASE_URL", "\"$releaseApiUrl\"")
-        buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$releaseApiUrl/models\"")
-        manifestPlaceholders["debugApiUrl"] = debugApiUrl
+        val defaultCloudflareUrl = "https://payspeak-api.payspeak-in.workers.dev"
+        val apiUrl = customApiUrl ?: defaultCloudflareUrl
+        buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
+        buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$apiUrl/models\"")
     }
 
     buildFeatures {
@@ -56,7 +55,7 @@ android {
     buildTypes {
         debug {
             val customApiUrl = (project.findProperty("PAYSPEAK_API_URL") as String?)?.trim()?.trimEnd('/')
-            val debugApiUrl = customApiUrl ?: "http://127.0.0.1:8000"
+            val debugApiUrl = customApiUrl ?: "https://payspeak-api.payspeak-in.workers.dev"
             buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
             buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$debugApiUrl/models\"")
         }

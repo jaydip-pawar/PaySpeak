@@ -154,7 +154,25 @@ def instantiate_template(
     return {"text": final_text, "intent": intent_id, "spans": spans}
 
 
-def load_approved_reports(db_path: Optional[Path]) -> List[Dict[str, Any]]:
+def load_approved_reports(
+    db_path: Optional[Path],
+    cloudflare_url: Optional[str] = None,
+    cloudflare_admin_key: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    if cloudflare_url:
+        import urllib.request
+
+        endpoint = f"{cloudflare_url.rstrip('/')}/admin/reports/export"
+        req = urllib.request.Request(
+            endpoint,
+            headers={
+                "X-Admin-Key": cloudflare_admin_key or "",
+                "User-Agent": "PaySpeak-Pipeline/1.0",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return list(data.get("reports", []))
     if db_path is None or not db_path.is_file():
         return []
     conn = sqlite3.connect(str(db_path))
@@ -257,6 +275,8 @@ def publish_to_live(stage_dir: Path, live_dir: Path, version: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db-path", type=Path, default=None)
+    parser.add_argument("--cloudflare-url", type=str, default=None)
+    parser.add_argument("--cloudflare-admin-key", type=str, default=None)
     parser.add_argument("--version", type=str, default="v5")
     parser.add_argument("--base-samples", type=int, default=54000)
     parser.add_argument("--epochs", type=int, default=12)
@@ -277,7 +297,11 @@ def main() -> None:
     )
 
     # 2. Load & synthetically amplify approved user feedback reports
-    reports = load_approved_reports(args.db_path)
+    reports = load_approved_reports(
+        args.db_path,
+        cloudflare_url=args.cloudflare_url,
+        cloudflare_admin_key=args.cloudflare_admin_key,
+    )
     extra_train, extra_val, extra_hard = expand_feedback_reports(reports)
     if reports:
         print(

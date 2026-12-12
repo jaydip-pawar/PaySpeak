@@ -29,10 +29,11 @@ backend/.venv/
 backend/data/
 backend/releases/
 
-# Local release signing secrets
+# Local release signing & Cloudflare admin secrets
 keystore.properties
 *.jks
 *.keystore
+cloudflare-worker/.env*
 
 
 
