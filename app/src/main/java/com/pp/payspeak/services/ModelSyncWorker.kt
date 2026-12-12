@@ -11,10 +11,12 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.ml.OnnxPaymentNerEngine
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.PreferenceManager
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "ModelSyncWorker"
@@ -35,7 +37,24 @@ class ModelSyncWorker(
             OnnxPaymentNerEngine.getInstance(applicationContext).reload()
             DebugLogger.logServiceStart("ModelSyncWorker:UPDATED_${manager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)}")
         }
-        return if (manager.isInstalled(ModelCatalog.NER_PAYMENT_ID)) {
+
+        // Also auto-download the user's preferred regional voice pack if they completed onboarding offline.
+        val preferredLang = PreferenceManager(applicationContext).getLanguage()
+        val voicePack = if (preferredLang != Language.ENGLISH) {
+            ModelCatalog.voicePackForLanguage(preferredLang.code)
+        } else {
+            null
+        }
+        var voiceReady = true
+        if (voicePack != null && !manager.isInstalled(voicePack.id)) {
+            voiceReady = manager.downloadArtifact(voicePack.id)
+            if (voiceReady) {
+                PaymentAnnouncerController.getInstance(applicationContext).warmUp()
+                DebugLogger.logServiceStart("ModelSyncWorker:VOICE_SYNCED_${preferredLang.code}")
+            }
+        }
+
+        return if (manager.isInstalled(ModelCatalog.NER_PAYMENT_ID) && voiceReady) {
             Result.success()
         } else {
             Result.retry()

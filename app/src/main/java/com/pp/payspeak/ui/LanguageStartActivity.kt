@@ -90,11 +90,13 @@ class LanguageStartActivity : AppCompatActivity() {
             prefs.setLanguageSelected(true)
             prefs.setLanguage(selectedLanguage)
 
-            // Prefetch regional voice pack on process-wide scope so finish() NEVER cancels download
+            // Prefetch regional voice pack on process-wide scope so finish() NEVER cancels download,
+            // and schedule network-constrained WorkManager fallback in case the user is currently offline.
             val dm = ModelDownloadManager.getInstance(applicationContext)
             val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
             if (pack != null && selectedLanguage != Language.ENGLISH && !dm.isInstalled(pack.id)) {
                 dm.enqueueDownload(pack.id)
+                com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
             }
 
             // Switch App UI Locale cleanly before launching Onboarding
