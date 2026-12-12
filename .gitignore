@@ -25,6 +25,7 @@ ml/**/.venv/
 ml/**/data/
 ml/**/dist/
 ml/**/cache/
+ml/videos/assets/
 backend/.venv/
 backend/data/
 backend/releases/

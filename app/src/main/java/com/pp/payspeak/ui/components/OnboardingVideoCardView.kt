@@ -66,6 +66,22 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private var onSpeakNarration: (() -> Unit)? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val exoProgressTicker = object : Runnable {
+        override fun run() {
+            val exo = exoPlayer ?: return
+            if (playerView.visibility != View.VISIBLE) return
+            val dur = exo.duration
+            val pos = exo.currentPosition
+            if (dur > 0L) {
+                val pct = ((pos * 100L) / dur).toInt().coerceIn(0, 100)
+                progressBar.progress = pct
+                val posSec = (pos / 1000L).toInt().coerceAtLeast(0)
+                val durSec = (dur / 1000L).toInt().coerceAtLeast(1)
+                tvTimer.text = String.format("%d:%02d / %d:%02d", posSec / 60, posSec % 60, durSec / 60, durSec % 60)
+            }
+            mainHandler.postDelayed(this, 250L)
+        }
+    }
     private val fallbackTicker = object : Runnable {
         override fun run() {
             if (!isPlayingFallback || fallbackCaptions.isEmpty()) return
@@ -227,14 +243,19 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 override fun onRenderedFirstFrame() {
                     stopFallbackTicker()
                     posterView.visibility = View.GONE
+                    tvCaption.visibility = View.GONE
                     playerView.visibility = View.VISIBLE
                     btnPlayPause.setImageResource(R.drawable.ic_pause)
+                    mainHandler.removeCallbacks(exoProgressTicker)
+                    mainHandler.post(exoProgressTicker)
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
                     // Clean zero-error fallback to animated presenter + regional captions
+                    mainHandler.removeCallbacks(exoProgressTicker)
                     playerView.visibility = View.INVISIBLE
                     posterView.visibility = View.VISIBLE
+                    tvCaption.visibility = View.VISIBLE
                     startFallbackMode(autoSpeak = false)
                 }
             })
@@ -303,11 +324,13 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
     fun pausePlayback() {
         exoPlayer?.pause()
+        mainHandler.removeCallbacks(exoProgressTicker)
         stopFallbackTicker()
         btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
     }
 
     fun releasePlayer() {
+        mainHandler.removeCallbacks(exoProgressTicker)
         stopFallbackTicker()
         exoPlayer?.release()
         exoPlayer = null
