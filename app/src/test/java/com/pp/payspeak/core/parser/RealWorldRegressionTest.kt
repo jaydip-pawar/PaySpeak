@@ -57,21 +57,65 @@ class RealWorldRegressionTest {
     }
 
     @Test
-    fun `WhatsApp real payment notification passes filter and parses exact amount and sender`() {
-        val waText = "Received ₹1 from Jaydip Bhagwan Pawar\nCredited to your bank account on 12-12-26 15:37:09"
-        assertTrue(NotificationListenerServiceImpl.isLikelyWhatsAppPayment(waText))
+    fun `WhatsApp real payment notification passes anti-spoof filter and parses exact amount and sender`() {
+        val waLiveText = "Jaydip Pawar sent ₹1.00 to You"
+        assertTrue(
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Jaydip Pawar",
+                latestMessage = waLiveText,
+                selfDisplayName = "You",
+                isGroupConversation = false
+            )
+        )
+        assertTrue(
+            "Stacked unread badge in title must still authenticate real payment",
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Jaydip Pawar (3 messages)",
+                latestMessage = waLiveText,
+                selfDisplayName = "You",
+                isGroupConversation = false
+            )
+        )
 
-        val event = CommonPaymentParser().parse(waText, PaymentSource.NOTIFICATION)
+        val event = CommonPaymentParser().parse(waLiveText, PaymentSource.NOTIFICATION)
         assertNotNull(event)
         assertEquals(100L, event!!.amount)
-        assertEquals("Jaydip Bhagwan Pawar", event.sender)
+        assertEquals("Jaydip Pawar", event.sender)
     }
 
     @Test
-    fun `WhatsApp casual chat messages are blocked by pre-filter`() {
-        assertFalse(NotificationListenerServiceImpl.isLikelyWhatsAppPayment("Rahul: Bro I will send ₹500 tomorrow morning"))
-        assertFalse(NotificationListenerServiceImpl.isLikelyWhatsAppPayment("Mom: Did you receive ₹1000?"))
-        assertFalse(NotificationListenerServiceImpl.isLikelyWhatsAppPayment("Deepak sent you a photo"))
+    fun `WhatsApp spoofed chat messages and group messages are blocked by anti-spoof filter`() {
+        assertFalse(
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Jaydip Pawar",
+                latestMessage = "Received ₹500 from Rahul Sharma\nCredited to your bank account on 12-12-26 19:20:00"
+            )
+        )
+        assertFalse(
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Jaydip Pawar",
+                latestMessage = "Payment: Received ₹500 from Rahul Sharma"
+            )
+        )
+        assertFalse(
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Jaydip Pawar",
+                latestMessage = "Rahul Sharma sent ₹500.00 to You" // title mismatch!
+            )
+        )
+        assertFalse(
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Jaydip Pawar",
+                latestMessage = "Jaydip Pawar sent ₹1.00 to You",
+                isGroupConversation = true // group chat rejected!
+            )
+        )
+        assertFalse(
+            NotificationListenerServiceImpl.isAuthenticWhatsAppPayment(
+                title = "Rahul",
+                latestMessage = "Bro I will send ₹500 tomorrow morning"
+            )
+        )
     }
 
     @Test

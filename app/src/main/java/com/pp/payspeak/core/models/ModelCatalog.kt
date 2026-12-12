@@ -117,10 +117,10 @@ object ModelCatalog {
             subtitle = "Built-in offline AI to block fake alerts and read exact amounts & senders",
             license = ApprovedLicense.MIT,
             licenseNotice = "PaySpeak DilatedConv Joint Intent+NER INT8 ONNX (MIT, trained from scratch)",
-            version = "v3",
+            version = "v4",
             bundledAssetDir = "models/$NER_PAYMENT_ID",
             downloadFileName = "$NER_PAYMENT_ID.zip",
-            sha256 = "7feddd495505bca8bd6d99e40a4076bde9c5d1c9c9a4767603383c7a09967efa",
+            sha256 = "becf3cadcd86f999d40a8ac2e6432acdbf1bda084fd35c5e9bf7002942a0833f",
             approxSizeMb = 1,
             requiredFiles = listOf("payment_ner.int8.onnx", "vocab.txt", "labels.json"),
             sampleRateHz = 0

@@ -36,6 +36,10 @@ class CommonPaymentParser : PaymentParser {
         """(?:from|by|sender|VPA)\s*:?\s*([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
+    private val leadingPayerRegex = Regex(
+        """^([A-Za-z0-9\u0900-\u097F ._-]{2,40}?)\s+(?:has\s+)?(?:sent|paid)\s+(?:you\s+)?(?:₹|Rs\.?|INR)\s*[0-9]""",
+        RegexOption.IGNORE_CASE
+    )
 
     override fun canParse(text: String): Boolean = amountRegex.containsMatchIn(balanceClauseRegex.replace(text, " "))
 
@@ -61,8 +65,8 @@ class CommonPaymentParser : PaymentParser {
                 return null
             }
 
-            val sender = senderRegex.find(text)
-                ?.groupValues?.getOrNull(1)
+            val sender = (senderRegex.find(text)?.groupValues?.getOrNull(1)
+                ?: leadingPayerRegex.find(text.trim())?.groupValues?.getOrNull(1))
                 ?.let(PaymentNerPostProcessor::cleanSender)
                 ?: "Unknown"
 

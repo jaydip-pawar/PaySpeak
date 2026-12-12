@@ -199,23 +199,20 @@ def make_credit(rng: random.Random) -> dict:
             _span_of(text, utr, "UTR", text.find("UPI:")),
         ]
     elif t in (2, 3):
-        # REAL WhatsApp Pay Android notification (multi-line & joined variants!)
-        sep = rng.choice(["\n", " "])
-        prefix = rng.choice(["", f"{sender}{sep}", f"WhatsApp{sep}", f"WhatsApp: ", f"Payment received{sep}"])
-        text = f"{prefix}Received {curr}{amt} from {sender}{sep}Credited to your bank account on {dt} {tm}"
-        amt_start = text.find("Received")
-        snd_start = text.find("from ", amt_start)
+        # REAL live Android 16 WhatsApp Pay notification: "<Sender> sent ₹1.00 to You"
+        text = f"{sender} sent {curr}{amt} to You"
         spans += [
-            _span_of(text, amt, "AMOUNT", amt_start),
-            _span_of(text, sender, "SENDER", snd_start),
+            _span_of(text, sender, "SENDER"),
+            _span_of(text, amt, "AMOUNT", text.find("sent")),
         ]
-        if "WhatsApp" in text:
-            spans.append(_span_of(text, "WhatsApp", "APP"))
     elif t == 4:
-        # WhatsApp Pay variant 2
+        # WhatsApp Pay multi-line / system variant
         sep = rng.choice(["\n", " "])
-        text = f"Received {curr}{amt}{sep}{curr}{amt} credited to your bank account from {sender}. Tap to view details."
-        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, sender, "SENDER")]
+        text = f"Received {curr}{amt} from {sender}{sep}Credited to your bank account on {dt} {tm}"
+        spans += [
+            _span_of(text, amt, "AMOUNT"),
+            _span_of(text, sender, "SENDER", text.find("from ")),
+        ]
     elif t == 5:
         # WhatsApp Pay variant 3
         text = f"WhatsApp Payment received: {curr}{amt} from {sender}"
@@ -416,6 +413,8 @@ def make_debit(rng: random.Random) -> dict:
         f"{curr}{amt} paid to {rcpt} — Paid with {bank}",
         f"You have paid {curr}{amt} to {rcpt} on {dt}",
         f"You sent {curr}{amt} to {rcpt} via {app}",
+        f"You sent {curr}{amt} to {rcpt}",
+        f"{_rand_name(rng)} sent {curr}{amt} to {rcpt}",
         f"Sent {curr}{amt} from your account to {rcpt} on {app}",
         # Card spend, ATM, SIP, Recharge, Standing Instruction (from umber & indian-bank-sms-parser)
         f"{curr}{amt} spent on {bank} Card {acct} at {rcpt} on {dt}. Avl Lmt: Rs {bal}.",
@@ -580,22 +579,20 @@ def build_hard_test_suite() -> list[dict]:
             "expected_sender": "Jaydip Bhagwan",
         },
         {
+            "text": "Jaydip Pawar sent ₹1.00 to You",
+            "intent": 0,
+            "expected_amount": 100,
+            "expected_sender": "Jaydip Pawar",
+        },
+        {
             "text": "Received ₹1 from Jaydip Bhagwan Pawar\nCredited to your bank account on 12-12-26 15:37:09",
             "intent": 0,
             "expected_amount": 100,
             "expected_sender": "Jaydip Bhagwan Pawar",
         },
         {
-            "text": "Jaydip Bhagwan Pawar\nReceived ₹1 from Jaydip Bhagwan Pawar\nCredited to your bank account on 12-12-26 15:37:09",
-            "intent": 0,
-            "expected_amount": 100,
-            "expected_sender": "Jaydip Bhagwan Pawar",
-        },
-        {
-            "text": "WhatsApp\nReceived ₹1 from Jaydip Bhagwan Pawar\nCredited to your bank account on 12-12-26 15:37:09",
-            "intent": 0,
-            "expected_amount": 100,
-            "expected_sender": "Jaydip Bhagwan Pawar",
+            "text": "You sent ₹500.00 to Jaydip Pawar",
+            "intent": 1,
         },
         # === REAL-WORLD GENUINE CREDITS (ALL BANKS & APPS) ===
         {"text": "Google Pay: Received ₹450 from Suresh Kirana", "intent": 0, "expected_amount": 45000, "expected_sender": "Suresh Kirana"},

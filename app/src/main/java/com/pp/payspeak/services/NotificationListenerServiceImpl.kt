@@ -1,6 +1,7 @@
 package com.pp.payspeak.services
 
 import android.app.Notification
+import android.app.Person
 import android.content.ComponentName
 import android.os.Build
 import android.os.Bundle
@@ -62,16 +63,51 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val notification = sbn.notification ?: return
             // Skip group summary wrappers ("2 new messages") and ongoing service banners
             val flags = notification.flags
-            if ((flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
-            if ((flags and Notification.FLAG_ONGOING_EVENT) != 0) return
-
-            val text = extractNotificationText(notification)
-            if (text.isEmpty()) return
-
-            if (appHint == PaymentApp.WHATSAPP && !isLikelyWhatsAppPayment(text)) {
+            val channelId = notification.channelId ?: "none"
+            val extrasKeys = notification.extras?.keySet()?.sorted()?.joinToString(",") ?: ""
+            if ((flags and Notification.FLAG_GROUP_SUMMARY) != 0) {
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_group_summary ch=$channelId flags=$flags")
+                return
+            }
+            if ((flags and Notification.FLAG_ONGOING_EVENT) != 0) {
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_ongoing ch=$channelId flags=$flags")
                 return
             }
 
+            val latestMessage = extractLatestMessage(notification)
+            val latestLine = latestMessage.text
+            val title = notification.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+            val resolvedSenderTitle = latestMessage.senderName?.takeIf { it.isNotBlank() } ?: title
+            val selfName = extractSelfDisplayName(notification.extras)
+            val isGroup = notification.extras?.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false) ?: false
+
+            val text = if (appHint == PaymentApp.WHATSAPP) latestLine else extractNotificationText(notification)
+            if (text.isEmpty()) {
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_empty ch=$channelId keys=$extrasKeys")
+                return
+            }
+
+            val isWhatsAppAuthentic = if (appHint == PaymentApp.WHATSAPP) {
+                isAuthenticWhatsAppPayment(resolvedSenderTitle, latestLine, selfName, isGroup) ||
+                    (resolvedSenderTitle != title && title.isNotBlank() &&
+                        isAuthenticWhatsAppPayment(title, latestLine, selfName, isGroup))
+            } else {
+                true
+            }
+            if (appHint == PaymentApp.WHATSAPP && !isWhatsAppAuthentic) {
+                DebugLogger.logParserDecision(
+                    "NOTIF:WHATSAPP",
+                    false,
+                    "skip_whatsapp_filter ch=$channelId flags=$flags cat=${notification.category} isGroup=$isGroup textLen=${latestLine.length}"
+                )
+                return
+            }
+
+            DebugLogger.logParserDecision(
+                "NOTIF:${appHint.name}",
+                true,
+                "passed_prefilter ch=$channelId flags=$flags cat=${notification.category}"
+            )
             DebugLogger.logNotificationDetected(text.length, appHint.name)
 
             coroutineScope.launch {
@@ -105,6 +141,22 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {}
 
+    internal data class LatestMessage(
+        val text: String,
+        val senderName: String? = null
+    )
+
+    internal fun extractLatestMessage(notification: Notification): LatestMessage {
+        val extras = notification.extras ?: return LatestMessage("")
+        val messagingLatest = extractLatestMessagingStyleMessage(extras)
+        if (messagingLatest != null) return messagingLatest
+        val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
+        if (!bigText.isNullOrBlank()) return LatestMessage(bigText)
+        val mainText = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
+        if (!mainText.isNullOrBlank()) return LatestMessage(mainText)
+        return LatestMessage("")
+    }
+
     internal fun extractNotificationText(notification: Notification): String {
         val extras = notification.extras ?: return ""
         val parts = LinkedHashSet<String>()
@@ -132,27 +184,47 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         }
 
         // MessagingStyle messages (WhatsApp Pay notifications on Android 12-16)
-        val messages = extractMessagingStyleTexts(extras)
-        for (msg in messages) {
-            addIfNonBlank(msg)
-        }
+        extractLatestMessagingStyleMessage(extras)?.text?.let { addIfNonBlank(it) }
 
         return parts.joinToString("\n")
     }
 
     @Suppress("DEPRECATION")
-    private fun extractMessagingStyleTexts(extras: Bundle): List<String> {
-        val out = mutableListOf<String>()
+    private fun extractSelfDisplayName(extras: Bundle?): String {
+        if (extras == null) return "You"
+        val personName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            extras.getParcelable(Notification.EXTRA_MESSAGING_PERSON, Person::class.java)?.name?.toString()?.trim()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            extras.getParcelable<Person>(Notification.EXTRA_MESSAGING_PERSON)?.name?.toString()?.trim()
+        } else {
+            null
+        }
+        if (!personName.isNullOrBlank()) return personName
+        val legacy = extras.getCharSequence(Notification.EXTRA_SELF_DISPLAY_NAME)?.toString()?.trim()
+        return legacy?.takeIf { it.isNotEmpty() } ?: "You"
+    }
+
+    @Suppress("DEPRECATION")
+    private fun extractLatestMessagingStyleMessage(extras: Bundle): LatestMessage? {
         val rawArray = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             extras.getParcelableArray(Notification.EXTRA_MESSAGES, Bundle::class.java)
         } else {
             extras.getParcelableArray(Notification.EXTRA_MESSAGES)
-        } ?: return out
+        } ?: return null
 
         // Only inspect the most recent message in the MessagingStyle bundle so old chat lines don't re-trigger
-        val latest = rawArray.lastOrNull() as? Bundle ?: return out
-        latest.getCharSequence("text")?.toString()?.trim()?.takeIf { it.isNotBlank() }?.let { out.add(it) }
-        return out
+        val latest = rawArray.lastOrNull() as? Bundle ?: return null
+        val text = latest.getCharSequence("text")?.toString()?.trim()?.takeIf { it.isNotBlank() } ?: return null
+        val personName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            latest.getParcelable("sender_person", Person::class.java)?.name?.toString()?.trim()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            latest.getParcelable<Person>("sender_person")?.name?.toString()?.trim()
+        } else {
+            null
+        }
+        val legacySender = latest.getCharSequence("sender")?.toString()?.trim()
+        val sender = personName?.takeIf { it.isNotBlank() } ?: legacySender?.takeIf { it.isNotBlank() }
+        return LatestMessage(text = text, senderName = sender)
     }
 
     override fun onDestroy() {
@@ -162,26 +234,61 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     }
 
     companion object {
-        private val WHATSAPP_CURRENCY_RE = Regex("""(?:₹|rs\.?|inr|rupees?)\s*\d|\d\s*(?:rs\.?|inr|rupees?)""", RegexOption.IGNORE_CASE)
-        private val WHATSAPP_CREDIT_RE = Regex(
-            """\b(?:received|credited\s+to\s+your\s+bank|credited|paid\s+you|sent\s+you|payment\s+received)\b|प्राप्त|जमा""",
-            RegexOption.IGNORE_CASE
-        )
-        private val WHATSAPP_CHAT_NOISE_RE = Regex(
-            """\?|\b(?:will\s+send|will\s+pay|will\s+transfer|tomorrow|later|did\s+you|please\s+send|send\s+me|photo|video|document|voice\s+message|sticker|gif|missed\s+voice|missed\s+video|calling)\b""",
-            RegexOption.IGNORE_CASE
-        )
+        private val AMOUNT_TOKEN_PATTERN = """(?:₹|Rs\.?|INR)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?"""
+        private val UNREAD_COUNT_SUFFIX_RE = Regex("""\s*\(\d+\s+messages?\)\s*$""", RegexOption.IGNORE_CASE)
 
         /**
-         * Accepts genuine WhatsApp Pay notifications such as:
-         * - "Received ₹1 from Jaydip Bhagwan Pawar\nCredited to your bank account on 12-12-26 15:37:09"
-         * - "Payment received: ₹500 from Rahul"
-         * - "Jaydip Bhagwan Pawar\nReceived ₹1 from Jaydip Bhagwan Pawar"
-         * while blocking casual WhatsApp chats ("Bro I will send ₹500 tomorrow", "Did you receive ₹1000?", photos).
+         * Strict anti-spoof validator for WhatsApp Pay notifications verified on Android 16:
+         *
+         * WhatsApp delivers real incoming UPI payments on `individual_chat_defaults_4` (`MessagingStyle`)
+         * with the exact anchored system-generated line:
+         *   `"<SavedContactTitle> sent ₹1.00 to You"`
+         * (matching `android.title` / `sender_person` at the start and `android.selfDisplayName` == `"You"` at the end).
+         *
+         * Rejects arbitrary spoofed chat messages such as:
+         * - `"Received ₹500 from Rahul Sharma\nCredited to your bank account..."`
+         * - `"Payment: Received ₹500 from Rahul Sharma"`
+         * - Group chat messages (`isGroup == true`)
+         * - Multi-line text or trailing chat commentary
          */
-        internal fun isLikelyWhatsAppPayment(text: String): Boolean {
-            if (WHATSAPP_CHAT_NOISE_RE.containsMatchIn(text)) return false
-            return WHATSAPP_CURRENCY_RE.containsMatchIn(text) && WHATSAPP_CREDIT_RE.containsMatchIn(text)
+        internal fun isAuthenticWhatsAppPayment(
+            title: String,
+            latestMessage: String,
+            selfDisplayName: String = "You",
+            isGroupConversation: Boolean = false
+        ): Boolean {
+            if (isGroupConversation) return false
+            val msg = latestMessage.trim()
+            if (msg.isEmpty() || '\n' in msg) return false
+            val cleanTitle = UNREAD_COUNT_SUFFIX_RE.replace(title.trim(), "").trim()
+            val cleanSelf = selfDisplayName.trim().ifEmpty { "You" }
+            val selfAlternation = if (cleanSelf == "You") {
+                Regex.escape("You")
+            } else {
+                "(?:${Regex.escape(cleanSelf)}|You)"
+            }
+
+            // 1. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You"
+            if (cleanTitle.isNotEmpty()) {
+                val exactSenderPattern = Regex(
+                    """^${Regex.escape(cleanTitle)}\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$selfAlternation$"""
+                )
+                if (exactSenderPattern.matches(msg)) return true
+            }
+
+            // 2. WhatsApp system notification (not from a chat contact): title == "WhatsApp" / "WhatsApp Payments"
+            if (cleanTitle.equals("WhatsApp", ignoreCase = true) ||
+                cleanTitle.equals("WhatsApp Payments", ignoreCase = true) ||
+                cleanTitle.equals("Payment received", ignoreCase = true)
+            ) {
+                val sysPattern = Regex(
+                    """^(?:Payment\s+received|Received)\s*:?\s*$AMOUNT_TOKEN_PATTERN(?:\s+from\s+.+)?$""",
+                    RegexOption.IGNORE_CASE
+                )
+                if (sysPattern.matches(msg)) return true
+            }
+
+            return false
         }
     }
 }
