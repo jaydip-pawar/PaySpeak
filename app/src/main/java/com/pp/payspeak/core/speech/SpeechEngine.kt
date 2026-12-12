@@ -168,7 +168,8 @@ class SpeechEngine(private val context: Context) {
         val utteranceId = "payspeak_utt_${task.id}"
 
         try {
-            applyConfiguredVolume()
+            val streamVolumeApplied = applyConfiguredVolume()
+            val playbackGain = if (streamVolumeApplied) 1.0f else volume.coerceIn(0.0f, 1.0f)
             runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 2_000L) }
             requestAudioFocus()
             scheduleWatchdog(utteranceId)
@@ -179,26 +180,26 @@ class SpeechEngine(private val context: Context) {
                         text = task.text,
                         languageCode = task.language,
                         speed = speechRate,
-                        volume = volume,
+                        volume = playbackGain,
                         audioAttributes = speechAudioAttributes
                     )
                     if (spoken) {
                         completeTask(utteranceId)
                     } else {
-                        speakWithSystemTts(task, utteranceId)
+                        speakWithSystemTts(task, utteranceId, playbackGain)
                     }
                 }
                 return
             }
 
-            speakWithSystemTts(task, utteranceId)
+            speakWithSystemTts(task, utteranceId, playbackGain)
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error announcing payment", e)
             completeTask(utteranceId)
         }
     }
 
-    private fun speakWithSystemTts(task: SpeechTask, utteranceId: String) {
+    private fun speakWithSystemTts(task: SpeechTask, utteranceId: String, playbackGain: Float) {
         try {
             val locale = when (task.language) {
                 "hi" -> Locale.forLanguageTag("hi-IN")
@@ -211,19 +212,33 @@ class SpeechEngine(private val context: Context) {
 
             val tts = textToSpeech
             if (tts == null || !isReady) {
-                DebugLogger.logError(TAG, "System TTS not ready at fallback speak time", null)
+                // Re-queue if system TTS is still warming up so cold-boot announcements are never lost
+                synchronized(initLock) {
+                    if (!isReady) {
+                        pendingBeforeReady.offer(task)
+                        activeTask = null
+                        cancelWatchdog()
+                        isSpeaking.set(false)
+                        restoreVolume()
+                        abandonAudioFocus()
+                        safeReleaseWakeLock()
+                        return
+                    }
+                }
+            }
+            val readyTts = textToSpeech ?: run {
                 completeTask(utteranceId)
                 return
             }
 
-            val langResult = tts.setLanguage(locale)
+            val langResult = readyTts.setLanguage(locale)
             if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.setLanguage(Locale.ENGLISH)
+                readyTts.setLanguage(Locale.ENGLISH)
             }
-            tts.setAudioAttributes(speechAudioAttributes)
-            tts.setPitch(pitch)
-            tts.setSpeechRate(speechRate)
-            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            readyTts.setAudioAttributes(speechAudioAttributes)
+            readyTts.setPitch(pitch)
+            readyTts.setSpeechRate(speechRate)
+            readyTts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
 
                 override fun onDone(id: String?) {
@@ -249,10 +264,10 @@ class SpeechEngine(private val context: Context) {
             val params = Bundle().apply {
                 putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
                 putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
-                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.coerceIn(0.0f, 1.0f))
+                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, playbackGain)
             }
 
-            val speakResult = tts.speak(task.text, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
+            val speakResult = readyTts.speak(task.text, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
             if (speakResult == TextToSpeech.ERROR) {
                 DebugLogger.logError(TAG, "tts.speak returned TextToSpeech.ERROR — recovering queue", null)
                 completeTask(utteranceId)
@@ -318,8 +333,8 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun applyConfiguredVolume() {
-        try {
+    private fun applyConfiguredVolume(): Boolean {
+        return try {
             val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
             val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             previousMusicVolume = current
@@ -327,8 +342,10 @@ class SpeechEngine(private val context: Context) {
             if (target != current) {
                 audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
             }
+            true
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error applying configured volume", e)
+            false
         }
     }
 

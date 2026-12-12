@@ -22,16 +22,14 @@
 
     <!-- Onboarding - Screen 2: How it Works -->
     <string name="onboarding_how_it_works_title">Smart payment detection</string>
-    <string name="onboarding_how_it_works_description">PaySpeak can detect payments from notifications, bank SMS, and accessibility support for better reliability.</string>
-    <string name="onboarding_how_it_works_hint">All permissions are optional. Notifications are recommended for the fastest detection, while SMS adds extra reliability.</string>
+    <string name="onboarding_how_it_works_description">PaySpeak detects payments instantly from app notifications, with bank SMS as an optional backup.</string>
+    <string name="onboarding_how_it_works_hint">Notifications are recommended for instant detection, while SMS adds extra backup reliability.</string>
     <string name="onboarding_badge_recommended">Recommended</string>
     <string name="onboarding_badge_optional">Optional</string>
     <string name="onboarding_method_notifications">Notifications</string>
     <string name="onboarding_method_notifications_desc">Fastest and recommended</string>
     <string name="onboarding_method_sms">SMS</string>
     <string name="onboarding_method_sms_desc">Detects bank transaction messages</string>
-    <string name="onboarding_method_accessibility">Accessibility</string>
-    <string name="onboarding_method_accessibility_desc">Adds extra support for some apps</string>
 
     <!-- Onboarding - Screen 3: Privacy -->
     <string name="onboarding_privacy_title">Private, simple, and in your control</string>
@@ -56,13 +54,9 @@
     <string name="setup_description">Choose how PaySpeak detects and announces payments. Enable only what you need.</string>
     <string name="setup_tip">You can start with just notifications and add more later.</string>
     <string name="setup_notification_access_title">Notification access</string>
-    <string name="setup_notification_access_desc">Detect payments from apps like GPay, PhonePe, and Paytm automatically.</string>
-    <string name="setup_post_notifications_title">Allow PaySpeak notifications</string>
-    <string name="setup_post_notifications_desc">Receive important alerts and voice announcement updates.</string>
+    <string name="setup_notification_access_desc">Detect payments from apps like GPay, PhonePe, Paytm, and WhatsApp automatically.</string>
     <string name="setup_sms_title">SMS access</string>
-    <string name="setup_sms_desc">Read bank SMS to detect payments when notifications are missed.</string>
-    <string name="setup_accessibility_title">Accessibility access</string>
-    <string name="setup_accessibility_desc">Adds support for detecting payments in apps that don\'t send clear notifications.</string>
+    <string name="setup_sms_desc">Read bank SMS to detect payments when app notifications are missed.</string>
     <string name="setup_background_title">Allow background activity</string>
     <string name="setup_background_desc">Keeps announcements working even when your phone is idle or screen is off.</string>
     <string name="setup_autostart_title">Keep app always active</string>
@@ -91,7 +85,6 @@
     <string name="home_status_subtitle_partial">%1$d of %2$d protections active</string>
     <string name="home_chip_notifications">Notifications</string>
     <string name="home_chip_sms">SMS</string>
-    <string name="home_chip_accessibility">Accessibility</string>
     <string name="home_action_required">ACTION REQUIRED</string>
     <string name="home_action_required_hint">Enable remaining permissions for best accuracy</string>
     <string name="home_fix_now">Fix now</string>
@@ -111,25 +104,17 @@
 
     <!-- Permission fix card titles and descriptions -->
     <string name="perm_fix_notif_access_title">Enable notification access</string>
-    <string name="perm_fix_notif_access_desc">Allow PaySpeak to read payment alerts from apps like GPay, PhonePe, and Paytm.</string>
-    <string name="perm_fix_post_notif_title">Enable app notifications</string>
-    <string name="perm_fix_post_notif_desc">Allow PaySpeak to send voice confirmations and important alerts.</string>
+    <string name="perm_fix_notif_access_desc">Allow PaySpeak to read payment alerts from apps like GPay, PhonePe, Paytm, and WhatsApp.</string>
     <string name="perm_fix_sms_title">Enable SMS access</string>
     <string name="perm_fix_sms_desc">Read bank messages to detect payments that may not appear in notifications.</string>
-    <string name="perm_fix_accessibility_title">Enable accessibility access</string>
-    <string name="perm_fix_accessibility_desc">Helps detect payments from apps that don\'t send proper notifications.</string>
     <string name="perm_fix_battery_title">Allow background activity</string>
     <string name="perm_fix_battery_desc">Prevent your device from stopping PaySpeak so announcements work reliably.</string>
 
     <!-- Home screen permission card titles and descriptions (consequence-focused) -->
     <string name="home_perm_notif_access_title">Notification access disabled</string>
-    <string name="home_perm_notif_access_desc">You may miss instant payment alerts from apps like GPay and PhonePe.</string>
-    <string name="home_perm_post_notif_title">App notifications turned off</string>
-    <string name="home_perm_post_notif_desc">You won\'t hear confirmations or important alerts from PaySpeak.</string>
+    <string name="home_perm_notif_access_desc">You may miss instant payment alerts from apps like GPay, PhonePe, and WhatsApp.</string>
     <string name="home_perm_sms_title">SMS access not enabled</string>
     <string name="home_perm_sms_desc">Some bank payments may not be detected if they don\'t send app notifications.</string>
-    <string name="home_perm_accessibility_title">Accessibility access off</string>
-    <string name="home_perm_accessibility_desc">Payment detection may be less reliable in some apps.</string>
     <string name="home_perm_battery_title">Background activity restricted</string>
     <string name="home_perm_battery_desc">Announcements may stop working when your screen is off.</string>
     <string name="home_perm_autostart_title">Autostart blocked by your device</string>
@@ -139,6 +124,7 @@
 
     <!-- Voice & Downloads Screen -->
     <string name="voice_section_language">Announcement language</string>
+    <string name="voice_section_language_hint">All 3 languages work right away. English includes PaySpeak\'s built-in offline HD voice; Hindi &amp; Marathi use your phone\'s voice unless you download an HD voice pack below.</string>
     <string name="lang_english">English</string>
     <string name="lang_hindi">हिंदी</string>
     <string name="lang_marathi">मराठी</string>
@@ -149,8 +135,8 @@
     <string name="voice_percent_format">%1$d%%</string>
     <string name="voice_test_button">Test Payment Announcement</string>
     <string name="voice_sample_sender">Rahul</string>
-    <string name="voice_packs_section_title">Offline voice packs</string>
-    <string name="voice_packs_section_desc">Works completely offline without relying on phone voice downloads.</string>
+    <string name="voice_packs_section_title">PaySpeak offline HD voices</string>
+    <string name="voice_packs_section_desc">Optional natural offline voices that work without depending on phone audio packs.</string>
     <string name="smart_detector_section_title">Smart payment detection</string>
     <string name="smart_detector_section_desc">Improves accuracy on bank alerts and blocks fake payment messages on your device.</string>
     <string name="pack_status_builtin">Included · Ready offline</string>

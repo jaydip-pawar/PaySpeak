@@ -24,12 +24,16 @@ python generate_dataset.py --out-dir ./data --samples 16000
 python train_compact_onnx.py --data-dir ./data --out-dir ./dist --epochs 16
 ```
 
-### Verified v1 Benchmarks (`onnxruntime 1.32.0`)
-- **INT8 Model Size:** `117.5 KB` (`98.1 KB` zipped) — bundled in `app/src/main/assets/models/ner_payment_intent_v1/`
-- **CPU Inference Latency:** `0.06–0.21 ms` per message
-- **Validation (2,400 samples):** `2400/2400` (`100.00%`) Intent accuracy, **0 false positives**, **0 false negatives**, `85531/85531` (`100.00%`) BIO token accuracy
-- **Hard Adversarial & Real-World Benchmark:** `33/33` passed (including currencyless SBI credits + `Avl Bal` traps, `"debited to VPA"` tiebreaks, Rummy/gaming bonus credits, future-tense cashback, UPI PIN collect scams, OTPs, e-mandates, reversed debits, and WhatsApp non-payment chats)
-- **Blind Zero-Shot Sanity Test (unseen names/merchants/scams):** `10/10` passed
+### Verified v3 Benchmarks (`onnxruntime 1.32.0`)
+- **Corpus:** `48,000` samples (`40,800` train / `7,200` val) synthesized from 7 MIT/Apache-2.0 open-source Indian SMS/UPI corpora (`umber`, `omoi-sms-parser`, `indian-bank-sms-parser`, `Expense_tracker`, `soundbox`, `hisab-kitab`, `UPIPaymentAlert`) covering 25+ Indian banks (including PNB `credited for ... thru UPI.AvlBal`, HDFC, SBI, ICICI, Axis, Kotak, IDFC FIRST, BOB, Canara, Union) and 17+ UPI/WhatsApp notification formats
+- **INT8 Model Size:** `252.1 KB` (`203.1 KB` zipped) — bundled in `app/src/main/assets/models/ner_payment_intent_v1/`
+- **CPU Inference Latency:** `0.07–0.32 ms` per message
+- **Validation (7,200 samples):** `7200/7200` (`100.00%`) Intent accuracy, **0 false positives**, **0 false negatives**, `276,895/276,897` (`100.00%`) BIO token accuracy
+- **Hard Adversarial & Real-World Benchmark:** `57/57` passed (including ₹1 PNB credits vs ₹3,705.94 `AvlBal` traps, multi-line WhatsApp Pay notifications, Hindi notifications, currencyless SBI credits, `"debited to VPA"` tiebreaks, Flipkart loan bait, Rummy/WinZO scams, collect scams, OTPs, e-mandates, reversed/failed credits, and WhatsApp chats)
+
+### Offline Neural Voices (`KittenML/kitten-tts-2-nano`, Apache-2.0, zero GPL `espeak-ng`)
+- **English (`voice_en_in_v1`, bundled in APK):** `voice.int4.onnx` (`8.4 MB`) + `style.bin` (`serena`, `510 KB`) + `vocab.json` + Misaki Apache-2.0 `lexicon.json` (`97,604` entries + Indian payment IPA overrides)
+- **Hindi (`voice_hi_in_v1`, live in-app HTTPS download with SHA-256 verification):** `kitten_tts_2_nano_hi_int4.onnx` (`8.4 MB`) + `voices_hi.npz` (`priya`, `2.0 MB`) + `vocab.json` + pure-Kotlin Devanagari number verbalizer & IPA phonemizer (`PhoneticG2p.kt`)
 
 ### Optional HD Transformer Training (GPU Recommended)
 For larger downloadable HD models via `ModelDownloadManager`:

@@ -118,9 +118,7 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
 
         val sender = senderRegex.find(text)
             ?.groupValues?.getOrNull(1)
-            ?.trim()
-            ?.take(40)
-            ?.ifBlank { "Unknown" }
+            ?.let(com.pp.payspeak.core.ml.PaymentNerPostProcessor::cleanSender)
             ?: "Unknown"
 
         return PaymentEvent(

@@ -66,6 +66,13 @@ data class SmsExtractionResult(
 
 object SmsAmountEngine {
 
+    private val BALANCE_CLAUSE_RE = Regex(
+        """(?:total\s+)?(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|clear\s*bal(?:ance)?|ledger\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*limit|credit\s*limit)\s*[:=\-]?\s*(?:(?:rs\.?|inr|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun maskBalanceClauses(sms: String): String = BALANCE_CLAUSE_RE.replace(sms, " ")
+
     private val CURRENCY_PREFIX_RE = Regex(
         """(?:rs\.?\s*|inr\s*|₹\s*)(?:(?:dr|cr)\.?\s*)?([\d,]+(?:\.\d{1,2})?)""",
         RegexOption.IGNORE_CASE
@@ -653,7 +660,7 @@ object SmsAmountEngine {
         )
         if (left in hardNeg && raw.length >= 9) return "long digits right after '$left'"
         val balTrig = setOf("balance","bal","avl","avlbal","available","avbl","limit","outstanding","due")
-        if (left in balTrig && !c.hasCurrencyPrefix) return "balance/limit field"
+        if (left in balTrig) return "balance/limit field"
         return null
     }
 
@@ -827,10 +834,22 @@ object SmsAmountEngine {
         var ds     = 0.0
 
         for (kw in CREDIT_STRONG) {
-            if (lower.contains(kw)) { cs += 20.0; r += "[CREDIT+20] '$kw'" }
+            val matched = if (kw.length <= 4 && ' ' !in kw) {
+                Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+            } else {
+                lower.contains(kw)
+            }
+            if (matched) { cs += 20.0; r += "[CREDIT+20] '$kw'" }
         }
         for (kw in DEBIT_STRONG) {
-            if (lower.contains(kw)) { ds += 20.0; r += "[DEBIT +20] '$kw'" }
+            // Skip bare "payment" when message explicitly indicates incoming credit/received
+            if (kw == "payment" && (lower.contains("received") || lower.contains("credited"))) continue
+            val matched = if (kw.length <= 4 && ' ' !in kw) {
+                Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+            } else {
+                lower.contains(kw)
+            }
+            if (matched) { ds += 20.0; r += "[DEBIT +20] '$kw'" }
         }
         for (tok in tokens) {
             val t = tok.trimEnd('.', ',')
@@ -907,11 +926,15 @@ object SmsAmountEngine {
     // ── Public API ───────────────────────────────────────────────────
 
     fun extract(sms: String): SmsExtractionResult {
-        val norm     = normalize(sms)
-        val tokens   = tokenize(norm)
         val spam     = classifySpam(sms)
         val txn      = classifyTxnType(sms, spam.category)
         val dueDate  = if (spam.category == SmsCategory.BILL_STATEMENT) extractDueDate(sms) else null
+
+        // Excise Available Balance / Credit Limit clauses BEFORE candidate extraction so a
+        // balance figure (e.g. `UPI.AvlBal INR 3705.94`) can never outscore the transaction amount (e.g. `INR 1.00`).
+        val candidateSource = if (spam.category == SmsCategory.BILL_STATEMENT) sms else maskBalanceClauses(sms)
+        val norm     = normalize(candidateSource)
+        val tokens   = tokenize(norm)
 
         val raw     = extractCandidates(norm, tokens)
         val scored  = raw.map { scoreCandidate(it, tokens) }

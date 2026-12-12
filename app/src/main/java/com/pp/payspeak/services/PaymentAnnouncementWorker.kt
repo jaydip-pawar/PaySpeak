@@ -1,6 +1,7 @@
 package com.pp.payspeak.services
 
 import android.content.Context
+import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequestBuilder
@@ -42,12 +43,12 @@ class PaymentAnnouncementWorker(
                 .putLong(KEY_TIMESTAMP, event.timestamp)
                 .build()
 
-            val request = OneTimeWorkRequestBuilder<PaymentAnnouncementWorker>()
+            val builder = OneTimeWorkRequestBuilder<PaymentAnnouncementWorker>()
                 .setInputData(data)
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .build()
-
-            WorkManager.getInstance(context).enqueue(request)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            }
+            WorkManager.getInstance(context).enqueue(builder.build())
         }
     }
 

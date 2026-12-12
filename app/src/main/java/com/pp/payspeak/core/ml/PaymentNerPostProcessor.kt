@@ -52,11 +52,25 @@ sealed class NerPredictionResult {
 
 /**
  * Deterministic zero-hallucination post-processor for the joint ONNX Intent + BIO NER model.
+ *
+ * Includes a hard balance/limit guardrail so an Available Balance amount (e.g. `AvlBal INR 3705.94`)
+ * can NEVER be accepted as the transaction payment amount even on novel unseen bank SMS templates.
  */
 object PaymentNerPostProcessor {
 
     private const val MIN_CREDIT_CONFIDENCE = 0.75f
     private const val MIN_REJECT_CONFIDENCE = 0.80f
+
+    // Detects when an extracted numeric span sits immediately after a balance/limit label
+    private val PRECEDING_BALANCE_LABEL_RE = Regex(
+        """(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|clear\s*bal(?:ance)?|total\s*avail\.?\s*bal|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*limit|credit\s*limit|min(?:imum)?\s*(?:amt\.?\s*)?due)\s*[:=\-]?\s*(?:rs\.?|inr|₹)?\s*$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val SENDER_TRAILING_NOISE_RE = Regex(
+        """\s*\b(?:thru|through|via|on|by|from|credited|debited|upi|neft|imps|rtgs|ref|refno|utr|avlbal|avl|bal|balance)\b.*$""",
+        RegexOption.IGNORE_CASE
+    )
 
     fun decode(
         rawText: String,
@@ -89,15 +103,17 @@ object PaymentNerPostProcessor {
         val tokenCount = minOf(charSpans.size, nerLogitsPerToken.size)
         val tags = Array(tokenCount) { idx -> NerTag.fromId(argMax(nerLogitsPerToken[idx])) }
 
-        val amountSpan = extractFirstSpan(rawText, charSpans, tags, NerTag.B_AMOUNT, NerTag.I_AMOUNT)
-            ?: return NerPredictionResult.Uncertain
-        val amountPaise = parseVerifiedAmountPaise(amountSpan)
+        // Balance-clause guardrail: never accept an amount span preceded by AvlBal / Balance / Limit
+        val amountSpans = extractAllSpansWithOffsets(rawText, charSpans, tags, NerTag.B_AMOUNT, NerTag.I_AMOUNT)
+        val validAmountSpan = amountSpans.firstOrNull { (start, _, spanText) ->
+            !isPrecededByBalanceMarker(rawText, start) && parseVerifiedAmountPaise(spanText) != null
+        } ?: return NerPredictionResult.Uncertain
+
+        val amountPaise = parseVerifiedAmountPaise(validAmountSpan.third)
             ?: return NerPredictionResult.Uncertain
 
         val senderRaw = extractFirstSpan(rawText, charSpans, tags, NerTag.B_SENDER, NerTag.I_SENDER)
-            ?.trim()
-            ?.take(40)
-            ?.ifBlank { "Unknown" }
+            ?.let(::cleanSender)
             ?: "Unknown"
 
         val appRaw = extractFirstSpan(rawText, charSpans, tags, NerTag.B_APP, NerTag.I_APP)
@@ -105,7 +121,7 @@ object PaymentNerPostProcessor {
 
         val utrRaw = extractFirstSpan(rawText, charSpans, tags, NerTag.B_UTR, NerTag.I_UTR)
             ?.replace(Regex("""\s+"""), "")
-            ?.takeIf { it.length in 10..22 && it.any(Char::isDigit) }
+            ?.takeIf { it.length in 8..22 && it.any(Char::isDigit) }
 
         return NerPredictionResult.GenuineCredit(
             amountPaise = amountPaise,
@@ -116,35 +132,71 @@ object PaymentNerPostProcessor {
         )
     }
 
+    internal fun isPrecededByBalanceMarker(rawText: String, spanStart: Int): Boolean {
+        if (spanStart <= 0) return false
+        val lookbackStart = (spanStart - 36).coerceAtLeast(0)
+        val prefix = rawText.substring(lookbackStart, spanStart)
+        return PRECEDING_BALANCE_LABEL_RE.containsMatchIn(prefix)
+    }
+
+    internal fun cleanSender(raw: String): String {
+        val cleaned = raw
+            .substringBefore('\n')
+            .substringBefore('(')
+            .replace(SENDER_TRAILING_NOISE_RE, "")
+            .trim(' ', '.', ',', '-', ':', ';', '/')
+            .take(40)
+        return cleaned.ifBlank { "Unknown" }
+    }
+
+    private fun extractAllSpansWithOffsets(
+        rawText: String,
+        charSpans: List<Pair<Int, Int>>,
+        tags: Array<NerTag>,
+        beginTag: NerTag,
+        insideTag: NerTag
+    ): List<Triple<Int, Int, String>> {
+        val results = mutableListOf<Triple<Int, Int, String>>()
+        var spanStart = -1
+        var spanEnd = -1
+        fun flush() {
+            if (spanStart >= 0 && spanEnd > spanStart && spanEnd <= rawText.length) {
+                results.add(Triple(spanStart, spanEnd, rawText.substring(spanStart, spanEnd).trim()))
+            }
+            spanStart = -1
+            spanEnd = -1
+        }
+        for (i in tags.indices) {
+            val (cStart, cEnd) = charSpans[i]
+            if (cStart < 0 || cEnd <= cStart || cEnd > rawText.length) {
+                if (spanStart >= 0) flush()
+                continue
+            }
+            when (tags[i]) {
+                beginTag -> {
+                    if (spanStart >= 0) flush()
+                    spanStart = cStart
+                    spanEnd = cEnd
+                }
+                insideTag -> {
+                    if (spanStart >= 0) spanEnd = cEnd
+                }
+                else -> {
+                    if (spanStart >= 0) flush()
+                }
+            }
+        }
+        if (spanStart >= 0) flush()
+        return results
+    }
+
     private fun extractFirstSpan(
         rawText: String,
         charSpans: List<Pair<Int, Int>>,
         tags: Array<NerTag>,
         beginTag: NerTag,
         insideTag: NerTag
-    ): String? {
-        var spanStart = -1
-        var spanEnd = -1
-        for (i in tags.indices) {
-            val (cStart, cEnd) = charSpans[i]
-            if (cStart < 0 || cEnd <= cStart || cEnd > rawText.length) continue
-            val tag = tags[i]
-            if (tag == beginTag) {
-                if (spanStart >= 0) break
-                spanStart = cStart
-                spanEnd = cEnd
-            } else if (tag == insideTag && spanStart >= 0) {
-                spanEnd = cEnd
-            } else if (spanStart >= 0) {
-                break
-            }
-        }
-        return if (spanStart >= 0 && spanEnd > spanStart) {
-            rawText.substring(spanStart, spanEnd).trim()
-        } else {
-            null
-        }
-    }
+    ): String? = extractAllSpansWithOffsets(rawText, charSpans, tags, beginTag, insideTag).firstOrNull()?.third
 
     internal fun parseVerifiedAmountPaise(span: String): Long? {
         val cleaned = span
@@ -172,6 +224,8 @@ object PaymentNerPostProcessor {
             "cred" in normalized -> PaymentApp.CRED
             "whatsapp" in normalized -> PaymentApp.WHATSAPP
             "mobikwik" in normalized -> PaymentApp.MOBIKWIK
+            "fampay" in normalized -> PaymentApp.FAMPAY
+            "navi" in normalized -> PaymentApp.NAVI
             "sbi" in normalized -> PaymentApp.SBI_PAY
             "hdfc" in normalized -> PaymentApp.HDFC_BANK
             "icici" in normalized -> PaymentApp.ICICI_IMOBILE

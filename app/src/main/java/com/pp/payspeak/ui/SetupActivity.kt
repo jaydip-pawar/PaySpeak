@@ -2,7 +2,6 @@ package com.pp.payspeak.ui
 
 import android.Manifest
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.transition.ChangeBounds
@@ -36,7 +35,6 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var preferenceManager: PreferenceManager
 
     private lateinit var btnNotificationAccess: MaterialButton
-    private lateinit var btnPostNotifications: MaterialButton
     private lateinit var btnSmsAccess: MaterialButton
     private lateinit var btnBackground: MaterialButton
     private lateinit var btnAutoStart: MaterialButton
@@ -82,10 +80,6 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var cards: List<CardInfo>
 
     private val smsPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { refreshButtonStates() }
-
-    private val postNotificationsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { refreshButtonStates() }
 
@@ -137,7 +131,6 @@ class SetupActivity : AppCompatActivity() {
 
     private fun initViews() {
         btnNotificationAccess = findViewById(R.id.btnNotificationAccess)
-        btnPostNotifications = findViewById(R.id.btnPostNotifications)
         btnSmsAccess = findViewById(R.id.btnSmsAccess)
         btnBackground = findViewById(R.id.btnBackground)
         btnAutoStart = findViewById(R.id.btnAutoStart)
@@ -224,12 +217,8 @@ class SetupActivity : AppCompatActivity() {
                 R.id.btnBackground, btnBackground, ::isBatteryOptimizationDisabled)
         )
 
-        // Optional tier
+        // Optional tier (POST_NOTIFICATIONS is not required for payment detection or voice announcements)
         val optionalCards = mutableListOf(
-            makeCard(R.id.cardPostNotifications, R.id.iconFramePostNotifications,
-                R.id.tvTitlePostNotifications, R.id.tvBadgePostNotifications,
-                R.id.ivCheckPostNotifications, R.id.tvDescPostNotifications,
-                R.id.btnPostNotifications, btnPostNotifications, ::isPostNotificationsGranted),
             makeCard(R.id.cardSmsAccess, R.id.iconFrameSmsAccess,
                 R.id.tvTitleSmsAccess, R.id.tvBadgeSmsAccess,
                 R.id.ivCheckSmsAccess, R.id.tvDescSmsAccess,
@@ -279,11 +268,6 @@ class SetupActivity : AppCompatActivity() {
     private fun setupListeners() {
         btnNotificationAccess.setOnClickListener {
             runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-        }
-        btnPostNotifications.setOnClickListener {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                postNotificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
         }
         btnSmsAccess.setOnClickListener {
             smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
@@ -429,12 +413,6 @@ class SetupActivity : AppCompatActivity() {
 
     private fun isNotificationListenerGranted(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
-
-    private fun isPostNotificationsGranted(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PermissionChecker.PERMISSION_GRANTED
-        else true
 
     private fun isSmsGranted(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) ==

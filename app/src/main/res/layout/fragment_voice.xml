@@ -18,10 +18,18 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_sm"
+            android:layout_marginBottom="4dp"
             android:text="@string/voice_section_language"
             android:textAppearance="@style/TextAppearance.PaySpeak.LabelLarge"
             android:textColor="@color/md_theme_onBackground" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_sm"
+            android:text="@string/voice_section_language_hint"
+            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
+            android:textColor="@color/md_theme_onSurfaceVariant" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupLanguage"

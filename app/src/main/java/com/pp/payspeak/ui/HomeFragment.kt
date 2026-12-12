@@ -5,7 +5,6 @@ import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -274,24 +273,6 @@ class HomeFragment : Fragment() {
                 iconRes = R.drawable.ic_notifications_active,
                 isGranted = { PermissionStatusHelper.isNotificationListenerGranted(ctx) },
                 onFix = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }
-            ),
-            PermissionInfo(
-                key = "post_notif",
-                titleRes = R.string.home_perm_post_notif_title,
-                descRes = R.string.home_perm_post_notif_desc,
-                iconRes = R.drawable.ic_notifications,
-                isGranted = { PermissionStatusHelper.isPostNotificationsGranted(ctx) },
-                onFix = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        runCatching {
-                            startActivity(
-                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                    data = Uri.parse("package:${ctx.packageName}")
-                                }
-                            )
-                        }
-                    }
-                }
             ),
             PermissionInfo(
                 key = "sms",

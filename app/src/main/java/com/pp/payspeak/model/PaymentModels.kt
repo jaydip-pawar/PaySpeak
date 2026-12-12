@@ -29,6 +29,8 @@ enum class PaymentApp {
     MOBIKWIK,
     AIRTEL_THANKS,
     WHATSAPP,
+    FAMPAY,
+    NAVI,
     SBI_PAY,
     HDFC_BANK,
     ICICI_IMOBILE,

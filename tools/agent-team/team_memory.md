@@ -15,8 +15,9 @@
 - `[2026-12-11 | graph-v1]` Google ADK 2.x (`Workflow`, `JoinNode`, `FunctionNode`, `LlmAgent`, `RequestInput`, `EventActions(route=...)`) used exclusively; deprecated `SequentialAgent`/`ParallelAgent`/`LoopAgent` forbidden.
 - `[2026-12-11 | safety-v1]` Debug instrumentation must emit ONLY opaque IDs, enum states, durations, and counts—zero raw SMS bodies, bank account numbers, UPI VPAs, phone numbers, or PII.
 - `[2026-12-11 | repo-v1]` Keep the agent team (`.agents/skills/team-*` and `tools/agent-team/`) inside the PaySpeak repo; `tools/free-gemini-api/` is gitignored and linked locally.
-- `[2026-12-11 | build-v1]` Gradle commands use Android Studio's bundled JBR (`JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`).
+- `[2026-12-12 | build-v2]` Gradle uses `JAVA_HOME=$(/usr/libexec/java_home)` (OpenJDK 17 launcher + Foojay Java 21 toolchain); release APK builds via `./gradlew assembleRelease --no-daemon` with R8 keep rules in `app/proguard-rules.pro` and optional `keystore.properties` (fallback to debug keystore for local testing).
 - `[2026-12-12 | product-v1]` Distribution: Target Google Play Store primarily (with direct APK fallback if policy restricts SMS/Accessibility). Payment history retention: **Unlimited**. Priority order: fix P0 false-detection, reliability ("stops working"), and security/privacy bugs first, then complete UI/ledger and build **own multi-language offline neural voices** (independent of device TTS packs).
+- `[2026-12-12 | ml-voice-v3]` On-device NER+Intent (`252 KB` INT8 ONNX, MIT, 48k multi-bank/UPI corpus, 57/57 hard benchmark) + Apache-2.0 KittenTTS v2 Nano English (bundled in APK) and Hindi (live Hugging Face HTTPS + SHA-256 download, zero GPL `espeak-ng`). Triple balance-clause guardrails prevent `AvlBal` figures from ever outscoring transaction amounts.
 
 ## 3. Known issues
 - *(None recorded yet — verify live source files before assuming any issue exists.)*

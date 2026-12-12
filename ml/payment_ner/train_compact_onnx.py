@@ -104,8 +104,9 @@ def build_structural_vocab(train_rows: list[dict], max_vocab: int = 900) -> dict
                 counts[low] += 1
 
     vocab = {"[PAD]": 0, "[UNK]": 1, "[CLS]": 2, "[SEP]": 3}
-    # Always include digits, lowercase letters, currency symbols, punctuation, and ## continuations
-    for ch in "0123456789abcdefghijklmnopqrstuvwxyz₹.,:/-@()*?!%+'\"&_#":
+    # Always include digits, lowercase letters, Devanagari common chars, currency symbols, punctuation, and ## continuations
+    devanagari = "अआइईउऊएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहॉािीुूृेैोौ्ंँः"
+    for ch in "0123456789abcdefghijklmnopqrstuvwxyz₹.,:/-@()*?!%+'\"&_#" + devanagari:
         if ch not in vocab:
             vocab[ch] = len(vocab)
         sub = f"##{ch}"
@@ -585,22 +586,23 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", type=Path, default=Path("./data"))
     parser.add_argument("--out-dir", type=Path, default=Path("./dist"))
-    parser.add_argument("--epochs", type=int, default=16)
-    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--epochs", type=int, default=14)
+    parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--lr", type=float, default=3e-3)
-    parser.add_argument("--dim", type=int, default=64)
+    parser.add_argument("--dim", type=int, default=96)
+    parser.add_argument("--hidden", type=int, default=96)
     args = parser.parse_args()
 
     train_rows = [json.loads(l) for l in (args.data_dir / "train.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     val_rows = [json.loads(l) for l in (args.data_dir / "val.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     hard_rows = [json.loads(l) for l in (args.data_dir / "hard_test.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
 
-    vocab = build_structural_vocab(train_rows, max_vocab=900)
+    vocab = build_structural_vocab(train_rows, max_vocab=1200)
     print(f"Built Structural MIT WordPiece vocab: {len(vocab)} tokens (zero memorized names/numbers)")
     train_enc = encode_dataset(train_rows, vocab)
     val_enc = encode_dataset(val_rows, vocab)
 
-    model = CompactDilatedJointModel(vocab_size=len(vocab), dim=args.dim, hidden=64, seed=42)
+    model = CompactDilatedJointModel(vocab_size=len(vocab), dim=args.dim, hidden=args.hidden, seed=42)
     rng = np.random.default_rng(42)
 
     t_start = time.perf_counter()

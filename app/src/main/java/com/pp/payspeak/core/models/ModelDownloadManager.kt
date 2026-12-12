@@ -19,6 +19,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 private const val TAG = "ModelDownloadManager"
+private const val MAX_REDIRECTS = 6
 
 sealed class ModelInstallState {
     data object NotInstalled : ModelInstallState()
@@ -32,8 +33,11 @@ sealed class ModelInstallState {
  * Manages bundled and downloadable offline voice packs & NER+Intent ONNX models.
  *
  * Security & Reliability guarantees:
- * - Atomic `.part` download -> SHA-256 checksum verification -> Zip-Slip-safe extraction -> atomic swap
- * - Supports remote `manifest.json` refresh from `BuildConfig.MODEL_CDN_BASE_URL`
+ * - Supports both direct multi-file HTTPS downloads (e.g. Hugging Face Apache-2.0 repos with LFS
+ *   redirects) and zipped packs via remote `manifest.json`
+ * - Atomic `.part` download -> cryptographic SHA-256 verification -> atomic staging swap
+ * - Zip-Slip-safe archive extraction
+ * - Automatically refreshes bundled assets when app version changes
  * - Zero raw exceptions exposed to callers/UI
  */
 class ModelDownloadManager private constructor(private val appContext: Context) {
@@ -65,13 +69,23 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     fun getInstalledDir(artifactId: String): File? {
         val artifact = ModelCatalog.findById(artifactId) ?: return null
         val targetDir = File(modelsRootDir, artifact.id)
-        if (hasAllRequiredFiles(targetDir, artifact.requiredFiles)) {
+        val versionStamp = File(targetDir, ".version")
+        val bundledDir = artifact.bundledAssetDir
+
+        // Re-extract bundled assets if artifact version changed or required files are missing
+        val versionMatches = versionStamp.isFile &&
+            runCatching { versionStamp.readText().trim() == artifact.version }.getOrDefault(false)
+
+        if (hasAllRequiredFiles(targetDir, artifact.requiredFiles) && (bundledDir == null || versionMatches)) {
             return targetDir
         }
-        // Extract bundled default voice pack from APK assets if packaged in build
-        val bundledDir = artifact.bundledAssetDir
-        if (bundledDir != null && extractBundledAssetsIfPresent(bundledDir, targetDir, artifact.requiredFiles)) {
+
+        if (bundledDir != null && extractBundledAssetsIfPresent(bundledDir, targetDir, artifact.requiredFiles, artifact.version)) {
             updateState(artifact.id, ModelInstallState.Ready(targetDir, isBundled = true))
+            return targetDir
+        }
+
+        if (hasAllRequiredFiles(targetDir, artifact.requiredFiles)) {
             return targetDir
         }
         return null
@@ -79,19 +93,10 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
     fun isInstalled(artifactId: String): Boolean = getInstalledDir(artifactId) != null
 
-    /**
-     * Fetches optional remote `manifest.json` from the configured HTTPS CDN (GitHub Releases / HF Hub)
-     * to discover updated download URLs and SHA-256 digests without an app update.
-     */
     suspend fun refreshRemoteManifest(baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL): Boolean =
         withContext(Dispatchers.IO) {
             runCatching {
-                val manifestUrl = URL("${baseUrl.trimEnd('/')}/manifest.json")
-                val conn = (manifestUrl.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000
-                    readTimeout = 10_000
-                    requestMethod = "GET"
-                }
+                val conn = openWithRedirects("${baseUrl.trimEnd('/')}/manifest.json", connectTimeout = 8_000, readTimeout = 8_000)
                 try {
                     if (conn.responseCode != HttpURLConnection.HTTP_OK) return@runCatching false
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
@@ -114,7 +119,6 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                     conn.disconnect()
                 }
             }.getOrElse {
-                DebugLogger.logError(TAG, "Remote manifest refresh skipped/unavailable", it)
                 false
             }
         }
@@ -122,13 +126,108 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     suspend fun downloadArtifact(artifactId: String): Boolean = withContext(Dispatchers.IO) {
         val artifact = ModelCatalog.findById(artifactId) ?: return@withContext false
 
-        // Already bundled/installed?
+        // Already bundled or installed?
         getInstalledDir(artifactId)?.let { dir ->
             updateState(artifactId, ModelInstallState.Ready(dir, isBundled = artifact.bundledAssetDir != null))
             return@withContext true
         }
 
-        // Try refreshing remote manifest once to pick up latest CDN URL + SHA-256
+        if (artifact.directFiles.isNotEmpty()) {
+            return@withContext downloadDirectFilesArtifact(artifact)
+        }
+
+        return@withContext downloadZipArtifact(artifact)
+    }
+
+    private fun downloadDirectFilesArtifact(artifact: ModelArtifact): Boolean {
+        val artifactId = artifact.id
+        val stagingDir = File(modelsRootDir, "$artifactId.staging")
+        val finalDir = File(modelsRootDir, artifactId)
+
+        updateState(artifactId, ModelInstallState.Downloading(0))
+        return try {
+            if (stagingDir.exists()) stagingDir.deleteRecursively()
+            stagingDir.mkdirs()
+
+            val fileCount = artifact.directFiles.size
+            for ((index, spec) in artifact.directFiles.withIndex()) {
+                val partFile = File(stagingDir, "${spec.fileName}.part")
+                val destFile = File(stagingDir, spec.fileName)
+                val conn = openWithRedirects(spec.url, connectTimeout = 20_000, readTimeout = 45_000)
+                try {
+                    if (conn.responseCode != HttpURLConnection.HTTP_OK) {
+                        DebugLogger.logError(TAG, "Direct download HTTP ${conn.responseCode} for $artifactId/${spec.fileName}", null)
+                        stagingDir.deleteRecursively()
+                        updateState(artifactId, ModelInstallState.Failed)
+                        return false
+                    }
+                    val totalBytes = conn.contentLengthLong
+                    var downloadedBytes = 0L
+                    val buffer = ByteArray(32 * 1024)
+                    val basePct = (index * 100) / fileCount
+                    val slicePct = 100 / fileCount
+
+                    BufferedInputStream(conn.inputStream).use { input ->
+                        FileOutputStream(partFile).use { output ->
+                            var read = input.read(buffer)
+                            var lastPct = -1
+                            while (read != -1) {
+                                output.write(buffer, 0, read)
+                                downloadedBytes += read
+                                if (totalBytes > 0L) {
+                                    val filePct = ((downloadedBytes * slicePct) / totalBytes).toInt()
+                                    val totalPct = (basePct + filePct).coerceIn(1, 99)
+                                    if (totalPct != lastPct) {
+                                        lastPct = totalPct
+                                        updateState(artifactId, ModelInstallState.Downloading(totalPct))
+                                    }
+                                }
+                                read = input.read(buffer)
+                            }
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+
+                if (spec.sha256.isNotBlank()) {
+                    updateState(artifactId, ModelInstallState.Verifying)
+                    val actualSha = computeSha256(partFile)
+                    if (!actualSha.equals(spec.sha256, ignoreCase = true)) {
+                        partFile.delete()
+                        stagingDir.deleteRecursively()
+                        DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId/${spec.fileName}", null)
+                        updateState(artifactId, ModelInstallState.Failed)
+                        return false
+                    }
+                }
+
+                if (!partFile.renameTo(destFile)) {
+                    partFile.copyTo(destFile, overwrite = true)
+                    partFile.delete()
+                }
+            }
+
+            if (!hasAllRequiredFiles(stagingDir, artifact.requiredFiles)) {
+                stagingDir.deleteRecursively()
+                updateState(artifactId, ModelInstallState.Failed)
+                return false
+            }
+
+            File(stagingDir, ".version").writeText(artifact.version)
+            swapIntoFinalDir(stagingDir, finalDir)
+            updateState(artifactId, ModelInstallState.Ready(finalDir, isBundled = false))
+            true
+        } catch (e: Exception) {
+            stagingDir.deleteRecursively()
+            DebugLogger.logError(TAG, "Direct download failed for $artifactId", e)
+            updateState(artifactId, ModelInstallState.Failed)
+            false
+        }
+    }
+
+    private suspend fun downloadZipArtifact(artifact: ModelArtifact): Boolean {
+        val artifactId = artifact.id
         if (synchronized(manifestOverrides) { artifactId !in manifestOverrides }) {
             refreshRemoteManifest()
         }
@@ -138,25 +237,19 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         }
 
         updateState(artifactId, ModelInstallState.Downloading(0))
-        val partFile = File(modelsRootDir, "${artifact.id}.zip.part")
-        val stagingDir = File(modelsRootDir, "${artifact.id}.staging")
-        val finalDir = File(modelsRootDir, artifact.id)
+        val partFile = File(modelsRootDir, "$artifactId.zip.part")
+        val stagingDir = File(modelsRootDir, "$artifactId.staging")
+        val finalDir = File(modelsRootDir, artifactId)
 
-        try {
+        return try {
             if (partFile.exists()) partFile.delete()
             if (stagingDir.exists()) stagingDir.deleteRecursively()
 
-            val conn = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15_000
-                readTimeout = 30_000
-                instanceFollowRedirects = true
-                requestMethod = "GET"
-            }
-
+            val conn = openWithRedirects(downloadUrl, connectTimeout = 15_000, readTimeout = 30_000)
             try {
                 if (conn.responseCode != HttpURLConnection.HTTP_OK) {
                     updateState(artifactId, ModelInstallState.Failed)
-                    return@withContext false
+                    return false
                 }
 
                 val totalBytes = conn.contentLengthLong
@@ -186,14 +279,13 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             }
 
             updateState(artifactId, ModelInstallState.Verifying)
-
             if (expectedSha256.isNotBlank()) {
                 val actualSha = computeSha256(partFile)
                 if (!actualSha.equals(expectedSha256, ignoreCase = true)) {
                     partFile.delete()
                     DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId", null)
                     updateState(artifactId, ModelInstallState.Failed)
-                    return@withContext false
+                    return false
                 }
             }
 
@@ -203,17 +295,12 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
             if (!hasAllRequiredFiles(stagingDir, artifact.requiredFiles)) {
                 stagingDir.deleteRecursively()
-                DebugLogger.logError(TAG, "Downloaded pack missing required files for $artifactId", null)
                 updateState(artifactId, ModelInstallState.Failed)
-                return@withContext false
+                return false
             }
 
-            if (finalDir.exists()) finalDir.deleteRecursively()
-            if (!stagingDir.renameTo(finalDir)) {
-                stagingDir.copyRecursively(finalDir, overwrite = true)
-                stagingDir.deleteRecursively()
-            }
-
+            File(stagingDir, ".version").writeText(artifact.version)
+            swapIntoFinalDir(stagingDir, finalDir)
             updateState(artifactId, ModelInstallState.Ready(finalDir, isBundled = false))
             true
         } catch (e: Exception) {
@@ -230,6 +317,47 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         val deleted = if (dir.exists()) dir.deleteRecursively() else true
         updateState(artifactId, resolveInitialState(artifactId))
         deleted
+    }
+
+    private fun openWithRedirects(
+        startUrl: String,
+        connectTimeout: Int,
+        readTimeout: Int
+    ): HttpURLConnection {
+        var currentUrl = startUrl
+        for (hop in 0 until MAX_REDIRECTS) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                this.connectTimeout = connectTimeout
+                this.readTimeout = readTimeout
+                instanceFollowRedirects = false
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", "PaySpeak-Android/1.0")
+            }
+            val code = conn.responseCode
+            if (code == HttpURLConnection.HTTP_MOVED_PERM ||
+                code == HttpURLConnection.HTTP_MOVED_TEMP ||
+                code == HttpURLConnection.HTTP_SEE_OTHER ||
+                code == 307 || code == 308
+            ) {
+                val location = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (location.isNullOrBlank()) {
+                    throw IllegalStateException("Redirect without Location header")
+                }
+                currentUrl = URL(URL(currentUrl), location).toString()
+                continue
+            }
+            return conn
+        }
+        throw IllegalStateException("Too many HTTP redirects")
+    }
+
+    private fun swapIntoFinalDir(stagingDir: File, finalDir: File) {
+        if (finalDir.exists()) finalDir.deleteRecursively()
+        if (!stagingDir.renameTo(finalDir)) {
+            stagingDir.copyRecursively(finalDir, overwrite = true)
+            stagingDir.deleteRecursively()
+        }
     }
 
     private fun resolveInitialState(artifactId: String): ModelInstallState {
@@ -253,18 +381,27 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private fun extractBundledAssetsIfPresent(
         assetDir: String,
         targetDir: File,
-        requiredFiles: List<String>
+        requiredFiles: List<String>,
+        version: String
     ): Boolean {
         if (!hasBundledAssets(assetDir, requiredFiles)) return false
         return runCatching {
-            targetDir.mkdirs()
+            val stagingDir = File(modelsRootDir, "${targetDir.name}.asset_staging")
+            if (stagingDir.exists()) stagingDir.deleteRecursively()
+            stagingDir.mkdirs()
             val allFiles = appContext.assets.list(assetDir) ?: emptyArray()
             for (fileName in allFiles) {
-                val outFile = File(targetDir, fileName)
+                val outFile = File(stagingDir, fileName)
                 appContext.assets.open("$assetDir/$fileName").use { input ->
                     FileOutputStream(outFile).use { output -> input.copyTo(output) }
                 }
             }
+            if (!hasAllRequiredFiles(stagingDir, requiredFiles)) {
+                stagingDir.deleteRecursively()
+                return@runCatching false
+            }
+            File(stagingDir, ".version").writeText(version)
+            swapIntoFinalDir(stagingDir, targetDir)
             hasAllRequiredFiles(targetDir, requiredFiles)
         }.getOrDefault(false)
     }

@@ -1,5 +1,6 @@
 package com.pp.payspeak.core.parser
 
+import com.pp.payspeak.core.ml.PaymentNerPostProcessor
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentEvent
 import com.pp.payspeak.model.PaymentSource
@@ -11,16 +12,24 @@ interface PaymentParser {
 }
 
 class CommonPaymentParser : PaymentParser {
+    private val balanceClauseRegex = Regex(
+        """(?:total\s+)?(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)\s*[:=\-]?\s*(?:(?:rs\.?|inr|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        RegexOption.IGNORE_CASE
+    )
     private val amountRegex = Regex(
         """(?:Rs\.?|₹|INR)\s*([0-9][0-9,]*(?:[\u00A0\s]*\.[0-9]{1,2})?)""",
         RegexOption.IGNORE_CASE
     )
     private val creditRegex = Regex(
-        """\b(credited|received|deposited|added\s+to\s+(?:your\s+)?(?:account|wallet|bank)|money\s+received|payment\s+received|paid\s+to\s+you|paid\s+you|paid\s+[^\n]{1,40}\s+to\s+you|sent\s+you|sent\s+to\s+you|sent\s+[^\n]{1,40}\s+to\s+you|has\s+paid\s+you|got\s+paid)\b""",
+        """\b(credited|received|deposited|added\s+to\s+(?:your\s+)?(?:account|wallet|bank)|money\s+received|payment\s+received|paid\s+to\s+you|paid\s+you|paid\s+[^\n]{1,40}\s+to\s+you|sent\s+you|sent\s+to\s+you|sent\s+[^\n]{1,40}\s+to\s+you|has\s+paid\s+you|has\s+sent\s+[^\n]{1,25}\s+to\s+your\s+bank|got\s+paid)\b|प्राप्त|जमा""",
         RegexOption.IGNORE_CASE
     )
     private val debitOrNonCreditRegex = Regex(
-        """\b(debited|deducted|spent|withdrawn|you\s+paid|paid\s+to\s+(?!you\b)|sent\s+to\s+(?!you\b)|transferred\s+to\s+(?!you\b)|transfer\s+to\s+(?!you\b)|requested|collect\s+request|request\s+from|approve\s+to\s+pay|pay\s+now|autopay|mandate|failed|declined|unsuccessful|pending|expired|cancelled|canceled|otp|one\s+time\s+password|cashback\s+offer|win\s+up\s+to)\b""",
+        """\b(debited|deducted|spent|withdrawn|you\s+paid|paid\s+to\s+(?!you\b)|sent\s+to\s+(?!you\b)|transferred\s+to\s+(?!you\b|your\s+account\b)|transfer\s+to\s+(?!you\b|your\s+account\b)|requested|collect\s+request|request\s+from|approve\s+to\s+pay|pay\s+now|autopay|mandate|will\s+be\s+(?:credited|debited|transferred)|failed|declined|unsuccessful|pending|expired|cancelled|canceled|reversed|otp|one\s+time\s+password|cashback\s+offer|win\s+up\s+to)\b""",
+        RegexOption.IGNORE_CASE
+    )
+    private val creditedDebitedToVpaRegex = Regex(
+        """credited\b.*\bdebited\s+to\s+(?:vpa|upi)\b""",
         RegexOption.IGNORE_CASE
     )
     private val senderRegex = Regex(
@@ -28,19 +37,20 @@ class CommonPaymentParser : PaymentParser {
         RegexOption.IGNORE_CASE
     )
 
-    override fun canParse(text: String): Boolean = amountRegex.containsMatchIn(text)
+    override fun canParse(text: String): Boolean = amountRegex.containsMatchIn(balanceClauseRegex.replace(text, " "))
 
     override fun parse(text: String, source: PaymentSource): PaymentEvent? {
         return try {
-            val amountMatch = amountRegex.find(text) ?: return null
+            val cleanedForAmount = balanceClauseRegex.replace(text, " ")
+            val amountMatch = amountRegex.find(cleanedForAmount) ?: return null
             val amountStr = amountMatch.groupValues[1].replace(Regex("""[,\s\u00A0]"""), "")
             val amountDouble = amountStr.toDoubleOrNull() ?: return null
             if (amountDouble <= 0.0) return null
 
-            // Math.round avoids float truncation (99.99 * 100 = 9998.999 -> 9999)
             val amountPaise = Math.round(amountDouble * 100)
             val isCredit = creditRegex.containsMatchIn(text)
-            val isDebitOrNonCredit = debitOrNonCreditRegex.containsMatchIn(text)
+            val isDebitOrNonCredit = debitOrNonCreditRegex.containsMatchIn(text) &&
+                !creditedDebitedToVpaRegex.containsMatchIn(text)
 
             if (!isCredit || isDebitOrNonCredit) {
                 DebugLogger.logParserDecision(
@@ -53,9 +63,7 @@ class CommonPaymentParser : PaymentParser {
 
             val sender = senderRegex.find(text)
                 ?.groupValues?.getOrNull(1)
-                ?.trim()
-                ?.take(40)
-                ?.ifBlank { "Unknown" }
+                ?.let(PaymentNerPostProcessor::cleanSender)
                 ?: "Unknown"
 
             DebugLogger.logParserDecision(source = source.name, accepted = true, reason = "credit_matched")
