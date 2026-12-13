@@ -1,5 +1,5 @@
 {
-  "version": "v1",
+  "version": "v2",
   "updated_at": "2026-12-13",
   "packages": {
     "com.phonepe.app": {
@@ -1776,6 +1776,18 @@
       "mono": "AP",
       "codes": [
         "apnabk"
+      ]
+    },
+    {
+      "id": "gsmahanagar",
+      "name": "GS Mahanagar Co-op Bank",
+      "short": "GS Mahanagar",
+      "color": "#0F766E",
+      "mono": "GM",
+      "codes": [
+        "gsmcbl",
+        "mahanagar",
+        "mcbank"
       ]
     },
     {

@@ -146,13 +146,18 @@ BANKS = [
     "Mizuho Bank", "MUFG Bank", "NatWest Markets", "NongHyup Bank", "Maybank India",
     "Qatar National Bank", "Sberbank India", "Societe Generale", "Sonali Bank",
     "SMBC Bank", "UBS India", "UOB Bank", "Woori Bank",
-    # 8. Top 15 Scheduled Urban Co-operative Banks (UCBs)
+    # 8. Top Scheduled & Multi-State Urban Co-operative Banks (UCBs)
     "Saraswat Bank", "SVC Co-operative Bank", "Cosmos Bank", "TJSB Sahakari Bank",
     "Janata Sahakari Bank", "Kalupur Commercial Co-op Bank", "Abhyudaya Co-op Bank",
     "Bharat Co-operative Bank", "Rajkot Nagarik Sahakari Bank", "Mehsana Urban Co-op Bank",
     "GP Parsik Sahakari Bank", "Apna Sahakari Bank", "Nutan Nagarik Sahakari Bank",
     "Ahmedabad Mercantile Co-op Bank", "Bassein Catholic Co-op Bank", "NKGSB Co-op Bank",
     "Surat Peoples Co-op Bank", "AP Mahesh Co-op Bank", "Kerala Bank",
+    "GS Mahanagar Bank", "GS Mahanagar Co-op Bank", "Mahanagar Bank",
+    "Kalyan Janata Sahakari Bank", "Dombivli Nagari Sahakari Bank", "Thane Bharat Sahakari Bank",
+    "Janseva Sahakari Bank", "Shamrao Vithal Co-op Bank", "Karad Urban Co-op Bank",
+    "Sangli Urban Co-op Bank", "Solapur Janata Sahakari Bank", "Jalgaon Janata Sahakari Bank",
+    "Citizencredit Co-op Bank", "Zoroastrian Co-op Bank", "Greater Bombay Co-op Bank",
 ]
 
 # Procedural unseen-bank generator covering all 731 UPI-live district/co-operative/gramin/nagrik banks
@@ -201,14 +206,26 @@ TIMES = ["15:37:09", "09:14:22", "20:33:24", "11:04:40", "18:45:01", "07:27:11",
 # Real RBI-mandated fraud warnings & dispute footers that Indian banks append to REAL credits & debits!
 RBI_SECURITY_FOOTERS = [
     " Never share OTP/PIN with anyone.",
+    " Never share PIN/OTP",
     " Do not share your OTP with anyone.",
     " Bank never asks for OTP.",
     " Never share OTP, PIN or CVV.",
     " If not u? call 1800111109.",
     " Not You? Call 18002586161/SMS BLOCK UPI to 7308080808.",
+    " Not You? Call 1800220400/SMS BLOCKUPI to 9223008333 Never share PIN/OTP",
+    " Not You? Call 02226535353/SMS BLOCKUPI to 9223008333 Never share PIN/OTP",
+    " Not u?Fwd this SMS to 9264092640 to block UPI.Download PNB ONE",
+    " If not done by u, fwd this SMS to 9223008333/Call 1800111109 or +919449112211 to block UPI",
+    " Not you? SMS BLOCKUPI Cust ID to 919951860002",
     " If not done by you, report at https://hdfc.bank.in/block",
     " Report unauthorized txn: https://sbi.bank.in/report",
     " Not you? Call 18002662/SMS BLOCK to 9215676766.",
+    " Call 18002662 for dispute. SMS BLOCK 4331 to 9215676766.",
+    " Not you, https://kotak.com/KBANKT/Fraud",
+    " If not done, SMS BLOCKUPI to 9901771222",
+    " Call 18001031906, if not done by you.",
+    " Call 180010888 to report unauthorized txn",
+    " Not you? Call 18004251199",
     " Dispute? Visit https://icici.bank.in/dispute",
     " To report fraud visit https://hdfcbk.io/block",
 ]
@@ -852,64 +869,199 @@ def make_credit(rng: random.Random) -> dict:
 
 
 def make_debit(rng: random.Random) -> dict:
-    small_bias = rng.random() < 0.20
+    """Comprehensive v9 Indian bank SMS + UPI notification DEBIT generator (85+ real templates across
+    ALL 124+ RBI commercial banks, 28 RRBs, 11 SFBs, 6 Payments Banks, 50+ Urban/District Co-op Banks,
+    80+ UPI/Bank apps, cards, ATM, IMPS/NEFT/RTGS, AutoPay/SI, BBPS, NACH, Fastag & all 7 Indic languages)."""
+    small_bias = rng.random() < 0.25
     amt = _rand_amount(rng, small_bias=small_bias)
     bal = _rand_balance(rng)
-    rcpt = rng.choice(MERCHANTS) if rng.random() < 0.55 else _rand_name(rng)
+    rcpt = rng.choice(MERCHANTS) if rng.random() < 0.50 else _rand_name(rng)
     vpa = _rand_vpa(rng, rcpt)
     app = rng.choice(UPI_APPS)
     bank = _rand_bank(rng)
     utr = _rand_utr(rng)
     dt = rng.choice(DATES)
     tm = rng.choice(TIMES)
-    acct = f"{rng.choice(['XX', 'X', '*', '**', 'XXXX'])}{rng.randint(1000, 9999)}"
-    curr = rng.choice(["₹", "₹ ", "Rs.", "Rs. ", "Rs ", "INR ", "INR."])
-    bal_lbl = rng.choice(["AvlBal", "Avl Bal", "Avl Bal:", "Avl bal:", "Avbl bal", "Bal", "Balance:", "Avl Lmt:", "Avl Limit:"])
+    acct = f"{rng.choice(['XX', 'X', '*', '**', 'XXXX', 'XXXXXX', 'XXXXXXXX'])}{rng.randint(1000, 9999)}"
+    acct2 = f"{rng.choice(['XX', '**', 'XXXXXXXX'])}{rng.randint(1000, 9999)}"
+    curr = rng.choice(["₹", "₹ ", "Rs.", "Rs. ", "Rs ", "Rs:", "INR ", "INR.", "INR:"])
+    bal_lbl = rng.choice([
+        "AvlBal", "Avl Bal", "Avl Bal:", "Avl bal:", "Avl Bal-", "Avbl bal", "Avail.bal",
+        "Available Balance:", "Clear Bal is", "New Bal :", "Total Bal:", "Bal", "Bal:", "Balance:",
+        "Avl Lmt:", "Avl Limit:",
+    ])
     dot_sep = rng.choice([".", ". ", " ", "\n"])
     amt_tok, amt_sub = _format_amt(rng, amt, curr)
+    helpline = rng.choice(["1800220400", "1800111109", "18002586161", "02226535353", "18002662", "180010888", "18004251199"])
+    block_num = rng.choice(["9223008333", "9264092640", "7308080808", "9215676766", "919951860002", "9901771222"])
 
-    t = rng.randint(0, 35)
+    t = rng.randint(0, 84)
     spans: list[dict | None] = []
     allow_rbi_footer = False
 
+    # === 1. PNB REAL DEBIT FORMATS (0..5) ===
     if t in (0, 1):
         text = f"A/c {acct} debited for {amt_tok} on {dt} {tm} to {rcpt} thru UPI{dot_sep}{bal_lbl} {curr}{bal}(UPI:{utr}).-PNB"
         spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, utr, "UTR", text.find("UPI:"))]
         allow_rbi_footer = True
-    elif t in (2, 3):
-        sep = rng.choice(["\n", " "])
-        text = f"Sent {amt_tok}{sep}From {bank} A/C {acct}{sep}To {rcpt}{sep}On {dt}{sep}Ref {utr}"
-        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("To ")), _span_of(text, utr, "UTR")]
-        allow_rbi_footer = True
+    elif t == 2:
+        text = f"A/c {acct} debited {amt_tok} Dt {dt} {tm} thru UPI:{utr}.Bal {curr}{bal} Not u?Fwd this SMS to {block_num} to block UPI.Download PNB ONE-PNB"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR", text.find("UPI:"))]
+    elif t == 3:
+        text = f"Ac {acct} Debited for Rs:{amt} on {dt} {tm} by UPI ref no {utr}.Avl Bal Rs:{bal}.-PNB"
+        spans += [_span_of(text, amt, "AMOUNT", text.find("Debited")), _span_of(text, utr, "UTR")]
     elif t == 4:
-        text = f"IMPS {amt_tok} sent from {bank} A/c {acct} on {dt} To {rcpt} Ref-{utr}"
-        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("To ")), _span_of(text, utr, "UTR")]
+        text = f"Your a/c no. {acct} is debited for {amt_tok} on {dt} and credited to a/c no. {acct2} (UPI Ref no {utr}) -PNB"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR")]
+        allow_rbi_footer = True
     elif t == 5:
-        text = f"UPDATE: {amt_tok} debited from {bank} {acct} on {dt}. Info: {rcpt}. {bal_lbl} {curr}{bal}"
-        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("Info:"))]
+        text = f"Your a/c no. {acct} is debited for {amt_tok} on {dt} and a/c linked to virtual address {vpa} credited (UPI Ref no {utr}).-{bank}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, vpa, "SENDER"), _span_of(text, utr, "UTR")]
+
+    # === 2. SBI REAL DEBIT FORMATS (6..11) ===
     elif t in (6, 7):
-        # SBI currencyless debit + debit-by-transfer
-        if rng.random() < 0.65:
-            text = f"Dear UPI user A/C {acct} debited by {amt} on date {dt} trf to {rcpt} Refno {utr}. If not u? call 1800111109. -SBI"
-            spans += [_span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("trf to")), _span_of(text, utr, "UTR")]
-        else:
-            text = f"Dear Customer, Your A/C {acct} has a debit by transfer of {amt_tok} on {dt} ATM WDL. Avl Bal Rs {bal}.-SBI"
-            spans += [_span_of(text, amt_sub, "AMOUNT", text.find(" of "))]
-    elif t == 8:
+        text = f"Dear UPI user A/C {acct} debited by {amt} on date {dt} trf to {rcpt} Refno {utr}. If not u? call 1800111109. -SBI"
+        spans += [_span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("trf to")), _span_of(text, utr, "UTR")]
+    elif t in (8, 9):
+        # SBI live hyphen-glued `A/c X4331-debited by Rs1.0` format!
+        rs_glue = rng.choice([f"Rs{amt}", f"Rs.{amt}", f"Rs {amt}", f"INR {amt}"])
+        text = f"Dear SBI User, your A/c {acct}-debited by {rs_glue} on {dt} transfer to {rcpt} Ref No {utr} If not done by u, fwd this SMS to {block_num}/Call 1800111109 or +919449112211 to block UPI -SBI"
+        spans += [_span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("transfer to")), _span_of(text, utr, "UTR")]
+    elif t == 10:
+        text = f"Dear Customer, Your A/C {acct} has a debit by transfer of {amt_tok} on {dt} {rng.choice(['ATM WDL', 'IMPS', 'NEFT', 'UPI'])}. Avl Bal Rs {bal}.-SBI"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find(" of "))]
+    elif t == 11:
+        text = f"Rs. {amt} has been debited from A/c {acct} on {dt} to VPA {vpa} (UPI Ref {utr}). Avl Bal Rs.{bal}. -SBI"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find("VPA")), _span_of(text, utr, "UTR")]
+
+    # === 3. GS MAHANAGAR / CO-OP / HDFC / KOTAK "Sent Rs.X from A/c" REAL FORMATS (12..19) ===
+    elif t in (12, 13, 14):
+        # Exact real GS Mahanagar Bank & Co-op / Commercial Bank single-line "Sent Rs.X from A/c ... Never share PIN/OTP -Bank" format!
+        coop_bank = rng.choice(["GS Mahanagar Bank", "GS Mahanagar Co-op Bank", bank, "Saraswat Bank", "Cosmos Bank", "TJSB Bank", "SVC Bank"])
+        text = f"Sent {amt_tok} from A/c {acct} to {vpa} on {dt} {tm} {bal_lbl} {curr}{bal} Ref {utr} Not You? Call {helpline}/SMS BLOCKUPI to {block_num} Never share PIN/OTP -{coop_bank}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find(" to ")), _span_of(text, utr, "UTR", text.find("Ref "))]
+    elif t in (15, 16):
+        sep = rng.choice(["\n", " "])
+        hdr = rng.choice(["Sent", "Amt Sent", "Paid"])
+        text = f"{hdr} {amt_tok}{sep}From {bank} A/C {acct}{sep}To {rcpt}{sep}On {dt}{sep}Ref {utr}{sep}Not You? Call {helpline}/SMS BLOCK UPI to {block_num}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("To ")), _span_of(text, utr, "UTR")]
+    elif t in (17, 18):
+        # Exact HDFC Bank "Rs.X has been debited from account **1234 to VPA ... Your UPI transaction reference number is ..." format!
+        text = f"{amt_tok} has been debited from account {acct} to VPA {vpa} on {dt}. Your UPI transaction reference number is {utr}. -{bank}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find("VPA")), _span_of(text, utr, "UTR")]
+        allow_rbi_footer = True
+    elif t == 19:
+        text = f"Sent {amt_tok} from Kotak Bank AC {acct} to {vpa} on {dt}.UPI Ref {utr}. Not you, https://kotak.com/KBANKT/Fraud"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find(" to ")), _span_of(text, utr, "UTR")]
+
+    # === 4. ICICI / AXIS / BOB / CANARA / UNION / BOI REAL DEBIT FORMATS (20..31) ===
+    elif t == 20:
+        text = f"ICICI Bank Acct {acct} debited for {amt_tok} on {dt}; {rcpt} credited. UPI:{utr}. Call 18002662 for dispute. SMS BLOCK {acct[-4:]} to 9215676766."
+        spans += [_span_of(text, "ICICI Bank", "APP"), _span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("; ")), _span_of(text, utr, "UTR")]
+    elif t == 21:
+        text = f"Dear Customer, Acct {acct} is debited with {amt_tok} on {dt} from {bank} towards UPI/{utr}. {bal_lbl} {curr}{bal}."
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR")]
+    elif t == 22:
+        text = f"Dear Customer, Acct {acct} is debited with {amt_tok} on {dt} and VPA {vpa} is credited. UPI:{utr}. -{bank}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, vpa, "SENDER"), _span_of(text, utr, "UTR")]
+    elif t in (23, 24):
+        upi_dir = rng.choice(["P2P", "P2M", "P2A"])
+        text = f"INR {amt} debited from A/c no. {acct} on {dt} {tm}. UPI/{upi_dir}/{utr}/{rcpt}. Avl Bal- INR {bal}. Not you? SMS BLOCKUPI Cust ID to 919951860002 -Axis Bank"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, utr, "UTR"), _span_of(text, rcpt, "SENDER", text.find(utr))]
+    elif t == 25:
+        text = f"INR {amt} debited from A/c no. {acct} on {dt}. Info- UPI/P2M/{utr}/{rcpt}. Avl Bal- INR {bal} -Axis Bank"
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, utr, "UTR"), _span_of(text, rcpt, "SENDER", text.find(utr))]
+    elif t == 26:
+        text = f"{amt_tok} Dr. from A/C {acct} and Cr. to {vpa}. Ref:{utr}. AvlBal:Rs{bal}({dt} {tm})-BOB"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find("Cr. to")), _span_of(text, utr, "UTR")]
+    elif t == 27:
+        text = f"Dear Customer, Your A/c {acct} has been debited with {amt_tok} on {dt} {tm} towards UPI/DR/{utr}/{rcpt}. Clear Bal is INR {bal} -BOB"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR"), _span_of(text, rcpt, "SENDER", text.find(utr))]
+    elif t == 28:
+        text = f"BOB A/C {acct} debited by {amt} on {dt} via UPI/{vpa}. Ref No: {utr}. Bal: INR {bal}."
+        spans += [_span_of(text, amt, "AMOUNT", text.find("debited")), _span_of(text, vpa, "SENDER"), _span_of(text, utr, "UTR")]
+    elif t == 29:
+        text = rng.choice([
+            f"An amount of {amt_tok} has been DEBITED to your account {acct} on {dt}. Total Avail.bal INR {bal}.- Canara Bank",
+            f"Rs.{amt} paid thru A/C {acct} on {dt} to {rcpt}, UPI Ref {utr}. If not done, SMS BLOCKUPI to 9901771222 -Canara Bank",
+        ])
+        spans += [_span_of(text, amt_sub if amt_tok in text else amt, "AMOUNT")]
+        if utr in text:
+            spans.append(_span_of(text, utr, "UTR"))
+    elif t == 30:
+        text = f"A/c {acct} Debited for Rs:{amt} on {dt} {tm} by Mob Bk ref no {utr} Avl Bal Rs:{bal} -Union Bank of India"
+        spans += [_span_of(text, amt, "AMOUNT", text.find("Debited")), _span_of(text, utr, "UTR")]
+    elif t == 31:
+        text = f"{amt_tok} debited A/c{acct} and credited to VPA {vpa} via UPI Ref No {utr} on {dt}. Call 18001031906, if not done by you. -BOI"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER"), _span_of(text, utr, "UTR")]
+
+    # === 5. ALL OTHER PSU / PRIVATE / SFB / PAYMENTS / RRB / FOREIGN BANKS (32..46) ===
+    elif t == 32:
+        text = f"Your A/c {acct} is debited by {amt_tok} on {dt} {tm}. New Bal :{curr}{bal}. Call 180010888 to report unauthorized txn -IDFC FIRST Bank"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited"))]
+    elif t == 33:
+        text = f"A/c {acct} debited by {amt_tok} towards UPI/{utr}/{rcpt} on {dt}. Avl Bal {curr}{bal} -IndusInd Bank"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR"), _span_of(text, rcpt, "SENDER", text.find(utr))]
+    elif t == 34:
+        text = f"{amt_tok} debited from A/c {acct} on {dt} {tm} to VPA {vpa}(UPI Ref No {utr}).Not you? Call 18004251199 -Federal Bank"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER"), _span_of(text, utr, "UTR")]
+    elif t == 35:
+        text = f"INR {amt} debited from YES BANK A/c {acct} on {dt} via UPI to {vpa}. Ref {utr}. Avl Bal INR {bal}."
+        spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, vpa, "SENDER"), _span_of(text, utr, "UTR")]
+    elif t == 36:
+        text = f"A/c {acct} Dr by {amt_tok} on {dt} by UPI Ref {utr}. Bal {curr}{bal} -{rng.choice(['IOB', 'Indian Bank', 'UCO Bank', 'CBI', 'PSB', bank])}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("Dr")), _span_of(text, utr, "UTR")]
+    elif t == 37:
+        text = f"Ac {acct} debited with {amt_tok} on {dt}. Bal Rs. {bal} CR - {rng.choice(['MAHABK', 'Bank of Maharashtra', 'UCO Bank', 'Central Bank of India', bank])}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited"))]
+    elif t == 38:
+        text = f"Your {bank} A/c {acct} is debited for {amt_tok} on {dt} via UPI Ref {utr}. {bal_lbl} {curr}{bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR")]
+        allow_rbi_footer = True
+    elif t == 39:
+        text = f"Your {rng.choice(['IPPB', 'POSB', 'Airtel Payments Bank', 'Jio Payments Bank', 'Fino Payments Bank', 'NSDL Payments Bank', 'Paytm Payments Bank'])} A/c {acct} is debited with {amt_tok} on {dt} by UPI Ref {utr}. Avl Bal {curr}{bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR")]
+    elif t == 40:
         text = f"{amt_tok} debited from a/c {acct} and credited to {vpa}. UPI Ref {utr}."
         spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, vpa, "SENDER", text.find("credited to")), _span_of(text, utr, "UTR")]
         allow_rbi_footer = True
-    elif t == 9:
-        text = f"ICICI Bank Acct {acct} debited for {amt_tok} on {dt}; {rcpt} credited. UPI:{utr}. Call 18002662 for dispute."
-        spans += [_span_of(text, "ICICI Bank", "APP"), _span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("; ")), _span_of(text, utr, "UTR")]
-    elif t == 10:
+    elif t == 41:
         text = f"Your VPA {vpa} linked to {bank} a/c {acct} is debited for {amt_tok} and credited to {rcpt} (UPI Ref {utr})."
         spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, rcpt, "SENDER", text.find("credited to")), _span_of(text, utr, "UTR")]
-    elif t in (11, 12, 13):
-        # UPI app debit notifications (GPay, PhonePe, Paytm, Navi, BHIM, CRED, Amazon Pay)
+    elif t == 42:
+        text = f"IMPS {amt_tok} sent from {bank} A/c {acct} on {dt} To {rcpt} Ref-{utr}. {bal_lbl} {curr}{bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("To ")), _span_of(text, utr, "UTR")]
+    elif t == 43:
+        text = f"NEFT txn of {amt_tok} debited from {bank} A/c {acct} on {dt} to {rcpt}. UTR: {utr}. {bal_lbl} {curr}{bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, utr, "UTR")]
+    elif t == 44:
+        text = f"RTGS outward remittance of {amt_tok} debited from {bank} A/c {acct} on {dt} to {rcpt} UTR {utr}."
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to ")), _span_of(text, utr, "UTR")]
+    elif t == 45:
+        text = f"UPDATE: {amt_tok} debited from {bank} {acct} on {dt}. Info: {rcpt}. {bal_lbl} {curr}{bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("Info:"))]
+    elif t == 46:
+        text = f"{bank}:{amt_tok} debited from a/c {acct} on {dt} to a/c {acct2} (UPI Ref No. {utr})."
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, utr, "UTR")]
+
+    # === 6. ALL UPI APP & WALLET DEBIT NOTIFICATIONS (47..60) ===
+    elif t in (47, 48, 49, 50, 51, 52, 53, 54, 55):
         text = rng.choice([
             f"{app}: You paid {amt_tok} to {rcpt}",
+            f"{app}\nYou paid {amt_tok} to {rcpt}",
             f"{app}\nPaid {amt_tok} to {rcpt}",
+            f"{app}\nPayment Successful\nSuccessfully paid {amt_tok} to {rcpt}",
+            f"{app}\nPayment of {amt_tok} to {rcpt} was successful",
+            f"Payment of {amt_tok} to {rcpt} was successful",
+            f"{app}\nPayment of {amt_tok} to {rcpt} is complete",
+            f"{app}\nPaid {amt_tok} to {rcpt} successfully",
+            f"{app}\n{amt_tok} sent to {rcpt} via {app} UPI",
+            f"{app}\n{amt_tok} paid to {rcpt}",
+            f"Money Sent\n{amt_tok} sent to {rcpt}",
+            f"Payment Sent\n{amt_tok} sent to {rcpt}",
+            f"Transaction Successful\n{amt_tok} paid to {rcpt}",
+            f"Transaction successful: Paid {amt_tok} to {rcpt}",
+            f"Paid {amt_tok} to {rcpt}\nDebited from {bank} A/c {acct}",
             f"Paid {amt_tok} to {rcpt}\nPayment was successful using {bank} {acct}",
             f"Paid {amt_tok}\nPaid {amt_tok} successfully to {rcpt} using {app} UPI",
             f"Payment Successful\nPaid {amt_tok} using {bank} A/c {acct} to {rcpt}",
@@ -918,54 +1070,72 @@ def make_debit(rng: random.Random) -> dict:
             f"You have paid {amt_tok} to {rcpt} on {dt}",
             f"You sent {amt_tok} to {rcpt} via {app}",
             f"You sent {amt_tok} to {rcpt}",
+            f"WhatsApp\nYou sent {amt_tok} to {rcpt}",
+            f"WhatsApp Payments\nSent {amt_tok} to {rcpt}",
             f"{app}: Paid {amt_tok} to {vpa} via UPI. Avbl bal Rs.{bal}",
+            f"Successfully paid {amt_tok} to {rcpt}. Tap to view details.",
+            f"UPI Lite payment of {amt_tok} to {rcpt} successful. {app}",
         ])
         spans += [_span_of(text, amt_sub, "AMOUNT")]
         if rcpt in text:
             spans.append(_span_of(text, rcpt, "SENDER", text.find(rcpt)))
         elif vpa in text:
             spans.append(_span_of(text, vpa, "SENDER", text.find(vpa)))
-    elif t == 14:
+        if app in text and app not in ("WhatsApp",):
+            spans.append(_span_of(text, app, "APP"))
+    elif t == 56:
+        text = f"{amt_tok} debited from your {app} Wallet on {dt} {tm}\nBal: {curr}{bal}\nNot you? Report: https://hdfcbk.io/rep"
+        spans += [_span_of(text, amt_sub, "AMOUNT")]
+    elif t == 57:
+        text = f"A/c {acct} Dr {amt_tok} on {dt} Info: BIL*ONL*{rcpt}. Bal Rs {bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("Dr")), _span_of(text, rcpt, "SENDER")]
+    elif t == 58:
+        text = f"{amt_tok} debited from {bank} Acc {acct} on {dt} VSI*{rcpt}. Bal Rs. {bal}."
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER")]
+    elif t == 59:
+        text = f"Amt: {amt_tok} paid from {bank} A/c {acct} to {rcpt} on {dt}. {bal_lbl} {curr}{bal}."
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" to "))]
+    elif t == 60:
+        text = f"Txn of {amt_tok} Dr from {bank} A/c {acct} on {dt} via POS/ECOM at {rcpt}. Ref: {utr}. {bal_lbl} {curr}{bal}."
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" at ")), _span_of(text, utr, "UTR")]
+
+    # === 7. CREDIT CARD / DEBIT CARD / ATM / POS / FASTAG DEBITS (61..70) ===
+    elif t == 61:
         text = f"{amt_tok} spent on {bank} Card {acct} at {rcpt} on {dt}. Avl Lmt: {curr}{bal}."
         spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" at "))]
         allow_rbi_footer = True
-    elif t == 15:
+    elif t == 62:
         text = f"INR {amt} spent using {bank} Card {acct} on {dt} on {rcpt}. Avl Limit: INR {bal}."
         spans += [_span_of(text, amt, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(rcpt))]
         allow_rbi_footer = True
-    elif t == 16:
+    elif t == 63:
         text = f"Spent Card no. {acct} INR {amt} {dt} {rcpt} Avl Lmt INR {bal}."
         spans += [_span_of(text, amt, "AMOUNT", text.find("INR")), _span_of(text, rcpt, "SENDER", text.find(dt))]
-    elif t == 17:
+    elif t == 64:
         text = f"Avl Lmt INR {bal}. {amt_tok} spent on {bank} Card {acct} at {rcpt} on {dt}"
         spans += [_span_of(text, amt_sub, "AMOUNT", text.find(bal) + len(bal)), _span_of(text, rcpt, "SENDER", text.find(" at "))]
-    elif t == 18:
+    elif t == 65:
+        text = f"Thank you for using your {bank} {rng.choice(['Credit', 'Debit'])} Card ending {acct[-4:]} for {amt_tok} at {rcpt} on {dt}. Avl Lmt: {curr}{bal}"
+        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" at "))]
+    elif t == 66:
         text = f"Withdrawn {amt_tok} From {bank} Card {acct} At ATM SECTOR 18 On {dt} Bal {curr}{bal}"
         spans += [_span_of(text, amt_sub, "AMOUNT")]
-    elif t == 19:
-        text = f"{bank}:{amt_tok} debited from a/c {acct} on {dt} to a/c **1004 (UPI Ref No. {utr})."
-        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, utr, "UTR")]
-    elif t == 20:
-        text = f"A/c {acct} Dr {amt_tok} on {dt} Info: BIL*ONL*{rcpt}. Bal Rs {bal}"
-        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("Dr")), _span_of(text, rcpt, "SENDER")]
-    elif t == 21:
-        text = f"{amt_tok} debited from {bank} Acc {acct} on {dt} VSI*{rcpt}. Bal Rs. {bal}."
-        spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER")]
-    elif t == 22:
-        text = f"Ac {acct} debited with {amt_tok} on {dt}. Bal Rs. {bal} CR - MAHABK"
-        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited"))]
-    elif t == 23:
+    elif t == 67:
+        text = f"Cash Withdrawal: {amt_tok} withdrawn from {bank} A/c {acct} on {dt} {tm} at ATM. {bal_lbl} {curr}{bal}."
+        spans += [_span_of(text, amt_sub, "AMOUNT")]
+    elif t == 68:
         text = f"Your {bank} Credit Card {acct} has been used for {amt_tok} at {rcpt} on {dt}. Avl Limit: INR {bal}"
         spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" at "))]
-    elif t == 24:
+    elif t == 69:
         text = f"Dear Customer, your transaction of {amt_tok} on {bank} Credit Card {acct} at {rcpt} dated {dt} is successful."
         spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find(" at "))]
-    elif t == 25:
-        text = f"{amt_tok} debited from your {app} Wallet on {dt} {tm}\nBal: {curr}{bal}\nNot you? Report: https://hdfcbk.io/rep"
-        spans += [_span_of(text, amt_sub, "AMOUNT")]
-    elif t == 26:
-        # Completed past-tense Standing Instruction / AutoPay / EMI / Recharge debits
-        mode = rng.randint(0, 3)
+    elif t == 70:
+        text = f"FASTag A/c {acct} debited by {amt_tok} at NHAI Toll Plaza on {dt} {tm}. Avl Bal {curr}{bal} -{bank}"
+        spans += [_span_of(text, amt_sub, "AMOUNT", text.find("debited"))]
+
+    # === 8. COMPLETED PAST-TENSE AUTOPAY / SI / EMI / BBPS / NACH / AEPS / GATEWAY DEBITS (71..77) ===
+    elif t in (71, 72):
+        mode = rng.randint(0, 4)
         if mode == 0:
             text = f"{amt_tok} debited from {bank} Savings Account {acct} on {dt} towards {rcpt} for UPI Mandate AutoPay Retrieval Ref No.{utr}"
             spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("towards")), _span_of(text, utr, "UTR")]
@@ -975,41 +1145,13 @@ def make_debit(rng: random.Random) -> dict:
         elif mode == 2:
             text = f"EMI of {amt_tok} for loan a/c XXXX6789 has been debited from your A/c {acct} on {dt}. -{bank}"
             spans += [_span_of(text, amt_sub, "AMOUNT")]
-        else:
+        elif mode == 3:
             text = f"Recharge of {amt_tok} is successful for your Airtel Mobile on {dt} {tm}, Transaction ID {utr}."
             spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, utr, "UTR")]
-    elif t == 27:
-        # Regional language debits
-        text = rng.choice([
-            f"{app}: आपके खाते से {curr}{amt} डेबिट हो गए",
-            f"तुमच्या खात्यातून {curr}{amt} कपात झाले",
-            f"તમારા ખાતામાંથી {curr}{amt} કપાયા છે",
-            f"আপনার অ্যাকাউন্ট থেকে {curr}{amt} কাটা হয়েছে",
-            f"ನಿಮ್ಮ ಖಾತೆಯಿಂದ {curr}{amt} ಕಡಿತಗೊಂಡಿದೆ",
-            f"మీ ఖాతా నుండి {curr}{amt} డెబిట్ చేయబడింది",
-        ])
-        spans += [_span_of(text, amt, "AMOUNT")]
-    else:
-        # Generic Indian bank debit across all 40+ banks
-        text = rng.choice([
-            f"Your {bank} A/c {acct} is debited with {amt_tok} on {dt} via UPI to {rcpt} (Ref {utr}). {bal_lbl} {curr}{bal}",
-            f"{amt_tok} debited from {bank} A/c {acct} on {dt} to VPA {vpa} (UPI Ref {utr}). {bal_lbl} {curr}{bal}",
-            f"INR {amt} debited from A/c no. {acct} on {dt}. Info- UPI/P2M/{utr}/{rcpt}. Avl Bal- INR {bal}",
-            f"Transaction of {amt_tok} at {rcpt} made on your {bank} Debit Card {acct}.",
-            f"{amt_tok} paid to {rcpt} via {app} on {dt}. Ref {utr}.",
-            f"Alert: {amt_tok} spent on your {bank} Card ending {acct[-4:]} at {rcpt} on {dt}. Avl Limit {curr}{bal}",
-        ])
-        spans += [_span_of(text, amt_sub if amt_tok in text else amt, "AMOUNT")]
-        if rcpt in text:
-            spans.append(_span_of(text, rcpt, "SENDER", text.find(rcpt)))
-        elif vpa in text:
-            spans.append(_span_of(text, vpa, "SENDER", text.find(vpa)))
-        if utr in text:
-            spans.append(_span_of(text, utr, "UTR"))
-        allow_rbi_footer = True
-
-    # v8 Internet Payment Gateway Receipts (PayU, CCAvenue, BillDesk, BBPS, NACH, AEPS, Pay Later drawdown)
-    if rng.random() < 0.08 and t >= 26:
+        else:
+            text = f"Your {bank} A/c {acct} has been auto-debited for {amt_tok} towards {rcpt} on {dt}. Ref {utr}. Bal {curr}{bal}"
+            spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER", text.find("towards")), _span_of(text, utr, "UTR")]
+    elif t in (73, 74):
         dmode = rng.randint(0, 5)
         if dmode == 0:
             text = f"Successfully paid {amt_tok} for biller {rcpt} via BBPS on {dt}. BBPS Ref No: {utr}."
@@ -1030,8 +1172,45 @@ def make_debit(rng: random.Random) -> dict:
         else:
             text = f"SIP Txn Successful! Your Monthly SIP for {amt_tok} placed on {dt} in MF {rcpt} debited from {bank} A/c {acct}."
             spans = [_span_of(text, amt_sub, "AMOUNT")]
+    elif t in (75, 76, 77):
+        # All 7 Indic languages + Hinglish debits
+        text = rng.choice([
+            f"{app}: आपके खाते से {curr}{amt} डेबिट हो गए",
+            f"{app}: आपने {rcpt} को {curr}{amt} भेजे",
+            f"आपके {bank} खाते से {curr}{amt} कटे",
+            f"तुमच्या खात्यातून {curr}{amt} कपात झाले",
+            f"{app}: तुम्ही {rcpt} ला {curr}{amt} पाठवले",
+            f"તમારા ખાતામાંથી {curr}{amt} કપાયા છે",
+            f"{app}: તમે {rcpt} ને {curr}{amt} મોકલ્યા",
+            f"আপনার অ্যাকাউন্ট থেকে {curr}{amt} কাটা হয়েছে",
+            f"ನಿಮ್ಮ ಖಾತೆಯಿಂದ {curr}{amt} ಕಡಿತಗೊಂಡಿದೆ",
+            f"మీ ఖాతా నుండి {curr}{amt} డెబిట్ చేయబడింది",
+            f"Aapke {bank} A/c {acct} se Rs.{amt} debit hue hain. Ref {utr}",
+        ])
+        spans += [_span_of(text, amt, "AMOUNT")]
+    else:
+        # Universal all-124+ Indian bank generic debit matrix (78..84)
+        text = rng.choice([
+            f"Your {bank} A/c {acct} is debited with {amt_tok} on {dt} via UPI to {rcpt} (Ref {utr}). {bal_lbl} {curr}{bal}",
+            f"{amt_tok} debited from {bank} A/c {acct} on {dt} to VPA {vpa} (UPI Ref {utr}). {bal_lbl} {curr}{bal}",
+            f"{bank}: {amt_tok} debited from A/c {acct} on {dt} {tm} via UPI Ref {utr}. {bal_lbl} {curr}{bal}",
+            f"Sent {amt_tok} from {bank} A/c {acct} to {rcpt} via UPI Ref {utr}. {bal_lbl} {curr}{bal}",
+            f"INR {amt} debited from {bank} A/c no. {acct} on {dt}. Info- UPI/P2M/{utr}/{rcpt}. Avl Bal- INR {bal}",
+            f"Transaction of {amt_tok} at {rcpt} made on your {bank} Debit Card {acct}.",
+            f"{amt_tok} paid to {rcpt} via {app} on {dt}. Ref {utr}.",
+            f"Alert: {amt_tok} spent on your {bank} Card ending {acct[-4:]} at {rcpt} on {dt}. Avl Limit {curr}{bal}",
+            f"Dear Customer, {amt_tok} has been debited from your {bank} A/c {acct} on {dt} towards {rcpt}. Ref {utr}. {bal_lbl} {curr}{bal}",
+        ])
+        spans += [_span_of(text, amt_sub if amt_tok in text else amt, "AMOUNT")]
+        if rcpt in text:
+            spans.append(_span_of(text, rcpt, "SENDER", text.find(rcpt)))
+        elif vpa in text:
+            spans.append(_span_of(text, vpa, "SENDER", text.find(vpa)))
+        if utr in text:
+            spans.append(_span_of(text, utr, "UTR"))
+        allow_rbi_footer = True
 
-    if allow_rbi_footer and rng.random() < 0.25:
+    if allow_rbi_footer and rng.random() < 0.30:
         text = text + rng.choice(RBI_SECURITY_FOOTERS)
     if rng.random() < 0.08 and all(ord(c) < 128 for c in text):
         text = text.upper()
@@ -1084,8 +1263,8 @@ def make_terse_notification(rng: random.Random) -> dict:
     sep = rng.choice(["\n", ": "])
     r = rng.random()
 
-    # 48% terse CREDIT notifications (both app-prefixed and bare ultra-short!)
-    if r < 0.48:
+    # 40% terse CREDIT notifications (both app-prefixed and bare ultra-short!)
+    if r < 0.40:
         mode = rng.randint(0, 22)
         spans: list[dict | None] = []
         if mode == 0:
@@ -1174,9 +1353,9 @@ def make_terse_notification(rng: random.Random) -> dict:
         spans.append(_span_of(text, amt_target, "AMOUNT"))
         return {"text": text, "intent": 0, "spans": [s for s in spans if s is not None]}
 
-    # 24% terse DEBIT notifications
+    # 32% terse DEBIT notifications
     if r < 0.72:
-        mode = rng.randint(0, 9)
+        mode = rng.randint(0, 15)
         spans = []
         if mode == 0:
             text = f"{amt_tok} sent"
@@ -1198,9 +1377,25 @@ def make_terse_notification(rng: random.Random) -> dict:
         elif mode == 7:
             text = f"You sent {amt_tok}"
         elif mode == 8:
+            text = f"{app}{sep}Payment of {amt_tok} to {rcpt} was successful"
+            spans += [_span_of(text, app, "APP"), _span_of(text, rcpt, "SENDER", text.find("to "))]
+        elif mode == 9:
+            text = f"{app}{sep}{amt_tok} sent to {rcpt}"
+            spans += [_span_of(text, app, "APP"), _span_of(text, rcpt, "SENDER", text.find("to "))]
+        elif mode == 10:
+            text = f"Money sent{sep}{amt_tok} to {rcpt}"
+            spans.append(_span_of(text, rcpt, "SENDER", text.find("to ")))
+        elif mode == 11:
+            text = f"{app}{sep}Successfully paid {amt_tok} to {rcpt}"
+            spans += [_span_of(text, app, "APP"), _span_of(text, rcpt, "SENDER", text.find("to "))]
+        elif mode == 12:
             text = f"{curr}{amt} कटे"
-        else:
+        elif mode == 13:
             text = f"{curr}{amt} डेबिट झाले"
+        elif mode == 14:
+            text = rng.choice([f"{curr}{amt} કપાયા", f"{curr}{amt} কাটা হয়েছে", f"{curr}{amt} ಕಡಿತ", f"{curr}{amt} డెబిట్"])
+        else:
+            text = f"Debited {amt_tok}"
         amt_target = amt_sub if amt_tok in text else amt
         spans.append(_span_of(text, amt_target, "AMOUNT"))
         return {"text": text, "intent": 1, "spans": [s for s in spans if s is not None]}
@@ -1643,13 +1838,75 @@ def build_hard_test_suite() -> list[dict]:
         {"text": "Thank you for availing Pay Later credit of Rs. 274.00 at ZOMATO. For details click https://axio.co.in/t", "intent": 1, "expected_amount": 27400},
         {"text": "Razorpay: Dear Customer, please pay Rs. 1,500.00 for Order #9912 using link https://rzp.io/i/pay", "intent": 2},
         {"text": "Cashfree: Complete your payment of Rs. 800.00 to Store using secure payment link https://cfpe.me/pay", "intent": 2},
+
+        # === 11. v9 ALL-INDIA BANK DEBIT SMS & UPI DEBIT NOTIFICATION BENCHMARK (60+ REAL CASES) ===
+        {"text": "Sent Rs.100.00 from A/c XX4331 to jaydip@okicici on 13-12-2026 22:10:00 Avl Bal Rs.3704.94 Ref 634712345678 Not You? Call 1800220400/SMS BLOCKUPI to 9223008333 Never share PIN/OTP -GS Mahanagar Bank", "intent": 1, "expected_amount": 10000},
+        {"text": "Sent Rs.1.00 from A/c XX4331 to jaydip@okicici on 13-12-2026 22:10:00 Avl Bal Rs.3704.94 Ref 634712345678 Not You? Call 02226535353/SMS BLOCKUPI to 9223008333 Never share PIN/OTP -GS Mahanagar Bank", "intent": 1, "expected_amount": 100},
+        {"text": "Dear SBI User, your A/c X4331-debited by Rs1.0 on 13Dec26 transfer to JAYDIP Ref No 634712345678 If not done by u, fwd this SMS to 9223008333/Call 1800111109 or +919449112211 to block UPI -SBI", "intent": 1, "expected_amount": 100},
+        {"text": "Dear SBI User, your A/c X9988-debited by Rs500.00 on 13Dec26 transfer to RAHUL SHARMA Ref No 634712345679 If not done by u, fwd this SMS to 9223008333/Call 1800111109 -SBI", "intent": 1, "expected_amount": 50000},
+        {"text": "Rs.50.00 has been debited from account **4331 to VPA jaydip@okaxis on 13-12-26. Your UPI transaction reference number is 634712345678. -HDFC Bank", "intent": 1, "expected_amount": 5000},
+        {"text": "Amt Sent Rs.100.00\nFrom HDFC Bank A/C *4331\nTo SWIGGY\nOn 13-12-26\nRef 634712345678", "intent": 1, "expected_amount": 10000},
+        {"text": "Thank you for using your HDFC Bank Debit Card ending 4331 for Rs.750.00 at DMART on 13-12-26. Avl Lmt: Rs.45,000.00", "intent": 1, "expected_amount": 75000},
+        {"text": "A/c X4331 debited INR 1.00 Dt 13-12-26 22:10:09 thru UPI:634712345678.Bal INR 3704.94 Not u?Fwd this SMS to 9264092640 to block UPI.Download PNB ONE-PNB", "intent": 1, "expected_amount": 100},
+        {"text": "Ac XXXXXXXX4331 Debited for Rs:1.00 on 13-12-2026 22:10:09 by UPI ref no 634712345678.Avl Bal Rs:3704.94.-PNB", "intent": 1, "expected_amount": 100},
+        {"text": "Your a/c no. XXXXXXXX4331 is debited for Rs.1.00 on 13-12-26 and credited to a/c no. XXXXXXXX9988 (UPI Ref no 634712345678) -PNB", "intent": 1, "expected_amount": 100},
+        {"text": "Your a/c no. XXXXXXXX4331 is debited for Rs.50.00 on 13-12-26 and a/c linked to virtual address jaydip@okaxis credited (UPI Ref no 634712345678).-PNB", "intent": 1, "expected_amount": 5000},
+        {"text": "A/c XX4331 Dr. INR 50.00 on 13-12-26 via UPI Ref 634712345678. Avl Bal INR 3654.94 -PNB", "intent": 1, "expected_amount": 5000},
+        {"text": "Dear Customer, Acct XX4331 is debited with Rs 500.00 on 13-Dec-26 from ICICI Bank towards UPI/634712345678. Avl Bal Rs 12000.00.", "intent": 1, "expected_amount": 50000},
+        {"text": "Dear Customer, Acct XX1234 is debited with Rs 250.00 on 13-Dec-26 and VPA rahul@okaxis is credited. UPI:634712345678. -ICICI Bank", "intent": 1, "expected_amount": 25000},
+        {"text": "INR 1.00 debited from A/c no. XX4331 on 13-12-26 22:10:09 IST. UPI/P2P/634712345678/JAYDIP PAWAR. Avl Bal- INR 3704.94. Not you? SMS BLOCKUPI Cust ID to 919951860002 -Axis Bank", "intent": 1, "expected_amount": 100},
+        {"text": "Sent Rs.250.00 from Axis Bank A/c XX4331 to JAYDIP via UPI Ref 634712345678. Bal INR 10,000.00", "intent": 1, "expected_amount": 25000},
+        {"text": "Sent Rs.1.00 from Kotak Bank AC X4331 to jaydip@okaxis on 13-12-26.UPI Ref 634712345678. Not you, https://kotak.com/KBANKT/Fraud", "intent": 1, "expected_amount": 100},
+        {"text": "Rs.1.00 Dr. from A/C XXXXXX4331 and Cr. to jaydip@ybl. Ref:634712345678. AvlBal:Rs3704.94(13-12-26 22:10:09)-BOB", "intent": 1, "expected_amount": 100},
+        {"text": "Dear Customer, Your A/c XX4331 has been debited with INR 50.00 on 13-12-2026 22:10:09 towards UPI/DR/634712345678/JAYDIP. Clear Bal is INR 3654.94 -BOB", "intent": 1, "expected_amount": 5000},
+        {"text": "BOB A/C XX2211 debited by 750.00 on 10-12-2026 via UPI/paytm@paytm. Ref No: 634091827364. Bal: INR 11,200.00.", "intent": 1, "expected_amount": 75000},
+        {"text": "An amount of INR 1.00 has been DEBITED to your account XXX4331 on 13/12/2026. Total Avail.bal INR 3704.94.- Canara Bank", "intent": 1, "expected_amount": 100},
+        {"text": "Rs.120.00 paid thru A/C XX4331 on 13-12-26 to SWIGGY, UPI Ref 634712345678. If not done, SMS BLOCKUPI to 9901771222 -Canara Bank", "intent": 1, "expected_amount": 12000},
+        {"text": "A/c *4331 Debited for Rs:1.00 on 13-12-2026 22:10:09 by Mob Bk ref no 634712345678 Avl Bal Rs:3704.94 -Union Bank of India", "intent": 1, "expected_amount": 100},
+        {"text": "Rs.1.00 debited A/cXX4331 and credited to VPA jaydip@okaxis via UPI Ref No 634712345678 on 13Dec26. Call 18001031906, if not done by you. -BOI", "intent": 1, "expected_amount": 100},
+        {"text": "Your A/c XX4331 is debited with Rs.1.00 on 13-12-26 towards UPI/634712345678. Avl Bal Rs.3704.94 -Indian Bank", "intent": 1, "expected_amount": 100},
+        {"text": "A/c *4331 Dr by Rs.150.00 on 13-12-26 by UPI Ref 634712345678. Bal Rs.3554.94 -IOB", "intent": 1, "expected_amount": 15000},
+        {"text": "Your A/c XX4331 is debited by INR 1.00 on 13/12/26 22:10. New Bal :INR 3704.94. Call 180010888 to report unauthorized txn -IDFC FIRST Bank", "intent": 1, "expected_amount": 100},
+        {"text": "A/c XX4331 debited by Rs 1.00 towards UPI/634712345678/JAYDIP on 13-12-26. Avl Bal Rs 3704.94 -IndusInd Bank", "intent": 1, "expected_amount": 100},
+        {"text": "Rs 1.00 debited from A/c **4331 on 13-12-26 22:10:09 to VPA jaydip@ybl(UPI Ref No 634712345678).Not you? Call 18004251199 -Federal Bank", "intent": 1, "expected_amount": 100},
+        {"text": "INR 1.00 debited from YES BANK A/c XX4331 on 13-12-26 via UPI to jaydip@okaxis. Ref 634712345678. Avl Bal INR 3704.94.", "intent": 1, "expected_amount": 100},
+        {"text": "Dear Customer, Your A/c XX4331 is debited for INR 1.00 on 13-12-26 via UPI Ref 634712345678. Avl Bal INR 3704.94 -AU Small Finance Bank", "intent": 1, "expected_amount": 100},
+        {"text": "Your IPPB A/c XX4331 is debited with Rs.1.00 on 13-12-26 by UPI Ref 634712345678. Avl Bal Rs.3704.94", "intent": 1, "expected_amount": 100},
+        {"text": "Your Airtel Payments Bank A/c XX4331 is debited with Rs.199.00 on 13-12-26 by UPI Ref 634712345678. Avl Bal Rs.1200.00", "intent": 1, "expected_amount": 19900},
+        {"text": "Your Jio Payments Bank A/c XX4331 is debited with Rs.299.00 on 13-12-26 by UPI Ref 634712345678. Avl Bal Rs.2100.00", "intent": 1, "expected_amount": 29900},
+        {"text": "Maharashtra Gramin Bank: INR 450.00 debited from A/c XX9901 on 13-12-26 via UPI Ref 634755667788. Bal INR 12,000.00", "intent": 1, "expected_amount": 45000},
+        {"text": "Saraswat Bank: Rs. 800.00 debited from A/c XX1234 on 13-12-26 to VPA merchant@okaxis (UPI Ref 634712345678). Avl Bal Rs. 24,200.00", "intent": 1, "expected_amount": 80000},
+        {"text": "Cosmos Bank: Sent Rs. 350.00 from A/c XX4321 to rahul@ybl on 13-12-26 Ref 634712345678 Avl Bal Rs. 18,000.00", "intent": 1, "expected_amount": 35000},
+        {"text": "TJSB Sahakari Bank: A/c XX6677 debited by Rs. 500.00 on 13-12-26 via UPI Ref 634744556677. Avl Bal Rs. 19,000.00", "intent": 1, "expected_amount": 50000},
+        {"text": "DBS Bank India: Rs. 1,200.00 debited from A/c XX5566 on 13-12-26 via UPI Ref 634733445566. Avl Bal Rs. 43,800.00", "intent": 1, "expected_amount": 120000},
+        {"text": "NEFT txn of Rs. 25,000.00 debited from HDFC Bank A/c XX1234 on 13-12-26 to SHARMA TRADERS. UTR: HDFCN63471234567. Avl Bal Rs. 1,20,000.00", "intent": 1, "expected_amount": 2500000},
+        {"text": "Cash Withdrawal: Rs 2,000.00 withdrawn from SBI A/c XX8901 on 13-12-26 09:15 at ATM. Avl Bal Rs 24,000.00.", "intent": 1, "expected_amount": 200000},
+        {"text": "FASTag A/c XX4331 debited by Rs. 85.00 at NHAI Toll Plaza on 13-12-26 14:22. Avl Bal Rs. 415.00 -ICICI Bank", "intent": 1, "expected_amount": 8500},
+        {"text": "Your HDFC Bank A/c XX4331 has been auto-debited for Rs. 499.00 towards NETFLIX on 13-12-26. Ref 634712345678. Bal Rs. 14,500.00", "intent": 1, "expected_amount": 49900},
+        {"text": "PhonePe\nPayment Successful\nSuccessfully paid ₹1.00 to Jaydip Pawar", "intent": 1, "expected_amount": 100},
+        {"text": "Google Pay\nYou paid ₹1.00 to Jaydip Pawar", "intent": 1, "expected_amount": 100},
+        {"text": "Google Pay\nPayment of ₹1.00 to Jaydip Pawar was successful", "intent": 1, "expected_amount": 100},
+        {"text": "Paytm\nPaid ₹1 to Jaydip Pawar successfully", "intent": 1, "expected_amount": 100},
+        {"text": "Paytm\n₹1 sent to Jaydip Pawar via Paytm UPI", "intent": 1, "expected_amount": 100},
+        {"text": "BHIM\nTransaction successful: Paid ₹250 to Sharma Tea Stall", "intent": 1, "expected_amount": 25000},
+        {"text": "WhatsApp\nYou sent ₹1.00 to Jaydip Pawar", "intent": 1, "expected_amount": 100},
+        {"text": "WhatsApp\nPayment of ₹500.00 to Rahul Sharma is complete", "intent": 1, "expected_amount": 50000},
+        {"text": "Money Sent\n₹1.00 sent to Jaydip Pawar", "intent": 1, "expected_amount": 100},
+        {"text": "Paid ₹1.00 to Jaydip Pawar\nDebited from PNB A/c 4331", "intent": 1, "expected_amount": 100},
+        {"text": "Transaction Successful\n₹50.00 paid to Sharma Tea Stall", "intent": 1, "expected_amount": 5000},
+        {"text": "PhonePe: आपके खाते से ₹250 डेबिट हो गए", "intent": 1, "expected_amount": 25000},
+        {"text": "तुमच्या खात्यातून ₹150 कपात झाले", "intent": 1, "expected_amount": 15000},
+        {"text": "તમારા ખાતામાંથી ₹300 કપાયા છે", "intent": 1, "expected_amount": 30000},
+        {"text": "আপনার অ্যাকাউন্ট থেকে ₹400 কাটা হয়েছে", "intent": 1, "expected_amount": 40000},
+        {"text": "ನಿಮ್ಮ ಖಾತೆಯಿಂದ ₹200 ಕಡಿತಗೊಂಡಿದೆ", "intent": 1, "expected_amount": 20000},
+        {"text": "మీ ఖాతా నుండి ₹350 డెబిట్ చేయబడింది", "intent": 1, "expected_amount": 35000},
     ]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", type=Path, default=Path("./data"))
-    parser.add_argument("--samples", type=int, default=110000)
+    parser.add_argument("--samples", type=int, default=260000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--external-dir",
@@ -1662,11 +1919,11 @@ def main() -> None:
     rng = random.Random(args.seed)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Balanced synthetic mix with dedicated ~26% terse notification weight + 124 banks + 80+ UPI apps + internet gateways
+    # Lakh-scale symmetric v9 mix: ~95k Credit, ~95k Debit, ~18k Collect, ~26k OTP/Info, ~26k Spam
     generators = [
-        make_credit, make_credit, make_credit, make_credit,
+        make_credit, make_credit, make_credit, make_credit, make_credit,
+        make_debit, make_debit, make_debit, make_debit, make_debit,
         make_terse_notification, make_terse_notification, make_terse_notification, make_terse_notification,
-        make_debit, make_debit, make_debit,
         make_collect,
         make_otp_or_info, make_otp_or_info,
         make_spam, make_spam,

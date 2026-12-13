@@ -82,9 +82,11 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                 event.success,
                                 event.confidenceScore
                             )
-                            val processed = eventManager.procesPaymentEvent(event, currentLang)
-                            if (processed != null) {
+                            val decision = eventManager.processPaymentEventWithDecision(event, currentLang)
+                            val processed = decision.event
+                            if (processed != null && decision.shouldSpeak) {
                                 val smsEvent = processed.copy(appName = PaymentApp.BANK_SMS)
+                                val dedupRecordId = decision.dedupRecordId
                                 // Fire-and-forget zero-PII relay to any linked Shop Worker phones
                                 com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(appContext, smsEvent)
                                 val eventId = "sms_${smsEvent.timestamp}_${smsEvent.amount}_${System.nanoTime()}"
@@ -92,6 +94,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                 val elapsedSoFar = SystemClock.elapsedRealtime() - receiveStartMs
 
                                 if (!controller.shouldAnnounceEvent(smsEvent)) {
+                                    PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
                                     DebugLogger.logSmsHandoff(eventId, "silent_by_preference", elapsedSoFar)
                                     autoTelemetry.maybeCollectUnrecognizedBankOrApp(smsEvent)
                                     continue
@@ -105,7 +108,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                     // Cold ONNX voice load, active call, or low broadcast budget:
                                     // enqueue Expedited WorkManager AND await SQLite/JobScheduler commit
                                     // BEFORE pendingResult.finish() so Android 14-16 cannot freeze EnqueueRunnable!
-                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = false)
+                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = false, dedupRecordId = dedupRecordId)
                                     DebugLogger.logSmsHandoff(eventId, "cold_or_deferred_handoff_to_worker", elapsedSoFar)
                                     autoTelemetry.maybeCollectUnrecognizedBankOrApp(smsEvent)
                                     continue
@@ -119,20 +122,21 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                         event = smsEvent,
                                         eventId = eventId,
                                         explicitUtrs = utrs,
-                                        skipGrace = false
+                                        skipGrace = false,
+                                        dedupRecordId = dedupRecordId
                                     )
                                 }
                                 val totalElapsed = SystemClock.elapsedRealtime() - receiveStartMs
                                 if (controller.hasCompletedAnnouncement(eventId)) {
                                     DebugLogger.logSmsHandoff(eventId, "fast_completed", totalElapsed)
                                 } else {
-                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = true)
+                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = true, dedupRecordId = dedupRecordId)
                                     DebugLogger.logSmsHandoff(eventId, "budget_timeout_handoff_to_worker", totalElapsed)
                                 }
                                 autoTelemetry.maybeCollectUnrecognizedBankOrApp(smsEvent)
                             } else {
-                                DebugLogger.logDuplicateDetected(event.amount, "sms")
-                                DebugLogger.logSmsDrop("duplicate_sms", senderShape, messageBody.length)
+                                DebugLogger.logDuplicateDetected(event.amount, decision.reason)
+                                DebugLogger.logSmsDrop("duplicate_sms_${decision.reason}", senderShape, messageBody.length)
                             }
                         } else {
                             DebugLogger.logSmsDrop("parser_${outcome.reason}", senderShape, messageBody.length)
@@ -160,14 +164,16 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         event: com.pp.payspeak.model.PaymentEvent,
         eventId: String,
         utrs: Set<String>,
-        skipGrace: Boolean
+        skipGrace: Boolean,
+        dedupRecordId: Long = 0L
     ) {
         val op = PaymentAnnouncementWorker.enqueue(
             context = context,
             event = event,
             eventId = eventId,
             utrs = utrs,
-            skipGrace = skipGrace
+            skipGrace = skipGrace,
+            dedupRecordId = dedupRecordId
         )
         withTimeoutOrNull(WORK_ENQUEUE_AWAIT_MS) {
             withContext(Dispatchers.IO) {
@@ -229,7 +235,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
 
     companion object {
         private val BANK_SENDER_RE = Regex(
-            """(?:bank|bnk|bk\b|pay|upi|sbi|hdfc|icici|axis|pnb|bob|baroda|kotak|indus|canara|union|ubi|uboi|boi|iob|uco|cbi|centbk|idbi|idfc|yesb|yesbnk|fed|fdrl|rbl|bandhan|bndnbk|bdnsms|aubl|aubank|equitas|equtas|ujjivan|ujjivn|suryoday|ssfbnk|esaf|jana|janabk|utkarsh|utkbnk|utksfb|utkrsh|csfbnk|shvsfb|shivbk|unityb|usfbin|nesfbl|psbank|psbbnk|karnataka|karbnk|kblbnk|krnbnk|ktk|karur|kvb|cub|sib|tmb|csb|dcb|dhanbk|dlxbnk|ntlbnk|jkbank|jkb|ippb|airbnk|airpay|airtelp|jiopay|jiobnk|jiopb|nsdl|fino|paytm|pytm|phonepe|gpay|bharatpe|slice|jupiter|cred|hsbc|citi|scb|scbank|dbs|sbmbnk|deutbk|amex|barcly|bofain|jpmcbk|bnppin|dohabk|shbind|mahb|mahabk|bom|gramin|gramen|grameen|sahakari|coop|srcbkl|cosmos|csmbnk|svcbnk|tjsb|jsblpn|acblbk|rnsb|mucbnk|gppjsb|apnabk|nutanb|amcbnk|bccbnk|nkgsbk|clabbk|kbsbbk|kbsbnk|rzrpay|rzrpy|cshfre|cfpays|payuin|payumn|ccaven|bldesk|billdk|instmj|imojo|easebz|bhrtqr|567676|56161|560704|56677|57575|92222)""",
+            """(?:bank|bnk|bk\b|pay|upi|sbi|hdfc|icici|axis|pnb|bob|baroda|kotak|indus|canara|union|ubi|uboi|boi|iob|uco|cbi|centbk|idbi|idfc|yesb|yesbnk|fed|fdrl|rbl|bandhan|bndnbk|bdnsms|aubl|aubank|equitas|equtas|ujjivan|ujjivn|suryoday|ssfbnk|esaf|jana|janabk|utkarsh|utkbnk|utksfb|utkrsh|csfbnk|shvsfb|shivbk|unityb|usfbin|nesfbl|psbank|psbbnk|karnataka|karbnk|kblbnk|krnbnk|ktk|karur|kvb|cub|sib|tmb|csb|dcb|dhanbk|dlxbnk|ntlbnk|jkbank|jkb|ippb|airbnk|airpay|airtelp|jiopay|jiobnk|jiopb|nsdl|fino|paytm|pytm|phonepe|gpay|bharatpe|slice|jupiter|cred|hsbc|citi|scb|scbank|dbs|sbmbnk|deutbk|amex|barcly|bofain|jpmcbk|bnppin|dohabk|shbind|mahb|mahabk|bom|gramin|gramen|grameen|sahakari|coop|srcbkl|cosmos|csmbnk|svcbnk|tjsb|jsblpn|acblbk|rnsb|mucbnk|gppjsb|apnabk|nutanb|amcbnk|bccbnk|nkgsbk|gsmcbl|mahanagar|clabbk|kbsbbk|kbsbnk|rzrpay|rzrpy|cshfre|cfpays|payuin|payumn|ccaven|bldesk|billdk|instmj|imojo|easebz|bhrtqr|567676|56161|560704|56677|57575|92222)""",
             RegexOption.IGNORE_CASE
         )
 

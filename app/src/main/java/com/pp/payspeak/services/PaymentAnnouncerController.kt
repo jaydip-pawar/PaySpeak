@@ -27,9 +27,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "PaymentAnnouncerCtrl"
-private const val SMS_GRACE_WINDOW_MS = 900L
-private const val CROSS_SOURCE_SUPPRESS_WINDOW_MS = 12_000L
-private const val RECENT_ANNOUNCEMENT_TTL_MS = 60_000L
+private const val SMS_GRACE_WINDOW_MS = PaymentEventManager.SMS_GRACE_WINDOW_MS
+private const val RECENT_ANNOUNCEMENT_TTL_MS = 10 * 60_000L
 
 /**
  * Process-wide instant announcement controller.
@@ -68,16 +67,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     private val awaitingSmsGraceByKey = HashMap<Pair<Long, TransactionType>, MutableList<CompletableDeferred<Boolean>>>()
     private val pendingLock = Any()
 
-    private val recentNotificationByKey = object : LinkedHashMap<Pair<Long, TransactionType>, Pair<Long, Set<String>>>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Long, TransactionType>, Pair<Long, Set<String>>>?): Boolean = size > 32
-    }
-    private val recentSmsByKey = object : LinkedHashMap<Pair<Long, TransactionType>, Pair<Long, Set<String>>>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Long, TransactionType>, Pair<Long, Set<String>>>?): Boolean = size > 32
-    }
     private val inFlightCompletions = HashMap<String, CompletableDeferred<Boolean>>()
     private val completedEventIds = object : LinkedHashMap<String, Long>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > 96
     }
+    // Strictly keyed by verified UTR (never blocks distinct same-user repeat payments lacking UTRs!)
     private val recentAnnouncements = object : LinkedHashMap<String, Long>(24, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
             val expiry = System.currentTimeMillis() - RECENT_ANNOUNCEMENT_TTL_MS
@@ -219,20 +213,18 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     /**
-     * Dispatches a payment event immediately for Notifications (0ms delay, cancelling any
-     * pending SMS grace job for the same amount+type) or after a short 900ms grace window for SMS.
+     * Dispatches a payment event immediately for Notifications (0ms delay; if upgrading an SMS
+     * waiting inside its 900ms grace window, cancels that SMS grace immediately) or after a short
+     * 900ms grace window for fire-and-forget SMS calls.
      */
-    fun announcePayment(event: PaymentEvent) {
+    fun announcePayment(event: PaymentEvent, upgradedExistingSms: Boolean = false) {
         if (event.amount <= 0L) return
         com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
         val amountKey = event.amount to event.transactionType
 
         if (event.source == PaymentSource.NOTIFICATION) {
-            // Cancel fire-and-forget pending SMS job immediately; waiting announceAndAwait signals
-            // are woken inside speakNow() AFTER recentNotificationByKey is recorded so woken SMS
-            // can never race ahead of the Notification.
-            synchronized(pendingLock) {
-                pendingSmsByKey.remove(amountKey)?.cancel()
+            if (upgradedExistingSms) {
+                cancelPendingSmsGrace(amountKey)
             }
             controllerScope.launch(Dispatchers.IO) {
                 speakNow(event)
@@ -354,7 +346,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         event: PaymentEvent,
         eventId: String? = null,
         explicitUtrs: Set<String> = emptySet(),
-        skipGrace: Boolean = false
+        skipGrace: Boolean = false,
+        dedupRecordId: Long = 0L
     ) {
         if (event.amount <= 0L) return
         com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
@@ -362,8 +355,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
         val amountKey = event.amount to event.transactionType
         if (event.source == PaymentSource.SMS && !skipGrace) {
-            val smsUtrs = explicitUtrs.ifEmpty { PaymentEventManager.extractUtrsStatic(event.rawText) }
-            if (wasRecentlyAnnouncedByNotification(amountKey, smsUtrs)) {
+            if (PaymentEventManager.wasSmsSupersededByNotification(dedupRecordId)) {
                 markEventCompleted(eventId)
                 DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_by_notification_pre_grace")
                 return
@@ -382,7 +374,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     }
                 }
             }
-            if (wasRecentlyAnnouncedByNotification(amountKey, smsUtrs)) {
+            if (PaymentEventManager.wasSmsSupersededByNotification(dedupRecordId)) {
                 markEventCompleted(eventId)
                 DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_by_notification")
                 return
@@ -394,6 +386,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             event = event,
             eventId = eventId,
             explicitUtrs = explicitUtrs,
+            dedupRecordId = dedupRecordId,
             inFlightSignal = done
         ) {
             done.complete(true)
@@ -414,7 +407,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         event: PaymentEvent,
         eventId: String?,
         explicitUtrs: Set<String> = emptySet(),
-        skipGrace: Boolean = false
+        skipGrace: Boolean = false,
+        dedupRecordId: Long = 0L
     ): String {
         if (eventId != null) {
             val existingInFlight: CompletableDeferred<Boolean>? = synchronized(recentAnnouncements) {
@@ -426,7 +420,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 return "AWAITED_IN_FLIGHT"
             }
         }
-        announceAndAwait(event, eventId = eventId, explicitUtrs = explicitUtrs, skipGrace = skipGrace)
+        announceAndAwait(
+            event = event,
+            eventId = eventId,
+            explicitUtrs = explicitUtrs,
+            skipGrace = skipGrace,
+            dedupRecordId = dedupRecordId
+        )
         return "SPOKEN_BY_WORKER"
     }
 
@@ -760,19 +760,6 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
-    private fun wasRecentlyAnnouncedByNotification(amountKey: Pair<Long, TransactionType>, smsUtrs: Set<String>): Boolean {
-        val now = System.currentTimeMillis()
-        synchronized(recentAnnouncements) {
-            val (ts, notifUtrs) = recentNotificationByKey[amountKey] ?: return false
-            if ((now - ts) >= CROSS_SOURCE_SUPPRESS_WINDOW_MS) return false
-            // If both carry UTRs and share NONE, they are distinct transactions for the same amount!
-            if (smsUtrs.isNotEmpty() && notifUtrs.isNotEmpty() && smsUtrs.intersect(notifUtrs).isEmpty()) {
-                return false
-            }
-            return true
-        }
-    }
-
     private fun speakNow(
         event: PaymentEvent,
         bypassDedup: Boolean = false,
@@ -780,6 +767,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         isPreview: Boolean = false,
         eventId: String? = null,
         explicitUtrs: Set<String> = emptySet(),
+        dedupRecordId: Long = 0L,
         inFlightSignal: CompletableDeferred<Boolean>? = null,
         onComplete: (() -> Unit)? = null
     ): Boolean {
@@ -790,6 +778,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 accepted = false,
                 reason = "tracked_silent_master_voice_off"
             )
+            PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
             markEventCompleted(eventId)
             onComplete?.invoke()
             return false
@@ -803,6 +792,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 accepted = false,
                 reason = "tracked_silent_mode_${event.transactionType.name.lowercase()}"
             )
+            PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
             markEventCompleted(eventId)
             onComplete?.invoke()
             return false
@@ -815,6 +805,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     accepted = false,
                     reason = "tracked_silent_below_min_amount"
                 )
+                PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
                 markEventCompleted(eventId)
                 onComplete?.invoke()
                 return false
@@ -825,76 +816,48 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     accepted = false,
                     reason = "tracked_silent_quiet_hours"
                 )
+                PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
                 markEventCompleted(eventId)
                 onComplete?.invoke()
                 return false
             }
         }
 
-        val amountKey = event.amount to event.transactionType
-        val senderNorm = event.sender.trim().lowercase()
         val utrs = explicitUtrs.ifEmpty { PaymentEventManager.extractUtrsStatic(event.rawText) }
         val utrKey = utrs.sorted().joinToString(",")
-        val announcementKey = if (utrKey.isNotEmpty()) {
-            "${event.amount}|${event.transactionType.name}|$utrKey"
-        } else {
-            "${event.amount}|${event.transactionType.name}|$senderNorm|${event.appName.name}"
-        }
+        val utrCacheKey = if (utrKey.isNotEmpty()) "${event.amount}|${event.transactionType.name}|$utrKey" else ""
 
         if (!bypassDedup) {
+            if (event.source == PaymentSource.SMS && PaymentEventManager.wasSmsSupersededByNotification(dedupRecordId)) {
+                markEventCompleted(eventId)
+                DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_before_speak_lock")
+                return false
+            }
             synchronized(recentAnnouncements) {
                 val now = System.currentTimeMillis()
                 if (eventId != null && (completedEventIds.containsKey(eventId) || inFlightCompletions.containsKey(eventId))) {
                     DebugLogger.logDuplicateDetected(event.amount, "worker_event_already_active_or_done")
                     return false
                 }
-                // Cross-source upgrade guards (strictly scoped by amount + TransactionType!):
-                if (event.source == PaymentSource.NOTIFICATION) {
-                    val prevSms = recentSmsByKey[amountKey]
-                    if (prevSms != null && (now - prevSms.first) < CROSS_SOURCE_SUPPRESS_WINDOW_MS) {
-                        val disjointUtrs = utrs.isNotEmpty() && prevSms.second.isNotEmpty() &&
-                            utrs.intersect(prevSms.second).isEmpty()
-                        if (!disjointUtrs) {
-                            DebugLogger.logDuplicateDetected(event.amount, "notif_upgrade_already_spoken_by_sms")
-                            return false
-                        }
+                // Only suppress here on exact UTR replay (all non-UTR cross-source 1-to-1 pairing &
+                // same-source dedup is enforced authoritatively inside PaymentEventManager so distinct
+                // repeat payments of the same amount from the same user are NEVER blocked!).
+                if (utrCacheKey.isNotEmpty()) {
+                    val prevTs = recentAnnouncements[utrCacheKey]
+                    if (prevTs != null && (now - prevTs) < RECENT_ANNOUNCEMENT_TTL_MS) {
+                        if (eventId != null) completedEventIds[eventId] = now
+                        DebugLogger.logDuplicateDetected(event.amount, "recent_utr_announcement_cache")
+                        return false
                     }
-                } else if (event.source == PaymentSource.SMS) {
-                    val prevNotif = recentNotificationByKey[amountKey]
-                    if (prevNotif != null && (now - prevNotif.first) < CROSS_SOURCE_SUPPRESS_WINDOW_MS) {
-                        val disjointUtrs = utrs.isNotEmpty() && prevNotif.second.isNotEmpty() &&
-                            utrs.intersect(prevNotif.second).isEmpty()
-                        if (!disjointUtrs) {
-                            if (eventId != null) completedEventIds[eventId] = now
-                            DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_in_lock_by_notification")
-                            return false
-                        }
-                    }
+                    recentAnnouncements[utrCacheKey] = now
                 }
-                val prevTs = recentAnnouncements[announcementKey]
-                // Only suppress identical replays when UTR matches (or neither has a UTR and within 5s)
-                val guardWindowMs = if (utrKey.isNotEmpty()) RECENT_ANNOUNCEMENT_TTL_MS else 5_000L
-                if (prevTs != null && (now - prevTs) < guardWindowMs) {
-                    if (eventId != null) completedEventIds[eventId] = now
-                    DebugLogger.logDuplicateDetected(event.amount, "recent_announcement_cache")
-                    return false
-                }
-                recentAnnouncements[announcementKey] = now
                 if (eventId != null) {
                     inFlightCompletions[eventId] = inFlightSignal ?: CompletableDeferred()
                 }
-                if (event.source == PaymentSource.NOTIFICATION) {
-                    recentNotificationByKey[amountKey] = now to utrs
-                } else if (event.source == PaymentSource.SMS) {
-                    recentSmsByKey[amountKey] = now to utrs
-                }
             }
-        }
-
-        if (!bypassDedup && event.source == PaymentSource.NOTIFICATION) {
-            // Now that recentNotificationByKey is recorded under recentAnnouncements lock,
-            // wake any SMS waiting in its 900ms grace window so it cleanly observes suppression.
-            cancelPendingSmsGrace(amountKey)
+            if (event.source == PaymentSource.SMS) {
+                PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
+            }
         }
 
         syncPreferencesToEngines()
@@ -973,11 +936,12 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             isPreview = isPreview,
             onResult = { success ->
                 if (!success && !bypassDedup && event.source == PaymentSource.NOTIFICATION) {
-                    // Notification voice synthesis failed — clear BOTH controller suppression AND
+                    // Notification voice synthesis failed — clear BOTH controller UTR cache AND
                     // DuplicateDetector history so a trailing Bank SMS can rescue the announcement!
-                    synchronized(recentAnnouncements) {
-                        recentNotificationByKey.remove(amountKey)
-                        recentAnnouncements.remove(announcementKey)
+                    if (utrCacheKey.isNotEmpty()) {
+                        synchronized(recentAnnouncements) {
+                            recentAnnouncements.remove(utrCacheKey)
+                        }
                     }
                     PaymentEventManager.forgetNotificationForSmsRescue(
                         amount = event.amount,

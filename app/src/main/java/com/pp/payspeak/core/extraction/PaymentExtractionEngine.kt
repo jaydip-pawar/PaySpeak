@@ -17,6 +17,7 @@ import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 private const val TAG = "PaymentExtractionEngine"
 
@@ -90,7 +91,7 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                     DebugLogger.logParserDecision(
                                         source = source.name,
                                         accepted = false,
-                                        reason = "$onnxRejectReason conf=${"%.2f".format(mlResult.confidence)}"
+                                        reason = "$onnxRejectReason conf=${String.format(Locale.US, "%.2f", mlResult.confidence)}"
                                     )
                                     return@withContext ExtractionOutcome(null, onnxRejectReason)
                                 }
@@ -100,7 +101,7 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                 DebugLogger.logParserDecision(
                                     source = source.name,
                                     accepted = true,
-                                    reason = "onnx_ner_credit ver=$modelVer conf=${"%.2f".format(mlResult.confidence)}"
+                                    reason = "onnx_ner_credit ver=$modelVer conf=${String.format(Locale.US, "%.2f", mlResult.confidence)}"
                                 )
                                 return@withContext ExtractionOutcome(
                                     PaymentEvent(
@@ -124,7 +125,7 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                 DebugLogger.logParserDecision(
                                     source = source.name,
                                     accepted = true,
-                                    reason = "onnx_ner_debit ver=$modelVer conf=${"%.2f".format(mlResult.confidence)}"
+                                    reason = "onnx_ner_debit ver=$modelVer conf=${String.format(Locale.US, "%.2f", mlResult.confidence)}"
                                 )
                                 return@withContext ExtractionOutcome(
                                     PaymentEvent(
@@ -200,7 +201,7 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                 DebugLogger.logParserDecision(
                     source = source.name,
                     accepted = false,
-                    reason = "$finalReason onnx=$onnxState conf=${"%.2f".format(onnxRejectConf)}"
+                    reason = "$finalReason onnx=$onnxState conf=${String.format(Locale.US, "%.2f", onnxRejectConf)}"
                 )
                 ExtractionOutcome(null, finalReason)
             } catch (e: Exception) {

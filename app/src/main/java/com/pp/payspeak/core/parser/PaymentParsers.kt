@@ -21,7 +21,7 @@ class CommonPaymentParser : PaymentParser {
     )
 
     private val prefixAmountRegex = Regex(
-        """(?:Rs\.?|₹|INR\.?)\s*([0-9][0-9,]*(?:[\u00A0\s]*\.[0-9]{1,2})?)(?:/-)?""",
+        """(?:Rs\.?|₹|INR\.?)\s*[:=\-]?\s*(?:(?:dr|cr)\.?\s*)?([0-9][0-9,]*(?:[\u00A0\s]*\.[0-9]{1,2})?)(?:/-)?""",
         RegexOption.IGNORE_CASE
     )
 
@@ -52,7 +52,7 @@ class CommonPaymentParser : PaymentParser {
     )
 
     private val debitRegex = Regex(
-        """\b(?:debited|deducted|spent|withdrawn|you\s+(?:have\s+)?paid|you\s+(?:have\s+)?sent|paid\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,30}?\s+to\s+(?!you\b|your\b)|paid\s+to\s+(?!you\b|your\b)|sent\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,30}?\s+to\s+(?!you\b|your\b)|sent\s+to\s+(?!you\b|your\b)|transferred\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,30}?\s+to\s+(?!you\b|your\b)|transferred\s+to\s+(?!you\b|your\b))\b|कटे|डेबिट|कपात|કપાયા|কাটা|ಕಡಿತ|డెబిట్|(?<!ने\sआपको\s[^\n]{0,20})भेजे""",
+        """\b(?:debited|deducted|spent|withdrawn|dr\.?\s+(?:by|from|rs\.?|inr\.?|₹)|money\s+sent|payment\s+sent|you\s+(?:have\s+)?paid|you\s+(?:have\s+)?sent|successfully\s+paid|paid\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,60}?\s+to\s+(?!you\b|your\b)|paid\s+to\s+(?!you\b|your\b)|sent\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,60}?\s+(?:from\s+|to\s+(?!you\b|your\b))|sent\s+to\s+(?!you\b|your\b)|transferred\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,60}?\s+to\s+(?!you\b|your\b)|transferred\s+to\s+(?!you\b|your\b)|(?:₹|Rs\.?|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+(?:sent|paid|transferred)(?:\s+to\s+(?!you\b|your\b)|\s+via\b|\s+from\b|$)|payment\s+of\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+to\s+(?!you\b|your\b)[^\n]{1,40}\s+(?:was\s+successful|is\s+successful|is\s+complete|completed|successful)|(?:^|[\n:])\s*(?:paid|sent)\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?(?:\s|$))\b|कटे|डेबिट|कपात|કપાયા|কাটা|ಕಡಿತ|డెబిట్|(?<!ने\sआपको\s[^\n]{0,20})भेजे""",
         RegexOption.IGNORE_CASE
     )
 

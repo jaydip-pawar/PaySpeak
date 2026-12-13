@@ -157,7 +157,9 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                         val adjusted = event.copy(
                             appName = appHint,
                             sourceIdentifier = packageName,
-                            sourcePackage = packageName
+                            sourcePackage = packageName,
+                            notificationKey = sbn.key.orEmpty(),
+                            notificationWhen = notification.`when`
                         )
                         DebugLogger.logExtractionResult(
                             adjusted.amount,
@@ -166,17 +168,27 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             adjusted.confidenceScore
                         )
                         val lang = preferenceManager.getLanguage().code
-                        val processed = eventManager.procesPaymentEvent(adjusted, lang)
+                        val decision = eventManager.processPaymentEventWithDecision(adjusted, lang)
+                        val processed = decision.event
                         if (processed != null) {
                             // Cache authentic app icon on-device asynchronously (zero impact on speech latency)
                             AppIconCacheManager.captureFromNotificationAsync(applicationContext, packageName, notification)
-                            // Speak directly & instantaneously (0ms delay) inside OS-bound NLS process
-                            announcerController.announcePayment(processed)
-                            // Fire-and-forget zero-PII relay to any linked Shop Worker phones
-                            com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(applicationContext, processed)
+                            if (decision.shouldSpeak) {
+                                // Speak directly & instantaneously (0ms delay) inside OS-bound NLS process
+                                announcerController.announcePayment(
+                                    event = processed,
+                                    upgradedExistingSms = decision.upgradedExistingSms
+                                )
+                                // Fire-and-forget zero-PII relay (skip if already relayed by SMS before upgrade)
+                                if (!decision.upgradedExistingSms) {
+                                    com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(applicationContext, processed)
+                                }
+                            } else {
+                                DebugLogger.logDuplicateDetected(adjusted.amount, decision.reason)
+                            }
                             autoTelemetry.maybeCollectUnrecognizedBankOrApp(processed)
                         } else {
-                            DebugLogger.logDuplicateDetected(adjusted.amount, "notification")
+                            DebugLogger.logDuplicateDetected(adjusted.amount, decision.reason)
                         }
                     } else {
                         captureUnannounced(text, packageName, appHint, outcome.reason)
@@ -381,12 +393,13 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                     rawCleanTitle.equals("WhatsApp Business", ignoreCase = true) ||
                     rawCleanTitle.equals("WhatsApp Payments", ignoreCase = true) ||
                     rawCleanTitle.equals("WhatsApp Business Payments", ignoreCase = true) ||
-                    rawCleanTitle.equals("Payment received", ignoreCase = true)
+                    rawCleanTitle.equals("Payment received", ignoreCase = true) ||
+                    rawCleanTitle.equals("Payment sent", ignoreCase = true)
                 )
             ) {
                 val firstLine = msg.substringBefore('\n').trim()
                 val sysPattern = Regex(
-                    """^(?:Payment\s+received|Received|You\s+received|Payment\s+of)\s*:?\s*$AMOUNT_TOKEN_PATTERN(?:\s+(?:from\s+.+|was\s+successful))?\.?$""",
+                    """^(?:Payment\s+received|Received|You\s+received|Payment\s+sent|You\s+sent|You\s+paid|Sent|Payment\s+of)\s*:?\s*$AMOUNT_TOKEN_PATTERN(?:\s+(?:from\s+.+|to\s+.+|was\s+successful|is\s+complete))?\.?$""",
                     RegexOption.IGNORE_CASE
                 )
                 if (sysPattern.matches(firstLine)) return true
@@ -395,16 +408,16 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             // Individual chat payment alerts are always single-line system strings
             if ('\n' in msg) return false
 
-            // 2. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You" (Credit) or "You sent ₹1.00 to <Title>" (Debit)
+            // 2. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You" (Credit) or "You sent/paid ₹1.00 to <Title>" (Debit)
             if (cleanTitle.isNotEmpty()) {
                 val titleOptTilde = "~?\\s*${Regex.escape(cleanTitle)}"
                 val exactCreditPattern = Regex(
-                    """^$titleOptTilde\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$selfAlternation\.?$""",
+                    """^$titleOptTilde\s+(?:sent|paid)\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$selfAlternation\.?$""",
                     RegexOption.IGNORE_CASE
                 )
                 if (exactCreditPattern.matches(msg)) return true
                 val exactDebitPattern = Regex(
-                    """^$selfAlternation\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$titleOptTilde\.?$""",
+                    """^$selfAlternation\s+(?:sent|paid)\s+$AMOUNT_TOKEN_PATTERN(?:\s+to\s+$titleOptTilde)?\.?$""",
                     RegexOption.IGNORE_CASE
                 )
                 if (exactDebitPattern.matches(msg)) return true

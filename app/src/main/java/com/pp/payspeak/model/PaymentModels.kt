@@ -83,10 +83,12 @@ data class PaymentEvent(
     val sourceIdentifier: String = "",
     val modelVersion: String = "",
     val transactionType: TransactionType = TransactionType.CREDIT,
-    val sourcePackage: String = ""
+    val sourcePackage: String = "",
+    val notificationKey: String = "",
+    val notificationWhen: Long = 0L
 ) {
     fun getAmountInRupees(): Double = amount.toDouble() / 100
-    fun getAmountAsString(): String = String.format("%.2f", getAmountInRupees())
+    fun getAmountAsString(): String = String.format(java.util.Locale.US, "%.2f", getAmountInRupees())
 }
 
 @Entity(tableName = "announced_payments")

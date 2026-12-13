@@ -481,6 +481,7 @@ object SmsAmountEngine {
         "janata sahakari bank","kalupur commercial","bharat co-operative bank",
         "rajkot nagarik sahakari","mehsana urban","parsik janata sahakari","gp parsik",
         "apna sahakari bank","nutan nagarik","ahmedabad mercantile","bassein catholic","nkgsb","surat peoples","ap mahesh",
+        "gs mahanagar bank","mahanagar bank","mahanagar co-op","gsmcbl",
         "sbm bank","sbm india","barclays bank","bank of america","jp morgan","bnp paribas","doha bank","shinhan bank","anz bank","mufg bank","mizuho bank","smbc","ubs",
         "hsbc bank","hsbc",
         "standard chartered bank","standard chartered","stanchart",
@@ -670,7 +671,12 @@ object SmsAmountEngine {
         val lo = maxOf(0, c.tokenIndex - 4)
         val hi = minOf(tokens.lastIndex, c.tokenIndex + 4)
         for (i in lo..hi) {
-            val tok  = tokens[i].trimEnd('.', ',', ':', ';')
+            val rawTok = tokens[i].trimEnd('.', ',', ':', ';')
+            val tok = if ('-' in rawTok && rawTok !in POS_STRONG && rawTok !in NEG_STRONG) {
+                rawTok.substringAfterLast('-')
+            } else {
+                rawTok
+            }
             val dist = kotlin.math.abs(i - c.tokenIndex).toDouble()
             val d    = 1.0 / (1.0 + dist)
             when (tok) {
@@ -1031,11 +1037,25 @@ object SmsAmountEngine {
             r += "[DEBIT-38] 'debited to VPA/UPI' in credited SMS = UPI sender reference, cancelling false debit signals"
         }
 
-        // Direction tiebreak when both "debited from ... and credited to ..." appear:
-        // The earlier verb describes the user's own account!
-        if (Regex("""\bdebited\s+(?:from|for)\b.*\bcredited\s+to\b|\bdebited\s+for\b.*;[^\n]{0,40}\bcredited\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) {
-            ds += 25.0; cs = (cs - 20.0).coerceAtLeast(0.0)
-            r += "[DEBIT+25] 'debited ... credited' outgoing UPI transfer"
+        // Direction tiebreak when both "debited ... credited" appear (e.g. ICICI/PNB/HDFC/BOB/BOI outgoing UPI):
+        // When "debited" precedes "credited" (and NOT "credited ... debited to VPA"), the earlier verb describes
+        // the user's own account being debited while the recipient's account/VPA is credited!
+        val debitedIdx = Regex("""\bdebited\b""", RegexOption.IGNORE_CASE).find(lower)?.range?.first ?: -1
+        val creditedIdx = Regex("""\bcredited\b""", RegexOption.IGNORE_CASE).find(lower)?.range?.first ?: -1
+        if ((debitedIdx >= 0 && creditedIdx > debitedIdx) ||
+            Regex("""\bdr\.?\s+from\b.*\bcr\.?\s+to\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+        ) {
+            ds += 30.0; cs = (cs - 38.0).coerceAtLeast(0.0)
+            r += "[DEBIT+30] 'debited/Dr ... credited/Cr' outgoing UPI transfer"
+        }
+        // Outgoing "Sent Rs.X from A/c ..." / "Paid Rs.X from A/c ..." (HDFC/Kotak/Axis/GS Mahanagar/Co-op banks)
+        if (Regex(
+                """\b(?:sent|paid)\s+(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*[\d,]+(?:\.\d{1,2})?\s+from\s+(?:your\s+)?(?:[a-z0-9\s]{0,28})?(?:a/c|ac\b|acct|account|card)\b""",
+                RegexOption.IGNORE_CASE
+            ).containsMatchIn(lower)
+        ) {
+            ds += 25.0; cs = (cs - 10.0).coerceAtLeast(0.0)
+            r += "[DEBIT+25] 'sent/paid Rs from A/c' outgoing transfer"
         }
 
         val type = when {

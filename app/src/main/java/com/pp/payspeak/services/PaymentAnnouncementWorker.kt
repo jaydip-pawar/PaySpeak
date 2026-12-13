@@ -49,13 +49,15 @@ class PaymentAnnouncementWorker(
         private const val KEY_EVENT_ID = "event_id"
         private const val KEY_UTRS = "utrs"
         private const val KEY_SKIP_GRACE = "skip_grace"
+        private const val KEY_DEDUP_RECORD_ID = "dedup_record_id"
 
         fun enqueue(
             context: Context,
             event: PaymentEvent,
             eventId: String? = null,
             utrs: Set<String> = emptySet(),
-            skipGrace: Boolean = false
+            skipGrace: Boolean = false,
+            dedupRecordId: Long = 0L
         ): Operation {
             val data = Data.Builder()
                 .putLong(KEY_AMOUNT, event.amount)
@@ -68,6 +70,7 @@ class PaymentAnnouncementWorker(
                 .putString(KEY_EVENT_ID, eventId.orEmpty())
                 .putString(KEY_UTRS, utrs.joinToString(","))
                 .putBoolean(KEY_SKIP_GRACE, skipGrace)
+                .putLong(KEY_DEDUP_RECORD_ID, dedupRecordId)
                 .build()
 
             val builder = OneTimeWorkRequestBuilder<PaymentAnnouncementWorker>()
@@ -118,6 +121,7 @@ class PaymentAnnouncementWorker(
         val txnType = com.pp.payspeak.model.TransactionType.fromString(inputData.getString(KEY_TXN_TYPE))
         val eventId = inputData.getString(KEY_EVENT_ID)?.takeIf { it.isNotBlank() }
         val skipGrace = inputData.getBoolean(KEY_SKIP_GRACE, false)
+        val dedupRecordId = inputData.getLong(KEY_DEDUP_RECORD_ID, 0L)
         val utrs = inputData.getString(KEY_UTRS)
             .orEmpty()
             .split(",")
@@ -151,7 +155,8 @@ class PaymentAnnouncementWorker(
                     event = event,
                     eventId = eventId,
                     explicitUtrs = utrs,
-                    skipGrace = skipGrace
+                    skipGrace = skipGrace,
+                    dedupRecordId = dedupRecordId
                 )
             } ?: "TIMEOUT"
             DebugLogger.logWorkerState(logId, outcome, (System.currentTimeMillis() - timestamp).coerceAtLeast(0L))
