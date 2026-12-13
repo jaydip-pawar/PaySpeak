@@ -2,7 +2,6 @@ package com.pp.payspeak.ui
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -11,7 +10,6 @@ import android.transition.ChangeBounds
 import android.transition.TransitionManager
 import android.transition.TransitionSet
 import android.view.View
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -20,13 +18,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
+import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -44,7 +41,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var btnBackground: MaterialButton
     private lateinit var btnAutoStart: MaterialButton
     private lateinit var btnContinueHome: MaterialButton
-    private lateinit var btnSetupLater: Button
+    private lateinit var btnSetupBack: ImageButton
     private lateinit var tvSetupProgress: TextView
     private lateinit var llScrollContent: LinearLayout
     private lateinit var llFooterButtons: LinearLayout
@@ -152,6 +149,13 @@ class SetupActivity : AppCompatActivity() {
 
         buildCards()
         setupListeners()
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (launchedFromSettings && PermissionStatusHelper.allMandatoryGranted(this@SetupActivity)) {
+                    finish()
+                }
+            }
+        })
         refreshButtonStates()
     }
 
@@ -174,16 +178,16 @@ class SetupActivity : AppCompatActivity() {
         btnBackground = findViewById(R.id.btnBackground)
         btnAutoStart = findViewById(R.id.btnAutoStart)
         btnContinueHome = findViewById(R.id.btnContinueHome)
-        btnSetupLater = findViewById(R.id.btnSetupLater)
         llFooterButtons = findViewById(R.id.llFooterButtons)
         bottomFooterBar = findViewById(R.id.bottomFooterBar)
         setupScrollView = findViewById(R.id.setupScrollView)
         tvSetupProgress = findViewById(R.id.tvSetupProgress)
         llScrollContent = findViewById(R.id.llScrollContent)
-        val btnBack = findViewById<ImageButton>(R.id.btnSetupBack)
-        if (launchedFromSettings) {
-            btnBack.visibility = View.VISIBLE
-            btnBack.setOnClickListener { finish() }
+        btnSetupBack = findViewById(R.id.btnSetupBack)
+        btnSetupBack.setOnClickListener {
+            if (launchedFromSettings && PermissionStatusHelper.allMandatoryGranted(this)) {
+                finish()
+            }
         }
     }
 
@@ -369,12 +373,9 @@ class SetupActivity : AppCompatActivity() {
             runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
         }
         btnContinueHome.setOnClickListener {
+            if (!PermissionStatusHelper.allMandatoryGranted(this)) return@setOnClickListener
             preferenceManager.setSetupDeferred(false)
             androidx.work.WorkManager.getInstance(this).cancelUniqueWork("setup_reminder")
-            finishSetup()
-        }
-        btnSetupLater.setOnClickListener {
-            preferenceManager.setSetupDeferred(true)
             finishSetup()
         }
     }
@@ -454,30 +455,13 @@ class SetupActivity : AppCompatActivity() {
             android.transition.AutoTransition().apply { duration = 300 }
         )
 
-        val hasDetector = isNotificationListenerGranted() || isSmsGranted()
-        when {
-            !hasDetector -> {
-                btnContinueHome.isEnabled = false
-                btnSetupLater.visibility = View.VISIBLE
-            }
-            allHighPriorityGranted() -> {
-                btnContinueHome.isEnabled = true
-                btnSetupLater.visibility = View.GONE
-                preferenceManager.setSetupDeferred(false)
-            }
-            else -> {
-                btnContinueHome.isEnabled = true
-                btnSetupLater.visibility = View.VISIBLE
-            }
+        val allDone = PermissionStatusHelper.allMandatoryGranted(this)
+        btnContinueHome.isEnabled = allDone
+        btnContinueHome.alpha = if (allDone) 1.0f else 0.42f
+        btnSetupBack.visibility = if (launchedFromSettings && allDone) View.VISIBLE else View.GONE
+        if (allDone) {
+            preferenceManager.setSetupDeferred(false)
         }
-    }
-
-    private fun allHighPriorityGranted(): Boolean {
-        val oemGranted = if (OemAutoStartHelper.isRequired(this)) isOemAutoStartGranted() else true
-        return isNotificationListenerGranted() &&
-            isPostNotificationsGranted() &&
-            isBatteryOptimizationDisabled() &&
-            oemGranted
     }
 
     private fun finishSetup() {
@@ -503,25 +487,17 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun isNotificationListenerGranted(): Boolean =
-        NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+        PermissionStatusHelper.isNotificationListenerGranted(this)
 
     private fun isPostNotificationsGranted(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
-        } else {
-            true
-        }
+        PermissionStatusHelper.isPostNotificationsGranted(this)
 
     private fun isSmsGranted(): Boolean =
-        ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) ==
-            PackageManager.PERMISSION_GRANTED
+        PermissionStatusHelper.isSmsGranted(this)
 
-    private fun isBatteryOptimizationDisabled(): Boolean {
-        val pm = getSystemService(android.os.PowerManager::class.java)
-        return pm.isIgnoringBatteryOptimizations(packageName)
-    }
+    private fun isBatteryOptimizationDisabled(): Boolean =
+        PermissionStatusHelper.isBatteryOptimizationDisabled(this)
 
     private fun isOemAutoStartGranted(): Boolean =
-        OemAutoStartHelper.isGranted(this)
+        PermissionStatusHelper.isOemAutoStartGranted(this)
 }

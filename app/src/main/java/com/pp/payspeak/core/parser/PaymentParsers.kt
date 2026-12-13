@@ -16,7 +16,7 @@ class CommonPaymentParser : PaymentParser {
     private val invisibleFormatRegex = Regex("""[\u200B-\u200F\u202A-\u202E\uFEFF]""")
 
     private val balanceClauseRegex = Regex(
-        """(?:(?:total|updated|new|closing|clear|ledger|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
         RegexOption.IGNORE_CASE
     )
 
@@ -97,27 +97,41 @@ class CommonPaymentParser : PaymentParser {
             ?: labeledAmountRegex.find(cleanedForAmount)?.groupValues?.getOrNull(1)
     }
 
+    data class ParseOutcome(
+        val event: PaymentEvent?,
+        val reason: String
+    )
+
     override fun canParse(text: String): Boolean {
         val cleaned = balanceClauseRegex.replace(cleanInput(text), " ")
         return findFirstAmountStr(cleaned) != null
     }
 
-    override fun parse(text: String, source: PaymentSource): PaymentEvent? {
+    override fun parse(text: String, source: PaymentSource): PaymentEvent? =
+        parseWithReason(text, source).event
+
+    fun parseWithReason(text: String, source: PaymentSource): ParseOutcome {
         return try {
             val normalizedText = cleanInput(text)
-            val cleanedForAmount = balanceClauseRegex.replace(normalizedText, " ")
-            val rawAmt = findFirstAmountStr(cleanedForAmount) ?: return null
-            val amountStr = rawAmt.replace(Regex("""[,\s\u00A0]"""), "")
-            val amountDouble = amountStr.toDoubleOrNull() ?: return null
-            if (amountDouble <= 0.0 || amountDouble > 100_000_000.0) return null
-
+            // Evaluate non-transaction/promo vetoes BEFORE amount extraction so failed/KYC/mandate
+            // notifications without Rs/₹ are accurately categorized (not mislabeled as notif_no_amount).
             if (hardNonTransactionVetoRegex.containsMatchIn(normalizedText)) {
                 DebugLogger.logParserDecision(source = source.name, accepted = false, reason = "non_transaction_veto")
-                return null
+                return ParseOutcome(null, "notif_non_transaction_veto")
             }
             if (standalonePromoOrSummaryRegex.containsMatchIn(normalizedText)) {
                 DebugLogger.logParserDecision(source = source.name, accepted = false, reason = "promo_or_summary_veto")
-                return null
+                return ParseOutcome(null, "notif_promo_or_summary_veto")
+            }
+
+            val cleanedForAmount = balanceClauseRegex.replace(normalizedText, " ")
+            val rawAmt = findFirstAmountStr(cleanedForAmount)
+                ?: return ParseOutcome(null, "notif_no_amount")
+            val amountStr = rawAmt.replace(Regex("""[,\s\u00A0]"""), "")
+            val amountDouble = amountStr.toDoubleOrNull()
+                ?: return ParseOutcome(null, "notif_no_amount")
+            if (amountDouble <= 0.0 || amountDouble > 100_000_000.0) {
+                return ParseOutcome(null, "notif_no_amount")
             }
 
             val amountPaise = Math.round(amountDouble * 100)
@@ -132,7 +146,7 @@ class CommonPaymentParser : PaymentParser {
                 isDebit -> TransactionType.DEBIT
                 else -> {
                     DebugLogger.logParserDecision(source = source.name, accepted = false, reason = "no_txn_signal")
-                    return null
+                    return ParseOutcome(null, "notif_no_txn_signal")
                 }
             }
 
@@ -153,19 +167,22 @@ class CommonPaymentParser : PaymentParser {
                 reason = if (txnType == TransactionType.CREDIT) "credit_matched" else "debit_matched"
             )
 
-            PaymentEvent(
-                amount = amountPaise,
-                sender = counterparty,
-                appName = PaymentApp.UNKNOWN,
-                success = true,
-                source = source,
-                confidenceScore = 0.8f,
-                rawText = text,
-                transactionType = txnType
+            ParseOutcome(
+                PaymentEvent(
+                    amount = amountPaise,
+                    sender = counterparty,
+                    appName = PaymentApp.UNKNOWN,
+                    success = true,
+                    source = source,
+                    confidenceScore = 0.8f,
+                    rawText = text,
+                    transactionType = txnType
+                ),
+                if (txnType == TransactionType.CREDIT) "credit_matched" else "debit_matched"
             )
         } catch (e: Exception) {
             DebugLogger.logError("PaymentParser", "Error parsing payment", e)
-            null
+            ParseOutcome(null, "notif_parse_error")
         }
     }
 }

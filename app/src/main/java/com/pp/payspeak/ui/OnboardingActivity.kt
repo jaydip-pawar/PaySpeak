@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -26,8 +25,8 @@ import com.pp.payspeak.utils.PreferenceManager
  * Streamlined, mass-market 3-Step Onboarding Experience:
  *   Step 1: AI Presenter + Real App UI Video Guide (localized + captions + Listen)
  *   Step 2: Interactive Permissions Setup (Payment Alerts, App Notifications, Background, Bank SMS)
- *           - `Continue` stays locked until at least 1 payment detection permission is granted
- *           - `Set up later` is strictly the optional skip action (never duplicated by Continue!)
+ *           - ALL permissions are mandatory; `Continue` stays locked until every permission is granted
+ *           - Zero skip bypasses allowed
  *   Step 3: Live Sound Check & All Set -> Start Listening
  */
 class OnboardingActivity : AppCompatActivity() {
@@ -36,7 +35,6 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var viewPager: ViewPager2
     private lateinit var btnBack: ImageButton
     private lateinit var btnListenStep: View
-    private lateinit var tvSkip: TextView
     private lateinit var btnAction: MaterialButton
     private lateinit var segments: List<View>
 
@@ -60,7 +58,6 @@ class OnboardingActivity : AppCompatActivity() {
         viewPager = findViewById(R.id.viewPager)
         btnBack = findViewById(R.id.btnBack)
         btnListenStep = findViewById(R.id.btnListenStep)
-        tvSkip = findViewById(R.id.tvSkip)
         btnAction = findViewById(R.id.btnAction)
         segments = listOf(findViewById(R.id.seg0), findViewById(R.id.seg1), findViewById(R.id.seg2))
 
@@ -109,14 +106,9 @@ class OnboardingActivity : AppCompatActivity() {
 
         btnListenStep.setOnClickListener { speakCurrentStepHelp() }
 
-        tvSkip.setOnClickListener {
-            prefs.setSetupDeferred(true)
-            viewPager.currentItem = 2
-        }
-
         btnAction.setOnClickListener {
             val cur = viewPager.currentItem
-            if (cur == 1 && !hasMinimumDetectionPermission()) {
+            if (cur == 1 && !PermissionStatusHelper.allMandatoryGranted(this)) {
                 return@setOnClickListener
             }
             if (cur < 2) {
@@ -144,10 +136,6 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    private fun hasMinimumDetectionPermission(): Boolean =
-        PermissionStatusHelper.isNotificationListenerGranted(this) ||
-            PermissionStatusHelper.isSmsGranted(this)
-
     private fun updateBottomButtonsForPosition(position: Int) {
         btnAction.text = when (position) {
             2 -> getString(R.string.onboarding_start_listening)
@@ -155,15 +143,12 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         if (position == 1) {
-            val canContinue = hasMinimumDetectionPermission()
-            val allDone = PermissionStatusHelper.allRecommendedGranted(this)
-            btnAction.isEnabled = canContinue
-            btnAction.alpha = if (canContinue) 1.0f else 0.42f
-            tvSkip.visibility = if (allDone) View.GONE else View.VISIBLE
+            val allDone = PermissionStatusHelper.allMandatoryGranted(this)
+            btnAction.isEnabled = allDone
+            btnAction.alpha = if (allDone) 1.0f else 0.42f
         } else {
             btnAction.isEnabled = true
             btnAction.alpha = 1.0f
-            tvSkip.visibility = View.GONE
         }
     }
 
@@ -203,7 +188,7 @@ class OnboardingActivity : AppCompatActivity() {
             0 -> getString(R.string.onboarding_voice_help_step1) to
                 "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
             1 -> getString(R.string.onboarding_voice_help_step2) to
-                "Allow payment alert access, notifications, and background running so PaySpeak never misses any payment even when your screen is off."
+                "Allow all required permissions — payment alert access, notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off."
             else -> getString(R.string.onboarding_voice_help_step3) to
                 "Tap the play button to hear a sample payment announcement, then tap Start Listening."
         }
@@ -217,11 +202,14 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun completeOnboardingAndEnterApp() {
+        if (!PermissionStatusHelper.allMandatoryGranted(this)) {
+            viewPager.currentItem = 1
+            updateBottomButtonsForPosition(1)
+            return
+        }
         prefs.setOnboardingCompleted(true)
         prefs.setSetupCompleted(true)
-        if (PermissionStatusHelper.allRecommendedGranted(this)) {
-            prefs.setSetupDeferred(false)
-        }
+        prefs.setSetupDeferred(false)
         PaymentAnnouncerController.getInstance(this).warmUp()
         ServiceWatchdogWorker.schedule(this)
         startActivity(Intent(this, MainActivity::class.java).apply {

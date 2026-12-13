@@ -154,6 +154,12 @@ interface PendingFeedbackDao {
 
     @Query("SELECT COUNT(*) FROM pending_feedback_reports")
     fun observePendingCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM pending_feedback_reports")
+    suspend fun getPendingCount(): Int
+
+    @Query("DELETE FROM pending_feedback_reports WHERE subReason LIKE 'AUTO_%'")
+    suspend fun deleteAutoTelemetryReports()
 }
 
 @Database(

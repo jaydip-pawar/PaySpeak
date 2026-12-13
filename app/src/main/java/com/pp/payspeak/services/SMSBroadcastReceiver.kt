@@ -8,6 +8,7 @@ import android.provider.Telephony
 import android.telephony.SmsMessage
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
+import com.pp.payspeak.core.feedback.AutoTelemetryCollector
 import com.pp.payspeak.core.parser.SmsSenderTrustGate
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.CapturedMessage
@@ -39,6 +40,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val extractionEngine = PaymentExtractionEngine(appContext)
+                val autoTelemetry = AutoTelemetryCollector(appContext)
                 val db = PaySpeakDatabase.getInstance(appContext)
                 val eventManager = PaymentEventManager(db)
                 val capturedDao = db.capturedMessageDao()
@@ -89,6 +91,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
 
                                 if (!controller.shouldAnnounceEvent(smsEvent)) {
                                     DebugLogger.logSmsHandoff(eventId, "silent_by_preference", elapsedSoFar)
+                                    autoTelemetry.maybeCollectUnrecognizedBankOrApp(smsEvent)
                                     continue
                                 }
 
@@ -102,6 +105,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                     // BEFORE pendingResult.finish() so Android 14-16 cannot freeze EnqueueRunnable!
                                     enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = false)
                                     DebugLogger.logSmsHandoff(eventId, "cold_or_deferred_handoff_to_worker", elapsedSoFar)
+                                    autoTelemetry.maybeCollectUnrecognizedBankOrApp(smsEvent)
                                     continue
                                 }
 
@@ -123,6 +127,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                     enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = true)
                                     DebugLogger.logSmsHandoff(eventId, "budget_timeout_handoff_to_worker", totalElapsed)
                                 }
+                                autoTelemetry.maybeCollectUnrecognizedBankOrApp(smsEvent)
                             } else {
                                 DebugLogger.logDuplicateDetected(event.amount, "sms")
                                 DebugLogger.logSmsDrop("duplicate_sms", senderShape, messageBody.length)
@@ -130,6 +135,13 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                         } else {
                             DebugLogger.logSmsDrop("parser_${outcome.reason}", senderShape, messageBody.length)
                             recordCapturedSms(capturedDao, messageBody, sender, outcome.reason)
+                            autoTelemetry.maybeCollectFailedExtraction(
+                                rawText = messageBody,
+                                source = PaymentSource.SMS,
+                                sourceIdentifier = sender,
+                                appHint = PaymentApp.BANK_SMS,
+                                reason = outcome.reason
+                            )
                         }
                     } catch (e: Exception) {
                         DebugLogger.logError(TAG, "Error processing SMS", e)
@@ -215,7 +227,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
 
     companion object {
         private val BANK_SENDER_RE = Regex(
-            """(?:bank|bnk|bk\b|pay|upi|sbi|hdfc|icici|axis|pnb|bob|baroda|kotak|indus|canara|union|ubi|boi|iob|uco|cbi|idbi|idfc|yesb|yesbnk|fed|fdrl|rbl|bandhan|aubl|equitas|ujjivan|suryoday|karnataka|ktk|karur|kvb|cub|sib|tmb|csb|dcb|jkbank|jkb|ippb|airbnk|airpay|airtelp|jiopay|jiobnk|jiopb|nsdl|fino|paytm|pytm|phonepe|gpay|bharatpe|slice|jupiter|cred|hsbc|citi|scb|dbs|mahb|bom|567676|56161|560704|56677|57575|92222)""",
+            """(?:bank|bnk|bk\b|pay|upi|sbi|hdfc|icici|axis|pnb|bob|baroda|kotak|indus|canara|union|ubi|uboi|boi|iob|uco|cbi|centbk|idbi|idfc|yesb|yesbnk|fed|fdrl|rbl|bandhan|bndnbk|bdnsms|aubl|aubank|equitas|equtas|ujjivan|ujjivn|suryoday|ssfbnk|esaf|jana|janabk|utkarsh|utkbnk|utksfb|utkrsh|csfbnk|shvsfb|shivbk|unityb|usfbin|nesfbl|psbank|psbbnk|karnataka|karbnk|kblbnk|krnbnk|ktk|karur|kvb|cub|sib|tmb|csb|dcb|dhanbk|dlxbnk|ntlbnk|jkbank|jkb|ippb|airbnk|airpay|airtelp|jiopay|jiobnk|jiopb|nsdl|fino|paytm|pytm|phonepe|gpay|bharatpe|slice|jupiter|cred|hsbc|citi|scb|scbank|dbs|sbmbnk|deutbk|amex|barcly|bofain|jpmcbk|bnppin|dohabk|shbind|mahb|mahabk|bom|gramin|gramen|grameen|sahakari|coop|srcbkl|cosmos|csmbnk|svcbnk|tjsb|jsblpn|acblbk|rnsb|mucbnk|gppjsb|apnabk|nutanb|amcbnk|bccbnk|nkgsbk|clabbk|kbsbbk|kbsbnk|rzrpay|rzrpy|cshfre|cfpays|payuin|payumn|ccaven|bldesk|billdk|instmj|imojo|easebz|bhrtqr|567676|56161|560704|56677|57575|92222)""",
             RegexOption.IGNORE_CASE
         )
 

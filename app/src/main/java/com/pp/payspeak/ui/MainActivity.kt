@@ -99,6 +99,11 @@ class MainActivity : AppCompatActivity() {
             finish()
             return
         }
+        if (!PermissionStatusHelper.allMandatoryGranted(this)) {
+            startActivity(Intent(this, SetupActivity::class.java))
+            finish()
+            return
+        }
 
         setContentView(R.layout.activity_main)
 
@@ -244,6 +249,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!PermissionStatusHelper.allMandatoryGranted(this)) {
+            startActivity(Intent(this, SetupActivity::class.java))
+            finish()
+            return
+        }
         tvHeaderLangCode.text = AppLocaleHelper.resolveAppLanguage(this, preferenceManager).code.uppercase(Locale.US)
         btnHeaderPro.visibility = if (FeatureFlags.hasProAccess(preferenceManager)) View.GONE else View.VISIBLE
         PaymentAnnouncerController.getInstance(this).warmUp()

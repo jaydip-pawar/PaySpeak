@@ -27,11 +27,12 @@ const OTP_NEAR_CODE_RE =
 const CODE_BEFORE_OTP_RE =
   /\b(\d{4,8})(\s+is\s+(?:your\s+)?(?:the\s+)?(?:otp|one\s+time\s+password|verification\s+code)\b)/gi;
 const ACCOUNT_MASK_RE =
-  /(\b(?:a\/c|a\/v|acct|account|card)\s*(?:no\.?|number|#)?\s*)(?:[xX*]{1,6}\d{3,6}|\d{6,18})/gi;
-const STANDALONE_X_ACCOUNT_RE = /\b[xX*]{1,4}\d{4}\b/gi;
+  /(\b(?:a\/c|a\/v|acct|account|ac|card)\s*(?:no\.?|number|#|ending(?:\s+with)?)?\s*)(?:(?:[xX*]{1,12}|\.{2,4})\d{3,6}|\d{6,18}|(?<=ending\s)\d{3,6}|(?<=ending\swith\s)\d{3,6})/gi;
+const STANDALONE_X_ACCOUNT_RE = /(?<![A-Za-z0-9])(?:[xX*]{1,12}|\.{3})\d{3,6}\b/gi;
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const UPI_VPA_RE = /\b[A-Za-z0-9._-]{2,}@([A-Za-z0-9]{2,20})\b/g;
 const LONG_REF_RE = /(?<![.,\d])(?:\+91[\s-]?)?\b\d{8,18}\b(?![.,\d])/g;
+const SPACED_PHONE_RE = /(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]\d{5}(?!\d)/g;
 const NUM_NORM_RE = /\d+(?:,\d+)*(?:\.\d{1,2})?/g;
 
 function scrubText(raw) {
@@ -43,6 +44,7 @@ function scrubText(raw) {
   out = out.replace(UPI_VPA_RE, "user@$1");
   out = out.replace(ACCOUNT_MASK_RE, "$1XX0000");
   out = out.replace(STANDALONE_X_ACCOUNT_RE, "XX0000");
+  out = out.replace(SPACED_PHONE_RE, "0000000000");
   out = out.replace(LONG_REF_RE, "000000000000");
   return out.slice(0, 600);
 }
@@ -65,9 +67,12 @@ async function sha256Hex(text) {
     .join("");
 }
 
-async function structuralFingerprint(reportType, source, scrubbedText) {
+async function structuralFingerprint(reportType, source, scrubbedText, subReason = "", sourceIdentifier = "") {
   const skeleton = scrubbedText.toLowerCase().replace(NUM_NORM_RE, "<N>").replace(/\s+/g, " ").trim();
-  const fullHash = await sha256Hex(`${reportType}|${source}|${skeleton}`);
+  const base = String(subReason || "").startsWith("AUTO_MISSING")
+    ? `${reportType}|${source}|${String(sourceIdentifier || "").toLowerCase()}|${skeleton}`
+    : `${reportType}|${source}|${skeleton}`;
+  const fullHash = await sha256Hex(base);
   return fullHash.slice(0, 24);
 }
 
@@ -210,7 +215,7 @@ async function handleFeedbackPost(request, env) {
   const expectedPaise = Math.max(0, Number.parseInt(String(body.expected_amount_paise || 0), 10) || 0);
   const expectedSender = scrubText(body.expected_sender).slice(0, 60);
   const modelVersion = String(body.model_version || "unknown").slice(0, 32);
-  const fp = await structuralFingerprint(reportType, source, cleanedText);
+  const fp = await structuralFingerprint(reportType, source, cleanedText, subReason, sourceIdentifier);
   const now = Date.now();
 
   const existing = await env.FEEDBACK_DB.prepare(
@@ -358,7 +363,7 @@ async function refreshAll(){
     const occ = Number.parseInt(String(r.occurrence_count || 1), 10) || 1;
     return \`
     <div class="card">
-      <div><strong>#\${rid}</strong> <span class="badge">\${esc(r.status)}</span> <strong>\${esc(r.report_type)}</strong> (\${esc(r.sub_reason)}) · \${esc(r.source)} · \${esc(r.app_name)} · Seen \${occ}x</div>
+      <div><strong>#\${rid}</strong> <span class="badge">\${esc(r.status)}</span> <strong>\${esc(r.report_type)}</strong> (\${esc(r.sub_reason)}) · \${esc(r.source)} · \${esc(r.app_name)} · <code>\${esc(r.source_identifier || '')}</code> · Seen \${occ}x</div>
       <pre>\${esc(r.message_text)}</pre>
       <div class="row">
         <select id="intent_\${rid}">

@@ -31,11 +31,11 @@
     <string name="onboarding_trust_no_login">बिना लॉगिन</string>
     <string name="onboarding_trust_private" formatted="false">100% सुरक्षित</string>
     <string name="onboarding_voice_help_step1">पेस्पीक में आपका स्वागत है। हर यूपीआई और बैंक पेमेंट तुरंत ज़ोर से सुनाई देगा। शुरू करने के लिए नीचे आगे बढ़ें दबाएँ।</string>
-    <string name="onboarding_voice_help_step2">नोटिफिकेशन और बैकग्राउंड की अनुमति दें ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।</string>
+    <string name="onboarding_voice_help_step2">सभी ज़रूरी अनुमतियाँ — पेमेंट अलर्ट, ऐप नोटिफिकेशन, बैकग्राउंड और बैंक SMS — दें ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।</string>
     <string name="onboarding_voice_help_step3">सब तैयार है! सैंपल पेमेंट सुनने के लिए हरा प्ले बटन दबाएँ, फिर सुनना शुरू करें दबाएँ।</string>
 
     <string name="onboard_perm_title">30 सेकंड का आसान सेटअप</string>
-    <string name="onboard_perm_subtitle">ये अनुमतियाँ दें ताकि स्क्रीन लॉक होने पर भी कोई पेमेंट न छूटे।</string>
+    <string name="onboard_perm_subtitle">नीचे दी गई सभी ज़रूरी अनुमतियाँ दें ताकि स्क्रीन लॉक होने पर भी कोई पेमेंट न छूटे।</string>
     <string name="onboard_perm_progress_pill">%2$d में से %1$d चालू</string>
     <string name="onboard_perm_privacy_note">आपकी पेमेंट जानकारी पूरी तरह आपके फोन में सुरक्षित रहती है।</string>
     <string name="walkthrough_open_settings">फोन सेटिंग्स खोलें</string>
@@ -46,7 +46,7 @@
     <string name="onboard_ready_volume_tip">साफ़ आवाज़ के लिए अपने फोन का वॉल्यूम बढ़ा लें</string>
 
     <string name="setup_title">PaySpeak सेटअप</string>
-    <string name="setup_description">चुनें कि PaySpeak पेमेंट कैसे पहचाने। अपनी ज़रूरत के अनुसार अनुमतियाँ दें।</string>
+    <string name="setup_description">नीचे दी गई सभी अनुमतियाँ दें ताकि PaySpeak हर UPI और बैंक SMS पेमेंट सही समय पर बोल सके।</string>
     <string name="setup_tip">तुरंत आवाज़ के लिए नोटिफिकेशन चालू करें और बैकअप के लिए SMS जोड़ें।</string>
     <string name="setup_notification_access_title">पेमेंट अलर्ट अनुमति</string>
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm और WhatsApp के पेमेंट अपने आप पहचानता है।</string>
@@ -57,14 +57,11 @@
     <string name="setup_autostart_title">ऐप को हमेशा सक्रिय रखें</string>
     <string name="setup_autostart_desc">रीसेंट ऐप हटाने पर फोन ऐप को रोक सकता है। ऑटोस्टार्ट चालू करें।</string>
     <string name="setup_autostart_btn">सेटिंग्स खोलें</string>
-    <string name="setup_badge_recommended">ज़रूरी</string>
-    <string name="setup_badge_optional">वैकल्पिक</string>
-    <string name="setup_badge_reliability">भरोसेमंद</string>
+    <string name="setup_badge_required">ज़रूरी</string>
     <string name="setup_btn_allow">अनुमति दें</string>
     <string name="setup_btn_enable">चालू करें</string>
     <string name="setup_btn_granted">चालू है</string>
     <string name="setup_continue_home">होम पर जाएँ</string>
-    <string name="setup_later">बाद में करें</string>
     <string name="setup_footer_note">आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</string>
     <string name="setup_progress">सेटअप प्रगति: %2$d में से %1$d चालू</string>
 
@@ -214,7 +211,7 @@
     <string name="settings_model_updated_toast">स्मार्ट पेमेंट पहचान अपडेट हो गई।</string>
     <string name="settings_model_up_to_date_toast">स्मार्ट पेमेंट पहचान पहले से अपडेट है।</string>
     <string name="settings_improve_detection_title">पहचान बेहतर बनाएँ</string>
-    <string name="settings_improve_detection_desc">निजी जानकारी छिपाकर नए पेमेंट फ़ॉर्मैट पहचानने में मदद करें।</string>
+    <string name="settings_improve_detection_desc">चालू रहने पर, छूटे या अज्ञात पेमेंट फ़ॉर्मैट की गोपनीय जानकारी (नाम, राशि, बैलेंस, खाता और OTP) हटाकर केवल सुरक्षित नमूना साझा होता है।</string>
     <string name="settings_export_statement">स्टेटमेंट साझा / एक्सपोर्ट करें</string>
     <string name="export_option_summary">सारांश भेजें (WhatsApp)</string>
     <string name="export_option_csv">CSV स्टेटमेंट डाउनलोड करें (Excel / CA)</string>
@@ -287,7 +284,7 @@
     <string name="faq_q6">PaySpeak Pro को कैसे रद्द करें?</string>
     <string name="faq_a6">आप Google Play Store → Payments &amp; subscriptions में जाकर 1 टैप में कभी भी रद्द कर सकते हैं।</string>
 
-    <string name="privacy_summary_body">PaySpeak गोपनीयता वादा\n\n• लॉगिन की ज़रूरत नहीं: बिना खाता या फोन नंबर दिए उपयोग करें।\n\n• फोन में सुरक्षित डेटा: आपका सारा लेनदेन इतिहास आपके ही फोन में रहता है।\n\n• गोपनीय रिपोर्ट: गलत अलर्ट रिपोर्ट करते समय खाता नंबर, मोबाइल नंबर और OTP अपने आप छिपा दिए जाते हैं।\n\n• सहायता: support@payspeak.in</string>
+    <string name="privacy_summary_body">PaySpeak गोपनीयता वादा\n\n• लॉगिन की ज़रूरत नहीं: बिना खाता या फोन नंबर दिए उपयोग करें।\n\n• फोन में सुरक्षित डेटा: आपका सारा लेनदेन इतिहास आपके ही फोन में रहता है।\n\n• स्वचालित सुधार: यह विकल्प चालू होने पर छूटे या अज्ञात अलर्ट से नाम, सटीक राशि, बैलेंस, खाता नंबर, मोबाइल नंबर, OTP और UPI ID अपने आप हटाकर केवल सुरक्षित नमूना साझा होता है। आप इसे सेटिंग्स से कभी भी बंद कर सकते हैं।\n\n• मैन्युअल रिपोर्ट: जब आप स्वयं कोई गलत या छूटा अलर्ट रिपोर्ट करते हैं, तो खाता नंबर, मोबाइल नंबर, OTP और UPI ID अपने आप छिपा दिए जाते हैं और केवल आपके द्वारा भेजा गया संदेश फ़ॉर्मैट व राशि साझा होती है।\n\n• सहायता: support@payspeak.in</string>
     <string name="privacy_open_full_policy">पूरी गोपनीयता नीति देखें</string>
 
     <string name="time_just_now">अभी</string>

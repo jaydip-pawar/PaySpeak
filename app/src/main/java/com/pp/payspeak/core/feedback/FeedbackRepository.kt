@@ -180,7 +180,8 @@ class FeedbackRepository(private val appContext: Context) {
             }
             OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload) }
             val code = conn.responseCode
-            code in 200..299 || code == 409
+            // Drop permanent 4xx rejections (except 408 timeout / 429 rate-limit) so bad rows don't loop 8x
+            code in 200..299 || (code in 400..499 && code != 408 && code != 429)
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Feedback upload deferred (offline or server unreachable)", e)
             false

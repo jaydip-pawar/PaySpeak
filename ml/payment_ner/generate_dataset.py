@@ -40,7 +40,13 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from pathlib import Path
+
+DEVA_NAMES = [
+    "राहुल", "अमित", "प्रिया", "रोहित", "दीपक", "पूजा", "रमेश", "सुरेश", "विजय", "किरण",
+    "संजय", "नेहा", "अजय", "सचिन", "महेश", "अनिल", "सुनील", "विकास", "गणेश", "जयदीप",
+]
 
 FIRST_NAMES = [
     "Rahul", "Priya", "Amit", "Sneha", "Vikram", "Neha", "Rohan", "Ananya", "Suresh", "Kavita",
@@ -74,29 +80,105 @@ VPA_HANDLES = [
 ]
 
 UPI_APPS = [
-    "PhonePe", "PhonePe Business", "Google Pay", "Google Pay for Business",
-    "Paytm", "Paytm for Business", "BharatPe", "BHIM", "Amazon Pay", "CRED",
+    # Major Consumer & Merchant TPAPs (58+ NPCI-approved UPI apps)
+    "PhonePe", "PhonePe Business", "Google Pay", "Google Pay for Business", "GPay",
+    "Paytm", "Paytm for Business", "BharatPe", "postPe", "BHIM", "Amazon Pay", "CRED",
     "MobiKwik", "Super Money", "super.money", "Jupiter", "Fi Money", "Slice",
-    "Navi", "Navi UPI", "FamPay", "Freecharge", "Airtel Thanks", "JioPay",
-    "Tata Neu", "Kiwi", "PayZapp", "POP UPI",
+    "Navi", "Navi UPI", "FamPay", "FamApp", "Freecharge", "Airtel Thanks", "Airtel Merchant",
+    "JioPay", "JioFinance", "MyJio", "Tata Neu", "Flipkart UPI", "Kiwi", "PayZapp",
+    "POP UPI", "POPclub", "Bajaj Pay", "Bajaj Finserv", "Samsung Wallet", "Samsung Pay",
+    "Groww", "Groww Pay", "Shriram One", "MoneyView", "Kredit.pe", "Freo Pay", "Freo",
+    "SalarySe", "Curie Money", "ZET", "Scapia", "Snapmint", "Lxme", "OmniCard", "CTRLPay",
+    "DigiKhata", "TimePay", "INDmoney", "OneCard", "Niyo Global", "Hero FinCorp", "CheQ",
+    "Rio", "Khatabook", "WhatsApp", "WhatsApp Business", "Zomato", "Swiggy", "MakeMyTrip",
+    "Goibibo", "Truecaller Pay", "Razorpay POS", "Tide", "Fave",
+    # Bank-specific UPI / Mobile Apps (35+ PPIs & Bank PSP apps)
+    "YONO SBI", "BHIM SBI Pay", "SmartHub Vyapar", "iMobile Pay", "Pockets", "Eazypay",
+    "InstaBIZ", "Axis Mobile", "BHIM Axis Pay", "Kotak 811", "PNB ONE", "BHIM PNB",
+    "bob World", "BHIM Baroda Pay", "Canara ai1", "Union Vyom", "BOI Omni Neo", "IndOASIS",
+    "IOB Mobile", "Cent Mobile", "MahaMobile Plus", "UCO mBanking", "PSB UnIC",
+    "IDBI Go Mobile+", "IDFC FIRST", "INDIE", "IndusMobile", "IRIS by YES Bank", "FedMobile",
+    "RBL MoBank", "mBandhan", "SIB Mirror+", "KBL Mobile", "KVB DLite", "CUB Mobile",
+    "AU 0101", "Equitas Mobile", "Hello Ujjivan", "ESAF Joy", "IPPB Mobile", "DakPay",
+    "FinoPay", "NSDL Jiffy", "digibank by DBS",
 ]
 
 BANKS = [
-    "HDFC Bank", "SBI", "State Bank of India", "ICICI Bank", "Axis Bank",
-    "Kotak Mahindra Bank", "Kotak Bank", "Kotak", "PNB", "Punjab National Bank",
-    "Bank of Baroda", "BOB", "Canara Bank", "Union Bank of India", "Union Bank",
-    "Bank of India", "BOI", "Central Bank of India", "Indian Bank", "Indian Overseas Bank",
-    "IOB", "UCO Bank", "Bank of Maharashtra", "MAHA", "Punjab & Sind Bank",
-    "IDBI Bank", "IDFC FIRST Bank", "IndusInd Bank", "Federal Bank", "Yes Bank",
-    "RBL Bank", "Bandhan Bank", "Karnataka Bank", "Karur Vysya Bank", "City Union Bank",
-    "South Indian Bank", "CSB Bank", "DCB Bank", "TMB", "Dhanlaxmi Bank", "JK Bank",
+    # 1. All 12 Public Sector Banks
+    "State Bank of India", "SBI", "Punjab National Bank", "PNB", "Bank of Baroda", "BOB",
+    "Canara Bank", "Union Bank of India", "Union Bank", "Bank of India", "BOI",
+    "Indian Bank", "Central Bank of India", "Indian Overseas Bank", "IOB", "UCO Bank",
+    "Bank of Maharashtra", "MAHABK", "Punjab & Sind Bank", "PSB",
+    # 2. All 21 Domestic Private Sector Banks
+    "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Kotak Bank", "Kotak",
+    "IndusInd Bank", "YES Bank", "IDFC FIRST Bank", "IDBI Bank", "Federal Bank",
+    "RBL Bank", "Bandhan Bank", "South Indian Bank", "Karnataka Bank", "Karur Vysya Bank",
+    "KVB", "City Union Bank", "CUB", "CSB Bank", "DCB Bank", "Tamilnad Mercantile Bank",
+    "TMB", "Dhanlaxmi Bank", "Jammu & Kashmir Bank", "JK Bank", "Nainital Bank",
+    # 3. All 11 Small Finance Banks (2025/2026)
     "AU Small Finance Bank", "AU Bank", "Equitas Small Finance Bank", "Ujjivan Small Finance Bank",
-    "Jana Small Finance Bank", "Suryoday Small Finance Bank", "Utkarsh Bank", "ESAF Bank",
-    "Saraswat Bank", "SVC Co-operative Bank", "Kerala Gramin Bank", "Kerala Bank",
-    "IPPB", "India Post Payments Bank", "POSB", "Airtel Payments Bank", "Jio Payments Bank",
-    "Fino Payments Bank", "NSDL Payments Bank", "Paytm Payments Bank", "DBS Bank",
-    "Standard Chartered Bank",
+    "Jana Small Finance Bank", "ESAF Small Finance Bank", "Utkarsh Small Finance Bank",
+    "Suryoday Small Finance Bank", "Unity Small Finance Bank", "Capital Small Finance Bank",
+    "Shivalik Small Finance Bank", "slice Small Finance Bank",
+    # 4. All 6 Payments Banks
+    "Airtel Payments Bank", "India Post Payments Bank", "IPPB", "POSB", "Fino Payments Bank",
+    "Jio Payments Bank", "NSDL Payments Bank", "Paytm Payments Bank",
+    # 5. All 28 Consolidated Regional Rural Banks (Post-May 2025 One State One RRB)
+    "Andhra Pradesh Grameena Bank", "Arunachal Pradesh Rural Bank", "Assam Gramin Bank",
+    "Bihar Gramin Bank", "Chhattisgarh Gramin Bank", "Gujarat Gramin Bank",
+    "Sarva Haryana Gramin Bank", "Himachal Pradesh Gramin Bank", "Jammu and Kashmir Grameen Bank",
+    "Jharkhand Rajya Gramin Bank", "Karnataka Grameena Bank", "Kerala Gramin Bank",
+    "Madhya Pradesh Gramin Bank", "Maharashtra Gramin Bank", "Manipur Rural Bank",
+    "Meghalaya Rural Bank", "Mizoram Rural Bank", "Nagaland Rural Bank", "Odisha Grameen Bank",
+    "Puducherry Grama Bank", "Punjab Gramin Bank", "Rajasthan Gramin Bank",
+    "Tamil Nadu Grama Bank", "Telangana Grameena Bank", "Tripura Gramin Bank",
+    "Uttar Pradesh Gramin Bank", "Uttarakhand Gramin Bank", "West Bengal Gramin Bank",
+    # 6. Both RBI Local Area Banks (LABs)
+    "Coastal Local Area Bank", "Krishna Bhima Samruddhi Local Area Bank",
+    # 7. All 44 Scheduled Foreign Banks Operating in India
+    "DBS Bank India", "DBS Bank", "SBM Bank India", "Standard Chartered Bank", "HSBC India",
+    "HSBC Bank", "Citibank India", "Deutsche Bank", "American Express", "Barclays Bank",
+    "Bank of America", "J.P. Morgan Chase Bank", "BNP Paribas", "Doha Bank", "Shinhan Bank",
+    "AB Bank", "ANZ Bank", "Bank of Bahrain and Kuwait", "Bank of Ceylon", "Bank of China",
+    "Bank of Nova Scotia", "Credit Agricole CIB", "CTBC Bank", "Emirates NBD Bank",
+    "First Abu Dhabi Bank", "FirstRand Bank", "ICBC Bank", "Industrial Bank of Korea",
+    "VTB Bank", "KEB Hana Bank", "Kookmin Bank", "Krung Thai Bank", "Mashreq Bank",
+    "Mizuho Bank", "MUFG Bank", "NatWest Markets", "NongHyup Bank", "Maybank India",
+    "Qatar National Bank", "Sberbank India", "Societe Generale", "Sonali Bank",
+    "SMBC Bank", "UBS India", "UOB Bank", "Woori Bank",
+    # 8. Top 15 Scheduled Urban Co-operative Banks (UCBs)
+    "Saraswat Bank", "SVC Co-operative Bank", "Cosmos Bank", "TJSB Sahakari Bank",
+    "Janata Sahakari Bank", "Kalupur Commercial Co-op Bank", "Abhyudaya Co-op Bank",
+    "Bharat Co-operative Bank", "Rajkot Nagarik Sahakari Bank", "Mehsana Urban Co-op Bank",
+    "GP Parsik Sahakari Bank", "Apna Sahakari Bank", "Nutan Nagarik Sahakari Bank",
+    "Ahmedabad Mercantile Co-op Bank", "Bassein Catholic Co-op Bank", "NKGSB Co-op Bank",
+    "Surat Peoples Co-op Bank", "AP Mahesh Co-op Bank", "Kerala Bank",
 ]
+
+# Procedural unseen-bank generator covering all 731 UPI-live district/co-operative/gramin/nagrik banks
+_BANK_DISTRICTS = [
+    "Nashik", "Pune", "Satara", "Kolhapur", "Solapur", "Nagpur", "Thane", "Surat", "Baroda",
+    "Rajkot", "Jaipur", "Indore", "Bhopal", "Lucknow", "Kanpur", "Patna", "Ranchi", "Coimbatore",
+    "Madurai", "Mysuru", "Mangalore", "Kochi", "Thrissur", "Warangal", "Guntur", "Vijayawada",
+    "Ludhiana", "Amritsar", "Jalandhar", "Shimla", "Dehradun", "Bhubaneswar", "Cuttack", "Guwahati",
+    "Siliguri", "Kutch", "Malwa", "Vidarbha", "Konkan", "Marathwada", "Saurashtra", "Bundelkhand",
+]
+_BANK_SUFFIXES = [
+    "District Central Co-op Bank", "Urban Co-operative Bank", "Sahakari Bank",
+    "Nagrik Sahakari Bank", "Peoples Co-op Bank", "Mercantile Co-op Bank",
+    "Mahila Sahakari Bank", "Gramin Bank", "State Co-op Bank", "DCC Bank",
+]
+
+INTERNET_GATEWAYS = [
+    "Razorpay", "Cashfree", "PayU", "PayUMoney", "CCAvenue", "BillDesk",
+    "Instamojo", "Juspay", "Easebuzz", "Stripe", "PayPal", "BharatQR",
+]
+
+
+def _rand_bank(rng: random.Random) -> str:
+    if rng.random() < 0.78:
+        return rng.choice(BANKS)
+    return f"{rng.choice(_BANK_DISTRICTS)} {rng.choice(_BANK_SUFFIXES)}"
 
 MERCHANTS = [
     "SWIGGY", "ZOMATO", "AMAZON", "FLIPKART", "BIGBAZAAR", "DMART", "VENDCO",
@@ -243,9 +325,41 @@ def _rand_phone(rng: random.Random) -> str:
     return f"+91 {d1}{rest[:4]} {rest[4:]}"
 
 
+_AMT_CURR_PRE_RE = re.compile(r"(?i)(?:₹|rs\.?|inr\.?|रु\.?)\s*$")
+_AMT_BAL_PRE_RE = re.compile(
+    r"(?i)(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|"
+    r"clear\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|total\s*bal(?:ance)?|"
+    r"\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)\s*(?:is|of)?\s*[:=\-]?\s*(?:rs\.?|inr\.?|₹)?\s*$"
+)
+_AMT_ACCT_PRE_RE = re.compile(r"(?i)(?:[xX*]{1,6}|a/c\s*(?:no\.?\s*)?|card\s*(?:no\.?\s*)?|ending\s*)\s*$")
+
+
 def _span_of(text: str, sub: str, label: str, start_from: int = 0) -> dict | None:
     if not sub:
         return None
+    start_from = max(0, start_from)
+    if label == "AMOUNT":
+        # Boundary-safe match so "1" or "25" NEVER matches inside "AU 0101", "Kotak 811", or "X8221"!
+        pat = re.compile(r"(?<![0-9\u0966-\u096F,])" + re.escape(sub) + r"(?![0-9\u0966-\u096F.,])")
+        candidates: list[tuple[int, int, int]] = []
+        for m in pat.finditer(text, start_from):
+            s, e = m.start(), m.end()
+            if s >= 2 and text[s - 1] == "." and (text[s - 2].isdigit() or "\u0966" <= text[s - 2] <= "\u096F"):
+                continue
+            if s > 0 and text[s - 1].isalpha():
+                pre4 = text[max(0, s - 4) : s].lower()
+                if not (pre4.endswith("rs") or pre4.endswith("inr")):
+                    continue
+            prefix = text[max(0, s - 36) : s]
+            if _AMT_ACCT_PRE_RE.search(prefix) or _AMT_BAL_PRE_RE.search(prefix):
+                continue
+            prio = 2 if _AMT_CURR_PRE_RE.search(prefix) else 1
+            candidates.append((prio, -s, s))
+        if not candidates:
+            return None
+        candidates.sort(reverse=True)
+        idx = candidates[0][2]
+        return {"start": idx, "end": idx + len(sub), "label": label}
     idx = text.find(sub, start_from)
     if idx < 0:
         return None
@@ -274,7 +388,7 @@ def make_credit(rng: random.Random) -> dict:
     sender = _rand_name(rng)
     vpa = _rand_vpa(rng, sender)
     app = rng.choice(UPI_APPS)
-    bank = rng.choice(BANKS)
+    bank = _rand_bank(rng)
     utr = _rand_utr(rng)
     dt = rng.choice(DATES)
     tm = rng.choice(TIMES)
@@ -692,6 +806,38 @@ def make_credit(rng: random.Random) -> dict:
             spans += [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, utr, "UTR")]
             allow_rbi_footer = True
 
+    # v8 Internet Payment Gateways (Instamojo, Cashfree Payouts, Razorpay, BharatQR, PayPal) & AEPS/NACH/Card Refunds
+    if rng.random() < 0.14 and t >= 31:
+        gw = rng.choice(["Instamojo", "Cashfree", "Razorpay", "Easebuzz", "PayPal"])
+        gmode = rng.randint(0, 8)
+        if gmode == 0:
+            text = f"You received {amt_tok} from {sender} on {gw}. Payment ID: pay_{utr[:10]}"
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, sender, "SENDER", text.find("from ")), _span_of(text, gw, "APP")]
+        elif gmode == 1:
+            text = f"{amt_tok} credited to {bank} A/c {acct} via Cashfree Payouts Ref {utr}. {bal_lbl} {curr}{bal}"
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, utr, "UTR")]
+        elif gmode == 2:
+            text = f"BharatQR: {amt_tok} credited to {bank} A/c {acct} from {sender}. RRN: {utr}. {bal_lbl} {curr}{bal}"
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, sender, "SENDER", text.find("from ")), _span_of(text, utr, "UTR")]
+        elif gmode == 3:
+            text = f"NACH Credit of {amt_tok} to your {bank} A/c {acct} on {dt}. UMRN: {utr}. {bal_lbl} {curr}{bal}"
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, utr, "UTR")]
+        elif gmode == 4:
+            text = f"{bank} A/c {acct} credited by {amt_tok} on {dt} via AEPS-MicroATM Ref {utr}. {bal_lbl} {curr}{bal}"
+            spans = [_span_of(text, amt_sub, "AMOUNT", text.find("credited")), _span_of(text, utr, "UTR")]
+        elif gmode == 5:
+            text = f"{rng.choice(MERCHANTS)} refund of {amt_tok} credited to {bank} Card {acct} on {dt}."
+            spans = [_span_of(text, amt_sub, "AMOUNT")]
+        elif gmode == 6:
+            text = f"{amt_tok} has been refunded to your {bank} Card {acct} by {rng.choice(MERCHANTS)}."
+            spans = [_span_of(text, amt_sub, "AMOUNT")]
+        elif gmode == 7:
+            text = f"Your refund of {amt_tok} for order at {rng.choice(MERCHANTS)} is processed to {bank} Card {acct}."
+            spans = [_span_of(text, amt_sub, "AMOUNT")]
+        else:
+            text = f"Razorpay: Payment of {amt_tok} received from {sender} for Order #{utr[:8]}."
+            spans = [_span_of(text, "Razorpay", "APP"), _span_of(text, amt_sub, "AMOUNT"), _span_of(text, sender, "SENDER", text.find("from "))]
+
     # Realistic data augmentation: RBI footers, merchant footers, customer notes, ALL-CAPS bank SMS!
     if allow_rbi_footer and rng.random() < 0.25:
         text = text + rng.choice(RBI_SECURITY_FOOTERS)
@@ -712,7 +858,7 @@ def make_debit(rng: random.Random) -> dict:
     rcpt = rng.choice(MERCHANTS) if rng.random() < 0.55 else _rand_name(rng)
     vpa = _rand_vpa(rng, rcpt)
     app = rng.choice(UPI_APPS)
-    bank = rng.choice(BANKS)
+    bank = _rand_bank(rng)
     utr = _rand_utr(rng)
     dt = rng.choice(DATES)
     tm = rng.choice(TIMES)
@@ -862,6 +1008,29 @@ def make_debit(rng: random.Random) -> dict:
             spans.append(_span_of(text, utr, "UTR"))
         allow_rbi_footer = True
 
+    # v8 Internet Payment Gateway Receipts (PayU, CCAvenue, BillDesk, BBPS, NACH, AEPS, Pay Later drawdown)
+    if rng.random() < 0.08 and t >= 26:
+        dmode = rng.randint(0, 5)
+        if dmode == 0:
+            text = f"Successfully paid {amt_tok} for biller {rcpt} via BBPS on {dt}. BBPS Ref No: {utr}."
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER"), _span_of(text, utr, "UTR")]
+        elif dmode == 1:
+            gw = rng.choice(["PayU", "CCAvenue", "BillDesk", "Razorpay", "Easebuzz"])
+            text = f"Thank you! Payment of {amt_tok} to {rcpt} via {gw} is successful. Txn ID: {utr}."
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER"), _span_of(text, utr, "UTR")]
+        elif dmode == 2:
+            text = f"NACH Debit of {amt_tok} from {bank} A/c {acct} for {rcpt} on {dt}. UMRN: {utr}. {bal_lbl} {curr}{bal}"
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER"), _span_of(text, utr, "UTR")]
+        elif dmode == 3:
+            text = f"{bank} A/c {acct} debited by {amt_tok} on {dt} via AEPS-MicroATM. Ref: {utr}. {bal_lbl} {curr}{bal}"
+            spans = [_span_of(text, amt_sub, "AMOUNT", text.find("debited")), _span_of(text, utr, "UTR")]
+        elif dmode == 4:
+            text = f"Thank you for availing Pay Later credit of {amt_tok} at {rcpt}. For details click https://axio.co.in/t"
+            spans = [_span_of(text, amt_sub, "AMOUNT"), _span_of(text, rcpt, "SENDER")]
+        else:
+            text = f"SIP Txn Successful! Your Monthly SIP for {amt_tok} placed on {dt} in MF {rcpt} debited from {bank} A/c {acct}."
+            spans = [_span_of(text, amt_sub, "AMOUNT")]
+
     if allow_rbi_footer and rng.random() < 0.25:
         text = text + rng.choice(RBI_SECURITY_FOOTERS)
     if rng.random() < 0.08 and all(ord(c) < 128 for c in text):
@@ -879,6 +1048,8 @@ def make_collect(rng: random.Random) -> dict:
 
     templates = [
         f"{app}: {sender} requested {curr}{amt} from you. Tap to approve.",
+        f"{app}: {rng.choice([sender, 'Unknown Buyer', 'Unknown User'])} requested {curr}{amt} from you. Tap to approve.",
+        f"{app}: {sender} requested {curr}{amt} from you. Approve to pay.",
         f"{app}: Request from {sender} for {curr}{amt}",
         f"{app}: Payment request from {sender} for {curr}{amt}. Pay or decline.",
         f"{app}: Collect request of {curr}{amt} from {sender}. Pay now.",
@@ -894,8 +1065,186 @@ def make_collect(rng: random.Random) -> dict:
         f"New collect request: {sender} asked for {curr}{amt} on {app}.",
         f"{curr}{amt} प्राप्त करें - {sender} ne request bheja hai",
         f"PhonePe: Split bill request of {curr}{amt} from {sender}",
+        f"Razorpay: Dear Customer, please pay {curr}{amt} for Order #{rng.randint(1000,9999)} using link https://rzp.io/i/pay",
+        f"Cashfree: Complete your payment of {curr}{amt} to {sender} using secure payment link https://cfpe.me/pay",
+        f"Easebuzz: Payment link for {curr}{amt} from {sender}. Pay now before link expires.",
     ]
     return {"text": rng.choice(templates), "intent": 2, "spans": []}
+
+
+def make_terse_notification(rng: random.Random) -> dict:
+    """Dedicated generator for ultra-short Android notifications (2-7 words, minimal context —
+    no account number, no ref no, no date, no balance) across all 80+ UPI/bank apps & all 7 Indic languages."""
+    amt = _rand_amount(rng, small_bias=rng.random() < 0.35)
+    sender = _rand_name(rng)
+    rcpt = rng.choice(MERCHANTS) if rng.random() < 0.5 else _rand_name(rng)
+    app = rng.choice(UPI_APPS)
+    curr = rng.choice(["₹", "₹ ", "Rs.", "Rs. ", "Rs ", "INR "])
+    amt_tok, amt_sub = _format_amt(rng, amt, curr)
+    sep = rng.choice(["\n", ": "])
+    r = rng.random()
+
+    # 48% terse CREDIT notifications (both app-prefixed and bare ultra-short!)
+    if r < 0.48:
+        mode = rng.randint(0, 22)
+        spans: list[dict | None] = []
+        if mode == 0:
+            text = f"{amt_tok} received"
+        elif mode == 1:
+            text = f"Received {amt_tok}"
+        elif mode == 2:
+            text = f"{amt_tok} credited"
+        elif mode == 3:
+            text = f"You received {amt_tok}"
+        elif mode == 4:
+            text = f"Payment received{sep}{amt_tok}"
+        elif mode == 5:
+            text = f"Money received{sep}{amt_tok}"
+        elif mode == 6:
+            text = f"{app}{sep}Received {amt_tok}"
+            spans.append(_span_of(text, app, "APP"))
+        elif mode == 7:
+            text = f"{app}{sep}{amt_tok} received"
+            spans.append(_span_of(text, app, "APP"))
+        elif mode == 8:
+            text = f"{app}{sep}{amt_tok} credited"
+            spans.append(_span_of(text, app, "APP"))
+        elif mode == 9:
+            text = f"{app}{sep}{amt_tok} from {sender}"
+            spans += [_span_of(text, app, "APP"), _span_of(text, sender, "SENDER", text.find("from "))]
+        elif mode == 10:
+            text = f"{app}{sep}Received {amt_tok} from {sender}"
+            spans += [_span_of(text, app, "APP"), _span_of(text, sender, "SENDER", text.find("from "))]
+        elif mode == 11:
+            text = f"{app}{sep}{sender} paid you {amt_tok}"
+            spans += [_span_of(text, app, "APP"), _span_of(text, sender, "SENDER")]
+        elif mode == 12:
+            text = f"{sender} paid {amt_tok}"
+            spans.append(_span_of(text, sender, "SENDER"))
+        elif mode == 13:
+            text = f"{sender} sent {amt_tok} to you"
+            spans.append(_span_of(text, sender, "SENDER"))
+        elif mode == 14:
+            text = f"Paid you {amt_tok}"
+        elif mode == 15:
+            text = f"{amt_tok} from {sender}"
+            spans.append(_span_of(text, sender, "SENDER", text.find("from ")))
+        elif mode == 16:
+            text = f"Payment of {amt_tok} received"
+        elif mode == 17:
+            text = f"{app}{sep}{curr}{amt} प्राप्त हुए"
+            spans.append(_span_of(text, app, "APP"))
+        elif mode == 18:
+            dname = rng.choice(DEVA_NAMES) if rng.random() < 0.7 else sender
+            text = rng.choice([
+                f"{app}{sep}{dname} ने आपको {curr}{amt} भेजे",
+                f"{dname} ने आपको {curr}{amt} भेजे",
+                f"{curr}{amt} मिले",
+                f"{app}{sep}{curr}{amt} जमा हुए",
+            ])
+            if app in text:
+                spans.append(_span_of(text, app, "APP"))
+            if dname in text:
+                spans.append(_span_of(text, dname, "SENDER"))
+        elif mode == 19:
+            dname = rng.choice(DEVA_NAMES) if rng.random() < 0.7 else sender
+            text = rng.choice([
+                f"{app}{sep}{dname} कडून {curr}{amt} मिळाले",
+                f"{dname} कडून {curr}{amt} मिळाले",
+                f"{curr}{amt} मिळाले",
+                f"{app}{sep}{curr}{amt} जमा झाले",
+            ])
+            if app in text:
+                spans.append(_span_of(text, app, "APP"))
+            if dname in text:
+                spans.append(_span_of(text, dname, "SENDER"))
+        elif mode == 20:
+            text = rng.choice([f"{curr}{amt} મળ્યા", f"{app}{sep}{curr}{amt} જમા થયા"])
+            if app in text:
+                spans.append(_span_of(text, app, "APP"))
+        elif mode == 21:
+            text = rng.choice([f"{curr}{amt} পেয়েছেন", f"{app}{sep}{curr}{amt} পেলেন"])
+            if app in text:
+                spans.append(_span_of(text, app, "APP"))
+        else:
+            text = rng.choice([f"{curr}{amt} ಬಂದಿದೆ", f"{curr}{amt} అందింది", f"{app}{sep}{curr}{amt} వచ్చాయి"])
+            if app in text:
+                spans.append(_span_of(text, app, "APP"))
+        amt_target = amt_sub if amt_tok in text else amt
+        spans.append(_span_of(text, amt_target, "AMOUNT"))
+        return {"text": text, "intent": 0, "spans": [s for s in spans if s is not None]}
+
+    # 24% terse DEBIT notifications
+    if r < 0.72:
+        mode = rng.randint(0, 9)
+        spans = []
+        if mode == 0:
+            text = f"{amt_tok} sent"
+        elif mode == 1:
+            text = f"Paid {amt_tok}"
+        elif mode == 2:
+            text = f"You paid {amt_tok}"
+        elif mode == 3:
+            text = f"{amt_tok} debited"
+        elif mode == 4:
+            text = f"Sent {amt_tok} to {rcpt}"
+            spans.append(_span_of(text, rcpt, "SENDER", text.find("to ")))
+        elif mode == 5:
+            text = f"{app}{sep}Paid {amt_tok} to {rcpt}"
+            spans += [_span_of(text, app, "APP"), _span_of(text, rcpt, "SENDER", text.find("to "))]
+        elif mode == 6:
+            text = f"{app}{sep}{amt_tok} debited"
+            spans.append(_span_of(text, app, "APP"))
+        elif mode == 7:
+            text = f"You sent {amt_tok}"
+        elif mode == 8:
+            text = f"{curr}{amt} कटे"
+        else:
+            text = f"{curr}{amt} डेबिट झाले"
+        amt_target = amt_sub if amt_tok in text else amt
+        spans.append(_span_of(text, amt_target, "AMOUNT"))
+        return {"text": text, "intent": 1, "spans": [s for s in spans if s is not None]}
+
+    # 10% terse COLLECT REQUEST notifications
+    if r < 0.82:
+        text = rng.choice([
+            f"{amt_tok} requested",
+            f"{sender} requested {amt_tok}",
+            f"{app}{sep}Request {amt_tok}",
+            f"Pay {amt_tok} to {sender}",
+            f"Collect request {amt_tok}",
+            f"Payment request{sep}{amt_tok}",
+        ])
+        return {"text": text, "intent": 2, "spans": []}
+
+    # 9% terse OTP / FAILED / PENDING / DUE info notifications
+    if r < 0.91:
+        otp = rng.randint(100000, 999999)
+        text = rng.choice([
+            f"OTP: {otp}",
+            f"{otp} is your OTP",
+            f"Payment failed{sep}{amt_tok}",
+            f"{amt_tok} failed",
+            f"{amt_tok} pending",
+            f"AutoPay {amt_tok} due",
+            f"Bill due{sep}{amt_tok}",
+            f"NACH auto-debit {amt_tok} tomorrow",
+            f"{app}{sep}Pay {amt_tok} bill",
+        ])
+        return {"text": text, "intent": 3, "spans": []}
+
+    # 9% terse SPAM / CASHBACK / REWARD notifications
+    text = rng.choice([
+        f"Cashback {amt_tok}",
+        f"{app}{sep}Won {amt_tok}!",
+        f"Scratch card {amt_tok}",
+        f"Get {amt_tok} cashback",
+        f"Win up to {amt_tok}",
+        f"Bonus {amt_tok} unlocked!",
+        f"{app}{sep}Today's total {amt_tok}",
+        f"{app}{sep}Settlement {amt_tok}",
+    ])
+    return {"text": text, "intent": 4, "spans": []}
 
 
 def make_otp_or_info(rng: random.Random) -> dict:
@@ -1243,31 +1592,96 @@ def build_hard_test_suite() -> list[dict]:
         {"text": "Paytm: ₹500 Gold credited to your Paytm Gold Locker? Check offer now!", "intent": 4},
         {"text": "PhonePe: Complete KYC to receive payments up to ₹1,00,000", "intent": 4},
         {"text": "CRED: Pay your HDFC credit card bill of ₹14,500 and win up to ₹1,000 cashback", "intent": 4},
+
+        # === 9. v8 TERSE SHORT NOTIFICATIONS (2-6 WORDS, MINIMAL DATA) ===
+        {"text": "₹500 received", "intent": 0, "expected_amount": 50000},
+        {"text": "Received ₹50", "intent": 0, "expected_amount": 5000},
+        {"text": "₹100 credited", "intent": 0, "expected_amount": 10000},
+        {"text": "You received ₹250", "intent": 0, "expected_amount": 25000},
+        {"text": "Payment received\n₹199", "intent": 0, "expected_amount": 19900},
+        {"text": "Groww\n₹350 received", "intent": 0, "expected_amount": 35000},
+        {"text": "Khatabook\nReceived ₹1,200 from Ramesh", "intent": 0, "expected_amount": 120000},
+        {"text": "Shriram One: ₹75 credited", "intent": 0, "expected_amount": 7500},
+        {"text": "Navi: Received ₹450", "intent": 0, "expected_amount": 45000},
+        {"text": "₹250 मिले", "intent": 0, "expected_amount": 25000},
+        {"text": "₹300 मिळाले", "intent": 0, "expected_amount": 30000},
+        {"text": "₹180 મળ્યા", "intent": 0, "expected_amount": 18000},
+        {"text": "₹420 পেয়েছেন", "intent": 0, "expected_amount": 42000},
+        {"text": "₹210 ಬಂದಿದೆ", "intent": 0, "expected_amount": 21000},
+        {"text": "₹310 అందింది", "intent": 0, "expected_amount": 31000},
+        {"text": "₹500 sent", "intent": 1, "expected_amount": 50000},
+        {"text": "Paid ₹120", "intent": 1, "expected_amount": 12000},
+        {"text": "You paid ₹85", "intent": 1, "expected_amount": 8500},
+        {"text": "₹450 debited", "intent": 1, "expected_amount": 45000},
+        {"text": "₹500 requested", "intent": 2},
+        {"text": "Rahul requested ₹200", "intent": 2},
+        {"text": "OTP: 482910", "intent": 3},
+        {"text": "Payment failed\n₹250", "intent": 3},
+        {"text": "Cashback ₹50", "intent": 4},
+        {"text": "PhonePe: Won ₹100!", "intent": 4},
+
+        # === 10. v8 ALL-INDIA BANKS (RRBs, FOREIGN, SFBs, UCBs, LABs, UNSEEN 731) & INTERNET GATEWAYS ===
+        {"text": "Andhra Pradesh Grameena Bank: A/c XX4321 credited by Rs. 750.00 on 13-12-26 via UPI Ref 634711223344. Avl Bal Rs. 14,200.00", "intent": 0, "expected_amount": 75000},
+        {"text": "Maharashtra Gramin Bank: INR 1,500.00 credited to A/c XX9901 on 13-12-26 via UPI Ref 634755667788. Bal INR 22,000.00", "intent": 0, "expected_amount": 150000},
+        {"text": "Uttar Pradesh Gramin Bank A/c XX1122 credited with Rs. 320.00 on 13-12-26 via IMPS Ref 634799001122. Avl Bal Rs. 8,500.00", "intent": 0, "expected_amount": 32000},
+        {"text": "DBS Bank India: Rs. 2,400.00 credited to your A/c XX5566 on 13-12-26 via UPI Ref 634733445566. Avl Bal Rs. 45,000.00", "intent": 0, "expected_amount": 240000},
+        {"text": "HSBC India: INR 15,000.00 credited to A/c XX7788 on 13-12-26 via NEFT Ref 634788990011. Avl Bal INR 1,20,000.00", "intent": 0, "expected_amount": 1500000},
+        {"text": "Standard Chartered Bank: Rs. 4,500.00 credited to A/c XX3344 on 13-12-26 via IMPS Ref 634722334455. Clear Bal Rs. 65,000.00", "intent": 0, "expected_amount": 450000},
+        {"text": "TJSB Sahakari Bank: A/c XX6677 credited by Rs. 600.00 on 13-12-26 thru UPI Ref 634744556677. Avl Bal Rs. 19,500.00", "intent": 0, "expected_amount": 60000},
+        {"text": "Cosmos Bank: Rs. 1,250.00 credited to A/c XX8899 on 13-12-26 via UPI Ref 634766778899. Avl Bal Rs. 31,000.00", "intent": 0, "expected_amount": 125000},
+        {"text": "Coastal Local Area Bank: A/c XX2233 credited by Rs. 400.00 on 13-12-26 via UPI Ref 634712312312. Bal Rs. 5,400.00", "intent": 0, "expected_amount": 40000},
+        {"text": "slice Small Finance Bank: Rs. 999.00 credited to your A/c XX4455 on 13-12-26 via UPI Ref 634745645645. Avl Bal Rs. 7,800.00", "intent": 0, "expected_amount": 99900},
+        {"text": "Nashik District Central Co-op Bank: A/c XX1029 credited by Rs. 850.00 on 13-12-26 via UPI Ref 634778978978. Avl Bal Rs. 12,300.00", "intent": 0, "expected_amount": 85000},
+        {"text": "You received Rs. 1,499.00 from Priya Sharma on Instamojo. Payment ID: pay_9876543210", "intent": 0, "expected_amount": 149900},
+        {"text": "Rs. 3,200.00 credited to HDFC Bank A/c XX1234 via Cashfree Payouts Ref 634732132132. Avl Bal Rs. 28,000.00", "intent": 0, "expected_amount": 320000},
+        {"text": "BharatQR: Rs. 540.00 credited to SBI A/c XX5412 from Customer. RRN: 634765465465. Avl Bal Rs. 16,400.00", "intent": 0, "expected_amount": 54000},
+        {"text": "Razorpay: Payment of Rs. 899.00 received from Amit Verma for Order #44556677.", "intent": 0, "expected_amount": 89900},
+        {"text": "NACH Credit of Rs. 12,500.00 to your ICICI Bank A/c XX6789 on 13-12-26. UMRN: 634798798798. Avl Bal Rs. 54,000.00", "intent": 0, "expected_amount": 1250000},
+        {"text": "EXAMPLE STORE GROCERY refund of Rs 202.00 credited to ICICI Bank Card XX1005 on 17-MAY-26.", "intent": 0, "expected_amount": 20200},
+        {"text": "Successfully paid Rs. 1,180.00 for biller BESCOM via BBPS on 13-12-26. BBPS Ref No: 634711122233.", "intent": 1, "expected_amount": 118000},
+        {"text": "Thank you! Payment of Rs. 2,499.00 to FLIPKART via PayU is successful. Txn ID: 634722233344.", "intent": 1, "expected_amount": 249900},
+        {"text": "Thank you for availing Pay Later credit of Rs. 274.00 at ZOMATO. For details click https://axio.co.in/t", "intent": 1, "expected_amount": 27400},
+        {"text": "Razorpay: Dear Customer, please pay Rs. 1,500.00 for Order #9912 using link https://rzp.io/i/pay", "intent": 2},
+        {"text": "Cashfree: Complete your payment of Rs. 800.00 to Store using secure payment link https://cfpe.me/pay", "intent": 2},
     ]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", type=Path, default=Path("./data"))
-    parser.add_argument("--samples", type=int, default=100000)
+    parser.add_argument("--samples", type=int, default=110000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--external-dir",
+        type=Path,
+        default=None,
+        help="Optional directory with verified permissive-license external datasets (FinEE/TARizvi/Meowniece/Yash/Ridham)",
+    )
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Balanced ~38% credits / ~25% debits / ~8% collect / ~15% otp_info / ~14% spam
+    # Balanced synthetic mix with dedicated ~26% terse notification weight + 124 banks + 80+ UPI apps + internet gateways
     generators = [
-        make_credit, make_credit, make_credit, make_credit, make_credit,
+        make_credit, make_credit, make_credit, make_credit,
+        make_terse_notification, make_terse_notification, make_terse_notification, make_terse_notification,
         make_debit, make_debit, make_debit,
         make_collect,
         make_otp_or_info, make_otp_or_info,
         make_spam, make_spam,
     ]
     rows = [rng.choice(generators)(rng) for _ in range(args.samples)]
+
+    if args.external_dir is not None and args.external_dir.is_dir():
+        from ingest_external_datasets import load_all_external_training_rows
+
+        ext_rows = load_all_external_training_rows(args.external_dir, seed=args.seed)
+        rows.extend(ext_rows)
+
     rng.shuffle(rows)
 
-    split = int(len(rows) * 0.85)
+    split = int(len(rows) * 0.88)
     for name, subset in [
         ("train.jsonl", rows[:split]),
         ("val.jsonl", rows[split:]),

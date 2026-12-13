@@ -79,25 +79,25 @@ object PaymentNerPostProcessor {
     private const val MIN_REJECT_CONFIDENCE = 0.85f
 
     private val PRECEDING_BALANCE_LABEL_RE = Regex(
-        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit|min(?:imum)?\s*(?:amt\.?\s*)?due)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:rs\.?|inr\.?|₹)?\s*$""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit|min(?:imum)?\s*(?:amt\.?\s*)?due)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:rs\.?|inr\.?|₹)?\s*$""",
         RegexOption.IGNORE_CASE
     )
 
     // Tense-aware guardrail for DEBIT: allows completed past-tense Standing Instruction / AutoPay debits
-    // and RBI "Never share OTP/PIN" footers, while blocking pre-debit notices, failures, and real OTP codes.
+    // and RBI "Never share OTP/PIN" footers, while blocking pre-debit notices, failures, payment links, and real OTP codes.
     private val NON_COMPLETED_DEBIT_RE = Regex(
-        """\b(?:will\s+be\s+(?:debited|deducted|transferred|processed)|is\s+scheduled\s+to\s+be\s+debited|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|standing\s+instruction\s+(?:activated|registered|created|scheduled|upcoming)|autopay\s+(?:created|registered|scheduled|upcoming|paused|revoked)|sip\s+(?:request\s+is\s+)?registered|not\s+debited|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?failed|(?:has\s+|was\s+)?declined|unsuccessful|could\s+not\s+be|has\s+been\s+reversed|refund\s+initiated|bill\s+(?:is\s+)?due|due\s+on|due\s+date|minimum\s+(?:amount\s+)?due|min\s+amt\s+due|requested\s+(?:money|₹|rs\.?|inr)|collect\s+request|approve\s+to\s+pay)\b|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+        """\b(?:will\s+be\s+(?:debited|deducted|transferred|processed)|is\s+scheduled\s+to\s+be\s+debited|is\s+set\s+for\s+nach\s+auto-?debit|keep\s+sufficient\s+balance|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|standing\s+instruction\s+(?:activated|registered|created|scheduled|upcoming)|autopay\s+(?:created|registered|scheduled|upcoming|paused|revoked)|sip\s+(?:request\s+is\s+)?registered|not\s+debited|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?failed|(?:has\s+|was\s+)?declined|unsuccessful|could\s+not\s+be|has\s+been\s+reversed|refund\s+initiated|bill\s+(?:is\s+)?due|due\s+on|due\s+date|minimum\s+(?:amount\s+)?due|min\s+amt\s+due|requested\s+(?:money|₹|rs\.?|inr)|collect\s+request|approve\s+to\s+pay|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me)\b|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
         RegexOption.IGNORE_CASE
     )
 
-    // Symmetric guardrail for CREDIT: blocks future credits, failed/pending/reversed-out credits, collect requests, and real OTPs
+    // Symmetric guardrail for CREDIT: blocks future credits, failed/pending/reversed-out credits, collect requests, payment links, and real OTPs
     private val NON_COMPLETED_CREDIT_RE = Regex(
-        """\b(?:will\s+be\s+(?:credited|deposited|transferred|refunded)|to\s+be\s+(?:credited|received)|not\s+(?:credited|received|settled)|(?:transfer|payment)\s+failed|was\s+declined|unsuccessful|request\s+pending|payment\s+is\s+pending|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|approve\s+to\s+pay)\b|प्राप्त\s+नहीं|सफल\s+नहीं|प्राप्त\s+करें|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+        """\b(?:will\s+be\s+(?:credited|deposited|transferred|refunded)|to\s+be\s+(?:credited|received)|not\s+(?:credited|received|settled)|(?:transfer|payment)\s+failed|was\s+declined|unsuccessful|request\s+pending|payment\s+is\s+pending|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|approve\s+to\s+pay|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me)\b|प्राप्त\s+नहीं|सफल\s+नहीं|प्राप्त\s+करें|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
         RegexOption.IGNORE_CASE
     )
 
     private val BALANCE_CLAUSE_STRIP_RE = Regex(
-        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
         RegexOption.IGNORE_CASE
     )
 

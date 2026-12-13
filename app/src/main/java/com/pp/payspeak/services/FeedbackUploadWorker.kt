@@ -41,5 +41,25 @@ class FeedbackUploadWorker(
                 request
             )
         }
+
+        /** Battery-friendly deferred batch upload for anonymized auto-telemetry templates. */
+        fun enqueueDeferred(context: Context) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true)
+                .build()
+
+            val request = OneTimeWorkRequestBuilder<FeedbackUploadWorker>()
+                .setConstraints(constraints)
+                .setInitialDelay(15, TimeUnit.MINUTES)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+                .build()
+
+            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                UNIQUE_WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                request
+            )
+        }
     }
 }

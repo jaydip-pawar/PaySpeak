@@ -142,11 +142,21 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                 val (bestEvent, failReason) = if (source == PaymentSource.SMS) {
                     extractSmsPaymentWithReason(rawText, source)
                 } else {
-                    val candidates = commonParsers.mapNotNull { parser ->
-                        if (parser.canParse(rawText)) parser.parse(rawText, source) else null
+                    val outcomes = commonParsers.map { parser ->
+                        if (parser is CommonPaymentParser) {
+                            parser.parseWithReason(rawText, source)
+                        } else {
+                            val ev = if (parser.canParse(rawText)) parser.parse(rawText, source) else null
+                            CommonPaymentParser.ParseOutcome(ev, if (ev == null) "notif_rules_rejected" else "ok")
+                        }
                     }
-                    val chosen = candidates.maxByOrNull { it.confidenceScore }
-                    chosen to (if (chosen == null) "notif_rules_rejected" else "ok")
+                    val chosen = outcomes.mapNotNull { it.event }.maxByOrNull { it.confidenceScore }
+                    val reason = if (chosen != null) {
+                        "ok"
+                    } else {
+                        outcomes.firstOrNull()?.reason ?: "notif_rules_rejected"
+                    }
+                    chosen to reason
                 }
 
                 if (bestEvent != null) {

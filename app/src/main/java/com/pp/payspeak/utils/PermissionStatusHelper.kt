@@ -36,7 +36,7 @@ object PermissionStatusHelper {
     fun isOemAutoStartGranted(context: Context): Boolean =
         OemAutoStartHelper.isGranted(context)
 
-    fun allRecommendedGranted(context: Context): Boolean {
+    fun allMandatoryGranted(context: Context): Boolean {
         val oemGranted = if (OemAutoStartHelper.isRequired(context)) {
             isOemAutoStartGranted(context)
         } else {
@@ -44,7 +44,10 @@ object PermissionStatusHelper {
         }
         return isNotificationListenerGranted(context) &&
             isPostNotificationsGranted(context) &&
+            isSmsGranted(context) &&
             isBatteryOptimizationDisabled(context) &&
             oemGranted
     }
+
+    fun allRecommendedGranted(context: Context): Boolean = allMandatoryGranted(context)
 }

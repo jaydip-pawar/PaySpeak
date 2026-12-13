@@ -28,11 +28,27 @@ private fun splitAmount(amountPaise: Long): AmountParts {
 }
 
 private fun formatRupeePaise(parts: AmountParts, rupeeLabel: String, paiseLabel: String): String {
-    return if (parts.paise == 0L) {
-        "${parts.rupees} $rupeeLabel"
-    } else {
-        "${parts.rupees} $rupeeLabel ${parts.paise} $paiseLabel"
+    return when {
+        parts.rupees == 0L && parts.paise > 0L -> "${parts.paise} $paiseLabel"
+        parts.paise == 0L -> "${parts.rupees} $rupeeLabel"
+        else -> "${parts.rupees} $rupeeLabel ${parts.paise} $paiseLabel"
     }
+}
+
+internal fun sanitizeSpokenAppName(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return ""
+    val upper = trimmed.uppercase(Locale.US)
+    if (upper == "UNKNOWN" || upper == "BANK_SMS" || upper == "BANK SMS" ||
+        upper == "NULL" || upper == "NONE" || upper == "N/A"
+    ) {
+        return ""
+    }
+    // Never speak raw Android package names ("com.example.app") or raw enum constants ("SOME_APP")
+    if (trimmed.contains('.') || (trimmed.contains('_') && trimmed == upper)) {
+        return ""
+    }
+    return trimmed
 }
 
 class EnglishFormatter : TextFormatter {
@@ -40,164 +56,206 @@ class EnglishFormatter : TextFormatter {
         val parts = splitAmount(amountPaise)
         val rupeeWord = if (parts.rupees == 1L) "rupee" else "rupees"
         val paiseWord = if (parts.paise == 1L) "paisa" else "paise"
-        return if (parts.paise == 0L) {
-            "${parts.rupees} $rupeeWord"
-        } else {
-            "${parts.rupees} $rupeeWord and ${parts.paise} $paiseWord"
+        return when {
+            parts.rupees == 0L && parts.paise > 0L -> "${parts.paise} $paiseWord"
+            parts.paise == 0L -> "${parts.rupees} $rupeeWord"
+            else -> "${parts.rupees} $rupeeWord and ${parts.paise} $paiseWord"
         }
     }
 
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatAmount(amountPaise)
-        val appLabel = appName.trim()
-        val appPart = if (appLabel.isNotEmpty()) " on $appLabel" else ""
-        return "$amountText credited$appPart"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "You have received $amountText on $appLabel"
+        } else {
+            "You have received $amountText"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatAmount(amountPaise)} credited"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatAmount(amountPaise)
-        val appLabel = appName.trim()
-        val appPart = if (appLabel.isNotEmpty()) " on $appLabel" else ""
-        return "$amountText debited$appPart"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$amountText debited on $appLabel"
+        } else {
+            "$amountText debited"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatAmount(amountPaise)} debited"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class HindiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel पर " else ""
-        return "${appPrefix}$amountText जमा हुए"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel पर $amountText प्राप्त हुए"
+        } else {
+            "आपको $amountText प्राप्त हुए"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")} जमा हुए"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel पर " else ""
-        return "${appPrefix}$amountText डेबिट हुए"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel पर $amountText डेबिट हुए"
+        } else {
+            "$amountText डेबिट हुए"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")} डेबिट हुए"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class MarathiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel वर " else ""
-        return "${appPrefix}$amountText जमा झाले"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel वर $amountText मिळाले"
+        } else {
+            "तुम्हाला $amountText मिळाले"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")} जमा झाले"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel वर " else ""
-        return "${appPrefix}$amountText डेबिट झाले"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel वर $amountText डेबिट झाले"
+        } else {
+            "$amountText डेबिट झाले"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")} डेबिट झाले"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class GujaratiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel પર " else ""
-        return "${appPrefix}$amountText જમા થયા"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel પર $amountText મળ્યા"
+        } else {
+            "તમને $amountText મળ્યા"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")} જમા થયા"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel પર " else ""
-        return "${appPrefix}$amountText ડેબિટ થયા"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel પર $amountText ડેબિટ થયા"
+        } else {
+            "$amountText ડેબિટ થયા"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")} ડેબિટ થયા"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class BengaliFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel এ " else ""
-        return "${appPrefix}$amountText জমা হয়েছে"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel এ $amountText পেয়েছেন"
+        } else {
+            "আপনি $amountText পেয়েছেন"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")} জমা হয়েছে"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel এ " else ""
-        return "${appPrefix}$amountText ডেবিট হয়েছে"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel এ $amountText ডেবিট হয়েছে"
+        } else {
+            "$amountText ডেবিট হয়েছে"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")} ডেবিট হয়েছে"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class KannadaFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel ನಲ್ಲಿ " else ""
-        return "${appPrefix}$amountText ಜಮಾ ಆಗಿದೆ"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel ನಲ್ಲಿ $amountText ಬಂದಿದೆ"
+        } else {
+            "ನಿಮಗೆ $amountText ಬಂದಿದೆ"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")} ಜಮಾ ಆಗಿದೆ"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel ನಲ್ಲಿ " else ""
-        return "${appPrefix}$amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel ನಲ್ಲಿ $amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
+        } else {
+            "$amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")} ಡೆಬಿಟ್ ಆಗಿದೆ"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class TeluguFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel లో " else ""
-        return "${appPrefix}$amountText జమ అయ్యాయి"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel లో $amountText వచ్చాయి"
+        } else {
+            "మీకు $amountText వచ్చాయి"
+        }
     }
 
     override fun formatSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")} జమ అయ్యాయి"
+        formatPaymentAnnouncement(amountPaise, "")
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
         val amountText = formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")
-        val appLabel = appName.trim()
-        val appPrefix = if (appLabel.isNotEmpty()) "$appLabel లో " else ""
-        return "${appPrefix}$amountText డెబిట్ అయ్యాయి"
+        val appLabel = sanitizeSpokenAppName(appName)
+        return if (appLabel.isNotEmpty()) {
+            "$appLabel లో $amountText డెబిట్ అయ్యాయి"
+        } else {
+            "$amountText డెబిట్ అయ్యాయి"
+        }
     }
 
     override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        "${formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")} డెబిట్ అయ్యాయి"
+        formatDebitAnnouncement(amountPaise, "")
 }
 
 class LanguageManager {
@@ -234,7 +292,7 @@ class LanguageManager {
         formatter.formatDebitSmsAnnouncement(amountPaise)
 
     fun getAppNameInCurrentLanguage(appName: String): String {
-        val upper = appName.uppercase()
+        val upper = appName.trim().uppercase(Locale.US)
         if (upper == "BANK_SMS" || upper == "UNKNOWN" || upper.isBlank()) return ""
         val mapEn = mapOf(
             "PAYTM" to "Paytm",
@@ -406,12 +464,12 @@ class LanguageManager {
         )
 
         return when (currentLanguage) {
-            Language.ENGLISH -> mapEn[upper] ?: appName
-            Language.HINDI, Language.MARATHI -> mapDevanagari[upper] ?: mapEn[upper] ?: appName
-            Language.GUJARATI -> mapGu[upper] ?: mapEn[upper] ?: appName
-            Language.BENGALI -> mapBn[upper] ?: mapEn[upper] ?: appName
-            Language.KANNADA -> mapKn[upper] ?: mapEn[upper] ?: appName
-            Language.TELUGU -> mapTe[upper] ?: mapEn[upper] ?: appName
+            Language.ENGLISH -> mapEn[upper] ?: ""
+            Language.HINDI, Language.MARATHI -> mapDevanagari[upper] ?: mapEn[upper] ?: ""
+            Language.GUJARATI -> mapGu[upper] ?: mapEn[upper] ?: ""
+            Language.BENGALI -> mapBn[upper] ?: mapEn[upper] ?: ""
+            Language.KANNADA -> mapKn[upper] ?: mapEn[upper] ?: ""
+            Language.TELUGU -> mapTe[upper] ?: mapEn[upper] ?: ""
         }
     }
 

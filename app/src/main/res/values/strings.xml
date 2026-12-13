@@ -34,12 +34,12 @@
     <string name="onboarding_trust_no_login">No Login</string>
     <string name="onboarding_trust_private" formatted="false">100% Private</string>
     <string name="onboarding_voice_help_step1">Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.</string>
-    <string name="onboarding_voice_help_step2">Allow notification access and background running so PaySpeak never misses any payment even when your screen is off.</string>
+    <string name="onboarding_voice_help_step2">Allow all required permissions — payment alert access, app notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off.</string>
     <string name="onboarding_voice_help_step3">You are all set! Tap the Play button to hear a sample payment announcement, then tap Start Listening.</string>
 
     <!-- Onboarding Step 2: Interactive Permissions & Visual Walkthrough -->
     <string name="onboard_perm_title">Quick 30-second setup</string>
-    <string name="onboard_perm_subtitle">Allow these permissions so PaySpeak never misses a payment, even when your screen is locked.</string>
+    <string name="onboard_perm_subtitle">Allow all required permissions below so PaySpeak never misses a payment, even when your screen is locked.</string>
     <string name="onboard_perm_progress_pill">%1$d of %2$d enabled</string>
     <string name="onboard_perm_privacy_note">Payment details stay strictly private on your phone.</string>
     <string name="walkthrough_open_settings">Open Phone Settings</string>
@@ -52,7 +52,7 @@
 
     <!-- Setup Screen (Reusable from Settings) -->
     <string name="setup_title">Set up PaySpeak</string>
-    <string name="setup_description">Choose how PaySpeak detects and announces payments. Enable only what you need.</string>
+    <string name="setup_description">Allow all permissions below so PaySpeak reliably announces every UPI and bank SMS payment.</string>
     <string name="setup_tip">Start with notifications for instant voice alerts, and add SMS for extra backup.</string>
     <string name="setup_notification_access_title">Payment alerts access</string>
     <string name="setup_notification_access_desc">Detect payments from PhonePe, Google Pay, Paytm, and WhatsApp automatically.</string>
@@ -63,14 +63,11 @@
     <string name="setup_autostart_title">Keep app always active</string>
     <string name="setup_autostart_desc">Your phone may pause PaySpeak after clearing recent apps. Allow autostart so payments are never missed.</string>
     <string name="setup_autostart_btn">Open settings</string>
-    <string name="setup_badge_recommended">Recommended</string>
-    <string name="setup_badge_optional">Optional</string>
-    <string name="setup_badge_reliability">Reliability</string>
+    <string name="setup_badge_required">Required</string>
     <string name="setup_btn_allow">Allow Now</string>
     <string name="setup_btn_enable">Enable</string>
     <string name="setup_btn_granted">Granted</string>
     <string name="setup_continue_home">Continue to Home</string>
-    <string name="setup_later">Set up later</string>
     <string name="setup_footer_note">You can change these anytime in Settings.</string>
     <string name="setup_progress">Setup progress: %1$d of %2$d enabled</string>
 
@@ -227,7 +224,7 @@
     <string name="settings_model_updated_toast">Smart payment detection updated.</string>
     <string name="settings_model_up_to_date_toast">Smart payment detection is already up to date.</string>
     <string name="settings_improve_detection_title">Improve detection</string>
-    <string name="settings_improve_detection_desc">Keep personal details hidden while helping recognize new payment formats.</string>
+    <string name="settings_improve_detection_desc">Automatically share masked, anonymous payment patterns when an alert is missed or unrecognized. Names, amounts, balances, accounts, and OTPs are always removed first.</string>
     <string name="settings_export_statement">Export &amp; share statement</string>
     <string name="export_option_summary">Share text summary (WhatsApp)</string>
     <string name="export_option_csv">Export CSV statement (Excel / CA)</string>
@@ -302,7 +299,7 @@
     <string name="faq_q6">How do I cancel PaySpeak Pro if I change my mind?</string>
     <string name="faq_a6">You can cancel anytime in 1 tap from Google Play Store → Payments &amp; subscriptions. There are no hidden fees or lock-in contracts.</string>
 
-    <string name="privacy_summary_body">PaySpeak Privacy Promise\n\n• No Login Required: Use PaySpeak without creating an account or sharing your phone number.\n\n• On-Device Payment History: All received and sent payment records stay strictly inside your phone\'s private storage.\n\n• Masked Accuracy Feedback: Only when you report a false or missed alert, account numbers, phone numbers, OTPs, and UPI IDs are automatically hidden before sharing.\n\n• Contact &amp; Support: support@payspeak.in</string>
+    <string name="privacy_summary_body">PaySpeak Privacy Promise\n\n• No Login Required: Use PaySpeak without creating an account or sharing your phone number.\n\n• On-Device Payment History: All received and sent payment records stay strictly inside your phone\'s private storage.\n\n• Automatic Format Learning: When Improve Detection is on, anonymous structural patterns from missed or unrecognized alerts have names, exact amounts, balances, accounts, phones, OTPs, and UPI IDs automatically removed before sharing. You can turn this off anytime in Settings.\n\n• Manual Reports: When you manually report a false or missed alert, account numbers, phone numbers, OTPs, and UPI IDs are automatically hidden while keeping the message format and amount you choose to submit.\n\n• Contact &amp; Support: support@payspeak.in</string>
     <string name="privacy_open_full_policy">Open Full Privacy Policy</string>
 
     <string name="time_just_now">Just now</string>

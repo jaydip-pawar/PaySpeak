@@ -9,6 +9,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
+import com.pp.payspeak.core.feedback.AutoTelemetryCollector
 import com.pp.payspeak.core.parser.PackageAppMapper
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.CapturedMessage
@@ -25,6 +26,7 @@ private const val TAG = "NotificationListener"
 
 class NotificationListenerServiceImpl : NotificationListenerService() {
     private lateinit var extractionEngine: PaymentExtractionEngine
+    private lateinit var autoTelemetry: AutoTelemetryCollector
     private lateinit var eventManager: PaymentEventManager
     private lateinit var preferenceManager: PreferenceManager
     private lateinit var announcerController: PaymentAnnouncerController
@@ -35,6 +37,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         super.onCreate()
         DebugLogger.logServiceStart(TAG)
         extractionEngine = PaymentExtractionEngine(applicationContext)
+        autoTelemetry = AutoTelemetryCollector(applicationContext)
         eventManager = PaymentEventManager(PaySpeakDatabase.getInstance(this))
         preferenceManager = PreferenceManager(this)
         announcerController = PaymentAnnouncerController.getInstance(this)
@@ -142,11 +145,19 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                         if (processed != null) {
                             // Speak directly & instantaneously (0ms delay) inside OS-bound NLS process
                             announcerController.announcePayment(processed)
+                            autoTelemetry.maybeCollectUnrecognizedBankOrApp(processed)
                         } else {
                             DebugLogger.logDuplicateDetected(adjusted.amount, "notification")
                         }
                     } else {
                         captureUnannounced(text, packageName, appHint, outcome.reason)
+                        autoTelemetry.maybeCollectFailedExtraction(
+                            rawText = text,
+                            source = PaymentSource.NOTIFICATION,
+                            sourceIdentifier = packageName,
+                            appHint = appHint,
+                            reason = outcome.reason
+                        )
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Error processing notification", e)

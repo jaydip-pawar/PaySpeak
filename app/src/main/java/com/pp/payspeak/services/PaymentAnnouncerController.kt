@@ -405,20 +405,14 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             val source = runCatching { PaymentSource.valueOf(payment.source) }.getOrDefault(PaymentSource.NOTIFICATION)
             val (lang, text) = synchronized(langLock) {
                 val activeLang = languageManager.getCurrentLanguage()
-                val displayApp = if (source == PaymentSource.NOTIFICATION &&
-                    !payment.appName.equals("UNKNOWN", ignoreCase = true)
-                ) {
+                val displayApp = if (source != PaymentSource.SMS) {
                     languageManager.getAppNameInCurrentLanguage(payment.appName)
                 } else {
                     ""
                 }
                 val formatted = when {
-                    payment.resolvedType() == com.pp.payspeak.model.TransactionType.DEBIT && source == PaymentSource.SMS ->
-                        languageManager.formatDebitSmsAnnouncement(payment.amount)
                     payment.resolvedType() == com.pp.payspeak.model.TransactionType.DEBIT ->
                         languageManager.formatDebitAnnouncement(payment.amount, displayApp)
-                    source == PaymentSource.SMS ->
-                        languageManager.formatSmsAnnouncement(payment.amount)
                     else ->
                         languageManager.formatAnnouncement(payment.amount, displayApp)
                 }
@@ -455,7 +449,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             } else {
                 val safeText = englishFallbackText
                     ?: if (com.pp.payspeak.core.speech.PhoneticG2p.containsIndicScript(text)) {
-                        "500 rupees credited on PhonePe"
+                        LanguageManager().apply { setLanguage(Language.ENGLISH) }
+                            .formatAnnouncement(50000L, "PhonePe")
                     } else {
                         text
                     }
@@ -513,9 +508,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 com.pp.payspeak.core.language.Language.TELUGU ->
                     if (debitCount > 0) "ఈరోజు $creditCount చెల్లింపులలో $creditRs రూపాయలు వచ్చాయి, మరియు $debitRs రూపాయలు పంపబడ్డాయి."
                     else "ఈరోజు $creditCount చెల్లింపులలో మొత్తం $creditRs రూపాయలు వచ్చాయి."
-                else ->
-                    if (debitCount > 0) "Today you received $creditRs rupees from $creditCount payments, and sent $debitRs rupees."
-                    else "Today you received a total of $creditRs rupees from $creditCount payments."
+                else -> {
+                    val creditWord = if (creditRs == 1L) "rupee" else "rupees"
+                    val debitWord = if (debitRs == 1L) "rupee" else "rupees"
+                    val paymentWord = if (creditCount == 1) "payment" else "payments"
+                    if (debitCount > 0) "Today you received $creditRs $creditWord from $creditCount $paymentWord, and sent $debitRs $debitWord."
+                    else "Today you received a total of $creditRs $creditWord from $creditCount $paymentWord."
+                }
             }
             val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
@@ -821,23 +820,17 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
 
         syncPreferencesToEngines()
-        // Speak ONLY app name (when read via notification) + amount + credited/debited — NEVER sender name!
+        // Speak ONLY app name (when read via notification and recognized) + amount — NEVER blank app/bank or sender name!
         val (lang, baseAnnouncement, displayApp) = synchronized(langLock) {
             val activeLang = languageManager.getCurrentLanguage()
-            val appLabel = if (event.source == PaymentSource.NOTIFICATION &&
-                !event.appName.name.equals("UNKNOWN", ignoreCase = true)
-            ) {
+            val appLabel = if (event.source == PaymentSource.NOTIFICATION) {
                 languageManager.getAppNameInCurrentLanguage(event.appName.name)
             } else {
                 ""
             }
             val formatted = when {
-                event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT && event.source == PaymentSource.SMS ->
-                    languageManager.formatDebitSmsAnnouncement(event.amount)
                 event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT ->
                     languageManager.formatDebitAnnouncement(event.amount, appLabel)
-                event.source == PaymentSource.SMS ->
-                    languageManager.formatSmsAnnouncement(event.amount)
                 else ->
                     languageManager.formatAnnouncement(event.amount, appLabel)
             }

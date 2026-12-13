@@ -735,7 +735,18 @@ class SettingsHomeFragment : Fragment() {
         rowImprove.addView(col)
         rowImprove.addView(MaterialSwitch(ctx).apply {
             isChecked = prefs.isImproveDetectionEnabled()
-            setOnCheckedChangeListener { _, checked -> prefs.setImproveDetectionEnabled(checked) }
+            setOnCheckedChangeListener { _, checked ->
+                prefs.setImproveDetectionEnabled(checked)
+                if (!checked) {
+                    val appCtx = ctx.applicationContext
+                    androidx.work.WorkManager.getInstance(appCtx).cancelUniqueWork("payspeak_feedback_upload")
+                    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+                        runCatching {
+                            PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao().deleteAutoTelemetryReports()
+                        }
+                    }
+                }
+            }
         })
         root.addView(rowImprove)
 

@@ -190,9 +190,58 @@ class IndianBankAndUpiMatrixTest {
         assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.bankofbaroda.mconnect"))
         assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.jio.myjio"))
         assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("org.altruist.BajajExperia"))
+        // Newly expanded 2025/2026 TPAPs, SFBs, Private, Foreign & UCB apps
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.nextbillion.groww"))
+        assertEquals(PaymentApp.AIRTEL_THANKS, PackageAppMapper.mapPackage("com.airtel.merchant"))
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.vaibhavkalpe.android.khatabook"))
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.razorpay.payments.app"))
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.bandhan.mbandhan"))
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.ujjivan.mobilebanking"))
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.saraswatbank.retailbanking"))
+        assertEquals(PaymentApp.BANK_SMS, PackageAppMapper.mapPackage("com.dbs.in.digitalbank"))
+        assertEquals(PaymentApp.KOTAK_BANK, PackageAppMapper.mapPackage("com.olive.kotak.upi"))
+        // Segment-safe prefix check: spoofed/unrelated package sharing prefix must NOT match
+        assertEquals(PaymentApp.UNKNOWN, PackageAppMapper.mapPackage("com.whatsappclone"))
+        // "Niyo Global: ₹500 received" must NOT be stripped by balance regex ("Global:" != "bal:")
+        val niyoEv = parser.parse("Niyo Global: ₹500 received from Rahul", PaymentSource.NOTIFICATION)
+        assertNotNull("Niyo Global notification must parse cleanly", niyoEv)
+        assertEquals(50000L, niyoEv!!.amount)
+        assertEquals(TransactionType.CREDIT, niyoEv.transactionType)
         // BANK_SMS and UNKNOWN must never resolve to a third-party app icon like Freecharge!
         assertNull(PackageAppMapper.primaryPackageFor(PaymentApp.BANK_SMS))
         assertNull(PackageAppMapper.primaryPackageFor(PaymentApp.UNKNOWN))
+    }
+
+    @Test
+    fun `2025 consolidated RRBs, SFBs, UCBs, internet gateways extract cleanly while payment-link and NACH pre-debit traps are vetoed`() {
+        val rrbAndGatewayCredits = listOf(
+            "Your Maharashtra Gramin Bank A/c XX4411 credited by Rs. 750.00 on 12-12-26 via UPI Ref 434712345678. Avl Bal Rs. 8,200.00" to 750.00,
+            "Andhra Pradesh Grameena Bank: Ac XX8821 Cr INR 1,200.00 via IMPS Ref 434799887766 on 12-12-26. Bal INR 19,500.00" to 1200.00,
+            "Capital Small Finance Bank A/c XX3310 credited with Rs. 640.00 via UPI Ref 434755443322. Avl Bal Rs. 11,000.00" to 640.00,
+            "TJSB Sahakari Bank: A/c XX5520 credited for Rs. 2,100.00 via NEFT Ref 434711223344. Clear Bal Rs. 45,000.00" to 2100.00,
+            "Rs. 1,500.00 credited to A/c XX7712 via Cashfree Payouts Ref 434766778899. Avl Bal Rs. 21,000.00" to 1500.00,
+            "Rs. 999.00 credited to A/c XX6600 via BharatQR from Customer. RRN 434722110099. Avl Bal Rs. 14,200.00" to 999.00
+        )
+        for ((sms, expected) in rrbAndGatewayCredits) {
+            val res = SmsAmountEngine.extract(sms)
+            assertEquals("Expected GENUINE_TRANSACTION for: $sms", SmsCategory.GENUINE_TRANSACTION, res.spamResult.category)
+            assertEquals("Expected CREDIT for: $sms", TxnType.CREDIT, res.txnType.type)
+            assertNotNull("Expected amount for: $sms", res.winner)
+            assertEquals("Wrong amount for: $sms", expected, res.winner!!.value, 0.001)
+        }
+
+        val traps = listOf(
+            "Dear Customer, please pay Rs. 1,499.00 for Order #9912 using link: https://rzp.io/i/abc123",
+            "Complete your payment of INR 850.00 using secure link cfpe.me/pay99",
+            "A/c XX1234 is set for NACH auto-debit of Rs. 5,000.00 on 15-12-26 for Mutual Fund SIP. Keep sufficient balance."
+        )
+        for (trap in traps) {
+            val res = SmsAmountEngine.extract(trap)
+            assertTrue(
+                "Payment-link / NACH pre-debit trap must NOT be GENUINE_TRANSACTION: $trap (got ${res.spamResult.category})",
+                res.spamResult.category != SmsCategory.GENUINE_TRANSACTION
+            )
+        }
     }
 
     @Test

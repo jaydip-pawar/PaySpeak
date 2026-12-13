@@ -67,7 +67,7 @@ data class SmsExtractionResult(
 object SmsAmountEngine {
 
     private val BALANCE_CLAUSE_RE = Regex(
-        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:cr|dr)\.?\s*)?(?:(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*)?[\d,]+(?:\.\d{1,2})?(?:\s*(?:cr|dr)\.?)?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:cr|dr)\.?\s*)?(?:(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*)?[\d,]+(?:\.\d{1,2})?(?:\s*(?:cr|dr)\.?)?""",
         RegexOption.IGNORE_CASE
     )
 
@@ -456,12 +456,32 @@ object SmsAmountEngine {
         "fincare small finance bank","fincare bank","fincare",
         "jana small finance bank","jana bank","jana sfb",
         "utkarsh small finance bank","utkarsh bank","utkarsh sfb",
+        "capital small finance bank","capital sfb",
+        "shivalik small finance bank","shivalik bank","shivalik sfb",
+        "unity small finance bank","unity bank","unity sfb",
+        "slice small finance bank","north east small finance bank","nesfb",
+        "coastal local area bank","krishna bhima samruddhi","kbs local area bank","kbs bank",
+        "gramin bank","grameen bank","grameena bank","grama bank","rural bank","sahakari bank","co-operative bank","cooperative bank",
+        "andhra pradesh grameena bank","arunachal pradesh rural bank","assam gramin bank",
+        "bihar gramin bank","chhattisgarh gramin bank","gujarat gramin bank",
+        "sarva haryana gramin bank","himachal pradesh gramin bank","jammu and kashmir grameen bank",
+        "jharkhand rajya gramin bank","karnataka grameena bank","kerala gramin bank",
+        "madhya pradesh gramin bank","maharashtra gramin bank","manipur rural bank",
+        "meghalaya rural bank","mizoram rural bank","nagaland rural bank",
+        "odisha grameen bank","puducherry grama bank","punjab gramin bank",
+        "rajasthan gramin bank","tamil nadu grama bank","telangana grameena bank",
+        "tripura gramin bank","uttar pradesh gramin bank","uttarakhand gramin bank","west bengal gramin bank",
         "idbi bank","idbi",
         "idfc first bank","idfc first","idfc bank","idfc",
         "saraswat bank","saraswat cooperative",
         "abhyudaya cooperative bank","abhyudaya bank","abhyudaya",
         "cosmos cooperative bank","cosmos bank","cosmos",
         "shamrao vithal cooperative bank","svc bank","svcb",
+        "tjsb sahakari bank","tjsb bank","tjsb",
+        "janata sahakari bank","kalupur commercial","bharat co-operative bank",
+        "rajkot nagarik sahakari","mehsana urban","parsik janata sahakari","gp parsik",
+        "apna sahakari bank","nutan nagarik","ahmedabad mercantile","bassein catholic","nkgsb","surat peoples","ap mahesh",
+        "sbm bank","sbm india","barclays bank","bank of america","jp morgan","bnp paribas","doha bank","shinhan bank","anz bank","mufg bank","mizuho bank","smbc","ubs",
         "hsbc bank","hsbc",
         "standard chartered bank","standard chartered","stanchart",
         "citibank india","citibank","citi bank","citi",
@@ -488,8 +508,8 @@ object SmsAmountEngine {
         "hdfc payzapp","payzapp",
         "icici imobile","imobile pay","imobile",
         "axis pay","axis mobile",
-        "npci","national payments corporation",
-        "juspay","razorpay","cashfree","instamojo",
+        "npci","national payments corporation","bharatqr","bharat connect",
+        "juspay","razorpay","cashfree","instamojo","ccavenue","billdesk","payu","payumoney","easebuzz","stripe","paypal",
         "mastercard","visa card","visa","rupay","maestro",
         "jio","reliance jio","airtel","vi","vodafone idea","vodafone",
         "bsnl","mtnl",
@@ -545,7 +565,11 @@ object SmsAmountEngine {
         "jio.com","jiomoney.com",
         "npci.org.in","bhimupi.org.in","upi.one",
         "razorpay.com","cashfree.com","instamojo.com",
-        "ccavenue.com","billdesk.com","payu.in","payumoney.com",
+        "ccavenue.com","billdesk.com","payu.in","payumoney.com","easebuzz.in","stripe.com","paypal.com",
+        "sbm.bank.in","unitybank.co.in","capitalbank.co.in","shivalikbank.com","esafbank.com",
+        "janabank.com","utkarsh.bank","suryodaybank.com","kvb.co.in","cityunionbank.com",
+        "southindianbank.com","csb.co.in","tmb.in","jkbank.com","karnatakabank.com",
+        "saraswatbank.com","cosmosbank.com","svcbank.com","tjsbbank.co.in",
         "rbi.org.in","epfindia.gov.in","incometax.gov.in",
         "gst.gov.in","uidai.gov.in","mca.gov.in"
     )
@@ -787,7 +811,7 @@ object SmsAmountEngine {
             Regex("""\brefund\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
             !Regex("""\bwill\s+be\s+refunded\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
         val isHardNonCompleted = Regex(
-            """\b(?:will\s+be\s+(?:debited|credited|deducted|transferred|processed)|to\s+be\s+(?:credited|received)|is\s+scheduled\s+to\s+be\s+debited|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|sip\s+(?:request\s+is\s+)?registered|not\s+(?:debited|credited|received|settled)|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?declined|unsuccessful|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|towards\s+(?:your\s+)?(?:[a-z0-9\s]{0,25})?credit\s+card|on\s+your\s+[a-z\s]{0,20}credit\s+card\s+through|repayment\s+towards\s+your\s+pay\s+later)\b""",
+            """\b(?:will\s+be\s+(?:debited|credited|deducted|transferred|processed)|to\s+be\s+(?:credited|received)|is\s+scheduled\s+to\s+be\s+debited|is\s+set\s+for\s+nach\s+auto-?debit|keep\s+sufficient\s+balance|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|sip\s+(?:request\s+is\s+)?registered|not\s+(?:debited|credited|received|settled)|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?declined|unsuccessful|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me|towards\s+(?:your\s+)?(?:[a-z0-9\s]{0,25})?credit\s+card|on\s+your\s+[a-z\s]{0,20}credit\s+card\s+through|repayment\s+towards\s+your\s+pay\s+later)\b""",
             RegexOption.IGNORE_CASE
         ).containsMatchIn(lower)
         val isFailedNotice = Regex("""\b(?:has\s+|was\s+)?failed\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
