@@ -28,6 +28,7 @@ class PaymentEventManager(
 ) {
     private val eventWindowMs = 20_000L          // strict identical same-source suppression
     private val txnWindowMs = 5 * 60_000L        // cross-source correlation window
+    private val smsUpgradeWindowMs = 45_000L     // upgrade SMS row in-place if richer Notification arrives within 45s
 
     private val sourcePriority = mapOf(
         PaymentSource.NOTIFICATION to 3,
@@ -38,26 +39,75 @@ class PaymentEventManager(
     companion object {
         private val recent = ArrayDeque<RecentEvent>()
         private val lock = Any()
-        // Valid UTR / txn ref must contain at least one digit and be 10..22 alphanumeric chars
+
+        // Contextual UTR / Ref extractor catches 8-22 char refs (including 8-digit PNB `UPI:12342323`)
+        private val CONTEXTUAL_UTR_REGEX = Regex(
+            """\b(?:utr|rrn|ref(?:\s*no\.?|\s*id)?|upi\s*(?:ref(?:\s*no\.?)?|id)?|txn\s*(?:id|ref|no\.?))\s*[:#/\-]?\s*([A-Z0-9]{8,22})\b""",
+            RegexOption.IGNORE_CASE
+        )
+        // Generic fallback UTR / txn ref must contain at least one digit and be 10..22 alphanumeric chars
         private val UTR_REGEX = Regex("""\b(?=[A-Z0-9]*\d)[A-Z0-9]{10,22}\b""", RegexOption.IGNORE_CASE)
-        // Exclude masked bank account/card tokens (e.g. XXXXXX1234, XX4331, 1234XXXX5678)
-        private val MASKED_ACCOUNT_REGEX = Regex("""^(?:[A-Z]{0,2}[X*]{2,}\d{2,6}|\d{2,6}[X*]{2,}\d{2,6})$""", RegexOption.IGNORE_CASE)
+        // Exclude masked bank account/card tokens (e.g. XXXXXX1234, XX4331, SBIXX12345, 1234XXXX5678)
+        private val MASKED_ACCOUNT_REGEX = Regex("""^(?:[A-Z]{0,4}[X*]{2,}\d{2,6}|\d{2,6}[X*]{2,}\d{2,6})$""", RegexOption.IGNORE_CASE)
         // Exclude Indian 10-digit mobile numbers & 91-prefixed 12-digit mobile numbers
         private val INDIAN_MOBILE_REGEX = Regex("""^(?:91)?[6-9]\d{9}$""")
+        // Exclude Indian bank toll-free / helpline numbers (1800..., 1860...) so they NEVER collide across customers!
+        private val TOLL_FREE_HELPLINE_REGEX = Regex("""^(?:1800|1860)\d{6,9}$""")
+        // Exclude 11-char Indian IFSC codes (e.g. UTIB0000802, SBIN0001234) so NEFT transfers from same bank never collide!
+        private val IFSC_CODE_REGEX = Regex("""^[A-Z]{4}0[A-Z0-9]{6}$""")
 
         fun clearInMemoryState() {
             synchronized(lock) { recent.clear() }
         }
 
-        fun extractUtrsStatic(text: String): Set<String> =
+        /**
+         * Removes a recent NOTIFICATION dedup record when notification speech synthesis failed,
+         * allowing a trailing Bank SMS for the same payment to rescue the announcement cleanly.
+         */
+        fun forgetNotificationForSmsRescue(
+            amount: Long,
+            transactionType: com.pp.payspeak.model.TransactionType,
+            utrs: Set<String>
+        ) {
+            synchronized(lock) {
+                val it = recent.iterator()
+                while (it.hasNext()) {
+                    val item = it.next()
+                    if (item.source == PaymentSource.NOTIFICATION &&
+                        item.amount == amount &&
+                        item.transactionType == transactionType
+                    ) {
+                        val disjointUtrs = utrs.isNotEmpty() && item.utrs.isNotEmpty() &&
+                            item.utrs.intersect(utrs).isEmpty()
+                        if (!disjointUtrs) {
+                            it.remove()
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun isInvalidUtrToken(tok: String): Boolean {
+            if (tok.length !in 8..22 || tok.none(Char::isDigit)) return true
+            return MASKED_ACCOUNT_REGEX.matches(tok) ||
+                INDIAN_MOBILE_REGEX.matches(tok) ||
+                TOLL_FREE_HELPLINE_REGEX.matches(tok) ||
+                IFSC_CODE_REGEX.matches(tok) ||
+                tok.count { it == 'X' } >= 4
+        }
+
+        fun extractUtrsStatic(text: String): Set<String> {
+            val out = LinkedHashSet<String>()
+            CONTEXTUAL_UTR_REGEX.findAll(text)
+                .map { it.groupValues[1].uppercase() }
+                .filterNot(::isInvalidUtrToken)
+                .forEach { out.add(it) }
             UTR_REGEX.findAll(text)
                 .map { it.value.uppercase() }
-                .filterNot { tok ->
-                    MASKED_ACCOUNT_REGEX.matches(tok) ||
-                        INDIAN_MOBILE_REGEX.matches(tok) ||
-                        tok.count { it == 'X' } >= 4
-                }
-                .toSet()
+                .filterNot(::isInvalidUtrToken)
+                .forEach { out.add(it) }
+            return out
+        }
     }
 
     suspend fun procesPaymentEvent(event: PaymentEvent, currentLanguage: String = "en"): PaymentEvent? =
@@ -84,13 +134,14 @@ class PaymentEventManager(
                 // 2. Fuzzy correlation across sources or identical transactions
                 var bestScore = 0.0
                 var bestMatch: RecentEvent? = null
+                var exactUtrMatch = false
                 recent.forEach { prev ->
                     val timeDelta = now - prev.timestamp
                     if (timeDelta > txnWindowMs) return@forEach
                     if (prev.amount != event.amount) return@forEach
                     if (prev.transactionType != event.transactionType) return@forEach
 
-                    // If both events carry valid UTRs and share NONE, they are distinct transactions!
+                    // If both events carry valid UTRs and share NONE, they are provably distinct transactions!
                     val utrOverlap = prev.utrs.intersect(utrs)
                     if (utrs.isNotEmpty() && prev.utrs.isNotEmpty() && utrOverlap.isEmpty()) {
                         return@forEach
@@ -109,7 +160,10 @@ class PaymentEventManager(
 
                     var score = 0.0
                     if (prev.rawHash == rawHash) score += 0.6
-                    if (utrOverlap.isNotEmpty()) score += 0.6
+                    if (utrOverlap.isNotEmpty()) {
+                        score += 0.85 // Identical UTR within 5 min is an unconditional match
+                        exactUtrMatch = true
+                    }
                     val senderOverlap = tokenOverlap(prev.senderNorm, senderNorm)
                     if (senderOverlap >= 0.3) score += 0.2 else if (senderOverlap >= 0.15) score += 0.1
                     if (prev.app == event.appName && event.appName != PaymentApp.UNKNOWN) score += 0.05
@@ -127,28 +181,41 @@ class PaymentEventManager(
                     }
                 }
 
-                // Cross-source fallback: if a higher-priority source (e.g. Notification) already announced
-                // this exact amount within 2 min, suppress the trailing lower-priority SMS/Accessibility copy
-                // unless disjoint UTRs already proved it is a different transaction (filtered above).
+                // Cross-source fallback: if a higher-priority source (Notification) already announced
+                // this exact amount within 2 min, suppress the trailing lower-priority SMS UNLESS:
+                // - disjoint UTRs proved distinct txns (filtered above), OR
+                // - both have known distinct senders with zero overlap after >15s (two different shop customers paying same price!)
                 val shouldSuppressCrossSourceLowerPriority = bestMatch?.let { prev ->
                     val isCrossSource = prev.source != event.source
                     val higher = (sourcePriority[prev.source] ?: 0) > evPriority
                     val timeDelta = now - prev.timestamp
-                    isCrossSource && higher && timeDelta <= 120_000L
+                    val bothKnownDistinctSenders = !exactUtrMatch &&
+                        senderNorm.isNotEmpty() && senderNorm != "unknown" &&
+                        prev.senderNorm.isNotEmpty() && prev.senderNorm != "unknown" &&
+                        tokenOverlap(prev.senderNorm, senderNorm) == 0.0 &&
+                        timeDelta > 15_000L
+                    isCrossSource && higher && timeDelta <= 120_000L && !bothKnownDistinctSenders
                 } ?: false
 
-                // Cross-source upgrade note: if SMS arrived first (lower priority) and Notification arrives
-                // within 3 seconds, allow Notification to pass through to PaymentAnnouncerController
-                // so the announcement upgrades with the app name!
+                // Cross-source upgrade: if SMS arrived first and richer Notification arrives within 45s
+                // (or anytime with matching UTR), upgrade the Room row in-place instead of inserting a 2nd row!
+                // Speech dedup inside PaymentAnnouncerController prevents speaking twice if SMS already spoke.
                 val allowCrossSourceUpgrade = bestMatch?.let { prev ->
                     val isCrossSource = prev.source != event.source
                     val incomingHigher = evPriority > (sourcePriority[prev.source] ?: 0)
                     val timeDelta = now - prev.timestamp
-                    isCrossSource && incomingHigher && timeDelta <= 3_500L
+                    val compatibleSenders = exactUtrMatch ||
+                        senderNorm == "unknown" || prev.senderNorm == "unknown" ||
+                        tokenOverlap(prev.senderNorm, senderNorm) > 0.0 ||
+                        timeDelta <= 15_000L
+                    isCrossSource && incomingHigher && compatibleSenders && (timeDelta <= smsUpgradeWindowMs || exactUtrMatch)
                 } ?: false
 
                 if (!allowCrossSourceUpgrade && (bestScore >= 0.7 || shouldSuppressCrossSourceLowerPriority)) {
-                    DebugLogger.logDuplicateDetected(event.amount, "fuzzy_or_cross_source")
+                    DebugLogger.logDuplicateDetected(
+                        event.amount,
+                        "fuzzy_or_cross_source src=${event.source.name} score=${"%.2f".format(bestScore)} utrs=${utrs.size}"
+                    )
                     null
                 } else {
                     upgradedFromSms = allowCrossSourceUpgrade
@@ -195,7 +262,7 @@ class PaymentEventManager(
                     val existingSms = dao.findRecentSmsForUpgrade(
                         amount = event.amount,
                         txnType = event.transactionType.name,
-                        sinceMs = event.timestamp - 10_000L
+                        sinceMs = event.timestamp - smsUpgradeWindowMs
                     )
                     if (existingSms != null) {
                         dao.upgradeSmsToNotification(

@@ -3,10 +3,12 @@ package com.pp.payspeak.services
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.provider.Telephony
 import android.telephony.SmsMessage
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
+import com.pp.payspeak.core.parser.SmsSenderTrustGate
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.CapturedMessage
 import com.pp.payspeak.model.PaymentApp
@@ -16,16 +18,21 @@ import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.TimeUnit
 
 private const val TAG = "SMSBroadcastReceiver"
-private const val GO_ASYNC_SPEECH_BUDGET_MS = 7_500L
+private const val MAX_GO_ASYNC_BUDGET_MS = 5_500L
+private const val MIN_REMAINING_FOR_INLINE_MS = 2_200L
+private const val WORK_ENQUEUE_AWAIT_MS = 750L
 
 class SMSBroadcastReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
+        val receiveStartMs = SystemClock.elapsedRealtime()
         val appContext = context.applicationContext
         val pendingResult = goAsync()
 
@@ -40,19 +47,24 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                 val groupedMessages = extractConcatenatedSmsMessages(intent)
 
                 for ((sender, messageBody) in groupedMessages) {
+                    val senderShape = SmsSenderTrustGate.senderShape(sender)
                     DebugLogger.logSmsDetected(sender.length, messageBody.length)
 
                     // Layer-0 Anti-Fraud Gate: reject fake bank credit SMS sent from personal
                     // 10-digit mobile numbers or TRAI -P promotional headers.
-                    if (!com.pp.payspeak.core.parser.SmsSenderTrustGate.isTrusted(sender)) {
+                    if (!SmsSenderTrustGate.isTrusted(sender)) {
                         DebugLogger.logParserDecision("SMS", accepted = false, reason = "untrusted_sms_sender")
+                        DebugLogger.logSmsDrop("untrusted_sms_sender", senderShape, messageBody.length)
                         if (isBankSMS(sender, messageBody)) {
                             recordCapturedSms(capturedDao, messageBody, sender, "untrusted_sms_sender")
                         }
                         continue
                     }
 
-                    if (!isBankSMS(sender, messageBody)) continue
+                    if (!isBankSMS(sender, messageBody)) {
+                        DebugLogger.logSmsDrop("not_bank_sms", senderShape, messageBody.length)
+                        continue
+                    }
 
                     try {
                         val outcome = extractionEngine.extractPaymentWithReason(
@@ -70,22 +82,53 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                             )
                             val processed = eventManager.procesPaymentEvent(event, currentLang)
                             if (processed != null) {
-                                val smsEvent = processed.copy(appName = PaymentApp.UNKNOWN)
+                                val smsEvent = processed.copy(appName = PaymentApp.BANK_SMS)
                                 val eventId = "sms_${smsEvent.timestamp}_${smsEvent.amount}_${System.nanoTime()}"
                                 val utrs = PaymentEventManager.extractUtrsStatic(smsEvent.rawText)
-                                // Fast path: speak directly within goAsync() window; if cold-start
-                                // exceeds budget BEFORE speech even began, hand off to Expedited WorkManager.
-                                val completedInTime = withTimeoutOrNull(GO_ASYNC_SPEECH_BUDGET_MS) {
-                                    controller.announceAndAwait(smsEvent, eventId = eventId, explicitUtrs = utrs)
-                                    true
-                                } ?: false
-                                if (!completedInTime && !controller.hasClaimedAnnouncement(eventId)) {
-                                    PaymentAnnouncementWorker.enqueue(appContext, smsEvent, eventId, utrs)
+                                val elapsedSoFar = SystemClock.elapsedRealtime() - receiveStartMs
+
+                                if (!controller.shouldAnnounceEvent(smsEvent)) {
+                                    DebugLogger.logSmsHandoff(eventId, "silent_by_preference", elapsedSoFar)
+                                    continue
+                                }
+
+                                val remainingBudgetMs = MAX_GO_ASYNC_BUDGET_MS - elapsedSoFar
+                                val canSpeakInline = remainingBudgetMs >= MIN_REMAINING_FOR_INLINE_MS &&
+                                    controller.isReadyForFastSmsSpeech()
+
+                                if (!canSpeakInline) {
+                                    // Cold ONNX voice load, active call, or low broadcast budget:
+                                    // enqueue Expedited WorkManager AND await SQLite/JobScheduler commit
+                                    // BEFORE pendingResult.finish() so Android 14-16 cannot freeze EnqueueRunnable!
+                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = false)
+                                    DebugLogger.logSmsHandoff(eventId, "cold_or_deferred_handoff_to_worker", elapsedSoFar)
+                                    continue
+                                }
+
+                                // Warm fast path: speak inline within strict wall-clock budget; if still
+                                // playing when budget runs out, enqueue Expedited WorkManager to keep the
+                                // process alive via awaitOrAnnounceFromWorker (zero cut-off, zero double-speech!).
+                                withTimeoutOrNull(remainingBudgetMs) {
+                                    controller.announceAndAwait(
+                                        event = smsEvent,
+                                        eventId = eventId,
+                                        explicitUtrs = utrs,
+                                        skipGrace = false
+                                    )
+                                }
+                                val totalElapsed = SystemClock.elapsedRealtime() - receiveStartMs
+                                if (controller.hasCompletedAnnouncement(eventId)) {
+                                    DebugLogger.logSmsHandoff(eventId, "fast_completed", totalElapsed)
+                                } else {
+                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = true)
+                                    DebugLogger.logSmsHandoff(eventId, "budget_timeout_handoff_to_worker", totalElapsed)
                                 }
                             } else {
                                 DebugLogger.logDuplicateDetected(event.amount, "sms")
+                                DebugLogger.logSmsDrop("duplicate_sms", senderShape, messageBody.length)
                             }
                         } else {
+                            DebugLogger.logSmsDrop("parser_${outcome.reason}", senderShape, messageBody.length)
                             recordCapturedSms(capturedDao, messageBody, sender, outcome.reason)
                         }
                     } catch (e: Exception) {
@@ -98,9 +141,44 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         }
     }
 
-    @Suppress("DEPRECATION")
+    private suspend fun enqueueWorkerAndAwaitCommit(
+        context: Context,
+        event: com.pp.payspeak.model.PaymentEvent,
+        eventId: String,
+        utrs: Set<String>,
+        skipGrace: Boolean
+    ) {
+        val op = PaymentAnnouncementWorker.enqueue(
+            context = context,
+            event = event,
+            eventId = eventId,
+            utrs = utrs,
+            skipGrace = skipGrace
+        )
+        withTimeoutOrNull(WORK_ENQUEUE_AWAIT_MS) {
+            withContext(Dispatchers.IO) {
+                runCatching { op.result.get(WORK_ENQUEUE_AWAIT_MS, TimeUnit.MILLISECONDS) }
+            }
+        }
+    }
+
     private fun extractConcatenatedSmsMessages(intent: Intent?): List<Pair<String, String>> {
         intent ?: return emptyList()
+        val messages: Array<SmsMessage>? = runCatching {
+            Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        }.getOrNull()
+
+        if (!messages.isNullOrEmpty()) {
+            val grouped = LinkedHashMap<String, StringBuilder>()
+            for (msg in messages) {
+                val sender = msg.originatingAddress ?: "Unknown"
+                val body = msg.messageBody ?: ""
+                grouped.getOrPut(sender) { StringBuilder() }.append(body)
+            }
+            return grouped.entries.map { it.key to it.value.toString() }
+        }
+
+        @Suppress("DEPRECATION")
         val pdus = intent.extras?.get("pdus") as? Array<*> ?: return emptyList()
         val format = intent.extras?.getString("format") ?: ""
         val grouped = LinkedHashMap<String, StringBuilder>()
@@ -135,13 +213,20 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun isBankSMS(sender: String, text: String): Boolean {
-        val paymentKeywords = listOf(
-            "rupee", "rupya", "rupe", "₹", "Rs", "credited", "received",
-            "transferred", "paid", "deducted", "amount", "UPI", "NEFT", "IMPS"
+    companion object {
+        private val BANK_SENDER_RE = Regex(
+            """(?:bank|bnk|bk\b|pay|upi|sbi|hdfc|icici|axis|pnb|bob|baroda|kotak|indus|canara|union|ubi|boi|iob|uco|cbi|idbi|idfc|yesb|yesbnk|fed|fdrl|rbl|bandhan|aubl|equitas|ujjivan|suryoday|karnataka|ktk|karur|kvb|cub|sib|tmb|csb|dcb|jkbank|jkb|ippb|airbnk|airpay|airtelp|jiopay|jiobnk|jiopb|nsdl|fino|paytm|pytm|phonepe|gpay|bharatpe|slice|jupiter|cred|hsbc|citi|scb|dbs|mahb|bom|567676|56161|560704|56677|57575|92222)""",
+            RegexOption.IGNORE_CASE
         )
-        val isBankSender = sender.contains(Regex("bank|pay|sbi|hdfc|icici|axis", RegexOption.IGNORE_CASE))
-        val hasPaymentKeyword = paymentKeywords.any { keyword -> text.contains(keyword, ignoreCase = true) }
-        return isBankSender || hasPaymentKeyword
+
+        private val PAYMENT_KEYWORD_RE = Regex(
+            """(?:\b(?:inr|rs\.?|rupees?|rupya|rupe|credited|debited|deposited|received|transferred|withdrawn|spent|paid|deducted|amount|upi|neft|imps|rtgs|utr|rrn|vpa|acct|account|cr\.?|dr\.?)\b|₹|a/c|रुपये|रुपए|रुपया|प्राप्त|जमा|क्रेडिट|डेबिट|मिळाले|રૂપિયા|મળ્યા|টাকা|ರೂಪಾಯಿ|రూపాయలు)""",
+            RegexOption.IGNORE_CASE
+        )
+
+        internal fun isBankSMS(sender: String, text: String): Boolean {
+            if (text.isBlank()) return false
+            return BANK_SENDER_RE.containsMatchIn(sender) || PAYMENT_KEYWORD_RE.containsMatchIn(text)
+        }
     }
 }

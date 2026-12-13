@@ -61,47 +61,76 @@ sealed class NerPredictionResult {
 /**
  * Deterministic zero-hallucination post-processor for the joint ONNX Intent + BIO NER model.
  *
- * Supports BOTH Genuine Credit (money received) and Genuine Debit (money sent), with hard
- * guardrails preventing Available Balance amounts, future e-mandate reminders, or failed
- * transactions from ever being accepted.
+ * Guardrails enforced on EVERY prediction:
+ * 1. Whole-number boundary snapping & validation: partial mid-number BIO slices (e.g. `1,25` out of
+ *    `1,250/-`) snap to the full surrounding numeric token; internal whitespace inside digits
+ *    (e.g. phone numbers `91 98765`), `+`-prefixed country codes, and invalid comma groupings are rejected.
+ * 2. Balance/limit lookback & stripping: never accepts an AvlBal / Available Balance / Avl Lmt span
+ *    (including `"Avl Bal is Rs ..."`, `"Clear Bal is INR ..."`, `"INR."`, 64-char lookback).
+ * 3. Symmetric completed-transaction guardrails on BOTH Credit and Debit (tense-aware: blocks
+ *    `"will be credited/debited"`, `"failed"`, `"declined"`, `"not debited"`, `"collect request"`,
+ *    actual OTP codes — while allowing RBI `"Never share OTP/PIN"` security footers and past-tense
+ *    completed Standing Instruction / AutoPay debits).
  */
 object PaymentNerPostProcessor {
 
-    private const val MIN_CREDIT_CONFIDENCE = 0.75f
-    private const val MIN_DEBIT_CONFIDENCE = 0.78f
-    private const val MIN_REJECT_CONFIDENCE = 0.80f
+    private const val MIN_CREDIT_CONFIDENCE = 0.72f
+    private const val MIN_DEBIT_CONFIDENCE = 0.75f
+    private const val MIN_REJECT_CONFIDENCE = 0.85f
 
-    // Detects when an extracted numeric span sits immediately after a balance/limit label
     private val PRECEDING_BALANCE_LABEL_RE = Regex(
-        """(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|clear\s*bal(?:ance)?|total\s*avail\.?\s*bal|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*limit|credit\s*limit|min(?:imum)?\s*(?:amt\.?\s*)?due)\s*[:=\-]?\s*(?:rs\.?|inr|₹)?\s*$""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit|min(?:imum)?\s*(?:amt\.?\s*)?due)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:rs\.?|inr\.?|₹)?\s*$""",
         RegexOption.IGNORE_CASE
     )
 
-    // Blocks upcoming e-mandates, failed/declined/reversed alerts, and bill reminders from debit tracking
+    // Tense-aware guardrail for DEBIT: allows completed past-tense Standing Instruction / AutoPay debits
+    // and RBI "Never share OTP/PIN" footers, while blocking pre-debit notices, failures, and real OTP codes.
     private val NON_COMPLETED_DEBIT_RE = Regex(
-        """\b(will\s+be\s+debited|standing\s+instruction|e-?mandate|autopay\s+(?:created|registered|scheduled|upcoming|paused|revoked)|failed|declined|unsuccessful|could\s+not\s+be|reversed|refund\s+initiated|insufficient\s+funds?|bill\s+(?:is\s+)?due|due\s+on|due\s+date|minimum\s+due|min\s+amt\s+due|requested|collect\s+request|approve\s+to\s+pay|otp|one\s+time\s+password)\b""",
+        """\b(?:will\s+be\s+(?:debited|deducted|transferred|processed)|is\s+scheduled\s+to\s+be\s+debited|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|standing\s+instruction\s+(?:activated|registered|created|scheduled|upcoming)|autopay\s+(?:created|registered|scheduled|upcoming|paused|revoked)|sip\s+(?:request\s+is\s+)?registered|not\s+debited|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?failed|(?:has\s+|was\s+)?declined|unsuccessful|could\s+not\s+be|has\s+been\s+reversed|refund\s+initiated|bill\s+(?:is\s+)?due|due\s+on|due\s+date|minimum\s+(?:amount\s+)?due|min\s+amt\s+due|requested\s+(?:money|₹|rs\.?|inr)|collect\s+request|approve\s+to\s+pay)\b|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    // Symmetric guardrail for CREDIT: blocks future credits, failed/pending/reversed-out credits, collect requests, and real OTPs
+    private val NON_COMPLETED_CREDIT_RE = Regex(
+        """\b(?:will\s+be\s+(?:credited|deposited|transferred|refunded)|to\s+be\s+(?:credited|received)|not\s+(?:credited|received|settled)|(?:transfer|payment)\s+failed|was\s+declined|unsuccessful|request\s+pending|payment\s+is\s+pending|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|approve\s+to\s+pay)\b|प्राप्त\s+नहीं|सफल\s+नहीं|प्राप्त\s+करें|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
         RegexOption.IGNORE_CASE
     )
 
     private val BALANCE_CLAUSE_STRIP_RE = Regex(
-        """(?:total\s+)?(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)\s*[:=\-]?\s*(?:(?:rs\.?|inr|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
         RegexOption.IGNORE_CASE
     )
 
-    private val FALLBACK_AMOUNT_RE = Regex(
-        """(?:Rs\.?|₹|INR)\s*([0-9][0-9,]*(?:[\u00A0\s]*\.[0-9]{1,2})?)""",
+    private val FALLBACK_PREFIX_AMOUNT_RE = Regex(
+        """(?:Rs\.?|₹|INR\.?)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:/-)?""",
         RegexOption.IGNORE_CASE
+    )
+
+    private val FALLBACK_SUFFIX_AMOUNT_RE = Regex(
+        """(?<![.\d])([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:(?:Rs\.?|INR|rupees?)(?=$|[^A-Za-z])|₹|/-)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val FALLBACK_VERB_AMOUNT_RE = Regex(
+        """\b(?:credited|debited)\s+(?:by|for|with|of)\s+([0-9][0-9,]*(?:\.[0-9]{1,2})?)\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val VALID_NUMBER_FORMAT_RE = Regex(
+        """^(?:\d+(?:\.\d{1,2})?|\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\.\d{1,2})$"""
     )
 
     private val DEBIT_PAYEE_RE = Regex(
-        """(?:\b(?:to|at|towards)\s+)(?!(?:rs\.?|inr|₹|your\b|a/c\b|acct\b|account\b))([A-Za-z0-9\u0900-\u097F .@_-]{2,40})""",
+        """(?:\b(?:to|at|towards)\s+)(?!(?:rs\.?|inr\.?|₹|your\b|a/c\b|acct\b|account\b))([A-Za-z0-9\u0900-\u097F .@_-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
 
     private val SENDER_TRAILING_NOISE_RE = Regex(
-        """\s*\b(?:thru|through|via|on|by|from|credited|debited|upi|neft|imps|rtgs|ref|refno|utr|avlbal|avl|bal|balance|using|with)\b.*$""",
+        """\s*\b(?:thru|through|via|on|by|from|credited|debited|upi|neft|imps|rtgs|ref|refno|utr|avlbal|avl|avbl|bal|balance|using|with|check|tap|linked|deposited)\b.*$""",
         RegexOption.IGNORE_CASE
     )
+
+    private val INVISIBLE_FORMAT_RE = Regex("""[\u200B-\u200F\u202A-\u202E\uFEFF]""")
 
     fun decode(
         rawText: String,
@@ -139,14 +168,9 @@ object PaymentNerPostProcessor {
             if (confidence < MIN_DEBIT_CONFIDENCE) {
                 return NerPredictionResult.Uncertain
             }
-            // Prefer ONNX v6 BIO spans if present; gracefully fall back to balance-guarded regex while v5 is cached
-            val amountSpans = extractAllSpansWithOffsets(rawText, charSpans, tags, NerTag.B_AMOUNT, NerTag.I_AMOUNT)
-            val nerAmountPaise = amountSpans.firstOrNull { (start, _, spanText) ->
-                !isPrecededByBalanceMarker(rawText, start) && parseVerifiedAmountPaise(spanText) != null
-            }?.let { parseVerifiedAmountPaise(it.third) }
-
-            val amountPaise = nerAmountPaise ?: extractFallbackAmountPaise(rawText)
-                ?: return NerPredictionResult.RejectedNonCredit(PaymentIntent.DEBIT, confidence)
+            val amountPaise = resolveVerifiedAmountPaise(rawText, charSpans, tags)
+                ?: extractFallbackAmountPaise(rawText)
+                ?: return NerPredictionResult.Uncertain
 
             val payeeNer = extractFirstSpan(rawText, charSpans, tags, NerTag.B_SENDER, NerTag.I_SENDER)
                 ?.let(::cleanSender)
@@ -167,17 +191,15 @@ object PaymentNerPostProcessor {
         }
 
         // Handle GENUINE CREDIT (Money Received)
+        if (NON_COMPLETED_CREDIT_RE.containsMatchIn(rawText)) {
+            return NerPredictionResult.RejectedNonCredit(PaymentIntent.OTP_OR_INFO, confidence)
+        }
         if (confidence < MIN_CREDIT_CONFIDENCE) {
             return NerPredictionResult.Uncertain
         }
 
-        // Balance-clause guardrail: never accept an amount span preceded by AvlBal / Balance / Limit
-        val amountSpans = extractAllSpansWithOffsets(rawText, charSpans, tags, NerTag.B_AMOUNT, NerTag.I_AMOUNT)
-        val validAmountSpan = amountSpans.firstOrNull { (start, _, spanText) ->
-            !isPrecededByBalanceMarker(rawText, start) && parseVerifiedAmountPaise(spanText) != null
-        } ?: return NerPredictionResult.Uncertain
-
-        val amountPaise = parseVerifiedAmountPaise(validAmountSpan.third)
+        val amountPaise = resolveVerifiedAmountPaise(rawText, charSpans, tags)
+            ?: extractFallbackAmountPaise(rawText)
             ?: return NerPredictionResult.Uncertain
 
         val senderRaw = extractFirstSpan(rawText, charSpans, tags, NerTag.B_SENDER, NerTag.I_SENDER)
@@ -200,10 +222,119 @@ object PaymentNerPostProcessor {
         )
     }
 
+    /**
+     * Extracts candidate BIO amount spans (promoting orphan `I_AMOUNT` sequences too), snaps each
+     * span to whole-number token boundaries so mid-number truncation (e.g. `1,25` from `1,250/-`)
+     * is impossible, rejects phone numbers / `+` country codes / balance clauses, and returns the
+     * first verified amount in paise.
+     */
+    internal fun resolveVerifiedAmountPaise(
+        rawText: String,
+        charSpans: List<Pair<Int, Int>>,
+        tags: Array<NerTag>
+    ): Long? {
+        val rawSpans = extractAllSpansWithOffsets(
+            rawText, charSpans, tags, NerTag.B_AMOUNT, NerTag.I_AMOUNT, allowOrphanInside = true
+        )
+        for ((start, end, _) in rawSpans) {
+            val (snappedStart, snappedEnd) = snapToWholeNumberBounds(rawText, start, end)
+            if (snappedStart < 0 || snappedEnd <= snappedStart) continue
+            if (isPrecededByBalanceMarker(rawText, snappedStart)) continue
+            if (isPrecededByPhoneOrIdMarker(rawText, snappedStart)) continue
+            val candidate = rawText.substring(snappedStart, snappedEnd).trim()
+            val paise = parseVerifiedAmountPaise(candidate)
+            if (paise != null) return paise
+        }
+        return null
+    }
+
+    /**
+     * Expands a BIO amount slice outward if it stops mid-number (e.g. adjacent digit, comma+digit,
+     * or decimal point+digit), and strips trailing non-numeric token bleed (e.g. `"250.00 d"`).
+     */
+    internal fun snapToWholeNumberBounds(rawText: String, start: Int, end: Int): Pair<Int, Int> {
+        var s = start.coerceIn(0, rawText.length)
+        var e = end.coerceIn(s, rawText.length)
+
+        // Trim leading/trailing non-numeric noise (currency symbol, "Rs." / "INR." period, or trailing letters)
+        while (s < e && !isNumericStart(rawText, s, e)) s++
+        while (e > s && !isDigitChar(rawText[e - 1])) e--
+        if (s >= e) return -1 to -1
+
+        // Expand left across contiguous digits / valid comma separators / true leading decimal point
+        // (NEVER expand across the period of "Rs.50" or "INR.50", which would corrupt ₹50 into ₹0.50!)
+        while (s > 0) {
+            val prev = rawText[s - 1]
+            if (isDigitChar(prev)) {
+                s--
+            } else if (prev == ',' && s >= 2 && isDigitChar(rawText[s - 2])) {
+                s--
+            } else if (prev == '.' &&
+                s < e &&
+                !rawText.substring(s, e).contains('.') &&
+                !(s >= 2 && rawText[s - 2].isLetter())
+            ) {
+                // Split decimal like `125.50` (rawText[s-2] is digit) or standalone `.50` (rawText[s-2] is space/symbol)
+                s--
+            } else {
+                break
+            }
+        }
+
+        // Expand right across contiguous digits / valid comma separators / decimal fraction
+        while (e < rawText.length) {
+            val next = rawText[e]
+            if (isDigitChar(next)) {
+                e++
+            } else if (next == ',' && e + 1 < rawText.length && isDigitChar(rawText[e + 1])) {
+                e++
+            } else if (next == '.' && e + 1 < rawText.length && isDigitChar(rawText[e + 1]) &&
+                !rawText.substring(s, e).contains('.')
+            ) {
+                e++
+            } else {
+                break
+            }
+        }
+
+        return s to e
+    }
+
+    private fun isDigitChar(ch: Char): Boolean = ch in '0'..'9' || ch in '०'..'९'
+    private fun isNumericStart(text: String, idx: Int, end: Int): Boolean {
+        val ch = text[idx]
+        if (isDigitChar(ch)) return true
+        // '.' is only a numeric start for true fractional notation like `.50`, NEVER after a letter like `Rs.`/`INR.`
+        return ch == '.' &&
+            idx + 1 < end &&
+            isDigitChar(text[idx + 1]) &&
+            !(idx > 0 && text[idx - 1].isLetter())
+    }
+
+    private fun isPrecededByPhoneOrIdMarker(rawText: String, spanStart: Int): Boolean {
+        if (spanStart <= 0) return false
+        var idx = spanStart - 1
+        while (idx >= 0 && (rawText[idx].isWhitespace() || Character.getType(rawText[idx]) == Character.FORMAT.toInt())) {
+            idx--
+        }
+        if (idx >= 0 && rawText[idx] == '+') return true
+        if (idx >= 0 && (rawText[idx] == 'X' || rawText[idx] == 'x' || rawText[idx] == '*')) return true
+        return false
+    }
+
     internal fun extractFallbackAmountPaise(rawText: String): Long? {
-        val stripped = BALANCE_CLAUSE_STRIP_RE.replace(rawText, " ")
-        val match = FALLBACK_AMOUNT_RE.find(stripped) ?: return null
-        return parseVerifiedAmountPaise(match.groupValues[1])
+        val normalized = normalizeDevanagariDigits(INVISIBLE_FORMAT_RE.replace(rawText, ""))
+        val stripped = BALANCE_CLAUSE_STRIP_RE.replace(normalized, " ")
+        FALLBACK_PREFIX_AMOUNT_RE.find(stripped)?.groupValues?.getOrNull(1)?.let { cand ->
+            parseVerifiedAmountPaise(cand)?.let { return it }
+        }
+        FALLBACK_SUFFIX_AMOUNT_RE.find(stripped)?.groupValues?.getOrNull(1)?.let { cand ->
+            parseVerifiedAmountPaise(cand)?.let { return it }
+        }
+        FALLBACK_VERB_AMOUNT_RE.find(stripped)?.groupValues?.getOrNull(1)?.let { cand ->
+            parseVerifiedAmountPaise(cand)?.let { return it }
+        }
+        return null
     }
 
     internal fun extractFallbackPayee(rawText: String): String {
@@ -214,17 +345,17 @@ object PaymentNerPostProcessor {
 
     internal fun isPrecededByBalanceMarker(rawText: String, spanStart: Int): Boolean {
         if (spanStart <= 0) return false
-        val lookbackStart = (spanStart - 36).coerceAtLeast(0)
-        val prefix = rawText.substring(lookbackStart, spanStart)
+        val lookbackStart = (spanStart - 64).coerceAtLeast(0)
+        val prefix = INVISIBLE_FORMAT_RE.replace(rawText.substring(lookbackStart, spanStart), "")
         return PRECEDING_BALANCE_LABEL_RE.containsMatchIn(prefix)
     }
 
     internal fun cleanSender(raw: String): String {
-        val cleaned = raw
+        val cleaned = INVISIBLE_FORMAT_RE.replace(raw, "")
             .substringBefore('\n')
             .substringBefore('(')
             .replace(SENDER_TRAILING_NOISE_RE, "")
-            .trim(' ', '.', ',', '-', ':', ';', '/')
+            .trim(' ', '.', ',', '-', ':', ';', '/', '"', '\'')
             .take(40)
         return cleaned.ifBlank { "Unknown" }
     }
@@ -234,7 +365,8 @@ object PaymentNerPostProcessor {
         charSpans: List<Pair<Int, Int>>,
         tags: Array<NerTag>,
         beginTag: NerTag,
-        insideTag: NerTag
+        insideTag: NerTag,
+        allowOrphanInside: Boolean = false
     ): List<Triple<Int, Int, String>> {
         val results = mutableListOf<Triple<Int, Int, String>>()
         var spanStart = -1
@@ -259,7 +391,12 @@ object PaymentNerPostProcessor {
                     spanEnd = cEnd
                 }
                 insideTag -> {
-                    if (spanStart >= 0) spanEnd = cEnd
+                    if (spanStart >= 0) {
+                        spanEnd = cEnd
+                    } else if (allowOrphanInside) {
+                        spanStart = cStart
+                        spanEnd = cEnd
+                    }
                 }
                 else -> {
                     if (spanStart >= 0) flush()
@@ -278,12 +415,38 @@ object PaymentNerPostProcessor {
         insideTag: NerTag
     ): String? = extractAllSpansWithOffsets(rawText, charSpans, tags, beginTag, insideTag).firstOrNull()?.third
 
+    internal fun normalizeDevanagariDigits(text: String): String {
+        val sb = StringBuilder(text.length)
+        for (ch in text) {
+            if (ch in '०'..'९') {
+                sb.append(('0'.code + (ch.code - '०'.code)).toChar())
+            } else {
+                sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
     internal fun parseVerifiedAmountPaise(span: String): Long? {
-        val cleaned = span
-            .replace(Regex("""(?i)Rs\.?|INR|₹"""), "")
-            .replace(Regex("""[,\s\u00A0]"""), "")
+        val noInvisible = INVISIBLE_FORMAT_RE.replace(span, "")
+        val normalized = normalizeDevanagariDigits(noInvisible)
+            .replace(Regex("""(?i)\b(?:Rs\.?|INR\.?)|₹|/-"""), "")
             .trim()
-        val value = cleaned.toDoubleOrNull() ?: return null
+        // Reject spans with internal whitespace between digits (e.g. phone number "91 98765")
+        if (normalized.isEmpty() || normalized.any { it.isWhitespace() }) return null
+        if (!VALID_NUMBER_FORMAT_RE.matches(normalized)) return null
+
+        val plainDigits = normalized.replace(",", "")
+        // Reject 10-digit Indian mobile numbers or 11-12 digit toll-free/UTR numbers masquerading as amounts
+        val intPart = plainDigits.substringBefore('.')
+        if (intPart.length == 10 && intPart[0] in '6'..'9' && !normalized.contains(',') && !normalized.contains('.')) {
+            return null
+        }
+        if (intPart.length >= 10 && (intPart.startsWith("1800") || intPart.startsWith("1860"))) {
+            return null
+        }
+
+        val value = plainDigits.toDoubleOrNull() ?: return null
         if (value <= 0.0 || value > 100_000_000.0) return null
         val paise = Math.round(value * 100.0)
         return if (paise > 0L) paise else null
@@ -300,15 +463,22 @@ object PaymentNerPostProcessor {
             "paytm" in normalized -> PaymentApp.PAYTM
             "bharatpe" in normalized || "bharat pe" in normalized -> PaymentApp.BHARATPE
             "bhim" in normalized -> PaymentApp.BHIM
+            "super" in normalized && "money" in normalized -> PaymentApp.SUPER_MONEY
             "amazon" in normalized -> PaymentApp.AMAZON_PAY
             "cred" in normalized -> PaymentApp.CRED
+            "jupiter" in normalized -> PaymentApp.JUPITER
+            "fi money" in normalized || "epifi" in normalized -> PaymentApp.FI_MONEY
+            "kiwi" in normalized -> PaymentApp.KIWI
+            "slice" in normalized -> PaymentApp.SLICE
+            "tata neu" in normalized -> PaymentApp.TATA_NEU
             "whatsapp" in normalized -> PaymentApp.WHATSAPP
             "mobikwik" in normalized -> PaymentApp.MOBIKWIK
-            "fampay" in normalized -> PaymentApp.FAMPAY
+            "airtel" in normalized -> PaymentApp.AIRTEL_THANKS
+            "fampay" in normalized || "famapp" in normalized -> PaymentApp.FAMPAY
             "navi" in normalized -> PaymentApp.NAVI
             "sbi" in normalized -> PaymentApp.SBI_PAY
-            "hdfc" in normalized -> PaymentApp.HDFC_BANK
-            "icici" in normalized -> PaymentApp.ICICI_IMOBILE
+            "hdfc" in normalized || "payzapp" in normalized -> PaymentApp.HDFC_BANK
+            "icici" in normalized || "imobile" in normalized -> PaymentApp.ICICI_IMOBILE
             "axis" in normalized -> PaymentApp.AXIS_PAY
             "kotak" in normalized -> PaymentApp.KOTAK_BANK
             else -> PaymentApp.UNKNOWN

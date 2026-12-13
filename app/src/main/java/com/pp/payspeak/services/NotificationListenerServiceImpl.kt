@@ -64,14 +64,14 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val notification = sbn.notification ?: return
             // Skip group summary wrappers ("2 new messages") and ongoing service banners
             val flags = notification.flags
-            val channelId = notification.channelId ?: "none"
+            val safeChannel = safeChannelTag(notification.channelId)
             val extrasKeys = notification.extras?.keySet()?.sorted()?.joinToString(",") ?: ""
             if ((flags and Notification.FLAG_GROUP_SUMMARY) != 0) {
-                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_group_summary ch=$channelId flags=$flags")
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_group_summary ch=$safeChannel flags=$flags")
                 return
             }
             if ((flags and Notification.FLAG_ONGOING_EVENT) != 0) {
-                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_ongoing ch=$channelId flags=$flags")
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_ongoing ch=$safeChannel flags=$flags")
                 return
             }
 
@@ -84,14 +84,15 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
             val text = if (appHint == PaymentApp.WHATSAPP) latestLine else extractNotificationText(notification)
             if (text.isEmpty()) {
-                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_empty ch=$channelId keys=$extrasKeys")
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_empty ch=$safeChannel keys=$extrasKeys")
                 return
             }
 
+            val hasChatSender = !latestMessage.senderName.isNullOrBlank()
             val isWhatsAppAuthentic = if (appHint == PaymentApp.WHATSAPP) {
-                isAuthenticWhatsAppPayment(resolvedSenderTitle, latestLine, selfName, isGroup) ||
+                isAuthenticWhatsAppPayment(resolvedSenderTitle, latestLine, selfName, isGroup, hasChatSender) ||
                     (resolvedSenderTitle != title && title.isNotBlank() &&
-                        isAuthenticWhatsAppPayment(title, latestLine, selfName, isGroup))
+                        isAuthenticWhatsAppPayment(title, latestLine, selfName, isGroup, hasChatSender))
             } else {
                 true
             }
@@ -99,7 +100,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 DebugLogger.logParserDecision(
                     "NOTIF:WHATSAPP",
                     false,
-                    "skip_whatsapp_filter ch=$channelId flags=$flags cat=${notification.category} isGroup=$isGroup textLen=${latestLine.length}"
+                    "skip_whatsapp_filter ch=$safeChannel flags=$flags cat=${notification.category} isGroup=$isGroup textLen=${latestLine.length}"
                 )
                 // Capture only money-looking WhatsApp notifications in case WhatsApp changes format
                 if (looksMoneyRelated(latestLine)) {
@@ -111,7 +112,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             DebugLogger.logParserDecision(
                 "NOTIF:${appHint.name}",
                 true,
-                "passed_prefilter ch=$channelId flags=$flags cat=${notification.category}"
+                "passed_prefilter ch=$safeChannel flags=$flags cat=${notification.category}"
             )
             DebugLogger.logNotificationDetected(text.length, appHint.name)
 
@@ -216,17 +217,21 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         addIfNonBlank(extras.getCharSequence(Notification.EXTRA_TITLE))
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
         val mainText = extras.getCharSequence(Notification.EXTRA_TEXT)
-        addIfNonBlank(bigText ?: mainText)
-        if (bigText != null && mainText != null && !bigText.toString().contains(mainText.toString())) {
+        val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+        val hasInboxLines = textLines != null && textLines.isNotEmpty()
+        val mainIsSummaryCount = hasInboxLines && mainText != null &&
+            STACKED_SUMMARY_LINE_RE.matches(mainText.toString().trim())
+
+        addIfNonBlank(bigText ?: mainText.takeUnless { mainIsSummaryCount })
+        if (bigText != null && mainText != null && !mainIsSummaryCount && !bigText.toString().contains(mainText.toString())) {
             addIfNonBlank(mainText)
         }
         addIfNonBlank(extras.getCharSequence(Notification.EXTRA_SUB_TEXT))
 
         // InboxStyle lines (stacked notifications from GPay / PhonePe / Paytm)
-        val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
-        if (textLines != null && textLines.isNotEmpty()) {
+        if (hasInboxLines) {
             // Take latest line first to catch newest payment in stacked inbox notifications
-            addIfNonBlank(textLines.last())
+            addIfNonBlank(textLines!!.last())
         }
 
         // MessagingStyle messages (WhatsApp Pay notifications on Android 12-16)
@@ -280,62 +285,89 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     }
 
     companion object {
-        private val AMOUNT_TOKEN_PATTERN = """(?:₹|Rs\.?|INR)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?"""
+        private val INVISIBLE_FORMAT_RE = Regex("""[\u200B-\u200F\u202A-\u202E\uFEFF]""")
+        private val AMOUNT_TOKEN_PATTERN = """(?:₹|Rs\.?|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?"""
         private val UNREAD_COUNT_SUFFIX_RE = Regex("""\s*\(\d+\s+messages?\)\s*$""", RegexOption.IGNORE_CASE)
+        private val STACKED_SUMMARY_LINE_RE = Regex("""^\d+\s+(?:new\s+)?(?:messages?|payments?|transactions?|notifications?)$""", RegexOption.IGNORE_CASE)
 
         /**
-         * Strict anti-spoof validator for WhatsApp Pay notifications verified on Android 16:
+         * Strict anti-spoof validator for WhatsApp Pay & WhatsApp Business notifications (Android 12–16):
          *
-         * WhatsApp delivers real incoming UPI payments on `individual_chat_defaults_4` (`MessagingStyle`)
-         * with the exact anchored system-generated line:
-         *   `"<SavedContactTitle> sent ₹1.00 to You"`
-         * (matching `android.title` / `sender_person` at the start and `android.selfDisplayName` == `"You"` at the end).
+         * Handles:
+         * - Individual chat payment alerts (`"<SavedContactTitle> sent ₹1.00 to You"` / `"You sent ₹1.00 to <Title>"`),
+         *   including unsaved phone contacts (`\u200e+91 98765 43210\u200e`), case variations (`to you`),
+         *   and optional trailing period.
+         * - WhatsApp system payment notifications (`title == "WhatsApp" / "WhatsApp Business" / "WhatsApp Payments" / "Payment received"`).
          *
-         * Rejects arbitrary spoofed chat messages such as:
-         * - `"Received ₹500 from Rahul Sharma\nCredited to your bank account..."`
-         * - `"Payment: Received ₹500 from Rahul Sharma"`
-         * - Group chat messages (`isGroup == true`)
-         * - Multi-line text or trailing chat commentary
+         * Rejects arbitrary spoofed chat messages, title-mismatch spoofs, and group chats.
          */
+        /** Redacts JID / phone-embedded notification channel IDs (e.g. WhatsApp `[phone]@s.whatsapp.net`) for privacy-safe logs. */
+        internal fun safeChannelTag(rawChannelId: String?): String {
+            if (rawChannelId.isNullOrBlank()) return "none"
+            val hasJidOrDigits = '@' in rawChannelId || rawChannelId.count(Char::isDigit) >= 6
+            return if (hasJidOrDigits) {
+                "redacted_${rawChannelId.length}"
+            } else {
+                rawChannelId.take(24)
+            }
+        }
+
         internal fun isAuthenticWhatsAppPayment(
             title: String,
             latestMessage: String,
             selfDisplayName: String = "You",
-            isGroupConversation: Boolean = false
+            isGroupConversation: Boolean = false,
+            hasChatSenderName: Boolean = false
         ): Boolean {
             if (isGroupConversation) return false
-            val msg = latestMessage.trim()
-            if (msg.isEmpty() || '\n' in msg) return false
-            val cleanTitle = UNREAD_COUNT_SUFFIX_RE.replace(title.trim(), "").trim()
-            val cleanSelf = selfDisplayName.trim().ifEmpty { "You" }
-            val selfAlternation = if (cleanSelf == "You") {
+            val msg = INVISIBLE_FORMAT_RE.replace(latestMessage, "").trim()
+            if (msg.isEmpty()) return false
+            val rawCleanTitle = UNREAD_COUNT_SUFFIX_RE.replace(
+                INVISIBLE_FORMAT_RE.replace(title, "").trim(),
+                ""
+            ).trim()
+            val isUnsavedPushName = rawCleanTitle.startsWith("~")
+            val cleanTitle = rawCleanTitle.removePrefix("~").trim()
+            val cleanSelf = INVISIBLE_FORMAT_RE.replace(selfDisplayName, "").trim().ifEmpty { "You" }
+            val selfAlternation = if (cleanSelf.equals("You", ignoreCase = true)) {
                 Regex.escape("You")
             } else {
                 "(?:${Regex.escape(cleanSelf)}|You)"
             }
 
-            // 1. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You" (Credit) or "You sent ₹1.00 to <Title>" (Debit)
+            // 1. WhatsApp system notification (STRICT: NEVER match unsaved `~` push names or MessagingStyle chat senders!)
+            if (!isUnsavedPushName && !hasChatSenderName && (
+                rawCleanTitle.equals("WhatsApp", ignoreCase = true) ||
+                    rawCleanTitle.equals("WhatsApp Business", ignoreCase = true) ||
+                    rawCleanTitle.equals("WhatsApp Payments", ignoreCase = true) ||
+                    rawCleanTitle.equals("WhatsApp Business Payments", ignoreCase = true) ||
+                    rawCleanTitle.equals("Payment received", ignoreCase = true)
+                )
+            ) {
+                val firstLine = msg.substringBefore('\n').trim()
+                val sysPattern = Regex(
+                    """^(?:Payment\s+received|Received|You\s+received|Payment\s+of)\s*:?\s*$AMOUNT_TOKEN_PATTERN(?:\s+(?:from\s+.+|was\s+successful))?\.?$""",
+                    RegexOption.IGNORE_CASE
+                )
+                if (sysPattern.matches(firstLine)) return true
+            }
+
+            // Individual chat payment alerts are always single-line system strings
+            if ('\n' in msg) return false
+
+            // 2. Live Android WhatsApp Pay format: "<Title> sent ₹1.00 to You" (Credit) or "You sent ₹1.00 to <Title>" (Debit)
             if (cleanTitle.isNotEmpty()) {
+                val titleOptTilde = "~?\\s*${Regex.escape(cleanTitle)}"
                 val exactCreditPattern = Regex(
-                    """^${Regex.escape(cleanTitle)}\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$selfAlternation$"""
+                    """^$titleOptTilde\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$selfAlternation\.?$""",
+                    RegexOption.IGNORE_CASE
                 )
                 if (exactCreditPattern.matches(msg)) return true
                 val exactDebitPattern = Regex(
-                    """^$selfAlternation\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+${Regex.escape(cleanTitle)}$"""
-                )
-                if (exactDebitPattern.matches(msg)) return true
-            }
-
-            // 2. WhatsApp system notification (not from a chat contact): title == "WhatsApp" / "WhatsApp Payments"
-            if (cleanTitle.equals("WhatsApp", ignoreCase = true) ||
-                cleanTitle.equals("WhatsApp Payments", ignoreCase = true) ||
-                cleanTitle.equals("Payment received", ignoreCase = true)
-            ) {
-                val sysPattern = Regex(
-                    """^(?:Payment\s+received|Received)\s*:?\s*$AMOUNT_TOKEN_PATTERN(?:\s+from\s+.+)?$""",
+                    """^$selfAlternation\s+sent\s+$AMOUNT_TOKEN_PATTERN\s+to\s+$titleOptTilde\.?$""",
                     RegexOption.IGNORE_CASE
                 )
-                if (sysPattern.matches(msg)) return true
+                if (exactDebitPattern.matches(msg)) return true
             }
 
             return false

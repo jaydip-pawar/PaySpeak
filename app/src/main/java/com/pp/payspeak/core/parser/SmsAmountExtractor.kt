@@ -67,18 +67,27 @@ data class SmsExtractionResult(
 object SmsAmountEngine {
 
     private val BALANCE_CLAUSE_RE = Regex(
-        """(?:total\s+)?(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|clear\s*bal(?:ance)?|ledger\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*limit|credit\s*limit)\s*[:=\-]?\s*(?:(?:rs\.?|inr|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:cr|dr)\.?\s*)?(?:(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*)?[\d,]+(?:\.\d{1,2})?(?:\s*(?:cr|dr)\.?)?""",
         RegexOption.IGNORE_CASE
     )
 
     private fun maskBalanceClauses(sms: String): String = BALANCE_CLAUSE_RE.replace(sms, " ")
 
-    private val CURRENCY_PREFIX_RE = Regex(
-        """(?:rs\.?\s*|inr\s*|₹\s*)(?:(?:dr|cr)\.?\s*)?([\d,]+(?:\.\d{1,2})?)""",
+    private val DATE_TOKEN_RE = Regex(
+        """\b(?:\d{1,2}[-/.](?:\d{2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[-/.]\d{2,4}|\d{4}[-/.]\d{2}[-/.]\d{2}|\d{1,2}(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d{2,4})\b""",
         RegexOption.IGNORE_CASE
     )
-    private val DECIMAL_RE  = Regex("""(?<![.\d])([\d,]{1,12}\.\d{1,2})(?![.\d])""")
-    private val INTEGER_RE  = Regex("""(?<![.\d])([1-9][\d,]{0,11})(?![.\d])""")
+
+    private val CURRENCY_PREFIX_RE = Regex(
+        """(?:rs\.?\s*[:=\-]?\s*|inr\.?\s*[:=\-]?\s*|₹\s*)(?:(?:dr|cr)\.?\s*)?([\d,]+(?:\.\d{1,2})?)(?:/-)?""",
+        RegexOption.IGNORE_CASE
+    )
+    private val CURRENCY_SUFFIX_RE = Regex(
+        """(?<![.\d])([\d,]+(?:\.\d{1,2})?)\s*(?:rs\.?|inr|₹|rupees?)(?=$|[^a-z])""",
+        RegexOption.IGNORE_CASE
+    )
+    private val DECIMAL_RE  = Regex("""(?<![a-z0-9.*])([\d,]{1,12}\.\d{1,2})(?![a-z0-9.])""", RegexOption.IGNORE_CASE)
+    private val INTEGER_RE  = Regex("""(?<![a-z0-9.*])([1-9][\d,]{0,11})(?![a-z0-9.])""", RegexOption.IGNORE_CASE)
     private val LAKH_RE     = Regex("""([\d.]+)\s*lakh""",  RegexOption.IGNORE_CASE)
     private val CRORE_RE    = Regex("""([\d.]+)\s*crore""", RegexOption.IGNORE_CASE)
     private val SPLIT_RE    = Regex("""[\s\t\r\n:;|()\[\]{}<>!@#^&*+='"?/\\]+""")
@@ -146,21 +155,20 @@ object SmsAmountEngine {
     )
 
     private val CREDIT_STRONG = setOf(
-        "credited","received","deposited","added","refunded","cashback",
-        "reversed","loaded","incoming","inward","receipt","proceeds",
+        "credited","received","deposited","added","refunded",
+        "loaded","incoming","inward","receipt","proceeds",
         "matured","maturity","dividend","salary","wages","pension",
         "subsidy","reimbursement","reimburse","repaid",
         "fund received","money received","amount received",
-        "payment received","credited back","bounced back",
+        "payment received","credited back","bounced back","reversed to your",
         "auto-credit","autocredit","topped up","topup",
         "salary credited","wages credited","pension credited",
-        "refund credited","cashback credited","reward credited",
-        "interest credited","dividend credited","fd matured",
+        "refund credited","interest credited","dividend credited","fd matured",
         "rd matured","maturity credited","proceeds credited",
         "insurance claim credited","settlement credited",
         "neft received","imps received","upi received",
         "rtgs received","ecs credit","nach credit",
-        "cr.","cr amount","amount cr","inr cr","rs cr"
+        "has credit for","cr by","cr.","cr amount","amount cr","inr cr","rs cr"
     )
 
     private val CREDIT_WEAK = setOf(
@@ -406,7 +414,10 @@ object SmsAmountEngine {
         "indian bank",
         "indian overseas bank","iob",
         "uco bank","uco",
-        "bank of maharashtra","mahabank",
+        "bank of maharashtra","mahabank","mahabk",
+        "india post payments bank","ippb","posb",
+        "fino payments bank","fino bank","nsdl payments bank","nsdl pb",
+        "bharatpe","cred","navi","super.money","fampay","famapp","tata neu","kiwi","whatsapp",
         "united bank of india","united bank",
         "allahabad bank",
         "andhra bank",
@@ -506,10 +517,14 @@ object SmsAmountEngine {
         "iobnet.co.in","iob.in",
         "ucobank.com","ucobank.co.in",
         "bankofmaharashtra.in",
-        "hdfcbank.com","hdfc.com",
-        "icicibank.com","icicidirect.com",
-        "axisbank.com","axis.bank.in","ccm.axis.bank.in",
-        "kotak.com","kotakbank.com","kotak811.com",
+        "hdfcbank.com","hdfc.com","hdfcbk.io","hdfc.bank.in",
+        "sbi.bank.in","sbicard.com",
+        "icicibank.com","icicidirect.com","icici.bank.in","icici.co",
+        "axisbank.com","axis.bank.in","ccm.axis.bank.in","axbk.in",
+        "kotak.com","kotakbank.com","kotak811.com","kotak.in","kotak.bank.in",
+        "pnb.in","pnb.bank.in","bob.bank.in","canara.bank.in","idfcfirst.in","idfc.bank.in",
+        "indusind.bank.in","federal.bank.in","rbl.bank.in","yes.bank.in","idbibank.in",
+        "ippbonline.com","finobank.com","jiopaymentsbank.com","airtelpaymentsbank.com",
         "yesbank.in","yesonline.in",
         "indusind.com","indusonlinepayment.com",
         "rblbank.com",
@@ -560,8 +575,18 @@ object SmsAmountEngine {
         return s
     }
 
+    private val TOKEN_SPAN_RE = Regex("""[^\s\t\r\n:;|()\[\]{}<>!@#^&*+='"?/\\]+""")
+
+    private fun tokenizeWithOffsets(n: String): List<Pair<String, IntRange>> =
+        TOKEN_SPAN_RE.findAll(n)
+            .mapNotNull { mr ->
+                val clean = mr.value.trim(',')
+                if (clean.isBlank()) null else clean to mr.range
+            }
+            .toList()
+
     private fun tokenize(n: String): List<String> =
-        n.split(SPLIT_RE).map { it.trim(',') }.filter { it.isNotBlank() }
+        tokenizeWithOffsets(n).map { it.first }
 
     private fun parseAmount(s: String) = s.replace(",", "").toDoubleOrNull()
 
@@ -570,27 +595,39 @@ object SmsAmountEngine {
 
     // ── Candidate Extraction ─────────────────────────────────────────
 
-    private fun extractCandidates(norm: String, tokens: List<String>): List<AmountCandidate> {
+    private fun extractCandidates(norm: String, tokenSpans: List<Pair<String, IntRange>>): List<AmountCandidate> {
         val seenAtPos = mutableSetOf<Pair<Int, Double>>()
         val out  = mutableListOf<AmountCandidate>()
         fun idxFor(start: Int): Int {
-            var chars = 0
-            for ((i, t) in tokens.withIndex()) { chars += t.length + 1; if (chars > start) return i }
-            return tokens.lastIndex
+            for ((i, pair) in tokenSpans.withIndex()) {
+                if (start <= pair.second.last) return i
+            }
+            return (tokenSpans.lastIndex).coerceAtLeast(0)
         }
+        val dateRanges = DATE_TOKEN_RE.findAll(norm).map { it.range }.toList()
+        fun insideDate(range: IntRange): Boolean = dateRanges.any { dr -> range.first >= dr.first && range.last <= dr.last }
+
         CURRENCY_PREFIX_RE.findAll(norm).forEach { mr ->
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
             val pos = idxFor(mr.range.first)
             if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
             out += AmountCandidate(mr.groupValues[1], v, pos, true, "currency_prefix")
         }
+        CURRENCY_SUFFIX_RE.findAll(norm).forEach { mr ->
+            val v = parseAmount(mr.groupValues[1]) ?: return@forEach
+            val pos = idxFor(mr.range.first)
+            if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
+            out += AmountCandidate(mr.groupValues[1], v, pos, true, "currency_suffix")
+        }
         DECIMAL_RE.findAll(norm).forEach { mr ->
+            if (insideDate(mr.range)) return@forEach
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
             val pos = idxFor(mr.range.first)
             if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
             out += AmountCandidate(mr.groupValues[1], v, pos, false, "decimal")
         }
         INTEGER_RE.findAll(norm).forEach { mr ->
+            if (insideDate(mr.range)) return@forEach
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
             val pos = idxFor(mr.range.first)
             if (v < 1.0 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
@@ -638,7 +675,7 @@ object SmsAmountEngine {
             c.value in 1.0..500_000.0 -> { s +=  5.0; r += "+5   normal txn range (1–5L)" }
             c.value > 999_999.0       -> { s -= 20.0; r += "-20  value too large (>10L)" }
         }
-        if (c.value < 10.0 && !c.hasCurrencyPrefix) { s -= 10.0; r += "-10  tiny value, no prefix" }
+        if (c.value < 10.0 && !c.hasCurrencyPrefix && !c.raw.contains(".")) { s -= 10.0; r += "-10  tiny integer, no prefix" }
         if (c.raw.contains("."))                     { s +=  4.0; r += "+4   decimal format" }
         if (c.value >= 50.0 && c.value % 50.0 == 0.0) { s += 2.0; r += "+2   round multiple of 50" }
 
@@ -675,23 +712,31 @@ object SmsAmountEngine {
 
     private fun analyzeUrls(sms: String): UrlAnalysis {
         val lower = sms.lowercase()
-        val hasUrl = Regex("""https?://|www\.|\.[a-z]{2,4}/""").containsMatchIn(lower)
-        if (!hasUrl) return UrlAnalysis(false, false, false, null)
+        val urlTokenRe = Regex("""(?:https?://|www\.)[^\s,;)]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|co\.in|org|net|io|me|ly|gl|cc|xyz|app|gov\.in|bank\.in|info|biz|site|online|link|click|top|live|club|shop|win)(?:/[^\s,;)]*)?\b""")
+        val matchedUrls = urlTokenRe.findAll(lower).map { it.value }.toList()
+        if (matchedUrls.isEmpty()) return UrlAnalysis(false, false, false, null)
 
-        val isOfficial = OFFICIAL_DOMAINS.any { lower.contains(it) }
-
+        var anyOfficial = false
         var lookalikeBrand: String? = null
-        for (brand in BRAND_NAMES_FOR_PHISHING) {
-            val lookalikePat = Regex("""${Regex.escape(brand)}[-.](?!com\b|co\.in\b|org\.in\b|net\.in\b)(\w+)\.\w{2,4}""")
-            if (lookalikePat.containsMatchIn(lower)) {
-                val found = lookalikePat.find(lower)?.value ?: ""
-                if (!OFFICIAL_DOMAINS.any { lower.contains(it) && found.contains(it) }) {
+        for (urlTok in matchedUrls) {
+            val host = urlTok.removePrefix("https://").removePrefix("http://").removePrefix("www.").substringBefore('/')
+            val isRbiBank = host.endsWith(".bank.in")
+            val isKnownOfficial = isRbiBank || OFFICIAL_DOMAINS.any { host == it || host.endsWith(".$it") }
+            if (isKnownOfficial) {
+                anyOfficial = true
+                continue
+            }
+            // Inspect non-official URL hosts independently so mixing a genuine .bank.in string with a phishing URL cannot bypass detection!
+            for (brand in BRAND_NAMES_FOR_PHISHING) {
+                val lookalikePat = Regex("""${Regex.escape(brand)}[-.](?!com$|co\.in$|org\.in$|net\.in$|bank\.in$)([a-z0-9-]+)\.[a-z]{2,4}$""")
+                if (lookalikePat.containsMatchIn(host)) {
                     lookalikeBrand = brand
                     break
                 }
             }
+            if (lookalikeBrand != null) break
         }
-        return UrlAnalysis(hasUrl, isOfficial, lookalikeBrand != null, lookalikeBrand)
+        return UrlAnalysis(true, anyOfficial && lookalikeBrand == null, lookalikeBrand != null, lookalikeBrand)
     }
 
     // ── Bill/Statement Detector ──────────────────────────────────────
@@ -724,8 +769,47 @@ object SmsAmountEngine {
             return SpamClassification(SmsCategory.BILL_STATEMENT, 0.0, minOf(genuine, 100.0), "HIGH", r)
         }
 
+        // Early informational gates: actual OTP code (NOT RBI "Never share OTP/PIN" footers!),
+        // future-tense pre-notices, failed/declined/reversed-out alerts, collect requests, and credit-card bill repayments.
+        val isActualOtp = Regex(
+            """(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this|share)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(lower)
+        if (isActualOtp) {
+            r += "[INFO] actual OTP verification code"
+            return SpamClassification(SmsCategory.INFORMATIONAL, 0.0, 80.0, "HIGH", r)
+        }
+        val hasCompletedTxnVerb = Regex(
+            """\b(?:credited|debited|received|deposited|withdrawn|spent|deducted|transferred)\b""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(lower)
+        val isCompletedRefundCredit = Regex("""\b(?:credited|refunded)\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
+            Regex("""\brefund\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
+            !Regex("""\bwill\s+be\s+refunded\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+        val isHardNonCompleted = Regex(
+            """\b(?:will\s+be\s+(?:debited|credited|deducted|transferred|processed)|to\s+be\s+(?:credited|received)|is\s+scheduled\s+to\s+be\s+debited|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|sip\s+(?:request\s+is\s+)?registered|not\s+(?:debited|credited|received|settled)|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?declined|unsuccessful|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|towards\s+(?:your\s+)?(?:[a-z0-9\s]{0,25})?credit\s+card|on\s+your\s+[a-z\s]{0,20}credit\s+card\s+through|repayment\s+towards\s+your\s+pay\s+later)\b""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(lower)
+        val isFailedNotice = Regex("""\b(?:has\s+|was\s+)?failed\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
+            !isCompletedRefundCredit
+        val isBalanceOnlyNotice = !hasCompletedTxnVerb && Regex(
+            """\b(?:balance\s+in\s+your\s+a/c[^\n]{0,20}is\s+below|credit\s+limit\s+is\s+now|has\s+avl\s+bal|available\s+balance\s+in\s+a/c[^\n]{0,20}is)\b""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(lower)
+        if ((isHardNonCompleted || isFailedNotice || isBalanceOnlyNotice) &&
+            !Regex("""\breversed\s+to\s+your\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+        ) {
+            r += "[INFO] non-completed, future-tense, collect, balance-only, or card repayment notice"
+            return SpamClassification(SmsCategory.INFORMATIONAL, 0.0, 80.0, "HIGH", r)
+        }
+
         for (kw in SPAM_HARD) {
-            if (lower.contains(kw)) {
+            val matched = if (kw.length <= 5 && ' ' !in kw) {
+                Regex("""(?<![a-z0-9])${Regex.escape(kw)}(?![a-z0-9])""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+            } else {
+                lower.contains(kw)
+            }
+            if (matched) {
                 val pts = when {
                     kw.length >= 15 -> 28.0
                     kw.length >= 8  -> 18.0
@@ -753,13 +837,13 @@ object SmsAmountEngine {
             if (matched) { genuine += 6.0; r += "[GENUINE +6] '$kw'" }
         }
 
-        val hasAcct = Regex("""(a/c|acct|account|xx\d+|\bx{2,}\d+|card\s*ending|\d{4})""").containsMatchIn(lower)
+        val hasAcct = Regex("""(a/c|a/v|acct|account|xx\d+|\bx{2,}\d+|\*\d{3,4}|card\s*ending|ending\s*(?:with\s*)?\d{4})""").containsMatchIn(lower)
         if (hasAcct) { genuine += 12.0; r += "[GENUINE+12] account/card pattern" }
 
-        val hasDateTime = Regex("""\d{1,2}[.\-/]\d{2}[.\-/]\d{2,4}|\d{2}:\d{2}(:\d{2})?""").containsMatchIn(lower)
+        val hasDateTime = Regex("""\d{1,2}[.\-/](?:\d{2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[.\-/]\d{2,4}|\d{1,2}(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d{2,4}|\d{2}:\d{2}(:\d{2})?""").containsMatchIn(lower)
         if (hasDateTime) { genuine += 10.0; r += "[GENUINE+10] date/time stamp" }
 
-        val hasRefNum = Regex("""(?:ref|txn|upi|utr|rrn|id|no)\D{0,6}(\d{9,16})""", RegexOption.IGNORE_CASE)
+        val hasRefNum = Regex("""(?:ref|txn|upi|utr|rrn|id|no)\D{0,6}(\d{8,16})""", RegexOption.IGNORE_CASE)
             .containsMatchIn(lower)
         if (hasRefNum) { genuine += 18.0; r += "[GENUINE+18] transaction reference number" }
 
@@ -779,7 +863,7 @@ object SmsAmountEngine {
         }
 
         val upperRatio = if (sms.isNotEmpty()) sms.count { it.isUpperCase() }.toDouble() / sms.length else 0.0
-        if (upperRatio > 0.35) { spam += 12.0; r += "[SPAM   +12] high caps (${(upperRatio*100).toInt()}%)" }
+        if (upperRatio > 0.35 && !hasAcct && !hasRefNum) { spam += 12.0; r += "[SPAM   +12] high caps (${(upperRatio*100).toInt()}%)" }
 
         val excl = sms.count { it == '!' }
         if (excl >= 2) { spam += (6.0 * excl).coerceAtMost(30.0); r += "[SPAM   +${(6*excl).coerceAtMost(30)}] $excl exclamation marks" }
@@ -788,7 +872,7 @@ object SmsAmountEngine {
             RegexOption.IGNORE_CASE)
         if (ctaPhrase.containsMatchIn(lower)) { spam += 30.0; r += "[SPAM   +30] CTA phrase" }
 
-        val gamble = Regex("""(chip|coin|token|tournament|leaderboard|level|spin|slot|wheel|jackpot|satta|matka)""",
+        val gamble = Regex("""\b(chips?|coins?|tokens?|tournament|leaderboard|spin|slot|wheel|jackpot|satta|matka)\b""",
             RegexOption.IGNORE_CASE)
         if (gamble.containsMatchIn(lower)) { spam += 20.0; r += "[SPAM   +20] gambling/gaming context" }
 
@@ -834,20 +918,23 @@ object SmsAmountEngine {
         var ds     = 0.0
 
         for (kw in CREDIT_STRONG) {
-            val matched = if (kw.length <= 4 && ' ' !in kw) {
-                Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
-            } else {
-                lower.contains(kw)
+            val matched = when {
+                kw == "cr." -> Regex("""\bcr\.?(?=\s|\d|$)""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+                kw.length <= 4 && ' ' !in kw -> Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+                else -> lower.contains(kw)
             }
             if (matched) { cs += 20.0; r += "[CREDIT+20] '$kw'" }
         }
         for (kw in DEBIT_STRONG) {
-            // Skip bare "payment" when message explicitly indicates incoming credit/received
-            if (kw == "payment" && (lower.contains("received") || lower.contains("credited"))) continue
-            val matched = if (kw.length <= 4 && ' ' !in kw) {
-                Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
-            } else {
-                lower.contains(kw)
+            // Skip bare "payment" when message explicitly indicates incoming credit/received/deposited
+            if (kw == "payment" && (lower.contains("received") || lower.contains("credited") || lower.contains("deposited"))) continue
+            // Skip "sent" / "paid" when used as credit attribution ("sent by Rahul", "paid by Rahul")
+            if (kw == "sent" && Regex("""\bcredited\b.*\bsent\s+by\b|\bsent\s+by\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) continue
+            if (kw == "paid" && Regex("""\bcredited\b.*\bpaid\s+by\b|\bpaid\s+(?:to\s+)?you\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) continue
+            val matched = when {
+                kw == "dr." -> Regex("""\bdr\.?(?=\s|\d|$)""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+                kw.length <= 4 && ' ' !in kw -> Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+                else -> lower.contains(kw)
             }
             if (matched) { ds += 20.0; r += "[DEBIT +20] '$kw'" }
         }
@@ -872,11 +959,17 @@ object SmsAmountEngine {
             cs += 25.0; r += "[CREDIT+25] 'INR Cr.' / 'Rs Cr.' credit entry"
         }
 
-        if (Regex("""credit(ed)?\s+(by|for|with|to your|in your|into your)""").containsMatchIn(lower)) {
-            cs += 18.0; r += "[CREDIT+18] 'credited by/for/with/to/into your'"
+        if (Regex("""credit(ed)?\s+(?:by|for|with|to(?:\s+your|\s+a/c|\s+acct|\s+account|\s+[a-z]+\s+bank)?|in(?:\s+your)?|into(?:\s+your)?)""").containsMatchIn(lower)) {
+            cs += 18.0; r += "[CREDIT+18] 'credited by/for/with/to/in/into'"
         }
-        if (Regex("""debit(ed)?\s+(by|for|from|to|of|against)""").containsMatchIn(lower)) {
-            ds += 18.0; r += "[DEBIT +18] 'debited by/for/from/to/of'"
+        if (Regex("""\bhas\s+a\s+debit\s+by\s+transfer\b""").containsMatchIn(lower)) {
+            ds += 25.0; r += "[DEBIT +25] 'has a debit by transfer'"
+        }
+        if (Regex("""\btransferred\s+to\s+your\s+(?:savings\s+)?(?:bank\s+)?(?:a/c|acct|account)\b""").containsMatchIn(lower)) {
+            cs += 25.0; ds = (ds - 20.0).coerceAtLeast(0.0); r += "[CREDIT+25] 'transferred to your account'"
+        }
+        if (Regex("""debit(ed)?\s+(by|for|from|to|of|against|with)""").containsMatchIn(lower)) {
+            ds += 18.0; r += "[DEBIT +18] 'debited by/for/from/to/of/with'"
         }
         if (Regex("""(you\s+paid|paid\s+to)\b""").containsMatchIn(lower)) {
             ds += 18.0; r += "[DEBIT +18] 'you paid / paid to'"
@@ -914,6 +1007,13 @@ object SmsAmountEngine {
             r += "[DEBIT-38] 'debited to VPA/UPI' in credited SMS = UPI sender reference, cancelling false debit signals"
         }
 
+        // Direction tiebreak when both "debited from ... and credited to ..." appear:
+        // The earlier verb describes the user's own account!
+        if (Regex("""\bdebited\s+(?:from|for)\b.*\bcredited\s+to\b|\bdebited\s+for\b.*;[^\n]{0,40}\bcredited\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) {
+            ds += 25.0; cs = (cs - 20.0).coerceAtLeast(0.0)
+            r += "[DEBIT+25] 'debited ... credited' outgoing UPI transfer"
+        }
+
         val type = when {
             cs > ds + 5.0          -> TxnType.CREDIT
             ds > cs + 5.0          -> TxnType.DEBIT
@@ -927,16 +1027,17 @@ object SmsAmountEngine {
 
     fun extract(sms: String): SmsExtractionResult {
         val spam     = classifySpam(sms)
-        val txn      = classifyTxnType(sms, spam.category)
         val dueDate  = if (spam.category == SmsCategory.BILL_STATEMENT) extractDueDate(sms) else null
 
-        // Excise Available Balance / Credit Limit clauses BEFORE candidate extraction so a
-        // balance figure (e.g. `UPI.AvlBal INR 3705.94`) can never outscore the transaction amount (e.g. `INR 1.00`).
+        // Excise Available Balance / Credit Limit clauses BEFORE both TxnType classification
+        // (so trailing "Bal Rs. 15,000 CR" never flips a DEBIT SMS into UNKNOWN!) and candidate extraction.
         val candidateSource = if (spam.category == SmsCategory.BILL_STATEMENT) sms else maskBalanceClauses(sms)
-        val norm     = normalize(candidateSource)
-        val tokens   = tokenize(norm)
+        val txn      = classifyTxnType(candidateSource, spam.category)
+        val norm       = normalize(candidateSource)
+        val tokenSpans = tokenizeWithOffsets(norm)
+        val tokens     = tokenSpans.map { it.first }
 
-        val raw     = extractCandidates(norm, tokens)
+        val raw     = extractCandidates(norm, tokenSpans)
         val scored  = raw.map { scoreCandidate(it, tokens) }
 
         val eligible = scored.filter { disqualifyReason(it, tokens) == null }

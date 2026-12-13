@@ -23,13 +23,19 @@ private const val TAG = "PaymentExtractionEngine"
 class PaymentExtractionEngine(private val appContext: Context? = null) {
     private val commonParsers: List<PaymentParser> = listOf(CommonPaymentParser())
     private val senderRegex = Regex(
-        """(?:from|by|sender|VPA)\s*:?\s*([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
+        """(?:from|by|sender|VPA|UPI\s+ID)\s*:?\s*(?!(?:Rs\.?|INR\.?|₹|UPI\b|NEFT\b|IMPS\b|transfer\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
     private val payeeRegex = Regex(
-        """(?:to|at|towards)\s*:?\s*([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
+        """(?:to|at|towards)\s*:?\s*(?!(?:you\b|your\b|Rs\.?|INR\.?|₹|a/c\b|acct\b|account\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
+
+    companion object {
+        // Above this confidence, ONNX rejection is authoritative. Below it (0.85..0.96),
+        // our hardened deterministic parser can rescue valid unseen bank/UPI formats.
+        private const val AUTHORITATIVE_ONNX_REJECT_CONF = 0.96f
+    }
 
     data class ExtractionOutcome(
         val event: PaymentEvent?,
@@ -51,21 +57,39 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
     ): ExtractionOutcome {
         return withContext(Dispatchers.Default) {
             try {
+                var onnxState = "DISABLED"
+                var onnxRejectReason: String? = null
+                var onnxRejectConf = 0f
+
                 // 1. On-device quantized ONNX NER + Intent model first
                 val ctx = appContext
                 if (ctx != null && PreferenceManager(ctx).isUseOnnxNerEnabled()) {
                     val nerEngine = OnnxPaymentNerEngine.getInstance(ctx)
-                    if (nerEngine.isModelAvailable()) {
+                    if (!nerEngine.isModelAvailable()) {
+                        onnxState = "UNAVAILABLE"
+                    } else {
                         val modelVer = nerEngine.installedModelVersion()
                         when (val mlResult = nerEngine.predict(rawText)) {
                             is NerPredictionResult.RejectedNonCredit -> {
-                                val reason = "onnx_ner_rejected_${mlResult.intent.name.lowercase()}"
-                                DebugLogger.logParserDecision(source = source.name, accepted = false, reason = reason)
-                                return@withContext ExtractionOutcome(null, reason)
+                                onnxState = "REJECTED_${mlResult.intent.name}"
+                                onnxRejectConf = mlResult.confidence
+                                onnxRejectReason = "onnx_ner_rejected_${mlResult.intent.name.lowercase()}"
+                                if (mlResult.confidence >= AUTHORITATIVE_ONNX_REJECT_CONF) {
+                                    DebugLogger.logParserDecision(
+                                        source = source.name,
+                                        accepted = false,
+                                        reason = "$onnxRejectReason conf=${"%.2f".format(mlResult.confidence)}"
+                                    )
+                                    return@withContext ExtractionOutcome(null, onnxRejectReason)
+                                }
                             }
                             is NerPredictionResult.GenuineCredit -> {
                                 val resolvedApp = resolveApp(source, packageApp, mlResult.appHint)
-                                DebugLogger.logParserDecision(source = source.name, accepted = true, reason = "onnx_ner_credit")
+                                DebugLogger.logParserDecision(
+                                    source = source.name,
+                                    accepted = true,
+                                    reason = "onnx_ner_credit ver=$modelVer conf=${"%.2f".format(mlResult.confidence)}"
+                                )
                                 return@withContext ExtractionOutcome(
                                     PaymentEvent(
                                         amount = mlResult.amountPaise,
@@ -85,7 +109,11 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                             }
                             is NerPredictionResult.GenuineDebit -> {
                                 val resolvedApp = resolveApp(source, packageApp, mlResult.appHint)
-                                DebugLogger.logParserDecision(source = source.name, accepted = true, reason = "onnx_ner_debit")
+                                DebugLogger.logParserDecision(
+                                    source = source.name,
+                                    accepted = true,
+                                    reason = "onnx_ner_debit ver=$modelVer conf=${"%.2f".format(mlResult.confidence)}"
+                                )
                                 return@withContext ExtractionOutcome(
                                     PaymentEvent(
                                         amount = mlResult.amountPaise,
@@ -104,25 +132,27 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                 )
                             }
                             NerPredictionResult.Uncertain -> {
-                                // Fall through to deterministic hardened parser
+                                onnxState = "UNCERTAIN"
                             }
                         }
                     }
                 }
 
                 // 2. Deterministic hardened fallback parser (supports both CREDIT and DEBIT)
-                val bestEvent = if (source == PaymentSource.SMS) {
-                    extractSmsPayment(rawText, source)
+                val (bestEvent, failReason) = if (source == PaymentSource.SMS) {
+                    extractSmsPaymentWithReason(rawText, source)
                 } else {
                     val candidates = commonParsers.mapNotNull { parser ->
                         if (parser.canParse(rawText)) parser.parse(rawText, source) else null
                     }
-                    candidates.maxByOrNull { it.confidenceScore }
+                    val chosen = candidates.maxByOrNull { it.confidenceScore }
+                    chosen to (if (chosen == null) "notif_rules_rejected" else "ok")
                 }
 
                 if (bestEvent != null) {
                     val appOverride = when (source) {
                         PaymentSource.NOTIFICATION -> packageApp?.takeIf { it != PaymentApp.UNKNOWN }
+                        PaymentSource.SMS -> PaymentApp.BANK_SMS
                         else -> null
                     }
                     val enriched = bestEvent.copy(
@@ -136,10 +166,21 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                     } else {
                         "rules_fallback_credit"
                     }
+                    DebugLogger.logParserDecision(
+                        source = source.name,
+                        accepted = true,
+                        reason = "$reason onnx=$onnxState"
+                    )
                     return@withContext ExtractionOutcome(enriched, reason)
                 }
 
-                ExtractionOutcome(null, "rules_rejected")
+                val finalReason = onnxRejectReason ?: failReason
+                DebugLogger.logParserDecision(
+                    source = source.name,
+                    accepted = false,
+                    reason = "$finalReason onnx=$onnxState conf=${"%.2f".format(onnxRejectConf)}"
+                )
+                ExtractionOutcome(null, finalReason)
             } catch (e: Exception) {
                 DebugLogger.logError(TAG, "Error extracting payment", e)
                 ExtractionOutcome(null, "extraction_error")
@@ -150,21 +191,24 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
     private fun resolveApp(source: PaymentSource, packageApp: PaymentApp?, hint: PaymentApp): PaymentApp =
         when (source) {
             PaymentSource.NOTIFICATION -> packageApp?.takeIf { it != PaymentApp.UNKNOWN } ?: hint
+            PaymentSource.SMS -> PaymentApp.BANK_SMS
             else -> hint
         }
 
-    private fun extractSmsPayment(text: String, source: PaymentSource): PaymentEvent? {
+    private fun extractSmsPaymentWithReason(text: String, source: PaymentSource): Pair<PaymentEvent?, String> {
         val result = SmsAmountEngine.extract(text)
-        if (result.spamResult.category != SmsCategory.GENUINE_TRANSACTION) return null
+        if (result.spamResult.category != SmsCategory.GENUINE_TRANSACTION) {
+            return null to "sms_cat_${result.spamResult.category.name.lowercase()}"
+        }
         val txnType = when (result.txnType.type) {
             TxnType.CREDIT -> TransactionType.CREDIT
             TxnType.DEBIT -> TransactionType.DEBIT
-            else -> return null
+            else -> return null to "sms_txn_${result.txnType.type.name.lowercase()}"
         }
 
-        val winner = result.winner ?: return null
+        val winner = result.winner ?: return null to "sms_no_amount"
         val amountPaise = Math.round(winner.value * 100)
-        if (amountPaise <= 0) return null
+        if (amountPaise <= 0) return null to "sms_zero_amount"
 
         val confidence = when (result.spamResult.confidence) {
             "HIGH" -> 0.9f
@@ -181,12 +225,12 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
         return PaymentEvent(
             amount = amountPaise,
             sender = counterparty,
-            appName = PaymentApp.UNKNOWN,
+            appName = PaymentApp.BANK_SMS,
             success = true,
             source = source,
             confidenceScore = confidence,
             rawText = text,
             transactionType = txnType
-        )
+        ) to "ok"
     }
 }

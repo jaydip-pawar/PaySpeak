@@ -1,6 +1,7 @@
 package com.pp.payspeak.core.ml
 
 import java.io.File
+import java.util.Locale
 
 data class TokenizedInput(
     val inputIds: LongArray,
@@ -10,23 +11,33 @@ data class TokenizedInput(
 )
 
 /**
- * Pure-Kotlin WordPiece tokenizer compatible with Apache-2.0 / MIT HuggingFace `vocab.txt`
- * models (MobileBERT, IndicBERT, BERT-tiny, DistilBERT).
- * Tracks exact character offsets so NER span decoding slices straight from the raw message
- * without ever hallucinating digits.
+ * Pure-Kotlin WordPiece tokenizer with exact parity to `ml/payment_ner/train_compact_onnx.py` (v7).
+ *
+ * Handles:
+ * - Invisible Unicode Format characters (`Cf`: LRM `\u200E`, RLM `\u200F`, ZWSP, ZWNJ, ZWJ, BOM)
+ *   skipped cleanly while preserving exact character offsets in `rawText`.
+ * - Full Unicode codepoint iteration so non-BMP emojis (`🎉`, `💰`) split as symbols instead of
+ *   gluing onto adjacent words/amounts via UTF-16 surrogates.
+ * - Locale-independent `Locale.ROOT` lowercasing + length-changing lowercase guard (e.g. `İ`).
+ * - `maxSeqLen = 192` so long 2-part Indian bank SMS messages never truncate.
  */
 class WordPieceTokenizer(
     private val vocab: Map<String, Long>,
     private val doLowerCase: Boolean = true,
-    private val maxSeqLen: Int = 128
+    private val maxSeqLen: Int = DEFAULT_MAX_SEQ_LEN
 ) {
     private val clsId: Long = vocab["[CLS]"] ?: 101L
     private val sepId: Long = vocab["[SEP]"] ?: 102L
     private val unkId: Long = vocab["[UNK]"] ?: 100L
-    private val padId: Long = vocab["[PAD]"] ?: 0L
 
     companion object {
-        fun fromVocabFile(file: File, doLowerCase: Boolean = true, maxSeqLen: Int = 128): WordPieceTokenizer {
+        const val DEFAULT_MAX_SEQ_LEN = 192
+
+        fun fromVocabFile(
+            file: File,
+            doLowerCase: Boolean = true,
+            maxSeqLen: Int = DEFAULT_MAX_SEQ_LEN
+        ): WordPieceTokenizer {
             val map = LinkedHashMap<String, Long>()
             file.readLines(Charsets.UTF_8).forEachIndexed { idx, token ->
                 if (token.isNotEmpty()) map[token] = idx.toLong()
@@ -46,8 +57,9 @@ class WordPieceTokenizer(
 
         val basicTokens = basicTokenizeWithSpans(text)
         outer@ for ((rawWord, wordSpan) in basicTokens) {
-            val word = if (doLowerCase) rawWord.lowercase() else rawWord
-            val subTokens = wordPieceSplit(word, wordSpan.first)
+            val word = if (doLowerCase) rawWord.lowercase(Locale.ROOT) else rawWord
+            val lenChanged = word.length != rawWord.length
+            val subTokens = wordPieceSplit(word, wordSpan.first, wordSpan.second, lenChanged)
             for ((subId, subSpan) in subTokens) {
                 if (ids.size >= maxSeqLen - 1) break@outer
                 ids.add(subId)
@@ -72,17 +84,25 @@ class WordPieceTokenizer(
         var i = 0
         val n = text.length
         while (i < n) {
-            val ch = text[i]
+            val cp = text.codePointAt(i)
+            val charLen = Character.charCount(cp)
             when {
-                ch.isWhitespace() -> i++
-                isPunctuation(ch) -> {
-                    result.add(ch.toString() to (i to i + 1))
-                    i++
+                isWhitespaceCodePoint(cp) || isIgnoredFormatCodePoint(cp) -> i += charLen
+                isPunctuationOrSymbol(cp) -> {
+                    result.add(text.substring(i, i + charLen) to (i to i + charLen))
+                    i += charLen
                 }
                 else -> {
                     val start = i
-                    while (i < n && !text[i].isWhitespace() && !isPunctuation(text[i])) {
-                        i++
+                    while (i < n) {
+                        val nextCp = text.codePointAt(i)
+                        if (isWhitespaceCodePoint(nextCp) ||
+                            isIgnoredFormatCodePoint(nextCp) ||
+                            isPunctuationOrSymbol(nextCp)
+                        ) {
+                            break
+                        }
+                        i += Character.charCount(nextCp)
                     }
                     result.add(text.substring(start, i) to (start to i))
                 }
@@ -91,9 +111,14 @@ class WordPieceTokenizer(
         return result
     }
 
-    private fun wordPieceSplit(word: String, baseOffset: Int): List<Pair<Long, Pair<Int, Int>>> {
+    private fun wordPieceSplit(
+        word: String,
+        baseOffset: Int,
+        rawEndOffset: Int,
+        lenChanged: Boolean
+    ): List<Pair<Long, Pair<Int, Int>>> {
         if (word.length > 64) {
-            return listOf(unkId to (baseOffset to baseOffset + word.length))
+            return listOf(unkId to (baseOffset to rawEndOffset))
         }
         val out = ArrayList<Pair<Long, Pair<Int, Int>>>()
         var start = 0
@@ -114,19 +139,30 @@ class WordPieceTokenizer(
                 isBad = true
                 break
             }
-            out.add(matchedId to (baseOffset + start to baseOffset + end))
+            val span = if (lenChanged) {
+                baseOffset to rawEndOffset
+            } else {
+                (baseOffset + start) to (baseOffset + end)
+            }
+            out.add(matchedId to span)
             start = end
         }
         return if (isBad) {
-            listOf(unkId to (baseOffset to baseOffset + word.length))
+            listOf(unkId to (baseOffset to rawEndOffset))
         } else {
             out
         }
     }
 
-    private fun isPunctuation(ch: Char): Boolean {
-        if (ch == '₹') return true
-        val type = Character.getType(ch)
+    private fun isIgnoredFormatCodePoint(cp: Int): Boolean =
+        Character.getType(cp) == Character.FORMAT.toInt()
+
+    private fun isWhitespaceCodePoint(cp: Int): Boolean =
+        Character.isWhitespace(cp) || Character.isSpaceChar(cp) || cp == 0x0085
+
+    private fun isPunctuationOrSymbol(cp: Int): Boolean {
+        if (cp == '₹'.code) return true
+        val type = Character.getType(cp)
         return type == Character.CONNECTOR_PUNCTUATION.toInt() ||
             type == Character.DASH_PUNCTUATION.toInt() ||
             type == Character.START_PUNCTUATION.toInt() ||

@@ -13,64 +13,122 @@ interface PaymentParser {
 }
 
 class CommonPaymentParser : PaymentParser {
+    private val invisibleFormatRegex = Regex("""[\u200B-\u200F\u202A-\u202E\uFEFF]""")
+
     private val balanceClauseRegex = Regex(
-        """(?:total\s+)?(?:avl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|updated\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)\s*[:=\-]?\s*(?:(?:rs\.?|inr|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|bal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|credit\s*limit)(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?""",
         RegexOption.IGNORE_CASE
     )
-    private val amountRegex = Regex(
-        """(?:Rs\.?|₹|INR)\s*([0-9][0-9,]*(?:[\u00A0\s]*\.[0-9]{1,2})?)""",
+
+    private val prefixAmountRegex = Regex(
+        """(?:Rs\.?|₹|INR\.?)\s*([0-9][0-9,]*(?:[\u00A0\s]*\.[0-9]{1,2})?)(?:/-)?""",
         RegexOption.IGNORE_CASE
     )
-    private val creditRegex = Regex(
-        """\b(credited|received|deposited|added\s+to\s+(?:your\s+)?(?:account|wallet|bank)|money\s+received|payment\s+received|paid\s+to\s+you|paid\s+you|paid\s+[^\n]{1,40}\s+to\s+you|sent\s+you|sent\s+to\s+you|sent\s+[^\n]{1,40}\s+to\s+you|has\s+paid\s+you|has\s+sent\s+[^\n]{1,25}\s+to\s+your\s+bank|got\s+paid)\b|प्राप्त|जमा""",
+
+    private val suffixAmountRegex = Regex(
+        """(?<![.\d])([0-9][0-9,]*(?:\.[0-9]{1,2})?|\.[0-9]{1,2})\s*(?:(?:Rs\.?|INR|rupees?)(?=$|[^A-Za-z])|₹|/-)""",
         RegexOption.IGNORE_CASE
     )
+
+    private val labeledAmountRegex = Regex(
+        """\bamount\s*[:=\-]?\s*(?:Rs\.?|₹|INR\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val strongCreditRegex = Regex(
+        """\b(?:credited|received|deposited|money\s+received|payment\s+received|paid\s+to\s+you|paid\s+you|paid\s+[^\n]{1,40}\s+to\s+you|sent\s+you|sent\s+to\s+you|sent\s+[^\n]{1,40}\s+to\s+(?:you|your\s+(?:bank|account))|has\s+paid\s+you|has\s+sent\s+[^\n]{1,40}\s+to\s+your\s+(?:bank|account)|transferred\s+(?:from\b|[^\n]{1,35}\s+to\s+your\s+(?:bank|account))|you\s+got|got\s+paid|added\s+to\s+your\s+[A-Za-z0-9\s]{0,20}(?:account|wallet|bank|balance)|cr\.?\s+by)\b|प्राप्त|जमा|मिला|मिले|मिळाले|(?:जमा|प्राप्त|क्रेडिट)\s+झाले|મળ્યા|પ્રાપ્ત|পেয়েছেন|পেলেন|জমা|ಬಂದಿದೆ|ಬಂದಿವೆ|ಜಮಾ|వచ్చాయి|అందింది|అందాయి|జమ|క్రెడిట్|ने\s+आपको[^\n]{0,25}भेजे|ne\s+aapko[^\n]{0,25}bheje""",
+        RegexOption.IGNORE_CASE
+    )
+
+    // Terse GPay / PhonePe / BHIM notification: "BHIM: ₹75.50 from Ramesh Verma" or "₹1.00 from Jaydip Pawar"
+    private val terseFromCreditRegex = Regex(
+        """^(?:[A-Za-z0-9\s.]+[:\n]\s*)?(?:Rs\.?|₹|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+from\s+[A-Za-z\u0900-\u097F]""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val explicitIncomingPhraseRegex = Regex(
+        """\b(?:paid\s+you|paid\s+[^\n]{0,30}\s+to\s+you|sent\s+[^\n]{0,30}\s+to\s+(?:you|your\s+(?:bank|account))|money\s+received|payment\s+received|you\s+(?:have\s+)?received|successfully\s+received|credited\s+to\s+your)\b|ने\s+आपको[^\n]{0,25}भेजे|ne\s+aapko[^\n]{0,25}bheje""",
+        RegexOption.IGNORE_CASE
+    )
+
     private val debitRegex = Regex(
-        """\b(debited|deducted|spent|withdrawn|you\s+paid|you\s+sent|paid\s+(?:₹|Rs\.?|INR)|paid\s+to\s+(?!you\b)|sent\s+(?:₹|Rs\.?|INR)\s*[0-9][^\n]{0,30}\s+to\s+(?!you\b)|sent\s+to\s+(?!you\b)|transferred\s+(?:₹|Rs\.?|INR)\s*[0-9][^\n]{0,30}\s+to\s+(?!you\b|your\s+account\b)|transferred\s+to\s+(?!you\b|your\s+account\b))\b|कटे|डेबिट|भेजे""",
+        """\b(?:debited|deducted|spent|withdrawn|you\s+(?:have\s+)?paid|you\s+(?:have\s+)?sent|paid\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,30}?\s+to\s+(?!you\b|your\b)|paid\s+to\s+(?!you\b|your\b)|sent\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,30}?\s+to\s+(?!you\b|your\b)|sent\s+to\s+(?!you\b|your\b)|transferred\s+(?:₹|Rs\.?|INR\.?)\s*[0-9][^\n]{0,30}?\s+to\s+(?!you\b|your\b)|transferred\s+to\s+(?!you\b|your\b))\b|कटे|डेबिट|कपात|કપાયા|কাটা|ಕಡಿತ|డెబిట్|(?<!ने\sआपको\s[^\n]{0,20})भेजे""",
         RegexOption.IGNORE_CASE
     )
-    private val nonTransactionVetoRegex = Regex(
-        """\b(requested|collect\s+request|request\s+from|approve\s+to\s+pay|pay\s+now|autopay|mandate|standing\s+instruction|will\s+be\s+(?:credited|debited|transferred)|failed|declined|unsuccessful|pending|expired|cancelled|canceled|reversed|otp|one\s+time\s+password|cashback|scratch\s+card|win\s+up\s+to|won\s+a\s+reward|refer\s+a\s+friend|referral|pre-?approved|personal\s+loan|merchant\s+loan|bonus\s+wallet|reward\s+points?|voucher|settlement|settled\s+to|daily\s+summary|weekly\s+summary|total\s+collection|total\s+today|received\s+today|across\s+\d+\s+(?:payments?|transactions?)|from\s+\d+\s+(?:payments?|transactions?)|bill\s+reminder|bill\s+generated|due\s+on|due\s+in|complete\s+kyc|split\s+bill|gold\s+locker|claim\s+now|unlock\s+now)\b""",
+
+    // Hard vetoes that ALWAYS invalidate a notification (even if "received"/"credited" appears)
+    private val hardNonTransactionVetoRegex = Regex(
+        """\b(?:requested\s+(?:money|₹|rs\.?|inr)|collect\s+request|request\s+from|approve\s+to\s+pay|pay\s+now|will\s+be\s+(?:credited|debited|transferred|deducted)|to\s+be\s+(?:credited|received)|scheduled\s+(?:on|to\s+be)|upcoming\s+debit|not\s+(?:credited|received|debited|settled)|(?<!if\s)failed|declined|unsuccessful|request\s+pending|payment\s+is\s+pending|expired|cancelled|canceled|has\s+been\s+reversed|then\s+reversed|e-?mandate|autopay\s+mandate|mandate\s+(?:created|registered|approved|set\s+up|modified|revoked|for)|standing\s+instruction\s+(?:created|registered|scheduled)|rummycircle|rummy|winzo|dream11|bonus\s+wallet|scratch\s+card|win\s+up\s+to|won\s+a\s+reward|refer\s+a\s+friend|referral|pre-?approved|personal\s+loan|merchant\s+loan|reward\s+points?|voucher|daily\s+summary|weekly\s+summary|collection\s+summary|total\s+collection|across\s+\d+\s+(?:payments?|transactions?)|from\s+\d+\s+(?:payments?|transactions?)|bill\s+reminder|bill\s+generated|due\s+on|due\s+in|complete\s+kyc|split\s+bill\s+request|gold\s+locker|unlock\s+now|towards\s+your\s+credit\s+card|on\s+your\s+[A-Za-z\s]{0,20}credit\s+card\s+through)\b|प्राप्त\s+नहीं|सफल\s+नहीं|प्राप्त\s+करें|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\botp\s+\d{4,8}\b)""",
         RegexOption.IGNORE_CASE
     )
+
+    // Standalone promo/settlement/summary alerts (vetoed UNLESS preceded by direct customer credit like "Received ₹X from Name")
+    private val standalonePromoOrSummaryRegex = Regex(
+        """(?:^\s*(?:[A-Za-z.\s]+[:\n]\s*)?(?:(?:daily\s+)?settlement\s+of|cashback\s+(?:of|won)|you\s+won\b|yay!\s*(?:₹|rs\.?|inr)?\s*[\d,.]+\s*cashback|get\s+(?:up\s*to\s*)?(?:₹|rs\.?|inr)?\s*[\d,.]+\s*(?:instant\s+)?cashback|claim\s+(?:₹|rs\.?|inr))|\btotal\s+today\s+from\s+\d+|\breceived\s+(?:₹|rs\.?|inr)?\s*[\d,.]+\s*total\s+today|\bcashback\s+credited\s+to\s+your\b|\bsettled\s+to\s+your\s+bank\b)""",
+        RegexOption.IGNORE_CASE
+    )
+
     private val creditedDebitedToVpaRegex = Regex(
         """credited\b.*\bdebited\s+to\s+(?:vpa|upi)\b""",
         RegexOption.IGNORE_CASE
     )
+
     private val senderRegex = Regex(
-        """(?:from|by|sender|VPA)\s*:?\s*([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
-        RegexOption.IGNORE_CASE
-    )
-    private val payeeRegex = Regex(
-        """(?:to|at|towards)\s*:?\s*([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
-        RegexOption.IGNORE_CASE
-    )
-    private val leadingPayerRegex = Regex(
-        """^([A-Za-z0-9\u0900-\u097F ._-]{2,40}?)\s+(?:has\s+)?(?:sent|paid)\s+(?:you\s+)?(?:₹|Rs\.?|INR)\s*[0-9]""",
+        """(?:from|by|sender|VPA|UPI\s+ID)\s*:?\s*(?!(?:Rs\.?|INR\.?|₹|UPI\b|NEFT\b|IMPS\b|transfer\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
 
-    override fun canParse(text: String): Boolean = amountRegex.containsMatchIn(balanceClauseRegex.replace(text, " "))
+    private val payeeRegex = Regex(
+        """(?:to|at|towards)\s*:?\s*(?!(?:you\b|your\b|Rs\.?|INR\.?|₹|a/c\b|acct\b|account\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val leadingPayerRegex = Regex(
+        """^([A-Za-z0-9\u0900-\u097F ._-]{2,40}?)\s+(?:has\s+)?(?:sent|paid)\s+(?:you\s+)?(?:₹|Rs\.?|INR\.?)\s*[0-9]""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+    )
+
+    private fun cleanInput(raw: String): String =
+        PaymentNerPostProcessor.normalizeDevanagariDigits(invisibleFormatRegex.replace(raw, ""))
+
+    private fun findFirstAmountStr(cleanedForAmount: String): String? {
+        return prefixAmountRegex.find(cleanedForAmount)?.groupValues?.getOrNull(1)
+            ?: suffixAmountRegex.find(cleanedForAmount)?.groupValues?.getOrNull(1)
+            ?: labeledAmountRegex.find(cleanedForAmount)?.groupValues?.getOrNull(1)
+    }
+
+    override fun canParse(text: String): Boolean {
+        val cleaned = balanceClauseRegex.replace(cleanInput(text), " ")
+        return findFirstAmountStr(cleaned) != null
+    }
 
     override fun parse(text: String, source: PaymentSource): PaymentEvent? {
         return try {
-            val cleanedForAmount = balanceClauseRegex.replace(text, " ")
-            val amountMatch = amountRegex.find(cleanedForAmount) ?: return null
-            val amountStr = amountMatch.groupValues[1].replace(Regex("""[,\s\u00A0]"""), "")
+            val normalizedText = cleanInput(text)
+            val cleanedForAmount = balanceClauseRegex.replace(normalizedText, " ")
+            val rawAmt = findFirstAmountStr(cleanedForAmount) ?: return null
+            val amountStr = rawAmt.replace(Regex("""[,\s\u00A0]"""), "")
             val amountDouble = amountStr.toDoubleOrNull() ?: return null
-            if (amountDouble <= 0.0) return null
+            if (amountDouble <= 0.0 || amountDouble > 100_000_000.0) return null
 
-            if (nonTransactionVetoRegex.containsMatchIn(text)) {
+            if (hardNonTransactionVetoRegex.containsMatchIn(normalizedText)) {
                 DebugLogger.logParserDecision(source = source.name, accepted = false, reason = "non_transaction_veto")
+                return null
+            }
+            if (standalonePromoOrSummaryRegex.containsMatchIn(normalizedText)) {
+                DebugLogger.logParserDecision(source = source.name, accepted = false, reason = "promo_or_summary_veto")
                 return null
             }
 
             val amountPaise = Math.round(amountDouble * 100)
-            val isCredit = creditRegex.containsMatchIn(text)
-            val isDebit = debitRegex.containsMatchIn(text) && !creditedDebitedToVpaRegex.containsMatchIn(text)
+            val isCredit = strongCreditRegex.containsMatchIn(normalizedText) ||
+                terseFromCreditRegex.containsMatchIn(normalizedText.trim())
+            val isDebit = debitRegex.containsMatchIn(normalizedText) &&
+                !creditedDebitedToVpaRegex.containsMatchIn(normalizedText)
 
             val txnType = when {
                 isCredit && !isDebit -> TransactionType.CREDIT
+                isCredit && isDebit && explicitIncomingPhraseRegex.containsMatchIn(normalizedText) -> TransactionType.CREDIT
                 isDebit -> TransactionType.DEBIT
                 else -> {
                     DebugLogger.logParserDecision(source = source.name, accepted = false, reason = "no_txn_signal")
@@ -79,8 +137,8 @@ class CommonPaymentParser : PaymentParser {
             }
 
             val counterparty = if (txnType == TransactionType.CREDIT) {
-                (senderRegex.find(text)?.groupValues?.getOrNull(1)
-                    ?: leadingPayerRegex.find(text.trim())?.groupValues?.getOrNull(1))
+                (senderRegex.find(normalizedText)?.groupValues?.getOrNull(1)
+                    ?: leadingPayerRegex.find(normalizedText.trim())?.groupValues?.getOrNull(1))
                     ?.let(PaymentNerPostProcessor::cleanSender)
                     ?: "Unknown"
             } else {

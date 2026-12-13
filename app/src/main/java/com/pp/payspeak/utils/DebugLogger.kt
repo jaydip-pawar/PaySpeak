@@ -82,6 +82,31 @@ object DebugLogger {
         }
     }
 
+    fun logSmsDrop(reason: String, senderShape: String, bodyLength: Int) {
+        if (debugEnabled) {
+            Log.d(TAG, "[SmsDrop] reason=$reason senderShape=$senderShape bodyLen=$bodyLength")
+        }
+    }
+
+    fun logSmsHandoff(eventId: String, outcome: String, elapsedMs: Long) {
+        if (debugEnabled) {
+            Log.d(TAG, "[SmsHandoff] eventId=$eventId outcome=$outcome elapsedMs=$elapsedMs")
+        }
+    }
+
+    fun logWorkerState(eventId: String, state: String, ageMs: Long) {
+        if (debugEnabled) {
+            Log.d(TAG, "[AnnounceWorker] eventId=$eventId state=$state ageMs=$ageMs")
+        }
+    }
+
+    fun logSpeechEvent(utteranceId: Long, event: String, detail: String = "") {
+        if (debugEnabled) {
+            val suffix = if (detail.isNotEmpty()) " $detail" else ""
+            Log.d(TAG, "[SpeechEvent] uttId=$utteranceId event=$event$suffix")
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)

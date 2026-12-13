@@ -47,11 +47,15 @@ class SpeechEngine(private val context: Context) {
         val playChime: Boolean,
         val chimeOverride: ChimeSound? = null,
         val isPreview: Boolean = false,
-        val onComplete: (() -> Unit)? = null
+        val onComplete: (() -> Unit)? = null,
+        val onResult: ((Boolean) -> Unit)? = null
     )
 
     private val stateLock = Any()
+    private val audioControlLock = Any()
     private val nextUtteranceSeq = AtomicLong(0L)
+    private val audioSessionEpoch = AtomicLong(0L)
+    private var activeSessionEpoch: Long = 0L
     private val speechQueue = ArrayDeque<SpeechTask>()
     private val deferredCallQueue = ArrayDeque<Pair<Long, SpeechTask>>()
     private var callPollScheduled = false
@@ -63,23 +67,23 @@ class SpeechEngine(private val context: Context) {
     private val callEndPollRunnable = object : Runnable {
         override fun run() {
             if (isReleased) return
-            if (isDeviceInActiveCall()) {
-                val expiredCallbacks = ArrayList<() -> Unit>()
+            if (isInActiveCall()) {
+                val expiredTasks = ArrayList<SpeechTask>()
                 val hasFresh = synchronized(stateLock) {
                     val now = System.currentTimeMillis()
                     while (deferredCallQueue.isNotEmpty() && (now - deferredCallQueue.first.first) > CALL_DEFER_TTL_MS) {
-                        deferredCallQueue.removeFirst().second.onComplete?.let { expiredCallbacks.add(it) }
+                        expiredTasks.add(deferredCallQueue.removeFirst().second)
                     }
                     deferredCallQueue.isNotEmpty().also { if (!it) callPollScheduled = false }
                 }
-                for (cb in expiredCallbacks) runCatching { cb.invoke() }
+                for (t in expiredTasks) notifyTaskFinished(t, false)
                 if (hasFresh) {
                     mainHandler.postDelayed(this, CALL_DEFER_POLL_MS)
                 }
                 return
             }
             val readyTasks = ArrayList<SpeechTask>()
-            val expiredCallbacks = ArrayList<() -> Unit>()
+            val expiredTasks = ArrayList<SpeechTask>()
             synchronized(stateLock) {
                 callPollScheduled = false
                 val now = System.currentTimeMillis()
@@ -88,22 +92,29 @@ class SpeechEngine(private val context: Context) {
                     if ((now - enqueuedAt) <= CALL_DEFER_TTL_MS) {
                         readyTasks.add(task)
                     } else {
-                        task.onComplete?.let { expiredCallbacks.add(it) }
+                        expiredTasks.add(task)
                     }
                 }
             }
-            for (cb in expiredCallbacks) runCatching { cb.invoke() }
+            for (t in expiredTasks) notifyTaskFinished(t, false)
             for (t in readyTasks) {
                 enqueueAndDispatch(t)
             }
         }
     }
 
-    private fun isDeviceInActiveCall(): Boolean {
+    fun isInActiveCall(): Boolean {
         val mode = runCatching { audioManager.mode }.getOrDefault(AudioManager.MODE_NORMAL)
         return mode == AudioManager.MODE_IN_CALL ||
             mode == AudioManager.MODE_IN_COMMUNICATION ||
             mode == AudioManager.MODE_RINGTONE
+    }
+
+    private fun notifyTaskFinished(task: SpeechTask, success: Boolean) {
+        runCatching { task.onResult?.invoke(success) }
+            .onFailure { DebugLogger.logError(TAG, "Error in onResult callback", it) }
+        runCatching { task.onComplete?.invoke() }
+            .onFailure { DebugLogger.logError(TAG, "Error in onComplete callback", it) }
     }
 
     @Volatile private var speechRate: Float = 1.0f
@@ -115,6 +126,7 @@ class SpeechEngine(private val context: Context) {
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
     private val neuralExecutor = Executors.newSingleThreadExecutor()
+    private val recoveryExecutor = Executors.newSingleThreadExecutor()
     @Volatile private var isReleased = false
 
     private val speechAudioAttributes: AudioAttributes by lazy {
@@ -145,6 +157,9 @@ class SpeechEngine(private val context: Context) {
     fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean =
         neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
 
+    fun isVoiceLoaded(languageCode: String, preferredPackId: String? = activePackId): Boolean =
+        !isReleased && neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
+
     fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
         if (!isReleased) {
             neuralVoiceEngine.preloadVoice(languageCode, preferredPackId)
@@ -160,9 +175,11 @@ class SpeechEngine(private val context: Context) {
         playChime: Boolean = true,
         interruptPrevious: Boolean = false,
         isPreview: Boolean = false,
+        onResult: ((Boolean) -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
         if (isReleased) {
+            onResult?.invoke(false)
             onComplete?.invoke()
             return
         }
@@ -178,7 +195,8 @@ class SpeechEngine(private val context: Context) {
             soundStyle = soundStyle,
             playChime = playChime,
             isPreview = isPreview,
-            onComplete = onComplete
+            onComplete = onComplete,
+            onResult = onResult
         )
         enqueueAndDispatch(task)
     }
@@ -211,7 +229,7 @@ class SpeechEngine(private val context: Context) {
 
     private fun preemptPreviews(reason: String) {
         val t0 = System.currentTimeMillis()
-        val removedCallbacks = ArrayList<() -> Unit>()
+        val removedTasks = ArrayList<SpeechTask>()
         var previewToStopId: Long? = null
 
         synchronized(stateLock) {
@@ -220,7 +238,7 @@ class SpeechEngine(private val context: Context) {
                 val queued = it.next()
                 if (queued.isPreview) {
                     it.remove()
-                    queued.onComplete?.let { cb -> removedCallbacks.add(cb) }
+                    removedTasks.add(queued)
                 }
             }
             val current = activeTask
@@ -237,25 +255,26 @@ class SpeechEngine(private val context: Context) {
             }
         }
 
-        for (cb in removedCallbacks) {
-            runCatching { cb.invoke() }
+        for (t in removedTasks) {
+            notifyTaskFinished(t, false)
         }
     }
 
     private fun enqueueAndDispatch(task: SpeechTask) {
         // Smart Phone-Call Protection: never speak over a merchant's active phone/WhatsApp call!
         // Skip greetings/previews during calls; defer real payments until the call finishes (up to 3 min).
-        if (isDeviceInActiveCall()) {
+        if (isInActiveCall()) {
+            DebugLogger.logSpeechEvent(task.id, "DEFERRED_IN_CALL", "preview=${task.isPreview}")
             if (task.isPreview) {
-                runCatching { task.onComplete?.invoke() }
+                notifyTaskFinished(task, false)
                 return
             }
             var shouldSchedulePoll = false
-            val evictedCallbacks = ArrayList<() -> Unit>()
+            val evictedTasks = ArrayList<SpeechTask>()
             synchronized(stateLock) {
                 if (!isReleased) {
                     while (deferredCallQueue.size >= MAX_DEFERRED_CALL_TASKS) {
-                        deferredCallQueue.removeFirst().second.onComplete?.let { evictedCallbacks.add(it) }
+                        evictedTasks.add(deferredCallQueue.removeFirst().second)
                     }
                     deferredCallQueue.addLast(System.currentTimeMillis() to task)
                     if (!callPollScheduled) {
@@ -264,45 +283,60 @@ class SpeechEngine(private val context: Context) {
                     }
                 }
             }
-            for (cb in evictedCallbacks) runCatching { cb.invoke() }
+            for (t in evictedTasks) notifyTaskFinished(t, false)
             if (shouldSchedulePoll) {
                 mainHandler.postDelayed(callEndPollRunnable, CALL_DEFER_POLL_MS)
             }
             return
         }
 
-        val taskToStart: SpeechTask? = synchronized(stateLock) {
+        val started: Pair<SpeechTask, Long>? = synchronized(stateLock) {
             if (isReleased) {
                 null
             } else if (!isSpeaking) {
                 isSpeaking = true
                 activeTask = task
-                task
+                val epoch = audioSessionEpoch.incrementAndGet()
+                activeSessionEpoch = epoch
+                task to epoch
             } else {
                 speechQueue.addLast(task)
                 null
             }
         }
         if (isReleased) {
-            runCatching { task.onComplete?.invoke() }
+            notifyTaskFinished(task, false)
             return
         }
-        if (taskToStart != null) {
-            startTaskLockedOrDispatch(taskToStart)
+        if (started != null) {
+            startTaskLockedOrDispatch(started.first, started.second)
         }
     }
 
-    private fun startTaskLockedOrDispatch(task: SpeechTask) {
+    private fun startTaskLockedOrDispatch(task: SpeechTask, sessionEpoch: Long) {
         val utteranceId = "payspeak_utt_${task.id}"
         try {
-            synchronized(stateLock) {
-                runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 2_000L) }
-                scheduleWatchdogLocked(utteranceId, task.id)
-            }
-
             neuralExecutor.execute {
+                var speechSucceeded = false
                 try {
-                    val playbackGain = synchronized(stateLock) {
+                    val stillActive = synchronized(stateLock) {
+                        val current = activeTask
+                        if (isReleased || current == null || current.id != task.id) {
+                            false
+                        } else {
+                            // Start the 22s watchdog ONLY once this task actually begins executing
+                            // on the audio thread (never while queued behind an earlier payment).
+                            scheduleWatchdogLocked(utteranceId, task.id, sessionEpoch)
+                            true
+                        }
+                    }
+                    if (!stillActive) return@execute
+
+                    // AudioManager Binder IPC & WakeLock acquisition run under audioControlLock,
+                    // NEVER under stateLock, and are fenced by audioSessionEpoch!
+                    val playbackGain = synchronized(audioControlLock) {
+                        if (audioSessionEpoch.get() != sessionEpoch) return@execute
+                        runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 4_000L) }
                         val applied = applyConfiguredVolumeLocked()
                         requestAudioFocusLocked()
                         if (applied) 1.0f else volume.coerceIn(0.0f, 1.0f)
@@ -314,36 +348,50 @@ class SpeechEngine(private val context: Context) {
                         if (effectiveChime != ChimeSound.NONE) {
                             chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
                         }
+                        speechSucceeded = true
                     } else {
                         val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language, task.packId)
                         val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
                         val effectivePackId = if (hasRequestedPack) task.packId else null
-                        neuralVoiceEngine.synthesizeAndPlay(
-                            text = task.text,
-                            languageCode = effectiveLang,
-                            speed = speechRate,
-                            volume = playbackGain,
-                            audioAttributes = speechAudioAttributes,
-                            speakerKey = task.speakerKey,
-                            chime = effectiveChime,
-                            utteranceId = task.id,
-                            preferredPackId = effectivePackId,
-                            soundStyle = task.soundStyle
-                        )
+                        val hasAnyPack = neuralVoiceEngine.hasVoicePackFor(effectiveLang, effectivePackId)
+                        if (!hasAnyPack) {
+                            DebugLogger.logSpeechEvent(task.id, "VOICE_PACK_MISSING", "lang=${task.language}")
+                            if (effectiveChime != ChimeSound.NONE) {
+                                chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
+                            }
+                            speechSucceeded = false
+                        } else {
+                            speechSucceeded = neuralVoiceEngine.synthesizeAndPlay(
+                                text = task.text,
+                                languageCode = effectiveLang,
+                                speed = speechRate,
+                                volume = playbackGain,
+                                audioAttributes = speechAudioAttributes,
+                                speakerKey = task.speakerKey,
+                                chime = effectiveChime,
+                                utteranceId = task.id,
+                                preferredPackId = effectivePackId,
+                                soundStyle = task.soundStyle
+                            )
+                            if (!speechSucceeded) {
+                                DebugLogger.logSpeechEvent(task.id, "SYNTH_FAIL", "lang=$effectiveLang")
+                            }
+                        }
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Neural voice playback error", e)
+                    speechSucceeded = false
                 } finally {
-                    completeTask(utteranceId)
+                    completeTask(utteranceId, sessionEpoch, speechSucceeded)
                 }
             }
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error announcing payment", e)
-            completeTask(utteranceId)
+            completeTask(utteranceId, sessionEpoch, false)
         }
     }
 
-    private fun scheduleWatchdogLocked(expectedUtteranceId: String, taskId: Long) {
+    private fun scheduleWatchdogLocked(expectedUtteranceId: String, taskId: Long, sessionEpoch: Long) {
         cancelWatchdogLocked()
         val runnable = Runnable {
             val shouldRecover = synchronized(stateLock) {
@@ -351,10 +399,15 @@ class SpeechEngine(private val context: Context) {
                 current != null && "payspeak_utt_${current.id}" == expectedUtteranceId && isSpeaking
             }
             if (shouldRecover) {
-                DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
-                chimePlayer.stop()
-                neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
-                completeTask(expectedUtteranceId)
+                // Offload recovery & AudioManager teardown off the Main Thread (zero UI-thread Binder IPC!)
+                runCatching {
+                    recoveryExecutor.execute {
+                        DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
+                        chimePlayer.stop()
+                        neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
+                        completeTask(expectedUtteranceId, sessionEpoch, false)
+                    }
+                }
             }
         }
         watchdogRunnable = runnable
@@ -366,9 +419,11 @@ class SpeechEngine(private val context: Context) {
         watchdogRunnable = null
     }
 
-    private fun completeTask(utteranceId: String) {
+    private fun completeTask(utteranceId: String, sessionEpoch: Long, success: Boolean) {
         var finishedTask: SpeechTask? = null
         var nextTask: SpeechTask? = null
+        var nextEpoch: Long = sessionEpoch
+        var shouldReleaseAudio = false
 
         synchronized(stateLock) {
             val current = activeTask
@@ -382,27 +437,33 @@ class SpeechEngine(private val context: Context) {
                 // Atomically keep isSpeaking=true & hold AudioFocus/volume/WakeLock across consecutive items!
                 nextTask = speechQueue.removeFirst()
                 activeTask = nextTask
+                nextEpoch = activeSessionEpoch
             } else {
                 activeTask = null
                 isSpeaking = false
-                restoreVolumeLocked()
-                abandonAudioFocusLocked()
-                safeReleaseWakeLockLocked()
+                shouldReleaseAudio = true
             }
         }
 
-        try {
-            finishedTask?.onComplete?.invoke()
-        } catch (e: Exception) {
-            DebugLogger.logError(TAG, "Error in onComplete callback", e)
+        if (shouldReleaseAudio) {
+            synchronized(audioControlLock) {
+                // Epoch fence: if a newer payment already started a new session, NEVER drop its WakeLock/AudioFocus/Volume!
+                if (audioSessionEpoch.get() == sessionEpoch) {
+                    restoreVolumeLocked()
+                    abandonAudioFocusLocked()
+                    safeReleaseWakeLock()
+                }
+            }
         }
 
+        finishedTask?.let { notifyTaskFinished(it, success) }
+
         if (nextTask != null) {
-            startTaskLockedOrDispatch(nextTask!!)
+            startTaskLockedOrDispatch(nextTask!!, nextEpoch)
         }
     }
 
-    private fun safeReleaseWakeLockLocked() {
+    private fun safeReleaseWakeLock() {
         runCatching {
             if (wakeLock?.isHeld == true) {
                 wakeLock?.release()
@@ -476,29 +537,36 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun stop() {
-        val pendingCallbacks = ArrayList<() -> Unit>()
+        val pendingTasks = ArrayList<SpeechTask>()
         val cutoffId = nextUtteranceSeq.get()
+        val stopEpoch: Long
         synchronized(stateLock) {
             cancelWatchdogLocked()
             mainHandler.removeCallbacks(callEndPollRunnable)
             callPollScheduled = false
             while (deferredCallQueue.isNotEmpty()) {
-                deferredCallQueue.removeFirst().second.onComplete?.let { pendingCallbacks.add(it) }
+                pendingTasks.add(deferredCallQueue.removeFirst().second)
             }
-            activeTask?.onComplete?.let { pendingCallbacks.add(it) }
+            activeTask?.let { pendingTasks.add(it) }
             activeTask = null
             while (speechQueue.isNotEmpty()) {
-                speechQueue.removeFirst().onComplete?.let { pendingCallbacks.add(it) }
+                pendingTasks.add(speechQueue.removeFirst())
             }
             isSpeaking = false
-            restoreVolumeLocked()
-            abandonAudioFocusLocked()
-            safeReleaseWakeLockLocked()
+            stopEpoch = audioSessionEpoch.incrementAndGet()
+            activeSessionEpoch = stopEpoch
         }
         chimePlayer.stop()
         neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
-        for (cb in pendingCallbacks) {
-            runCatching { cb.invoke() }
+        synchronized(audioControlLock) {
+            if (audioSessionEpoch.get() == stopEpoch) {
+                restoreVolumeLocked()
+                abandonAudioFocusLocked()
+                safeReleaseWakeLock()
+            }
+        }
+        for (t in pendingTasks) {
+            notifyTaskFinished(t, false)
         }
     }
 
@@ -507,6 +575,7 @@ class SpeechEngine(private val context: Context) {
         stop()
         neuralVoiceEngine.release()
         runCatching { neuralExecutor.shutdownNow() }
+        runCatching { recoveryExecutor.shutdownNow() }
     }
 
     fun isReady(): Boolean = !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)

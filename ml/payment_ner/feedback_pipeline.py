@@ -138,7 +138,7 @@ def instantiate_template(
         start_idx = cursor
         out_parts.append(val)
         cursor += len(val)
-        if intent_id == 0:
+        if intent_id in (0, 1):
             if placeholder == "{AMT}":
                 spans.append({"start": start_idx, "end": cursor, "label": "AMOUNT"})
             elif placeholder == "{SENDER}":
@@ -216,7 +216,7 @@ def expand_feedback_reports(
             extra_val.append(instantiate_template(tmpl, intent_id, rng))
 
         hard_entry: Dict[str, Any] = {"text": raw_text, "intent": intent_id}
-        if intent_id == 0 and amt_str:
+        if intent_id in (0, 1) and amt_str:
             cleaned = re.sub(r"[,\s]", "", amt_str)
             try:
                 paise = round(float(cleaned) * 100)
@@ -224,7 +224,7 @@ def expand_feedback_reports(
                     hard_entry["expected_amount"] = paise
             except ValueError:
                 pass
-        if intent_id == 0 and snd_str:
+        if intent_id in (0, 1) and snd_str:
             hard_entry["expected_sender"] = snd_str
         extra_hard.append(hard_entry)
 
@@ -277,14 +277,14 @@ def main() -> None:
     parser.add_argument("--db-path", type=Path, default=None)
     parser.add_argument("--cloudflare-url", type=str, default=None)
     parser.add_argument("--cloudflare-admin-key", type=str, default=None)
-    parser.add_argument("--version", type=str, default="v5")
-    parser.add_argument("--base-samples", type=int, default=54000)
-    parser.add_argument("--epochs", type=int, default=12)
-    parser.add_argument("--batch-size", type=int, default=96)
+    parser.add_argument("--version", type=str, default="v7")
+    parser.add_argument("--base-samples", type=int, default=100000)
+    parser.add_argument("--epochs", type=int, default=14)
+    parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--dim", type=int, default=128)
     parser.add_argument("--hidden", type=int, default=128)
     parser.add_argument("--work-dir", type=Path, default=SCRIPT_DIR / "data")
-    parser.add_argument("--stage-dir", type=Path, default=SCRIPT_DIR.parent.parent / "backend" / "releases" / "staged" / "v5")
+    parser.add_argument("--stage-dir", type=Path, default=SCRIPT_DIR.parent.parent / "backend" / "releases" / "staged" / "v7")
     parser.add_argument("--publish-live", action="store_true")
     parser.add_argument("--live-dir", type=Path, default=SCRIPT_DIR.parent.parent / "backend" / "releases" / "live")
     args = parser.parse_args()

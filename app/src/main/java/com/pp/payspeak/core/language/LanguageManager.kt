@@ -235,6 +235,7 @@ class LanguageManager {
 
     fun getAppNameInCurrentLanguage(appName: String): String {
         val upper = appName.uppercase()
+        if (upper == "BANK_SMS" || upper == "UNKNOWN" || upper.isBlank()) return ""
         val mapEn = mapOf(
             "PAYTM" to "Paytm",
             "PAYTM_BUSINESS" to "Paytm for Business",

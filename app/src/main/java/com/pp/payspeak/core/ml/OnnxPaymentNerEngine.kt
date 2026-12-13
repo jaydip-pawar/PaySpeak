@@ -35,7 +35,8 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
 
     private data class LoadedNerModel(
         val session: OrtSession,
-        val tokenizer: WordPieceTokenizer
+        val tokenizer: WordPieceTokenizer,
+        val version: String
     )
 
     private val downloadManager = ModelDownloadManager.getInstance(appContext)
@@ -43,15 +44,25 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
     private val sessionRwLock = ReentrantReadWriteLock()
     @Volatile private var loadedModel: LoadedNerModel? = null
 
-    fun isModelAvailable(): Boolean = downloadManager.isInstalled(ModelCatalog.NER_PAYMENT_ID)
+    fun isModelAvailable(): Boolean =
+        loadedModel != null || downloadManager.isInstalled(ModelCatalog.NER_PAYMENT_ID)
 
     fun installedModelVersion(): String =
-        downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "rules_fallback"
+        loadedModel?.version
+            ?: downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
+            ?: "rules_fallback"
 
-    /** Hot-reloads the ONNX session after an OTA model update finishes downloading. */
+    /** Hot-reloads the ONNX session atomically after an OTA model update finishes downloading. */
     fun reload() {
-        release()
-        getOrLoadModel()
+        val dir = downloadManager.getInstalledDir(ModelCatalog.NER_PAYMENT_ID)
+        sessionRwLock.write {
+            val old = loadedModel
+            loadedModel = null
+            runCatching { old?.session?.close() }
+            if (dir != null) {
+                loadModelLocked(dir)
+            }
+        }
     }
 
     fun predict(rawText: String): NerPredictionResult {
@@ -78,10 +89,12 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
                     }
 
                     model.session.run(inputs).use { result ->
+                        val intentVal = result.get("intent_logits").orElse(null)?.value ?: result[0].value
+                        val nerVal = result.get("ner_logits").orElse(null)?.value ?: result[1].value
                         @Suppress("UNCHECKED_CAST")
-                        val intentBatch = result[0].value as? Array<FloatArray> ?: return@read NerPredictionResult.Uncertain
+                        val intentBatch = intentVal as? Array<FloatArray> ?: return@read NerPredictionResult.Uncertain
                         @Suppress("UNCHECKED_CAST")
-                        val nerBatch = result[1].value as? Array<Array<FloatArray>> ?: return@read NerPredictionResult.Uncertain
+                        val nerBatch = nerVal as? Array<Array<FloatArray>> ?: return@read NerPredictionResult.Uncertain
 
                         val intentLogits = intentBatch.firstOrNull() ?: return@read NerPredictionResult.Uncertain
                         val nerLogits = nerBatch.firstOrNull() ?: return@read NerPredictionResult.Uncertain
@@ -108,20 +121,29 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
         val dir = downloadManager.getInstalledDir(ModelCatalog.NER_PAYMENT_ID) ?: return null
         return sessionRwLock.write {
             loadedModel?.let { return@write it }
-            runCatching {
-                val onnxFile = File(dir, "payment_ner.int8.onnx")
-                val vocabFile = File(dir, "vocab.txt")
-                val session = OrtSession.SessionOptions().use { opts ->
-                    opts.setIntraOpNumThreads(2)
-                    opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-                    env.createSession(onnxFile.absolutePath, opts)
-                }
-                val tokenizer = WordPieceTokenizer.fromVocabFile(vocabFile)
-                LoadedNerModel(session, tokenizer).also { loadedModel = it }
-            }.onFailure {
-                DebugLogger.logError(TAG, "Failed to load ONNX NER model", it)
-            }.getOrNull()
+            loadModelLocked(dir)
         }
+    }
+
+    private fun loadModelLocked(dir: File): LoadedNerModel? {
+        return runCatching {
+            val onnxFile = File(dir, "payment_ner.int8.onnx")
+            val vocabFile = File(dir, "vocab.txt")
+            val version = downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "v7"
+            val session = OrtSession.SessionOptions().use { opts ->
+                opts.setIntraOpNumThreads(2)
+                opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                env.createSession(onnxFile.absolutePath, opts)
+            }
+            val tokenizer = WordPieceTokenizer.fromVocabFile(
+                file = vocabFile,
+                doLowerCase = true,
+                maxSeqLen = WordPieceTokenizer.DEFAULT_MAX_SEQ_LEN
+            )
+            LoadedNerModel(session, tokenizer, version).also { loadedModel = it }
+        }.onFailure {
+            DebugLogger.logError(TAG, "Failed to load ONNX NER model", it)
+        }.getOrNull()
     }
 
     fun release() {

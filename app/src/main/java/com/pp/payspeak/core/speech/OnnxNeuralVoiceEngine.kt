@@ -144,6 +144,25 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         return downloadManager.isInstalled(artifact.id)
     }
 
+    /** Fast non-blocking check: returns true only if the target ONNX voice session is already warm in RAM. */
+    fun isVoiceLoaded(languageCode: String, preferredPackId: String? = null): Boolean {
+        val targetId = resolveTargetArtifact(languageCode, preferredPackId)?.id ?: return false
+        return loadedVoice?.artifactId == targetId
+    }
+
+    private fun resolveTargetArtifact(languageCode: String, preferredPackId: String?): com.pp.payspeak.core.models.ModelArtifact? {
+        if (!preferredPackId.isNullOrBlank()) {
+            val pref = ModelCatalog.findById(preferredPackId)
+            if (pref != null &&
+                pref.languageCode.equals(languageCode, ignoreCase = true) &&
+                downloadManager.isInstalled(pref.id)
+            ) {
+                return pref
+            }
+        }
+        return ModelCatalog.voicePackForLanguage(languageCode)
+    }
+
     /** Preloads the ONNX session for [languageCode] (or [preferredPackId]) off the UI thread. */
     fun preloadVoice(languageCode: String, preferredPackId: String? = null) {
         if (hasVoicePackFor(languageCode, preferredPackId)) {
@@ -209,7 +228,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 ShortArray(0)
             }
 
-            playOverlappedStreamPcm16(
+            val speechPlayed = playOverlappedStreamPcm16(
                 chimePcm = chimePcm,
                 cachedSpeechFloats = cachedFloats,
                 speechFuture = synthFuture,
@@ -218,7 +237,10 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 audioAttributes = audioAttributes,
                 utteranceId = utteranceId
             )
-            true
+            if (!speechPlayed && !isCancelled(utteranceId)) {
+                DebugLogger.logSpeechEvent(utteranceId, "SYNTH_EMPTY", "lang=$languageCode pack=${voice.artifactId}")
+            }
+            speechPlayed
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Neural voice synthesis failed for lang=$languageCode", e)
             false
@@ -376,21 +398,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     }
 
     private fun getOrLoadVoice(languageCode: String, preferredPackId: String? = null): LoadedVoice? {
-        val artifact = run {
-            if (!preferredPackId.isNullOrBlank()) {
-                val pref = ModelCatalog.findById(preferredPackId)
-                if (pref != null &&
-                    pref.languageCode.equals(languageCode, ignoreCase = true) &&
-                    downloadManager.isInstalled(pref.id)
-                ) {
-                    pref
-                } else {
-                    ModelCatalog.voicePackForLanguage(languageCode)
-                }
-            } else {
-                ModelCatalog.voicePackForLanguage(languageCode)
-            }
-        } ?: return null
+        val artifact = resolveTargetArtifact(languageCode, preferredPackId) ?: return null
         val installedVersion = downloadManager.getInstalledVersion(artifact.id) ?: artifact.version
         loadedVoice?.let { if (it.artifactId == artifact.id && it.version == installedVersion) return it }
 
@@ -716,13 +724,13 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         volume: Float,
         audioAttributes: AudioAttributes,
         utteranceId: Long
-    ) {
+    ): Boolean {
         val minBuf = AudioTrack.getMinBufferSize(
             sampleRateHz,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT
         )
-        if (minBuf <= 0) return
+        if (minBuf <= 0) return false
 
         val streamBufBytes = max(minBuf * 2, STREAM_CHUNK_SHORTS * 4)
         val audioFormat = AudioFormat.Builder()
@@ -741,13 +749,13 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         if (track.state != AudioTrack.STATE_INITIALIZED) {
             runCatching { track.release() }
             DebugLogger.logError(TAG, "AudioTrack failed to initialize (sr=$sampleRateHz)", null)
-            return
+            return false
         }
 
         synchronized(trackLock) {
             if (isCancelled(utteranceId)) {
                 runCatching { track.release() }
-                return
+                return false
             }
             activeAudioTrack = track
         }
@@ -756,6 +764,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         val tPlay = System.currentTimeMillis()
         var writtenTotal = 0
         var totalPlanned = 0
+        var speechWritten = 0
 
         fun writeChunked(pcm: ShortArray) {
             var offset = 0
@@ -814,7 +823,9 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                     val speechPcm = floatToPcm16(speechFloats, volume)
                     val tailPad = ShortArray((sampleRateHz * 320) / 1000)
                     totalPlanned += speechPcm.size + tailPad.size
+                    val before = writtenTotal
                     writeChunked(speechPcm)
+                    speechWritten = writtenTotal - before
                     writeChunked(tailPad)
                 }
             }
@@ -854,10 +865,11 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 Log.d(
                     "PaySpeak",
                     "[VoiceAudio] uttId=$utteranceId mode=STREAM sr=$sampleRateHz " +
-                        "written=$writtenTotal total=$totalPlanned playMs=$playMs cancelled=${isCancelled(utteranceId)}"
+                        "written=$writtenTotal speechWritten=$speechWritten total=$totalPlanned playMs=$playMs cancelled=${isCancelled(utteranceId)}"
                 )
             }
         }
+        return speechWritten > 0 && !isCancelled(utteranceId)
     }
 
     private fun flattenFloatOutput(raw: Any?): FloatArray? = when (raw) {

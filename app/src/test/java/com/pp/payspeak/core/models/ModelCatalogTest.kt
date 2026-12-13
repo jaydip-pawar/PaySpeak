@@ -61,4 +61,13 @@ class ModelCatalogTest {
         val mrMalePro = ModelCatalog.resolveVoicePack("mr", ModelCatalog.VOICE_MR_MALE_ID, isProUser = true)
         assertEquals(ModelCatalog.VOICE_MR_MALE_ID, mrMalePro?.id)
     }
+
+    @Test
+    fun `OTA payment NER model is pinned to v7 with SHA-256 and remains OTA-only`() {
+        val ner = ModelCatalog.nerModel()
+        assertEquals("v7", ner.version)
+        assertEquals(null, ner.bundledAssetDir)
+        assertEquals(64, ner.sha256.length)
+        assertTrue(ner.sha256.all { it in '0'..'9' || it in 'a'..'f' })
+    }
 }
