@@ -296,6 +296,15 @@ class SettingsHomeFragment : Fragment() {
             }
             addMenuRow(
                 supCard,
+                iconRes = R.drawable.ic_download,
+                title = getString(R.string.settings_app_updates),
+                subtitle = getString(R.string.settings_app_updates_sub),
+                trailingText = "v${BuildConfig.VERSION_NAME}"
+            ) {
+                (activity as? MainActivity)?.checkAppUpdatesManually()
+            }
+            addMenuRow(
+                supCard,
                 iconRes = R.drawable.ic_info,
                 title = getString(R.string.settings_privacy_terms)
             ) {
@@ -791,6 +800,12 @@ class SettingsHomeFragment : Fragment() {
                 isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
                     val dm = ModelDownloadManager.getInstance(ctx)
+                    val remoteUpdated = dm.syncRemoteConfig()
+                    if (remoteUpdated) {
+                        withContext(Dispatchers.IO) {
+                            com.pp.payspeak.core.ota.RemoteConfigManager.reload(ctx)
+                        }
+                    }
                     val catalogUpdated = dm.syncAppsCatalog()
                     if (catalogUpdated) {
                         withContext(Dispatchers.IO) {
@@ -803,14 +818,14 @@ class SettingsHomeFragment : Fragment() {
                             OnnxPaymentNerEngine.getInstance(ctx).reload()
                         }
                     }
-                    if (updated || catalogUpdated) {
+                    if (updated || catalogUpdated || remoteUpdated) {
                         dm.recordBackgroundSyncSuccess()
                     }
                     if (isAdded) {
                         isEnabled = true
                         Toast.makeText(
                             ctx,
-                            if (updated || catalogUpdated) R.string.settings_model_updated_toast else R.string.settings_model_up_to_date_toast,
+                            if (updated || catalogUpdated || remoteUpdated) R.string.settings_model_updated_toast else R.string.settings_model_up_to_date_toast,
                             Toast.LENGTH_SHORT
                         ).show()
                         rebuildMenu()

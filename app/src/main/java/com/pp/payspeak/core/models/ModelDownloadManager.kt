@@ -108,6 +108,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private val syncPrefs = appContext.getSharedPreferences("com.pp.payspeak.model_sync", Context.MODE_PRIVATE)
     private val manifestCacheFile: File = File(modelsRootDir, "manifest_cache.json")
     private val appsCatalogFile: File = File(modelsRootDir, "apps_catalog.json")
+    private val remoteConfigFile: File = File(modelsRootDir, "remote_config.json")
     private val cacheWriteLock = Any()
     private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val statesMap = HashMap<String, MutableStateFlow<ModelInstallState>>()
@@ -121,6 +122,8 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     fun getAppsCatalogFile(): File = appsCatalogFile
+
+    fun getRemoteConfigFile(): File = remoteConfigFile
 
     fun getLastBackgroundSyncMs(): Long = syncPrefs.getLong("last_sync_success_ms", 0L)
 
@@ -336,6 +339,53 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                     }
                     conn.getHeaderField("ETag")?.takeIf { it.isNotBlank() }?.let { etag ->
                         syncPrefs.edit().putString("apps_catalog_etag", etag).apply()
+                    }
+                    true
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrElse { false }
+        }
+
+    /**
+     * Downloads the lightweight OTA remote config (`remote_config.json`) using ETag conditional
+     * requests (304 Not Modified consumes 0 body bytes).
+     *
+     * Returns `true` when a fresh config file was saved (caller should reload `RemoteConfigManager`).
+     */
+    suspend fun syncRemoteConfig(baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL): Boolean =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val configUrl = "${baseUrl.trimEnd('/')}/remote_config.json"
+                val hasLocal = remoteConfigFile.isFile && remoteConfigFile.length() > 0L
+                val savedEtag = if (hasLocal) syncPrefs.getString("remote_config_etag", null) else null
+                val conn = openWithRedirects(
+                    startUrl = configUrl,
+                    connectTimeout = 8_000,
+                    readTimeout = 8_000,
+                    ifNoneMatch = savedEtag,
+                    noCache = true
+                )
+                try {
+                    val code = conn.responseCode
+                    if (code == HttpURLConnection.HTTP_NOT_MODIFIED && hasLocal) {
+                        return@runCatching false
+                    }
+                    if (code != HttpURLConnection.HTTP_OK) return@runCatching false
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    if (com.pp.payspeak.core.ota.RemoteConfigParser.parse(body) == null) {
+                        return@runCatching false
+                    }
+                    synchronized(cacheWriteLock) {
+                        val tmpFile = File(modelsRootDir, "remote_config.${System.nanoTime()}.tmp")
+                        tmpFile.writeText(body)
+                        if (!tmpFile.renameTo(remoteConfigFile)) {
+                            tmpFile.copyTo(remoteConfigFile, overwrite = true)
+                            tmpFile.delete()
+                        }
+                    }
+                    conn.getHeaderField("ETag")?.takeIf { it.isNotBlank() }?.let { etag ->
+                        syncPrefs.edit().putString("remote_config_etag", etag).apply()
                     }
                     true
                 } finally {
@@ -703,6 +753,10 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         return "${baseUrl.trimEnd('/')}/${rawUrl.trimStart('/')}"
     }
 
+    private fun isSafeTransferUrl(url: String): Boolean =
+        url.startsWith("https://", ignoreCase = true) ||
+            (BuildConfig.DEBUG && url.startsWith("http://", ignoreCase = true))
+
     private fun openWithRedirects(
         startUrl: String,
         connectTimeout: Int,
@@ -713,6 +767,9 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     ): HttpURLConnection {
         var currentUrl = startUrl
         for (hop in 0 until MAX_REDIRECTS) {
+            if (!isSafeTransferUrl(currentUrl)) {
+                throw SecurityException("Blocked non-HTTPS URL or protocol downgrade")
+            }
             val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                 this.connectTimeout = connectTimeout
                 this.readTimeout = readTimeout
@@ -740,7 +797,11 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                 if (location.isNullOrBlank()) {
                     throw IllegalStateException("Redirect without Location header")
                 }
-                currentUrl = URL(URL(currentUrl), location).toString()
+                val nextUrl = URL(URL(currentUrl), location).toString()
+                if (!isSafeTransferUrl(nextUrl)) {
+                    throw SecurityException("Blocked non-HTTPS redirect hop")
+                }
+                currentUrl = nextUrl
                 continue
             }
             return conn

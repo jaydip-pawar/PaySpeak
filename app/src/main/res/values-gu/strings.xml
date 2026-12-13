@@ -532,4 +532,20 @@
     <string name="home_worker_subtitle_live">%1$s થી લાઇવ પેમેન્ટ એલર્ટ મળી રહ્યા છે</string>
     <string name="home_worker_subtitle_off">%1$s ના પેમેન્ટ સાંભળવા શિફ્ટ શરૂ કરો</string>
     <string name="settings_auto_update_status">સ્માર્ટ ડિટેક્ટર %1$s · એપ યાદી %2$s · દર 6 કલાકે ઓટો-અપડેટ</string>
+
+    <!-- Hybrid App Updates -->
+    <string name="settings_app_updates">એપ અપડેટ તપાસો</string>
+    <string name="settings_app_updates_sub">નવા ફીચર્સ અને વધુ ચોકસાઈ મેળવો</string>
+    <string name="update_up_to_date_toast">PaySpeak પહેલેથી જ નવીનતમ વર્ઝન પર છે</string>
+    <string name="update_check_failed_toast">હમણાં અપડેટ તપાસી શકાયું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="update_ready_restart_msg">અપડેટ ડાઉનલોડ થઈ ગયું છે. પૂર્ણ કરવા PaySpeak રીસ્ટાર્ટ કરો.</string>
+    <string name="update_restart_cta">રીસ્ટાર્ટ કરો</string>
+    <string name="update_available_title">નવું અપડેટ ઉપલબ્ધ છે (v%1$s)</string>
+    <string name="update_default_notes">વધુ ઝડપ અને વિશ્વસનીયતા સાથે PaySpeak નું નવું વર્ઝન તૈયાર છે.</string>
+    <string name="update_download_now">હમણાં અપડેટ કરો</string>
+    <string name="update_later">પછીથી</string>
+    <string name="update_downloading_title">PaySpeak v%1$s ડાઉનલોડ થઈ રહ્યું છે</string>
+    <string name="update_downloading_pct">અપડેટ ડાઉનલોડ થઈ રહ્યું છે… %1$d%%</string>
+    <string name="update_verifying">અપડેટની સુરક્ષા તપાસી રહ્યા છીએ…</string>
+    <string name="update_allow_install_prompt">અપડેટ ઇન્સ્ટોલ કરવાની મંજૂરી આપો, પછી પૂર્ણ કરવા પાછા આવો.</string>
 </resources>

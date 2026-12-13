@@ -159,7 +159,10 @@ function parseRangeHeader(rangeHeader, totalSize) {
 }
 
 function cacheControlForKey(key) {
-  return key === "manifest.json" || key === "apps_catalog.json"
+  return key === "manifest.json" ||
+    key === "apps_catalog.json" ||
+    key === "remote_config.json" ||
+    key === "app_release.json"
     ? "public, max-age=60"
     : "public, max-age=86400, immutable";
 }
@@ -242,11 +245,13 @@ async function handleModelGet(request, env, key) {
     "Content-Type",
     key.endsWith(".json")
       ? "application/json; charset=utf-8"
-      : key.endsWith(".mp4")
-        ? "video/mp4"
-        : key.endsWith(".webp")
-          ? "image/webp"
-          : "application/octet-stream"
+      : key.endsWith(".apk")
+        ? "application/vnd.android.package-archive"
+        : key.endsWith(".mp4")
+          ? "video/mp4"
+          : key.endsWith(".webp")
+            ? "image/webp"
+            : "application/octet-stream"
   );
   headers.set("Cache-Control", cacheControlForKey(key));
   return new Response(obj.body, { status: 200, headers });
@@ -1238,7 +1243,11 @@ export default {
           artifactCount = Object.keys(arts).length;
           activeNer = arts.ner_payment_intent_v1?.version || "none";
         }
-        const catalogHead = await env.OTA_BUCKET.head("apps_catalog.json");
+        const [catalogHead, remoteConfigHead, appReleaseHead] = await Promise.all([
+          env.OTA_BUCKET.head("apps_catalog.json"),
+          env.OTA_BUCKET.head("remote_config.json"),
+          env.OTA_BUCKET.head("app_release.json"),
+        ]);
         const pendingRow = await env.FEEDBACK_DB.prepare(
           "SELECT COUNT(*) AS cnt FROM feedback_reports WHERE status = 'PENDING'"
         ).first();
@@ -1248,6 +1257,8 @@ export default {
           active_ner_version: activeNer,
           ota_artifact_count: artifactCount,
           apps_catalog_live: Boolean(catalogHead),
+          remote_config_live: Boolean(remoteConfigHead),
+          app_release_live: Boolean(appReleaseHead),
           shop_relay_enabled: Boolean(env.SHOP_CHANNEL_DO),
           pending_reports: Number(pendingRow?.cnt || 0),
         });
@@ -1261,6 +1272,19 @@ export default {
       if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/videos/")) {
         const key = "videos/" + path.slice("/videos/".length);
         return await handleModelGet(request, env, key);
+      }
+
+      if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/apk/")) {
+        const key = "apk/" + path.slice("/apk/".length);
+        return await handleModelGet(request, env, key);
+      }
+
+      if ((request.method === "GET" || request.method === "HEAD") && path === "/api/v1/remote-config") {
+        return await handleModelGet(request, env, "remote_config.json");
+      }
+
+      if ((request.method === "GET" || request.method === "HEAD") && path === "/api/v1/app-release") {
+        return await handleModelGet(request, env, "app_release.json");
       }
 
       const joinMatch = path.match(/^\/join\/([0-9]{6})$/);
@@ -1301,9 +1325,11 @@ export default {
           }
           const contentType = key.endsWith(".json")
             ? "application/json; charset=utf-8"
-            : key.endsWith(".mp4")
-              ? "video/mp4"
-              : "application/octet-stream";
+            : key.endsWith(".apk")
+              ? "application/vnd.android.package-archive"
+              : key.endsWith(".mp4")
+                ? "video/mp4"
+                : "application/octet-stream";
           const stored = await env.OTA_BUCKET.put(key, request.body, {
             httpMetadata: { contentType },
           });

@@ -71,6 +71,19 @@ android {
         }
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("playStore") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"playStore\"")
+        }
+        create("directApk") {
+            dimension = "distribution"
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"directApk\"")
+        }
+    }
+
     buildTypes {
         debug {
             val customApiUrl = (project.findProperty("PAYSPEAK_API_URL") as String?)?.trim()?.trimEnd('/')
@@ -128,6 +141,8 @@ dependencies {
     implementation(libs.applovin.sdk)
     implementation(libs.applovin.google.adapter)
     implementation(libs.applovin.inmobi.adapter)
+    "playStoreImplementation"(libs.play.app.update)
+    "playStoreImplementation"(libs.play.app.update.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

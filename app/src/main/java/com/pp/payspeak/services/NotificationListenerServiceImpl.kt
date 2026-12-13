@@ -45,7 +45,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         announcerController = PaymentAnnouncerController.getInstance(this)
         announcerController.warmUp()
         coroutineScope.launch(Dispatchers.IO) {
-            runCatching { AppCatalogRegistry.ensureLoaded(applicationContext) }
+            runCatching {
+                com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
+                AppCatalogRegistry.ensureLoaded(applicationContext)
+            }
         }
     }
 

@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -23,9 +24,13 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.snackbar.Snackbar
 import com.pp.payspeak.R
 import com.pp.payspeak.core.ads.RewardedAdManager
 import com.pp.payspeak.core.billing.BillingRepository
+import com.pp.payspeak.core.ota.AppUpdateCallbacks
+import com.pp.payspeak.core.ota.AppUpdateEngine
+import com.pp.payspeak.core.ota.PlatformAppUpdateEngine
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.services.ModelSyncWorker
 import com.pp.payspeak.services.NotificationListenerServiceImpl
@@ -49,6 +54,7 @@ import java.util.concurrent.TimeUnit
 class MainActivity : AppCompatActivity() {
 
     private lateinit var preferenceManager: PreferenceManager
+    private lateinit var appUpdateEngine: AppUpdateEngine
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var tvHeaderTitle: TextView
     private lateinit var tvHeaderLangCode: TextView
@@ -64,6 +70,40 @@ class MainActivity : AppCompatActivity() {
     var suppressNextGreetingOnResume: Boolean = false
     private var notificationPromptedThisLaunch: Boolean = false
     private var postNotifPromptStartMs: Long = 0L
+
+    private val appUpdateLauncher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest> =
+        registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { result ->
+            if (::appUpdateEngine.isInitialized) {
+                appUpdateEngine.onUpdateFlowResult(this, result.resultCode, appUpdateLauncher, appUpdateCallbacks)
+            }
+        }
+
+    private val appUpdateCallbacks = object : AppUpdateCallbacks {
+        override fun onUpToDate(userInitiated: Boolean) {
+            if (userInitiated && !isFinishing && !isDestroyed) {
+                Toast.makeText(this@MainActivity, R.string.update_up_to_date_toast, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        override fun onFlexibleReadyToRestart() {
+            if (isFinishing || isDestroyed) return
+            val rootView = findViewById<View>(R.id.main) ?: return
+            Snackbar.make(rootView, R.string.update_ready_restart_msg, Snackbar.LENGTH_INDEFINITE).apply {
+                if (::bottomNav.isInitialized) setAnchorView(bottomNav)
+                setAction(R.string.update_restart_cta) {
+                    appUpdateEngine.completeFlexibleUpdate()
+                }
+            }.show()
+        }
+
+        override fun onError(userInitiated: Boolean) {
+            if (userInitiated && !isFinishing && !isDestroyed) {
+                Toast.makeText(this@MainActivity, R.string.update_check_failed_toast, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     private val postNotificationsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -120,6 +160,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_main)
+        appUpdateEngine = PlatformAppUpdateEngine(this)
 
         val appHeader = findViewById<View>(R.id.appHeader)
         val bottomNavView = findViewById<BottomNavigationView>(R.id.bottomNav)
@@ -172,6 +213,12 @@ class MainActivity : AppCompatActivity() {
             PassTimeManager.getInstance(this@MainActivity).syncServerTime()
             PassExpiryNotificationHelper.refresh(this@MainActivity)
         }
+        appUpdateEngine.checkForUpdate(
+            activity = this,
+            launcher = appUpdateLauncher,
+            userInitiated = false,
+            callbacks = appUpdateCallbacks
+        )
 
         if (savedInstanceState == null) {
             val requestedTab = intent?.getIntExtra("open_tab", R.id.nav_home) ?: R.id.nav_home
@@ -276,12 +323,26 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    fun checkAppUpdatesManually() {
+        if (::appUpdateEngine.isInitialized) {
+            appUpdateEngine.checkForUpdate(
+                activity = this,
+                launcher = appUpdateLauncher,
+                userInitiated = true,
+                callbacks = appUpdateCallbacks
+            )
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (!PermissionStatusHelper.allMandatoryGranted(this)) {
             startActivity(Intent(this, SetupActivity::class.java))
             finish()
             return
+        }
+        if (::appUpdateEngine.isInitialized) {
+            appUpdateEngine.onResume(this, appUpdateLauncher, appUpdateCallbacks)
         }
         tvHeaderLangCode.text = AppLocaleHelper.resolveAppLanguage(this, preferenceManager).code.uppercase(Locale.US)
         btnHeaderPro.visibility = if (FeatureFlags.hasProAccess(preferenceManager)) View.GONE else View.VISIBLE
@@ -304,6 +365,13 @@ class MainActivity : AppCompatActivity() {
             com.pp.payspeak.services.WorkerOnDutyService.startShift(this)
         }
         refreshSettingsBadge()
+    }
+
+    override fun onDestroy() {
+        if (::appUpdateEngine.isInitialized) {
+            appUpdateEngine.cleanup()
+        }
+        super.onDestroy()
     }
 
     private fun updateHeaderForTab(tabId: Int) {

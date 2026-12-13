@@ -40,7 +40,12 @@ class ModelSyncWorker(
         // 1. Refresh OTA manifest once (ETag conditional GET -> 0 body bytes when unchanged)
         val manifestOk = manager.refreshRemoteManifest()
 
-        // 2. Sync OTA UPI & Bank apps catalog (ETag conditional GET -> instant live brand/package updates)
+        // 2. Sync OTA remote config & UPI/Bank apps catalog (ETag conditional GET -> 0 bytes when unchanged)
+        val remoteConfigUpdated = manager.syncRemoteConfig()
+        if (remoteConfigUpdated) {
+            com.pp.payspeak.core.ota.RemoteConfigManager.reload(applicationContext)
+            DebugLogger.logServiceStart("ModelSyncWorker:REMOTE_CONFIG_UPDATED")
+        }
         val catalogUpdated = manager.syncAppsCatalog()
         if (catalogUpdated) {
             AppCatalogRegistry.reload(applicationContext)

@@ -20,6 +20,7 @@ playServicesAds = "24.8.0"
 applovinSdk = "13.7.1"
 applovinGoogleAdapter = "24.8.0.0"
 applovinInmobiAdapter = "11.6.0.0"
+playAppUpdate = "2.1.0"
 kotlin = "1.9.24"
 ksp = "2.0.0-1.0.24"
 
@@ -48,6 +49,8 @@ play-services-ads = { group = "com.google.android.gms", name = "play-services-ad
 applovin-sdk = { group = "com.applovin", name = "applovin-sdk", version.ref = "applovinSdk" }
 applovin-google-adapter = { group = "com.applovin.mediation", name = "google-adapter", version.ref = "applovinGoogleAdapter" }
 applovin-inmobi-adapter = { group = "com.applovin.mediation", name = "inmobi-adapter", version.ref = "applovinInmobiAdapter" }
+play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
+play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

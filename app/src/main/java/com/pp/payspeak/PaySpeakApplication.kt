@@ -10,9 +10,10 @@ class PaySpeakApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         MotionExtensions.applySavedTheme(PreferenceManager(this))
-        // Preload OTA/bundled UPI & Bank apps catalog off the main thread so UI & NLS never block on JSON/PM I/O.
+        // Preload OTA/bundled remote config & UPI/Bank apps catalog off the main thread.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             runCatching {
+                com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
                 com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(applicationContext)
             }
         }

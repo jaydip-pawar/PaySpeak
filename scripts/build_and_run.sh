@@ -37,4 +37,13 @@ cd "$(dirname "$0")/.." || exit 1
 echo "→ Uninstalling existing app (if present)..."
 $ADB -s "$DEVICE" uninstall com.pp.payspeak 2>/dev/null || true
 
-./gradlew installDebug && $ADB -s "$DEVICE" shell am start -n com.pp.payspeak/.ui.MainActivity
+FLAVOR="${1:-playStore}"
+case "$FLAVOR" in
+  playStore) INSTALL_TASK="installPlayStoreDebug" ;;
+  directApk) INSTALL_TASK="installDirectApkDebug" ;;
+  *)
+    echo "Unknown flavor '$FLAVOR'. Use 'playStore' (default) or 'directApk'." >&2
+    exit 1
+    ;;
+esac
+./gradlew "$INSTALL_TASK" && $ADB -s "$DEVICE" shell am start -n com.pp.payspeak/.ui.MainActivity

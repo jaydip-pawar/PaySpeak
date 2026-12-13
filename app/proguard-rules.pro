@@ -16,9 +16,12 @@
 -keep class com.pp.payspeak.services.FeedbackUploadWorker { *; }
 -keep class com.pp.payspeak.services.PassExpiryWatchdogWorker { *; }
 
-# Keep Google Play Billing, Media3, AppLovin MAX, and InMobi mediation SDK classes
+# Keep Google Play Billing, Play In-App Updates, Media3, AppLovin MAX, and InMobi mediation SDK classes
 -keep class com.android.billingclient.** { *; }
 -dontwarn com.android.billingclient.**
+-keep class com.google.android.play.core.appupdate.** { *; }
+-keep class com.google.android.play.core.install.** { *; }
+-dontwarn com.google.android.play.core.**
 -keep class androidx.media3.** { *; }
 -dontwarn androidx.media3.**
 -keep class com.applovin.** { *; }

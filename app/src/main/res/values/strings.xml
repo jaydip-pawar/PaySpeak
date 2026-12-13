@@ -547,4 +547,20 @@
     <string name="home_worker_subtitle_live">Receiving live payment alerts from %1$s</string>
     <string name="home_worker_subtitle_off">Tap Start Shop Shift to hear payments from %1$s</string>
     <string name="settings_auto_update_status">Smart detector %1$s · Apps catalog %2$s · Auto-updates every 6 hrs</string>
+
+    <!-- Hybrid App Updates -->
+    <string name="settings_app_updates">Check for App Update</string>
+    <string name="settings_app_updates_sub">Get the latest features and accuracy improvements</string>
+    <string name="update_up_to_date_toast">PaySpeak is already on the latest version</string>
+    <string name="update_check_failed_toast">Could not check for updates right now. Please try again.</string>
+    <string name="update_ready_restart_msg">Update downloaded. Restart PaySpeak to finish.</string>
+    <string name="update_restart_cta">Restart</string>
+    <string name="update_available_title">Update Available (v%1$s)</string>
+    <string name="update_default_notes">A newer version of PaySpeak is ready with better speed and reliability.</string>
+    <string name="update_download_now">Update Now</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading_title">Downloading PaySpeak v%1$s</string>
+    <string name="update_downloading_pct">Downloading update… %1$d%%</string>
+    <string name="update_verifying">Checking safety of update…</string>
+    <string name="update_allow_install_prompt">Allow PaySpeak to install this update, then come back to finish.</string>
 </resources>

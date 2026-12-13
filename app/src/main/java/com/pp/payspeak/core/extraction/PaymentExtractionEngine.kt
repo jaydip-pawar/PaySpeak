@@ -57,13 +57,25 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
     ): ExtractionOutcome {
         return withContext(Dispatchers.Default) {
             try {
+                appContext?.let { com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(it) }
+                if (com.pp.payspeak.core.ota.RemoteConfigManager.matchesExtraNonPaymentVeto(rawText)) {
+                    DebugLogger.logParserDecision(
+                        source = source.name,
+                        accepted = false,
+                        reason = "remote_config_veto"
+                    )
+                    return@withContext ExtractionOutcome(null, "remote_config_veto")
+                }
                 var onnxState = "DISABLED"
                 var onnxRejectReason: String? = null
                 var onnxRejectConf = 0f
 
                 // 1. On-device quantized ONNX NER + Intent model first
                 val ctx = appContext
-                if (ctx != null && PreferenceManager(ctx).isUseOnnxNerEnabled()) {
+                if (ctx != null &&
+                    com.pp.payspeak.core.ota.RemoteConfigManager.current().onnxNerEnabled &&
+                    PreferenceManager(ctx).isUseOnnxNerEnabled()
+                ) {
                     val nerEngine = OnnxPaymentNerEngine.getInstance(ctx)
                     if (!nerEngine.isModelAvailable()) {
                         onnxState = "UNAVAILABLE"

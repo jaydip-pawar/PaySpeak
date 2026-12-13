@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-13",
+  "min_supported_version_code": 1,
+  "recommended_version_code": 1,
+  "feature_flags": {
+    "worker_mode_enabled": true,
+    "onnx_ner_enabled": true,
+    "auto_telemetry_enabled": true,
+    "rewarded_ads_enabled": true
+  },
+  "parser_hotfix": {
+    "extra_blocked_packages": [],
+    "extra_allowed_packages": [],
+    "extra_non_payment_veto_phrases": []
+  },
+  "announcement_banner": {
+    "id": "",
+    "title": "",
+    "message": "",
+    "action_url": ""
+  }
+}

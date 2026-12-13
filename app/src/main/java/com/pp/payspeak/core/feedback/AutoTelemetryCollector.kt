@@ -56,6 +56,7 @@ class AutoTelemetryCollector(private val appContext: Context) {
         appHint: PaymentApp,
         reason: String
     ): Boolean = withContext(Dispatchers.IO) {
+        if (!com.pp.payspeak.core.ota.RemoteConfigManager.current().autoTelemetryEnabled) return@withContext false
         if (!prefs.isImproveDetectionEnabled()) return@withContext false
         if (!shouldAutoCollectFailure(rawText, source, appHint, reason)) return@withContext false
 
@@ -70,6 +71,7 @@ class AutoTelemetryCollector(private val appContext: Context) {
     }
 
     suspend fun maybeCollectUnrecognizedBankOrApp(event: PaymentEvent): Boolean = withContext(Dispatchers.IO) {
+        if (!com.pp.payspeak.core.ota.RemoteConfigManager.current().autoTelemetryEnabled) return@withContext false
         if (!prefs.isImproveDetectionEnabled()) return@withContext false
         if (!shouldAutoCollectMissingBankOrApp(event)) return@withContext false
 

@@ -272,6 +272,10 @@ object AppCatalogRegistry {
     fun isBlockedNonPaymentPackage(packageName: String): Boolean {
         val pkg = packageName.trim().lowercase(Locale.US)
         if (pkg.isEmpty()) return true
+        val extraBlocked = com.pp.payspeak.core.ota.RemoteConfigManager.current().extraBlockedPackages
+        for (prefix in extraBlocked) {
+            if (pkg == prefix || pkg.startsWith("$prefix.")) return true
+        }
         for (prefix in BLOCKED_EXACT_OR_PREFIX) {
             val p = prefix.lowercase(Locale.US)
             if (pkg == p || pkg.startsWith("$p.")) return true
@@ -298,6 +302,9 @@ object AppCatalogRegistry {
         if (packageName.isBlank()) return false
         if (PackageAppMapper.isSupported(packageName)) return true
         if (isBlockedNonPaymentPackage(packageName)) return false
+        val pkgLower = packageName.trim().lowercase(Locale.US)
+        val extraAllowed = com.pp.payspeak.core.ota.RemoteConfigManager.current().extraAllowedPackages
+        if (extraAllowed.any { pkgLower == it || pkgLower.startsWith("$it.") }) return true
         if (findPackageEntry(packageName) != null) return true
         if (packageName in discoveredUpiSet) return true
         if (isSystemApp) return false
@@ -319,9 +326,16 @@ object AppCatalogRegistry {
      */
     fun isLoaded(): Boolean = loaded
 
+    fun clearDynamicEligibilityCache() {
+        dynamicEligibilityCache.clear()
+    }
+
     fun isEligiblePaymentPackage(context: Context, packageName: String): Boolean {
         if (PackageAppMapper.isSupported(packageName)) return true
         if (isBlockedNonPaymentPackage(packageName)) return false
+        val pkgLower = packageName.trim().lowercase(Locale.US)
+        val extraAllowed = com.pp.payspeak.core.ota.RemoteConfigManager.current().extraAllowedPackages
+        if (extraAllowed.any { pkgLower == it || pkgLower.startsWith("$it.") }) return true
         dynamicEligibilityCache[packageName]?.let { return it }
 
         ensureLoaded(context)

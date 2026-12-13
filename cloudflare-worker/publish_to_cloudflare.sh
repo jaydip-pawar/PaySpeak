@@ -32,10 +32,20 @@ while IFS= read -r -d '' zip_file; do
   upload_file "$zip_file" "$rel_key"
 done < <(find "$LIVE_DIR" -type f -name '*.zip' -print0 | sort -z)
 
-# Upload lightweight OTA UPI/Bank apps catalog if present
-if [ -f "$LIVE_DIR/apps_catalog.json" ]; then
-  upload_file "$LIVE_DIR/apps_catalog.json" "apps_catalog.json"
+# Upload direct-APK binaries BEFORE app_release.json so clients never see a release pointing to a 404 APK
+if [ -d "$LIVE_DIR/apk" ]; then
+  while IFS= read -r -d '' apk_file; do
+    rel_key="${apk_file#$LIVE_DIR/}"
+    upload_file "$apk_file" "$rel_key"
+  done < <(find "$LIVE_DIR/apk" -type f -name '*.apk' -print0 | sort -z)
 fi
+
+# Upload lightweight OTA JSON catalogs & remote config AFTER binary artifacts
+for json_name in apps_catalog.json remote_config.json app_release.json; do
+  if [ -f "$LIVE_DIR/$json_name" ]; then
+    upload_file "$LIVE_DIR/$json_name" "$json_name"
+  fi
+done
 
 # Upload manifest.json LAST so clients only see artifacts already present in R2
 upload_file "$LIVE_DIR/manifest.json" "manifest.json"
