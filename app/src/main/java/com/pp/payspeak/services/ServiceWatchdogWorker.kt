@@ -52,6 +52,8 @@ class ServiceWatchdogWorker(
                 DebugLogger.logError(TAG, "Watchdog failed to request NLS rebind", it)
             }
         }
+        ModelSyncWorker.schedulePeriodic(appContext)
+        ModelSyncWorker.enqueueThrottled(appContext)
         return Result.success()
     }
 }

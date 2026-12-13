@@ -42,6 +42,43 @@ data class RemoteArtifactManifestEntry(
     val minAppVersionCode: Int = 1
 )
 
+/** Pure, JVM-testable OTA upgrade & background sync policy decisions. */
+object ModelSyncPolicy {
+    const val DEFAULT_THROTTLE_INTERVAL_MS: Long = 6L * 3_600_000L
+
+    fun needsUpgrade(
+        isInstalled: Boolean,
+        installedVersion: String?,
+        installedSha256: String?,
+        targetVersion: String,
+        targetSha256: String,
+        minAppVersionCode: Int,
+        currentAppVersionCode: Int
+    ): Boolean {
+        if (minAppVersionCode > currentAppVersionCode) return false
+        if (!isInstalled) return true
+        if (installedVersion.isNullOrBlank() || installedVersion != targetVersion) return true
+        // Hotfix detection: if both local & remote SHA-256 stamps exist and differ, upgrade seamlessly.
+        if (!installedSha256.isNullOrBlank() &&
+            targetSha256.isNotBlank() &&
+            !installedSha256.equals(targetSha256, ignoreCase = true)
+        ) {
+            return true
+        }
+        return false
+    }
+
+    fun shouldRunThrottledSync(
+        nowMs: Long,
+        lastSuccessMs: Long,
+        minIntervalMs: Long = DEFAULT_THROTTLE_INTERVAL_MS
+    ): Boolean {
+        if (lastSuccessMs <= 0L) return true
+        if (nowMs < lastSuccessMs) return true // clock jumped backward
+        return (nowMs - lastSuccessMs) >= minIntervalMs
+    }
+}
+
 /**
  * Manages bundled voice packs, pausable/resumable voice pack downloads, and OTA auto-downloaded
  * AI payment detection models.
@@ -68,12 +105,40 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     private val modelsRootDir: File = File(appContext.filesDir, "payspeak_models").apply { mkdirs() }
+    private val syncPrefs = appContext.getSharedPreferences("com.pp.payspeak.model_sync", Context.MODE_PRIVATE)
+    private val manifestCacheFile: File = File(modelsRootDir, "manifest_cache.json")
+    private val appsCatalogFile: File = File(modelsRootDir, "apps_catalog.json")
+    private val cacheWriteLock = Any()
     private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val statesMap = HashMap<String, MutableStateFlow<ModelInstallState>>()
     private val manifestOverrides = HashMap<String, RemoteArtifactManifestEntry>()
     private val pauseFlags = ConcurrentHashMap<String, AtomicBoolean>()
     private val activeDownloads = ConcurrentHashMap<String, Boolean>()
     private val activeConnections = ConcurrentHashMap<String, HttpURLConnection>()
+
+    init {
+        loadCachedManifestIntoMemory(BuildConfig.MODEL_CDN_BASE_URL)
+    }
+
+    fun getAppsCatalogFile(): File = appsCatalogFile
+
+    fun getLastBackgroundSyncMs(): Long = syncPrefs.getLong("last_sync_success_ms", 0L)
+
+    fun recordBackgroundSyncSuccess(nowMs: Long = System.currentTimeMillis()) {
+        syncPrefs.edit().putLong("last_sync_success_ms", nowMs).apply()
+    }
+
+    fun getRemoteManifestEntry(artifactId: String): RemoteArtifactManifestEntry? =
+        synchronized(manifestOverrides) { manifestOverrides[artifactId] }
+
+    fun getInstalledSha256(artifactId: String): String? {
+        val shaFile = File(File(modelsRootDir, artifactId), ".sha256")
+        return if (shaFile.isFile) {
+            runCatching { shaFile.readText().trim().takeIf { it.isNotEmpty() } }.getOrNull()
+        } else {
+            null
+        }
+    }
 
     /**
      * Launches a download on a process-wide scope so navigating between Activities/Tabs
@@ -153,33 +218,39 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         withContext(Dispatchers.IO) {
             runCatching {
                 val manifestUrl = "${baseUrl.trimEnd('/')}/manifest.json"
-                val conn = openWithRedirects(manifestUrl, connectTimeout = 8_000, readTimeout = 8_000)
+                val hasCachedManifest = manifestCacheFile.isFile && manifestCacheFile.length() > 0L
+                val savedEtag = if (hasCachedManifest) syncPrefs.getString("manifest_etag", null) else null
+                val conn = openWithRedirects(
+                    startUrl = manifestUrl,
+                    connectTimeout = 8_000,
+                    readTimeout = 8_000,
+                    ifNoneMatch = savedEtag,
+                    noCache = true
+                )
                 try {
-                    if (conn.responseCode != HttpURLConnection.HTTP_OK) return@runCatching false
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    val root = JSONObject(body)
-                    val artifactsObj = root.optJSONObject("artifacts") ?: return@runCatching false
-                    val keys = artifactsObj.keys()
-                    synchronized(manifestOverrides) {
-                        while (keys.hasNext()) {
-                            val id = keys.next()
-                            val item = artifactsObj.optJSONObject(id) ?: continue
-                            val rawUrl = item.optString("url", "")
-                            val resolvedUrl = resolveManifestUrl(baseUrl, rawUrl)
-                            val sha = item.optString("sha256", "")
-                            val ver = item.optString("version", "")
-                            val minApp = item.optInt("minAppVersionCode", 1)
-                            if (resolvedUrl.startsWith("https://") ||
-                                (BuildConfig.DEBUG && resolvedUrl.startsWith("http://"))
-                            ) {
-                                manifestOverrides[id] = RemoteArtifactManifestEntry(
-                                    version = ver,
-                                    url = resolvedUrl,
-                                    sha256 = sha,
-                                    minAppVersionCode = minApp
-                                )
-                            }
+                    val code = conn.responseCode
+                    if (code == HttpURLConnection.HTTP_NOT_MODIFIED && hasCachedManifest) {
+                        if (synchronized(manifestOverrides) { manifestOverrides.isEmpty() }) {
+                            loadCachedManifestIntoMemory(baseUrl)
                         }
+                        return@runCatching true
+                    }
+                    if (code != HttpURLConnection.HTTP_OK) return@runCatching false
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val parsedOk = parseAndStoreManifest(baseUrl, body)
+                    if (!parsedOk) return@runCatching false
+
+                    // Persist manifest cache + ETag atomically under lock so overlapping manual & BG syncs never collide
+                    synchronized(cacheWriteLock) {
+                        val tmpFile = File(modelsRootDir, "manifest_cache.${System.nanoTime()}.tmp")
+                        tmpFile.writeText(body)
+                        if (!tmpFile.renameTo(manifestCacheFile)) {
+                            tmpFile.copyTo(manifestCacheFile, overwrite = true)
+                            tmpFile.delete()
+                        }
+                    }
+                    conn.getHeaderField("ETag")?.takeIf { it.isNotBlank() }?.let { etag ->
+                        syncPrefs.edit().putString("manifest_etag", etag).apply()
                     }
                     true
                 } finally {
@@ -190,30 +261,134 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             }
         }
 
+    private fun loadCachedManifestIntoMemory(baseUrl: String) {
+        if (!manifestCacheFile.isFile) return
+        runCatching {
+            val body = manifestCacheFile.readText()
+            parseAndStoreManifest(baseUrl, body)
+        }
+    }
+
+    private fun parseAndStoreManifest(baseUrl: String, body: String): Boolean {
+        val root = JSONObject(body)
+        val artifactsObj = root.optJSONObject("artifacts") ?: return false
+        val keys = artifactsObj.keys()
+        synchronized(manifestOverrides) {
+            while (keys.hasNext()) {
+                val id = keys.next()
+                val item = artifactsObj.optJSONObject(id) ?: continue
+                val rawUrl = item.optString("url", "")
+                val resolvedUrl = resolveManifestUrl(baseUrl, rawUrl)
+                val sha = item.optString("sha256", "")
+                val ver = item.optString("version", "")
+                val minApp = item.optInt("minAppVersionCode", 1)
+                if (resolvedUrl.startsWith("https://") ||
+                    (BuildConfig.DEBUG && resolvedUrl.startsWith("http://"))
+                ) {
+                    manifestOverrides[id] = RemoteArtifactManifestEntry(
+                        version = ver,
+                        url = resolvedUrl,
+                        sha256 = sha,
+                        minAppVersionCode = minApp
+                    )
+                }
+            }
+        }
+        return true
+    }
+
     /**
-     * Checks the OTA model server for the latest AI detection model and auto-downloads/upgrades it
-     * silently in the background if missing or outdated.
+     * Downloads the lightweight OTA UPI & Bank apps catalog (`apps_catalog.json`) using ETag
+     * conditional requests so unchanged catalogs consume zero body bandwidth.
      *
-     * Returns `true` when a new or updated model was installed (caller should reload ONNX session).
+     * Returns `true` when a fresh catalog file was saved (caller should reload `AppCatalogRegistry`).
+     */
+    suspend fun syncAppsCatalog(baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL): Boolean =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val catalogUrl = "${baseUrl.trimEnd('/')}/apps_catalog.json"
+                val hasLocal = appsCatalogFile.isFile && appsCatalogFile.length() > 0L
+                val savedEtag = if (hasLocal) syncPrefs.getString("apps_catalog_etag", null) else null
+                val conn = openWithRedirects(
+                    startUrl = catalogUrl,
+                    connectTimeout = 8_000,
+                    readTimeout = 8_000,
+                    ifNoneMatch = savedEtag,
+                    noCache = true
+                )
+                try {
+                    val code = conn.responseCode
+                    if (code == HttpURLConnection.HTTP_NOT_MODIFIED && hasLocal) {
+                        return@runCatching false
+                    }
+                    if (code != HttpURLConnection.HTTP_OK) return@runCatching false
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val root = JSONObject(body)
+                    if (!root.has("packages") && !root.has("banks")) return@runCatching false
+
+                    synchronized(cacheWriteLock) {
+                        val tmpFile = File(modelsRootDir, "apps_catalog.${System.nanoTime()}.tmp")
+                        tmpFile.writeText(body)
+                        if (!tmpFile.renameTo(appsCatalogFile)) {
+                            tmpFile.copyTo(appsCatalogFile, overwrite = true)
+                            tmpFile.delete()
+                        }
+                    }
+                    conn.getHeaderField("ETag")?.takeIf { it.isNotBlank() }?.let { etag ->
+                        syncPrefs.edit().putString("apps_catalog_etag", etag).apply()
+                    }
+                    true
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrElse { false }
+        }
+
+    /**
+     * Checks the OTA model server for the latest AI detection model or voice pack and
+     * auto-downloads/upgrades it silently in the background if missing, behind in version,
+     * or hotfixed with a new SHA-256 digest.
+     *
+     * Returns `true` when a new or updated artifact was installed.
      */
     suspend fun syncOtaModel(
         artifactId: String = ModelCatalog.NER_PAYMENT_ID,
-        baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL
+        baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL,
+        skipManifestRefresh: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
         val artifact = ModelCatalog.findById(artifactId) ?: return@withContext false
-        val refreshed = refreshRemoteManifest(baseUrl)
+        val refreshed = if (skipManifestRefresh) true else refreshRemoteManifest(baseUrl)
         val remoteEntry = synchronized(manifestOverrides) { manifestOverrides[artifactId] }
 
-        if (remoteEntry != null && remoteEntry.minAppVersionCode > BuildConfig.VERSION_CODE) {
+        val minAppCode = remoteEntry?.minAppVersionCode ?: 1
+        if (minAppCode > BuildConfig.VERSION_CODE) {
             return@withContext false
         }
 
         val installedDir = getInstalledDir(artifactId)
         val installedVersion = getInstalledVersion(artifactId)
+        val installedSha = getInstalledSha256(artifactId)
         val targetVersion = remoteEntry?.version?.takeIf { it.isNotBlank() } ?: artifact.version
+        val targetSha = remoteEntry?.sha256?.takeIf { it.isNotBlank() } ?: artifact.sha256
 
-        if (installedDir != null && installedVersion == targetVersion) {
-            updateState(artifactId, ModelInstallState.Ready(installedDir, isBundled = false, version = installedVersion))
+        val shouldUpgrade = ModelSyncPolicy.needsUpgrade(
+            isInstalled = installedDir != null,
+            installedVersion = installedVersion,
+            installedSha256 = installedSha,
+            targetVersion = targetVersion,
+            targetSha256 = targetSha,
+            minAppVersionCode = minAppCode,
+            currentAppVersionCode = BuildConfig.VERSION_CODE
+        )
+        if (!shouldUpgrade && installedDir != null) {
+            updateState(
+                artifactId,
+                ModelInstallState.Ready(
+                    installedDir,
+                    isBundled = false,
+                    version = installedVersion ?: targetVersion
+                )
+            )
             return@withContext false
         }
 
@@ -395,9 +570,10 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
         val previousPct = (stateFlowFor(artifactId).value as? ModelInstallState.Paused)?.progressPercent ?: 0
         updateState(artifactId, ModelInstallState.Downloading(previousPct))
-        // Versioned `.part` file guarantees resuming across OTA version bumps (e.g. v2 -> v3)
-        // never splices new-version bytes onto old-version partial data.
-        val partFile = File(modelsRootDir, "$artifactId.$targetVersion.zip.part")
+        // Version + SHA-scoped `.part` file guarantees resuming across OTA version bumps or same-version
+        // SHA hotfixes never splices new bytes onto stale partial data.
+        val shaTag = expectedSha256.take(8).ifBlank { "nosha" }
+        val partFile = File(modelsRootDir, "$artifactId.$targetVersion.$shaTag.zip.part")
         cleanupStalePartFiles(artifactId, keepFile = partFile)
         val stagingDir = File(modelsRootDir, "$artifactId.staging")
         val finalDir = File(modelsRootDir, artifactId)
@@ -456,14 +632,12 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             }
 
             updateState(artifactId, ModelInstallState.Verifying)
-            if (expectedSha256.isNotBlank()) {
-                val actualSha = computeSha256(partFile)
-                if (!actualSha.equals(expectedSha256, ignoreCase = true)) {
-                    partFile.delete()
-                    DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId", null)
-                    updateState(artifactId, ModelInstallState.Failed)
-                    return false
-                }
+            val verifiedSha = computeSha256(partFile)
+            if (expectedSha256.isNotBlank() && !verifiedSha.equals(expectedSha256, ignoreCase = true)) {
+                partFile.delete()
+                DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId", null)
+                updateState(artifactId, ModelInstallState.Failed)
+                return false
             }
 
             stagingDir.mkdirs()
@@ -482,6 +656,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             }
 
             File(stagingDir, ".version").writeText(targetVersion)
+            File(stagingDir, ".sha256").writeText(verifiedSha)
             swapIntoFinalDir(stagingDir, finalDir)
             updateState(artifactId, ModelInstallState.Ready(finalDir, isBundled = false, version = targetVersion))
             true
@@ -532,7 +707,9 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         startUrl: String,
         connectTimeout: Int,
         readTimeout: Int,
-        rangeStartBytes: Long = 0L
+        rangeStartBytes: Long = 0L,
+        ifNoneMatch: String? = null,
+        noCache: Boolean = false
     ): HttpURLConnection {
         var currentUrl = startUrl
         for (hop in 0 until MAX_REDIRECTS) {
@@ -542,6 +719,12 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                 instanceFollowRedirects = false
                 requestMethod = "GET"
                 setRequestProperty("User-Agent", "PaySpeak-Android/${BuildConfig.VERSION_NAME}")
+                if (noCache) {
+                    setRequestProperty("Cache-Control", "no-cache")
+                }
+                if (!ifNoneMatch.isNullOrBlank()) {
+                    setRequestProperty("If-None-Match", ifNoneMatch)
+                }
                 if (rangeStartBytes > 0L) {
                     setRequestProperty("Range", "bytes=$rangeStartBytes-")
                 }

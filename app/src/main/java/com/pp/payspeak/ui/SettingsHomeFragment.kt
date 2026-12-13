@@ -176,6 +176,26 @@ class SettingsHomeFragment : Fragment() {
         // 2. PROTECTION & RELIABILITY
         addSectionHeader(getString(R.string.settings_group_protection))
         llMenuContainer.addView(createSectionCard { protCard ->
+            val shopPrefs = com.pp.payspeak.core.shop.ShopTeamPrefs(ctx)
+            val shopPill = when {
+                shopPrefs.isWorkerMode() -> getString(R.string.shop_team_badge_worker)
+                shopPrefs.isOwnerRelayActive() -> getString(R.string.shop_team_badge_live)
+                else -> null
+            }
+            addMenuRow(
+                protCard,
+                iconRes = R.drawable.ic_person,
+                title = getString(R.string.shop_team_title),
+                subtitle = if (shopPrefs.isWorkerMode()) {
+                    shopPrefs.getWorkerLink()?.shopName ?: getString(R.string.shop_team_settings_sub)
+                } else {
+                    getString(R.string.shop_team_settings_sub)
+                },
+                pillText = shopPill,
+                pillIsEmerald = true
+            ) {
+                startActivity(Intent(ctx, ShopTeamActivity::class.java))
+            }
             val allActive = PermissionStatusHelper.allRecommendedGranted(ctx)
             addMenuRow(
                 protCard,
@@ -709,7 +729,20 @@ class SettingsHomeFragment : Fragment() {
             text = getString(R.string.settings_smart_ai_desc)
             textSize = 13f
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
-            setPadding(0, (6 * dp).toInt(), 0, (16 * dp).toInt())
+            setPadding(0, (6 * dp).toInt(), 0, (10 * dp).toInt())
+        })
+        val currentModelVer = ModelDownloadManager.getInstance(ctx)
+            .getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
+            ?.takeIf { it.isNotBlank() }
+            ?: ModelCatalog.nerModel().version
+        com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(ctx)
+        val currentCatalogVer = com.pp.payspeak.core.parser.AppCatalogRegistry.getCatalogVersion()
+        root.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_auto_update_status, currentModelVer, currentCatalogVer)
+            textSize = 12f
+            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
+            setPadding(0, 0, 0, (14 * dp).toInt())
         })
 
         val rowImprove = LinearLayout(ctx).apply {
@@ -758,17 +791,26 @@ class SettingsHomeFragment : Fragment() {
                 isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
                     val dm = ModelDownloadManager.getInstance(ctx)
+                    val catalogUpdated = dm.syncAppsCatalog()
+                    if (catalogUpdated) {
+                        withContext(Dispatchers.IO) {
+                            com.pp.payspeak.core.parser.AppCatalogRegistry.reload(ctx)
+                        }
+                    }
                     val updated = dm.syncOtaModel(ModelCatalog.NER_PAYMENT_ID)
                     if (updated) {
                         withContext(Dispatchers.IO) {
                             OnnxPaymentNerEngine.getInstance(ctx).reload()
                         }
                     }
+                    if (updated || catalogUpdated) {
+                        dm.recordBackgroundSyncSuccess()
+                    }
                     if (isAdded) {
                         isEnabled = true
                         Toast.makeText(
                             ctx,
-                            if (updated) R.string.settings_model_updated_toast else R.string.settings_model_up_to_date_toast,
+                            if (updated || catalogUpdated) R.string.settings_model_updated_toast else R.string.settings_model_up_to_date_toast,
                             Toast.LENGTH_SHORT
                         ).show()
                         rebuildMenu()

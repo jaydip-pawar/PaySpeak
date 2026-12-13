@@ -1,25 +1,28 @@
 package com.pp.payspeak.ui.components
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import android.util.LruCache
 import android.view.View
 import androidx.core.content.res.ResourcesCompat
 import com.pp.payspeak.R
+import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.core.parser.PackageAppMapper
 import com.pp.payspeak.model.PaymentApp
 
 /**
- * Renders the authentic installed Payment App icon via PackageManager when available on the device,
- * and falls back seamlessly to a crisp brand-colored circular vector emblem for Bank SMS or
- * uninstalled apps.
+ * Non-blocking 4-tier payment app & bank icon renderer:
+ * 1. Instant in-memory Bitmap cache (`AppIconCacheManager.getCachedBitmap`)
+ * 2. Async off-main-thread load of authentic `PackageManager` icon or disk-cached notification icon
+ * 3. Instant OTA `AppCatalogRegistry` brand-accurate colored badge + monogram (150+ UPI apps & RBI banks)
+ * 4. Clean emerald `₹` emblem fallback
  */
 class PaymentAppIconView @JvmOverloads constructor(
     context: Context,
@@ -27,12 +30,8 @@ class PaymentAppIconView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    companion object {
-        private val iconCache = LruCache<String, Drawable>(24)
-        private val missCache = HashSet<String>()
-    }
-
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
@@ -40,61 +39,62 @@ class PaymentAppIconView @JvmOverloads constructor(
     }
     private val clipPath = Path()
     private val boundsRect = RectF()
+    private val dstRect = Rect()
 
-    private var appIconDrawable: Drawable? = null
+    private var appIconBitmap: Bitmap? = null
     private var badgeColor: Int = Color.parseColor("#007A53")
     private var badgeLabel: String = "₹"
+    private var bindGeneration: Int = 0
 
-    fun bind(appNameRaw: String, sourcePackage: String = "") {
+    fun bind(
+        appNameRaw: String,
+        sourcePackage: String = "",
+        sourceIdentifier: String = "",
+        rawText: String = ""
+    ) {
+        val gen = ++bindGeneration
         val appEnum = runCatching { PaymentApp.valueOf(appNameRaw.uppercase()) }
             .getOrDefault(PaymentApp.UNKNOWN)
 
-        // 1. Try authentic installed app icon from PackageManager
+        // Never block main thread on disk/PM I/O — read only already-loaded in-memory catalog
+        val brand = AppCatalogRegistry.resolveBrand(
+            context = if (AppCatalogRegistry.isLoaded()) context else null,
+            appNameRaw = appNameRaw,
+            sourcePackage = sourcePackage,
+            sourceIdentifier = sourceIdentifier,
+            rawText = rawText
+        )
+
+        badgeColor = runCatching { Color.parseColor(brand.brandColorHex) }.getOrDefault(Color.parseColor("#007A53"))
+        badgeLabel = brand.monogram
+        bgPaint.color = badgeColor
+
         val pkgCandidates = buildList {
             if (sourcePackage.isNotBlank() && "." in sourcePackage) add(sourcePackage)
-            PackageAppMapper.primaryPackageFor(appEnum)?.let { add(it) }
+            if (brand.matchedPackage.isNotBlank() && "." in brand.matchedPackage && brand.matchedPackage !in this) {
+                add(brand.matchedPackage)
+            }
+            PackageAppMapper.primaryPackageFor(appEnum)?.let { if (it !in this) add(it) }
         }
-        var resolved: Drawable? = null
+
+        // 1. Fast memory-only hit (zero main-thread IPC / disk I/O)
+        var cached: Bitmap? = null
         for (pkg in pkgCandidates) {
-            resolved = loadInstalledIcon(context, pkg)
-            if (resolved != null) break
+            cached = AppIconCacheManager.getCachedBitmap(pkg)
+            if (cached != null) break
         }
-        appIconDrawable = resolved
-
-        // 2. Brand-accurate fallback badge for Bank SMS / uninstalled apps
-        val (bgHex, glyph) = when (appEnum) {
-            PaymentApp.PHONEPE, PaymentApp.PHONEPE_BUSINESS -> "#5B4CE2" to "Pe"
-            PaymentApp.GOOGLE_PAY, PaymentApp.GOOGLE_PAY_BUSINESS -> "#2563EB" to "G"
-            PaymentApp.PAYTM, PaymentApp.PAYTM_BUSINESS -> "#0891B2" to "Pt"
-            PaymentApp.WHATSAPP -> "#10B981" to "WA"
-            PaymentApp.BHARATPE -> "#0D9488" to "Bp"
-            PaymentApp.BHIM -> "#4338CA" to "BH"
-            PaymentApp.AMAZON_PAY -> "#EA580C" to "Az"
-            PaymentApp.CRED -> "#1E293B" to "CR"
-            PaymentApp.SUPER_MONEY -> "#7C3AED" to "SM"
-            PaymentApp.NAVI -> "#16A34A" to "Nv"
-            PaymentApp.MOBIKWIK -> "#0284C7" to "Mk"
-            PaymentApp.SBI_PAY, PaymentApp.HDFC_BANK, PaymentApp.ICICI_IMOBILE,
-            PaymentApp.AXIS_PAY, PaymentApp.KOTAK_BANK, PaymentApp.BANK_SMS,
-            PaymentApp.UNKNOWN -> "#D97706" to "₹"
-            else -> "#007A53" to appEnum.name.take(2)
-        }
-        badgeColor = Color.parseColor(bgHex)
-        badgeLabel = glyph
-        bgPaint.color = badgeColor
+        appIconBitmap = cached
         invalidate()
-    }
 
-    private fun loadInstalledIcon(ctx: Context, pkg: String): Drawable? {
-        iconCache.get(pkg)?.let { return it }
-        if (pkg in missCache) return null
-        val loaded = runCatching { ctx.packageManager.getApplicationIcon(pkg) }.getOrNull()
-        if (loaded != null) {
-            iconCache.put(pkg, loaded)
-        } else {
-            missCache.add(pkg)
+        // 2. If not cached in memory yet, load asynchronously off main thread with bindGeneration guard
+        if (cached == null && pkgCandidates.any { !AppIconCacheManager.isKnownMiss(it) }) {
+            AppIconCacheManager.loadBitmapAsync(context, pkgCandidates) { loaded ->
+                if (loaded != null && bindGeneration == gen) {
+                    appIconBitmap = loaded
+                    invalidate()
+                }
+            }
         }
-        return loaded
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -103,15 +103,15 @@ class PaymentAppIconView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val drawable = appIconDrawable
-        if (drawable != null) {
+        val bmp = appIconBitmap
+        if (bmp != null && !bmp.isRecycled) {
             clipPath.reset()
             boundsRect.set(0f, 0f, w, h)
             clipPath.addOval(boundsRect, Path.Direction.CW)
             val save = canvas.save()
             canvas.clipPath(clipPath)
-            drawable.setBounds(0, 0, width, height)
-            drawable.draw(canvas)
+            dstRect.set(0, 0, width, height)
+            canvas.drawBitmap(bmp, null, dstRect, bmpPaint)
             canvas.restoreToCount(save)
             return
         }
@@ -121,7 +121,7 @@ class PaymentAppIconView @JvmOverloads constructor(
         val r = minOf(w, h) / 2f
         canvas.drawCircle(cx, cy, r, bgPaint)
 
-        textPaint.textSize = r * 0.84f
+        textPaint.textSize = if (badgeLabel.length <= 1) r * 0.92f else r * 0.78f
         val baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
         canvas.drawText(badgeLabel, cx, baseline, textPaint)
     }

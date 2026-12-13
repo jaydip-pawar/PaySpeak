@@ -122,6 +122,20 @@
             android:layout_height="@dimen/button_height"
             android:text="@string/onboarding_continue" />
 
+        <TextView
+            android:id="@+id/btnJoinAsWorkerStart"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_semibold"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:text="@string/lang_join_as_worker_cta"
+            android:textColor="@color/md_theme_secondary"
+            android:textSize="13sp" />
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -13,6 +13,8 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
 
     <!-- Android 11+ package visibility for OemAutoStartHelper & real payment app icons -->
     <queries>
@@ -43,8 +45,45 @@
         <package android:name="com.axis.mobile" />
         <package android:name="com.csam.icici.bank.imobile" />
         <package android:name="com.sbi.lotusintouch" />
+        <package android:name="com.sbi.upi" />
         <package android:name="com.snapwork.hdfc" />
+        <package android:name="com.hdfcbank.payzapp" />
         <package android:name="com.kotak811mobilebankingapp.instantsavings" />
+        <package android:name="com.msf.kbank.mobile" />
+        <package android:name="com.Version1" />
+        <package android:name="com.bankofbaroda.mconnect" />
+        <package android:name="com.canarabank.mobility" />
+        <package android:name="com.infrasoft.uboi" />
+        <package android:name="com.boi.ua.android" />
+        <package android:name="com.IndianBank.IndOASIS" />
+        <package android:name="com.iob.mobile" />
+        <package android:name="com.lcode.ucomobilebanking" />
+        <package android:name="com.kiya.mahamobileplus" />
+        <package android:name="com.centralbank.centmobile" />
+        <package android:name="com.snapwork.IDBI" />
+        <package android:name="com.idfcfirstbank.optimus" />
+        <package android:name="com.indusind.indie" />
+        <package android:name="in.irisbyyes.app" />
+        <package android:name="com.fedmobile" />
+        <package android:name="com.rblbank.mobank" />
+        <package android:name="com.bandhan.mbandhan" />
+        <package android:name="com.ausmallfinancebank.amb" />
+        <package android:name="com.equitas.mobilebanking" />
+        <package android:name="com.ujjivan.mobilebanking" />
+        <package android:name="com.iexceed.appzillon.ippbMB" />
+        <package android:name="com.saraswatbank.retailbanking" />
+        <package android:name="com.nextbillion.groww" />
+        <package android:name="com.vaibhavkalpe.android.khatabook" />
+        <package android:name="org.altruist.BajajExperia" />
+        <package android:name="com.jio.myjio" />
+        <package android:name="com.jio.bapp" />
+        <package android:name="com.bharatpe.merchant" />
+        <package android:name="com.razorpay.payments.app" />
+        <!-- Google Play compliant dynamic discovery of ALL installed UPI apps on the phone -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" />
+        </intent>
         <intent>
             <action android:name="huawei.intent.action.HSM_BOOTAPP_MANAGER" />
         </intent>
@@ -91,20 +130,33 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <activity android:name=".ui.MainActivity" android:exported="true">
+        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="payspeak" android:host="join" />
             </intent-filter>
         </activity>
 
         <activity android:name=".ui.LanguageStartActivity" android:exported="false" />
         <activity android:name=".ui.OnboardingActivity" android:exported="false" />
         <activity android:name=".ui.SetupActivity" android:exported="false" />
+        <activity android:name=".ui.ShopTeamActivity" android:exported="false" />
         <activity android:name=".ui.ProPlanActivity" android:exported="false" />
         <activity android:name=".ui.HelpFaqActivity" android:exported="false" />
         <activity android:name=".ui.ReliabilityGuideActivity" android:exported="false" />
         <activity android:name=".ui.PrivacyTermsActivity" android:exported="false" />
+
+        <service
+            android:name=".services.WorkerOnDutyService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="remoteMessaging" />
 
         <service
             android:name=".services.NotificationListenerServiceImpl"

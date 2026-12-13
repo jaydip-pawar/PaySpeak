@@ -1,0 +1,20 @@
+name = "payspeak-api"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+
+[[r2_buckets]]
+binding = "OTA_BUCKET"
+bucket_name = "payspeak-ota"
+
+[[d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "payspeak-feedback"
+database_id = "561c95b6-dda7-4f34-afa2-1d87ff65f5c3"
+
+[[durable_objects.bindings]]
+name = "SHOP_CHANNEL_DO"
+class_name = "ShopChannelDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ShopChannelDO"]

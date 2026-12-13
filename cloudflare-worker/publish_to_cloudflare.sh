@@ -32,6 +32,11 @@ while IFS= read -r -d '' zip_file; do
   upload_file "$zip_file" "$rel_key"
 done < <(find "$LIVE_DIR" -type f -name '*.zip' -print0 | sort -z)
 
+# Upload lightweight OTA UPI/Bank apps catalog if present
+if [ -f "$LIVE_DIR/apps_catalog.json" ]; then
+  upload_file "$LIVE_DIR/apps_catalog.json" "apps_catalog.json"
+fi
+
 # Upload manifest.json LAST so clients only see artifacts already present in R2
 upload_file "$LIVE_DIR/manifest.json" "manifest.json"
 

@@ -37,6 +37,11 @@ object PermissionStatusHelper {
         OemAutoStartHelper.isGranted(context)
 
     fun allMandatoryGranted(context: Context): Boolean {
+        if (com.pp.payspeak.core.shop.ShopTeamPrefs(context).isWorkerMode()) {
+            // Shop Staff / Worker phones hear Owner alerts directly via PaySpeak relay —
+            // they do NOT need Notification Access or Bank SMS permissions.
+            return isPostNotificationsGranted(context)
+        }
         val oemGranted = if (OemAutoStartHelper.isRequired(context)) {
             isOemAutoStartGranted(context)
         } else {

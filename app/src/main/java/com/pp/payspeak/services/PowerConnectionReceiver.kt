@@ -19,6 +19,8 @@ class PowerConnectionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_POWER_CONNECTED) return
         ServiceWatchdogWorker.schedule(context)
+        ModelSyncWorker.schedulePeriodic(context)
+        ModelSyncWorker.enqueueThrottled(context)
         val nlsEnabled = NotificationManagerCompat
             .getEnabledListenerPackages(context)
             .contains(context.packageName)

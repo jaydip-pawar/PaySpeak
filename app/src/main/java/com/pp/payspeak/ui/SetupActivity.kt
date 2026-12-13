@@ -237,6 +237,36 @@ class SetupActivity : AppCompatActivity() {
             return CardInfo(card, iconFrame, title, desc, button, collapsedSet, expandedSet, grantedSet, isGranted)
         }
 
+        // Worker mode only requires App Notifications (API 33+) — hide Owner-only SMS/Notification Listener cards
+        if (com.pp.payspeak.core.shop.ShopTeamPrefs(this).isWorkerMode()) {
+            findViewById<View>(R.id.cardNotificationAccess).visibility = View.GONE
+            findViewById<View>(R.id.cardAutoStart).visibility = View.GONE
+            findViewById<View>(R.id.cardBackground).visibility = View.GONE
+            findViewById<View>(R.id.cardSmsAccess).visibility = View.GONE
+            val workerCards = mutableListOf<CardInfo>()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                findViewById<ConstraintLayout>(R.id.cardPostNotifications).visibility = View.VISIBLE
+                workerCards.add(
+                    makeCard(R.id.cardPostNotifications, R.id.iconFramePostNotifications,
+                        R.id.tvTitlePostNotifications, R.id.tvBadgePostNotifications,
+                        R.id.ivCheckPostNotifications, R.id.tvDescPostNotifications,
+                        R.id.btnPostNotifications, btnPostNotifications, ::isPostNotificationsGranted)
+                )
+            }
+            cards = workerCards
+            cards.forEachIndexed { index, cardInfo ->
+                cardInfo.card.setOnClickListener {
+                    if (cardInfo.card.tag != "granted") expandCard(index)
+                }
+            }
+            cards.forEach { it.collapsedSet.applyTo(it.card) }
+            if (cards.isNotEmpty()) {
+                cards[0].expandedSet.applyTo(cards[0].card)
+                expandedCardIndex = 0
+            }
+            return
+        }
+
         // Card order: Recommended → Reliability → Optional
         // Recommended tier
         val recommendedCards = mutableListOf(

@@ -229,9 +229,10 @@ class AutoTelemetryCollector(private val appContext: Context) {
             if (event.rawText.isBlank()) return false
             if (event.appName == PaymentApp.WHATSAPP) return false
             return when (event.source) {
-                // Notification detected from a secondary/unmapped TPAP or bank app whose spoken name is unknown
+                // Notification detected from an uncatalogued TPAP or bank app whose brand/name is unknown
                 PaymentSource.NOTIFICATION ->
-                    event.appName == PaymentApp.BANK_SMS || event.appName == PaymentApp.UNKNOWN
+                    (event.appName == PaymentApp.BANK_SMS || event.appName == PaymentApp.UNKNOWN) &&
+                        com.pp.payspeak.core.parser.AppCatalogRegistry.findPackageEntry(event.sourcePackage) == null
                 // Bank SMS parsed cleanly, but neither DLT sender ID nor body matches our known bank roster
                 PaymentSource.SMS ->
                     !isRecognizedBankSms(event.sourceIdentifier, event.rawText)

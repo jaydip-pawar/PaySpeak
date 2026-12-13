@@ -58,8 +58,18 @@ class PaymentHistoryAdapter(
         fun bind(payment: AnnouncedPayment) {
             val ctx = itemView.context
             val isDebit = payment.resolvedType() == TransactionType.DEBIT
-            val appLabel = if (payment.appName.isBlank() || payment.appName.equals("UNKNOWN", true) || payment.appName.equals("BANK_SMS", true)) {
-                bankSmsLabel
+            val isGenericBank = payment.appName.isBlank() ||
+                payment.appName.equals("UNKNOWN", true) ||
+                payment.appName.equals("BANK_SMS", true)
+            val appLabel = if (isGenericBank) {
+                com.pp.payspeak.core.parser.AppCatalogRegistry.resolveBrand(
+                    context = if (com.pp.payspeak.core.parser.AppCatalogRegistry.isLoaded()) ctx else null,
+                    appNameRaw = payment.appName,
+                    sourcePackage = payment.sourcePackage,
+                    sourceIdentifier = payment.sourceIdentifier,
+                    rawText = payment.rawText,
+                    fallbackBankLabel = bankSmsLabel
+                ).displayName
             } else {
                 enLangManager.getAppNameInCurrentLanguage(payment.appName)
             }
@@ -67,7 +77,12 @@ class PaymentHistoryAdapter(
                 ?: appLabel.ifBlank { bankTransferLabel }
             val timeLabel = CurrencyFormatter.formatTimestamp(payment.timestamp, labels = timeLabels)
 
-            ivAppIcon.bind(payment.appName, payment.sourcePackage)
+            ivAppIcon.bind(
+                appNameRaw = payment.appName,
+                sourcePackage = payment.sourcePackage,
+                sourceIdentifier = payment.sourceIdentifier,
+                rawText = payment.rawText
+            )
             tvSender.text = senderLabel
             tvMeta.text = "$appLabel · $timeLabel"
 

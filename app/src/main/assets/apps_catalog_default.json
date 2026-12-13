@@ -1,0 +1,1895 @@
+{
+  "version": "v1",
+  "updated_at": "2026-12-13",
+  "packages": {
+    "com.phonepe.app": {
+      "name": "PhonePe",
+      "color": "#5B4CE2",
+      "mono": "Pe",
+      "category": "UPI"
+    },
+    "com.phonepe.app.business": {
+      "name": "PhonePe Business",
+      "color": "#5B4CE2",
+      "mono": "Pe",
+      "category": "MERCHANT"
+    },
+    "com.phonepe.business": {
+      "name": "PhonePe Business",
+      "color": "#5B4CE2",
+      "mono": "Pe",
+      "category": "MERCHANT"
+    },
+    "com.google.android.apps.nbu.paisa.user": {
+      "name": "Google Pay",
+      "color": "#2563EB",
+      "mono": "G",
+      "category": "UPI"
+    },
+    "com.google.android.apps.nbu.paisa.merchant": {
+      "name": "Google Pay Business",
+      "color": "#1D4ED8",
+      "mono": "GB",
+      "category": "MERCHANT"
+    },
+    "net.one97.paytm": {
+      "name": "Paytm",
+      "color": "#0891B2",
+      "mono": "Pt",
+      "category": "UPI"
+    },
+    "net.one97.paytm.merchant": {
+      "name": "Paytm for Business",
+      "color": "#0369A1",
+      "mono": "PB",
+      "category": "MERCHANT"
+    },
+    "com.paytm.business": {
+      "name": "Paytm for Business",
+      "color": "#0369A1",
+      "mono": "PB",
+      "category": "MERCHANT"
+    },
+    "com.paytm": {
+      "name": "Paytm",
+      "color": "#0891B2",
+      "mono": "Pt",
+      "category": "UPI"
+    },
+    "com.bharatpe.app": {
+      "name": "BharatPe",
+      "color": "#0D9488",
+      "mono": "Bp",
+      "category": "MERCHANT"
+    },
+    "com.bharatpe.merchant": {
+      "name": "BharatPe Merchant",
+      "color": "#0D9488",
+      "mono": "Bp",
+      "category": "MERCHANT"
+    },
+    "com.postpe.app": {
+      "name": "PostPe",
+      "color": "#0F766E",
+      "mono": "Pp",
+      "category": "UPI"
+    },
+    "in.org.npci.upiapp": {
+      "name": "BHIM",
+      "color": "#4338CA",
+      "mono": "BH",
+      "category": "UPI"
+    },
+    "money.super.payments": {
+      "name": "super.money",
+      "color": "#7C3AED",
+      "mono": "SM",
+      "category": "UPI"
+    },
+    "com.dreamplug.androidapp": {
+      "name": "CRED",
+      "color": "#1E293B",
+      "mono": "CR",
+      "category": "UPI"
+    },
+    "com.cred.android": {
+      "name": "CRED",
+      "color": "#1E293B",
+      "mono": "CR",
+      "category": "UPI"
+    },
+    "in.amazon.mShop.android.shopping": {
+      "name": "Amazon Pay",
+      "color": "#EA580C",
+      "mono": "Az",
+      "category": "UPI"
+    },
+    "money.jupiter": {
+      "name": "Jupiter",
+      "color": "#EF4444",
+      "mono": "Ju",
+      "category": "UPI"
+    },
+    "com.epifi.paisa": {
+      "name": "Fi Money",
+      "color": "#0D9488",
+      "mono": "Fi",
+      "category": "UPI"
+    },
+    "in.gokiwi.kiwitpap": {
+      "name": "Kiwi",
+      "color": "#65A30D",
+      "mono": "Kw",
+      "category": "UPI"
+    },
+    "indwin.c3.shareapp": {
+      "name": "Slice",
+      "color": "#7E22CE",
+      "mono": "Sl",
+      "category": "UPI"
+    },
+    "com.tatadigital.tcp": {
+      "name": "Tata Neu",
+      "color": "#6D28D9",
+      "mono": "TN",
+      "category": "UPI"
+    },
+    "com.mobikwik_new": {
+      "name": "MobiKwik",
+      "color": "#0284C7",
+      "mono": "Mk",
+      "category": "UPI"
+    },
+    "com.freecharge.android": {
+      "name": "Freecharge",
+      "color": "#EA580C",
+      "mono": "Fc",
+      "category": "UPI"
+    },
+    "com.myairtelapp": {
+      "name": "Airtel Thanks",
+      "color": "#DC2626",
+      "mono": "Ai",
+      "category": "UPI"
+    },
+    "com.airtel.merchant": {
+      "name": "Airtel Merchant",
+      "color": "#DC2626",
+      "mono": "AM",
+      "category": "MERCHANT"
+    },
+    "com.whatsapp": {
+      "name": "WhatsApp",
+      "color": "#10B981",
+      "mono": "WA",
+      "category": "UPI"
+    },
+    "com.whatsapp.w4b": {
+      "name": "WhatsApp Business",
+      "color": "#059669",
+      "mono": "WB",
+      "category": "MERCHANT"
+    },
+    "com.fampay.in": {
+      "name": "FamPay",
+      "color": "#D97706",
+      "mono": "Fm",
+      "category": "UPI"
+    },
+    "com.naviapp": {
+      "name": "Navi UPI",
+      "color": "#16A34A",
+      "mono": "Nv",
+      "category": "UPI"
+    },
+    "com.navi.": {
+      "name": "Navi UPI",
+      "color": "#16A34A",
+      "mono": "Nv",
+      "category": "UPI"
+    },
+    "com.nextbillion.groww": {
+      "name": "Groww UPI",
+      "color": "#00B386",
+      "mono": "Gr",
+      "category": "UPI"
+    },
+    "com.popclub.android": {
+      "name": "POP UPI",
+      "color": "#F97316",
+      "mono": "PO",
+      "category": "UPI"
+    },
+    "org.altruist.BajajExperia": {
+      "name": "Bajaj Pay",
+      "color": "#0066B3",
+      "mono": "Bj",
+      "category": "UPI"
+    },
+    "in.bajajfinservmarkets.app": {
+      "name": "Bajaj Markets",
+      "color": "#0066B3",
+      "mono": "BM",
+      "category": "UPI"
+    },
+    "com.jio.myjio": {
+      "name": "JioPay",
+      "color": "#0F3CC9",
+      "mono": "Ji",
+      "category": "UPI"
+    },
+    "com.jio.bapp": {
+      "name": "JioPay Business",
+      "color": "#0F3CC9",
+      "mono": "JB",
+      "category": "MERCHANT"
+    },
+    "com.jio.jfs": {
+      "name": "JioFinance",
+      "color": "#0F3CC9",
+      "mono": "JF",
+      "category": "UPI"
+    },
+    "com.jio.jiomoney": {
+      "name": "JioMoney",
+      "color": "#0F3CC9",
+      "mono": "JM",
+      "category": "UPI"
+    },
+    "com.samsung.android.spay": {
+      "name": "Samsung Wallet",
+      "color": "#1E40AF",
+      "mono": "SW",
+      "category": "UPI"
+    },
+    "com.flipkart.android": {
+      "name": "Flipkart UPI",
+      "color": "#2563EB",
+      "mono": "Fk",
+      "category": "UPI"
+    },
+    "com.shriram.one": {
+      "name": "Shriram One",
+      "color": "#B45309",
+      "mono": "SO",
+      "category": "UPI"
+    },
+    "com.svs.shriramcity": {
+      "name": "Shriram Finance",
+      "color": "#B45309",
+      "mono": "SF",
+      "category": "UPI"
+    },
+    "com.whizdm.moneyview.loans": {
+      "name": "MoneyView",
+      "color": "#15803D",
+      "mono": "MV",
+      "category": "UPI"
+    },
+    "com.kreditpe.android.app": {
+      "name": "Kredit.pe",
+      "color": "#4F46E5",
+      "mono": "Kp",
+      "category": "UPI"
+    },
+    "com.moneytap.bnpl.app": {
+      "name": "Freo Pay",
+      "color": "#0D9488",
+      "mono": "Fr",
+      "category": "UPI"
+    },
+    "com.moneytap.credit.card.app": {
+      "name": "Freo",
+      "color": "#0D9488",
+      "mono": "Fr",
+      "category": "UPI"
+    },
+    "com.salaryse.android": {
+      "name": "SalarySe",
+      "color": "#2563EB",
+      "mono": "SS",
+      "category": "UPI"
+    },
+    "com.yield.curie_money": {
+      "name": "Curie Money",
+      "color": "#7C3AED",
+      "mono": "Cu",
+      "category": "UPI"
+    },
+    "in.magnetapp": {
+      "name": "ZET UPI",
+      "color": "#1D4ED8",
+      "mono": "ZT",
+      "category": "UPI"
+    },
+    "cards.scapia.android": {
+      "name": "Scapia",
+      "color": "#EA580C",
+      "mono": "Sc",
+      "category": "UPI"
+    },
+    "com.snapmint.customerapp": {
+      "name": "Snapmint",
+      "color": "#0891B2",
+      "mono": "Sn",
+      "category": "UPI"
+    },
+    "com.lxme": {
+      "name": "Lxme",
+      "color": "#DB2777",
+      "mono": "Lx",
+      "category": "UPI"
+    },
+    "com.eroute.omnicard": {
+      "name": "OmniCard",
+      "color": "#334155",
+      "mono": "Om",
+      "category": "UPI"
+    },
+    "com.mswipe.mswipeppiwallet": {
+      "name": "CTRLPay",
+      "color": "#0284C7",
+      "mono": "CT",
+      "category": "MERCHANT"
+    },
+    "com.paypointz.wallet": {
+      "name": "DigiKhata",
+      "color": "#059669",
+      "mono": "DK",
+      "category": "MERCHANT"
+    },
+    "com.npst.timepay.society": {
+      "name": "TimePay",
+      "color": "#2563EB",
+      "mono": "TP",
+      "category": "UPI"
+    },
+    "com.indmoney": {
+      "name": "INDmoney",
+      "color": "#0EA5E9",
+      "mono": "IN",
+      "category": "UPI"
+    },
+    "com.fpl.onecard": {
+      "name": "OneCard",
+      "color": "#111827",
+      "mono": "OC",
+      "category": "UPI"
+    },
+    "com.goniyo.app": {
+      "name": "Niyo Global",
+      "color": "#1D4ED8",
+      "mono": "Ny",
+      "category": "UPI"
+    },
+    "com.herofincorp.customerapp": {
+      "name": "Hero FinCorp",
+      "color": "#DC2626",
+      "mono": "HF",
+      "category": "UPI"
+    },
+    "com.cheq.retail": {
+      "name": "CheQ",
+      "color": "#0F172A",
+      "mono": "CQ",
+      "category": "UPI"
+    },
+    "in.zagg.money": {
+      "name": "Rio UPI",
+      "color": "#7C3AED",
+      "mono": "Ri",
+      "category": "UPI"
+    },
+    "com.vaibhavkalpe.android.khatabook": {
+      "name": "Khatabook",
+      "color": "#DC2626",
+      "mono": "KB",
+      "category": "MERCHANT"
+    },
+    "com.razorpay.payments.app": {
+      "name": "Razorpay",
+      "color": "#1D4ED8",
+      "mono": "Rz",
+      "category": "MERCHANT"
+    },
+    "co.tide.tideplatform.in": {
+      "name": "Tide India",
+      "color": "#1E40AF",
+      "mono": "Td",
+      "category": "MERCHANT"
+    },
+    "com.pinelabs.fave": {
+      "name": "Pine Labs Fave",
+      "color": "#DB2777",
+      "mono": "Fv",
+      "category": "MERCHANT"
+    },
+    "com.ultracash.payment.customer": {
+      "name": "Ultracash",
+      "color": "#0891B2",
+      "mono": "UC",
+      "category": "UPI"
+    },
+    "com.atyati.tvamapp": {
+      "name": "Tvam",
+      "color": "#0F766E",
+      "mono": "Tv",
+      "category": "UPI"
+    },
+    "ai.wizely.android": {
+      "name": "Wizely",
+      "color": "#4F46E5",
+      "mono": "Wz",
+      "category": "UPI"
+    },
+    "com.payu.biz": {
+      "name": "PayU Business",
+      "color": "#15803D",
+      "mono": "PU",
+      "category": "MERCHANT"
+    },
+    "com.cashfree.merchant": {
+      "name": "Cashfree",
+      "color": "#6D28D9",
+      "mono": "CF",
+      "category": "MERCHANT"
+    },
+    "com.instamojo.app": {
+      "name": "Instamojo",
+      "color": "#4F46E5",
+      "mono": "IM",
+      "category": "MERCHANT"
+    },
+    "in.okcredit.merchant": {
+      "name": "OkCredit",
+      "color": "#16A34A",
+      "mono": "Ok",
+      "category": "MERCHANT"
+    },
+    "com.sbi.upi": {
+      "name": "BHIM SBI Pay",
+      "color": "#1D4ED8",
+      "mono": "SB",
+      "category": "BANK"
+    },
+    "com.sbi.lotusintouch": {
+      "name": "YONO SBI",
+      "color": "#1D4ED8",
+      "mono": "SB",
+      "category": "BANK"
+    },
+    "com.sbi.SBIFreedomPlus": {
+      "name": "YONO Lite SBI",
+      "color": "#1D4ED8",
+      "mono": "SB",
+      "category": "BANK"
+    },
+    "com.sbi.yono": {
+      "name": "YONO SBI",
+      "color": "#1D4ED8",
+      "mono": "SB",
+      "category": "BANK"
+    },
+    "com.Version1": {
+      "name": "PNB ONE",
+      "color": "#8E1B3A",
+      "mono": "PN",
+      "category": "BANK"
+    },
+    "com.fss.pnbpsp": {
+      "name": "BHIM PNB",
+      "color": "#8E1B3A",
+      "mono": "PN",
+      "category": "BANK"
+    },
+    "com.mgs.pnbupi": {
+      "name": "PNB UPI",
+      "color": "#8E1B3A",
+      "mono": "PN",
+      "category": "BANK"
+    },
+    "com.bob.fe": {
+      "name": "Bank of Baroda",
+      "color": "#EA580C",
+      "mono": "BB",
+      "category": "BANK"
+    },
+    "com.bankofbaroda.mconnect": {
+      "name": "bob World",
+      "color": "#EA580C",
+      "mono": "BB",
+      "category": "BANK"
+    },
+    "com.bankofbaroda.upi": {
+      "name": "BHIM Baroda Pay",
+      "color": "#EA580C",
+      "mono": "BB",
+      "category": "BANK"
+    },
+    "com.canarabank.mobility": {
+      "name": "Canara ai1",
+      "color": "#0284C7",
+      "mono": "CN",
+      "category": "BANK"
+    },
+    "com.infrasoft.uboi": {
+      "name": "Union Vyom",
+      "color": "#1E40AF",
+      "mono": "UB",
+      "category": "BANK"
+    },
+    "com.boi.ua.android": {
+      "name": "BOI Mobile",
+      "color": "#1D4ED8",
+      "mono": "BI",
+      "category": "BANK"
+    },
+    "com.fss.boipsp": {
+      "name": "BHIM BOI UPI",
+      "color": "#1D4ED8",
+      "mono": "BI",
+      "category": "BANK"
+    },
+    "com.IndianBank.IndOASIS": {
+      "name": "Indian Bank",
+      "color": "#1E3A8A",
+      "mono": "IB",
+      "category": "BANK"
+    },
+    "com.iob.mobile": {
+      "name": "IOB Mobile",
+      "color": "#0369A1",
+      "mono": "IO",
+      "category": "BANK"
+    },
+    "com.euronet.iobupi": {
+      "name": "BHIM IOB",
+      "color": "#0369A1",
+      "mono": "IO",
+      "category": "BANK"
+    },
+    "com.lcode.ucomobilebanking": {
+      "name": "UCO mBanking",
+      "color": "#0284C7",
+      "mono": "UC",
+      "category": "BANK"
+    },
+    "com.lcode.ucoupi": {
+      "name": "BHIM UCO",
+      "color": "#0284C7",
+      "mono": "UC",
+      "category": "BANK"
+    },
+    "com.kiya.mahamobileplus": {
+      "name": "Bank of Maharashtra",
+      "color": "#0369A1",
+      "mono": "BM",
+      "category": "BANK"
+    },
+    "com.centralbank.centmobile": {
+      "name": "Central Bank",
+      "color": "#1E40AF",
+      "mono": "CB",
+      "category": "BANK"
+    },
+    "com.infrasofttech.CentralBank": {
+      "name": "Central Bank",
+      "color": "#1E40AF",
+      "mono": "CB",
+      "category": "BANK"
+    },
+    "com.psb.unic": {
+      "name": "Punjab & Sind Bank",
+      "color": "#15803D",
+      "mono": "PS",
+      "category": "BANK"
+    },
+    "com.snapwork.hdfc": {
+      "name": "HDFC Bank",
+      "color": "#004C8F",
+      "mono": "HD",
+      "category": "BANK"
+    },
+    "com.hdfcbank.payzapp": {
+      "name": "HDFC PayZapp",
+      "color": "#004C8F",
+      "mono": "PZ",
+      "category": "UPI"
+    },
+    "com.enstage.wibmo.hdfc": {
+      "name": "HDFC PayZapp",
+      "color": "#004C8F",
+      "mono": "PZ",
+      "category": "UPI"
+    },
+    "com.hdfcbank.smarthubvyapar": {
+      "name": "HDFC SmartHub",
+      "color": "#004C8F",
+      "mono": "HS",
+      "category": "MERCHANT"
+    },
+    "com.hdfc.smartHubVyapar": {
+      "name": "HDFC SmartHub",
+      "color": "#004C8F",
+      "mono": "HS",
+      "category": "MERCHANT"
+    },
+    "com.csam.icici.bank.imobile": {
+      "name": "ICICI iMobile",
+      "color": "#EA580C",
+      "mono": "IC",
+      "category": "BANK"
+    },
+    "com.icicibank.pockets": {
+      "name": "ICICI Pockets",
+      "color": "#EA580C",
+      "mono": "IP",
+      "category": "UPI"
+    },
+    "com.icicibank.eazypay": {
+      "name": "ICICI Eazypay",
+      "color": "#EA580C",
+      "mono": "EZ",
+      "category": "MERCHANT"
+    },
+    "com.icicibank.instabiz": {
+      "name": "ICICI InstaBIZ",
+      "color": "#C2410C",
+      "mono": "IZ",
+      "category": "MERCHANT"
+    },
+    "com.upi.axispay": {
+      "name": "BHIM Axis Pay",
+      "color": "#97144D",
+      "mono": "AX",
+      "category": "BANK"
+    },
+    "com.axis.mobile": {
+      "name": "Axis Mobile",
+      "color": "#97144D",
+      "mono": "AX",
+      "category": "BANK"
+    },
+    "com.msf.kbank.mobile": {
+      "name": "Kotak Bank",
+      "color": "#DC2626",
+      "mono": "KT",
+      "category": "BANK"
+    },
+    "com.kotak811mobilebankingapp.instantsavings": {
+      "name": "Kotak 811",
+      "color": "#DC2626",
+      "mono": "K8",
+      "category": "BANK"
+    },
+    "com.olive.kotak.upi": {
+      "name": "Kotak UPI",
+      "color": "#DC2626",
+      "mono": "KT",
+      "category": "BANK"
+    },
+    "com.idfcfirstbank.optimus": {
+      "name": "IDFC FIRST",
+      "color": "#9B1C1C",
+      "mono": "ID",
+      "category": "BANK"
+    },
+    "com.fss.idfcpsp": {
+      "name": "BHIM IDFC",
+      "color": "#9B1C1C",
+      "mono": "ID",
+      "category": "BANK"
+    },
+    "com.snapwork.IDBI": {
+      "name": "IDBI Bank",
+      "color": "#007A53",
+      "mono": "IB",
+      "category": "BANK"
+    },
+    "com.indusind.indie": {
+      "name": "IndusInd INDIE",
+      "color": "#991B1B",
+      "mono": "II",
+      "category": "BANK"
+    },
+    "com.fss.indus": {
+      "name": "IndusMobile",
+      "color": "#991B1B",
+      "mono": "II",
+      "category": "BANK"
+    },
+    "com.mgs.induspsp": {
+      "name": "BHIM IndusPay",
+      "color": "#991B1B",
+      "mono": "II",
+      "category": "BANK"
+    },
+    "in.irisbyyes.app": {
+      "name": "YES Bank IRIS",
+      "color": "#1D4ED8",
+      "mono": "YB",
+      "category": "BANK"
+    },
+    "com.YesBank": {
+      "name": "YES Bank",
+      "color": "#1D4ED8",
+      "mono": "YB",
+      "category": "BANK"
+    },
+    "com.mgs.yesmerchantnative.prod": {
+      "name": "YES Merchant",
+      "color": "#1D4ED8",
+      "mono": "YM",
+      "category": "MERCHANT"
+    },
+    "com.fedmobile": {
+      "name": "Federal Bank",
+      "color": "#1E3A8A",
+      "mono": "FB",
+      "category": "BANK"
+    },
+    "com.upi.federalbank.org.lotza": {
+      "name": "Federal Lotza",
+      "color": "#1E3A8A",
+      "mono": "FB",
+      "category": "BANK"
+    },
+    "com.rblbank.mobank": {
+      "name": "RBL Bank",
+      "color": "#1D4ED8",
+      "mono": "RB",
+      "category": "BANK"
+    },
+    "com.bandhan.mbandhan": {
+      "name": "Bandhan Bank",
+      "color": "#1E40AF",
+      "mono": "BD",
+      "category": "BANK"
+    },
+    "com.SIBMobile": {
+      "name": "South Indian Bank",
+      "color": "#B91C1C",
+      "mono": "SI",
+      "category": "BANK"
+    },
+    "com.southindianbank.mbanking": {
+      "name": "South Indian Bank",
+      "color": "#B91C1C",
+      "mono": "SI",
+      "category": "BANK"
+    },
+    "com.karnatakabank.kblplus": {
+      "name": "Karnataka Bank",
+      "color": "#6B21A8",
+      "mono": "KB",
+      "category": "BANK"
+    },
+    "com.kvb.dlite": {
+      "name": "Karur Vysya Bank",
+      "color": "#15803D",
+      "mono": "KV",
+      "category": "BANK"
+    },
+    "com.kvb.mobilebanking": {
+      "name": "Karur Vysya Bank",
+      "color": "#15803D",
+      "mono": "KV",
+      "category": "BANK"
+    },
+    "com.mycompany.kvb": {
+      "name": "KVB UPI",
+      "color": "#15803D",
+      "mono": "KV",
+      "category": "BANK"
+    },
+    "com.cityunionbank.mobile": {
+      "name": "City Union Bank",
+      "color": "#1E3A8A",
+      "mono": "CU",
+      "category": "BANK"
+    },
+    "com.cub.corporate": {
+      "name": "City Union Bank",
+      "color": "#1E3A8A",
+      "mono": "CU",
+      "category": "BANK"
+    },
+    "com.lcode.csbupi": {
+      "name": "CSB Bank",
+      "color": "#EA580C",
+      "mono": "CS",
+      "category": "BANK"
+    },
+    "com.olive.dcb.upi": {
+      "name": "DCB Bank",
+      "color": "#0066B3",
+      "mono": "DC",
+      "category": "BANK"
+    },
+    "com.tmb.mbank": {
+      "name": "TMB Bank",
+      "color": "#7E22CE",
+      "mono": "TM",
+      "category": "BANK"
+    },
+    "com.dhanlaxmi.dhanmob": {
+      "name": "Dhanlaxmi Bank",
+      "color": "#15803D",
+      "mono": "DL",
+      "category": "BANK"
+    },
+    "com.lcode.jkbmpay": {
+      "name": "J&K Bank",
+      "color": "#15803D",
+      "mono": "JK",
+      "category": "BANK"
+    },
+    "com.fss.jnkpsp": {
+      "name": "J&K Bank UPI",
+      "color": "#15803D",
+      "mono": "JK",
+      "category": "BANK"
+    },
+    "com.ausmallfinancebank.amb": {
+      "name": "AU 0101",
+      "color": "#6B21A8",
+      "mono": "AU",
+      "category": "BANK"
+    },
+    "com.equitas.mobilebanking": {
+      "name": "Equitas Bank",
+      "color": "#1E3A8A",
+      "mono": "EQ",
+      "category": "BANK"
+    },
+    "com.equitas.elevate": {
+      "name": "Equitas Bank",
+      "color": "#1E3A8A",
+      "mono": "EQ",
+      "category": "BANK"
+    },
+    "com.ujjivan.mobilebanking": {
+      "name": "Ujjivan Bank",
+      "color": "#0F766E",
+      "mono": "UJ",
+      "category": "BANK"
+    },
+    "com.esaf.mobileBanking": {
+      "name": "ESAF Bank",
+      "color": "#991B1B",
+      "mono": "ES",
+      "category": "BANK"
+    },
+    "com.jana.mobilebanking": {
+      "name": "Jana Bank",
+      "color": "#1E40AF",
+      "mono": "JN",
+      "category": "BANK"
+    },
+    "com.utkarsh.mobile": {
+      "name": "Utkarsh Bank",
+      "color": "#4338CA",
+      "mono": "UT",
+      "category": "BANK"
+    },
+    "com.suryoday.MB": {
+      "name": "Suryoday Bank",
+      "color": "#EA580C",
+      "mono": "SY",
+      "category": "BANK"
+    },
+    "com.unity.bank": {
+      "name": "Unity Bank",
+      "color": "#0D9488",
+      "mono": "UN",
+      "category": "BANK"
+    },
+    "com.capitalbank.mobile": {
+      "name": "Capital Bank",
+      "color": "#1E3A8A",
+      "mono": "CP",
+      "category": "BANK"
+    },
+    "com.shivalik.mobile": {
+      "name": "Shivalik Bank",
+      "color": "#B45309",
+      "mono": "SH",
+      "category": "BANK"
+    },
+    "com.iexceed.appzillon.ippbMB": {
+      "name": "IPPB Mobile",
+      "color": "#991B1B",
+      "mono": "IP",
+      "category": "BANK"
+    },
+    "com.fss.ippbpsp": {
+      "name": "DakPay",
+      "color": "#991B1B",
+      "mono": "DP",
+      "category": "UPI"
+    },
+    "com.finopaytech.bpayfino": {
+      "name": "FinoPay",
+      "color": "#1D4ED8",
+      "mono": "FP",
+      "category": "BANK"
+    },
+    "com.nsdl.mbank": {
+      "name": "NSDL Jiffy",
+      "color": "#1E3A8A",
+      "mono": "NS",
+      "category": "BANK"
+    },
+    "com.dbs.in.digitalbank": {
+      "name": "DBS digibank",
+      "color": "#DC2626",
+      "mono": "DB",
+      "category": "BANK"
+    },
+    "com.sc.mobile.in": {
+      "name": "Standard Chartered",
+      "color": "#047857",
+      "mono": "SC",
+      "category": "BANK"
+    },
+    "in.hsbc.hsbcindia": {
+      "name": "HSBC India",
+      "color": "#DC2626",
+      "mono": "HS",
+      "category": "BANK"
+    },
+    "com.db.mybankindia": {
+      "name": "Deutsche Bank",
+      "color": "#1E3A8A",
+      "mono": "DE",
+      "category": "BANK"
+    },
+    "com.saraswatbank.retailbanking": {
+      "name": "Saraswat Bank",
+      "color": "#EA580C",
+      "mono": "SW",
+      "category": "BANK"
+    },
+    "com.cosmos.mobilebanking": {
+      "name": "Cosmos Bank",
+      "color": "#1D4ED8",
+      "mono": "CM",
+      "category": "BANK"
+    },
+    "com.svcmobile.main": {
+      "name": "SVC Bank",
+      "color": "#0369A1",
+      "mono": "SV",
+      "category": "BANK"
+    },
+    "com.tjsb.smart": {
+      "name": "TJSB Bank",
+      "color": "#B91C1C",
+      "mono": "TJ",
+      "category": "BANK"
+    },
+    "com.abhyudayabank.mobile": {
+      "name": "Abhyudaya Bank",
+      "color": "#0F766E",
+      "mono": "AB",
+      "category": "BANK"
+    },
+    "com.nkgsb.quickmobil": {
+      "name": "NKGSB Bank",
+      "color": "#4338CA",
+      "mono": "NK",
+      "category": "BANK"
+    },
+    "io.ionic.Mehsana": {
+      "name": "Mehsana Bank",
+      "color": "#0284C7",
+      "mono": "MB",
+      "category": "BANK"
+    }
+  },
+  "banks": [
+    {
+      "id": "sbi",
+      "name": "State Bank of India",
+      "short": "SBI",
+      "color": "#1D4ED8",
+      "mono": "SB",
+      "codes": [
+        "sbi",
+        "sbiinb",
+        "sbiupi",
+        "sbibnk",
+        "sbipsg",
+        "sbicrd",
+        "cbsbi",
+        "yonosbi"
+      ]
+    },
+    {
+      "id": "hdfc",
+      "name": "HDFC Bank",
+      "short": "HDFC Bank",
+      "color": "#004C8F",
+      "mono": "HD",
+      "codes": [
+        "hdfc",
+        "hdfcbk",
+        "hdfcbn",
+        "hdfcupi",
+        "payzpp"
+      ]
+    },
+    {
+      "id": "icici",
+      "name": "ICICI Bank",
+      "short": "ICICI Bank",
+      "color": "#EA580C",
+      "mono": "IC",
+      "codes": [
+        "icici",
+        "icicib",
+        "icicbk",
+        "iciciu",
+        "imobil"
+      ]
+    },
+    {
+      "id": "axis",
+      "name": "Axis Bank",
+      "short": "Axis Bank",
+      "color": "#97144D",
+      "mono": "AX",
+      "codes": [
+        "axis",
+        "axisbk",
+        "axisms",
+        "axsupi"
+      ]
+    },
+    {
+      "id": "kotak",
+      "name": "Kotak Mahindra Bank",
+      "short": "Kotak Bank",
+      "color": "#DC2626",
+      "mono": "KT",
+      "codes": [
+        "kotak",
+        "kotakb",
+        "ktkbnk",
+        "ktk811"
+      ]
+    },
+    {
+      "id": "pnb",
+      "name": "Punjab National Bank",
+      "short": "PNB",
+      "color": "#8E1B3A",
+      "mono": "PN",
+      "codes": [
+        "pnb",
+        "pnbsms",
+        "pnbank",
+        "pnbupi",
+        "pnbone"
+      ]
+    },
+    {
+      "id": "bob",
+      "name": "Bank of Baroda",
+      "short": "Bank of Baroda",
+      "color": "#EA580C",
+      "mono": "BB",
+      "codes": [
+        "bob",
+        "bobtx",
+        "bobsms",
+        "bobbnk",
+        "baroda",
+        "bobupi"
+      ]
+    },
+    {
+      "id": "canara",
+      "name": "Canara Bank",
+      "short": "Canara Bank",
+      "color": "#0284C7",
+      "mono": "CN",
+      "codes": [
+        "canara",
+        "canbnk",
+        "cnrbnk",
+        "cnrupi"
+      ]
+    },
+    {
+      "id": "union",
+      "name": "Union Bank of India",
+      "short": "Union Bank",
+      "color": "#1E40AF",
+      "mono": "UB",
+      "codes": [
+        "union",
+        "unionb",
+        "uboi",
+        "ubisms",
+        "ubibnk"
+      ]
+    },
+    {
+      "id": "boi",
+      "name": "Bank of India",
+      "short": "Bank of India",
+      "color": "#1D4ED8",
+      "mono": "BI",
+      "codes": [
+        "boi",
+        "boisms",
+        "boibnk",
+        "boiind",
+        "boiupi"
+      ]
+    },
+    {
+      "id": "indian",
+      "name": "Indian Bank",
+      "short": "Indian Bank",
+      "color": "#1E3A8A",
+      "mono": "IB",
+      "codes": [
+        "indbnk",
+        "indian",
+        "indb",
+        "indoas"
+      ]
+    },
+    {
+      "id": "iob",
+      "name": "Indian Overseas Bank",
+      "short": "IOB",
+      "color": "#0369A1",
+      "mono": "IO",
+      "codes": [
+        "iob",
+        "iobbnk",
+        "iobchn",
+        "iobsms"
+      ]
+    },
+    {
+      "id": "uco",
+      "name": "UCO Bank",
+      "short": "UCO Bank",
+      "color": "#0284C7",
+      "mono": "UC",
+      "codes": [
+        "uco",
+        "ucobnk",
+        "ucosms",
+        "ucoupi"
+      ]
+    },
+    {
+      "id": "cbi",
+      "name": "Central Bank of India",
+      "short": "Central Bank",
+      "color": "#1E40AF",
+      "mono": "CB",
+      "codes": [
+        "centbk",
+        "cbisms",
+        "cbiupi",
+        "centralbank"
+      ]
+    },
+    {
+      "id": "bom",
+      "name": "Bank of Maharashtra",
+      "short": "Bank of Maharashtra",
+      "color": "#0369A1",
+      "mono": "BM",
+      "codes": [
+        "mahb",
+        "mahabk",
+        "mahsms",
+        "bomupi"
+      ]
+    },
+    {
+      "id": "psb",
+      "name": "Punjab & Sind Bank",
+      "short": "Punjab & Sind",
+      "color": "#15803D",
+      "mono": "PS",
+      "codes": [
+        "psbank",
+        "psbbnk",
+        "psbsms"
+      ]
+    },
+    {
+      "id": "idbi",
+      "name": "IDBI Bank",
+      "short": "IDBI Bank",
+      "color": "#007A53",
+      "mono": "ID",
+      "codes": [
+        "idbi",
+        "idbibk",
+        "idbisms",
+        "idbiup"
+      ]
+    },
+    {
+      "id": "idfc",
+      "name": "IDFC FIRST Bank",
+      "short": "IDFC FIRST",
+      "color": "#9B1C1C",
+      "mono": "IF",
+      "codes": [
+        "idfc",
+        "idfcfb",
+        "idfcbk",
+        "idfcsms"
+      ]
+    },
+    {
+      "id": "indusind",
+      "name": "IndusInd Bank",
+      "short": "IndusInd Bank",
+      "color": "#991B1B",
+      "mono": "II",
+      "codes": [
+        "indus",
+        "indusb",
+        "indusl",
+        "indie"
+      ]
+    },
+    {
+      "id": "yes",
+      "name": "YES Bank",
+      "short": "YES Bank",
+      "color": "#1D4ED8",
+      "mono": "YB",
+      "codes": [
+        "yesb",
+        "yesbnk",
+        "yessms",
+        "yesupi"
+      ]
+    },
+    {
+      "id": "federal",
+      "name": "Federal Bank",
+      "short": "Federal Bank",
+      "color": "#1E3A8A",
+      "mono": "FB",
+      "codes": [
+        "fedbnk",
+        "fdrl",
+        "fedmob",
+        "federal"
+      ]
+    },
+    {
+      "id": "rbl",
+      "name": "RBL Bank",
+      "short": "RBL Bank",
+      "color": "#1D4ED8",
+      "mono": "RB",
+      "codes": [
+        "rbl",
+        "rblbnk",
+        "rblsms"
+      ]
+    },
+    {
+      "id": "bandhan",
+      "name": "Bandhan Bank",
+      "short": "Bandhan Bank",
+      "color": "#1E40AF",
+      "mono": "BD",
+      "codes": [
+        "bandhan",
+        "bndnbk",
+        "bdnsms"
+      ]
+    },
+    {
+      "id": "sib",
+      "name": "South Indian Bank",
+      "short": "South Indian Bank",
+      "color": "#B91C1C",
+      "mono": "SI",
+      "codes": [
+        "sib",
+        "sibsms",
+        "sibbnk"
+      ]
+    },
+    {
+      "id": "karnataka",
+      "name": "Karnataka Bank",
+      "short": "Karnataka Bank",
+      "color": "#6B21A8",
+      "mono": "KB",
+      "codes": [
+        "karbnk",
+        "kblbnk",
+        "krnbnk",
+        "karnataka"
+      ]
+    },
+    {
+      "id": "kvb",
+      "name": "Karur Vysya Bank",
+      "short": "KVB",
+      "color": "#15803D",
+      "mono": "KV",
+      "codes": [
+        "kvb",
+        "kvbbnk",
+        "kvbsms"
+      ]
+    },
+    {
+      "id": "cub",
+      "name": "City Union Bank",
+      "short": "City Union Bank",
+      "color": "#1E3A8A",
+      "mono": "CU",
+      "codes": [
+        "cub",
+        "cubbnk",
+        "cubsms"
+      ]
+    },
+    {
+      "id": "csb",
+      "name": "CSB Bank",
+      "short": "CSB Bank",
+      "color": "#EA580C",
+      "mono": "CS",
+      "codes": [
+        "csb",
+        "csbbnk",
+        "csbsms"
+      ]
+    },
+    {
+      "id": "dcb",
+      "name": "DCB Bank",
+      "short": "DCB Bank",
+      "color": "#0066B3",
+      "mono": "DC",
+      "codes": [
+        "dcb",
+        "dcbbnk",
+        "dcbsms"
+      ]
+    },
+    {
+      "id": "tmb",
+      "name": "Tamilnad Mercantile Bank",
+      "short": "TMB Bank",
+      "color": "#7E22CE",
+      "mono": "TM",
+      "codes": [
+        "tmb",
+        "tmbbnk",
+        "tmbsms"
+      ]
+    },
+    {
+      "id": "dhanlaxmi",
+      "name": "Dhanlaxmi Bank",
+      "short": "Dhanlaxmi Bank",
+      "color": "#15803D",
+      "mono": "DL",
+      "codes": [
+        "dhanbk",
+        "dlxbnk",
+        "dhanlaxmi"
+      ]
+    },
+    {
+      "id": "jk",
+      "name": "Jammu & Kashmir Bank",
+      "short": "J&K Bank",
+      "color": "#15803D",
+      "mono": "JK",
+      "codes": [
+        "jkbank",
+        "jkbsms",
+        "jkbbnk"
+      ]
+    },
+    {
+      "id": "nainital",
+      "name": "Nainital Bank",
+      "short": "Nainital Bank",
+      "color": "#0369A1",
+      "mono": "NT",
+      "codes": [
+        "ntlbnk",
+        "nainital"
+      ]
+    },
+    {
+      "id": "au",
+      "name": "AU Small Finance Bank",
+      "short": "AU Bank",
+      "color": "#6B21A8",
+      "mono": "AU",
+      "codes": [
+        "aubl",
+        "aubank",
+        "ausfb",
+        "ausms"
+      ]
+    },
+    {
+      "id": "equitas",
+      "name": "Equitas Small Finance Bank",
+      "short": "Equitas Bank",
+      "color": "#1E3A8A",
+      "mono": "EQ",
+      "codes": [
+        "equitas",
+        "equtas",
+        "eqtsfb"
+      ]
+    },
+    {
+      "id": "ujjivan",
+      "name": "Ujjivan Small Finance Bank",
+      "short": "Ujjivan Bank",
+      "color": "#0F766E",
+      "mono": "UJ",
+      "codes": [
+        "ujjivan",
+        "ujjivn",
+        "ujjsfb"
+      ]
+    },
+    {
+      "id": "esaf",
+      "name": "ESAF Small Finance Bank",
+      "short": "ESAF Bank",
+      "color": "#991B1B",
+      "mono": "ES",
+      "codes": [
+        "esaf",
+        "esafbk",
+        "esafsfb"
+      ]
+    },
+    {
+      "id": "jana",
+      "name": "Jana Small Finance Bank",
+      "short": "Jana Bank",
+      "color": "#1E40AF",
+      "mono": "JN",
+      "codes": [
+        "jana",
+        "janabk",
+        "janasfb"
+      ]
+    },
+    {
+      "id": "utkarsh",
+      "name": "Utkarsh Small Finance Bank",
+      "short": "Utkarsh Bank",
+      "color": "#4338CA",
+      "mono": "UT",
+      "codes": [
+        "utkarsh",
+        "utkbnk",
+        "utksfb",
+        "utkrsh"
+      ]
+    },
+    {
+      "id": "suryoday",
+      "name": "Suryoday Small Finance Bank",
+      "short": "Suryoday Bank",
+      "color": "#EA580C",
+      "mono": "SY",
+      "codes": [
+        "suryoday",
+        "ssfbnk",
+        "srybnk"
+      ]
+    },
+    {
+      "id": "unity",
+      "name": "Unity Small Finance Bank",
+      "short": "Unity Bank",
+      "color": "#0D9488",
+      "mono": "UN",
+      "codes": [
+        "unityb",
+        "usfbin",
+        "unitysfb"
+      ]
+    },
+    {
+      "id": "capital",
+      "name": "Capital Small Finance Bank",
+      "short": "Capital Bank",
+      "color": "#1E3A8A",
+      "mono": "CP",
+      "codes": [
+        "csfbnk",
+        "capitalsfb"
+      ]
+    },
+    {
+      "id": "shivalik",
+      "name": "Shivalik Small Finance Bank",
+      "short": "Shivalik Bank",
+      "color": "#B45309",
+      "mono": "SH",
+      "codes": [
+        "shvsfb",
+        "shivbk",
+        "shivalik"
+      ]
+    },
+    {
+      "id": "nesfb",
+      "name": "North East Small Finance Bank",
+      "short": "North East SFB",
+      "color": "#0F766E",
+      "mono": "NE",
+      "codes": [
+        "nesfbl",
+        "nesfb"
+      ]
+    },
+    {
+      "id": "ippb",
+      "name": "India Post Payments Bank",
+      "short": "IPPB",
+      "color": "#991B1B",
+      "mono": "IP",
+      "codes": [
+        "ippb",
+        "ippbbk",
+        "ippbsm",
+        "dakpay"
+      ]
+    },
+    {
+      "id": "airtelpb",
+      "name": "Airtel Payments Bank",
+      "short": "Airtel Bank",
+      "color": "#DC2626",
+      "mono": "Ai",
+      "codes": [
+        "airbnk",
+        "airpay",
+        "airtelp"
+      ]
+    },
+    {
+      "id": "jiopb",
+      "name": "Jio Payments Bank",
+      "short": "Jio Bank",
+      "color": "#0F3CC9",
+      "mono": "Ji",
+      "codes": [
+        "jiopay",
+        "jiobnk",
+        "jiopb"
+      ]
+    },
+    {
+      "id": "finopb",
+      "name": "Fino Payments Bank",
+      "short": "Fino Bank",
+      "color": "#1D4ED8",
+      "mono": "FP",
+      "codes": [
+        "fino",
+        "finobk",
+        "finopy"
+      ]
+    },
+    {
+      "id": "nsdlpb",
+      "name": "NSDL Payments Bank",
+      "short": "NSDL Bank",
+      "color": "#1E3A8A",
+      "mono": "NS",
+      "codes": [
+        "nsdl",
+        "nsdlbk",
+        "nsdlpb"
+      ]
+    },
+    {
+      "id": "paytmpb",
+      "name": "Paytm Payments Bank",
+      "short": "Paytm Bank",
+      "color": "#0891B2",
+      "mono": "Pt",
+      "codes": [
+        "pytm",
+        "paytm",
+        "ppbl",
+        "paytmb"
+      ]
+    },
+    {
+      "id": "dbs",
+      "name": "DBS Bank India",
+      "short": "DBS Bank",
+      "color": "#DC2626",
+      "mono": "DB",
+      "codes": [
+        "dbs",
+        "dbsbnk",
+        "dbsind"
+      ]
+    },
+    {
+      "id": "hsbc",
+      "name": "HSBC India",
+      "short": "HSBC",
+      "color": "#DC2626",
+      "mono": "HS",
+      "codes": [
+        "hsbc",
+        "hsbcin",
+        "hsbcbk"
+      ]
+    },
+    {
+      "id": "scb",
+      "name": "Standard Chartered",
+      "short": "Standard Chartered",
+      "color": "#047857",
+      "mono": "SC",
+      "codes": [
+        "scb",
+        "scbank",
+        "scbind"
+      ]
+    },
+    {
+      "id": "citi",
+      "name": "Citibank",
+      "short": "Citibank",
+      "color": "#1D4ED8",
+      "mono": "Ci",
+      "codes": [
+        "citi",
+        "citibk",
+        "citibank"
+      ]
+    },
+    {
+      "id": "amex",
+      "name": "American Express",
+      "short": "Amex",
+      "color": "#0284C7",
+      "mono": "AE",
+      "codes": [
+        "amex",
+        "amexin"
+      ]
+    },
+    {
+      "id": "deutsche",
+      "name": "Deutsche Bank",
+      "short": "Deutsche Bank",
+      "color": "#1E3A8A",
+      "mono": "DE",
+      "codes": [
+        "deutbk",
+        "dbindia"
+      ]
+    },
+    {
+      "id": "sbm",
+      "name": "SBM Bank India",
+      "short": "SBM Bank",
+      "color": "#0F766E",
+      "mono": "SM",
+      "codes": [
+        "sbmbnk",
+        "sbmind"
+      ]
+    },
+    {
+      "id": "saraswat",
+      "name": "Saraswat Bank",
+      "short": "Saraswat Bank",
+      "color": "#EA580C",
+      "mono": "SW",
+      "codes": [
+        "srcbkl",
+        "saraswat"
+      ]
+    },
+    {
+      "id": "cosmos",
+      "name": "Cosmos Bank",
+      "short": "Cosmos Bank",
+      "color": "#1D4ED8",
+      "mono": "CM",
+      "codes": [
+        "cosmos",
+        "csmbnk"
+      ]
+    },
+    {
+      "id": "svc",
+      "name": "SVC Co-operative Bank",
+      "short": "SVC Bank",
+      "color": "#0369A1",
+      "mono": "SV",
+      "codes": [
+        "svcbnk",
+        "svcoop"
+      ]
+    },
+    {
+      "id": "tjsb",
+      "name": "TJSB Sahakari Bank",
+      "short": "TJSB Bank",
+      "color": "#B91C1C",
+      "mono": "TJ",
+      "codes": [
+        "tjsb",
+        "tjsbbk"
+      ]
+    },
+    {
+      "id": "abhyudaya",
+      "name": "Abhyudaya Co-op Bank",
+      "short": "Abhyudaya Bank",
+      "color": "#0F766E",
+      "mono": "AB",
+      "codes": [
+        "acblbk",
+        "abhyudaya"
+      ]
+    },
+    {
+      "id": "nkgsb",
+      "name": "NKGSB Co-op Bank",
+      "short": "NKGSB Bank",
+      "color": "#4338CA",
+      "mono": "NK",
+      "codes": [
+        "nkgsbk",
+        "nkgsb"
+      ]
+    },
+    {
+      "id": "apna",
+      "name": "Apna Sahakari Bank",
+      "short": "Apna Bank",
+      "color": "#0284C7",
+      "mono": "AP",
+      "codes": [
+        "apnabk"
+      ]
+    },
+    {
+      "id": "gramin",
+      "name": "Regional Rural Bank",
+      "short": "Gramin Bank",
+      "color": "#15803D",
+      "mono": "GB",
+      "codes": [
+        "gramin",
+        "gramen",
+        "grameen",
+        "rrbbnk",
+        "apgvb",
+        "bupgb",
+        "kaveri",
+        "barodag",
+        "saurashtra",
+        "maha_gramin",
+        "vidharbha",
+        "chhattisgarh"
+      ]
+    },
+    {
+      "id": "sahakari",
+      "name": "Co-operative Bank",
+      "short": "Co-op Bank",
+      "color": "#0F766E",
+      "mono": "CO",
+      "codes": [
+        "sahakari",
+        "coopbk",
+        "ucbbnk"
+      ]
+    },
+    {
+      "id": "razorpay",
+      "name": "Razorpay",
+      "short": "Razorpay",
+      "color": "#1D4ED8",
+      "mono": "Rz",
+      "codes": [
+        "rzrpay",
+        "rzrpy",
+        "razorpay"
+      ]
+    },
+    {
+      "id": "cashfree",
+      "name": "Cashfree",
+      "short": "Cashfree",
+      "color": "#6D28D9",
+      "mono": "CF",
+      "codes": [
+        "cshfre",
+        "cfpays",
+        "cashfree"
+      ]
+    },
+    {
+      "id": "payu",
+      "name": "PayU",
+      "short": "PayU",
+      "color": "#15803D",
+      "mono": "PU",
+      "codes": [
+        "payuin",
+        "payumn",
+        "payubz"
+      ]
+    },
+    {
+      "id": "billdesk",
+      "name": "BillDesk",
+      "short": "BillDesk",
+      "color": "#EA580C",
+      "mono": "BD",
+      "codes": [
+        "bldesk",
+        "billdk"
+      ]
+    },
+    {
+      "id": "ccavenue",
+      "name": "CCAvenue",
+      "short": "CCAvenue",
+      "color": "#0284C7",
+      "mono": "CC",
+      "codes": [
+        "ccaven",
+        "ccavenue"
+      ]
+    },
+    {
+      "id": "easebuzz",
+      "name": "Easebuzz",
+      "short": "Easebuzz",
+      "color": "#4F46E5",
+      "mono": "EB",
+      "codes": [
+        "easebz",
+        "easebuzz"
+      ]
+    },
+    {
+      "id": "instamojo",
+      "name": "Instamojo",
+      "short": "Instamojo",
+      "color": "#4F46E5",
+      "mono": "IM",
+      "codes": [
+        "instmj",
+        "imojo"
+      ]
+    }
+  ]
+}

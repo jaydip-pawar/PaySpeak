@@ -256,6 +256,53 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
+    /**
+     * Announces a zero-PII payment alert relayed in real time from the Shop Owner to a linked
+     * Worker phone (respects Worker's Master Voice toggle, AnnouncementMode, language, and voice pack).
+     */
+    fun announceRelayedShopPayment(event: PaymentEvent) {
+        if (event.amount <= 0L) return
+        if (!preferenceManager.isMasterAnnouncementsEnabled()) return
+        if (!preferenceManager.getAnnouncementMode().shouldAnnounce(event.transactionType)) return
+        com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            val (lang, announcement) = synchronized(langLock) {
+                val activeLang = languageManager.getCurrentLanguage()
+                val appLabel = if (event.source == PaymentSource.NOTIFICATION) {
+                    com.pp.payspeak.core.parser.AppCatalogRegistry.resolveSpokenAppName(
+                        context = appContext,
+                        appEnum = event.appName,
+                        sourcePackage = event.sourcePackage,
+                        languageManager = languageManager
+                    )
+                } else {
+                    ""
+                }
+                val formatted = if (event.transactionType == TransactionType.DEBIT) {
+                    languageManager.formatDebitAnnouncement(event.amount, appLabel)
+                } else {
+                    languageManager.formatAnnouncement(event.amount, appLabel)
+                }
+                activeLang to formatted
+            }
+            val effectivePack = resolveAllowedPackId(lang.code)
+            DebugLogger.logSpeechStart(lang.code, announcement.length)
+            speechEngine.announcePayment(
+                announcement = announcement,
+                language = lang.code,
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
+                playChime = true,
+                interruptPrevious = false,
+                isPreview = false
+            ) {
+                DebugLogger.logSpeechComplete()
+            }
+        }
+    }
+
     private fun cancelPendingSmsGrace(amountKey: Pair<Long, TransactionType>) {
         val waitingSignals = synchronized(pendingLock) {
             pendingSmsByKey.remove(amountKey)?.cancel()
@@ -824,7 +871,12 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         val (lang, baseAnnouncement, displayApp) = synchronized(langLock) {
             val activeLang = languageManager.getCurrentLanguage()
             val appLabel = if (event.source == PaymentSource.NOTIFICATION) {
-                languageManager.getAppNameInCurrentLanguage(event.appName.name)
+                com.pp.payspeak.core.parser.AppCatalogRegistry.resolveSpokenAppName(
+                    context = appContext,
+                    appEnum = event.appName,
+                    sourcePackage = event.sourcePackage,
+                    languageManager = languageManager
+                )
             } else {
                 ""
             }

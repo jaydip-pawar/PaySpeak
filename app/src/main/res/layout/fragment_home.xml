@@ -210,6 +210,7 @@
                             android:id="@+id/chipServiceBattery"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
                             android:background="@drawable/bg_search_pill"
                             android:clickable="true"
                             android:focusable="true"
@@ -233,6 +234,39 @@
                                 android:fontFamily="@font/inter_semibold"
                                 android:text="@string/home_chip_battery_fix"
                                 android:textColor="@color/md_theme_secondary"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
+
+                        <!-- Chip 4 (Conditional): Shop Staff / Worker Shift Quick Pill -->
+                        <LinearLayout
+                            android:id="@+id/chipShopTeam"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_mint"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="11dp"
+                            android:paddingVertical="6dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                android:id="@+id/ivChipShopTeamIcon"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_marginEnd="5dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_person"
+                                app:tint="@color/md_theme_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvChipShopTeamLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_semibold"
+                                android:text="@string/home_chip_staff_live"
+                                android:textColor="@color/md_theme_onSecondaryContainer"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
                     </LinearLayout>

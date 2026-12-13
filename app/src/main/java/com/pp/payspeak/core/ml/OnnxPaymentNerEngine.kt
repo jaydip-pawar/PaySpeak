@@ -129,7 +129,8 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
         return runCatching {
             val onnxFile = File(dir, "payment_ner.int8.onnx")
             val vocabFile = File(dir, "vocab.txt")
-            val version = downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "v7"
+            val version = downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
+                ?: ModelCatalog.nerModel().version
             val session = OrtSession.SessionOptions().use { opts ->
                 opts.setIntraOpNumThreads(2)
                 opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)

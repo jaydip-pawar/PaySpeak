@@ -88,6 +88,20 @@ class MainActivity : AppCompatActivity() {
 
         preferenceManager = PreferenceManager(this)
 
+        // Deep-link handling for Owner QR / WhatsApp invite (`payspeak://join?code=123456`)
+        val joinCodeFromIntent = extractJoinCodeFromIntent(intent)
+        if (joinCodeFromIntent != null) {
+            startActivity(Intent(this, ShopTeamActivity::class.java).apply {
+                putExtra(ShopTeamActivity.EXTRA_PREFILL_JOIN_CODE, joinCodeFromIntent)
+                putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
+                putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, !preferenceManager.isOnboardingCompleted())
+            })
+            if (!preferenceManager.isOnboardingCompleted()) {
+                finish()
+                return
+            }
+        }
+
         // First-launch flow: Language Start -> 3-Step Video & Permissions Onboarding -> Main App
         if (!preferenceManager.isLanguageSelected() && !preferenceManager.isOnboardingCompleted()) {
             startActivity(Intent(this, LanguageStartActivity::class.java))
@@ -190,10 +204,25 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        extractJoinCodeFromIntent(intent)?.let { code ->
+            startActivity(Intent(this, ShopTeamActivity::class.java).apply {
+                putExtra(ShopTeamActivity.EXTRA_PREFILL_JOIN_CODE, code)
+                putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
+            })
+            return
+        }
         val requestedTab = intent.getIntExtra("open_tab", -1)
         if (requestedTab in setOf(R.id.nav_home, R.id.nav_activity, R.id.nav_voice, R.id.nav_settings)) {
             navigateToTab(requestedTab)
         }
+    }
+
+    private fun extractJoinCodeFromIntent(intent: Intent?): String? {
+        val data = intent?.data ?: return null
+        if (!data.scheme.equals("payspeak", ignoreCase = true)) return null
+        if (!data.host.equals("join", ignoreCase = true)) return null
+        val code = data.getQueryParameter("code")?.filter(Char::isDigit).orEmpty()
+        return code.takeIf { it.length == 6 }
     }
 
     private fun fragmentForTab(tabId: Int): Fragment = when (tabId) {
@@ -265,6 +294,14 @@ class MainActivity : AppCompatActivity() {
                     ComponentName(this, NotificationListenerServiceImpl::class.java)
                 )
             }
+        }
+        val workerLink = com.pp.payspeak.core.shop.ShopTeamPrefs(this).getWorkerLink()
+        if (workerLink != null &&
+            workerLink.onDutyEnabled &&
+            com.pp.payspeak.services.WorkerOnDutyService.connectionState.value ==
+            com.pp.payspeak.services.WorkerConnectionState.OFF_DUTY
+        ) {
+            com.pp.payspeak.services.WorkerOnDutyService.startShift(this)
         }
         refreshSettingsBadge()
     }

@@ -10,11 +10,13 @@ import android.service.notification.StatusBarNotification
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.core.feedback.AutoTelemetryCollector
+import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.core.parser.PackageAppMapper
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.CapturedMessage
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentSource
+import com.pp.payspeak.ui.components.AppIconCacheManager
 import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
@@ -42,12 +44,22 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         preferenceManager = PreferenceManager(this)
         announcerController = PaymentAnnouncerController.getInstance(this)
         announcerController.warmUp()
+        coroutineScope.launch(Dispatchers.IO) {
+            runCatching { AppCatalogRegistry.ensureLoaded(applicationContext) }
+        }
     }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
         DebugLogger.logServiceStart("NotificationListener:CONNECTED")
         announcerController.warmUp()
+        coroutineScope.launch(Dispatchers.IO) {
+            runCatching {
+                AppCatalogRegistry.ensureLoaded(applicationContext)
+                ModelSyncWorker.schedulePeriodic(applicationContext)
+                ModelSyncWorker.enqueueThrottled(applicationContext)
+            }
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -61,8 +73,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         try {
             val packageName = sbn.packageName ?: return
-            val appHint = PackageAppMapper.mapPackage(packageName)
-            if (appHint == PaymentApp.UNKNOWN) return
+            val mappedHint = PackageAppMapper.mapPackage(packageName)
+            val needsDynamicCheck = mappedHint == PaymentApp.UNKNOWN
+            if (needsDynamicCheck && AppCatalogRegistry.isBlockedNonPaymentPackage(packageName)) return
+            val appHint = if (needsDynamicCheck) PaymentApp.BANK_SMS else mappedHint
 
             val notification = sbn.notification ?: return
             // Skip group summary wrappers ("2 new messages") and ongoing service banners
@@ -112,15 +126,23 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 return
             }
 
-            DebugLogger.logParserDecision(
-                "NOTIF:${appHint.name}",
-                true,
-                "passed_prefilter ch=$safeChannel flags=$flags cat=${notification.category}"
-            )
-            DebugLogger.logNotificationDetected(text.length, appHint.name)
+            if (!needsDynamicCheck) {
+                DebugLogger.logParserDecision(
+                    "NOTIF:${appHint.name}",
+                    true,
+                    "passed_prefilter ch=$safeChannel flags=$flags cat=${notification.category}"
+                )
+                DebugLogger.logNotificationDetected(text.length, appHint.name)
+            }
 
             coroutineScope.launch {
                 try {
+                    if (needsDynamicCheck) {
+                        if (!AppCatalogRegistry.isEligiblePaymentPackage(applicationContext, packageName)) {
+                            return@launch
+                        }
+                        DebugLogger.logNotificationDetected(text.length, "DYNAMIC_UPI_OR_BANK")
+                    }
                     val outcome = extractionEngine.extractPaymentWithReason(
                         rawText = text,
                         source = PaymentSource.NOTIFICATION,
@@ -143,8 +165,12 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                         val lang = preferenceManager.getLanguage().code
                         val processed = eventManager.procesPaymentEvent(adjusted, lang)
                         if (processed != null) {
+                            // Cache authentic app icon on-device asynchronously (zero impact on speech latency)
+                            AppIconCacheManager.captureFromNotificationAsync(applicationContext, packageName, notification)
                             // Speak directly & instantaneously (0ms delay) inside OS-bound NLS process
                             announcerController.announcePayment(processed)
+                            // Fire-and-forget zero-PII relay to any linked Shop Worker phones
+                            com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(applicationContext, processed)
                             autoTelemetry.maybeCollectUnrecognizedBankOrApp(processed)
                         } else {
                             DebugLogger.logDuplicateDetected(adjusted.amount, "notification")

@@ -51,9 +51,14 @@ object TransactionDetailBottomSheet {
             setBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant))
         })
 
-        // Real Payment App Icon
+        // Real Payment App / Bank Icon
         root.addView(PaymentAppIconView(context).apply {
-            bind(payment.appName, payment.sourcePackage)
+            bind(
+                appNameRaw = payment.appName,
+                sourcePackage = payment.sourcePackage,
+                sourceIdentifier = payment.sourceIdentifier,
+                rawText = payment.rawText
+            )
             layoutParams = LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt()).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 bottomMargin = (12 * dp).toInt()
@@ -104,10 +109,10 @@ object TransactionDetailBottomSheet {
             ?: context.getString(R.string.payment_bank_transfer)
         val fullTime = SimpleDateFormat("d MMM yyyy, h:mm a", AppLocaleHelper.activeLocale(context))
             .format(Date(payment.timestamp))
-        val sourceLabel = if (payment.source.equals("SMS", true)) {
-            context.getString(R.string.payment_bank_sms)
-        } else {
-            context.getString(R.string.home_chip_notifications)
+        val sourceLabel = when {
+            payment.source.equals("SHOP_RELAY", true) -> context.getString(R.string.shop_team_badge_worker)
+            payment.source.equals("SMS", true) -> context.getString(R.string.payment_bank_sms)
+            else -> context.getString(R.string.home_chip_notifications)
         }
 
         val rows = listOf(

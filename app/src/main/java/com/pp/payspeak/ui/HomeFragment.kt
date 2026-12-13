@@ -86,6 +86,9 @@ class HomeFragment : Fragment() {
     private lateinit var tvChipSmsLabel: TextView
 
     private lateinit var chipServiceBattery: View
+    private lateinit var chipShopTeam: View
+    private lateinit var ivChipShopTeamIcon: ImageView
+    private lateinit var tvChipShopTeamLabel: TextView
     private lateinit var chipLowVolumeWarn: View
     private lateinit var btnQuickRepeatLast: View
     private lateinit var tvQuickRepeatLast: TextView
@@ -177,6 +180,11 @@ class HomeFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, adBackBlockCallback)
         setupActions()
         observeLatestPayment(ctx)
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.pp.payspeak.services.WorkerOnDutyService.connectionState.collectLatest {
+                if (isAdded) refreshStatusAndServices()
+            }
+        }
         startPulseAnimation()
         if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
             adManager.initializeAndPreload()
@@ -250,6 +258,9 @@ class HomeFragment : Fragment() {
         tvChipSmsLabel = v.findViewById(R.id.tvChipSmsLabel)
 
         chipServiceBattery = v.findViewById(R.id.chipServiceBattery)
+        chipShopTeam = v.findViewById(R.id.chipShopTeam)
+        ivChipShopTeamIcon = v.findViewById(R.id.ivChipShopTeamIcon)
+        tvChipShopTeamLabel = v.findViewById(R.id.tvChipShopTeamLabel)
         chipLowVolumeWarn = v.findViewById(R.id.chipLowVolumeWarn)
         btnQuickRepeatLast = v.findViewById(R.id.btnQuickRepeatLast)
         tvQuickRepeatLast = v.findViewById(R.id.tvQuickRepeatLast)
@@ -387,6 +398,19 @@ class HomeFragment : Fragment() {
             }
         }
 
+        chipShopTeam.applySpringPress(scaleDown = 0.96f)
+        chipShopTeam.setOnClickListener {
+            val ctx = requireContext()
+            val shopPrefs = com.pp.payspeak.core.shop.ShopTeamPrefs(ctx)
+            val link = shopPrefs.getWorkerLink()
+            if (shopPrefs.isWorkerMode() && link != null && !link.onDutyEnabled) {
+                com.pp.payspeak.services.WorkerOnDutyService.startShift(ctx)
+                refreshStatusAndServices()
+            } else {
+                startActivity(Intent(ctx, ShopTeamActivity::class.java))
+            }
+        }
+
         btnWatchAdTopUp.applySpringPress(scaleDown = 0.97f)
         btnWatchAdTopUp.setOnClickListener { triggerRewardedVideoTopUp() }
 
@@ -408,11 +432,14 @@ class HomeFragment : Fragment() {
 
     private fun refreshStatusAndServices() {
         val ctx = requireContext()
+        val shopPrefs = com.pp.payspeak.core.shop.ShopTeamPrefs(ctx)
+        val workerLink = shopPrefs.getWorkerLink()
+        val isWorkerMode = shopPrefs.isWorkerMode() && workerLink != null
         val notifGranted = PermissionStatusHelper.isNotificationListenerGranted(ctx)
         val smsGranted = PermissionStatusHelper.isSmsGranted(ctx)
         val batteryReady = PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
         val oemReady = !OemAutoStartHelper.isRequired(ctx) || OemAutoStartHelper.isGranted(ctx)
-        val hasAnyDetector = notifGranted || smsGranted
+        val hasAnyDetector = isWorkerMode || notifGranted || smsGranted
         val voiceEnabled = prefs.isMasterAnnouncementsEnabled()
         val snap = passManager.getSnapshot()
 
@@ -421,6 +448,58 @@ class HomeFragment : Fragment() {
             switchMasterVoice.isChecked = voiceEnabled
         }
         tvMasterVoiceLabel.text = getString(if (voiceEnabled) R.string.home_voice_on else R.string.home_voice_off)
+
+        if (isWorkerMode) {
+            val activeLink = workerLink!!
+            val connState = com.pp.payspeak.services.WorkerOnDutyService.connectionState.value
+            val isLive = activeLink.onDutyEnabled &&
+                connState == com.pp.payspeak.services.WorkerConnectionState.CONNECTED
+            val isConnecting = activeLink.onDutyEnabled &&
+                (connState == com.pp.payspeak.services.WorkerConnectionState.CONNECTING ||
+                    connState == com.pp.payspeak.services.WorkerConnectionState.RECONNECTING)
+            val isPausedByOwner = connState == com.pp.payspeak.services.WorkerConnectionState.PAUSED_BY_OWNER
+            val activelySpeaking = isLive && voiceEnabled
+            tvStatusTitle.text = when {
+                !voiceEnabled -> getString(R.string.home_status_muted)
+                isLive -> getString(R.string.home_status_listening)
+                isPausedByOwner -> getString(R.string.worker_status_paused)
+                isConnecting -> getString(R.string.worker_status_connecting)
+                else -> getString(R.string.worker_status_off_duty)
+            }
+            tvStatusSubtitle.text = when {
+                !voiceEnabled -> getString(R.string.home_status_muted_desc)
+                isLive || isConnecting -> getString(R.string.home_worker_subtitle_live, activeLink.shopName)
+                else -> getString(R.string.home_worker_subtitle_off, activeLink.shopName)
+            }
+            vPulseRipple.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
+            vPulseCore.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(
+                    ctx,
+                    when {
+                        activelySpeaking -> R.color.md_theme_secondary
+                        !voiceEnabled -> R.color.md_theme_outline
+                        else -> R.color.ps_warn_amber
+                    }
+                )
+            )
+            chipServiceNotifications.visibility = View.GONE
+            chipServiceSms.visibility = View.GONE
+            chipServiceBattery.visibility = View.GONE
+            chipShopTeam.visibility = View.VISIBLE
+            styleStatusChip(
+                chip = chipShopTeam,
+                icon = ivChipShopTeamIcon,
+                label = tvChipShopTeamLabel,
+                activeText = getString(R.string.home_chip_worker_shift_on),
+                inactiveText = getString(R.string.home_chip_worker_shift_off),
+                isReady = isLive
+            )
+            refreshLowVolumeBanner()
+            return
+        }
+
+        chipServiceNotifications.visibility = View.VISIBLE
+        chipServiceSms.visibility = View.VISIBLE
 
         val activelySpeaking = hasAnyDetector && voiceEnabled &&
             (snap.status == PassStatus.PRO_ACTIVE || snap.status == PassStatus.ACTIVE ||
@@ -477,6 +556,19 @@ class HomeFragment : Fragment() {
             isReady = smsGranted
         )
         chipServiceBattery.visibility = if (batteryReady && oemReady) View.GONE else View.VISIBLE
+        if (shopPrefs.isOwnerRelayActive()) {
+            chipShopTeam.visibility = View.VISIBLE
+            styleStatusChip(
+                chip = chipShopTeam,
+                icon = ivChipShopTeamIcon,
+                label = tvChipShopTeamLabel,
+                activeText = getString(R.string.home_chip_staff_live),
+                inactiveText = getString(R.string.home_chip_staff_live),
+                isReady = true
+            )
+        } else {
+            chipShopTeam.visibility = View.GONE
+        }
         refreshLowVolumeBanner()
     }
 
@@ -743,6 +835,7 @@ class HomeFragment : Fragment() {
     private fun maybeSpeakLowTimeGreeting() {
         val host = activity as? MainActivity ?: return
         if (!isAdded || !host.pendingHomeGreetingForSession) return
+        if (com.pp.payspeak.core.shop.ShopTeamPrefs(requireContext()).isWorkerMode()) return
         val snap = passManager.getSnapshot()
         if (!snap.isLowOrExpired) return
         if (!prefs.isMasterAnnouncementsEnabled()) return

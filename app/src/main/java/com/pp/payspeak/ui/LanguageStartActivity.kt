@@ -111,6 +111,22 @@ class LanguageStartActivity : AppCompatActivity() {
                 finish()
             }
         }
+
+        findViewById<View>(R.id.btnJoinAsWorkerStart).apply {
+            applySpringPress()
+            setOnClickListener {
+                prefs.setAppLanguage(selectedLanguage)
+                prefs.setLanguageSelected(true)
+                prefs.setLanguage(selectedLanguage)
+                MotionExtensions.applyAppLocale(selectedLanguage.code)
+                window.decorView.post {
+                    startActivity(Intent(this@LanguageStartActivity, ShopTeamActivity::class.java).apply {
+                        putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
+                        putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
+                    })
+                }
+            }
+        }
     }
 
     private fun buildLanguageGrid() {

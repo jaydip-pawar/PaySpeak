@@ -85,6 +85,8 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                             val processed = eventManager.procesPaymentEvent(event, currentLang)
                             if (processed != null) {
                                 val smsEvent = processed.copy(appName = PaymentApp.BANK_SMS)
+                                // Fire-and-forget zero-PII relay to any linked Shop Worker phones
+                                com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(appContext, smsEvent)
                                 val eventId = "sms_${smsEvent.timestamp}_${smsEvent.amount}_${System.nanoTime()}"
                                 val utrs = PaymentEventManager.extractUtrsStatic(smsEvent.rawText)
                                 val elapsedSoFar = SystemClock.elapsedRealtime() - receiveStartMs

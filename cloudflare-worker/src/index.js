@@ -1,18 +1,27 @@
 /**
- * PaySpeak Serverless Edge API on Cloudflare Workers + R2 + D1 (APAC)
+ * PaySpeak Serverless Edge API on Cloudflare Workers + R2 + D1 + SQLite Durable Objects (APAC)
  *
  * Routes:
- * - GET  /health                       -> Service health + active manifest versions
- * - GET  /models/manifest.json         -> OTA manifest served from R2
- * - GET  /models/*                     -> Streaming R2 downloads with HTTP Range (206) Pause/Resume
- * - POST /api/v1/feedback              -> Second-pass PII-scrubbed report ingestion into D1
- * - GET  /admin                        -> Built-in HTML review console
- * - GET  /admin/reports                -> List feedback reports (X-Admin-Key)
- * - POST /admin/reports/:id/approve    -> Approve report for synthetic ML expansion
- * - POST /admin/reports/:id/reject     -> Reject noisy/poisoned report
- * - GET  /admin/reports/export         -> Export approved reports JSON for ML retraining
- * - PUT  /admin/ota/*                  -> Authenticated streaming upload directly into R2
+ * - GET  /health                        -> Service health + active manifest versions
+ * - GET  /api/time                      -> Tamper-proof UTC server clock
+ * - GET  /models/manifest.json          -> OTA manifest served from R2 (ETag / 304 support)
+ * - GET  /models/apps_catalog.json      -> OTA UPI/Bank apps catalog from R2 (ETag / 304 support)
+ * - GET  /models/*                      -> Streaming R2 downloads with HTTP Range (206) Pause/Resume
+ * - POST /api/v1/feedback               -> Second-pass PII-scrubbed report ingestion into D1
+ * - GET  /join/:code                    -> Zero-login Worker QR deep-link landing page
+ * - POST /api/v1/shop/create            -> Create anonymous Shop channel (zero login/OTP)
+ * - POST /api/v1/shop/pair-code         -> Owner generates single-use 10-min 6-digit pairing code
+ * - POST /api/v1/shop/join              -> Worker redeems 6-digit code -> receives scoped worker token
+ * - GET  /api/v1/shop/workers           -> Owner lists linked workers + live online count
+ * - PATCH/DELETE /api/v1/shop/workers/:id -> Owner pauses, edits scope, or revokes worker instantly
+ * - POST /api/v1/shop/events            -> Owner publishes zero-PII payment alert to live workers
+ * - GET  /api/v1/shop/ws                -> Worker WebSocket Hibernation connection ($0 idle cost!)
+ * - GET  /api/v1/shop/events            -> Worker REST catch-up for missed events after reconnect
+ * - POST /api/v1/shop/fcm-token         -> Worker registers FCM token for future push wakeups
+ * - GET/POST/PUT /admin*                -> Admin console & R2 OTA upload endpoints
  */
+
+import { DurableObject } from "cloudflare:workers";
 
 const VALID_INTENTS = new Set([
   "GENUINE_CREDIT",
@@ -21,6 +30,15 @@ const VALID_INTENTS = new Set([
   "OTP_OR_INFO",
   "SPAM_OR_PROMO",
 ]);
+
+const VALID_WORKER_SCOPES = new Set(["VOICE_ONLY", "VOICE_AND_TODAY"]);
+const VALID_TXN_TYPES = new Set(["CREDIT", "DEBIT"]);
+const VALID_SHOP_ID_RE = /^shop_[0-9a-f]{20}$/;
+const PAIR_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_SHOP_EVENTS = 200;
+const MAX_WORKERS_PER_SHOP = 25;
+
+let pairCodeTableReady = false;
 
 const OTP_NEAR_CODE_RE =
   /(\b(?:otp|one\s+time\s+password|verification\s+code|passcode|mpin|pin)\b[^\d]{0,18})(\d{4,8})\b/gi;
@@ -59,12 +77,32 @@ function scrubSourceIdentifier(identifier) {
   return trimmed.slice(0, 80);
 }
 
+function randomHex(byteLen = 32) {
+  const bytes = new Uint8Array(byteLen);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function randomSixDigitCode() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+
 async function sha256Hex(text) {
   const bytes = new TextEncoder().encode(text);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+async function timingSafeEqualsHex(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  const enc = new TextEncoder();
+  return crypto.subtle.timingSafeEqual(enc.encode(a), enc.encode(b));
 }
 
 async function structuralFingerprint(reportType, source, scrubbedText, subReason = "", sourceIdentifier = "") {
@@ -97,6 +135,12 @@ async function verifyAdmin(request, env) {
   return crypto.subtle.timingSafeEqual(h1, h2);
 }
 
+function extractBearerToken(request) {
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
+  return (request.headers.get("X-Shop-Token") || "").trim();
+}
+
 function parseRangeHeader(rangeHeader, totalSize) {
   if (!rangeHeader || !rangeHeader.startsWith("bytes=")) return null;
   const spec = rangeHeader.slice(6).split(",")[0].trim();
@@ -114,12 +158,27 @@ function parseRangeHeader(rangeHeader, totalSize) {
   return { offset: start, length: end - start + 1, start, end };
 }
 
+function cacheControlForKey(key) {
+  return key === "manifest.json" || key === "apps_catalog.json"
+    ? "public, max-age=60"
+    : "public, max-age=86400, immutable";
+}
+
+function etagMatches(ifNoneMatch, currentEtag) {
+  if (!ifNoneMatch || !currentEtag) return false;
+  const norm = (s) => s.trim().replace(/^W\//, "").replace(/^"|"$/g, "");
+  const target = norm(currentEtag);
+  return ifNoneMatch.split(",").some((part) => norm(part) === target || part.trim() === "*");
+}
+
 async function handleModelGet(request, env, key) {
   if (!key || key.includes("..") || key.startsWith("/") || key.includes("\\")) {
     return Response.json({ error: "Invalid model key" }, { status: 400 });
   }
 
   const rangeHeader = request.headers.get("Range");
+  const ifNoneMatch = request.headers.get("If-None-Match");
+
   if (request.method === "HEAD") {
     const head = await env.OTA_BUCKET.head(key);
     if (!head) return Response.json({ error: "Not found" }, { status: 404 });
@@ -128,7 +187,22 @@ async function handleModelGet(request, env, key) {
     headers.set("ETag", head.httpEtag);
     headers.set("Accept-Ranges", "bytes");
     headers.set("Content-Length", String(head.size));
+    headers.set("Cache-Control", cacheControlForKey(key));
     return new Response(null, { status: 200, headers });
+  }
+
+  if (!rangeHeader && ifNoneMatch) {
+    const head = await env.OTA_BUCKET.head(key);
+    if (!head) return Response.json({ error: "Not found" }, { status: 404 });
+    if (etagMatches(ifNoneMatch, head.httpEtag)) {
+      return new Response(null, {
+        status: 304,
+        headers: {
+          ETag: head.httpEtag,
+          "Cache-Control": cacheControlForKey(key),
+        },
+      });
+    }
   }
 
   if (rangeHeader) {
@@ -152,7 +226,7 @@ async function handleModelGet(request, env, key) {
       headers.set("Accept-Ranges", "bytes");
       headers.set("Content-Range", `bytes ${parsed.start}-${parsed.end}/${head.size}`);
       headers.set("Content-Length", String(parsed.length));
-      headers.set("Cache-Control", key === "manifest.json" ? "public, max-age=60" : "public, max-age=86400, immutable");
+      headers.set("Cache-Control", cacheControlForKey(key));
       return new Response(obj.body, { status: 206, headers });
     }
   }
@@ -174,8 +248,763 @@ async function handleModelGet(request, env, key) {
           ? "image/webp"
           : "application/octet-stream"
   );
-  headers.set("Cache-Control", key === "manifest.json" ? "public, max-age=60" : "public, max-age=86400, immutable");
+  headers.set("Cache-Control", cacheControlForKey(key));
   return new Response(obj.body, { status: 200, headers });
+}
+
+async function ensurePairCodeTable(env) {
+  if (pairCodeTableReady) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS shop_pair_codes (
+      code TEXT PRIMARY KEY,
+      shop_id TEXT NOT NULL,
+      expires_at INTEGER NOT NULL
+    )`
+  ).run();
+  pairCodeTableReady = true;
+}
+
+/**
+ * Pluggable FCM Wakeup Hook (ready for future drop-in Firebase Cloud Messaging push wakeups).
+ * No-op until `FCM_WEBHOOK_URL` secret is configured in Cloudflare Worker settings.
+ */
+async function maybeDispatchFcmWakeup(env, workersWithTokens, eventPayload) {
+  if (!env.FCM_WEBHOOK_URL || !workersWithTokens.length) return;
+  try {
+    await fetch(env.FCM_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(env.FCM_WEBHOOK_SECRET ? { Authorization: `Bearer ${env.FCM_WEBHOOK_SECRET}` } : {}),
+      },
+      body: JSON.stringify({
+        tokens: workersWithTokens.map((w) => w.fcm_token),
+        data: eventPayload,
+      }),
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "fcm_hook_error", error: String(err) }));
+  }
+}
+
+/**
+ * Per-Shop SQLite Durable Object with Cloudflare WebSocket Hibernation API.
+ * One isolated DO per `shop_id` -> strong consistency, instant broadcast, and $0 idle cost!
+ */
+export class ShopChannelDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS shop_meta (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          shop_id TEXT NOT NULL,
+          shop_name TEXT NOT NULL,
+          owner_token_hash TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS workers (
+          worker_id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          token_hash TEXT NOT NULL,
+          scope TEXT NOT NULL,
+          active INTEGER NOT NULL DEFAULT 1,
+          fcm_token TEXT NOT NULL DEFAULT '',
+          created_at INTEGER NOT NULL,
+          last_seen_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS pairing_codes (
+          code TEXT PRIMARY KEY,
+          worker_name TEXT NOT NULL,
+          scope TEXT NOT NULL,
+          expires_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS shop_events (
+          seq INTEGER PRIMARY KEY AUTOINCREMENT,
+          event_id TEXT NOT NULL UNIQUE,
+          amount_paise INTEGER NOT NULL,
+          txn_type TEXT NOT NULL,
+          app_name TEXT NOT NULL,
+          source_package TEXT NOT NULL,
+          bank_label TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+      `);
+    });
+  }
+
+  _getMeta() {
+    const rows = this.ctx.storage.sql.exec("SELECT * FROM shop_meta WHERE id = 1").toArray();
+    return rows.length ? rows[0] : null;
+  }
+
+  async _isOwner(ownerToken) {
+    const meta = this._getMeta();
+    if (!meta || !ownerToken) return false;
+    const providedHash = await sha256Hex(ownerToken);
+    return timingSafeEqualsHex(providedHash, meta.owner_token_hash);
+  }
+
+  async _findWorkerByToken(workerToken) {
+    if (!workerToken) return null;
+    const providedHash = await sha256Hex(workerToken);
+    const rows = this.ctx.storage.sql
+      .exec("SELECT * FROM workers WHERE token_hash = ? LIMIT 1", providedHash)
+      .toArray();
+    if (!rows.length) return null;
+    const row = rows[0];
+    const ok = await timingSafeEqualsHex(providedHash, row.token_hash);
+    return ok ? row : null;
+  }
+
+  async initShop(shopId, shopName) {
+    const existing = this._getMeta();
+    if (existing) {
+      return { ok: false, error: "Shop already exists" };
+    }
+    const ownerToken = randomHex(32);
+    const ownerHash = await sha256Hex(ownerToken);
+    const cleanName = String(shopName || "My Shop").trim().slice(0, 48) || "My Shop";
+    const now = Date.now();
+    this.ctx.storage.sql.exec(
+      "INSERT INTO shop_meta (id, shop_id, shop_name, owner_token_hash, created_at) VALUES (1, ?, ?, ?, ?)",
+      shopId,
+      cleanName,
+      ownerHash,
+      now
+    );
+    return {
+      ok: true,
+      shop_id: shopId,
+      shop_name: cleanName,
+      owner_token: ownerToken,
+    };
+  }
+
+  async createPairCode(ownerToken, code, workerName, scope) {
+    if (!(await this._isOwner(ownerToken))) {
+      return { ok: false, status: 401, error: "Unauthorized" };
+    }
+    const activeCount = this.ctx.storage.sql
+      .exec("SELECT COUNT(*) AS cnt FROM workers")
+      .one().cnt;
+    if (Number(activeCount) >= MAX_WORKERS_PER_SHOP) {
+      return { ok: false, status: 400, error: "Maximum worker limit reached" };
+    }
+    const cleanName = String(workerName || "Staff").trim().slice(0, 40) || "Staff";
+    const cleanScope = VALID_WORKER_SCOPES.has(scope) ? scope : "VOICE_ONLY";
+    const now = Date.now();
+    const expiresAt = now + PAIR_CODE_TTL_MS;
+    this.ctx.storage.sql.exec("DELETE FROM pairing_codes WHERE expires_at <= ?", now);
+    this.ctx.storage.sql.exec(
+      "INSERT OR REPLACE INTO pairing_codes (code, worker_name, scope, expires_at) VALUES (?, ?, ?, ?)",
+      code,
+      cleanName,
+      cleanScope,
+      expiresAt
+    );
+    return {
+      ok: true,
+      code,
+      worker_name: cleanName,
+      scope: cleanScope,
+      expires_at: expiresAt,
+    };
+  }
+
+  async redeemPairCode(code, deviceName, fcmToken) {
+    const meta = this._getMeta();
+    if (!meta) return { ok: false, status: 404, error: "Shop not found" };
+    const activeCount = this.ctx.storage.sql
+      .exec("SELECT COUNT(*) AS cnt FROM workers")
+      .one().cnt;
+    if (Number(activeCount) >= MAX_WORKERS_PER_SHOP) {
+      return { ok: false, status: 400, error: "Maximum worker limit reached" };
+    }
+    const now = Date.now();
+    this.ctx.storage.sql.exec("DELETE FROM pairing_codes WHERE expires_at <= ?", now);
+    const rows = this.ctx.storage.sql
+      .exec("SELECT * FROM pairing_codes WHERE code = ? LIMIT 1", code)
+      .toArray();
+    if (!rows.length) {
+      return { ok: false, status: 404, error: "Invalid or expired code" };
+    }
+    const invite = rows[0];
+    this.ctx.storage.sql.exec("DELETE FROM pairing_codes WHERE code = ?", code);
+
+    const workerId = "wrk_" + randomHex(8);
+    const workerToken = randomHex(32);
+    const tokenHash = await sha256Hex(workerToken);
+    const finalName =
+      String(invite.worker_name || "").trim() ||
+      String(deviceName || "Staff").trim().slice(0, 40) ||
+      "Staff";
+    const cleanFcm = String(fcmToken || "").trim().slice(0, 256);
+
+    this.ctx.storage.sql.exec(
+      `INSERT INTO workers (worker_id, name, token_hash, scope, active, fcm_token, created_at, last_seen_at)
+       VALUES (?, ?, ?, ?, 1, ?, ?, ?)`,
+      workerId,
+      finalName,
+      tokenHash,
+      invite.scope,
+      cleanFcm,
+      now,
+      now
+    );
+
+    const latestRow = this.ctx.storage.sql
+      .exec("SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM shop_events")
+      .one();
+
+    return {
+      ok: true,
+      shop_id: meta.shop_id,
+      shop_name: meta.shop_name,
+      worker_id: workerId,
+      worker_name: finalName,
+      worker_token: workerToken,
+      scope: invite.scope,
+      latest_seq: Number(latestRow?.latest_seq || 0),
+    };
+  }
+
+  async listWorkers(ownerToken) {
+    if (!(await this._isOwner(ownerToken))) {
+      return { ok: false, status: 401, error: "Unauthorized" };
+    }
+    const meta = this._getMeta();
+    const rows = this.ctx.storage.sql
+      .exec(
+        "SELECT worker_id, name, scope, active, created_at, last_seen_at FROM workers ORDER BY created_at DESC"
+      )
+      .toArray();
+    const workers = rows.map((w) => ({
+      worker_id: w.worker_id,
+      name: w.name,
+      scope: w.scope,
+      active: Boolean(w.active),
+      online: this.ctx.getWebSockets(w.worker_id).length > 0,
+      created_at: Number(w.created_at),
+      last_seen_at: Number(w.last_seen_at),
+    }));
+    return {
+      ok: true,
+      shop_id: meta?.shop_id || "",
+      shop_name: meta?.shop_name || "",
+      workers,
+    };
+  }
+
+  async updateWorker(ownerToken, workerId, patch) {
+    if (!(await this._isOwner(ownerToken))) {
+      return { ok: false, status: 401, error: "Unauthorized" };
+    }
+    const existing = this.ctx.storage.sql
+      .exec("SELECT * FROM workers WHERE worker_id = ? LIMIT 1", workerId)
+      .toArray();
+    if (!existing.length) return { ok: false, status: 404, error: "Worker not found" };
+    const cur = existing[0];
+    const nextActive = typeof patch?.active === "boolean" ? (patch.active ? 1 : 0) : cur.active;
+    const nextScope = VALID_WORKER_SCOPES.has(patch?.scope) ? patch.scope : cur.scope;
+    const nextName =
+      typeof patch?.name === "string" && patch.name.trim()
+        ? patch.name.trim().slice(0, 40)
+        : cur.name;
+
+    this.ctx.storage.sql.exec(
+      "UPDATE workers SET active = ?, scope = ?, name = ? WHERE worker_id = ?",
+      nextActive,
+      nextScope,
+      nextName,
+      workerId
+    );
+    if (!nextActive) {
+      for (const ws of this.ctx.getWebSockets(workerId)) {
+        try {
+          ws.close(4408, "paused");
+        } catch {}
+      }
+    }
+    return { ok: true, worker_id: workerId, active: Boolean(nextActive), scope: nextScope, name: nextName };
+  }
+
+  async revokeWorker(ownerToken, workerId) {
+    if (!(await this._isOwner(ownerToken))) {
+      return { ok: false, status: 401, error: "Unauthorized" };
+    }
+    this.ctx.storage.sql.exec("DELETE FROM workers WHERE worker_id = ?", workerId);
+    for (const ws of this.ctx.getWebSockets(workerId)) {
+      try {
+        ws.close(4403, "revoked");
+      } catch {}
+    }
+    return { ok: true, revoked: workerId };
+  }
+
+  async registerFcmToken(workerToken, fcmToken) {
+    const worker = await this._findWorkerByToken(workerToken);
+    if (!worker) return { ok: false, status: 401, error: "Unauthorized" };
+    const clean = String(fcmToken || "").trim().slice(0, 256);
+    this.ctx.storage.sql.exec(
+      "UPDATE workers SET fcm_token = ?, last_seen_at = ? WHERE worker_id = ?",
+      clean,
+      Date.now(),
+      worker.worker_id
+    );
+    return { ok: true };
+  }
+
+  async publishPayment(ownerToken, payload) {
+    if (!(await this._isOwner(ownerToken))) {
+      return { ok: false, status: 401, error: "Unauthorized" };
+    }
+    const amountPaise = Math.trunc(Number(payload?.amount_paise || 0));
+    if (!Number.isFinite(amountPaise) || amountPaise <= 0 || amountPaise > 10_000_000_000) {
+      return { ok: false, status: 400, error: "Invalid amount_paise" };
+    }
+    const txnType = VALID_TXN_TYPES.has(String(payload?.txn_type || "").toUpperCase())
+      ? String(payload.txn_type).toUpperCase()
+      : "CREDIT";
+    // Zero-PII strict allowlist: NEVER accept or broadcast sender names, balances, OTPs, or raw SMS text!
+    const appName = String(payload?.app_name || "BANK_SMS").trim().slice(0, 40);
+    const sourcePackage = String(payload?.source_package || "").trim().slice(0, 100);
+    const bankLabel = String(payload?.bank_label || "").trim().slice(0, 40);
+    const eventId = String(payload?.event_id || `ev_${Date.now()}_${randomHex(4)}`).trim().slice(0, 80);
+    const now = Date.now();
+
+    const dup = this.ctx.storage.sql
+      .exec("SELECT seq FROM shop_events WHERE event_id = ? LIMIT 1", eventId)
+      .toArray();
+    if (dup.length) {
+      return { ok: true, seq: Number(dup[0].seq), deduplicated: true, delivered_ws: 0 };
+    }
+
+    const inserted = this.ctx.storage.sql
+      .exec(
+        `INSERT INTO shop_events (event_id, amount_paise, txn_type, app_name, source_package, bank_label, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING seq`,
+        eventId,
+        amountPaise,
+        txnType,
+        appName,
+        sourcePackage,
+        bankLabel,
+        now
+      )
+      .one();
+    const seq = Number(inserted.seq);
+
+    // Prune older events to keep DO SQLite footprint tiny
+    this.ctx.storage.sql.exec(
+      "DELETE FROM shop_events WHERE seq NOT IN (SELECT seq FROM shop_events ORDER BY seq DESC LIMIT ?)",
+      MAX_SHOP_EVENTS
+    );
+
+    const frame = JSON.stringify({
+      type: "payment",
+      seq,
+      event_id: eventId,
+      amount_paise: amountPaise,
+      txn_type: txnType,
+      app_name: appName,
+      source_package: sourcePackage,
+      bank_label: bankLabel,
+      created_at: now,
+    });
+
+    const activeWorkers = this.ctx.storage.sql
+      .exec("SELECT worker_id, active, fcm_token FROM workers WHERE active = 1")
+      .toArray();
+    const activeSet = new Set(activeWorkers.map((w) => w.worker_id));
+
+    let deliveredWs = 0;
+    const onlineWorkerIds = new Set();
+    for (const ws of this.ctx.getWebSockets()) {
+      const att = ws.deserializeAttachment() || {};
+      if (!att.workerId || !activeSet.has(att.workerId)) {
+        try {
+          ws.close(4403, "revoked");
+        } catch {}
+        continue;
+      }
+      try {
+        ws.send(frame);
+        deliveredWs += 1;
+        onlineWorkerIds.add(att.workerId);
+      } catch {}
+    }
+
+    // Trigger optional FCM wakeup hook ONLY for active offline workers that registered an FCM token
+    const offlineFcmWorkers = activeWorkers.filter(
+      (w) => w.fcm_token && !onlineWorkerIds.has(w.worker_id)
+    );
+    if (offlineFcmWorkers.length > 0) {
+      this.ctx.waitUntil(
+        maybeDispatchFcmWakeup(this.env, offlineFcmWorkers, {
+          seq: String(seq),
+          event_id: eventId,
+          amount_paise: String(amountPaise),
+          txn_type: txnType,
+          app_name: appName,
+          source_package: sourcePackage,
+          bank_label: bankLabel,
+          created_at: String(now),
+        })
+      );
+    }
+
+    return { ok: true, seq, delivered_ws: deliveredWs };
+  }
+
+  async fetchMissedEvents(workerToken, afterSeq) {
+    const worker = await this._findWorkerByToken(workerToken);
+    if (!worker) return { ok: false, status: 401, error: "Unauthorized" };
+    if (!worker.active) return { ok: false, status: 403, error: "Worker paused" };
+    const safeAfter = Math.max(0, Math.trunc(Number(afterSeq || 0)));
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const rows = this.ctx.storage.sql
+      .exec(
+        `SELECT seq, event_id, amount_paise, txn_type, app_name, source_package, bank_label, created_at
+         FROM shop_events WHERE seq > ? AND created_at >= ? ORDER BY seq ASC LIMIT 50`,
+        safeAfter,
+        cutoff
+      )
+      .toArray();
+    this.ctx.storage.sql.exec(
+      "UPDATE workers SET last_seen_at = ? WHERE worker_id = ?",
+      Date.now(),
+      worker.worker_id
+    );
+    return {
+      ok: true,
+      scope: worker.scope,
+      active: Boolean(worker.active),
+      events: rows.map((r) => ({
+        seq: Number(r.seq),
+        event_id: r.event_id,
+        amount_paise: Number(r.amount_paise),
+        txn_type: r.txn_type,
+        app_name: r.app_name,
+        source_package: r.source_package,
+        bank_label: r.bank_label,
+        created_at: Number(r.created_at),
+      })),
+    };
+  }
+
+  async fetch(request) {
+    const upgradeHeader = request.headers.get("Upgrade") || "";
+    if (upgradeHeader.toLowerCase() !== "websocket") {
+      return new Response("Expected WebSocket upgrade", { status: 426 });
+    }
+    const url = new URL(request.url);
+    const token = url.searchParams.get("token") || extractBearerToken(request);
+    const afterSeq = Math.max(0, Number.parseInt(url.searchParams.get("after_seq") || "0", 10) || 0);
+
+    const worker = await this._findWorkerByToken(token);
+    if (!worker) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (!worker.active) {
+      return Response.json({ error: "Worker paused" }, { status: 403 });
+    }
+
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+
+    // Close any stale duplicate sockets for the same workerId
+    for (const oldWs of this.ctx.getWebSockets(worker.worker_id)) {
+      try {
+        oldWs.close(1000, "replaced");
+      } catch {}
+    }
+
+    // Cloudflare WebSocket Hibernation API requires accepting BEFORE serializeAttachment!
+    this.ctx.acceptWebSocket(server, [worker.worker_id]);
+    server.serializeAttachment({ workerId: worker.worker_id, scope: worker.scope });
+    this.ctx.storage.sql.exec(
+      "UPDATE workers SET last_seen_at = ? WHERE worker_id = ?",
+      Date.now(),
+      worker.worker_id
+    );
+
+    const meta = this._getMeta();
+    try {
+      server.send(
+        JSON.stringify({
+          type: "hello",
+          shop_name: meta?.shop_name || "",
+          worker_id: worker.worker_id,
+          scope: worker.scope,
+        })
+      );
+      if (afterSeq > 0) {
+        const cutoff = Date.now() - 12 * 60 * 60 * 1000;
+        const missed = this.ctx.storage.sql
+          .exec(
+            `SELECT seq, event_id, amount_paise, txn_type, app_name, source_package, bank_label, created_at
+             FROM shop_events WHERE seq > ? AND created_at >= ? ORDER BY seq ASC LIMIT 25`,
+            afterSeq,
+            cutoff
+          )
+          .toArray();
+        for (const r of missed) {
+          server.send(
+            JSON.stringify({
+              type: "payment",
+              seq: Number(r.seq),
+              event_id: r.event_id,
+              amount_paise: Number(r.amount_paise),
+              txn_type: r.txn_type,
+              app_name: r.app_name,
+              source_package: r.source_package,
+              bank_label: r.bank_label,
+              created_at: Number(r.created_at),
+            })
+          );
+        }
+      }
+    } catch {}
+
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws, message) {
+    if (message === "ping") {
+      try {
+        ws.send("pong");
+      } catch {}
+    }
+  }
+
+  async webSocketClose(ws) {
+    try {
+      ws.close();
+    } catch {}
+  }
+
+  async webSocketError(ws) {
+    try {
+      ws.close(1011, "error");
+    } catch {}
+  }
+}
+
+function joinLandingHtml(code) {
+  const safeCode = String(code || "").replace(/[^0-9]/g, "").slice(0, 6);
+  const deepLink = `payspeak://join?code=${safeCode}`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Shop on PaySpeak</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f9fb;color:#111827;padding:20px;box-sizing:border-box}
+.card{max-width:400px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.05)}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:#e8f0fe;color:#1a73e8;font-weight:700;font-size:12px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 8px}
+p{font-size:14px;color:#4b5563;line-height:1.5;margin:0 0 20px}
+.code{font-size:34px;font-weight:800;letter-spacing:8px;background:#f3f4f6;border-radius:14px;padding:16px 12px;margin:0 0 20px;color:#111827}
+.btn{display:block;width:100%;padding:14px 18px;border-radius:999px;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;font-size:15px;box-sizing:border-box}
+.hint{font-size:12px;color:#6b7280;margin-top:14px}
+</style></head><body>
+<div class="card">
+  <div class="badge">PaySpeak Shop Staff Invite</div>
+  <h1>Connect to Your Shop</h1>
+  <p>Open PaySpeak to hear live payment alerts on your phone. No login or password needed.</p>
+  <div class="code">${safeCode || "------"}</div>
+  <a class="btn" href="${deepLink}">Open PaySpeak &amp; Join Shop</a>
+  <div class="hint">If PaySpeak does not open automatically, open the app, go to <strong>Shop Staff</strong>, and enter this 6-digit code.</div>
+</div>
+<script>setTimeout(function(){if("${safeCode}"){window.location.href="${deepLink}";}},300);</script>
+</body></html>`;
+}
+
+async function handleShopRoute(request, env, url, path) {
+  if (!env.SHOP_CHANNEL_DO) {
+    return Response.json({ error: "Shop relay not configured" }, { status: 503 });
+  }
+
+  // POST /api/v1/shop/create -> zero-login anonymous shop creation
+  if (request.method === "POST" && path === "/api/v1/shop/create") {
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {}
+    const shopId = "shop_" + randomHex(10);
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res = await stub.initShop(shopId, body?.shop_name || "My Shop");
+    return Response.json(res, { status: res.ok ? 200 : 400 });
+  }
+
+  // POST /api/v1/shop/pair-code -> Owner creates 10-min single-use 6-digit code
+  if (request.method === "POST" && path === "/api/v1/shop/pair-code") {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const shopId = String(body?.shop_id || "").trim();
+    const token = extractBearerToken(request);
+    if (!VALID_SHOP_ID_RE.test(shopId) || !token) return Response.json({ error: "Missing shop_id or token" }, { status: 400 });
+
+    await ensurePairCodeTable(env);
+    const now = Date.now();
+    await env.FEEDBACK_DB.prepare("DELETE FROM shop_pair_codes WHERE expires_at <= ?").bind(now).run();
+
+    let code = "";
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = randomSixDigitCode();
+      const exists = await env.FEEDBACK_DB.prepare(
+        "SELECT code FROM shop_pair_codes WHERE code = ?"
+      )
+        .bind(candidate)
+        .first();
+      if (!exists) {
+        code = candidate;
+        break;
+      }
+    }
+    if (!code) return Response.json({ error: "Could not allocate code, retry" }, { status: 503 });
+
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res = await stub.createPairCode(
+      token,
+      code,
+      body?.worker_name || "Staff",
+      body?.scope || "VOICE_ONLY"
+    );
+    if (!res.ok) return Response.json(res, { status: res.status || 400 });
+
+    await env.FEEDBACK_DB.prepare(
+      "INSERT OR REPLACE INTO shop_pair_codes (code, shop_id, expires_at) VALUES (?, ?, ?)"
+    )
+      .bind(code, shopId, res.expires_at)
+      .run();
+
+    return Response.json({
+      ...res,
+      join_url: `${url.origin}/join/${code}`,
+    });
+  }
+
+  // POST /api/v1/shop/join -> Worker redeems 6-digit code
+  if (request.method === "POST" && path === "/api/v1/shop/join") {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const code = String(body?.code || "").replace(/\D/g, "");
+    if (code.length !== 6) {
+      return Response.json({ error: "Enter a valid 6-digit code" }, { status: 400 });
+    }
+    await ensurePairCodeTable(env);
+    const now = Date.now();
+    const mapping = await env.FEEDBACK_DB.prepare(
+      "SELECT shop_id, expires_at FROM shop_pair_codes WHERE code = ?"
+    )
+      .bind(code)
+      .first();
+    if (!mapping || Number(mapping.expires_at) <= now) {
+      if (mapping) {
+        await env.FEEDBACK_DB.prepare("DELETE FROM shop_pair_codes WHERE code = ?").bind(code).run();
+      }
+      return Response.json({ error: "Code expired or not found" }, { status: 404 });
+    }
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(mapping.shop_id));
+    const res = await stub.redeemPairCode(code, body?.device_name || "", body?.fcm_token || "");
+    await env.FEEDBACK_DB.prepare("DELETE FROM shop_pair_codes WHERE code = ?").bind(code).run();
+    return Response.json(res, { status: res.ok ? 200 : res.status || 400 });
+  }
+
+  // GET /api/v1/shop/workers?shop_id=...
+  if (request.method === "GET" && path === "/api/v1/shop/workers") {
+    const shopId = (url.searchParams.get("shop_id") || "").trim();
+    const token = extractBearerToken(request);
+    if (!VALID_SHOP_ID_RE.test(shopId) || !token) return Response.json({ error: "Missing shop_id or token" }, { status: 400 });
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res = await stub.listWorkers(token);
+    return Response.json(res, { status: res.ok ? 200 : res.status || 400 });
+  }
+
+  // PATCH or DELETE /api/v1/shop/workers/:workerId?shop_id=...
+  const workerMatch = path.match(/^\/api\/v1\/shop\/workers\/([A-Za-z0-9_-]{4,40})$/);
+  if (workerMatch && (request.method === "DELETE" || request.method === "PATCH")) {
+    const workerId = workerMatch[1];
+    const token = extractBearerToken(request);
+    let body = {};
+    if (request.method === "PATCH") {
+      try {
+        body = await request.json();
+      } catch {
+        return Response.json({ error: "Invalid JSON" }, { status: 400 });
+      }
+    }
+    const shopId = (url.searchParams.get("shop_id") || String(body?.shop_id || "")).trim();
+    if (!VALID_SHOP_ID_RE.test(shopId) || !token) return Response.json({ error: "Missing shop_id or token" }, { status: 400 });
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res =
+      request.method === "DELETE"
+        ? await stub.revokeWorker(token, workerId)
+        : await stub.updateWorker(token, workerId, body);
+    return Response.json(res, { status: res.ok ? 200 : res.status || 400 });
+  }
+
+  // POST /api/v1/shop/events -> Owner publishes zero-PII payment alert
+  if (request.method === "POST" && path === "/api/v1/shop/events") {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const shopId = String(body?.shop_id || "").trim();
+    const token = extractBearerToken(request);
+    if (!VALID_SHOP_ID_RE.test(shopId) || !token) return Response.json({ error: "Missing shop_id or token" }, { status: 400 });
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res = await stub.publishPayment(token, body);
+    return Response.json(res, { status: res.ok ? 200 : res.status || 400 });
+  }
+
+  // GET /api/v1/shop/events?shop_id=...&after_seq=... -> Worker REST catch-up
+  if (request.method === "GET" && path === "/api/v1/shop/events") {
+    const shopId = (url.searchParams.get("shop_id") || "").trim();
+    const afterSeq = url.searchParams.get("after_seq") || "0";
+    const token = extractBearerToken(request);
+    if (!VALID_SHOP_ID_RE.test(shopId) || !token) return Response.json({ error: "Missing shop_id or token" }, { status: 400 });
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res = await stub.fetchMissedEvents(token, afterSeq);
+    return Response.json(res, { status: res.ok ? 200 : res.status || 400 });
+  }
+
+  // POST /api/v1/shop/fcm-token -> Worker registers FCM token
+  if (request.method === "POST" && path === "/api/v1/shop/fcm-token") {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const shopId = String(body?.shop_id || "").trim();
+    const token = extractBearerToken(request);
+    if (!VALID_SHOP_ID_RE.test(shopId) || !token) return Response.json({ error: "Missing shop_id or token" }, { status: 400 });
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    const res = await stub.registerFcmToken(token, body?.fcm_token || "");
+    return Response.json(res, { status: res.ok ? 200 : res.status || 400 });
+  }
+
+  // GET /api/v1/shop/ws?shop_id=... -> Worker WebSocket Hibernation upgrade (auth via Bearer header or query fallback)
+  if (request.method === "GET" && path === "/api/v1/shop/ws") {
+    const shopId = (url.searchParams.get("shop_id") || "").trim();
+    if (!VALID_SHOP_ID_RE.test(shopId)) return Response.json({ error: "Missing or invalid shop_id" }, { status: 400 });
+    const stub = env.SHOP_CHANNEL_DO.get(env.SHOP_CHANNEL_DO.idFromName(shopId));
+    return stub.fetch(request);
+  }
+
+  return Response.json({ error: "Not found" }, { status: 404 });
 }
 
 async function handleFeedbackPost(request, env) {
@@ -278,7 +1107,6 @@ async function handleFeedbackPost(request, env) {
       )
       .run();
   } catch (insertErr) {
-    // Handle concurrent first-time identical fingerprint collision cleanly
     const raceRow = await env.FEEDBACK_DB.prepare(
       "SELECT id, occurrence_count, unique_installs_json, status FROM feedback_reports WHERE fingerprint = ?"
     )
@@ -324,7 +1152,7 @@ input,select{padding:6px 8px;border:1px solid #c6c6cd;border-radius:6px;margin-r
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e6f7f0;color:#006c49}
 </style></head><body>
-<h2>PaySpeak Cloudflare Edge Console (R2 + D1)</h2>
+<h2>PaySpeak Cloudflare Edge Console (R2 + D1 + Durable Objects)</h2>
 <div class="card">
   <div class="row">
     <label>Admin Key: <input id="key" type="password" placeholder="Enter your Admin Key"></label>
@@ -410,6 +1238,7 @@ export default {
           artifactCount = Object.keys(arts).length;
           activeNer = arts.ner_payment_intent_v1?.version || "none";
         }
+        const catalogHead = await env.OTA_BUCKET.head("apps_catalog.json");
         const pendingRow = await env.FEEDBACK_DB.prepare(
           "SELECT COUNT(*) AS cnt FROM feedback_reports WHERE status = 'PENDING'"
         ).first();
@@ -418,6 +1247,8 @@ export default {
           runtime: "cloudflare-workers",
           active_ner_version: activeNer,
           ota_artifact_count: artifactCount,
+          apps_catalog_live: Boolean(catalogHead),
+          shop_relay_enabled: Boolean(env.SHOP_CHANNEL_DO),
           pending_reports: Number(pendingRow?.cnt || 0),
         });
       }
@@ -430,6 +1261,20 @@ export default {
       if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/videos/")) {
         const key = "videos/" + path.slice("/videos/".length);
         return await handleModelGet(request, env, key);
+      }
+
+      const joinMatch = path.match(/^\/join\/([0-9]{6})$/);
+      if (request.method === "GET" && joinMatch) {
+        return new Response(joinLandingHtml(joinMatch[1]), {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        });
+      }
+
+      if (path.startsWith("/api/v1/shop/")) {
+        return await handleShopRoute(request, env, url, path);
       }
 
       if (request.method === "POST" && path === "/api/v1/feedback") {
