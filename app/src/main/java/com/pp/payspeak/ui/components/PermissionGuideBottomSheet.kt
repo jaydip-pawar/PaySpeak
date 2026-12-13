@@ -30,8 +30,10 @@ import com.pp.payspeak.R
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 
 private const val INSTANT_SYSTEM_REJECTION_MS = 350L
 
@@ -98,6 +100,16 @@ object PermissionGuideBottomSheet {
             step3Res = R.string.perm_guide_battery_step3,
             spokenGuideRes = R.string.perm_guide_battery_spoken,
             englishSpokenFallback = "To keep announcements working when the screen is off, tap Open App Settings below, open Battery, choose Unrestricted, and press Back."
+        ),
+        AUTOSTART_RELIABILITY(
+            iconRes = R.drawable.ic_bolt,
+            titleRes = R.string.perm_guide_autostart_title,
+            subtitleRes = R.string.perm_guide_autostart_subtitle,
+            step1Res = R.string.perm_guide_autostart_step1,
+            step2Res = R.string.perm_guide_autostart_step2,
+            step3Res = R.string.perm_guide_autostart_step3,
+            spokenGuideRes = R.string.perm_guide_autostart_spoken,
+            englishSpokenFallback = "Tap Open App Settings below. Find PaySpeak in the Autostart list, turn the switch on, and press Back."
         )
     }
 
@@ -175,6 +187,7 @@ object PermissionGuideBottomSheet {
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             // BATTERY_RELIABILITY sheet instructs "Open App Settings -> Battery -> Unrestricted"
             BlockedPermissionType.BATTERY_RELIABILITY -> appDetailsIntent(pkg)
+            BlockedPermissionType.AUTOSTART_RELIABILITY -> OemAutoStartHelper.getAutoStartIntent(context)
         }
 
         val launched = runCatching { context.startActivity(primaryIntent) }.isSuccess
@@ -189,7 +202,7 @@ object PermissionGuideBottomSheet {
         }
 
     /** Resolves a string resource specifically in [langCode] so spoken text matches the neural voice pack. */
-    private fun getStringInLanguage(context: Context, @StringRes resId: Int, langCode: String): String {
+    internal fun getStringInLanguage(context: Context, @StringRes resId: Int, langCode: String): String {
         return runCatching {
             val cfg = Configuration(context.resources.configuration).apply {
                 setLocale(Locale.forLanguageTag(langCode))
@@ -214,14 +227,32 @@ object PermissionGuideBottomSheet {
         val announcer = PaymentAnnouncerController.getInstance(context)
         val voiceLangCode = prefs.getLanguage().code.ifBlank { Language.ENGLISH.code }
         val spokenText = getStringInLanguage(context, type.spokenGuideRes, voiceLangCode)
+        val speakSeq = AtomicInteger(0)
+        lateinit var listenPill: LinearLayout
+
+        val setListenVisual: (Boolean) -> Unit = { speaking ->
+            listenPill.post {
+                listenPill.animate().cancel()
+                listenPill.animate()
+                    .alpha(if (speaking) 0.65f else 1.0f)
+                    .setDuration(180L)
+                    .start()
+            }
+        }
 
         val speakGuide = {
+            val token = speakSeq.incrementAndGet()
+            setListenVisual(true)
             announcer.speakPreview(
                 text = spokenText,
                 languageCode = voiceLangCode,
                 englishFallbackText = type.englishSpokenFallback,
                 playChime = false
-            )
+            ) {
+                if (speakSeq.get() == token) {
+                    setListenVisual(false)
+                }
+            }
         }
 
         val scroll = ScrollView(context).apply {
@@ -277,7 +308,7 @@ object PermissionGuideBottomSheet {
         })
 
         // Interactive Replay Voice Guide pill
-        val listenPill = LinearLayout(context).apply {
+        listenPill = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setBackgroundResource(R.drawable.bg_pill_mint)
@@ -385,6 +416,7 @@ object PermissionGuideBottomSheet {
         lifecycleOwner?.lifecycle?.addObserver(lifecycleObserver)
 
         dialog.setOnDismissListener {
+            speakSeq.incrementAndGet()
             lifecycleOwner?.lifecycle?.removeObserver(lifecycleObserver)
             announcer.stopPreviews()
         }

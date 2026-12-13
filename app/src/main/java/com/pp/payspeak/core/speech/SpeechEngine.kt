@@ -18,7 +18,8 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
 private const val TAG = "SpeechEngine"
-private const val SPEECH_WATCHDOG_TIMEOUT_MS = 22_000L
+private const val SPEECH_WATCHDOG_TIMEOUT_MS = 28_000L
+private const val SAME_PREVIEW_DEBOUNCE_MS = 3_000L
 private const val CALL_DEFER_POLL_MS = 2_500L
 private const val CALL_DEFER_TTL_MS = 3 * 60_000L
 private const val MAX_DEFERRED_CALL_TASKS = 5
@@ -47,8 +48,10 @@ class SpeechEngine(private val context: Context) {
         val playChime: Boolean,
         val chimeOverride: ChimeSound? = null,
         val isPreview: Boolean = false,
+        val createdAtMs: Long = System.currentTimeMillis(),
         val onComplete: (() -> Unit)? = null,
-        val onResult: ((Boolean) -> Unit)? = null
+        val onResult: ((Boolean) -> Unit)? = null,
+        val extraCompletions: MutableList<Pair<((Boolean) -> Unit)?, (() -> Unit)?>> = mutableListOf()
     )
 
     private val stateLock = Any()
@@ -111,10 +114,21 @@ class SpeechEngine(private val context: Context) {
     }
 
     private fun notifyTaskFinished(task: SpeechTask, success: Boolean) {
+        val extras = synchronized(stateLock) {
+            val copy = task.extraCompletions.toList()
+            task.extraCompletions.clear()
+            copy
+        }
         runCatching { task.onResult?.invoke(success) }
             .onFailure { DebugLogger.logError(TAG, "Error in onResult callback", it) }
         runCatching { task.onComplete?.invoke() }
             .onFailure { DebugLogger.logError(TAG, "Error in onComplete callback", it) }
+        for ((resCb, doneCb) in extras) {
+            runCatching { resCb?.invoke(success) }
+                .onFailure { DebugLogger.logError(TAG, "Error in extra onResult callback", it) }
+            runCatching { doneCb?.invoke() }
+                .onFailure { DebugLogger.logError(TAG, "Error in extra onComplete callback", it) }
+        }
     }
 
     @Volatile private var speechRate: Float = 1.0f
@@ -182,6 +196,32 @@ class SpeechEngine(private val context: Context) {
             onResult?.invoke(false)
             onComplete?.invoke()
             return
+        }
+        if (isPreview && interruptPrevious) {
+            val attachedToInFlight = synchronized(stateLock) {
+                val cur = activeTask
+                val now = System.currentTimeMillis()
+                if (!isReleased && cur != null && cur.isPreview &&
+                    cur.text == announcement &&
+                    cur.language.equals(language, ignoreCase = true) &&
+                    cur.packId == packId &&
+                    cur.speakerKey == speakerKey &&
+                    (now - cur.createdAtMs) in 0L until SAME_PREVIEW_DEBOUNCE_MS
+                ) {
+                    if (onResult != null || onComplete != null) {
+                        cur.extraCompletions.add(onResult to onComplete)
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+            if (attachedToInFlight) {
+                if (BuildConfig.DEBUG) {
+                    Log.d("PaySpeak", "[VoiceDebounce] joined active preview lang=$language")
+                }
+                return
+            }
         }
         if (interruptPrevious) {
             preemptPreviews("PREVIEW_REPLACE")

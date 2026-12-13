@@ -38,7 +38,6 @@
     <string name="onboard_perm_subtitle">નીચેની બધી જરૂરી પરવાનગીઓ આપો જેથી સ્ક્રીન લોક હોય ત્યારે પણ કોઈ પેમેન્ટ ન ચૂકે.</string>
     <string name="onboard_perm_progress_pill">%2$d માંથી %1$d ચાલુ</string>
     <string name="onboard_perm_privacy_note">તમારી પેમેન્ટ માહિતી ફક્ત તમારા ફોનમાં સુરક્ષિત રહે છે.</string>
-    <string name="walkthrough_open_settings">ફોન સેટિંગ્સ ખોલો</string>
 
     <string name="onboard_ready_title">તમે સંપૂર્ણ તૈયાર છો!</string>
     <string name="onboard_ready_subtitle">પેમેન્ટ અવાજ સાંભળવા નીચે પ્લે બટન દબાવો.</string>
@@ -303,9 +302,6 @@
     <string name="statement_all_received">કુલ મળેલા: +%1$s (%2$d)</string>
     <string name="statement_all_sent">કુલ મોકલેલા: -%1$s (%2$d)</string>
     <string name="voice_downloading_inline">%s અવાજ ડાઉનલોડ થઈ રહ્યો છે…</string>
-    <string name="walkthrough_autostart_step1">ઓટોસ્ટાર્ટ યાદીમાં PaySpeak શોધો</string>
-    <string name="walkthrough_autostart_step2">અલર્ટ ચાલુ રાખવા ઓટોસ્ટાર્ટ ચાલુ કરો</string>
-    <string name="walkthrough_autostart_step3">PaySpeak પર પાછા જવા બેક દબાવો</string>
     <string name="support_email_subject">PaySpeak મદદ</string>
     <string name="support_whatsapp_prefill">નમસ્તે PaySpeak મદદ</string>
     <string name="onboarding_play_pause_cd">ગાઇડ વિડિઓ ચલાવો અથવા રોકો</string>
@@ -548,4 +544,12 @@
     <string name="update_downloading_pct">અપડેટ ડાઉનલોડ થઈ રહ્યું છે… %1$d%%</string>
     <string name="update_verifying">અપડેટની સુરક્ષા તપાસી રહ્યા છીએ…</string>
     <string name="update_allow_install_prompt">અપડેટ ઇન્સ્ટોલ કરવાની મંજૂરી આપો, પછી પૂર્ણ કરવા પાછા આવો.</string>
+
+    <!-- AutoStart Voice-Guided Permission Bottom Sheet -->
+    <string name="perm_guide_autostart_title">એપ હંમેશા ચાલુ રાખો</string>
+    <string name="perm_guide_autostart_subtitle">ફોન પેમેન્ટનો અવાજ બંધ ન કરે તે માટે ઓટોસ્ટાર્ટ ચાલુ કરો.</string>
+    <string name="perm_guide_autostart_step1">નીચે એપ સેટિંગ્સ ખોલો દબાવો અને PaySpeak શોધો</string>
+    <string name="perm_guide_autostart_step2">ઓટોસ્ટાર્ટ (Autostart) બટન ચાલુ કરો</string>
+    <string name="perm_guide_autostart_step3">પેસ્પીક પર પાછા આવવા બેક દબાવો</string>
+    <string name="perm_guide_autostart_spoken">નીચે એપ સેટિંગ્સ ખોલો દબાવો. યાદીમાં પેસ્પીક શોધો, ઓટોસ્ટાર્ટ ચાલુ કરો અને પાછા આવો.</string>
 </resources>

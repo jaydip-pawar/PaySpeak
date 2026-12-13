@@ -972,7 +972,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     private fun localizedGraceTailPrompt(lang: Language): String = when (lang) {
         Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और 3 वीडियो विज्ञापन देखकर 1 दिन मुफ़्त पाएँ।"
-        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. अ‍ॅप उघडा आणि 3 व्हिडिओ जाहिराती पाहून 1 दिवस मोफत मिळवा."
+        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि 3 व्हिडिओ जाहिराती पाहून 1 दिवस मोफत मिळवा."
         Language.GUJARATI -> "તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને 3 વીડિયો જાહેરાતો જોઈને 1 દિવસ મફત મેળવો."
         Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন আর 3টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
         Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆದು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."

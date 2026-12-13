@@ -22,10 +22,10 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import java.util.Locale
 import java.util.concurrent.Executors
-import java.util.concurrent.Future
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import java.util.zip.ZipInputStream
@@ -78,6 +78,11 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         val waveform: FloatArray,
         val durations: LongArray?
     )
+
+    private sealed class StreamChunk {
+        class Audio(val samples: FloatArray) : StreamChunk()
+        data object End : StreamChunk()
+    }
 
     private data class LoadedVoice(
         val artifactId: String,
@@ -210,14 +215,31 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             val cacheKey = "${voice.artifactId}|${speakerKey?.lowercase().orEmpty()}|${soundStyle.id}|${(safeSpeed * 10f).roundToInt()}|$text"
             val cachedFloats = synchronized(cacheLock) { speechFloatCache[cacheKey] }
 
-            val synthFuture: Future<FloatArray>? = if (cachedFloats == null) {
-                synthExecutor.submit<FloatArray> {
-                    val result = synthesizeSpeechFloats(voice, text, languageCode, safeSpeed, speakerKey, soundStyle, utteranceId)
-                    if (result.isNotEmpty() && !isCancelled(utteranceId)) {
-                        synchronized(cacheLock) { speechFloatCache[cacheKey] = result }
+            val chunkQueue: LinkedBlockingQueue<StreamChunk>? = if (cachedFloats == null) {
+                val queue = LinkedBlockingQueue<StreamChunk>()
+                synthExecutor.execute {
+                    try {
+                        if (isCancelled(utteranceId)) return@execute
+                        val combined = synthesizeAndStreamChunks(
+                            voice = voice,
+                            text = text,
+                            languageCode = languageCode,
+                            speed = safeSpeed,
+                            speakerKey = speakerKey,
+                            soundStyle = soundStyle,
+                            utteranceId = utteranceId,
+                            chunkQueue = queue
+                        )
+                        if (combined.isNotEmpty() && !isCancelled(utteranceId)) {
+                            synchronized(cacheLock) { speechFloatCache[cacheKey] = combined }
+                        }
+                    } catch (e: Exception) {
+                        DebugLogger.logError(TAG, "Chunk synthesis worker failed for lang=$languageCode", e)
+                    } finally {
+                        queue.offer(StreamChunk.End)
                     }
-                    result
                 }
+                queue
             } else {
                 null
             }
@@ -231,7 +253,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             val speechPlayed = playOverlappedStreamPcm16(
                 chimePcm = chimePcm,
                 cachedSpeechFloats = cachedFloats,
-                speechFuture = synthFuture,
+                chunkQueue = chunkQueue,
                 sampleRateHz = voice.sampleRateHz,
                 volume = safeVol,
                 audioAttributes = audioAttributes,
@@ -247,40 +269,65 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         }
     }
 
-    private fun synthesizeSpeechFloats(
+    private fun synthesizeAndStreamChunks(
         voice: LoadedVoice,
         text: String,
         languageCode: String,
         speed: Float,
         speakerKey: String?,
         soundStyle: VoiceSoundStyle,
-        utteranceId: Long
+        utteranceId: Long,
+        chunkQueue: LinkedBlockingQueue<StreamChunk>
     ): FloatArray {
+        if (isCancelled(utteranceId)) return FloatArray(0)
         return sessionRwLock.read {
+            if (isCancelled(utteranceId)) return@read FloatArray(0)
             // Ensure session was not invalidated/closed while waiting on the executor queue
             val activeVoice = loadedVoice?.takeIf { it === voice } ?: return@read FloatArray(0)
-            synthesizeSpeechFloatsLocked(activeVoice, text, languageCode, speed, speakerKey, soundStyle, utteranceId)
+            synthesizeAndStreamChunksLocked(
+                voice = activeVoice,
+                text = text,
+                languageCode = languageCode,
+                speed = speed,
+                speakerKey = speakerKey,
+                soundStyle = soundStyle,
+                utteranceId = utteranceId,
+                chunkQueue = chunkQueue
+            )
         }
     }
 
-    private fun synthesizeSpeechFloatsLocked(
+    private fun synthesizeAndStreamChunksLocked(
         voice: LoadedVoice,
         text: String,
         languageCode: String,
         speed: Float,
         speakerKey: String?,
         soundStyle: VoiceSoundStyle,
-        utteranceId: Long
+        utteranceId: Long,
+        chunkQueue: LinkedBlockingQueue<StreamChunk>
     ): FloatArray {
         val t0 = System.currentTimeMillis()
         val isKittenStyle = "input_ids" in voice.session.inputNames || "tokens" in voice.session.inputNames
-        val chunks = PhoneticG2p.splitIntoChunks(text, maxChars = 150)
+        // VITS transformer self-attention scales O(N^2): short clause chunks cut first-audio latency
+        // from 10-20s down to ~1-2s and stream chunk 0 immediately while chunk 1 synthesizes in parallel.
+        val chunks = if (isKittenStyle) {
+            PhoneticG2p.splitIntoChunks(text, maxChars = 150)
+        } else {
+            PhoneticG2p.splitIntoChunks(text, maxChars = 56, firstChunkMaxChars = 42)
+        }
         if (chunks.isEmpty()) return FloatArray(0)
 
         val vitsStyle = if (!isKittenStyle) resolveVitsStyle(speakerKey) else null
-        val gapSamples = (voice.sampleRateHz * 140) / 1000
+        val effectiveRms = if (soundStyle != VoiceSoundStyle.NATURAL) {
+            soundStyle.targetRms
+        } else {
+            vitsStyle?.targetRms ?: 0.18f
+        }
+        val gapSamples = (voice.sampleRateHz * 115) / 1000
         val synthesizedParts = ArrayList<FloatArray>(chunks.size)
         var totalTokens = 0
+        var firstChunkMs = -1L
 
         for ((chunkIdx, chunkText) in chunks.withIndex()) {
             if (isCancelled(utteranceId)) return FloatArray(0)
@@ -310,6 +357,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             totalTokens += tokenIds.size
 
             val out = runOnnxInference(voice, tokenIds, speed, speakerKey, vitsStyle) ?: continue
+            if (isCancelled(utteranceId)) return FloatArray(0)
             if (out.waveform.isEmpty()) continue
 
             var cleaned = cleanAndTrimChunk(
@@ -337,7 +385,12 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 )
             }
             if (cleaned.isNotEmpty()) {
-                synthesizedParts.add(cleaned)
+                val normalizedChunk = normalizeAndSoftLimit(cleaned, targetRms = effectiveRms)
+                synthesizedParts.add(normalizedChunk)
+                if (firstChunkMs < 0L) {
+                    firstChunkMs = System.currentTimeMillis() - t0
+                }
+                chunkQueue.offer(StreamChunk.Audio(normalizedChunk))
             }
         }
 
@@ -348,7 +401,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             Log.d(
                 "PaySpeak",
                 "[VoiceSynth] uttId=$utteranceId lang=$languageCode pack=${voice.artifactId} arch=${if (isKittenStyle) "KITTEN" else "VITS"} " +
-                    "speaker=${speakerKey ?: "default"} style=${soundStyle.id} chunks=${synthesizedParts.size} totalTokens=$totalTokens inferMs=$inferMs"
+                    "speaker=${speakerKey ?: "default"} style=${soundStyle.id} chunks=${synthesizedParts.size} totalTokens=$totalTokens firstChunkMs=$firstChunkMs inferMs=$inferMs"
             )
         }
 
@@ -361,12 +414,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             pos += part.size
             if (idx < synthesizedParts.lastIndex) pos += gapSamples
         }
-        val effectiveRms = if (soundStyle != VoiceSoundStyle.NATURAL) {
-            soundStyle.targetRms
-        } else {
-            vitsStyle?.targetRms ?: 0.18f
-        }
-        return normalizeAndSoftLimit(speechFloats, targetRms = effectiveRms)
+        return speechFloats
     }
 
     fun stopPlayback(upToUtteranceId: Long = Long.MAX_VALUE) {
@@ -629,7 +677,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
             Log.d(
                 "PaySpeak",
                 "[VoiceTrim] uttId=$utteranceId chunk=$chunkIdx rawSamples=${raw.size} " +
-                    "leadCut=$leadCut trailCut=$trailCut outSamples=${out.size} peak=${"%.2f".format(peak)}"
+                    "leadCut=$leadCut trailCut=$trailCut outSamples=${out.size} peak=${String.format(Locale.US, "%.2f", peak)}"
             )
         }
         return out
@@ -713,13 +761,14 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     }
 
     /**
-     * Overlaps immediate chime streaming with concurrent ONNX speech synthesis in ONE continuous
-     * `AudioTrack.MODE_STREAM` session (`<30ms` perceived start latency + sole-thread `release()`).
+     * Streams pre-announcement chime + incrementally synthesized neural speech chunks in ONE
+     * continuous `AudioTrack.MODE_STREAM` session (`<30ms` chime start, ~1-2s VITS first-chunk
+     * start, zero zero-frame spam when chime is disabled, and sole-thread `release()`).
      */
     private fun playOverlappedStreamPcm16(
         chimePcm: ShortArray,
         cachedSpeechFloats: FloatArray?,
-        speechFuture: Future<FloatArray>?,
+        chunkQueue: LinkedBlockingQueue<StreamChunk>?,
         sampleRateHz: Int,
         volume: Float,
         audioAttributes: AudioAttributes,
@@ -762,11 +811,24 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
         val prevPriority = Process.getThreadPriority(Process.myTid())
         val tPlay = System.currentTimeMillis()
+        var tTrackStarted = tPlay
         var writtenTotal = 0
         var totalPlanned = 0
         var speechWritten = 0
+        var trackStarted = false
+        var chunksPlayed = 0
+
+        fun ensureTrackStarted() {
+            if (!trackStarted) {
+                tTrackStarted = System.currentTimeMillis()
+                track.play()
+                trackStarted = true
+            }
+        }
 
         fun writeChunked(pcm: ShortArray) {
+            if (isCancelled(utteranceId)) return
+            ensureTrackStarted()
             var offset = 0
             while (offset < pcm.size && !isCancelled(utteranceId)) {
                 val count = min(STREAM_CHUNK_SHORTS, pcm.size - offset)
@@ -779,9 +841,8 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
         try {
             runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
-            track.play()
 
-            // Phase 1 (t = 0ms): Immediately stream lead silence + chime while ONNX runs in background!
+            // Phase 1: If a chime is configured, start immediately at t=0ms while ONNX runs concurrently.
             if (chimePcm.isNotEmpty() && !isCancelled(utteranceId)) {
                 val leadPad = ShortArray((sampleRateHz * 35) / 1000)
                 val chimeGap = ShortArray((sampleRateHz * 65) / 1000)
@@ -789,51 +850,75 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 writeChunked(leadPad)
                 writeChunked(chimePcm)
                 writeChunked(chimeGap)
-            } else if (!isCancelled(utteranceId)) {
-                val leadPad = ShortArray((sampleRateHz * 35) / 1000)
-                totalPlanned += leadPad.size
-                writeChunked(leadPad)
             }
 
-            // Phase 2: Collect concurrently synthesized speech (usually already finished!) and stream seamlessly.
-            // If a heavy VITS utterance is still running after the chime ends, write tiny 60ms silent keep-alive
-            // frames so AudioTrack never suffers an underrun/HAL restart!
+            // Phase 2: Stream either cached full waveform (0ms) or incremental synthesized chunks.
             if (!isCancelled(utteranceId)) {
-                val speechFloats = if (cachedSpeechFloats != null) {
-                    cachedSpeechFloats
-                } else if (speechFuture != null) {
-                    var ready: FloatArray? = null
+                if (cachedSpeechFloats != null) {
+                    if (cachedSpeechFloats.isNotEmpty()) {
+                        if (!trackStarted) {
+                            val leadPad = ShortArray((sampleRateHz * 25) / 1000)
+                            totalPlanned += leadPad.size
+                            writeChunked(leadPad)
+                        }
+                        val speechPcm = floatToPcm16(cachedSpeechFloats, volume)
+                        totalPlanned += speechPcm.size
+                        val before = writtenTotal
+                        writeChunked(speechPcm)
+                        speechWritten += (writtenTotal - before)
+                        chunksPlayed = 1
+                    }
+                } else if (chunkQueue != null) {
                     val keepAlivePcm = ShortArray((sampleRateHz * 60) / 1000)
-                    while (ready == null && !isCancelled(utteranceId)) {
-                        try {
-                            ready = speechFuture.get(60L, TimeUnit.MILLISECONDS)
-                        } catch (_: TimeoutException) {
-                            if (!isCancelled(utteranceId)) {
-                                writeChunked(keepAlivePcm)
+                    val interChunkGap = ShortArray((sampleRateHz * 115) / 1000)
+                    while (!isCancelled(utteranceId)) {
+                        val item = try {
+                            chunkQueue.poll(60L, TimeUnit.MILLISECONDS)
+                        } catch (_: InterruptedException) {
+                            break
+                        }
+                        when (item) {
+                            null -> {
+                                // Only stream silent keep-alive frames if AudioTrack is already open/playing
+                                // (prevents HAL zero-frame spam while waiting for chunk 0 without chime).
+                                if (trackStarted && !isCancelled(utteranceId)) {
+                                    writeChunked(keepAlivePcm)
+                                }
                             }
-                        } catch (_: Exception) {
-                            ready = FloatArray(0)
+                            StreamChunk.End -> break
+                            is StreamChunk.Audio -> {
+                                if (item.samples.isNotEmpty() && !isCancelled(utteranceId)) {
+                                    if (!trackStarted) {
+                                        val leadPad = ShortArray((sampleRateHz * 25) / 1000)
+                                        totalPlanned += leadPad.size
+                                        writeChunked(leadPad)
+                                    } else if (chunksPlayed > 0) {
+                                        totalPlanned += interChunkGap.size
+                                        writeChunked(interChunkGap)
+                                    }
+                                    val chunkPcm = floatToPcm16(item.samples, volume)
+                                    totalPlanned += chunkPcm.size
+                                    val before = writtenTotal
+                                    writeChunked(chunkPcm)
+                                    speechWritten += (writtenTotal - before)
+                                    chunksPlayed++
+                                }
+                            }
                         }
                     }
-                    ready ?: FloatArray(0)
-                } else {
-                    FloatArray(0)
                 }
-                if (speechFloats.isNotEmpty() && !isCancelled(utteranceId)) {
-                    val speechPcm = floatToPcm16(speechFloats, volume)
+
+                if (speechWritten > 0 && !isCancelled(utteranceId)) {
                     val tailPad = ShortArray((sampleRateHz * 320) / 1000)
-                    totalPlanned += speechPcm.size + tailPad.size
-                    val before = writtenTotal
-                    writeChunked(speechPcm)
-                    speechWritten = writtenTotal - before
+                    totalPlanned += tailPad.size
                     writeChunked(tailPad)
                 }
             }
 
-            if (!isCancelled(utteranceId) && writtenTotal > 0) {
+            if (trackStarted && !isCancelled(utteranceId) && writtenTotal > 0) {
                 runCatching { track.stop() }
                 val expectedMs = (writtenTotal.toLong() * 1000L) / sampleRateHz
-                val deadline = tPlay + expectedMs + 1_200L
+                val deadline = tTrackStarted + expectedMs + 1_500L
                 while (!isCancelled(utteranceId) && System.currentTimeMillis() < deadline) {
                     val head = runCatching { track.playbackHeadPosition }.getOrDefault(writtenTotal)
                     if (head >= writtenTotal - (sampleRateHz / 40)) break
@@ -857,14 +942,16 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                     track.pause()
                     track.flush()
                 }
-                track.stop()
+                if (trackStarted) {
+                    track.stop()
+                }
                 track.release()
             }
             if (BuildConfig.DEBUG) {
                 val playMs = System.currentTimeMillis() - tPlay
                 Log.d(
                     "PaySpeak",
-                    "[VoiceAudio] uttId=$utteranceId mode=STREAM sr=$sampleRateHz " +
+                    "[VoiceAudio] uttId=$utteranceId mode=STREAM sr=$sampleRateHz chunks=$chunksPlayed " +
                         "written=$writtenTotal speechWritten=$speechWritten total=$totalPlanned playMs=$playMs cancelled=${isCancelled(utteranceId)}"
                 )
             }

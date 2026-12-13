@@ -8,7 +8,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -157,117 +156,6 @@ object AppLanguageBottomSheet {
         }
 
         dialog.setContentView(outer)
-        dialog.show()
-    }
-
-    /**
-     * Reusable compact visual permission walkthrough bottom sheet shown right before opening
-     * Android Settings (helps non-tech shopkeepers find PaySpeak and flip the toggle ON).
-     */
-    fun showPermissionWalkthrough(
-        context: Context,
-        @DrawableRes iconRes: Int,
-        title: String,
-        step1: String,
-        step2: String,
-        step3: String,
-        buttonLabel: String,
-        onContinue: () -> Unit
-    ) {
-        val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
-        val dp = context.resources.displayMetrics.density
-
-        val root = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding((24 * dp).toInt(), (18 * dp).toInt(), (24 * dp).toInt(), (28 * dp).toInt())
-        }
-
-        root.addView(View(context).apply {
-            layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (4 * dp).toInt()).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                bottomMargin = (18 * dp).toInt()
-            }
-            setBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant))
-        })
-
-        // Visual icon badge
-        val iconCircle = LinearLayout(context).apply {
-            layoutParams = LinearLayout.LayoutParams((60 * dp).toInt(), (60 * dp).toInt()).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                bottomMargin = (14 * dp).toInt()
-            }
-            gravity = Gravity.CENTER
-            setBackgroundResource(R.drawable.bg_pill_mint)
-        }
-        iconCircle.addView(ImageView(context).apply {
-            setImageResource(iconRes)
-            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
-            layoutParams = LinearLayout.LayoutParams((28 * dp).toInt(), (28 * dp).toInt())
-        })
-        root.addView(iconCircle)
-
-        root.addView(TextView(context).apply {
-            text = title
-            textSize = 20f
-            gravity = Gravity.CENTER
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
-            setPadding(0, 0, 0, (16 * dp).toInt())
-        })
-
-        listOf("1" to step1, "2" to step2, "3" to step3).forEach { (num, stepText) ->
-            val stepRow = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
-                setBackgroundResource(R.drawable.bg_search_pill)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = (8 * dp).toInt() }
-            }
-            stepRow.addView(TextView(context).apply {
-                text = num
-                textSize = 13f
-                gravity = Gravity.CENTER
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
-                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
-                setBackgroundResource(R.drawable.bg_pill_mint)
-                backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
-                layoutParams = LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt()).apply {
-                    marginEnd = (12 * dp).toInt()
-                }
-            })
-            stepRow.addView(TextView(context).apply {
-                text = stepText
-                textSize = 14f
-                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            })
-            root.addView(stepRow)
-        }
-
-        val btn = com.google.android.material.button.MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
-            text = buttonLabel
-            isAllCaps = false
-            textSize = 15f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
-            cornerRadius = (28 * dp).toInt()
-            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                (54 * dp).toInt()
-            ).apply { topMargin = (14 * dp).toInt() }
-            applySpringPress()
-            setOnClickListener {
-                dialog.dismiss()
-                onContinue()
-            }
-        }
-        root.addView(btn)
-
-        dialog.setContentView(root)
         dialog.show()
     }
 }

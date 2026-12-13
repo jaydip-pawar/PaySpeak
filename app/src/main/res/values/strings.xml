@@ -42,7 +42,6 @@
     <string name="onboard_perm_subtitle">Allow all required permissions below so PaySpeak never misses a payment, even when your screen is locked.</string>
     <string name="onboard_perm_progress_pill">%1$d of %2$d enabled</string>
     <string name="onboard_perm_privacy_note">Payment details stay strictly private on your phone.</string>
-    <string name="walkthrough_open_settings">Open Phone Settings</string>
 
     <!-- Onboarding Step 3: Ready & Live Sound Check -->
     <string name="onboard_ready_title">You\'re all set!</string>
@@ -318,9 +317,6 @@
     <string name="statement_all_received">All-Time Received: +%1$s (%2$d)</string>
     <string name="statement_all_sent">All-Time Sent: -%1$s (%2$d)</string>
     <string name="voice_downloading_inline">Downloading %s voice…</string>
-    <string name="walkthrough_autostart_step1">Find PaySpeak in the Autostart list</string>
-    <string name="walkthrough_autostart_step2">Turn Autostart ON so alerts stay active</string>
-    <string name="walkthrough_autostart_step3">Press Back to return to PaySpeak</string>
     <string name="support_email_subject">PaySpeak Support</string>
     <string name="support_whatsapp_prefill">Hi PaySpeak Support</string>
     <string name="onboarding_play_pause_cd">Play or pause guide video</string>
@@ -563,4 +559,12 @@
     <string name="update_downloading_pct">Downloading update… %1$d%%</string>
     <string name="update_verifying">Checking safety of update…</string>
     <string name="update_allow_install_prompt">Allow PaySpeak to install this update, then come back to finish.</string>
+
+    <!-- AutoStart Voice-Guided Permission Bottom Sheet -->
+    <string name="perm_guide_autostart_title">Keep app always active</string>
+    <string name="perm_guide_autostart_subtitle">Allow autostart so your phone never stops payment announcements.</string>
+    <string name="perm_guide_autostart_step1">Tap Open App Settings below and find PaySpeak</string>
+    <string name="perm_guide_autostart_step2">Turn Background Autostart ON</string>
+    <string name="perm_guide_autostart_step3">Press Back to return to PaySpeak</string>
+    <string name="perm_guide_autostart_spoken">Tap Open App Settings below. Find PaySpeak, turn Autostart on, and press Back.</string>
 </resources>

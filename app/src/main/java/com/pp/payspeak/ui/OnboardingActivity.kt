@@ -15,11 +15,13 @@ import com.pp.payspeak.R
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.ui.onboarding.OnboardingPermissionsFragment
 import com.pp.payspeak.ui.onboarding.OnboardingReadyFragment
 import com.pp.payspeak.ui.onboarding.OnboardingVideoFragment
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Streamlined, mass-market 3-Step Onboarding Experience:
@@ -37,12 +39,16 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var btnListenStep: View
     private lateinit var btnAction: MaterialButton
     private lateinit var segments: List<View>
+    private val listenSpeakSeq = AtomicInteger(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_onboarding)
 
         prefs = PreferenceManager(this)
+        // Pre-warm the selected neural voice pack immediately so "Listen" & permission voice guides
+        // respond instantly without cold ONNX session loading latency.
+        PaymentAnnouncerController.getInstance(this).warmUp()
 
         val topBar = findViewById<View>(R.id.topBar)
         val bottomBar = findViewById<View>(R.id.bottomBar)
@@ -77,6 +83,8 @@ class OnboardingActivity : AppCompatActivity() {
 
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
+                listenSpeakSeq.incrementAndGet()
+                setListenButtonSpeaking(false)
                 PaymentAnnouncerController.getInstance(this@OnboardingActivity).stopPreviews()
                 if (position != 0) {
                     pauseStep1Video()
@@ -160,12 +168,26 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        listenSpeakSeq.incrementAndGet()
+        setListenButtonSpeaking(false)
         PaymentAnnouncerController.getInstance(this).stopPreviews()
     }
 
     override fun onDestroy() {
+        listenSpeakSeq.incrementAndGet()
         PaymentAnnouncerController.getInstance(this).stopPreviews()
         super.onDestroy()
+    }
+
+    private fun setListenButtonSpeaking(speaking: Boolean) {
+        if (!::btnListenStep.isInitialized) return
+        btnListenStep.post {
+            btnListenStep.animate().cancel()
+            btnListenStep.animate()
+                .alpha(if (speaking) 0.65f else 1.0f)
+                .setDuration(180L)
+                .start()
+        }
     }
 
     private fun pauseStep1Video() {
@@ -184,21 +206,28 @@ class OnboardingActivity : AppCompatActivity() {
         if (viewPager.currentItem == 0) {
             pauseStep1Video()
         }
-        val (text, enFallback) = when (viewPager.currentItem) {
-            0 -> getString(R.string.onboarding_voice_help_step1) to
+        val (resId, enFallback) = when (viewPager.currentItem) {
+            0 -> R.string.onboarding_voice_help_step1 to
                 "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
-            1 -> getString(R.string.onboarding_voice_help_step2) to
+            1 -> R.string.onboarding_voice_help_step2 to
                 "Allow all required permissions — payment alert access, notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off."
-            else -> getString(R.string.onboarding_voice_help_step3) to
+            else -> R.string.onboarding_voice_help_step3 to
                 "Tap the play button to hear a sample payment announcement, then tap Start Listening."
         }
         val langCode = prefs.getLanguage().code
+        val text = PermissionGuideBottomSheet.getStringInLanguage(this, resId, langCode)
+        val token = listenSpeakSeq.incrementAndGet()
+        setListenButtonSpeaking(true)
         PaymentAnnouncerController.getInstance(this).speakPreview(
             text = text,
             languageCode = langCode,
             englishFallbackText = enFallback,
             playChime = false
-        )
+        ) {
+            if (listenSpeakSeq.get() == token) {
+                setListenButtonSpeaking(false)
+            }
+        }
     }
 
     private fun completeOnboardingAndEnterApp() {

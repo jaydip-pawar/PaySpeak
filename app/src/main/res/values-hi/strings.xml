@@ -38,7 +38,6 @@
     <string name="onboard_perm_subtitle">नीचे दी गई सभी ज़रूरी अनुमतियाँ दें ताकि स्क्रीन लॉक होने पर भी कोई पेमेंट न छूटे।</string>
     <string name="onboard_perm_progress_pill">%2$d में से %1$d चालू</string>
     <string name="onboard_perm_privacy_note">आपकी पेमेंट जानकारी पूरी तरह आपके फोन में सुरक्षित रहती है।</string>
-    <string name="walkthrough_open_settings">फोन सेटिंग्स खोलें</string>
 
     <string name="onboard_ready_title">आप पूरी तरह तैयार हैं!</string>
     <string name="onboard_ready_subtitle">पेमेंट आवाज़ सुनने के लिए नीचे प्ले बटन दबाएँ।</string>
@@ -303,9 +302,6 @@
     <string name="statement_all_received">कुल प्राप्त: +%1$s (%2$d)</string>
     <string name="statement_all_sent">कुल भेजे गए: -%1$s (%2$d)</string>
     <string name="voice_downloading_inline">%s आवाज़ डाउनलोड हो रही है…</string>
-    <string name="walkthrough_autostart_step1">ऑटोस्टार्ट सूची में PaySpeak खोजें</string>
-    <string name="walkthrough_autostart_step2">ऑटोस्टार्ट चालू करें ताकि अलर्ट चलते रहें</string>
-    <string name="walkthrough_autostart_step3">PaySpeak पर लौटने के लिए बैक दबाएँ</string>
     <string name="support_email_subject">PaySpeak सहायता</string>
     <string name="support_whatsapp_prefill">नमस्ते PaySpeak सहायता</string>
     <string name="onboarding_play_pause_cd">गाइड वीडियो चलाएँ या रोकें</string>
@@ -548,4 +544,12 @@
     <string name="update_downloading_pct">अपडेट डाउनलोड हो रहा है… %1$d%%</string>
     <string name="update_verifying">अपडेट की सुरक्षा जांची जा रही है…</string>
     <string name="update_allow_install_prompt">अपडेट इंस्टॉल करने की अनुमति दें, फिर वापस आकर पूरा करें।</string>
+
+    <!-- AutoStart Voice-Guided Permission Bottom Sheet -->
+    <string name="perm_guide_autostart_title">ऐप को हमेशा सक्रिय रखें</string>
+    <string name="perm_guide_autostart_subtitle">ऑटोस्टार्ट चालू करें ताकि फोन पेमेंट आवाज़ बंद न करे।</string>
+    <string name="perm_guide_autostart_step1">नीचे ऐप सेटिंग्स खोलें दबाएँ और PaySpeak खोजें</string>
+    <string name="perm_guide_autostart_step2">ऑटोस्टार्ट (Autostart) बटन चालू करें</string>
+    <string name="perm_guide_autostart_step3">पेस्पीक पर लौटने के लिए वापस आएँ</string>
+    <string name="perm_guide_autostart_spoken">नीचे ऐप सेटिंग्स खोलें दबाएँ। सूची में पेस्पीक खोजें, ऑटोस्टार्ट चालू करें और वापस आएँ।</string>
 </resources>

@@ -45,17 +45,28 @@ object OemAutoStartHelper {
 
     /**
      * Whether autostart appears to be granted.
-     *  - MIUI: queries AppOps op 10008 (MIUI_OP_AUTO_START) — real API signal.
-     *  - Other OEMs: no public API exists; reads a user-acknowledgement flag that is
-     *    written when the user returns from the OEM settings screen.
+     *  - Xiaomi / Redmi / POCO (MIUI & HyperOS): checks AppOps op 10008 (MIUI_OP_AUTO_START) first
+     *    so already-enabled devices auto-pass without prompting, and ALSO accepts explicit user
+     *    acknowledgement after visiting the OEM AutoStart settings screen so HyperOS 2/3 / Android 15–16
+     *    hidden-API or op-code changes can never permanently lock out onboarding.
+     *  - Other OEMs: no public API exists; reads the user-acknowledgement flag written when the user
+     *    returns from the OEM settings screen.
      */
     fun isGranted(context: Context): Boolean {
         if (!isRequired(context)) return true
         return when (Build.MANUFACTURER.lowercase()) {
-            "xiaomi", "redmi", "poco" -> isMiuiAutoStartEnabled(context)
+            "xiaomi", "redmi", "poco" ->
+                resolveXiaomiGrantState(
+                    miuiOpAllowed = queryMiuiAutoStartOp(context),
+                    acknowledged = isAcknowledged(context)
+                )
             else -> isAcknowledged(context)
         }
     }
+
+    /** Pure JVM-testable grant decision for Xiaomi/HyperOS autostart. */
+    internal fun resolveXiaomiGrantState(miuiOpAllowed: Boolean?, acknowledged: Boolean): Boolean =
+        (miuiOpAllowed == true) || acknowledged
 
     /**
      * Call this after the user returns from the OEM settings for non-MIUI devices,
@@ -104,6 +115,14 @@ object OemAutoStartHelper {
                     setClassName(
                         "com.miui.securitycenter",
                         "com.miui.permcenter.autostart.AutoStartManagementActivity"
+                    )
+                    putExtra("extra_pkgname", context.packageName)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
+                Intent("miui.intent.action.APP_PERM_EDITOR").apply {
+                    setClassName(
+                        "com.miui.securitycenter",
+                        "com.miui.permcenter.permissions.PermissionsEditorActivity"
                     )
                     putExtra("extra_pkgname", context.packageName)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -171,12 +190,11 @@ object OemAutoStartHelper {
         prefs(context).getBoolean(KEY_OEM_AUTOSTART_ACK, false)
 
     /**
-     * MIUI exposes autostart state via integer op 10008. There is no standard string name
-     * for this op, so we must reflect into the hidden checkOpNoThrow(Int, Int, String) overload.
-     * If reflection fails (different MIUI version, restricted policy), falls back to the same
-     * user-acknowledgment approach used for other OEM devices.
+     * Queries MIUI/HyperOS custom AppOps op 10008 (`OP_AUTO_START`).
+     * Returns `true` if explicitly allowed, `false` if denied/ignored, or `null` when reflection
+     * is blocked by Android's hidden-API policy (`targetSdk >= 29`).
      */
-    private fun isMiuiAutoStartEnabled(context: Context): Boolean = try {
+    private fun queryMiuiAutoStartOp(context: Context): Boolean? = try {
         val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val method = AppOpsManager::class.java.getMethod(
             "checkOpNoThrow",
@@ -187,8 +205,7 @@ object OemAutoStartHelper {
         val result = method.invoke(ops, 10008, Process.myUid(), context.packageName) as Int
         result == AppOpsManager.MODE_ALLOWED
     } catch (_: Exception) {
-        // Reflection unavailable on this MIUI build — fall back to acknowledgment.
-        isAcknowledged(context)
+        null
     }
 
     private fun prefs(context: Context) =

@@ -38,7 +38,6 @@
     <string name="onboard_perm_subtitle">নিচের সব প্রয়োজনীয় অনুমতি দিন যাতে স্ক্রিন লক থাকলেও কোনো পেমেন্ট মিস না হয়।</string>
     <string name="onboard_perm_progress_pill">%2$d-টির মধ্যে %1$d-টি চালু</string>
     <string name="onboard_perm_privacy_note">আপনার পেমেন্ট তথ্য কেবল আপনার ফোনেই সুরক্ষিত থাকে।</string>
-    <string name="walkthrough_open_settings">ফোন সেটিংস খুলুন</string>
 
     <string name="onboard_ready_title">আপনি সম্পূর্ণ প্রস্তুত!</string>
     <string name="onboard_ready_subtitle">পেমেন্ট ঘোষণা শুনতে নিচের প্লে বোতাম চাপুন।</string>
@@ -303,9 +302,6 @@
     <string name="statement_all_received">মোট পাওয়া: +%1$s (%2$d)</string>
     <string name="statement_all_sent">মোট পাঠানো: -%1$s (%2$d)</string>
     <string name="voice_downloading_inline">%s ভয়েস ডাউনলোড হচ্ছে…</string>
-    <string name="walkthrough_autostart_step1">অটোস্টার্ট তালিকায় PaySpeak খুঁজুন</string>
-    <string name="walkthrough_autostart_step2">অ্যালার্ট চালু রাখতে অটোস্টার্ট অন করুন</string>
-    <string name="walkthrough_autostart_step3">PaySpeak-এ ফিরতে ব্যাক চাপুন</string>
     <string name="support_email_subject">PaySpeak সহায়তা</string>
     <string name="support_whatsapp_prefill">নমস্কার PaySpeak সহায়তা</string>
     <string name="onboarding_play_pause_cd">গাইড ভিডিও চালান বা থামান</string>
@@ -548,4 +544,12 @@
     <string name="update_downloading_pct">আপডেট ডাউনলোড হচ্ছে… %1$d%%</string>
     <string name="update_verifying">আপডেটের নিরাপত্তা যাচাই করা হচ্ছে…</string>
     <string name="update_allow_install_prompt">আপডেট ইনস্টল করার অনুমতি দিন, তারপর ফিরে এসে সম্পূর্ণ করুন।</string>
+
+    <!-- AutoStart Voice-Guided Permission Bottom Sheet -->
+    <string name="perm_guide_autostart_title">অ্যাপ সর্বদা সক্রিয় রাখুন</string>
+    <string name="perm_guide_autostart_subtitle">ফোন যেন পেমেন্টের আওয়াজ বন্ধ না করে সেজন্য অটোস্টার্ট চালু করুন।</string>
+    <string name="perm_guide_autostart_step1">নিচে অ্যাপ সেটিংস খুলুন চাপুন এবং PaySpeak খুঁজুন</string>
+    <string name="perm_guide_autostart_step2">অটোস্টার্ট (Autostart) সুইচ চালু করুন</string>
+    <string name="perm_guide_autostart_step3">পেস্পিকে ফিরতে ব্যাক চাপুন</string>
+    <string name="perm_guide_autostart_spoken">নিচে অ্যাপ সেটিংস খুলুন চাপুন। তালিকায় পেস্পিক খুঁজুন, অটোস্টার্ট চালু করুন এবং ফিরে আসুন।</string>
 </resources>

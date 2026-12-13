@@ -182,15 +182,26 @@ object PhoneticG2p {
         text.any { ch -> ch in '\u0900'..'\u0D7F' }
 
     /**
-     * Splits long multi-sentence announcements into clean chunks (<= [maxChars] chars) at natural
-     * sentence/clause boundaries so ONNX attention & duration alignment never collapse.
+     * Splits long multi-sentence announcements into clean chunks at natural sentence/clause
+     * boundaries so ONNX attention & duration alignment stay fast and never collapse.
+     *
+     * [firstChunkMaxChars] allows an extra-snappy opening chunk for heavy VITS models so
+     * audio playback begins in ~1s while remaining clauses synthesize concurrently.
      */
-    fun splitIntoChunks(text: String, maxChars: Int = 150): List<String> {
+    fun splitIntoChunks(
+        text: String,
+        maxChars: Int = 150,
+        firstChunkMaxChars: Int = maxChars
+    ): List<String> {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return emptyList()
+        val safeMax = maxChars.coerceAtLeast(16)
+        val safeFirst = firstChunkMaxChars.coerceIn(16, safeMax)
         val sentences = trimmed.split(SENTENCE_SPLIT_RE).map { it.trim() }.filter { it.isNotEmpty() }
         val chunks = mutableListOf<String>()
         val cur = StringBuilder()
+
+        fun currentLimit(): Int = if (chunks.isEmpty()) safeFirst else safeMax
 
         fun flush() {
             val s = cur.toString().trim()
@@ -198,28 +209,39 @@ object PhoneticG2p {
             cur.setLength(0)
         }
 
+        fun appendPiece(piece: String) {
+            val p = piece.trim()
+            if (p.isEmpty()) return
+            val limit = currentLimit()
+            if (p.length <= limit) {
+                if (cur.isNotEmpty() && cur.length + 1 + p.length > limit) flush()
+                if (cur.isNotEmpty()) cur.append(' ')
+                cur.append(p)
+            } else {
+                flush()
+                for (w in p.split(Regex("""\s+"""))) {
+                    if (w.isEmpty()) continue
+                    val wLimit = currentLimit()
+                    if (cur.isNotEmpty() && cur.length + 1 + w.length > wLimit) flush()
+                    if (cur.isNotEmpty()) cur.append(' ')
+                    cur.append(w)
+                }
+                flush()
+            }
+        }
+
         for (sent in sentences) {
-            if (sent.length <= maxChars) {
-                if (cur.isNotEmpty() && cur.length + 1 + sent.length > maxChars) flush()
+            val limit = currentLimit()
+            if (sent.length <= limit) {
+                if (cur.isNotEmpty() && cur.length + 1 + sent.length > limit) flush()
                 if (cur.isNotEmpty()) cur.append(' ')
                 cur.append(sent)
             } else {
                 flush()
-                // Split extra-long sentence on commas/dashes or word boundaries
-                val parts = sent.split(Regex("""(?<=[,;—–])\s+"""))
+                // Split extra-long sentence on commas/dashes/colons, then word boundaries
+                val parts = sent.split(Regex("""(?<=[,;—–:])\s+"""))
                 for (p in parts) {
-                    if (p.length <= maxChars) {
-                        if (cur.isNotEmpty() && cur.length + 1 + p.length > maxChars) flush()
-                        if (cur.isNotEmpty()) cur.append(' ')
-                        cur.append(p)
-                    } else {
-                        flush()
-                        for (w in p.split(Regex("""\s+"""))) {
-                            if (cur.isNotEmpty() && cur.length + 1 + w.length > maxChars) flush()
-                            if (cur.isNotEmpty()) cur.append(' ')
-                            cur.append(w)
-                        }
-                    }
+                    appendPiece(p)
                 }
                 flush()
             }

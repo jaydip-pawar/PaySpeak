@@ -10,9 +10,9 @@
     <string name="service_listening">पेमेंटची वाट पाहत आहे…</string>
 
     <string name="lang_start_title">तुमची भाषा निवडा</string>
-    <string name="lang_start_subtitle">अॅपसाठी आवडती भाषा निवडा. तुम्ही सेटिंग्जमध्ये कधीही बदलू शकता.</string>
-    <string name="lang_sheet_title">अॅपची भाषा</string>
-    <string name="lang_sheet_subtitle">संपूर्ण अॅप ७ भारतीय भाषांमध्ये बदला</string>
+    <string name="lang_start_subtitle">ॲपसाठी आवडती भाषा निवडा. तुम्ही सेटिंग्जमध्ये कधीही बदलू शकता.</string>
+    <string name="lang_sheet_title">ॲपची भाषा</string>
+    <string name="lang_sheet_subtitle">संपूर्ण ॲप ७ भारतीय भाषांमध्ये बदला</string>
 
     <string name="onboarding_skip">वगळा</string>
     <string name="onboarding_continue">पुढे जा</string>
@@ -31,14 +31,13 @@
     <string name="onboarding_trust_no_login">लॉगिन नाही</string>
     <string name="onboarding_trust_private" formatted="false">१००% खाजगी</string>
     <string name="onboarding_voice_help_step1">पेस्पीक मध्ये आपले स्वागत आहे. प्रत्येक यूपीआय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खाली पुढे जा दाबा.</string>
-    <string name="onboarding_voice_help_step2">सर्व आवश्यक परवानग्या — पेमेंट अलर्ट, अ‍ॅप नोटिफिकेशन, बॅकग्राउंड आणि बँक SMS — द्या म्हणजे स्क्रीन बंद असतानाही कोणतेही पेमेंट चुकणार नाही.</string>
+    <string name="onboarding_voice_help_step2">सर्व आवश्यक परवानग्या द्या. पेमेंट अलर्ट, ॲप सूचना, बॅकग्राउंड आणि बँक एस एम एस सुरू करा, म्हणजे स्क्रीन बंद असतानाही पेमेंट चुकणार नाही.</string>
     <string name="onboarding_voice_help_step3">सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी हिरवे प्ले बटण दाबा आणि ऐकणे सुरू करा.</string>
 
     <string name="onboard_perm_title">३० सेकंदांचा सोपा सेटअप</string>
     <string name="onboard_perm_subtitle">खालील सर्व आवश्यक परवानग्या द्या जेणेकरून स्क्रीन लॉक असतानाही कोणतेही पेमेंट चुकणार नाही.</string>
     <string name="onboard_perm_progress_pill">%2$d पैकी %1$d सुरू</string>
     <string name="onboard_perm_privacy_note">तुमची पेमेंट माहिती फक्त तुमच्या फोनमध्ये सुरक्षित राहते.</string>
-    <string name="walkthrough_open_settings">फोन सेटिंग्ज उघडा</string>
 
     <string name="onboard_ready_title">तुम्ही पूर्णपणे तयार आहात!</string>
     <string name="onboard_ready_subtitle">पेमेंट आवाज तपासण्यासाठी खाली प्ले बटण दाबा.</string>
@@ -51,11 +50,11 @@
     <string name="setup_notification_access_title">पेमेंट अलर्ट परवानगी</string>
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm आणि WhatsApp पेमेंट आपोआप ओळखते.</string>
     <string name="setup_sms_title">बँक SMS बॅकअप</string>
-    <string name="setup_sms_desc">अॅप अलर्ट न आल्यास बँक SMS वरून पेमेंट ओळखते.</string>
+    <string name="setup_sms_desc">ॲप अलर्ट न आल्यास बँक SMS वरून पेमेंट ओळखते.</string>
     <string name="setup_background_title">बॅकग्राउंडमध्ये सुरू ठेवा</string>
     <string name="setup_background_desc">स्क्रीन बंद असतानाही पेमेंट आवाज सुरू ठेवते.</string>
-    <string name="setup_autostart_title">अॅप नेहमी सक्रिय ठेवा</string>
-    <string name="setup_autostart_desc">रीसेंट अॅप्स साफ केल्यानंतरही PaySpeak सुरू राहण्यासाठी ऑटोस्टार्ट द्या.</string>
+    <string name="setup_autostart_title">ॲप नेहमी सक्रिय ठेवा</string>
+    <string name="setup_autostart_desc">रीसेंट ॲप्स साफ केल्यानंतरही PaySpeak सुरू राहण्यासाठी ऑटोस्टार्ट द्या.</string>
     <string name="setup_autostart_btn">सेटिंग्ज उघडा</string>
     <string name="setup_badge_required">आवश्यक</string>
     <string name="setup_btn_allow">परवानगी द्या</string>
@@ -113,7 +112,7 @@
     <string name="analytics_net_cashflow">निव्वळ शिल्लक</string>
     <string name="analytics_net_badge">निव्वळ %1$s</string>
     <string name="analytics_breakdown_title">पेमेंट विभागणी</string>
-    <string name="analytics_by_source">अॅपनुसार</string>
+    <string name="analytics_by_source">ॲपनुसार</string>
     <string name="analytics_payments_word">व्यवहार</string>
     <string name="activity_search_hint">नाव किंवा रक्कम शोधा…</string>
     <string name="activity_filter_all">सर्व</string>
@@ -121,7 +120,7 @@
     <string name="txn_type_sent">पाठवलेले</string>
     <string name="txn_detail_from">पाठवणारे</string>
     <string name="txn_detail_to">प्राप्तकर्ता</string>
-    <string name="txn_detail_app">अॅप</string>
+    <string name="txn_detail_app">ॲप</string>
     <string name="txn_detail_time">तारीख व वेळ</string>
     <string name="txn_detail_source">स्रोत</string>
     <string name="txn_action_share">पावती शेअर करा</string>
@@ -189,7 +188,7 @@
     <string name="settings_group_protection">संरक्षण व विश्वासार्हता</string>
     <string name="settings_group_data">डेटा व स्टेटमेंट</string>
     <string name="settings_group_support">मदत व माहिती</string>
-    <string name="settings_app_language">अॅपची भाषा</string>
+    <string name="settings_app_language">ॲपची भाषा</string>
     <string name="settings_appearance">थीम</string>
     <string name="theme_system">सिस्टम</string>
     <string name="theme_light">लाईट</string>
@@ -258,21 +257,21 @@
     <string name="pro_billing_note_yearly">नंतर ₹499/वर्ष. आज कोणतेही शुल्क नाही.</string>
     <string name="pro_billing_note_monthly">दरमहा ₹99. कधीही रद्द करा.</string>
     <string name="pro_status_active">PaySpeak Pro सक्रिय ✓</string>
-    <string name="pro_status_pending_upi">तुमच्या UPI अॅपमध्ये AutoPay मंजुरीची प्रतीक्षा आहे…</string>
+    <string name="pro_status_pending_upi">तुमच्या UPI ॲपमध्ये AutoPay मंजुरीची प्रतीक्षा आहे…</string>
     <string name="pro_restore_success">PaySpeak Pro सबस्क्रिप्शन पुन्हा सुरू झाले!</string>
     <string name="pro_restore_none">या Google खात्यावर सक्रिय प्लॅन आढळला नाही.</string>
     <string name="pro_play_store_unavailable">Play Store वर प्रकाशित होताच बिलिंग सुरू होईल.</string>
 
     <string name="reliability_device_banner">तुमच्या %1$s फोनवर २४/७ आवाज सुरू ठेवण्यासाठी सोप्या पायऱ्या</string>
     <string name="reliability_step1_title">१. नोटिफिकेशन परवानगी चालू ठेवा</string>
-    <string name="reliability_step1_desc">नोटिफिकेशन अॅक्सेसमध्ये PaySpeak चालू असल्याची खात्री करा.</string>
+    <string name="reliability_step1_desc">नोटिफिकेशन ॲक्सेसमध्ये PaySpeak चालू असल्याची खात्री करा.</string>
     <string name="reliability_step2_title">२. बॅटरी मर्यादा काढा</string>
     <string name="reliability_step2_desc">स्क्रीन बंद असताना PaySpeak बंद पडण्यापासून वाचवते.</string>
     <string name="reliability_step3_title">३. ऑटोस्टार्ट चालू करा</string>
     <string name="reliability_step3_desc">फोन रीस्टार्टनंतर PaySpeak आपोआप सुरू ठेवते.</string>
 
     <string name="faq_q1">पेमेंटचा आवाज का आला नाही?</string>
-    <string name="faq_a1">तीन गोष्टी तपासा: (१) फोनचा आवाज वाढवला आहे, (२) शांत वेळ बंद आहे, आणि (३) सेटिंग्ज → परवानग्यामध्ये नोटिफिकेशन अॅक्सेस सुरू आहे.</string>
+    <string name="faq_a1">तीन गोष्टी तपासा: (१) फोनचा आवाज वाढवला आहे, (२) शांत वेळ बंद आहे, आणि (३) सेटिंग्ज → परवानग्यामध्ये नोटिफिकेशन ॲक्सेस सुरू आहे.</string>
     <string name="faq_q2">PaySpeak पाठवलेले पैसे (डेबिट) देखील ट्रॅक करतो का?</string>
     <string name="faq_a2">होय! आलेले आणि पाठवलेले दोन्ही व्यवहार आपोआप नोंदवले जातात. डिफॉल्टनुसार फक्त आलेले पेमेंट बोलून सांगितले जातात.</string>
     <string name="faq_q3">चुकीचा मेसेज पेमेंट म्हणून नोंदला गेल्यास काय करावे?</string>
@@ -280,7 +279,7 @@
     <string name="faq_q4">माझे बँक खाते किंवा UPI PIN सुरक्षित आहे का?</string>
     <string name="faq_a4">होय. PaySpeak कधीही लॉगिन, पासवर्ड किंवा UPI PIN मागत नाही. तुमचा सर्व इतिहास तुमच्या फोनमध्येच राहतो.</string>
     <string name="faq_q5">मी मराठी, हिंदी किंवा इतर भाषा वापरू शकतो का?</string>
-    <string name="faq_a5">होय! अॅप व आवाज दोन्ही ७ भारतीय भाषांमध्ये उपलब्ध आहेत.</string>
+    <string name="faq_a5">होय! ॲप व आवाज दोन्ही ७ भारतीय भाषांमध्ये उपलब्ध आहेत.</string>
     <string name="faq_q6">PaySpeak Pro कसे रद्द करावे?</string>
     <string name="faq_a6">Google Play Store → Payments &amp; subscriptions मध्ये जाऊन एका टॅपमध्ये कधीही रद्द करता येते.</string>
 
@@ -303,9 +302,6 @@
     <string name="statement_all_received">एकूण आलेले: +%1$s (%2$d)</string>
     <string name="statement_all_sent">एकूण पाठवलेले: -%1$s (%2$d)</string>
     <string name="voice_downloading_inline">%s आवाज डाउनलोड होत आहे…</string>
-    <string name="walkthrough_autostart_step1">ऑटोस्टार्ट यादीत PaySpeak शोधा</string>
-    <string name="walkthrough_autostart_step2">अलर्ट सुरू राहण्यासाठी ऑटोस्टार्ट चालू करा</string>
-    <string name="walkthrough_autostart_step3">PaySpeak वर परत येण्यासाठी मागे दाबा</string>
     <string name="support_email_subject">PaySpeak मदत</string>
     <string name="support_whatsapp_prefill">नमस्कार PaySpeak मदत</string>
     <string name="onboarding_play_pause_cd">मार्गदर्शक व्हिडिओ सुरू किंवा थांबवा</string>
@@ -405,34 +401,34 @@
     <string name="voice_sound_style_warm">मृदू</string>
     <string name="voice_sound_style_broadcast">स्पष्ट</string>
     <string name="perm_guide_replay_voice">आवाजात ऐका</string>
-    <string name="perm_guide_open_settings">अ‍ॅप सेटिंग्ज उघडा</string>
+    <string name="perm_guide_open_settings">ॲप सेटिंग्ज उघडा</string>
     <string name="perm_guide_sms_title">सेटिंग्जमध्ये बँक SMS सुरू करा</string>
     <string name="perm_guide_sms_subtitle">फोनने परवानगी पॉप-अप थांबवले आहे. या 3 सोप्या पायऱ्या करा:</string>
-    <string name="perm_guide_sms_step1">खाली अ‍ॅप सेटिंग्ज उघडा वर टॅप करा</string>
+    <string name="perm_guide_sms_step1">खाली ॲप सेटिंग्ज उघडा वर टॅप करा</string>
     <string name="perm_guide_sms_step2">परवानग्या (Permissions) → SMS निवडा</string>
     <string name="perm_guide_sms_step3">परवानगी द्या (Allow) निवडा आणि मागे या</string>
-    <string name="perm_guide_sms_spoken">बँक एस एम एस सुरू करण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्या मध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.</string>
+    <string name="perm_guide_sms_spoken">बँक एस एम एस सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्या मध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.</string>
     <string name="perm_guide_post_notif_title">सेटिंग्जमध्ये सूचना सुरू करा</string>
     <string name="perm_guide_post_notif_subtitle">मोफत वेळ संपण्यापूर्वी आठवण देण्यासाठी सूचना सुरू ठेवा.</string>
-    <string name="perm_guide_post_notif_step1">खाली अ‍ॅप सेटिंग्ज उघडा वर टॅप करा</string>
+    <string name="perm_guide_post_notif_step1">खाली ॲप सेटिंग्ज उघडा वर टॅप करा</string>
     <string name="perm_guide_post_notif_step2">सूचनांना परवानगी द्या हे बटण सुरू करा</string>
     <string name="perm_guide_post_notif_step3">पेस्पीकवर परत येण्यासाठी मागे जा</string>
-    <string name="perm_guide_post_notif_spoken">सूचना सुरू करण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.</string>
+    <string name="perm_guide_post_notif_spoken">सूचना सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.</string>
     <string name="perm_guide_listener_title">पेमेंट अलर्ट परवानगी सुरू करा</string>
     <string name="perm_guide_listener_subtitle">यूपीआय पेमेंट ऐकण्यासाठी या 3 सोप्या पायऱ्या करा:</string>
     <string name="perm_guide_listener_step1">यादीमध्ये PaySpeak शोधा आणि त्यावर टॅप करा</string>
     <string name="perm_guide_listener_step2">बटण सुरू करा आणि परवानगी द्या (Allow) दाबा</string>
-    <string name="perm_guide_listener_step3">बटण बंद असल्यास: अ‍ॅप माहिती → ⋮ मेनू → प्रतिबंधित सेटिंग्जला परवानगी द्या</string>
-    <string name="perm_guide_listener_spoken">पेमेंटचा आवाज ऐकण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.</string>
+    <string name="perm_guide_listener_step3">बटण बंद असल्यास: ॲप माहिती → ⋮ मेनू → प्रतिबंधित सेटिंग्जला परवानगी द्या</string>
+    <string name="perm_guide_listener_spoken">पेमेंटचा आवाज ऐकण्यासाठी, खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.</string>
     <string name="perm_guide_battery_title">बॅकग्राउंड सुरू राहण्याची परवानगी</string>
     <string name="perm_guide_battery_subtitle">स्क्रीन बंद असतानाही पेमेंट बोलण्यासाठी हे सुरू ठेवा.</string>
-    <string name="perm_guide_battery_step1">खाली अ‍ॅप सेटिंग्ज उघडा वर टॅप करा</string>
+    <string name="perm_guide_battery_step1">खाली ॲप सेटिंग्ज उघडा वर टॅप करा</string>
     <string name="perm_guide_battery_step2">बॅटरी (Battery) पर्यायावर टॅप करा</string>
     <string name="perm_guide_battery_step3">कोणतेही बंधन नाही (Unrestricted) निवडा आणि मागे या</string>
-    <string name="perm_guide_battery_spoken">स्क्रीन बंद असतानाही आवाज येण्यासाठी खाली अ‍ॅप सेटिंग्ज उघडा दाबा, बॅटरी उघडून अनरिस्ट्रिक्टेड निवडा आणि मागे या.</string>
+    <string name="perm_guide_battery_spoken">स्क्रीन बंद असतानाही आवाज येण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा, बॅटरी उघडून अनरिस्ट्रिक्टेड निवडा आणि मागे या.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
-    <string name="setup_post_notif_title">अ‍ॅप सूचना (Notifications)</string>
+    <string name="setup_post_notif_title">ॲप सूचना</string>
     <string name="setup_post_notif_desc">मोफत साउंडबॉक्स वेळ संपण्यापूर्वी आठवण येण्यासाठी हे सुरू करा.</string>
     <string name="voice_group_pack_count">%1$d आवाज पॅक · पाहण्यासाठी टॅप करा</string>
     <string name="voice_pack_variant_standard_en">स्टुडिओ आवाज (10 स्पीकर)</string>
@@ -501,7 +497,7 @@
     <string name="shop_join_worker_card_sub">लाईव्ह अलर्ट ऐकण्यासाठी दुकान मालकाच्या फोनवरील 6 अंकी कोड टाका.</string>
     <string name="shop_enter_code_cta">6 अंकी शॉप कोड टाका</string>
     <string name="shop_join_sheet_title">तुमच्या दुकानात जोडा</string>
-    <string name="shop_join_sheet_sub">दुकान मालकाच्या PaySpeak अ‍ॅपमधील 6 अंकी कोड टाका.</string>
+    <string name="shop_join_sheet_sub">दुकान मालकाच्या PaySpeak ॲपमधील 6 अंकी कोड टाका.</string>
     <string name="shop_join_confirm_cta">दुकानात जोडा</string>
     <string name="shop_invalid_code_toast">कृपया योग्य 6 अंकी कोड टाका</string>
     <string name="shop_code_expired_toast">कोड कालबाह्य किंवा चुकीचा आहे. कृपया मालकाकडून नवीन कोड घ्या.</string>
@@ -531,10 +527,10 @@
     <string name="home_chip_worker_shift_off">दुकान शिफ्ट सुरू करा</string>
     <string name="home_worker_subtitle_live">%1$s कडून लाईव्ह पेमेंट अलर्ट मिळत आहेत</string>
     <string name="home_worker_subtitle_off">%1$s चे पेमेंट ऐकण्यासाठी शिफ्ट सुरू करा</string>
-    <string name="settings_auto_update_status">स्मार्ट डिटेक्टर %1$s · अ‍ॅप यादी %2$s · दर 6 तासांनी ऑटो-अपडेट</string>
+    <string name="settings_auto_update_status">स्मार्ट डिटेक्टर %1$s · ॲप यादी %2$s · दर 6 तासांनी ऑटो-अपडेट</string>
 
     <!-- Hybrid App Updates -->
-    <string name="settings_app_updates">अ‍ॅप अपडेट तपासा</string>
+    <string name="settings_app_updates">ॲप अपडेट तपासा</string>
     <string name="settings_app_updates_sub">नवीन वैशिष्ट्ये आणि अधिक अचूकता मिळवा</string>
     <string name="update_up_to_date_toast">PaySpeak आधीपासून नवीनतम आवृत्तीवर आहे</string>
     <string name="update_check_failed_toast">सध्या अपडेट तपासता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
@@ -548,4 +544,12 @@
     <string name="update_downloading_pct">अपडेट डाउनलोड होत आहे… %1$d%%</string>
     <string name="update_verifying">अपडेटची सुरक्षितता तपासत आहे…</string>
     <string name="update_allow_install_prompt">अपडेट इन्स्टॉल करण्याची परवानगी द्या, नंतर पूर्ण करण्यासाठी परत या.</string>
+
+    <!-- AutoStart Voice-Guided Permission Bottom Sheet -->
+    <string name="perm_guide_autostart_title">ॲप नेहमी सक्रिय ठेवा</string>
+    <string name="perm_guide_autostart_subtitle">फोनने पेमेंटचा आवाज बंद करू नये म्हणून ऑटोस्टार्ट सुरू करा.</string>
+    <string name="perm_guide_autostart_step1">खाली ॲप सेटिंग्ज उघडा दाबा आणि PaySpeak शोधा</string>
+    <string name="perm_guide_autostart_step2">ऑटोस्टार्ट (Autostart) बटण सुरू करा</string>
+    <string name="perm_guide_autostart_step3">पेस्पीकवर परत येण्यासाठी मागे या</string>
+    <string name="perm_guide_autostart_spoken">खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.</string>
 </resources>

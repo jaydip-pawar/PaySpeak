@@ -51,6 +51,7 @@ class SetupActivity : AppCompatActivity() {
     // Set true when user taps the OEM autostart button; cleared in onResume after acknowledging.
     // Prevents falsely marking OEM autostart as granted on first screen load.
     private var pendingOemAck = false
+    private var pendingBatteryGuideFallback = false
     private var launchedFromSettings = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
@@ -161,14 +162,23 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Only acknowledge for non-MIUI OEM devices AFTER the user explicitly tapped the button
+        // Only acknowledge OEM AutoStart AFTER the user explicitly tapped the button
         // and navigated to the OEM settings screen. Without this guard, isGranted() would return
         // true immediately on first load before the user does anything.
         if (pendingOemAck && OemAutoStartHelper.isRequired(this)) {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(this)
         }
+        val showBatteryFallback = pendingBatteryGuideFallback &&
+            !isBatteryOptimizationDisabled()
+        pendingBatteryGuideFallback = false
         refreshButtonStates()
+        if (showBatteryFallback && !isFinishing && !isDestroyed) {
+            PermissionGuideBottomSheet.show(
+                context = this,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+            )
+        }
     }
 
     private fun initViews() {
@@ -386,12 +396,18 @@ class SetupActivity : AppCompatActivity() {
             }
         }
         btnBackground.setOnClickListener {
+            if (isBatteryOptimizationDisabled()) {
+                refreshButtonStates()
+                return@setOnClickListener
+            }
+            pendingBatteryGuideFallback = true
             val ok = runCatching {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                     data = android.net.Uri.parse("package:$packageName")
                 })
             }.isSuccess
             if (!ok) {
+                pendingBatteryGuideFallback = false
                 PermissionGuideBottomSheet.show(
                     context = this,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
@@ -399,8 +415,14 @@ class SetupActivity : AppCompatActivity() {
             }
         }
         btnAutoStart.setOnClickListener {
-            pendingOemAck = true
-            runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
+            PermissionGuideBottomSheet.show(
+                context = this,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
+                onOpenSettings = {
+                    pendingOemAck = true
+                    runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
+                }
+            )
         }
         btnContinueHome.setOnClickListener {
             if (!PermissionStatusHelper.allMandatoryGranted(this)) return@setOnClickListener

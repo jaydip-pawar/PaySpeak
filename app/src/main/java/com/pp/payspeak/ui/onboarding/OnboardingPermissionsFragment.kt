@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.transition.TransitionManager
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,9 +20,9 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.ui.OnboardingActivity
-import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
@@ -35,23 +36,28 @@ class OnboardingPermissionsFragment : Fragment() {
     private lateinit var cardNotif: MaterialCardView
     private lateinit var cardPostNotif: MaterialCardView
     private lateinit var cardBg: MaterialCardView
+    private lateinit var cardAutostart: MaterialCardView
     private lateinit var cardSms: MaterialCardView
     private lateinit var llBodyNotif: View
     private lateinit var llBodyPostNotif: View
     private lateinit var llBodyBg: View
+    private lateinit var llBodyAutostart: View
     private lateinit var llBodySms: View
     private lateinit var ivCheckNotif: ImageView
     private lateinit var ivCheckPostNotif: ImageView
     private lateinit var ivCheckBg: ImageView
+    private lateinit var ivCheckAutostart: ImageView
     private lateinit var ivCheckSms: ImageView
     private lateinit var tvBadgeNotif: View
     private lateinit var tvBadgePostNotif: View
     private lateinit var tvBadgeBg: View
+    private lateinit var tvBadgeAutostart: View
     private lateinit var tvBadgeSms: View
     private lateinit var btnAllowAutostart: MaterialButton
 
     private lateinit var prefs: PreferenceManager
     private var pendingOemAck = false
+    private var pendingBatteryGuideFallback = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
 
@@ -104,18 +110,22 @@ class OnboardingPermissionsFragment : Fragment() {
         cardNotif = view.findViewById(R.id.cardPermNotif)
         cardPostNotif = view.findViewById(R.id.cardPermPostNotif)
         cardBg = view.findViewById(R.id.cardPermBg)
+        cardAutostart = view.findViewById(R.id.cardPermAutostart)
         cardSms = view.findViewById(R.id.cardPermSms)
         llBodyNotif = view.findViewById(R.id.llBodyNotif)
         llBodyPostNotif = view.findViewById(R.id.llBodyPostNotif)
         llBodyBg = view.findViewById(R.id.llBodyBg)
+        llBodyAutostart = view.findViewById(R.id.llBodyAutostart)
         llBodySms = view.findViewById(R.id.llBodySms)
         ivCheckNotif = view.findViewById(R.id.ivCheckNotif)
         ivCheckPostNotif = view.findViewById(R.id.ivCheckPostNotif)
         ivCheckBg = view.findViewById(R.id.ivCheckBg)
+        ivCheckAutostart = view.findViewById(R.id.ivCheckAutostart)
         ivCheckSms = view.findViewById(R.id.ivCheckSms)
         tvBadgeNotif = view.findViewById(R.id.tvBadgeNotif)
         tvBadgePostNotif = view.findViewById(R.id.tvBadgePostNotif)
         tvBadgeBg = view.findViewById(R.id.tvBadgeBg)
+        tvBadgeAutostart = view.findViewById(R.id.tvBadgeAutostart)
         tvBadgeSms = view.findViewById(R.id.tvBadgeSms)
         btnAllowAutostart = view.findViewById(R.id.btnAllowAutostart)
 
@@ -151,32 +161,36 @@ class OnboardingPermissionsFragment : Fragment() {
         }
 
         btnBg.setOnClickListener {
+            val ctx = requireContext()
+            if (PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)) {
+                refreshStates()
+                return@setOnClickListener
+            }
+            pendingBatteryGuideFallback = true
             val ok = runCatching {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:${requireContext().packageName}")
+                    data = Uri.parse("package:${ctx.packageName}")
                 })
             }.isSuccess
             if (!ok) {
+                pendingBatteryGuideFallback = false
                 PermissionGuideBottomSheet.show(
-                    context = requireContext(),
+                    context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
                 )
             }
         }
 
         btnAllowAutostart.setOnClickListener {
-            AppLanguageBottomSheet.showPermissionWalkthrough(
-                context = requireContext(),
-                iconRes = R.drawable.ic_bolt,
-                title = getString(R.string.setup_autostart_title),
-                step1 = getString(R.string.walkthrough_autostart_step1),
-                step2 = getString(R.string.walkthrough_autostart_step2),
-                step3 = getString(R.string.walkthrough_autostart_step3),
-                buttonLabel = getString(R.string.walkthrough_open_settings)
-            ) {
-                pendingOemAck = true
-                runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(requireContext())) }
-            }
+            val ctx = requireContext()
+            PermissionGuideBottomSheet.show(
+                context = ctx,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
+                onOpenSettings = {
+                    pendingOemAck = true
+                    runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
+                }
+            )
         }
 
         btnSms.setOnClickListener {
@@ -195,6 +209,7 @@ class OnboardingPermissionsFragment : Fragment() {
         cardNotif.setOnClickListener { toggleBody(llBodyNotif) }
         cardPostNotif.setOnClickListener { toggleBody(llBodyPostNotif) }
         cardBg.setOnClickListener { toggleBody(llBodyBg) }
+        cardAutostart.setOnClickListener { toggleBody(llBodyAutostart) }
         cardSms.setOnClickListener { toggleBody(llBodySms) }
 
         refreshStates()
@@ -202,11 +217,21 @@ class OnboardingPermissionsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (pendingOemAck && OemAutoStartHelper.isRequired(requireContext())) {
+        val ctx = requireContext()
+        if (pendingOemAck && OemAutoStartHelper.isRequired(ctx)) {
             pendingOemAck = false
-            OemAutoStartHelper.acknowledge(requireContext())
+            OemAutoStartHelper.acknowledge(ctx)
         }
+        val showBatteryFallback = pendingBatteryGuideFallback &&
+            !PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
+        pendingBatteryGuideFallback = false
         refreshStates()
+        if (showBatteryFallback && isAdded) {
+            PermissionGuideBottomSheet.show(
+                context = ctx,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+            )
+        }
     }
 
     private fun toggleBody(target: View) {
@@ -221,18 +246,26 @@ class OnboardingPermissionsFragment : Fragment() {
         val batteryOk = PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
         val oemRequired = OemAutoStartHelper.isRequired(ctx)
         val oemOk = !oemRequired || OemAutoStartHelper.isGranted(ctx)
-        val bgOk = batteryOk && oemOk
         val smsOk = PermissionStatusHelper.isSmsGranted(ctx)
 
-        btnAllowAutostart.visibility = if (oemRequired && !oemOk) View.VISIBLE else View.GONE
+        cardAutostart.visibility = if (oemRequired) View.VISIBLE else View.GONE
 
-        val states = if (requiresPostNotifCard) {
-            listOf(notifOk, postNotifOk, bgOk, smsOk)
-        } else {
-            listOf(notifOk, bgOk, smsOk)
+        val states = buildList {
+            add(notifOk)
+            if (requiresPostNotifCard) add(postNotifOk)
+            add(batteryOk)
+            if (oemRequired) add(oemOk)
+            add(smsOk)
         }
         val count = states.count { it }
         tvProgressPill.text = getString(R.string.onboard_perm_progress_pill, count, states.size)
+
+        if (BuildConfig.DEBUG) {
+            Log.d(
+                "PaySpeak",
+                "[PermCheck] notif=$notifOk postNotif=$postNotifOk battery=$batteryOk oemReq=$oemRequired oemOk=$oemOk sms=$smsOk all=${PermissionStatusHelper.allMandatoryGranted(ctx)}"
+            )
+        }
 
         TransitionManager.beginDelayedTransition(llContainer)
         styleCard(cardNotif, llBodyNotif, ivCheckNotif, tvBadgeNotif, granted = notifOk, autoExpand = !notifOk)
@@ -240,8 +273,11 @@ class OnboardingPermissionsFragment : Fragment() {
             styleCard(cardPostNotif, llBodyPostNotif, ivCheckPostNotif, tvBadgePostNotif, granted = postNotifOk, autoExpand = notifOk && !postNotifOk)
         }
         val beforeBgOk = notifOk && postNotifOk
-        styleCard(cardBg, llBodyBg, ivCheckBg, tvBadgeBg, granted = bgOk, autoExpand = beforeBgOk && !bgOk)
-        styleCard(cardSms, llBodySms, ivCheckSms, tvBadgeSms, granted = smsOk, autoExpand = beforeBgOk && bgOk && !smsOk)
+        styleCard(cardBg, llBodyBg, ivCheckBg, tvBadgeBg, granted = batteryOk, autoExpand = beforeBgOk && !batteryOk)
+        if (oemRequired) {
+            styleCard(cardAutostart, llBodyAutostart, ivCheckAutostart, tvBadgeAutostart, granted = oemOk, autoExpand = beforeBgOk && batteryOk && !oemOk)
+        }
+        styleCard(cardSms, llBodySms, ivCheckSms, tvBadgeSms, granted = smsOk, autoExpand = beforeBgOk && batteryOk && oemOk && !smsOk)
 
         (activity as? OnboardingActivity)?.refreshPermissionsButtonState()
     }

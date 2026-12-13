@@ -38,7 +38,6 @@
     <string name="onboard_perm_subtitle">స్క్రీన్ లాక్ ఉన్నా ఏ పేమెంట్ మిస్ కాకుండా క్రింది అన్ని అవసరమైన అనుమతులను ఇవ్వండి.</string>
     <string name="onboard_perm_progress_pill">%2$d లో %1$d ఆన్</string>
     <string name="onboard_perm_privacy_note">మీ పేమెంట్ వివరాలు మీ ఫోన్‌లోనే సురక్షితంగా ఉంటాయి.</string>
-    <string name="walkthrough_open_settings">ఫోన్ సెట్టింగ్స్ తెరవండి</string>
 
     <string name="onboard_ready_title">మీరు సిద్ధంగా ఉన్నారు!</string>
     <string name="onboard_ready_subtitle">పేమెంట్ వాయిస్ పరీక్షించడానికి కింద ప్లే నొక్కండి.</string>
@@ -303,9 +302,6 @@
     <string name="statement_all_received">మొత్తం వచ్చినవి: +%1$s (%2$d)</string>
     <string name="statement_all_sent">మొత్తం పంపినవి: -%1$s (%2$d)</string>
     <string name="voice_downloading_inline">%s వాయిస్ డౌన్‌లోడ్ అవుతోంది…</string>
-    <string name="walkthrough_autostart_step1">ఆటోస్టార్ట్ జాబితాలో PaySpeak ను కనుగొనండి</string>
-    <string name="walkthrough_autostart_step2">అలర్ట్‌లు కొనసాగడానికి ఆటోస్టార్ట్ ఆన్ చేయండి</string>
-    <string name="walkthrough_autostart_step3">PaySpeak కు తిరిగి రావడానికి బ్యాక్ నొక్కండి</string>
     <string name="support_email_subject">PaySpeak సహాయం</string>
     <string name="support_whatsapp_prefill">నమస్కారం PaySpeak సహాయం</string>
     <string name="onboarding_play_pause_cd">గైడ్ వీడియో ప్లే లేదా పాజ్ చేయండి</string>
@@ -548,4 +544,12 @@
     <string name="update_downloading_pct">అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది… %1$d%%</string>
     <string name="update_verifying">అప్‌డేట్ భద్రతను తనిఖీ చేస్తున్నాము…</string>
     <string name="update_allow_install_prompt">అప్‌డేట్ ఇన్‌స్టాల్ చేయడానికి అనుమతి ఇవ్వండి, ఆపై పూర్తి చేయడానికి తిరిగి రండి.</string>
+
+    <!-- AutoStart Voice-Guided Permission Bottom Sheet -->
+    <string name="perm_guide_autostart_title">యాప్ ఎప్పుడూ యాక్టివ్‌గా ఉంచండి</string>
+    <string name="perm_guide_autostart_subtitle">ఫోన్ పేమెంట్ వాయిస్ ఆపకుండా ఉండటానికి ఆటోస్టార్ట్ ఆన్ చేయండి.</string>
+    <string name="perm_guide_autostart_step1">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కి PaySpeak కనుగొనండి</string>
+    <string name="perm_guide_autostart_step2">ఆటోస్టార్ట్ (Autostart) స్విచ్ ఆన్ చేయండి</string>
+    <string name="perm_guide_autostart_step3">పేస్పీక్‌కు తిరిగి రావడానికి వెనక్కి రండి</string>
+    <string name="perm_guide_autostart_spoken">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ కనుగొని, ఆటోస్టార్ట్ ఆన్ చేసి వెనక్కి రండి.</string>
 </resources>
