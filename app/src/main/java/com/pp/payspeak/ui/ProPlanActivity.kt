@@ -60,7 +60,7 @@ class ProPlanActivity : AppCompatActivity() {
         setContentView(R.layout.activity_pro_plan)
 
         prefs = PreferenceManager(this)
-        billingRepo = BillingRepository(this)
+        billingRepo = BillingRepository.getInstance(this)
 
         val hero = findViewById<View>(R.id.llProHero)
         val footer = findViewById<View>(R.id.llProFooter)
@@ -120,6 +120,11 @@ class ProPlanActivity : AppCompatActivity() {
                     PassExpiryNotificationHelper.refresh(this)
                     refreshProStatusUi()
                     Toast.makeText(this, R.string.pro_test_deactivated, Toast.LENGTH_SHORT).show()
+                } else {
+                    val subUri = android.net.Uri.parse(
+                        "https://play.google.com/store/account/subscriptions?sku=${BillingRepository.SUB_PRODUCT_ID}&package=$packageName"
+                    )
+                    runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, subUri)) }
                 }
                 return@setOnClickListener
             }
@@ -309,8 +314,8 @@ class ProPlanActivity : AppCompatActivity() {
                 btnSubscribe.isEnabled = true
                 btnSubscribe.text = getString(R.string.pro_test_cancel_cta)
             } else {
-                btnSubscribe.isEnabled = false
-                btnSubscribe.text = getString(R.string.pro_status_active)
+                btnSubscribe.isEnabled = true
+                btnSubscribe.text = getString(R.string.pass_pro_manage_cta)
             }
         } else {
             tvStatusBanner.visibility = View.GONE
@@ -327,11 +332,17 @@ class ProPlanActivity : AppCompatActivity() {
             }
         }
         lifecycleScope.launch {
+            billingRepo.newlyPurchasedEvent.collectLatest {
+                PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
+                PaymentAnnouncerController.getInstance(this@ProPlanActivity).speakProActivated()
+                refreshProStatusUi()
+            }
+        }
+        lifecycleScope.launch {
             billingRepo.status.collectLatest { status ->
                 when (status) {
                     ProBillingStatus.PURCHASED -> {
                         PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
-                        PaymentAnnouncerController.getInstance(this@ProPlanActivity).speakProActivated()
                         refreshProStatusUi()
                     }
                     ProBillingStatus.PENDING_MANDATE -> {
@@ -345,7 +356,7 @@ class ProPlanActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        billingRepo.endConnection()
+        // Singleton BillingRepository stays alive across screens to keep Play Billing entitlement warm
         super.onDestroy()
     }
 }

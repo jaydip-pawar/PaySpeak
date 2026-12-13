@@ -25,6 +25,7 @@ import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.pp.payspeak.R
 import com.pp.payspeak.core.ads.RewardedAdManager
+import com.pp.payspeak.core.billing.BillingRepository
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.services.ModelSyncWorker
 import com.pp.payspeak.services.NotificationListenerServiceImpl
@@ -145,17 +146,25 @@ class MainActivity : AppCompatActivity() {
         PassExpiryWatchdogWorker.schedule(this)
         ModelSyncWorker.schedulePeriodic(this)
         ModelSyncWorker.enqueueImmediate(this)
-        RewardedAdManager.getInstance(this).initializeAndPreload()
+        if (!FeatureFlags.hasProAccess(preferenceManager)) {
+            RewardedAdManager.getInstance(this).initializeAndPreload()
+        }
         lifecycleScope.launch {
             PassTimeManager.getInstance(this@MainActivity).syncServerTime()
             PassExpiryNotificationHelper.refresh(this@MainActivity)
         }
-        requestPostNotificationsIfNeeded()
 
         if (savedInstanceState == null) {
-            currentTabId = R.id.nav_home
-            loadFragment(HomeFragment(), animate = false)
-            updateHeaderForTab(R.id.nav_home)
+            val requestedTab = intent?.getIntExtra("open_tab", R.id.nav_home) ?: R.id.nav_home
+            val initialTab = if (requestedTab in setOf(R.id.nav_home, R.id.nav_activity, R.id.nav_voice, R.id.nav_settings)) {
+                requestedTab
+            } else {
+                R.id.nav_home
+            }
+            currentTabId = initialTab
+            loadFragment(fragmentForTab(initialTab), animate = false)
+            updateHeaderForTab(initialTab)
+            bottomNav.selectedItemId = initialTab
         } else {
             currentTabId = savedInstanceState.getInt("current_tab", R.id.nav_home)
             updateHeaderForTab(currentTabId)
@@ -165,18 +174,28 @@ class MainActivity : AppCompatActivity() {
             if (item.itemId == currentTabId && supportFragmentManager.findFragmentById(R.id.fragmentContainer) != null) {
                 return@setOnItemSelectedListener true
             }
-            val fragment: Fragment = when (item.itemId) {
-                R.id.nav_home -> HomeFragment()
-                R.id.nav_activity -> ActivityFragment()
-                R.id.nav_voice -> VoiceFragment()
-                R.id.nav_settings -> SettingsHomeFragment()
-                else -> return@setOnItemSelectedListener false
-            }
+            val fragment = fragmentForTab(item.itemId)
             currentTabId = item.itemId
             updateHeaderForTab(item.itemId)
             loadFragment(fragment, animate = true)
             true
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val requestedTab = intent.getIntExtra("open_tab", -1)
+        if (requestedTab in setOf(R.id.nav_home, R.id.nav_activity, R.id.nav_voice, R.id.nav_settings)) {
+            navigateToTab(requestedTab)
+        }
+    }
+
+    private fun fragmentForTab(tabId: Int): Fragment = when (tabId) {
+        R.id.nav_activity -> ActivityFragment()
+        R.id.nav_voice -> VoiceFragment()
+        R.id.nav_settings -> SettingsHomeFragment()
+        else -> HomeFragment()
     }
 
     override fun onStop() {
@@ -228,6 +247,7 @@ class MainActivity : AppCompatActivity() {
         tvHeaderLangCode.text = AppLocaleHelper.resolveAppLanguage(this, preferenceManager).code.uppercase(Locale.US)
         btnHeaderPro.visibility = if (FeatureFlags.hasProAccess(preferenceManager)) View.GONE else View.VISIBLE
         PaymentAnnouncerController.getInstance(this).warmUp()
+        BillingRepository.getInstance(this).syncEntitlementSilently()
         PassExpiryNotificationHelper.refresh(this)
         if (isNotificationListenerGranted()) {
             runCatching {

@@ -4,8 +4,10 @@ import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -29,12 +31,19 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.pp.payspeak.R
 import com.pp.payspeak.core.ads.RewardedAdManager
+import com.pp.payspeak.core.language.CurrencyFormatter
 import com.pp.payspeak.core.pass.PassSnapshot
 import com.pp.payspeak.core.pass.PassStatus
 import com.pp.payspeak.core.pass.PassTimeManager
+import com.pp.payspeak.core.speech.ChimeSound
+import com.pp.payspeak.database.PaySpeakDatabase
+import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.ui.widget.PaySpeakWidgetProvider
+import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.roundToInt
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
@@ -77,6 +86,11 @@ class HomeFragment : Fragment() {
     private lateinit var tvChipSmsLabel: TextView
 
     private lateinit var chipServiceBattery: View
+    private lateinit var chipLowVolumeWarn: View
+    private lateinit var btnQuickRepeatLast: View
+    private lateinit var tvQuickRepeatLast: TextView
+    private lateinit var btnQuickTodayTotal: View
+    private var latestPayment: AnnouncedPayment? = null
 
     private lateinit var llPassHeaderBand: View
     private lateinit var flPassHeaderIcon: View
@@ -162,8 +176,11 @@ class HomeFragment : Fragment() {
         bindViews(view)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, adBackBlockCallback)
         setupActions()
+        observeLatestPayment(ctx)
         startPulseAnimation()
-        adManager.initializeAndPreload()
+        if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
+            adManager.initializeAndPreload()
+        }
 
         // Re-anchor tamper-proof server clock quietly in background without blocking immediate greeting
         viewLifecycleOwner.lifecycleScope.launch {
@@ -233,6 +250,10 @@ class HomeFragment : Fragment() {
         tvChipSmsLabel = v.findViewById(R.id.tvChipSmsLabel)
 
         chipServiceBattery = v.findViewById(R.id.chipServiceBattery)
+        chipLowVolumeWarn = v.findViewById(R.id.chipLowVolumeWarn)
+        btnQuickRepeatLast = v.findViewById(R.id.btnQuickRepeatLast)
+        tvQuickRepeatLast = v.findViewById(R.id.tvQuickRepeatLast)
+        btnQuickTodayTotal = v.findViewById(R.id.btnQuickTodayTotal)
 
         llPassHeaderBand = v.findViewById(R.id.llPassHeaderBand)
         flPassHeaderIcon = v.findViewById(R.id.flPassHeaderIcon)
@@ -259,6 +280,55 @@ class HomeFragment : Fragment() {
         switchMasterVoice.setOnCheckedChangeListener { _, isChecked ->
             prefs.setMasterAnnouncementsEnabled(isChecked)
             refreshStatusAndServices()
+            val ctx = requireContext()
+            PaySpeakWidgetProvider.requestUpdate(ctx)
+            runCatching {
+                android.service.quicksettings.TileService.requestListeningState(
+                    ctx,
+                    android.content.ComponentName(ctx, com.pp.payspeak.services.SoundboxTileService::class.java)
+                )
+            }
+        }
+
+        chipLowVolumeWarn.applySpringPress(scaleDown = 0.98f)
+        chipLowVolumeWarn.setOnClickListener {
+            val ctx = requireContext()
+            runCatching {
+                val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                val target = (maxVol * 0.85f).roundToInt().coerceIn(1, maxVol)
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+            }
+            if (prefs.getVoiceVolume() < 85) {
+                prefs.setVoiceVolume(85)
+            }
+            announcer.previewChime(ChimeSound.BELL)
+            refreshLowVolumeBanner()
+            Toast.makeText(ctx, R.string.home_volume_boosted_toast, Toast.LENGTH_SHORT).show()
+        }
+
+        btnQuickRepeatLast.applySpringPress(scaleDown = 0.96f)
+        btnQuickRepeatLast.setOnClickListener {
+            val last = latestPayment
+            if (last == null) {
+                Toast.makeText(requireContext(), R.string.home_quick_no_payments, Toast.LENGTH_SHORT).show()
+            } else {
+                announcer.replayRecordedPayment(last)
+            }
+        }
+
+        btnQuickTodayTotal.applySpringPress(scaleDown = 0.96f)
+        btnQuickTodayTotal.setOnClickListener {
+            val ctx = requireContext()
+            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
+                val startOfDay = CurrencyFormatter.startOfTodayMillis()
+                val creditPaise = dao.getTodayCreditTotalPaiseSnapshot(startOfDay)
+                val creditCount = dao.getTodayCreditCountSnapshot(startOfDay)
+                val debitPaise = dao.getTodayDebitTotalPaiseSnapshot(startOfDay)
+                val debitCount = dao.getTodayDebitCountSnapshot(startOfDay)
+                announcer.speakDailySummary(creditPaise, creditCount, debitPaise, debitCount)
+            }
         }
 
         chipServiceNotifications.applySpringPress(scaleDown = 0.96f)
@@ -369,7 +439,8 @@ class HomeFragment : Fragment() {
             !voiceEnabled -> getString(R.string.home_status_muted_desc)
             snap.status == PassStatus.NEEDS_FIRST_ACTIVATION -> getString(R.string.home_status_start_free_desc)
             snap.status == PassStatus.EXPIRED_PAUSED -> getString(R.string.home_status_time_ended_desc)
-            prefs.isCurrentlyInQuietHours() -> getString(R.string.home_status_quiet_hours)
+            com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) && prefs.isCurrentlyInQuietHours() ->
+                getString(R.string.home_status_quiet_hours)
             else -> when (prefs.getAnnouncementMode()) {
                 AnnouncementMode.CREDIT_ONLY -> getString(R.string.home_status_subtitle_credit_only)
                 AnnouncementMode.DEBIT_ONLY -> getString(R.string.home_status_subtitle_debit_only)
@@ -406,6 +477,40 @@ class HomeFragment : Fragment() {
             isReady = smsGranted
         )
         chipServiceBattery.visibility = if (batteryReady && oemReady) View.GONE else View.VISIBLE
+        refreshLowVolumeBanner()
+    }
+
+    private fun observeLatestPayment(ctx: Context) {
+        val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.observeLastPayment().collectLatest { payment ->
+                latestPayment = payment
+                if (!isAdded) return@collectLatest
+                tvQuickRepeatLast.text = if (payment != null) {
+                    getString(R.string.home_quick_repeat_amount, CurrencyFormatter.formatRupees(payment.amount))
+                } else {
+                    getString(R.string.home_quick_repeat_last)
+                }
+            }
+        }
+    }
+
+    private fun refreshLowVolumeBanner() {
+        val ctx = context ?: return
+        val am = runCatching { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }.getOrNull()
+        val sysLow = if (am != null) {
+            val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+            val curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            (curVol.toFloat() / maxVol.toFloat()) < 0.25f
+        } else {
+            false
+        }
+        val appLow = prefs.getVoiceVolume() < 30
+        chipLowVolumeWarn.visibility = if ((sysLow || appLow) && prefs.isMasterAnnouncementsEnabled()) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
     }
 
     private fun styleStatusChip(
@@ -480,7 +585,7 @@ class HomeFragment : Fragment() {
                 flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerLowest))
                 ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
                 tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
-                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ps_pro_gold_on_badge))
+                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber_on_badge))
             }
             PassStatus.NEEDS_FIRST_ACTIVATION -> {
                 tvPassTimeRemaining.text = getString(R.string.pass_first_title)
@@ -501,7 +606,7 @@ class HomeFragment : Fragment() {
                 flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerLowest))
                 ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
                 tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
-                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ps_pro_gold_on_badge))
+                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber_on_badge))
             }
             PassStatus.EXPIRED_PAUSED -> {
                 tvPassTimeRemaining.text = getString(R.string.pass_ended_title)

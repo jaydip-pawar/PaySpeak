@@ -40,13 +40,24 @@ class PaymentEventManager(
         private val lock = Any()
         // Valid UTR / txn ref must contain at least one digit and be 10..22 alphanumeric chars
         private val UTR_REGEX = Regex("""\b(?=[A-Z0-9]*\d)[A-Z0-9]{10,22}\b""", RegexOption.IGNORE_CASE)
+        // Exclude masked bank account/card tokens (e.g. XXXXXX1234, XX4331, 1234XXXX5678)
+        private val MASKED_ACCOUNT_REGEX = Regex("""^(?:[A-Z]{0,2}[X*]{2,}\d{2,6}|\d{2,6}[X*]{2,}\d{2,6})$""", RegexOption.IGNORE_CASE)
+        // Exclude Indian 10-digit mobile numbers & 91-prefixed 12-digit mobile numbers
+        private val INDIAN_MOBILE_REGEX = Regex("""^(?:91)?[6-9]\d{9}$""")
 
         fun clearInMemoryState() {
             synchronized(lock) { recent.clear() }
         }
 
         fun extractUtrsStatic(text: String): Set<String> =
-            UTR_REGEX.findAll(text).map { it.value.uppercase() }.toSet()
+            UTR_REGEX.findAll(text)
+                .map { it.value.uppercase() }
+                .filterNot { tok ->
+                    MASKED_ACCOUNT_REGEX.matches(tok) ||
+                        INDIAN_MOBILE_REGEX.matches(tok) ||
+                        tok.count { it == 'X' } >= 4
+                }
+                .toSet()
     }
 
     suspend fun procesPaymentEvent(event: PaymentEvent, currentLanguage: String = "en"): PaymentEvent? =
@@ -57,6 +68,7 @@ class PaymentEventManager(
             val utrs = extractUtrs(event.rawText)
             val evPriority = sourcePriority[event.source] ?: 0
 
+            var upgradedFromSms = false
             val result: PaymentEvent? = synchronized(lock) {
                 prune(now)
 
@@ -139,6 +151,7 @@ class PaymentEventManager(
                     DebugLogger.logDuplicateDetected(event.amount, "fuzzy_or_cross_source")
                     null
                 } else {
+                    upgradedFromSms = allowCrossSourceUpgrade
                     val recentEvent = RecentEvent(
                         keyHash = "$rawHash:${event.source}:${event.appName}:${event.transactionType}",
                         amount = event.amount,
@@ -155,7 +168,7 @@ class PaymentEventManager(
                 }
             }
 
-            result?.also { storeForHistory(it, currentLanguage) }
+            result?.also { storeForHistory(it, currentLanguage, upgradedFromSms) }
         }
 
     /**
@@ -173,10 +186,30 @@ class PaymentEventManager(
         }
     }
 
-    private suspend fun storeForHistory(event: PaymentEvent, language: String) {
+    private suspend fun storeForHistory(event: PaymentEvent, language: String, upgradedFromSms: Boolean = false) {
         val db = database ?: return
         withContext(Dispatchers.IO) {
             runCatching {
+                val dao = db.announcedPaymentDao()
+                if (upgradedFromSms && event.source == PaymentSource.NOTIFICATION) {
+                    val existingSms = dao.findRecentSmsForUpgrade(
+                        amount = event.amount,
+                        txnType = event.transactionType.name,
+                        sinceMs = event.timestamp - 10_000L
+                    )
+                    if (existingSms != null) {
+                        dao.upgradeSmsToNotification(
+                            id = existingSms.id,
+                            appName = event.appName.name,
+                            sender = event.sender,
+                            rawText = event.rawText,
+                            sourceIdentifier = event.sourceIdentifier,
+                            sourcePackage = event.sourcePackage,
+                            confidence = event.confidenceScore
+                        )
+                        return@runCatching
+                    }
+                }
                 val announcedPayment = AnnouncedPayment(
                     amount = event.amount,
                     sender = event.sender,
@@ -192,7 +225,7 @@ class PaymentEventManager(
                     transactionType = event.transactionType.name,
                     sourcePackage = event.sourcePackage
                 )
-                db.announcedPaymentDao().insertAnnouncedPayment(announcedPayment)
+                dao.insertAnnouncedPayment(announcedPayment)
             }.onFailure { DebugLogger.logError("DuplicateDetector", "Error storing announced payment", it) }
         }
     }

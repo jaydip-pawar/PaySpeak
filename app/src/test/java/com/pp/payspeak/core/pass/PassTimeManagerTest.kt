@@ -154,4 +154,31 @@ class PassTimeManagerTest {
         pro = true
         assertEquals(PassStatus.PRO_ACTIVE, mgr.getSnapshot().status)
     }
+
+    @Test
+    fun `offline RTC future jump after battery drain preserves legitimate server-anchored 7-day pass upon reconnect`() {
+        val realUtc = 1_800_000_000_000L
+        val clock = FakeClock(wallMs = realUtc, elapsedMs = 10_000L, boot = 1)
+        val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
+
+        // User legitimately unlocks 7-day pass while online with authoritative server time
+        repeat(3) { mgr.recordAdWatched(realUtc) }
+        assertEquals(PassStatus.ACTIVE, mgr.getSnapshot().status)
+        assertEquals(7L * PassTimeManager.DAY_MS, mgr.getSnapshot().remainingMs)
+
+        // Phone battery hits 0% and reboots offline with MediaTek bogus +5yr RTC jump
+        clock.boot = 2
+        clock.elapsedMs = 60_000L
+        clock.wallMs = realUtc + 5L * 365L * PassTimeManager.DAY_MS
+        mgr.getSnapshot() // highWatermark jumps forward while offline
+
+        // Phone regains internet 1 hour later and server returns real UTC
+        val oneHourLater = realUtc + 3_600_000L
+        clock.wallMs = oneHourLater
+        mgr.anchorServerTime(oneHourLater)
+
+        val healed = mgr.getSnapshot()
+        assertEquals(PassStatus.ACTIVE, healed.status)
+        assertEquals(7L * PassTimeManager.DAY_MS - 3_600_000L, healed.remainingMs)
+    }
 }

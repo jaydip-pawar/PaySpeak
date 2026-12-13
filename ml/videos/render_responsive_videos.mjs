@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Deterministic 30fps Responsive Onboarding Video Renderer for PaySpeak
+ * Deterministic 30fps Option B Onboarding Video Renderer for PaySpeak
  *
- * Uses local Google Chrome Headless CDP (zero third-party SaaS, zero watermarks,
- * zero paid Remotion seats, native macOS HarfBuzz/CoreText shaping for all 7 Indian scripts)
- * paired with PaySpeak's OWN commercial-safe neural narration audio WAVs and ffmpeg.
+ * Combines photorealistic AI shopkeeper scenes + fingertip-masked phone cutout +
+ * 3D push-in match-cut into localized PaySpeak Google-Blue Light-Mode UI
+ * (Home 3-Dot Video Ad Top-Up -> 7 Days Free -> Pro ₹99/mo & ₹499/yr) +
+ * reverse pull-back to closing thumbs-up smile, paired with PaySpeak's OWN
+ * HD neural voice narration WAVs.
  *
  * Usage:
  *   node ml/videos/render_responsive_videos.mjs [--langs en,hi,mr,gu,bn,kn,te]
@@ -16,7 +18,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..", "..");
 const SCENE_HTML = path.join(__dirname, "scene.html");
 const SCRIPTS_JSON = path.join(__dirname, "onboarding_scripts.json");
 const AUDIO_DIR = path.join(__dirname, "cache", "neural_audio");
@@ -29,213 +30,262 @@ const HEIGHT = 900;
 const LOCALIZED_UI = {
   en: {
     brand: "PaySpeak",
-    liveTag: "VOICE GUIDE",
-    qrTitle: "Scan & Pay UPI",
-    qrPaid: "₹500 Paid!",
-    now: "now",
+    listeningShort: "Listening",
+    sevenDaysFree: "7 Days Free",
+    phonePe: "PhonePe",
     speaking: "SPEAKING ALOUD",
-    alerts: [
-      { app: "PhonePe", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "Received ₹500 from Rahul", sub: "₹500 received on PhonePe" },
-      { app: "Google Pay", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "Received ₹1,250 from Priya", sub: "₹1,250 received on Google Pay" },
-      { app: "Paytm", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "Received ₹280 from Amit", sub: "₹280 received on Paytm" }
-    ],
-    todayLabel: "TODAY'S RECEIVED",
-    inCount: "14 IN",
-    sentSummary: "Sent ₹1,800 (3)",
-    analyticsLink: "Analytics →",
-    chartTitle: "Cashflow",
-    netBadge: "Net +₹11,150",
-    noLogin: "No Login Needed · Private",
-    permHead: "2 Easy Steps",
-    perm1: "Read Payment Alerts",
-    perm1Sub: "PhonePe · GPay · Paytm",
-    perm2: "Keep Active All Day",
-    perm2Sub: "24/7 Screen-Off Alerts",
-    readyTitle: "Smart Soundbox Ready!",
-    readySub: "+₹500 · Instant Voice",
-    continueBtn: "Continue →",
-    floatLeft: "+₹500 PhonePe",
-    floatRight: "Smart Soundbox"
+    qrSpoken: "₹500 received on PhonePe",
+    homeListening: "Listening for Payments",
+    homeSub: "Announcing incoming payments",
+    voiceOn: "Voice ON",
+    chipNotif: "Notifications",
+    chipSms: "Bank SMS",
+    getSevenFree: "Get 7 Days Free",
+    watchSub: "Watch 3 short video ads to activate",
+    badgeSevenFree: "7 DAYS FREE",
+    sevenDaysActive: "7d 0h Left",
+    topupAnytime: "Add +1 Free Day anytime",
+    badgeActive: "ACTIVE",
+    hint0: "Watch 3 short video ads to unlock 7 days free",
+    hint1: "Awesome! Watch 2 more video ads -> 7 days free",
+    hint2: "Almost there! Just 1 more video ad left",
+    unlockedMsg: "Congratulations! 7 full days unlocked free!",
+    watchBtnFmt: "▶ Watch Video Ad ({n}/3)",
+    watchBtnRepeat: "▶ Add +1 Free Day (0/3)",
+    goProStrip: "★ Zero ads? Go Pro from ₹99/mo or ₹499/yr",
+    proTitle: "Zero Ads · Pro Soundbox",
+    proSub: "Lowest price for Indian shops & drivers",
+    planMonthly: "Monthly",
+    planYearly: "Yearly",
+    perMonth: "/ month",
+    perYear: "/ year",
+    bestValue: "SAVE 58%",
+    proB1: "100% Ad-Free Uninterrupted Alerts",
+    proB2: "Studio HD Male & Female Voices + Loud Mode",
+    proB3: "Monthly/Yearly Analytics & CSV Statements",
+    continueBtn: "Continue →"
   },
   hi: {
     brand: "पेस्पीक",
-    liveTag: "आवाज़ गाइड",
-    qrTitle: "UPI स्कैन करें",
-    qrPaid: "₹500 भुगतान हुआ!",
-    now: "अभी",
+    listeningShort: "सक्रिय",
+    sevenDaysFree: "7 दिन मुफ़्त",
+    phonePe: "फोनपे",
     speaking: "ज़ोर से बोल रहा है",
-    alerts: [
-      { app: "फोनपे", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "राहुल से ₹500 प्राप्त हुए", sub: "फोनपे पर ₹500 प्राप्त हुए" },
-      { app: "गूगल पे", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "प्रिया से ₹1,250 प्राप्त हुए", sub: "गूगल पे पर ₹1,250 प्राप्त हुए" },
-      { app: "पेटीएम", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "अमित से ₹280 प्राप्त हुए", sub: "पेटीएम पर ₹280 प्राप्त हुए" }
-    ],
-    todayLabel: "आज प्राप्त राशि",
-    inCount: "14 प्राप्त",
-    sentSummary: "भेजे ₹1,800 (3)",
-    analyticsLink: "विवरण →",
-    chartTitle: "लेन-देन",
-    netBadge: "शुद्ध +₹11,150",
-    noLogin: "बिना लॉगिन · सुरक्षित",
-    permHead: "बस 2 आसान कदम",
-    perm1: "पेमेंट अलर्ट पढ़ें",
-    perm1Sub: "फोनपे · गूगल पे · पेटीएम",
-    perm2: "दिन भर सक्रिय रहें",
-    perm2Sub: "स्क्रीन बंद होने पर भी अलर्ट",
-    readyTitle: "साउंडबॉक्स तैयार है!",
-    readySub: "+₹500 · तुरंत आवाज़",
-    continueBtn: "जारी रखें →",
-    floatLeft: "+₹500 फोनपे",
-    floatRight: "स्मार्ट साउंडबॉक्स"
+    qrSpoken: "फोनपे पर ₹500 प्राप्त हुए",
+    homeListening: "पेमेंट सुन रहा है",
+    homeSub: "आने वाले पेमेंट की आवाज़ चालू",
+    voiceOn: "आवाज़ चालू",
+    chipNotif: "नोटिफिकेशन",
+    chipSms: "बैंक SMS",
+    getSevenFree: "7 दिन मुफ़्त पाएँ",
+    watchSub: "शुरू करने के लिए 3 छोटे विज्ञापन देखें",
+    badgeSevenFree: "7 दिन मुफ़्त",
+    sevenDaysActive: "7 दिन 0 घंटे बचे",
+    topupAnytime: "कभी भी +1 मुफ़्त दिन जोड़ें",
+    badgeActive: "सक्रिय",
+    hint0: "3 छोटे वीडियो विज्ञापन देखें -> 7 दिन मुफ़्त पाएँ",
+    hint1: "बधाई! 2 और वीडियो विज्ञापन देखें -> 7 दिन मुफ़्त",
+    hint2: "बस 1 आखिरी वीडियो विज्ञापन बाकी है!",
+    unlockedMsg: "बधाई हो! 7 पूरे दिन मुफ़्त मिल गए!",
+    watchBtnFmt: "▶ वीडियो विज्ञापन देखें ({n}/3)",
+    watchBtnRepeat: "▶ +1 मुफ़्त दिन जोड़ें (0/3)",
+    goProStrip: "★ विज्ञापन नहीं चाहिए? Pro ₹99/माह या ₹499/वर्ष",
+    proTitle: "बिना विज्ञापन · प्रो साउंडबॉक्स",
+    proSub: "दुकानों और ड्राइवरों के लिए सबसे कम कीमत",
+    planMonthly: "मासिक",
+    planYearly: "वार्षिक",
+    perMonth: "/ महीना",
+    perYear: "/ वर्ष",
+    bestValue: "58% बचत",
+    proB1: "100% बिना किसी विज्ञापन के अलर्ट",
+    proB2: "स्टूडियो HD पुरुष/महिला आवाज़ें + लाउड मोड",
+    proB3: "मासिक/वार्षिक रिपोर्ट और CSV स्टेटमेंट",
+    continueBtn: "जारी रखें →"
   },
   mr: {
     brand: "पेस्पीक",
-    liveTag: "आवाज मार्गदर्शक",
-    qrTitle: "UPI स्कॅन करा",
-    qrPaid: "₹500 मिळाले!",
-    now: "आत्ताच",
+    listeningShort: "सुरू आहे",
+    sevenDaysFree: "7 दिवस मोफत",
+    phonePe: "फोनपे",
     speaking: "मोठ्याने बोलत आहे",
-    alerts: [
-      { app: "फोनपे", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "राहुलकडून ₹500 प्राप्त झाले", sub: "फोनपेवर ₹500 प्राप्त झाले" },
-      { app: "गूगल पे", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "प्रियाकडून ₹1,250 प्राप्त झाले", sub: "गूगल पेवर ₹1,250 प्राप्त झाले" },
-      { app: "पेटीएम", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "अमितकडून ₹280 प्राप्त झाले", sub: "पेटीएमवर ₹280 प्राप्त झाले" }
-    ],
-    todayLabel: "आज मिळालेले",
-    inCount: "14 आले",
-    sentSummary: "पाठवले ₹1,800 (3)",
-    analyticsLink: "तपशील →",
-    chartTitle: "व्यवहार",
-    netBadge: "निव्वळ +₹11,150",
-    noLogin: "लॉगिन नाही · सुरक्षित",
-    permHead: "फक्त २ सोपे टप्पे",
-    perm1: "पेमेंट अलर्ट वाचा",
-    perm1Sub: "फोनपे · गूगल पे · पेटीएम",
-    perm2: "दिवसभर सुरू ठेवा",
-    perm2Sub: "स्क्रीन बंद असतानाही आवाज",
-    readyTitle: "साउंडबॉक्स तयार आहे!",
-    readySub: "+₹500 · त्वरित आवाज",
-    continueBtn: "पुढे जा →",
-    floatLeft: "+₹500 फोनपे",
-    floatRight: "स्मार्ट साउंडबॉक्स"
+    qrSpoken: "फोनपेवर ₹500 प्राप्त झाले",
+    homeListening: "पेमेंट ऐकत आहे",
+    homeSub: "आलेले पेमेंट मोठ्याने सांगत आहे",
+    voiceOn: "आवाज सुरू",
+    chipNotif: "नोटिफिकेशन",
+    chipSms: "बँक SMS",
+    getSevenFree: "7 दिवस मोफत मिळवा",
+    watchSub: "सुरू करण्यासाठी 3 छोट्या जाहिराती पहा",
+    badgeSevenFree: "7 दिवस मोफत",
+    sevenDaysActive: "7 दिवस 0 तास बाकी",
+    topupAnytime: "केव्हाही +1 मोफत दिवस वाढवा",
+    badgeActive: "सुरू",
+    hint0: "3 छोट्या व्हिडिओ जाहिराती पहा -> 7 दिवस मोफत",
+    hint1: "अभिनंदन! अजून 2 जाहिराती पहा -> 7 दिवस मोफत",
+    hint2: "फक्त 1 शेवटची जाहिरात बाकी आहे!",
+    unlockedMsg: "अभिनंदन! 7 पूर्ण दिवस मोफत मिळाले!",
+    watchBtnFmt: "▶ व्हिडिओ जाहिरात पहा ({n}/3)",
+    watchBtnRepeat: "▶ +1 मोफत दिवस वाढवा (0/3)",
+    goProStrip: "★ जाहिराती नकोत? Pro ₹99/महिना किंवा ₹499/वर्ष",
+    proTitle: "जाहिरातीशिवाय · प्रो साउंडबॉक्स",
+    proSub: "दुकानदार व चालकांसाठी सर्वात कमी दर",
+    planMonthly: "मासिक",
+    planYearly: "वार्षिक",
+    perMonth: "/ महिना",
+    perYear: "/ वर्ष",
+    bestValue: "58% बचत",
+    proB1: "100% जाहिरातीशिवाय अखंड आवाज",
+    proB2: "स्टुडिओ HD पुरुष/महिला आवाज + लाउड मोड",
+    proB3: "मासिक/वार्षिक हिशोब व CSV स्टेटमेंट",
+    continueBtn: "पुढे जा →"
   },
   gu: {
     brand: "પેસ્પીક",
-    liveTag: "અવાજ ગાઇડ",
-    qrTitle: "UPI સ્કેન કરો",
-    qrPaid: "₹500 ચૂકવાયા!",
-    now: "હમણાં",
+    listeningShort: "સક્રિય",
+    sevenDaysFree: "7 દિવસ મફત",
+    phonePe: "ફોનપે",
     speaking: "મોટેથી બોલે છે",
-    alerts: [
-      { app: "ફોનપે", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "રાહુલ તરફથી ₹500 મળ્યા", sub: "ફોનપે પર ₹500 મળ્યા" },
-      { app: "ગૂગલ પે", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "પ્રિયા તરફથી ₹1,250 મળ્યા", sub: "ગૂગલ પે પર ₹1,250 મળ્યા" },
-      { app: "પેટીએમ", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "અમિત તરફથી ₹280 મળ્યા", sub: "પેટીએમ પર ₹280 મળ્યા" }
-    ],
-    todayLabel: "આજે મળેલા",
-    inCount: "14 મળ્યા",
-    sentSummary: "મોકલ્યા ₹1,800 (3)",
-    analyticsLink: "વિગત →",
-    chartTitle: "હિસાબ",
-    netBadge: "કુલ +₹11,150",
-    noLogin: "લોગિન વગર · સુરક્ષિત",
-    permHead: "ફક્ત 2 સરળ પગલાં",
-    perm1: "પેમેન્ટ એલર્ટ વાંચો",
-    perm1Sub: "ફોનપે · ગૂગલ પે · પેટીએમ",
-    perm2: "આખો દિવસ ચાલુ રાખો",
-    perm2Sub: "સ્ક્રીન બંધ હોય ત્યારે પણ અવાજ",
-    readyTitle: "સાઉન્ડબોક્સ તૈયાર છે!",
-    readySub: "+₹500 · તરત અવાજ",
-    continueBtn: "આગળ વધો →",
-    floatLeft: "+₹500 ફોનપે",
-    floatRight: "સ્માર્ટ સાઉન્ડબોક્સ"
+    qrSpoken: "ફોનપે પર ₹500 મળ્યા",
+    homeListening: "પેમેન્ટ સાંભળી રહ્યું છે",
+    homeSub: "આવતા પેમેન્ટનો અવાજ ચાલુ",
+    voiceOn: "અવાજ ચાલુ",
+    chipNotif: "નોટિફિકેશન",
+    chipSms: "બેંક SMS",
+    getSevenFree: "7 દિવસ મફત મેળવો",
+    watchSub: "શરૂ કરવા 3 નાની જાહેરાતો જુઓ",
+    badgeSevenFree: "7 દિવસ મફત",
+    sevenDaysActive: "7 દિવસ 0 કલાક બાકી",
+    topupAnytime: "ગમે ત્યારે +1 મફત દિવસ ઉમેરો",
+    badgeActive: "ચાલુ",
+    hint0: "3 નાની વીડિયો જાહેરાતો જુઓ -> 7 દિવસ મફત",
+    hint1: "અભિનંદન! વધુ 2 જાહેરાતો જુઓ -> 7 દિવસ મફત",
+    hint2: "ફક્ત 1 છેલ્લી જાહેરાત બાકી છે!",
+    unlockedMsg: "અભિનંદન! 7 આખા દિવસ મફત મળી ગયા!",
+    watchBtnFmt: "▶ વીડિયો જાહેરાત જુઓ ({n}/3)",
+    watchBtnRepeat: "▶ +1 મફત દિવસ ઉમેરો (0/3)",
+    goProStrip: "★ જાહેરાત વગર? Pro ₹99/માસ કે ₹499/વર્ષ",
+    proTitle: "જાહેરાત વગર · પ્રો સાઉન્ડબોક્સ",
+    proSub: "દુકાનદારો અને ડ્રાઇવરો માટે સૌથી ઓછી કિંમત",
+    planMonthly: "માસિક",
+    planYearly: "વાર્ષિક",
+    perMonth: "/ મહિનો",
+    perYear: "/ વર્ષ",
+    bestValue: "58% બચત",
+    proB1: "100% જાહેરાત વગર સતત એલર્ટ",
+    proB2: "સ્ટુડિયો HD પુરુષ/મહિલા અવાજો + લાઉડ મોડ",
+    proB3: "માસિક/વાર્ષિક હિસાબ અને CSV સ્ટેટમેન્ટ",
+    continueBtn: "આગળ વધો →"
   },
   bn: {
     brand: "পেস্পিক",
-    liveTag: "ভয়েস গাইড",
-    qrTitle: "UPI স্ক্যান করুন",
-    qrPaid: "₹500 পেমেন্ট হয়েছে!",
-    now: "এখনই",
+    listeningShort: "চালু আছে",
+    sevenDaysFree: "7 দিন ফ্রি",
+    phonePe: "ফোনপে",
     speaking: "জোরে বলছে",
-    alerts: [
-      { app: "ফোনপে", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "রাহুল থেকে ₹500 প্রাপ্ত", sub: "ফোনপে-তে ₹500 পাওয়া গেছে" },
-      { app: "গুগল পে", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "প্রিয়া থেকে ₹1,250 প্রাপ্ত", sub: "গুগল পে-তে ₹1,250 পাওয়া গেছে" },
-      { app: "পেটিএম", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "অমিত থেকে ₹280 প্রাপ্ত", sub: "পেটিএম-এ ₹280 পাওয়া গেছে" }
-    ],
-    todayLabel: "আজকের আয়",
-    inCount: "14 প্রাপ্ত",
-    sentSummary: "পাঠানো ₹1,800 (3)",
-    analyticsLink: "হিসাব →",
-    chartTitle: "লেনদেন",
-    netBadge: "নিট +₹11,150",
-    noLogin: "লগইন ছাড়াই · নিরাপদ",
-    permHead: "মাত্র ২টি সহজ ধাপ",
-    perm1: "পেমেন্ট অ্যালার্ট পড়ুন",
-    perm1Sub: "ফোনপে · গুগল পে · পেটিএম",
-    perm2: "সারাদিন চালু রাখুন",
-    perm2Sub: "স্ক্রিন বন্ধ থাকলেও আওয়াজ",
-    readyTitle: "সাউন্ডবক্স প্রস্তুত!",
-    readySub: "+₹500 · তাৎক্ষণিক ভয়েস",
-    continueBtn: "এগিয়ে যান →",
-    floatLeft: "+₹500 ফোনপে",
-    floatRight: "স্মার্ট সাউন্ডবক্স"
+    qrSpoken: "ফোনপে-তে ₹500 পাওয়া গেছে",
+    homeListening: "পেমেন্ট শুনছে",
+    homeSub: "আগত পেমেন্টের ভয়েস চালু",
+    voiceOn: "ভয়েস চালু",
+    chipNotif: "নোটিফিকেশন",
+    chipSms: "ব্যাংক SMS",
+    getSevenFree: "7 দিন ফ্রি পান",
+    watchSub: "শুরু করতে 3টি ছোট বিজ্ঞাপন দেখুন",
+    badgeSevenFree: "7 দিন ফ্রি",
+    sevenDaysActive: "7 দিন 0 ঘণ্টা বাকি",
+    topupAnytime: "যেকোনো সময় +1 ফ্রি দিন যোগ করুন",
+    badgeActive: "চালু",
+    hint0: "3টি ছোট ভিডিও বিজ্ঞাপন দেখুন -> 7 দিন ফ্রি",
+    hint1: "অভিনন্দন! আরও 2টি বিজ্ঞাপন দেখুন -> 7 দিন ফ্রি",
+    hint2: "আর মাত্র 1টি বিজ্ঞাপন বাকি!",
+    unlockedMsg: "অভিনন্দন! 7 পুরো দিন ফ্রি চালু হয়েছে!",
+    watchBtnFmt: "▶ ভিডিও বিজ্ঞাপন দেখুন ({n}/3)",
+    watchBtnRepeat: "▶ +1 ফ্রি দিন যোগ করুন (0/3)",
+    goProStrip: "★ বিজ্ঞাপন ছাড়া? Pro ₹99/মাস বা ₹499/বছর",
+    proTitle: "বিজ্ঞাপন ছাড়া · প্রো সাউন্ডবক্স",
+    proSub: "দোকানদার ও চালকদের জন্য সবচেয়ে কম দাম",
+    planMonthly: "মাসিক",
+    planYearly: "বার্ষিক",
+    perMonth: "/ মাস",
+    perYear: "/ বছর",
+    bestValue: "58% সাশ্রয়",
+    proB1: "100% বিজ্ঞাপন ছাড়া নিরবচ্ছিন্ন অ্যালার্ট",
+    proB2: "স্টুডিও HD পুরুষ/মহিলা ভয়েস + লাউড মোড",
+    proB3: "মাসিক/বার্ষিক হিসাব ও CSV স্টেটমেন্ট",
+    continueBtn: "এগিয়ে যান →"
   },
   kn: {
     brand: "ಪೇಸ್ಪೀಕ್",
-    liveTag: "ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ",
-    qrTitle: "UPI ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
-    qrPaid: "₹500 ಪಾವತಿಯಾಗಿದೆ!",
-    now: "ಈಗ",
+    listeningShort: "ಸಕ್ರಿಯ",
+    sevenDaysFree: "7 ದಿನ ಉಚಿತ",
+    phonePe: "ಫೋನ್‌ಪೇ",
     speaking: "ಜೋರಾಗಿ ಹೇಳುತ್ತಿದೆ",
-    alerts: [
-      { app: "ಫೋನ್‌ಪೇ", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "ರಾಹುಲ್ ಅವರಿಂದ ₹500 ಬಂದಿದೆ", sub: "ಫೋನ್‌ಪೇಯಲ್ಲಿ ₹500 ಬಂದಿದೆ" },
-      { app: "ಗೂಗಲ್ ಪೇ", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "ಪ್ರಿಯಾ ಅವರಿಂದ ₹1,250 ಬಂದಿದೆ", sub: "ಗೂಗಲ್ ಪೇಯಲ್ಲಿ ₹1,250 ಬಂದಿದೆ" },
-      { app: "ಪೇಟಿಎಂ", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "ಅಮಿತ್ ಅವರಿಂದ ₹280 ಬಂದಿದೆ", sub: "ಪೇಟಿಎಂನಲ್ಲಿ ₹280 ಬಂದಿದೆ" }
-    ],
-    todayLabel: "ಇಂದು ಬಂದ ಹಣ",
-    inCount: "14 ಬಂದಿದೆ",
-    sentSummary: "ಕಳುಹಿಸಿದ್ದು ₹1,800 (3)",
-    analyticsLink: "ವಿವರ →",
-    chartTitle: "ವಹಿವಾಟು",
-    netBadge: "ನಿವ್ವಳ +₹11,150",
-    noLogin: "ಲಾಗಿನ್ ಇಲ್ಲ · ಸುರಕ್ಷಿತ",
-    permHead: "ಕೇವಲ 2 ಸರಳ ಹಂತಗಳು",
-    perm1: "ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ಓದಿ",
-    perm1Sub: "ಫೋನ್‌ಪೇ · ಗೂಗಲ್ ಪೇ · ಪೇಟಿಎಂ",
-    perm2: "ದಿನವಿಡೀ ಸಕ್ರಿಯವಾಗಿರಿ",
-    perm2Sub: "ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಧ್ವನಿ",
-    readyTitle: "ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಿದ್ಧವಾಗಿದೆ!",
-    readySub: "+₹500 · ತಕ್ಷಣದ ಧ್ವನಿ",
-    continueBtn: "ಮುಂದುವರಿಸಿ →",
-    floatLeft: "+₹500 ಫೋನ್‌ಪೇ",
-    floatRight: "ಸ್ಮಾರ್ಟ್ ಸೌಂಡ್‌ಬಾಕ್ಸ್"
+    qrSpoken: "ಫೋನ್‌ಪೇಯಲ್ಲಿ ₹500 ಬಂದಿದೆ",
+    homeListening: "ಪಾವತಿಗಳನ್ನು ಆಲಿಸುತ್ತಿದೆ",
+    homeSub: "ಬರುವ ಪಾವತಿಗಳ ಧ್ವನಿ ಚಾಲನೆಯಲ್ಲಿದೆ",
+    voiceOn: "ಧ್ವನಿ ಆನ್",
+    chipNotif: "ನೋಟಿಫಿಕೇಶನ್",
+    chipSms: "ಬ್ಯಾಂಕ್ SMS",
+    getSevenFree: "7 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ",
+    watchSub: "ಶುರು ಮಾಡಲು 3 ಚಿಕ್ಕ ಜಾಹೀರಾತು ನೋಡಿ",
+    badgeSevenFree: "7 ದಿನ ಉಚಿತ",
+    sevenDaysActive: "7 ದಿನ 0 ಗಂಟೆ ಬಾಕಿ",
+    topupAnytime: "ಯಾವಾಗ ಬೇಕಾದರೂ +1 ಉಚಿತ ದಿನ ಸೇರಿಸಿ",
+    badgeActive: "ಸಕ್ರಿಯ",
+    hint0: "3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ -> 7 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ",
+    hint1: "ಅಭಿನಂದನೆ! ಇನ್ನೂ 2 ಜಾಹೀರಾತು ನೋಡಿ -> 7 ದಿನ ಉಚಿತ",
+    hint2: "ಇನ್ನೂ ಕೇವಲ 1 ಜಾಹೀರಾತು ಬಾಕಿ ಇದೆ!",
+    unlockedMsg: "ಅಭಿನಂದನೆಗಳು! 7 ಪೂರ್ತಿ ದಿನ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿದೆ!",
+    watchBtnFmt: "▶ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ({n}/3)",
+    watchBtnRepeat: "▶ +1 ಉಚಿತ ದಿನ ಸೇರಿಸಿ (0/3)",
+    goProStrip: "★ ಜಾಹೀರಾತು ಬೇಡವೇ? Pro ₹99/ತಿಂಗಳು ಅಥವಾ ₹499/ವರ್ಷ",
+    proTitle: "ಜಾಹೀರಾತು ರಹಿತ · ಪ್ರೊ ಸೌಂಡ್‌ಬಾಕ್ಸ್",
+    proSub: "ಅಂಗಡಿ ಮತ್ತು ಚಾಲಕರಿಗೆ ಅತಿ ಕಡಿಮೆ ದರ",
+    planMonthly: "ಮಾಸಿಕ",
+    planYearly: "ವಾರ್ಷಿಕ",
+    perMonth: "/ ತಿಂಗಳು",
+    perYear: "/ ವರ್ಷ",
+    bestValue: "58% ಉಳಿತಾಯ",
+    proB1: "100% ಜಾಹೀರಾತು ರಹಿತ ನಿರಂತರ ಅಲರ್ಟ್",
+    proB2: "ಸ್ಟುಡಿಯೋ HD ಪುರುಷ/ಮಹಿಳಾ ಧ್ವನಿ + ಲೌಡ್ ಮೋಡ್",
+    proB3: "ಮಾಸಿಕ/ವಾರ್ಷಿಕ ಲೆಕ್ಕ ಮತ್ತು CSV ಸ್ಟೇಟ್‌ಮೆಂಟ್",
+    continueBtn: "ಮುಂದುವರಿಸಿ →"
   },
   te: {
     brand: "పేస్పీక్",
-    liveTag: "వాయిస్ గైడ్",
-    qrTitle: "UPI స్కాన్ చేయండి",
-    qrPaid: "₹500 చెల్లించారు!",
-    now: "ఇప్పుడే",
+    listeningShort: "యాక్టివ్",
+    sevenDaysFree: "7 రోజులు ఉచితం",
+    phonePe: "ఫోన్‌పే",
     speaking: "గట్టిగా చెబుతోంది",
-    alerts: [
-      { app: "ఫోన్‌పే", badge: "Pe", color: "#5F259F", amount: "+₹500", title: "రాహుల్ నుండి ₹500 వచ్చింది", sub: "ఫోన్‌పేలో ₹500 వచ్చింది" },
-      { app: "గూగుల్ పే", badge: "G", color: "#2563EB", amount: "+₹1,250", title: "ప్రియా నుండి ₹1,250 వచ్చింది", sub: "గూగుల్ పేలో ₹1,250 వచ్చింది" },
-      { app: "పేటీఎం", badge: "Pay", color: "#00BAF2", amount: "+₹280", title: "అమిత్ నుండి ₹280 వచ్చింది", sub: "పేటీఎంలో ₹280 వచ్చింది" }
-    ],
-    todayLabel: "ఈరోజు వచ్చినది",
-    inCount: "14 వచ్చాయి",
-    sentSummary: "పంపినవి ₹1,800 (3)",
-    analyticsLink: "వివరాలు →",
-    chartTitle: "లావాదేవీలు",
-    netBadge: "నికర +₹11,150",
-    noLogin: "లాగిన్ లేదు · సురక్షితం",
-    permHead: "కేవలం 2 సులభ దశలు",
-    perm1: "పేమెంట్ అలర్ట్ చదవండి",
-    perm1Sub: "ఫోన్‌పే · గూగుల్ పే · పేటీఎం",
-    perm2: "రోజంతా యాక్టివ్ ఉంచండి",
-    perm2Sub: "స్క్రీన్ ఆఫ్‌లో ఉన్నా వాయిస్",
-    readyTitle: "సౌండ్‌బాక్స్ సిద్ధంగా ఉంది!",
-    readySub: "+₹500 · తక్షణ వాయిస్",
-    continueBtn: "కొనసాగండి →",
-    floatLeft: "+₹500 ఫోన్‌పే",
-    floatRight: "స్మార్ట్ సౌండ్‌బాక్స్"
+    qrSpoken: "ఫోన్‌పేలో ₹500 వచ్చింది",
+    homeListening: "పేమెంట్లు వింటోంది",
+    homeSub: "వచ్చే పేమెంట్ల వాయిస్ ఆన్‌లో ఉంది",
+    voiceOn: "వాయిస్ ఆన్",
+    chipNotif: "నోటిఫికేషన్లు",
+    chipSms: "బ్యాంక్ SMS",
+    getSevenFree: "7 రోజులు ఉచితం పొందండి",
+    watchSub: "మొదలుపెట్టడానికి 3 చిన్న ప్రకటనలు చూడండి",
+    badgeSevenFree: "7 రోజులు ఉచితం",
+    sevenDaysActive: "7 రోజులు 0 గం. మిగిలింది",
+    topupAnytime: "ఎప్పుడైనా +1 ఉచిత రోజు జోడించండి",
+    badgeActive: "యాక్టివ్",
+    hint0: "3 చిన్న వీడియో ప్రకటనలు -> 7 రోజులు ఉచితం",
+    hint1: "అభినందనలు! మరో 2 ప్రకటనలు -> 7 రోజులు ఉచితం",
+    hint2: "ఇంకో 1 చివరి ప్రకటన మాత్రమే మిగిలింది!",
+    unlockedMsg: "అభినందనలు! 7 పూర్తి రోజులు ఉచితంగా వచ్చాయి!",
+    watchBtnFmt: "▶ వీడియో ప్రకటన చూడండి ({n}/3)",
+    watchBtnRepeat: "▶ +1 ఉచిత రోజు జోడించండి (0/3)",
+    goProStrip: "★ ప్రకటనలు వద్దా? Pro ₹99/నెల లేదా ₹499/సం.",
+    proTitle: "ప్రకటనలు లేకుండా · ప్రో సౌండ్‌బాక్స్",
+    proSub: "దుకాణాలు & డ్రైవర్లకు అతి తక్కువ ధర",
+    planMonthly: "నెలవారీ",
+    planYearly: "వార్షిక",
+    perMonth: "/ నెల",
+    perYear: "/ సంవత్సరం",
+    bestValue: "58% ఆదా",
+    proB1: "100% ప్రకటనలు లేని నిరంతర అలర్ట్లు",
+    proB2: "స్టూడియో HD పురుష/మహిళా వాయిస్ + లౌడ్ మోడ్",
+    proB3: "నెలవారీ/వార్షిక నివేదిక & CSV స్టేట్‌మెంట్",
+    continueBtn: "కొనసాగండి →"
   }
 };
 
@@ -246,7 +296,6 @@ function resolveFfmpeg() {
 
 function readWavRmsEnvelope(wavPath, fps) {
   const buf = fs.readFileSync(wavPath);
-  // Parse standard PCM16 mono/stereo WAV header
   let offset = 12;
   let sampleRate = 24000;
   let channels = 1;
@@ -334,7 +383,6 @@ async function launchChrome(port) {
     "about:blank"
   ], { stdio: ["ignore", "ignore", "pipe"] });
 
-  // Wait for DevTools JSON endpoint
   for (let attempt = 0; attempt < 50; attempt++) {
     await new Promise(r => setTimeout(r, 150));
     try {
@@ -359,9 +407,8 @@ async function renderLanguage(cdp, ffmpegBin, lang, scriptEntry) {
   const outMp4 = path.join(DIST_DIR, `onboarding_${lang}.mp4`);
   fs.mkdirSync(DIST_DIR, { recursive: true });
 
-  // Distribute 4 captions proportionally across actual narration duration
   const rawCaps = scriptEntry.captions || [];
-  const capWeights = [0.23, 0.33, 0.23, 0.21];
+  const capWeights = [0.23, 0.21, 0.36, 0.20];
   let cursor = 0;
   const captions = rawCaps.map((c, idx) => {
     const start = cursor;
@@ -393,7 +440,7 @@ async function renderLanguage(cdp, ffmpegBin, lang, scriptEntry) {
     "-profile:v", "main",
     "-level:v", "3.1",
     "-pix_fmt", "yuv420p",
-    "-crf", "22",
+    "-crf", "23",
     "-preset", "medium",
     "-c:a", "aac",
     "-b:a", "128k",
@@ -404,6 +451,7 @@ async function renderLanguage(cdp, ffmpegBin, lang, scriptEntry) {
     outMp4
   ], { stdio: ["pipe", "ignore", "pipe"] });
 
+  ff.stdin.on("error", () => {});
   let ffErr = "";
   ff.stderr.on("data", d => { ffErr += d.toString(); });
 
@@ -416,7 +464,7 @@ async function renderLanguage(cdp, ffmpegBin, lang, scriptEntry) {
     });
     const shot = await cdp.send("Page.captureScreenshot", {
       format: "jpeg",
-      quality: 94,
+      quality: 92,
       optimizeForSpeed: true,
       fromSurface: true
     });
@@ -437,7 +485,7 @@ async function renderLanguage(cdp, ffmpegBin, lang, scriptEntry) {
 }
 
 async function renderWorker(workerIdx, queue, scripts, ffmpegBin) {
-  const port = 9333 + workerIdx;
+  const port = 9410 + Math.floor(Math.random() * 400) + workerIdx * 7;
   const { proc, userDataDir, wsUrl } = await launchChrome(port);
   try {
     const cdp = new CdpClient(wsUrl);
@@ -450,7 +498,7 @@ async function renderWorker(workerIdx, queue, scripts, ffmpegBin) {
       mobile: false
     });
     await cdp.send("Page.navigate", { url: `file://${SCENE_HTML}` });
-    await new Promise(r => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 700));
 
     while (queue.length > 0) {
       const lang = queue.shift();
@@ -470,7 +518,8 @@ async function main() {
   if (idx >= 0 && args[idx + 1]) {
     langs = args[idx + 1].split(",").map(s => s.trim()).filter(Boolean);
   }
-  const concurrency = Math.min(langs.length, 3);
+  // Concurrency=2 balances fast 7-language render (~2.5 min) with low temp disk footprint
+  const concurrency = Math.min(langs.length, 2);
   const scripts = JSON.parse(fs.readFileSync(SCRIPTS_JSON, "utf8")).languages;
   const ffmpegBin = resolveFfmpeg();
   const queue = [...langs];

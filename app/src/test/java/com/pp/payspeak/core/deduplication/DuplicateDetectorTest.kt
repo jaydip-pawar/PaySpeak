@@ -49,6 +49,19 @@ class DuplicateDetectorTest {
     }
 
     @Test
+    fun `extractUtrs excludes masked bank accounts and 10-digit Indian mobile numbers so distinct payments never collide`() = runBlocking {
+        val maskedOnly = manager.extractUtrs("A/c XXXXXX1234 credited by Rs 50 from 9876543210 on card 1234XXXX5678")
+        assertTrue("Expected no false UTRs from masked account or phone number, got $maskedOnly", maskedOnly.isEmpty())
+
+        // Two different customers pay ₹50 into the SAME merchant bank account within 60 seconds
+        val sms1 = event(5000L, "Customer1", PaymentApp.BANK_SMS, PaymentSource.SMS, "A/c XXXXXX4331 credited Rs 50.00 via UPI from 9876543210")
+        val sms2 = event(5000L, "Customer2", PaymentApp.BANK_SMS, PaymentSource.SMS, "A/c XXXXXX4331 credited Rs 50.00 via UPI from 9811223344")
+        assertNotNull(manager.procesPaymentEvent(sms1))
+        fakeNow += 45_000L
+        assertNotNull(manager.procesPaymentEvent(sms2))
+    }
+
+    @Test
     fun `suppresses identical same-source notification within 20s`() = runBlocking {
         val ev1 = event(50000L, "Rahul", PaymentApp.PHONEPE, PaymentSource.NOTIFICATION, "PhonePe: Received ₹500 from Rahul")
         assertNotNull(manager.procesPaymentEvent(ev1))

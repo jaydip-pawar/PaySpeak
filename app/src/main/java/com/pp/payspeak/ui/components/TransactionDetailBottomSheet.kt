@@ -66,7 +66,7 @@ object TransactionDetailBottomSheet {
             textSize = 12f
             typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
             setTextColor(ContextCompat.getColor(context, if (isDebit) R.color.ps_debit_coral else R.color.ps_credit_green))
-            setBackgroundResource(if (isDebit) R.drawable.bg_pill_coral else R.drawable.bg_pill_mint)
+            setBackgroundResource(if (isDebit) R.drawable.bg_pill_coral else R.drawable.bg_pill_credit)
             setPadding((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (4 * dp).toInt())
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -145,11 +145,11 @@ object TransactionDetailBottomSheet {
         val btnShare = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
             text = context.getString(R.string.txn_action_share)
             isAllCaps = false
-            cornerRadius = (22 * dp).toInt()
+            cornerRadius = (24 * dp).toInt()
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = (8 * dp).toInt() }
-            minHeight = (44 * dp).toInt()
+            minHeight = (48 * dp).toInt()
             applySpringPress()
             setOnClickListener {
                 val receipt = "$formattedAmt ($displayAppName)\n$counterparty\n$fullTime\n— ${context.getString(R.string.app_name)}"

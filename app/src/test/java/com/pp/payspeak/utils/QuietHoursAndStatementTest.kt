@@ -72,4 +72,22 @@ class QuietHoursAndStatementTest {
         assertTrue(summary.contains("All-Time Received:"))
         assertTrue(summary.contains("All-Time Sent:"))
     }
+
+    @Test
+    fun `statement CSV neutralizes spreadsheet formula injection prefixes`() {
+        val rows = listOf(
+            AnnouncedPayment(
+                id = 3,
+                amount = 10000L,
+                sender = "=CMD|' /C calc'!A0",
+                appName = "PHONEPE",
+                source = "NOTIFICATION",
+                timestamp = 1_765_541_000_000L,
+                transactionType = TransactionType.CREDIT.name
+            )
+        )
+        val csv = StatementExporter.buildCsvContent(rows)
+        assertTrue(csv.contains(",'=CMD|' /C calc'!A0,"))
+        assertFalse(csv.contains(",=CMD|"))
+    }
 }

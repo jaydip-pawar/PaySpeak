@@ -27,7 +27,10 @@ import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.ReentrantReadWriteLock
 import java.util.zip.ZipInputStream
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -103,7 +106,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
     private val downloadManager = ModelDownloadManager.getInstance(context)
     private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
-    private val loadLock = Any()
+    private val sessionRwLock = ReentrantReadWriteLock()
     private val trackLock = Any()
     private val cacheLock = Any()
     private val synthExecutor = Executors.newSingleThreadExecutor()
@@ -121,7 +124,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
 
     fun invalidateLoadedVoice() {
         synchronized(cacheLock) { speechFloatCache.clear() }
-        synchronized(loadLock) {
+        sessionRwLock.write {
             runCatching { loadedVoice?.session?.close() }
             loadedVoice = null
         }
@@ -223,6 +226,22 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     }
 
     private fun synthesizeSpeechFloats(
+        voice: LoadedVoice,
+        text: String,
+        languageCode: String,
+        speed: Float,
+        speakerKey: String?,
+        soundStyle: VoiceSoundStyle,
+        utteranceId: Long
+    ): FloatArray {
+        return sessionRwLock.read {
+            // Ensure session was not invalidated/closed while waiting on the executor queue
+            val activeVoice = loadedVoice?.takeIf { it === voice } ?: return@read FloatArray(0)
+            synthesizeSpeechFloatsLocked(activeVoice, text, languageCode, speed, speakerKey, soundStyle, utteranceId)
+        }
+    }
+
+    private fun synthesizeSpeechFloatsLocked(
         voice: LoadedVoice,
         text: String,
         languageCode: String,
@@ -350,7 +369,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         stopPlayback()
         runCatching { synthExecutor.shutdownNow() }
         synchronized(cacheLock) { speechFloatCache.clear() }
-        synchronized(loadLock) {
+        sessionRwLock.write {
             runCatching { loadedVoice?.session?.close() }
             loadedVoice = null
         }
@@ -376,10 +395,11 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         loadedVoice?.let { if (it.artifactId == artifact.id && it.version == installedVersion) return it }
 
         val dir = downloadManager.getInstalledDir(artifact.id) ?: return null
-        return synchronized(loadLock) {
-            loadedVoice?.let { if (it.artifactId == artifact.id && it.version == installedVersion) return@synchronized it }
+        return sessionRwLock.write {
+            loadedVoice?.let { if (it.artifactId == artifact.id && it.version == installedVersion) return@write it }
             runCatching {
                 loadedVoice?.session?.close()
+                loadedVoice = null
                 val modelFile = listOf("voice.onnx", "voice.int8.onnx", "voice.int4.onnx")
                     .map { File(dir, it) }
                     .firstOrNull { it.isFile && it.length() > 0L }
@@ -408,11 +428,11 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 }
 
                 val cpuThreads = min(4, Runtime.getRuntime().availableProcessors().coerceAtLeast(2))
-                val opts = OrtSession.SessionOptions().apply {
-                    setIntraOpNumThreads(cpuThreads)
-                    setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                val session = OrtSession.SessionOptions().use { opts ->
+                    opts.setIntraOpNumThreads(cpuThreads)
+                    opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                    env.createSession(modelFile.absolutePath, opts)
                 }
-                val session = env.createSession(modelFile.absolutePath, opts)
                 LoadedVoice(
                     artifactId = artifact.id,
                     version = installedVersion,

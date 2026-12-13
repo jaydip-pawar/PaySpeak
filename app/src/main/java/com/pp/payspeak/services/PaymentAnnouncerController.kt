@@ -63,7 +63,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     private val pendingSmsByAmount = HashMap<Long, Job>()
     private val pendingLock = Any()
 
-    private val recentNotificationByAmount = HashMap<Long, Pair<Long, Set<String>>>()
+    private val recentNotificationByAmount = object : LinkedHashMap<Long, Pair<Long, Set<String>>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Pair<Long, Set<String>>>?): Boolean = size > 32
+    }
+    private val recentSmsByAmount = object : LinkedHashMap<Long, Pair<Long, Set<String>>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Pair<Long, Set<String>>>?): Boolean = size > 32
+    }
+    private val claimedEventIds = object : LinkedHashMap<String, Long>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > 64
+    }
     private val recentAnnouncements = object : LinkedHashMap<String, Long>(24, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
             val expiry = System.currentTimeMillis() - RECENT_ANNOUNCEMENT_TTL_MS
@@ -72,7 +80,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        syncPreferencesToEngines()
+        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines() }
     }
 
     init {
@@ -208,6 +216,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
      */
     fun announcePayment(event: PaymentEvent) {
         if (event.amount <= 0L) return
+        com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
 
         if (event.source == PaymentSource.NOTIFICATION) {
             synchronized(pendingLock) {
@@ -235,16 +244,26 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
+    fun hasClaimedAnnouncement(eventId: String): Boolean = synchronized(recentAnnouncements) {
+        claimedEventIds.containsKey(eventId)
+    }
+
     /**
      * Suspends until the announcement finishes speaking (used by SMSBroadcastReceiver's
      * `goAsync()` and Expedited WorkManager so the OS keeps the process alive during playback).
      */
-    suspend fun announceAndAwait(event: PaymentEvent) {
+    suspend fun announceAndAwait(
+        event: PaymentEvent,
+        eventId: String? = null,
+        explicitUtrs: Set<String> = emptySet()
+    ) {
         if (event.amount <= 0L) return
+        com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
+        if (eventId != null && hasClaimedAnnouncement(eventId)) return
 
         if (event.source == PaymentSource.SMS) {
             delay(SMS_GRACE_WINDOW_MS)
-            val smsUtrs = PaymentEventManager.extractUtrsStatic(event.rawText)
+            val smsUtrs = explicitUtrs.ifEmpty { PaymentEventManager.extractUtrsStatic(event.rawText) }
             if (wasRecentlyAnnouncedByNotification(event.amount, smsUtrs)) {
                 DebugLogger.logDuplicateDetected(event.amount, "sms_superseded_by_notification")
                 return
@@ -252,9 +271,53 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
 
         val done = CompletableDeferred<Unit>()
-        val started = speakNow(event) { done.complete(Unit) }
+        val started = speakNow(event, eventId = eventId, explicitUtrs = explicitUtrs) { done.complete(Unit) }
         if (started) {
             done.await()
+        }
+    }
+
+    /**
+     * Replays a previously recorded transaction aloud on merchant demand (Home 1-tap Repeat Last
+     * button or Home Screen Soundbox Widget). Never consumes grace payments and never speaks sender PII.
+     */
+    fun replayRecordedPayment(
+        payment: com.pp.payspeak.model.AnnouncedPayment,
+        onComplete: (() -> Unit)? = null
+    ) {
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            val lang = languageManager.getCurrentLanguage()
+            val source = runCatching { PaymentSource.valueOf(payment.source) }.getOrDefault(PaymentSource.NOTIFICATION)
+            val displayApp = if (source == PaymentSource.NOTIFICATION &&
+                !payment.appName.equals("UNKNOWN", ignoreCase = true)
+            ) {
+                languageManager.getAppNameInCurrentLanguage(payment.appName)
+            } else {
+                ""
+            }
+            val text = when {
+                payment.resolvedType() == com.pp.payspeak.model.TransactionType.DEBIT && source == PaymentSource.SMS ->
+                    languageManager.formatDebitSmsAnnouncement(payment.amount)
+                payment.resolvedType() == com.pp.payspeak.model.TransactionType.DEBIT ->
+                    languageManager.formatDebitAnnouncement(payment.amount, displayApp)
+                source == PaymentSource.SMS ->
+                    languageManager.formatSmsAnnouncement(payment.amount)
+                else ->
+                    languageManager.formatAnnouncement(payment.amount, displayApp)
+            }
+            val effectivePack = resolveAllowedPackId(lang.code)
+            speechEngine.announcePayment(
+                announcement = text,
+                language = lang.code,
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle(),
+                playChime = true,
+                interruptPrevious = true,
+                isPreview = true,
+                onComplete = onComplete
+            )
         }
     }
 
@@ -520,6 +583,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         bypassDedup: Boolean = false,
         interruptPrevious: Boolean = false,
         isPreview: Boolean = false,
+        eventId: String? = null,
+        explicitUtrs: Set<String> = emptySet(),
         onComplete: (() -> Unit)? = null
     ): Boolean {
         // 1. Respect Master Voice Announcement switch (silences announcements WITHOUT touching pass expiry!)
@@ -567,13 +632,34 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
 
         val senderNorm = event.sender.trim().lowercase()
-        val utrs = PaymentEventManager.extractUtrsStatic(event.rawText)
+        val utrs = explicitUtrs.ifEmpty { PaymentEventManager.extractUtrsStatic(event.rawText) }
         val utrKey = utrs.sorted().joinToString(",")
-        val announcementKey = "${event.amount}|${event.transactionType.name}|$senderNorm|${event.appName.name}|$utrKey"
+        val announcementKey = if (utrKey.isNotEmpty()) {
+            "${event.amount}|${event.transactionType.name}|$utrKey"
+        } else {
+            "${event.amount}|${event.transactionType.name}|$senderNorm|${event.appName.name}"
+        }
 
         if (!bypassDedup) {
             synchronized(recentAnnouncements) {
                 val now = System.currentTimeMillis()
+                if (eventId != null && claimedEventIds.containsKey(eventId)) {
+                    DebugLogger.logDuplicateDetected(event.amount, "worker_event_already_claimed")
+                    return false
+                }
+                // Cross-source upgrade guard: if SMS already spoke this exact amount within 10s
+                // and UTRs aren't provably disjoint, suppress duplicate speech (ledger already upgraded!).
+                if (event.source == PaymentSource.NOTIFICATION) {
+                    val prevSms = recentSmsByAmount[event.amount]
+                    if (prevSms != null && (now - prevSms.first) < 10_000L) {
+                        val disjointUtrs = utrs.isNotEmpty() && prevSms.second.isNotEmpty() &&
+                            utrs.intersect(prevSms.second).isEmpty()
+                        if (!disjointUtrs) {
+                            DebugLogger.logDuplicateDetected(event.amount, "notif_upgrade_already_spoken_by_sms")
+                            return false
+                        }
+                    }
+                }
                 val prevTs = recentAnnouncements[announcementKey]
                 // Only suppress identical replays when UTR matches (or neither has a UTR and within 5s)
                 val guardWindowMs = if (utrKey.isNotEmpty()) RECENT_ANNOUNCEMENT_TTL_MS else 5_000L
@@ -582,8 +668,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     return false
                 }
                 recentAnnouncements[announcementKey] = now
+                if (eventId != null) {
+                    claimedEventIds[eventId] = now
+                }
                 if (event.source == PaymentSource.NOTIFICATION) {
                     recentNotificationByAmount[event.amount] = now to utrs
+                } else if (event.source == PaymentSource.SMS) {
+                    recentSmsByAmount[event.amount] = now to utrs
                 }
             }
         }
@@ -626,7 +717,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         // - NEEDS_FIRST_ACTIVATION / EXPIRED_PAUSED: chime + teaser voice (NO amount spoken!)
         val announcement = when (passSnapshot.status) {
             PassStatus.GRACE_PERIOD -> {
-                passManager.consumeGracePayment()
+                if (!isPreview) {
+                    passManager.consumeGracePayment()
+                }
                 PassExpiryNotificationHelper.refresh(appContext)
                 "$fullAnnouncement ${localizedGraceTailPrompt(lang)}"
             }

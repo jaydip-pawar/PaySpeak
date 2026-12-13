@@ -22,7 +22,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.PermissionChecker
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
 import com.pp.payspeak.services.PaymentAnnouncerController
@@ -40,6 +39,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var preferenceManager: PreferenceManager
 
     private lateinit var btnNotificationAccess: MaterialButton
+    private lateinit var btnPostNotifications: MaterialButton
     private lateinit var btnSmsAccess: MaterialButton
     private lateinit var btnBackground: MaterialButton
     private lateinit var btnAutoStart: MaterialButton
@@ -55,7 +55,6 @@ class SetupActivity : AppCompatActivity() {
     // Prevents falsely marking OEM autostart as granted on first screen load.
     private var pendingOemAck = false
     private var launchedFromSettings = false
-    private var askedPostNotifications = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
 
@@ -110,6 +109,7 @@ class SetupActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(this)
+        refreshButtonStates()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             PermissionGuideBottomSheet.handleRuntimePermissionResult(
                 activity = this,
@@ -162,25 +162,14 @@ class SetupActivity : AppCompatActivity() {
         // true immediately on first load before the user does anything.
         if (pendingOemAck && OemAutoStartHelper.isRequired(this)) {
             pendingOemAck = false
-            // Always acknowledge: for MIUI this acts as fallback if reflection fails;
-            // for other OEMs it is the only signal that the user visited settings.
             OemAutoStartHelper.acknowledge(this)
-        }
-        if (!askedPostNotifications &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            isNotificationListenerGranted() &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-            !PermissionGuideBottomSheet.isPermanentlyDenied(this, Manifest.permission.POST_NOTIFICATIONS, preferenceManager)
-        ) {
-            askedPostNotifications = true
-            postNotifPromptStartMs = SystemClock.elapsedRealtime()
-            runCatching { postNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
         refreshButtonStates()
     }
 
     private fun initViews() {
         btnNotificationAccess = findViewById(R.id.btnNotificationAccess)
+        btnPostNotifications = findViewById(R.id.btnPostNotifications)
         btnSmsAccess = findViewById(R.id.btnSmsAccess)
         btnBackground = findViewById(R.id.btnBackground)
         btnAutoStart = findViewById(R.id.btnAutoStart)
@@ -253,6 +242,17 @@ class SetupActivity : AppCompatActivity() {
                 R.id.btnNotificationAccess, btnNotificationAccess, ::isNotificationListenerGranted)
         )
 
+        // App Notifications card (Android 13+ POST_NOTIFICATIONS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            findViewById<ConstraintLayout>(R.id.cardPostNotifications).visibility = View.VISIBLE
+            recommendedCards.add(
+                makeCard(R.id.cardPostNotifications, R.id.iconFramePostNotifications,
+                    R.id.tvTitlePostNotifications, R.id.tvBadgePostNotifications,
+                    R.id.ivCheckPostNotifications, R.id.tvDescPostNotifications,
+                    R.id.btnPostNotifications, btnPostNotifications, ::isPostNotificationsGranted)
+            )
+        }
+
         // OEM autostart is also Recommended — insert after NotificationAccess
         if (OemAutoStartHelper.isRequired(this)) {
             findViewById<ConstraintLayout>(R.id.cardAutoStart).visibility = View.VISIBLE
@@ -272,7 +272,7 @@ class SetupActivity : AppCompatActivity() {
                 R.id.btnBackground, btnBackground, ::isBatteryOptimizationDisabled)
         )
 
-        // Optional tier (POST_NOTIFICATIONS is not required for payment detection or voice announcements)
+        // Optional tier (Bank SMS fallback when UPI notification is missed)
         val optionalCards = mutableListOf(
             makeCard(R.id.cardSmsAccess, R.id.iconFrameSmsAccess,
                 R.id.tvTitleSmsAccess, R.id.tvBadgeSmsAccess,
@@ -326,6 +326,19 @@ class SetupActivity : AppCompatActivity() {
                 context = this,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
             )
+        }
+        btnPostNotifications.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (PermissionGuideBottomSheet.isPermanentlyDenied(this, Manifest.permission.POST_NOTIFICATIONS, preferenceManager)) {
+                    PermissionGuideBottomSheet.show(
+                        context = this,
+                        type = PermissionGuideBottomSheet.BlockedPermissionType.POST_NOTIFICATIONS
+                    )
+                } else {
+                    postNotifPromptStartMs = SystemClock.elapsedRealtime()
+                    postNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
         }
         btnSmsAccess.setOnClickListener {
             if (PermissionGuideBottomSheet.isPermanentlyDenied(this, Manifest.permission.RECEIVE_SMS, preferenceManager)) {
@@ -441,8 +454,9 @@ class SetupActivity : AppCompatActivity() {
             android.transition.AutoTransition().apply { duration = 300 }
         )
 
+        val hasDetector = isNotificationListenerGranted() || isSmsGranted()
         when {
-            granted == 0 -> {
+            !hasDetector -> {
                 btnContinueHome.isEnabled = false
                 btnSetupLater.visibility = View.VISIBLE
             }
@@ -460,7 +474,10 @@ class SetupActivity : AppCompatActivity() {
 
     private fun allHighPriorityGranted(): Boolean {
         val oemGranted = if (OemAutoStartHelper.isRequired(this)) isOemAutoStartGranted() else true
-        return isNotificationListenerGranted() && isBatteryOptimizationDisabled() && oemGranted
+        return isNotificationListenerGranted() &&
+            isPostNotificationsGranted() &&
+            isBatteryOptimizationDisabled() &&
+            oemGranted
     }
 
     private fun finishSetup() {
@@ -488,9 +505,17 @@ class SetupActivity : AppCompatActivity() {
     private fun isNotificationListenerGranted(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
 
+    private fun isPostNotificationsGranted(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+
     private fun isSmsGranted(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) ==
-                PermissionChecker.PERMISSION_GRANTED
+            PackageManager.PERMISSION_GRANTED
 
     private fun isBatteryOptimizationDisabled(): Boolean {
         val pm = getSystemService(android.os.PowerManager::class.java)

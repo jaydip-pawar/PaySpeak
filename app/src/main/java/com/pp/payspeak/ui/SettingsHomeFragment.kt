@@ -110,6 +110,7 @@ class SettingsHomeFragment : Fragment() {
         llMenuContainer.removeAllViews()
 
         val isPro = com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)
+        val proTag = getString(R.string.pro_badge_short)
         val openPro = { startActivity(Intent(ctx, ProPlanActivity::class.java)) }
 
         // 1. PREFERENCES
@@ -145,7 +146,7 @@ class SettingsHomeFragment : Fragment() {
                 iconRes = R.drawable.ic_quiet_hours,
                 title = getString(R.string.settings_quiet_hours),
                 trailingText = if (isPro) quietHoursLabel() else null,
-                pillText = if (isPro) null else "PRO",
+                pillText = if (isPro) null else proTag,
                 pillIsEmerald = true
             ) {
                 if (isPro) showQuietHoursSheet() else openPro()
@@ -155,7 +156,7 @@ class SettingsHomeFragment : Fragment() {
                 iconRes = R.drawable.ic_receipt_long,
                 title = getString(R.string.settings_min_amount_title),
                 trailingText = if (isPro) minAmountLabel() else null,
-                pillText = if (isPro) null else "PRO",
+                pillText = if (isPro) null else proTag,
                 pillIsEmerald = true
             ) {
                 if (isPro) showMinAmountPicker() else openPro()
@@ -165,7 +166,7 @@ class SettingsHomeFragment : Fragment() {
                 iconRes = R.drawable.ic_soundwave_brand,
                 title = getString(R.string.settings_shop_name_title),
                 trailingText = if (isPro) prefs.getCustomShopName().ifBlank { getString(R.string.settings_shop_name_none) } else null,
-                pillText = if (isPro) null else "PRO",
+                pillText = if (isPro) null else proTag,
                 pillIsEmerald = true
             ) {
                 if (isPro) showShopNameDialog() else openPro()
@@ -195,12 +196,17 @@ class SettingsHomeFragment : Fragment() {
             ) {
                 startActivity(Intent(ctx, ReliabilityGuideActivity::class.java))
             }
-            val ver = ModelDownloadManager.getInstance(ctx).getInstalledVersion(ModelCatalog.NER_PAYMENT_ID) ?: "v6"
+            val installedVer = ModelDownloadManager.getInstance(ctx).getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
+                ?.takeIf { it.isNotBlank() && it != "rules_fallback" }
             addMenuRow(
                 protCard,
                 iconRes = R.drawable.ic_lock,
                 title = getString(R.string.settings_detection_privacy),
-                trailingText = getString(R.string.settings_protected_ver, ver)
+                trailingText = if (installedVer != null) {
+                    getString(R.string.settings_protected_ver, installedVer)
+                } else {
+                    getString(R.string.settings_all_active)
+                }
             ) {
                 showDetectionPrivacySheet()
             }
@@ -214,7 +220,7 @@ class SettingsHomeFragment : Fragment() {
                 iconRes = R.drawable.ic_share,
                 title = getString(R.string.settings_export_statement),
                 subtitle = getString(R.string.settings_history_count_info, savedPaymentsCount),
-                pillText = if (isPro) null else "PRO",
+                pillText = if (isPro) null else proTag,
                 pillIsEmerald = true
             ) {
                 if (isPro) showExportSheet() else openPro()
@@ -658,11 +664,12 @@ class SettingsHomeFragment : Fragment() {
             isAllCaps = false
             setOnClickListener {
                 val cur = prefs.getQuietHoursStartMinutes()
+                val is24h = android.text.format.DateFormat.is24HourFormat(ctx)
                 TimePickerDialog(ctx, { _, h, m ->
                     prefs.setQuietHoursStartMinutes(h * 60 + m)
                     text = getString(R.string.quiet_hours_start, formatMinutes(h * 60 + m))
                     rebuildMenu()
-                }, cur / 60, cur % 60, false).show()
+                }, cur / 60, cur % 60, is24h).show()
             }
         }
         val btnEnd = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -670,11 +677,12 @@ class SettingsHomeFragment : Fragment() {
             isAllCaps = false
             setOnClickListener {
                 val cur = prefs.getQuietHoursEndMinutes()
+                val is24h = android.text.format.DateFormat.is24HourFormat(ctx)
                 TimePickerDialog(ctx, { _, h, m ->
                     prefs.setQuietHoursEndMinutes(h * 60 + m)
                     text = getString(R.string.quiet_hours_end, formatMinutes(h * 60 + m))
                     rebuildMenu()
-                }, cur / 60, cur % 60, false).show()
+                }, cur / 60, cur % 60, is24h).show()
             }
         }
         root.addView(btnStart)
@@ -740,7 +748,11 @@ class SettingsHomeFragment : Fragment() {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val dm = ModelDownloadManager.getInstance(ctx)
                     val updated = dm.syncOtaModel(ModelCatalog.NER_PAYMENT_ID)
-                    if (updated) OnnxPaymentNerEngine.getInstance(ctx).reload()
+                    if (updated) {
+                        withContext(Dispatchers.IO) {
+                            OnnxPaymentNerEngine.getInstance(ctx).reload()
+                        }
+                    }
                     if (isAdded) {
                         isEnabled = true
                         Toast.makeText(
@@ -801,6 +813,18 @@ class SettingsHomeFragment : Fragment() {
 
     private fun showContactUsSheet() {
         val ctx = requireContext()
+        val hasRealWhatsApp = BuildConfig.SUPPORT_WHATSAPP.isNotBlank() &&
+            !BuildConfig.SUPPORT_WHATSAPP.contains("9999999999")
+        val launchEmail = {
+            val subject = getString(R.string.support_email_subject)
+            val body = "\n\n---\nApp: ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+            val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
+            runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
+        }
+        if (!hasRealWhatsApp) {
+            launchEmail()
+            return
+        }
         val options = arrayOf(
             getString(R.string.contact_whatsapp_support),
             getString(R.string.contact_email_support)
@@ -814,10 +838,7 @@ class SettingsHomeFragment : Fragment() {
                     val uri = Uri.parse("https://wa.me/$digits?text=${Uri.encode(prefill)}")
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                 } else {
-                    val subject = getString(R.string.support_email_subject)
-                    val body = "\n\n---\nApp: ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-                    val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
-                    runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
+                    launchEmail()
                 }
             }
             .show()

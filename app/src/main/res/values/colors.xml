@@ -84,10 +84,11 @@
     <color name="ps_debit_bg">#FCE8E6</color>
     <color name="ps_debit_soft_on_dark">#F6AEA9</color>
     <color name="ps_pro_gold">#F9AB00</color>
-    <color name="ps_pro_gold_on_badge">#FFFFFF</color>
+    <color name="ps_pro_gold_on_badge">#1A1404</color>
     <color name="ps_pro_gold_bg">#FEF7E0</color>
     <color name="ps_pro_gold_text">#8D4E00</color>
     <color name="ps_warn_amber">#B06000</color>
+    <color name="ps_warn_amber_on_badge">#FFFFFF</color>
     <color name="ps_warn_amber_bg">#FEF7E0</color>
 
     <!-- Analytics Multi-Series Harmonized Palette -->

@@ -19,6 +19,9 @@ import kotlin.math.roundToInt
 
 private const val TAG = "SpeechEngine"
 private const val SPEECH_WATCHDOG_TIMEOUT_MS = 22_000L
+private const val CALL_DEFER_POLL_MS = 2_500L
+private const val CALL_DEFER_TTL_MS = 3 * 60_000L
+private const val MAX_DEFERRED_CALL_TASKS = 5
 
 /**
  * Pure PaySpeak neural speech engine with unified single-stream soundbox chime + voice.
@@ -50,10 +53,58 @@ class SpeechEngine(private val context: Context) {
     private val stateLock = Any()
     private val nextUtteranceSeq = AtomicLong(0L)
     private val speechQueue = ArrayDeque<SpeechTask>()
+    private val deferredCallQueue = ArrayDeque<Pair<Long, SpeechTask>>()
+    private var callPollScheduled = false
     private var isSpeaking = false
     private var activeTask: SpeechTask? = null
     private var previousMusicVolume: Int? = null
     private var watchdogRunnable: Runnable? = null
+
+    private val callEndPollRunnable = object : Runnable {
+        override fun run() {
+            if (isReleased) return
+            if (isDeviceInActiveCall()) {
+                val expiredCallbacks = ArrayList<() -> Unit>()
+                val hasFresh = synchronized(stateLock) {
+                    val now = System.currentTimeMillis()
+                    while (deferredCallQueue.isNotEmpty() && (now - deferredCallQueue.first.first) > CALL_DEFER_TTL_MS) {
+                        deferredCallQueue.removeFirst().second.onComplete?.let { expiredCallbacks.add(it) }
+                    }
+                    deferredCallQueue.isNotEmpty().also { if (!it) callPollScheduled = false }
+                }
+                for (cb in expiredCallbacks) runCatching { cb.invoke() }
+                if (hasFresh) {
+                    mainHandler.postDelayed(this, CALL_DEFER_POLL_MS)
+                }
+                return
+            }
+            val readyTasks = ArrayList<SpeechTask>()
+            val expiredCallbacks = ArrayList<() -> Unit>()
+            synchronized(stateLock) {
+                callPollScheduled = false
+                val now = System.currentTimeMillis()
+                while (deferredCallQueue.isNotEmpty()) {
+                    val (enqueuedAt, task) = deferredCallQueue.removeFirst()
+                    if ((now - enqueuedAt) <= CALL_DEFER_TTL_MS) {
+                        readyTasks.add(task)
+                    } else {
+                        task.onComplete?.let { expiredCallbacks.add(it) }
+                    }
+                }
+            }
+            for (cb in expiredCallbacks) runCatching { cb.invoke() }
+            for (t in readyTasks) {
+                enqueueAndDispatch(t)
+            }
+        }
+    }
+
+    private fun isDeviceInActiveCall(): Boolean {
+        val mode = runCatching { audioManager.mode }.getOrDefault(AudioManager.MODE_NORMAL)
+        return mode == AudioManager.MODE_IN_CALL ||
+            mode == AudioManager.MODE_IN_COMMUNICATION ||
+            mode == AudioManager.MODE_RINGTONE
+    }
 
     @Volatile private var speechRate: Float = 1.0f
     @Volatile private var volume: Float = 0.85f
@@ -192,6 +243,34 @@ class SpeechEngine(private val context: Context) {
     }
 
     private fun enqueueAndDispatch(task: SpeechTask) {
+        // Smart Phone-Call Protection: never speak over a merchant's active phone/WhatsApp call!
+        // Skip greetings/previews during calls; defer real payments until the call finishes (up to 3 min).
+        if (isDeviceInActiveCall()) {
+            if (task.isPreview) {
+                runCatching { task.onComplete?.invoke() }
+                return
+            }
+            var shouldSchedulePoll = false
+            val evictedCallbacks = ArrayList<() -> Unit>()
+            synchronized(stateLock) {
+                if (!isReleased) {
+                    while (deferredCallQueue.size >= MAX_DEFERRED_CALL_TASKS) {
+                        deferredCallQueue.removeFirst().second.onComplete?.let { evictedCallbacks.add(it) }
+                    }
+                    deferredCallQueue.addLast(System.currentTimeMillis() to task)
+                    if (!callPollScheduled) {
+                        callPollScheduled = true
+                        shouldSchedulePoll = true
+                    }
+                }
+            }
+            for (cb in evictedCallbacks) runCatching { cb.invoke() }
+            if (shouldSchedulePoll) {
+                mainHandler.postDelayed(callEndPollRunnable, CALL_DEFER_POLL_MS)
+            }
+            return
+        }
+
         val taskToStart: SpeechTask? = synchronized(stateLock) {
             if (isReleased) {
                 null
@@ -401,6 +480,11 @@ class SpeechEngine(private val context: Context) {
         val cutoffId = nextUtteranceSeq.get()
         synchronized(stateLock) {
             cancelWatchdogLocked()
+            mainHandler.removeCallbacks(callEndPollRunnable)
+            callPollScheduled = false
+            while (deferredCallQueue.isNotEmpty()) {
+                deferredCallQueue.removeFirst().second.onComplete?.let { pendingCallbacks.add(it) }
+            }
             activeTask?.onComplete?.let { pendingCallbacks.add(it) }
             activeTask = null
             while (speechQueue.isNotEmpty()) {

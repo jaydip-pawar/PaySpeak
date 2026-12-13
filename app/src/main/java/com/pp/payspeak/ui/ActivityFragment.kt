@@ -198,13 +198,35 @@ class ActivityFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val prefs = com.pp.payspeak.utils.PreferenceManager(requireContext())
+        if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) &&
+            (selectedPeriod == AnalyticsPeriod.MONTH || selectedPeriod == AnalyticsPeriod.YEAR)
+        ) {
+            selectedPeriod = AnalyticsPeriod.TODAY
+            periodOffset = 0
+        }
+        updatePeriodTabStyles()
+        renderPeriod(animateCharts = false)
+    }
+
     private fun updatePeriodTabStyles() {
         val ctx = requireContext()
+        val isPro = com.pp.payspeak.utils.FeatureFlags.hasProAccess(com.pp.payspeak.utils.PreferenceManager(ctx))
         val accent = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
         val onAccent = ContextCompat.getColor(ctx, R.color.md_theme_onSecondary)
         val muted = ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant)
 
         periodTabs.forEach { (period, tab) ->
+            val baseLabel = when (period) {
+                AnalyticsPeriod.TODAY -> getString(R.string.period_today)
+                AnalyticsPeriod.WEEK -> getString(R.string.period_week)
+                AnalyticsPeriod.MONTH -> getString(R.string.period_month)
+                AnalyticsPeriod.YEAR -> getString(R.string.period_year)
+            }
+            val locked = !isPro && (period == AnalyticsPeriod.MONTH || period == AnalyticsPeriod.YEAR)
+            tab.text = if (locked) "$baseLabel ★" else baseLabel
             if (period == selectedPeriod) {
                 tab.setBackgroundResource(R.drawable.bg_pill_mint)
                 tab.backgroundTintList = ColorStateList.valueOf(accent)
@@ -265,9 +287,12 @@ class ActivityFragment : Fragment() {
         tvCreditCount.text = getString(R.string.home_in_count_pill, summary.creditCount)
         tvDebitCount.text = getString(R.string.home_out_count_pill, summary.debitCount)
 
-        val netSign = if (summary.netPaise < 0L) "-" else ""
-        val absNet = if (summary.netPaise < 0L) -summary.netPaise else summary.netPaise
+        val isNegNet = summary.netPaise < 0L
+        val netSign = if (isNegNet) "-" else ""
+        val absNet = if (isNegNet) -summary.netPaise else summary.netPaise
         tvNet.text = getString(R.string.analytics_net_badge, "$netSign${CurrencyFormatter.formatRupees(absNet)}")
+        tvNet.setBackgroundResource(if (isNegNet) R.drawable.bg_pill_coral else R.drawable.bg_pill_credit)
+        tvNet.setTextColor(ContextCompat.getColor(ctx, if (isNegNet) R.color.ps_debit_coral else R.color.ps_credit_green))
         tvBarHint.text = getString(R.string.analytics_net_cashflow)
 
         barChart.setData(summary.buckets, animate = animateCharts)
@@ -352,9 +377,11 @@ class ActivityFragment : Fragment() {
                 TypeFilter.RECEIVED -> p.resolvedType() == TransactionType.CREDIT
                 TypeFilter.SENT -> p.resolvedType() == TransactionType.DEBIT
             }
+            val appNormalized = p.appName.replace('_', ' ').lowercase(locale)
             val matchesQuery = q.isEmpty() ||
                 p.sender.lowercase(locale).contains(q) ||
                 p.appName.lowercase(locale).contains(q) ||
+                appNormalized.contains(q) ||
                 CurrencyFormatter.formatRupees(p.amount).lowercase(locale).contains(q)
             inPeriod && matchesType && matchesQuery
         }

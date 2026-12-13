@@ -39,8 +39,12 @@ android {
             ?: "ca-app-pub-3940256099942544~3347511713"
         val admobRewardedId = (project.findProperty("PAYSPEAK_ADMOB_REWARDED_ID") as String?)?.trim()
             ?: "ca-app-pub-3940256099942544/5224354917"
+        val applovinSdkKey = (project.findProperty("PAYSPEAK_APPLOVIN_SDK_KEY") as String?)?.trim() ?: ""
+        val applovinRewardedId = (project.findProperty("PAYSPEAK_APPLOVIN_REWARDED_ID") as String?)?.trim() ?: ""
         manifestPlaceholders["admobAppId"] = admobAppId
         buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$admobRewardedId\"")
+        buildConfigField("String", "APPLOVIN_SDK_KEY", "\"$applovinSdkKey\"")
+        buildConfigField("String", "APPLOVIN_REWARDED_UNIT_ID", "\"$applovinRewardedId\"")
     }
 
     androidResources {
@@ -116,12 +120,14 @@ dependencies {
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidsvg)
     implementation(libs.onnxruntime.android)
     implementation(libs.billing.ktx)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.play.services.ads)
+    implementation(libs.applovin.sdk)
+    implementation(libs.applovin.google.adapter)
+    implementation(libs.applovin.inmobi.adapter)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

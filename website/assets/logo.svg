@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="PaySpeak Logo">
+  <defs>
+    <linearGradient id="psBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#217BF4"/>
+      <stop offset="48%" stop-color="#1A73E8"/>
+      <stop offset="100%" stop-color="#0D47A1"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" rx="26" fill="url(#psBlue)"/>
+  <!-- Soundbox with negative-space ₹ cutout -->
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M32.5,33 L54.5,33 C59.19,33 63,36.81 63,41.5 L63,66.5 C63,71.19 59.19,75 54.5,75 L32.5,75 C27.81,75 24,71.19 24,66.5 L24,41.5 C24,36.81 27.81,33 32.5,33 Z M34.8,41 L52.2,41 L50.8,44.4 L46.1,44.4 C47.3,45.5 48.1,47 48.3,48.6 L51.8,48.6 L50.4,51.9 L48.2,51.9 C47.3,55.8 44,58.3 39.6,58.8 L49.1,67.2 L44,67.2 L34.9,58.8 L34.9,55.9 L38.1,55.9 C41.7,55.9 43.9,54.3 44.5,51.9 L34.8,51.9 L36.1,48.6 L44.4,48.6 C43.7,46.2 41.6,44.4 38.1,44.4 L34.8,44.4 Z"/>
+  <!-- Acoustic sound waves -->
+  <path fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" d="M68.8,42.5 C74,48.8 74,59.2 68.8,65.5"/>
+  <path fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" d="M76.8,35 C85.2,45.3 85.2,62.7 76.8,73"/>
+</svg>

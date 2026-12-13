@@ -1,17 +1,19 @@
 package com.pp.payspeak.services
 
+import android.Manifest
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.pp.payspeak.R
 import com.pp.payspeak.ui.SetupActivity
-import com.pp.payspeak.utils.OemAutoStartHelper
+import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 
 private const val SETUP_REMINDER_CHANNEL_ID = "setup_reminder"
@@ -25,9 +27,14 @@ class SetupReminderWorker(
     override suspend fun doWork(): Result {
         val prefs = PreferenceManager(appContext)
         if (!prefs.isSetupDeferred()) return Result.success()
-        if (allRecommendedGranted()) {
+        if (PermissionStatusHelper.allRecommendedGranted(appContext)) {
             // Permissions are now granted; clear deferred state silently
             prefs.setSetupDeferred(false)
+            return Result.success()
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
             return Result.success()
         }
 
@@ -51,21 +58,8 @@ class SetupReminderWorker(
             .build()
 
         val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(SETUP_REMINDER_NOTIF_ID, notification)
+        runCatching { nm.notify(SETUP_REMINDER_NOTIF_ID, notification) }
 
         return Result.success()
-    }
-
-    private fun allRecommendedGranted(): Boolean {
-        val nlsGranted = NotificationManagerCompat
-            .getEnabledListenerPackages(appContext)
-            .contains(appContext.packageName)
-        val batteryGranted = appContext
-            .getSystemService(android.os.PowerManager::class.java)
-            .isIgnoringBatteryOptimizations(appContext.packageName)
-        val oemGranted = if (OemAutoStartHelper.isRequired(appContext)) {
-            OemAutoStartHelper.isGranted(appContext)
-        } else true
-        return nlsGranted && batteryGranted && oemGranted
     }
 }

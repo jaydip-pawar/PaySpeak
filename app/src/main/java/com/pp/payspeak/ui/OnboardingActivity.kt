@@ -24,8 +24,10 @@ import com.pp.payspeak.utils.PreferenceManager
 
 /**
  * Streamlined, mass-market 3-Step Onboarding Experience:
- *   Step 1: AI Presenter Video Guide (localized + captions + 🔊 Listen)
- *   Step 2: Interactive Permissions Setup (with 3-second visual walkthroughs)
+ *   Step 1: AI Presenter + Real App UI Video Guide (localized + captions + Listen)
+ *   Step 2: Interactive Permissions Setup (Payment Alerts, App Notifications, Background, Bank SMS)
+ *           - `Continue` stays locked until at least 1 payment detection permission is granted
+ *           - `Set up later` is strictly the optional skip action (never duplicated by Continue!)
  *   Step 3: Live Sound Check & All Set -> Start Listening
  */
 class OnboardingActivity : AppCompatActivity() {
@@ -65,6 +67,8 @@ class OnboardingActivity : AppCompatActivity() {
         btnAction.applySpringPress()
         btnListenStep.applySpringPress()
 
+        // Single source of truth for step transitions: prevent swiping past required permissions
+        viewPager.isUserInputEnabled = false
         viewPager.adapter = object : FragmentStateAdapter(this) {
             override fun getItemCount(): Int = 3
             override fun createFragment(position: Int): Fragment = when (position) {
@@ -79,17 +83,15 @@ class OnboardingActivity : AppCompatActivity() {
                 PaymentAnnouncerController.getInstance(this@OnboardingActivity).stopPreviews()
                 if (position != 0) {
                     pauseStep1Video()
+                } else {
+                    resumeStep1VideoIfAllowed()
                 }
                 updateProgressBar(position)
-                btnAction.text = when (position) {
-                    2 -> getString(R.string.onboarding_start_listening)
-                    else -> getString(R.string.onboarding_continue)
-                }
-                tvSkip.visibility = if (position == 1) View.VISIBLE else View.GONE
+                updateBottomButtonsForPosition(position)
             }
         })
 
-        btnBack.setOnClickListener {
+        val backHandler = {
             val cur = viewPager.currentItem
             if (cur > 0) {
                 viewPager.currentItem = cur - 1
@@ -98,6 +100,12 @@ class OnboardingActivity : AppCompatActivity() {
                 finish()
             }
         }
+        btnBack.setOnClickListener { backHandler() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                backHandler()
+            }
+        })
 
         btnListenStep.setOnClickListener { speakCurrentStepHelp() }
 
@@ -108,6 +116,9 @@ class OnboardingActivity : AppCompatActivity() {
 
         btnAction.setOnClickListener {
             val cur = viewPager.currentItem
+            if (cur == 1 && !hasMinimumDetectionPermission()) {
+                return@setOnClickListener
+            }
             if (cur < 2) {
                 viewPager.currentItem = cur + 1
             } else {
@@ -116,6 +127,44 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         updateProgressBar(0)
+        updateBottomButtonsForPosition(0)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::viewPager.isInitialized) {
+            updateBottomButtonsForPosition(viewPager.currentItem)
+        }
+    }
+
+    /** Called by [OnboardingPermissionsFragment] whenever a permission state changes. */
+    fun refreshPermissionsButtonState() {
+        if (::viewPager.isInitialized) {
+            updateBottomButtonsForPosition(viewPager.currentItem)
+        }
+    }
+
+    private fun hasMinimumDetectionPermission(): Boolean =
+        PermissionStatusHelper.isNotificationListenerGranted(this) ||
+            PermissionStatusHelper.isSmsGranted(this)
+
+    private fun updateBottomButtonsForPosition(position: Int) {
+        btnAction.text = when (position) {
+            2 -> getString(R.string.onboarding_start_listening)
+            else -> getString(R.string.onboarding_continue)
+        }
+
+        if (position == 1) {
+            val canContinue = hasMinimumDetectionPermission()
+            val allDone = PermissionStatusHelper.allRecommendedGranted(this)
+            btnAction.isEnabled = canContinue
+            btnAction.alpha = if (canContinue) 1.0f else 0.42f
+            tvSkip.visibility = if (allDone) View.GONE else View.VISIBLE
+        } else {
+            btnAction.isEnabled = true
+            btnAction.alpha = 1.0f
+            tvSkip.visibility = View.GONE
+        }
     }
 
     private fun updateProgressBar(position: Int) {
@@ -140,6 +189,12 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    private fun resumeStep1VideoIfAllowed() {
+        supportFragmentManager.fragments.filterIsInstance<OnboardingVideoFragment>().forEach {
+            it.resumeVideoIfVisible()
+        }
+    }
+
     private fun speakCurrentStepHelp() {
         if (viewPager.currentItem == 0) {
             pauseStep1Video()
@@ -148,9 +203,9 @@ class OnboardingActivity : AppCompatActivity() {
             0 -> getString(R.string.onboarding_voice_help_step1) to
                 "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
             1 -> getString(R.string.onboarding_voice_help_step2) to
-                "Allow payment alert access so PaySpeak can read incoming payment alerts and speak the exact amount right away."
+                "Allow payment alert access, notifications, and background running so PaySpeak never misses any payment even when your screen is off."
             else -> getString(R.string.onboarding_voice_help_step3) to
-                "Tap the green play button to hear a sample payment announcement, then tap Start Listening."
+                "Tap the play button to hear a sample payment announcement, then tap Start Listening."
         }
         val langCode = prefs.getLanguage().code
         PaymentAnnouncerController.getInstance(this).speakPreview(

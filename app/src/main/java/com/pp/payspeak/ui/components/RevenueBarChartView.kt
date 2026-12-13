@@ -167,9 +167,11 @@ class RevenueBarChartView @JvmOverloads constructor(
                 val pillW = tw + 12f * density
                 val pillH = 18f * density
                 val pillTop = (baselineY - creditH - pillH - 4f * density).coerceAtLeast(2f * density)
-                rect.set(centerX - pillW / 2f, pillTop, centerX + pillW / 2f, pillTop + pillH)
+                val halfPill = pillW / 2f
+                val clampedX = centerX.coerceIn(halfPill + 2f * density, (w - halfPill - 2f * density).coerceAtLeast(halfPill))
+                rect.set(clampedX - halfPill, pillTop, clampedX + halfPill, pillTop + pillH)
                 canvas.drawRoundRect(rect, pillH / 2f, pillH / 2f, peakPillPaint)
-                canvas.drawText(badgeText, centerX, pillTop + pillH * 0.72f, peakLabelPaint)
+                canvas.drawText(badgeText, clampedX, pillTop + pillH * 0.72f, peakLabelPaint)
             }
 
             labelPaint.color = ContextCompat.getColor(

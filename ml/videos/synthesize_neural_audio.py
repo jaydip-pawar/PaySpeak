@@ -68,6 +68,42 @@ MISAKI_OVERRIDES: Dict[str, str] = {
     "two": "tˈu",
     "you're": "jʊɹ",
     "don't": "dˈOnt",
+    "meet": "mˈit",
+    "free": "fɹˈi",
+    "mobile": "mˈObəl",
+    "payment": "pˈAmənt",
+    "whenever": "wɛnˈɛvəɹ",
+    "money": "mˈʌni",
+    "bank": "bˈæŋk",
+    "sms": "ɛsɛmˈɛs",
+    "announces": "ənˈWnsɪz",
+    "watch": "wˈɑʧ",
+    "just": "ʤˈʌst",
+    "three": "θɹˈi",
+    "short": "ʃˈɔɹt",
+    "video": "vˈɪdiO",
+    "ads": "ˈædz",
+    "inside": "ɪnsˈId",
+    "app": "ˈæp",
+    "unlock": "ʌnlˈɑk",
+    "seven": "sˈɛvən",
+    "full": "fˈʊl",
+    "days": "dˈAz",
+    "top": "tˈɑp",
+    "anytime": "ˈɛnitIm",
+    "prefer": "pɹɪfˈɜɹ",
+    "zero": "zˈɪɹO",
+    "upgrade": "ʌpɡɹˈAd",
+    "pro": "pɹˈO",
+    "ninety": "nˈInti",
+    "nine": "nˈIn",
+    "month": "mˈʌnθ",
+    "four": "fˈɔɹ",
+    "hundred": "hˈʌndɹəd",
+    "year": "jˈɪɹ",
+    "tap": "tˈæp",
+    "below": "bɪlˈO",
+    "start": "stˈɑɹt",
 }
 
 DEVANAGARI_VOWELS = {
@@ -298,7 +334,11 @@ def synth_kitten(lang: str, model_dir: Path, speaker: str, sentences: List[str],
     vocab = json.loads((model_dir / "vocab.json").read_text(encoding="utf-8"))
     voices = np.load(model_dir / "voices.npz")
     style_table = voices[speaker]
-    sess = ort.InferenceSession(str(model_dir / "voice.int4.onnx"), providers=["CPUExecutionProvider"])
+    model_file = next(
+        (model_dir / name for name in ("voice.onnx", "voice.int8.onnx", "voice.int4.onnx") if (model_dir / name).is_file()),
+        model_dir / "voice.int4.onnx",
+    )
+    sess = ort.InferenceSession(str(model_file), providers=["CPUExecutionProvider"])
 
     pieces: List[np.ndarray] = []
     gap = np.zeros(int(TARGET_SR * 0.22), dtype=np.float32)
@@ -357,7 +397,11 @@ def synth_syspin(lang: str, model_dir: Path, sentences: List[str]) -> np.ndarray
     sr = int(meta.get("sample_rate", 22050))
     add_blank = bool(meta.get("add_blank", True))
     blank_id = int(meta.get("blank_id", 0))
-    sess = ort.InferenceSession(str(model_dir / "voice.int8.onnx"), providers=["CPUExecutionProvider"])
+    model_file = next(
+        (model_dir / name for name in ("voice.onnx", "voice.int8.onnx", "voice.int4.onnx") if (model_dir / name).is_file()),
+        model_dir / "voice.int8.onnx",
+    )
+    sess = ort.InferenceSession(str(model_file), providers=["CPUExecutionProvider"])
 
     pieces: List[np.ndarray] = []
     gap = np.zeros(int(TARGET_SR * 0.24), dtype=np.float32)
@@ -420,6 +464,8 @@ def main() -> None:
 
     for lang in langs:
         spoken = scripts[lang]["spoken_script"]
+        if re.search(r"\d", spoken):
+            raise ValueError(f"Spoken script for '{lang}' contains raw digits — spell numbers in words so Indic neural TTS never drops them!")
         sentences = split_sentences(spoken)
         if lang == "en":
             wav = synth_kitten("en", EN_ASSETS, "serena", sentences, lexicon)

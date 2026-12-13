@@ -3,11 +3,13 @@ package com.pp.payspeak.ui.components
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.transition.TransitionManager
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -36,12 +38,23 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * Clean Voice Packs Bottom Sheet supporting all 7 Indian languages plus PRO Studio HD packs
- * (Indian English HD + Regional Male Studio HD packs).
- * Free users see a clean PRO pill that opens ProPlanActivity; Pro users can download, pause,
- * resume, and activate any pack cleanly.
+ * Grouped Expandable Voice Packs Bottom Sheet:
+ * - Shows 7 clean Language cards (never duplicates Marathi, English, etc. as separate top-level cards!)
+ * - Single-pack languages show their Download / Progress / Activate control directly on the card
+ * - Multi-pack languages (e.g., English, Marathi, Gujarati, Bengali, Kannada, Telugu) cleanly expand
+ *   on tap to reveal all related Standard + PRO Studio HD voice packs underneath!
  */
 object VoiceLanguagesBottomSheet {
+
+    private val nativeLanguageHeaders = mapOf(
+        Language.ENGLISH to "English",
+        Language.HINDI to "हिंदी (Hindi)",
+        Language.MARATHI to "मराठी (Marathi)",
+        Language.GUJARATI to "ગુજરાતી (Gujarati)",
+        Language.BENGALI to "বাংলা (Bengali)",
+        Language.KANNADA to "ಕನ್ನಡ (Kannada)",
+        Language.TELUGU to "తెలుగు (Telugu)"
+    )
 
     fun show(
         context: Context,
@@ -102,8 +115,14 @@ object VoiceLanguagesBottomSheet {
         val proBadgeBg = ContextCompat.getColor(context, R.color.md_theme_secondaryContainer)
         val proBadgeText = ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer)
 
-        for (artifact in ModelCatalog.allVoicePacks()) {
-            val row = inflater.inflate(R.layout.item_model_pack_card, listContainer, false)
+        fun bindPackRow(
+            artifact: ModelArtifact,
+            artifactLang: Language,
+            titleLabel: String,
+            parentContainer: LinearLayout,
+            isNestedChild: Boolean
+        ) {
+            val row = inflater.inflate(R.layout.item_model_pack_card, parentContainer, false)
             val card = row.findViewById<MaterialCardView>(R.id.cardVoicePack)
             val tvTitle = row.findViewById<TextView>(R.id.tvPackTitle)
             val tvSubtitle = row.findViewById<TextView>(R.id.tvPackSubtitle)
@@ -112,21 +131,31 @@ object VoiceLanguagesBottomSheet {
             val btnDownloadPause = row.findViewById<ImageButton>(R.id.btnPackDownloadPause)
             val btnActivate = row.findViewById<MaterialButton>(R.id.btnPackActivate)
 
+            if (isNestedChild) {
+                card.radius = 12f * dp
+                card.strokeWidth = 0
+                (card.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                    topMargin = (6 * dp).toInt()
+                    bottomMargin = 0
+                }
+            }
+
             val proLocked = artifact.isPro && !isProUser
-            tvTitle.text = artifact.displayName
+            tvTitle.text = titleLabel
             tvSubtitle.text = artifact.subtitle
             tvSubtitle.visibility = View.VISIBLE
-
-            val artifactLang = Language.entries.firstOrNull {
-                it.code.equals(artifact.languageCode, ignoreCase = true)
-            } ?: Language.ENGLISH
 
             btnActivate.applySpringPress()
             btnDownloadPause.applySpringPress()
 
             if (proLocked) {
                 card.strokeWidth = 0
-                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+                card.setCardBackgroundColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (isNestedChild) R.color.md_theme_surfaceContainer else R.color.md_theme_surfaceContainerLow
+                    )
+                )
                 flDownload.visibility = View.GONE
                 btnActivate.visibility = View.VISIBLE
                 btnActivate.text = context.getString(R.string.pro_badge_short)
@@ -137,9 +166,14 @@ object VoiceLanguagesBottomSheet {
                     dialog.dismiss()
                     context.startActivity(Intent(context, ProPlanActivity::class.java))
                 }
-                listContainer.addView(row)
-                continue
+                parentContainer.addView(row)
+                return
             }
+
+            val defaultCardBg = ContextCompat.getColor(
+                context,
+                if (isNestedChild) R.color.md_theme_surfaceContainer else R.color.md_theme_surfaceContainerLow
+            )
 
             val job = scope.launch {
                 combine(
@@ -153,7 +187,7 @@ object VoiceLanguagesBottomSheet {
                                 btnActivate.visibility = View.VISIBLE
                                 if (isActive) {
                                     card.strokeColor = activeColor
-                                    card.strokeWidth = (2 * dp).toInt()
+                                    card.strokeWidth = (1.5f * dp).toInt()
                                     card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_secondarySurfaceDim))
                                     btnActivate.text = context.getString(R.string.pack_btn_active)
                                     btnActivate.backgroundTintList = ColorStateList.valueOf(activeColor)
@@ -162,7 +196,7 @@ object VoiceLanguagesBottomSheet {
                                     btnActivate.setOnClickListener(null)
                                 } else {
                                     card.strokeWidth = 0
-                                    card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+                                    card.setCardBackgroundColor(defaultCardBg)
                                     btnActivate.text = context.getString(R.string.pack_btn_activate)
                                     btnActivate.backgroundTintList = ColorStateList.valueOf(inactiveBg)
                                     btnActivate.setTextColor(inactiveText)
@@ -178,7 +212,7 @@ object VoiceLanguagesBottomSheet {
                             }
                             is ModelInstallState.Downloading -> {
                                 card.strokeWidth = 0
-                                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+                                card.setCardBackgroundColor(defaultCardBg)
                                 btnActivate.visibility = View.GONE
                                 flDownload.visibility = View.VISIBLE
                                 circularProgress.visibility = View.VISIBLE
@@ -195,7 +229,7 @@ object VoiceLanguagesBottomSheet {
                             }
                             is ModelInstallState.Paused -> {
                                 card.strokeWidth = 0
-                                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+                                card.setCardBackgroundColor(defaultCardBg)
                                 btnActivate.visibility = View.GONE
                                 flDownload.visibility = View.VISIBLE
                                 circularProgress.visibility = View.VISIBLE
@@ -220,7 +254,7 @@ object VoiceLanguagesBottomSheet {
                             is ModelInstallState.NotInstalled,
                             is ModelInstallState.Failed -> {
                                 card.strokeWidth = 0
-                                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+                                card.setCardBackgroundColor(defaultCardBg)
                                 btnActivate.visibility = View.GONE
                                 flDownload.visibility = View.VISIBLE
                                 circularProgress.visibility = View.INVISIBLE
@@ -235,12 +269,156 @@ object VoiceLanguagesBottomSheet {
                     }
             }
             jobs.add(job)
-            listContainer.addView(row)
+            parentContainer.addView(row)
+        }
+
+        // Build 7 clean Language groups (single-pack languages direct; multi-pack languages expandable!)
+        for (lang in Language.entries) {
+            val packs = ModelCatalog.voicePacksForLanguage(lang.code)
+            if (packs.isEmpty()) continue
+
+            if (packs.size == 1) {
+                bindPackRow(
+                    artifact = packs.first(),
+                    artifactLang = lang,
+                    titleLabel = nativeLanguageHeaders[lang] ?: packs.first().displayName,
+                    parentContainer = listContainer,
+                    isNestedChild = false
+                )
+                continue
+            }
+
+            // Expandable Language Accordion Card
+            val groupCard = MaterialCardView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (10 * dp).toInt() }
+                radius = 16f * dp
+                cardElevation = 0f
+                strokeWidth = (1 * dp).toInt()
+                strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
+                setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow))
+            }
+
+            val groupBody = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
+            }
+
+            val headerRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                isFocusable = true
+            }
+
+            val titleCol = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            titleCol.addView(TextView(context).apply {
+                text = nativeLanguageHeaders[lang] ?: lang.displayName
+                textSize = 15.5f
+                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
+            })
+            val tvGroupSub = TextView(context).apply {
+                text = context.getString(R.string.voice_group_pack_count, packs.size)
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+            }
+            titleCol.addView(tvGroupSub)
+            headerRow.addView(titleCol)
+
+            val tvActiveBadge = TextView(context).apply {
+                text = context.getString(R.string.pack_btn_active)
+                textSize = 11f
+                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                setTextColor(onActiveColor)
+                setBackgroundResource(R.drawable.bg_pill_mint)
+                backgroundTintList = ColorStateList.valueOf(activeColor)
+                setPadding((10 * dp).toInt(), (3 * dp).toInt(), (10 * dp).toInt(), (3 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (8 * dp).toInt() }
+                visibility = View.GONE
+            }
+            headerRow.addView(tvActiveBadge)
+
+            val ivChevron = ImageView(context).apply {
+                setImageResource(R.drawable.ic_chevron_right)
+                imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+                layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt())
+            }
+            headerRow.addView(ivChevron)
+
+            val childrenContainer = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, (8 * dp).toInt(), 0, 0)
+            }
+
+            // Hairline divider inside expanded card
+            childrenContainer.addView(View(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    (1 * dp).toInt()
+                ).apply { bottomMargin = (4 * dp).toInt() }
+                setBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_outlineVariant))
+            })
+
+            for (pack in packs) {
+                val childLabel = childPackTitle(context, pack)
+                bindPackRow(
+                    artifact = pack,
+                    artifactLang = lang,
+                    titleLabel = childLabel,
+                    parentContainer = childrenContainer,
+                    isNestedChild = true
+                )
+            }
+
+            val startExpanded = activeLanguageFlow.value == lang
+            childrenContainer.visibility = if (startExpanded) View.VISIBLE else View.GONE
+            ivChevron.rotation = if (startExpanded) 90f else 0f
+
+            headerRow.setOnClickListener {
+                TransitionManager.beginDelayedTransition(listContainer)
+                val nowExpanded = childrenContainer.visibility != View.VISIBLE
+                childrenContainer.visibility = if (nowExpanded) View.VISIBLE else View.GONE
+                ivChevron.animate().rotation(if (nowExpanded) 90f else 0f).setDuration(180L).start()
+            }
+
+            val headerJob = scope.launch {
+                activeLanguageFlow.collectLatest { activeLang ->
+                    val isGroupActive = activeLang == lang
+                    tvActiveBadge.visibility = if (isGroupActive) View.VISIBLE else View.GONE
+                    groupCard.strokeColor = ContextCompat.getColor(
+                        context,
+                        if (isGroupActive) R.color.md_theme_secondary else R.color.md_theme_outlineVariant
+                    )
+                    groupCard.strokeWidth = if (isGroupActive) (1.5f * dp).toInt() else (1 * dp).toInt()
+                }
+            }
+            jobs.add(headerJob)
+
+            groupBody.addView(headerRow)
+            groupBody.addView(childrenContainer)
+            groupCard.addView(groupBody)
+            listContainer.addView(groupCard)
         }
 
         dialog.setOnDismissListener { jobs.forEach { it.cancel() } }
         dialog.setContentView(outer)
         dialog.show()
+    }
+
+    private fun childPackTitle(context: Context, pack: ModelArtifact): String = when {
+        pack.id == ModelCatalog.VOICE_EN_ID -> context.getString(R.string.voice_pack_variant_standard_en)
+        pack.id == ModelCatalog.VOICE_EN_INDIAN_ID -> context.getString(R.string.voice_pack_variant_indian_en)
+        pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_variant_male_hd)
+        else -> context.getString(R.string.voice_pack_variant_female_hd)
     }
 
     private fun launchDownload(
@@ -252,8 +430,9 @@ object VoiceLanguagesBottomSheet {
         downloadManager.enqueueDownload(artifact.id) { ok ->
             val finalState = downloadManager.stateFlowFor(artifact.id).value
             if (!ok && finalState is ModelInstallState.Failed) {
+                val locCtx = ContextCompat.getContextForLanguage(appCtx)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    Toast.makeText(appCtx, R.string.pack_download_error_friendly, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(locCtx, R.string.pack_download_error_friendly, Toast.LENGTH_SHORT).show()
                 }
             }
         }

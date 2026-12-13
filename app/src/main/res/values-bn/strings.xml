@@ -243,7 +243,7 @@
     <string name="pro_restore">রিস্টোর</string>
     <string name="pro_headline">PaySpeak Pro-তে আপগ্রেড করুন</string>
     <string name="pro_subtitle">আপনার ফোনকে সম্পূর্ণ স্মার্ট বিজনেস সাউন্ডবক্স বানান।</string>
-    <string name="pro_benefit_1">সব ৭টি ভারতীয় স্টুডিও ভয়েস ও কাস্টম টোন</string>
+    <string name="pro_benefit_1">স্টুডিও HD পুরুষ ও মহিলা ভয়েস + লাউড সাউন্ডবক্স মোড</string>
     <string name="pro_benefit_2">মাসিক ও বার্ষিক আয়-ব্যয় গ্রাফ এবং চার্ট</string>
     <string name="pro_benefit_3">এক ট্যাপে CSV ও WhatsApp স্টেটমেন্ট</string>
     <string name="pro_benefit_4">দোকানের জন্য স্মার্ট নীরব সময়সূচী</string>
@@ -433,4 +433,31 @@
     <string name="perm_guide_battery_step2">ব্যাটারি (Battery) বিকল্পে ট্যাপ করুন</string>
     <string name="perm_guide_battery_step3">কোনো বাধা নেই (Unrestricted) বেছে ফিরে আসুন</string>
     <string name="perm_guide_battery_spoken">স্ক্রিন বন্ধ থাকলেও ঘোষণা চালু রাখতে নিচে অ্যাপ সেটিংস খুলুন চাপুন, ব্যাটারি খুলে আনরেস্ট্রিক্টেড বেছে ফিরে আসুন।</string>
+
+    <!-- App Notifications Card & Expandable Voice Groups -->
+    <string name="setup_post_notif_title">অ্যাপ নোটিফিকেশন</string>
+    <string name="setup_post_notif_desc">ফ্রি সাউন্ডবক্সের সময় শেষ হওয়ার আগে মনে করিয়ে দিতে এটি চালু করুন।</string>
+    <string name="voice_group_pack_count">%1$dটি ভয়েস প্যাক · দেখতে ট্যাপ করুন</string>
+    <string name="voice_pack_variant_standard_en">স্টুডিও ভয়েস (১০ স্পিকার)</string>
+    <string name="voice_pack_variant_indian_en">ইন্ডিয়ান স্টুডিও HD</string>
+    <string name="voice_pack_variant_female_hd">নারী স্টুডিও HD</string>
+    <string name="voice_pack_variant_male_hd">পুরুষ স্টুডিও HD</string>
+
+    <!-- Merchant Quick Actions, Volume Boost, Tile, Widget & Terms -->
+    <string name="privacy_open_terms">পরিষেবার শর্তাবলী দেখুন</string>
+    <string name="activity_next_period_cd">পরবর্তী সময়কাল</string>
+    <string name="home_low_volume_warn">ফোনের ভলিউম কম · বাড়াতে ট্যাপ করুন</string>
+    <string name="home_volume_boosted_toast">স্পষ্ট অ্যালার্টের জন্য ভলিউম বাড়ানো হয়েছে</string>
+    <string name="home_quick_repeat_last">শেষটি শুনুন</string>
+    <string name="home_quick_repeat_amount">%1$s আবার শুনুন</string>
+    <string name="home_quick_today_total">আজকের মোট</string>
+    <string name="home_quick_no_payments">এখনও কোনো পেমেন্ট রেকর্ড হয়নি</string>
+    <string name="tile_voice_label">পেস্পিক ভয়েস</string>
+    <string name="tile_voice_on">ভয়েস চালু</string>
+    <string name="tile_voice_off">মিউট আছে</string>
+    <string name="widget_description">আজকের পেমেন্ট দেখুন, শেষ অ্যালার্ট শুনুন এবং ভয়েস চালু/বন্ধ করুন</string>
+    <string name="widget_today_label">আজ প্রাপ্ত</string>
+    <string name="widget_today_count">%1$dটি পেমেন্ট</string>
+    <string name="widget_replay_cd">শেষ পেমেন্ট আবার শুনুন</string>
+    <string name="widget_voice_toggle_cd">পেমেন্ট ভয়েস বদলান</string>
 </resources>

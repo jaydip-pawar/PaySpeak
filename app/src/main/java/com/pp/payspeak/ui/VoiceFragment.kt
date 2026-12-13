@@ -60,6 +60,7 @@ class VoiceFragment : Fragment() {
     private lateinit var chipGroupPersona: ChipGroup
     private lateinit var chipGroupSoundStyle: ChipGroup
     private lateinit var announcePills: Map<AnnouncementMode, TextView>
+    private val previewToken = java.util.concurrent.atomic.AtomicLong(0L)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_voice, container, false)
@@ -139,6 +140,7 @@ class VoiceFragment : Fragment() {
             val lang = activeLanguageFlow.value
             val sampleText = buildCurrentSamplePhrase(lang)
             val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+            val tok = previewToken.incrementAndGet()
             wavePreview.startAnimating(intense = true)
             announcer.speakPreview(
                 text = sampleText,
@@ -146,7 +148,9 @@ class VoiceFragment : Fragment() {
                 englishFallbackText = enFallback,
                 playChime = true
             ) {
-                activity?.runOnUiThread { wavePreview.setIdle() }
+                activity?.runOnUiThread {
+                    if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                }
             }
         }
         card.setOnClickListener { triggerPlay() }
@@ -324,15 +328,22 @@ class VoiceFragment : Fragment() {
 
             lastValidChipId = cid
             prefs.setVoiceSpeakerForPack(resolvedPackId, chosenKey)
-            if (announcer.hasVoicePackFor(lang.code, resolvedPackId)) {
-                wavePreview.startAnimating(intense = true)
-                announcer.speakPreview(
-                    text = buildCurrentSamplePhrase(lang),
-                    languageCode = lang.code,
-                    englishFallbackText = buildCurrentSamplePhrase(Language.ENGLISH),
-                    playChime = false
-                ) {
-                    activity?.runOnUiThread { wavePreview.setIdle() }
+            val tok = previewToken.incrementAndGet()
+            val sampleText = buildCurrentSamplePhrase(lang)
+            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+            viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                if (announcer.hasVoicePackFor(lang.code, resolvedPackId)) {
+                    activity?.runOnUiThread { if (isAdded && previewToken.get() == tok) wavePreview.startAnimating(intense = true) }
+                    announcer.speakPreview(
+                        text = sampleText,
+                        languageCode = lang.code,
+                        englishFallbackText = enFallback,
+                        playChime = false
+                    ) {
+                        activity?.runOnUiThread {
+                            if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                        }
+                    }
                 }
             }
         }
@@ -397,15 +408,23 @@ class VoiceFragment : Fragment() {
             lastValidStyleId = cid
             prefs.setVoiceSoundStyle(chosen)
             val lang = activeLanguageFlow.value
-            if (announcer.hasVoicePackFor(lang.code, activePackIdFlow.value)) {
-                wavePreview.startAnimating(intense = true)
-                announcer.speakPreview(
-                    text = buildCurrentSamplePhrase(lang),
-                    languageCode = lang.code,
-                    englishFallbackText = buildCurrentSamplePhrase(Language.ENGLISH),
-                    playChime = false
-                ) {
-                    activity?.runOnUiThread { wavePreview.setIdle() }
+            val packId = activePackIdFlow.value
+            val tok = previewToken.incrementAndGet()
+            val sampleText = buildCurrentSamplePhrase(lang)
+            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+            viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                if (announcer.hasVoicePackFor(lang.code, packId)) {
+                    activity?.runOnUiThread { if (isAdded && previewToken.get() == tok) wavePreview.startAnimating(intense = true) }
+                    announcer.speakPreview(
+                        text = sampleText,
+                        languageCode = lang.code,
+                        englishFallbackText = enFallback,
+                        playChime = false
+                    ) {
+                        activity?.runOnUiThread {
+                            if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                        }
+                    }
                 }
             }
         }

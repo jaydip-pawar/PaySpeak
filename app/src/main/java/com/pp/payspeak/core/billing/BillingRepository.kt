@@ -15,9 +15,15 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.PreferenceManager
+import android.os.Handler
+import android.os.Looper
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicLong
 
 private const val TAG = "BillingRepository"
 
@@ -43,7 +49,7 @@ data class ProPlanOffer(
  * Production Google Play Billing Library v8.x repository supporting India UPI AutoPay,
  * 7-day free trials, pending mandate states, purchase acknowledgement, and Restore Purchase.
  */
-class BillingRepository(context: Context) : PurchasesUpdatedListener {
+class BillingRepository private constructor(context: Context) : PurchasesUpdatedListener {
 
     companion object {
         const val SUB_PRODUCT_ID = "payspeak_pro"
@@ -51,10 +57,22 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
         const val PLAN_YEARLY = "yearly"
         const val FALLBACK_PRICE_MONTHLY = "₹99"
         const val FALLBACK_PRICE_YEARLY = "₹499"
+        private const val SILENT_SYNC_THROTTLE_MS = 60_000L
+
+        @Volatile private var INSTANCE: BillingRepository? = null
+
+        fun getInstance(context: Context): BillingRepository {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: BillingRepository(context.applicationContext).also { INSTANCE = it }
+            }
+        }
     }
 
     private val appContext = context.applicationContext
     private val prefs = PreferenceManager(appContext)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val lastSilentSyncMs = AtomicLong(0L)
+    @Volatile private var lastRequestedPlanId: String = PLAN_YEARLY
 
     private val _status = MutableStateFlow(ProBillingStatus.IDLE)
     val status: StateFlow<ProBillingStatus> = _status.asStateFlow()
@@ -65,6 +83,9 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
     private val _offers = MutableStateFlow(defaultFallbackOffers())
     val offers: StateFlow<Map<String, ProPlanOffer>> = _offers.asStateFlow()
 
+    private val _newlyPurchasedEvent = MutableSharedFlow<String>(extraBufferCapacity = 2)
+    val newlyPurchasedEvent: SharedFlow<String> = _newlyPurchasedEvent.asSharedFlow()
+
     private val billingClient: BillingClient = BillingClient.newBuilder(appContext)
         .setListener(this)
         .enablePendingPurchases(
@@ -73,7 +94,21 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
                 .enablePrepaidPlans()
                 .build()
         )
+        .enableAutoServiceReconnection()
         .build()
+
+    /** Lightweight entitlement sync called from MainActivity.onResume() (throttled every 60s). */
+    fun syncEntitlementSilently() {
+        val now = System.currentTimeMillis()
+        val prev = lastSilentSyncMs.get()
+        if (now - prev < SILENT_SYNC_THROTTLE_MS) return
+        if (!lastSilentSyncMs.compareAndSet(prev, now)) return
+        if (billingClient.isReady) {
+            queryExistingPurchases()
+        } else {
+            connectAndQuery()
+        }
+    }
 
     fun connectAndQuery() {
         if (billingClient.isReady) {
@@ -155,7 +190,9 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
             }
             if (active != null) {
                 acknowledgeIfNeeded(active)
-                prefs.setProActive(true, active.products.firstOrNull().orEmpty())
+                val resolvedPlan = prefs.getProPlan().takeIf { it == PLAN_MONTHLY || it == PLAN_YEARLY }
+                    ?: lastRequestedPlanId
+                prefs.setProActive(true, resolvedPlan)
                 _isPro.value = true
                 _status.value = ProBillingStatus.PURCHASED
                 onRestored?.invoke(true)
@@ -166,9 +203,12 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
                 if (pending) {
                     _status.value = ProBillingStatus.PENDING_MANDATE
                 }
-                prefs.setProActive(false)
-                _isPro.value = false
-                onRestored?.invoke(false)
+                // Preserve debug test Pro state when Play Store has no real SKU published yet
+                if (!com.pp.payspeak.BuildConfig.DEBUG || !prefs.isProActive()) {
+                    prefs.setProActive(false)
+                    _isPro.value = false
+                }
+                onRestored?.invoke(prefs.isProActive())
             }
         }
     }
@@ -180,6 +220,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
         if (!billingClient.isReady || details == null || token == null) {
             return false
         }
+        lastRequestedPlanId = planId
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
             .setOfferToken(token)
@@ -198,9 +239,12 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
                     when (purchase.purchaseState) {
                         Purchase.PurchaseState.PURCHASED -> {
                             acknowledgeIfNeeded(purchase)
-                            prefs.setProActive(true, purchase.products.firstOrNull().orEmpty())
+                            val plan = lastRequestedPlanId.takeIf { it == PLAN_MONTHLY || it == PLAN_YEARLY }
+                                ?: PLAN_YEARLY
+                            prefs.setProActive(true, plan)
                             _isPro.value = true
                             _status.value = ProBillingStatus.PURCHASED
+                            _newlyPurchasedEvent.tryEmit(plan)
                         }
                         Purchase.PurchaseState.PENDING -> {
                             // UPI AutoPay e-mandate awaiting user approval inside their UPI app
@@ -208,6 +252,9 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
                         }
                     }
                 }
+            }
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                queryExistingPurchases()
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
                 _status.value = ProBillingStatus.READY
@@ -219,7 +266,7 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
         }
     }
 
-    private fun acknowledgeIfNeeded(purchase: Purchase) {
+    private fun acknowledgeIfNeeded(purchase: Purchase, attempt: Int = 0) {
         if (purchase.isAcknowledged) return
         val params = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
@@ -227,6 +274,9 @@ class BillingRepository(context: Context) : PurchasesUpdatedListener {
         billingClient.acknowledgePurchase(params) { res ->
             if (res.responseCode != BillingClient.BillingResponseCode.OK) {
                 DebugLogger.logParserDecision("BILLING", false, "ack_code_${res.responseCode}")
+                if (attempt < 2) {
+                    mainHandler.postDelayed({ acknowledgeIfNeeded(purchase, attempt + 1) }, 2_500L * (attempt + 1))
+                }
             }
         }
     }

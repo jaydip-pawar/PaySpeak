@@ -55,26 +55,27 @@ object PassExpiryNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val locCtx = ContextCompat.getContextForLanguage(appCtx)
         val (title, body) = when (snapshot.status) {
             PassStatus.EXPIRING_SOON -> {
-                val timeText = formatShortRemaining(appCtx, snapshot.remainingMs)
-                appCtx.getString(R.string.pass_notif_low_title, timeText) to
-                    appCtx.getString(R.string.pass_notif_low_body)
+                val timeText = formatShortRemaining(locCtx, snapshot.remainingMs)
+                locCtx.getString(R.string.pass_notif_low_title, timeText) to
+                    locCtx.getString(R.string.pass_notif_low_body)
             }
             PassStatus.GRACE_PERIOD -> {
-                appCtx.getString(R.string.pass_notif_grace_title) to
-                    appCtx.getString(
+                locCtx.getString(R.string.pass_notif_grace_title) to
+                    locCtx.getString(
                         R.string.pass_notif_grace_body,
                         (snapshot.maxGracePayments - snapshot.gracePaymentsUsed).coerceAtLeast(0)
                     )
             }
             PassStatus.NEEDS_FIRST_ACTIVATION -> {
-                appCtx.getString(R.string.pass_notif_first_title) to
-                    appCtx.getString(R.string.pass_notif_first_body)
+                locCtx.getString(R.string.pass_notif_first_title) to
+                    locCtx.getString(R.string.pass_notif_first_body)
             }
             else -> {
-                appCtx.getString(R.string.pass_notif_expired_title) to
-                    appCtx.getString(R.string.pass_notif_expired_body)
+                locCtx.getString(R.string.pass_notif_expired_title) to
+                    locCtx.getString(R.string.pass_notif_expired_body)
             }
         }
 
@@ -89,7 +90,7 @@ object PassExpiryNotificationHelper {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(pi)
-            .addAction(0, appCtx.getString(R.string.pass_notif_action_topup), pi)
+            .addAction(0, locCtx.getString(R.string.pass_notif_action_topup), pi)
             .build()
 
         runCatching { nm.notify(NOTIFICATION_ID, notif) }

@@ -139,6 +139,7 @@ class PassTimeManager internal constructor(
         private const val K_FIRST_BONUS = "first_bonus_claimed"
         private const val K_AD_DOTS = "ad_dots_progress"
         private const val K_GRACE_USED = "grace_payments_used"
+        private const val K_EXPIRY_SERVER_ANCHORED = "expiry_server_anchored"
         private const val K_HMAC = "integrity_hmac"
 
         @Volatile private var INSTANCE: PassTimeManager? = null
@@ -223,7 +224,8 @@ class PassTimeManager internal constructor(
                     highWater = monotonicNow,
                     anchorUtc = newAnchorUtc,
                     anchorBoot = newAnchorBoot,
-                    anchorElapsed = newAnchorElapsed
+                    anchorElapsed = newAnchorElapsed,
+                    expiryServerAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
                 )
             }
         }
@@ -243,15 +245,19 @@ class PassTimeManager internal constructor(
         val firstBonus = store.getBoolean(K_FIRST_BONUS, false)
         val dots = store.getInt(K_AD_DOTS, 0)
         val grace = store.getInt(K_GRACE_USED, 0)
+        val expiryServerAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
 
         val newHighWater: Long
         if (prevHighWater > serverUtcMs + CLOCK_SKEW_TOLERANCE_MS) {
-            // Untrusted local clock jumped into the future while offline!
-            // Snap highWatermark back to authoritative server UTC and strip any future-clock inflation from expiry.
+            // Untrusted local clock jumped into the future while offline (or 0%-battery RTC glitch).
+            // Always snap highWatermark back to authoritative server UTC.
+            // Strip future-clock inflation ONLY if expiry was granted without a server anchor
+            // (so a legitimate server-anchored 7-day pass is never wiped by a MediaTek RTC glitch!).
             val futureExcessMs = prevHighWater - serverUtcMs
             DebugLogger.logParserDecision(TAG, false, "healed_future_clock_jump")
             newHighWater = serverUtcMs
-            if (expiry > serverUtcMs) {
+            val maxSaneExpiry = serverUtcMs + 366L * DAY_MS
+            if (expiry > serverUtcMs && (!expiryServerAnchored || expiry > maxSaneExpiry)) {
                 val shifted = expiry - futureExcessMs
                 expiry = if (shifted > serverUtcMs) shifted else 1L
             }
@@ -269,6 +275,7 @@ class PassTimeManager internal constructor(
             m[K_HIGH_WATER_BOOT] = nowBoot
             m[K_HIGH_WATER_ELAPSED] = nowElapsed
             m[K_EXPIRY_UTC] = expiry
+            m[K_EXPIRY_SERVER_ANCHORED] = expiryServerAnchored
             m[K_HMAC] = computeHmac(
                 expiry = expiry,
                 firstBonus = firstBonus,
@@ -277,7 +284,8 @@ class PassTimeManager internal constructor(
                 highWater = newHighWater,
                 anchorUtc = serverUtcMs,
                 anchorBoot = nowBoot,
-                anchorElapsed = nowElapsed
+                anchorElapsed = nowElapsed,
+                expiryServerAnchored = expiryServerAnchored
             )
         }
     }
@@ -395,6 +403,8 @@ class PassTimeManager internal constructor(
         }
 
         val updatedFirstBonus = firstBonusClaimed || grantedFirstBonus
+        val prevExpiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
+        val expiryAnchored = if (daysAdded > 0) (serverUtcMs != null) else prevExpiryAnchored
         val highWater = max(store.getLong(K_HIGH_WATERMARK, 0L), now)
         val anchorUtc = store.getLong(K_ANCHOR_UTC, now)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, clock.bootCount())
@@ -405,7 +415,8 @@ class PassTimeManager internal constructor(
             m[K_FIRST_BONUS] = updatedFirstBonus
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
-            m[K_HMAC] = computeHmac(expiry, updatedFirstBonus, storedDots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed)
+            m[K_EXPIRY_SERVER_ANCHORED] = expiryAnchored
+            m[K_HMAC] = computeHmac(expiry, updatedFirstBonus, storedDots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
         }
 
         AdProgressResult(
@@ -427,9 +438,10 @@ class PassTimeManager internal constructor(
         val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
+        val expiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
         store.putValues { m ->
             m[K_GRACE_USED] = graceUsed
-            m[K_HMAC] = computeHmac(expiry, firstBonus, dots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed)
+            m[K_HMAC] = computeHmac(expiry, firstBonus, dots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
         }
         graceUsed
     }
@@ -453,7 +465,8 @@ class PassTimeManager internal constructor(
             m[K_AD_DOTS] = 0
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
-            m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed)
+            m[K_EXPIRY_SERVER_ANCHORED] = true
+            m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, true)
         }
     }
 
@@ -467,6 +480,7 @@ class PassTimeManager internal constructor(
         val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
+        val expiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
 
         // Fresh empty store has no HMAC yet — legitimate clean state
         if (savedHmac == null) {
@@ -478,14 +492,15 @@ class PassTimeManager internal constructor(
             return
         }
 
-        val expectedV2 = computeHmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed)
-        if (savedHmac == expectedV2) return
+        val expectedV3 = computeHmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
+        if (savedHmac == expectedV3) return
 
-        // Backward compatibility: seamlessly migrate legitimate v1 HMACs from prior app install
+        // Backward compatibility: seamlessly migrate legitimate v2 or v1 HMACs from prior app install
+        val expectedLegacyV2 = computeLegacyV2Hmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed)
         val expectedLegacyV1 = computeLegacyV1Hmac(expiry, firstBonus, dots, grace, highWater)
-        if (savedHmac == expectedLegacyV1) {
+        if (savedHmac == expectedLegacyV2 || savedHmac == expectedLegacyV1) {
             store.putValues { m ->
-                m[K_HMAC] = expectedV2
+                m[K_HMAC] = expectedV3
             }
             return
         }
@@ -501,7 +516,8 @@ class PassTimeManager internal constructor(
             m[K_FIRST_BONUS] = true
             m[K_AD_DOTS] = 0
             m[K_GRACE_USED] = MAX_GRACE_PAYMENTS
-            m[K_HMAC] = computeHmac(1L, true, 0, MAX_GRACE_PAYMENTS, highWater, anchorUtc, anchorBoot, anchorElapsed)
+            m[K_EXPIRY_SERVER_ANCHORED] = false
+            m[K_HMAC] = computeHmac(1L, true, 0, MAX_GRACE_PAYMENTS, highWater, anchorUtc, anchorBoot, anchorElapsed, false)
         }
     }
 
@@ -513,7 +529,7 @@ class PassTimeManager internal constructor(
         highWater: Long
     ): String = signPayload("$expiry|$firstBonus|$dots|$grace|$highWater")
 
-    private fun computeHmac(
+    private fun computeLegacyV2Hmac(
         expiry: Long,
         firstBonus: Boolean,
         dots: Int,
@@ -523,6 +539,18 @@ class PassTimeManager internal constructor(
         anchorBoot: Int,
         anchorElapsed: Long
     ): String = signPayload("v2|$expiry|$firstBonus|$dots|$grace|$highWater|$anchorUtc|$anchorBoot|$anchorElapsed")
+
+    private fun computeHmac(
+        expiry: Long,
+        firstBonus: Boolean,
+        dots: Int,
+        grace: Int,
+        highWater: Long,
+        anchorUtc: Long,
+        anchorBoot: Int,
+        anchorElapsed: Long,
+        expiryServerAnchored: Boolean
+    ): String = signPayload("v3|$expiry|$firstBonus|$dots|$grace|$highWater|$anchorUtc|$anchorBoot|$anchorElapsed|$expiryServerAnchored")
 
     private fun signPayload(payload: String): String = runCatching {
         val mac = Mac.getInstance("HmacSHA256")

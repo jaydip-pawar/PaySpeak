@@ -9,10 +9,12 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -32,22 +34,33 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
+import com.pp.payspeak.services.PaymentAnnouncerController
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
+
+private const val ONBOARDING_VIDEO_CACHE_VER = "v3"
 
 /**
- * Responsive 4:5 Animated Product Walkthrough Video Card for PaySpeak Onboarding.
+ * Bulletproof 4:5 Onboarding Video Card (Media3 ExoPlayer + TextureView + Disk Cache).
  *
- * - Streams the full-motion 30fps language-specific MP4 from Cloudflare R2
- *   (`BuildConfig.VIDEO_CDN_BASE_URL/onboarding_{lang}.mp4`) via Media3 ExoPlayer with
- *   proper AudioFocus cooperation (`USAGE_MEDIA` / `CONTENT_TYPE_SPEECH`).
- * - Frame 0 and offline mode display a live, responsive native Android animated PaySpeak
- *   product stage (pulsing emerald soundwaves, sliding `+₹500.00` UPI alert pill, live
- *   `AcousticWaveView`, and synced regional captions) — never a static photo or black box.
+ * Fixes all ViewPager2 / pause / stall issues:
+ * - Uses `TextureView` (`view_onboarding_player.xml`) so video clips smoothly inside rounded
+ *   `MaterialCardView` corners and never blacks out inside `ViewPager2`.
+ * - Tracks `onIsPlayingChanged`, `onPlayWhenReadyChanged`, and `onPlaybackStateChanged` so the
+ *   Play/Pause icon and buffering spinner NEVER desync (even after AudioFocus loss from voice help).
+ * - Preserves `activeLangCode` & `savedPositionMs` across `ViewPager2` detach/reattach so pressing
+ *   Back to Step 1 cleanly restores playback instead of staying permanently stuck on pause.
+ * - Caches the MP4 locally in `cacheDir/onboarding_videos/` for instant zero-stall replays.
+ * - Tapping Play after an error or pause retries cleanly from the exact state.
  */
 @OptIn(UnstableApi::class)
 class OnboardingVideoCardView @JvmOverloads constructor(
@@ -58,6 +71,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val playerView: PlayerView
+    private val bufferingSpinner: ProgressBar
     private val fallbackStage: FrameLayout
     private val rippleOuter: View
     private val rippleInner: View
@@ -78,7 +92,19 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private var isPlayingFallback = false
     private var isMuted = false
     private var userPaused = false
+    private var isLifecyclePaused = false
+    private var isInitializingPlayer = false
+    private var hasRenderedVideoFrame = false
+    private var hasVideoError = false
+    private var activeLangCode: String? = null
+    private var savedPositionMs: Long = 0L
     private var onSpeakNarration: (() -> Unit)? = null
+    private val initGeneration = AtomicLong(0L)
+
+    companion object {
+        private val cacheStatExecutor = Executors.newSingleThreadExecutor()
+        private val prefetchExecutor = Executors.newSingleThreadExecutor()
+    }
 
     private val demoAmounts = listOf("+₹500", "+₹1,250", "+₹280", "+₹2,400")
     private val demoApps = listOf("PhonePe", "Google Pay", "Paytm", "BHIM UPI")
@@ -87,19 +113,23 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private val exoProgressTicker = object : Runnable {
         override fun run() {
             val exo = exoPlayer ?: return
-            if (playerView.visibility != View.VISIBLE) return
+            if (!hasRenderedVideoFrame) return
             val dur = exo.duration
             val pos = exo.currentPosition
             if (dur > 0L) {
+                savedPositionMs = pos
                 val pct = ((pos * 100L) / dur).toInt().coerceIn(0, 100)
                 progressBar.progress = pct
                 val posSec = (pos / 1000L).toInt().coerceAtLeast(0)
                 val durSec = (dur / 1000L).toInt().coerceAtLeast(1)
                 tvTimer.text = String.format(Locale.US, "%d:%02d / %d:%02d", posSec / 60, posSec % 60, durSec / 60, durSec % 60)
             }
-            mainHandler.postDelayed(this, 250L)
+            if (exo.isPlaying) {
+                mainHandler.postDelayed(this, 250L)
+            }
         }
     }
+
     private val fallbackTicker = object : Runnable {
         override fun run() {
             if (!isPlayingFallback || fallbackCaptions.isEmpty()) return
@@ -128,17 +158,13 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         }
 
-        // 1. Media3 Video Layer (streams full-motion 30fps animated MP4 from Cloudflare R2)
-        playerView = PlayerView(context).apply {
-            layoutParams = FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-            useController = false
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-            setShutterBackgroundColor(ContextCompat.getColor(context, R.color.ps_navy_start))
-            visibility = View.INVISIBLE
-        }
+        // 1. Media3 TextureView Player (always VISIBLE so TextureView attaches immediately; alpha fades in on frame 1)
+        playerView = LayoutInflater.from(context).inflate(R.layout.view_onboarding_player, root, false) as PlayerView
+        playerView.alpha = 0f
+        playerView.setOnClickListener { togglePlayPause() }
         root.addView(playerView)
 
-        // 2. Responsive Native Animated Product Stage (Frame 0 & offline fallback — zero static photo!)
+        // 2. Responsive Native Animated Product Stage (shown while buffering or offline)
         fallbackStage = FrameLayout(context).apply {
             layoutParams = FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
             background = GradientDrawable(
@@ -146,20 +172,20 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 intArrayOf(
                     ContextCompat.getColor(context, R.color.ps_navy_start),
                     ContextCompat.getColor(context, R.color.ps_navy_end),
-                    Color.parseColor("#0B2A24")
+                    Color.parseColor("#0D274E")
                 )
             )
+            setOnClickListener { togglePlayPause() }
         }
 
-        // Concentric pulsing emerald acoustic rings
         rippleOuter = View(context).apply {
             layoutParams = FrameLayout.LayoutParams((196 * density).toInt(), (196 * density).toInt(), Gravity.CENTER).apply {
                 bottomMargin = (40 * density).toInt()
             }
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setStroke((2 * density).toInt(), Color.parseColor("#5534D399"))
-                setColor(Color.parseColor("#1834D399"))
+                setStroke((2 * density).toInt(), Color.parseColor("#554285F4"))
+                setColor(Color.parseColor("#184285F4"))
             }
         }
         fallbackStage.addView(rippleOuter)
@@ -170,13 +196,12 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             }
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setStroke((2 * density).toInt(), Color.parseColor("#8834D399"))
-                setColor(Color.parseColor("#24059669"))
+                setStroke((2 * density).toInt(), Color.parseColor("#884285F4"))
+                setColor(Color.parseColor("#241A73E8"))
             }
         }
         fallbackStage.addView(rippleInner)
 
-        // Animated floating PaySpeak soundbox alert card
         phoneAlertPill = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -184,7 +209,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             background = GradientDrawable().apply {
                 cornerRadius = 22f * density
                 setColor(Color.parseColor("#EE141E36"))
-                setStroke((1.5f * density).toInt(), Color.parseColor("#6634D399"))
+                setStroke((1.5f * density).toInt(), Color.parseColor("#664285F4"))
             }
             layoutParams = FrameLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT,
@@ -231,11 +256,19 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         fallbackStage.addView(phoneAlertPill)
         root.addView(fallbackStage)
 
+        // Centered lightweight buffering spinner shown ONLY while buffering active video
+        bufferingSpinner = ProgressBar(context).apply {
+            layoutParams = FrameLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt(), Gravity.CENTER)
+            indeterminateTintList = ColorStateList.valueOf(Color.WHITE)
+            visibility = View.GONE
+        }
+        root.addView(bufferingSpinner)
+
         // 3. Bottom Contrast Scrim
         val scrim = View(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT,
-                (170 * density).toInt(),
+                (148 * density).toInt(),
                 Gravity.BOTTOM
             )
             background = GradientDrawable(
@@ -245,7 +278,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         }
         root.addView(scrim)
 
-        // 4. Large readable merchant captions (shown in native animated fallback)
+        // 4. Captions (shown only in fallback stage; rendered MP4 already has crisp subtitles)
         tvCaption = TextView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT,
@@ -262,7 +295,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         }
         root.addView(tvCaption)
 
-        // 5. Emerald progress bar + timer
+        // 5. Progress bar + timer
         progressBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
             layoutParams = FrameLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT,
@@ -272,8 +305,8 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 setMargins((16 * density).toInt(), 0, (88 * density).toInt(), (56 * density).toInt())
             }
             max = 100
-            progress = 25
-            progressTintList = ContextCompat.getColorStateList(context, R.color.ps_emerald_end)
+            progress = 0
+            progressTintList = ContextCompat.getColorStateList(context, R.color.md_theme_secondary)
             progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#55FFFFFF"))
         }
         root.addView(progressBar)
@@ -286,14 +319,14 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             ).apply {
                 setMargins(0, 0, (16 * density).toInt(), (50 * density).toInt())
             }
-            text = "0:06 / 0:24"
+            text = "0:00 / 0:24"
             textSize = 11f
             setTextColor(ContextCompat.getColor(context, R.color.ps_on_navy_secondary))
             typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
         }
         root.addView(tvTimer)
 
-        // 6. Accessible circular Play/Pause & Mute controls
+        // 6. Circular Play/Pause & Mute controls
         val circleBg = {
             GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -332,59 +365,199 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         captions: List<String>,
         onSpeakFallback: () -> Unit
     ) {
+        activeLangCode = langCode.lowercase(Locale.US)
         fallbackCaptions = captions
         onSpeakNarration = onSpeakFallback
         fallbackIndex = 0
+        savedPositionMs = 0L
         userPaused = false
+        isLifecyclePaused = false
+        hasVideoError = false
         tvCaption.text = captions.firstOrNull().orEmpty()
 
-        // Release any previous player first, then start responsive animated Frame-0 stage while R2 buffers
-        releasePlayer()
+        initializePlayer(startAtMs = 0L, autoPlay = true)
+    }
+
+    /** Restores playback seamlessly when returning to Step 1 in ViewPager2 or resuming Activity. */
+    fun resumePlaybackIfNotUserPaused() {
+        activeLangCode ?: return
+        isLifecyclePaused = false
+        if (userPaused) {
+            btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
+            return
+        }
+        if (isInitializingPlayer) return
+        val exo = exoPlayer
+        if (exo == null || hasVideoError) {
+            initializePlayer(startAtMs = savedPositionMs, autoPlay = true)
+        } else {
+            if (exo.playbackState == Player.STATE_IDLE) {
+                exo.prepare()
+            } else if (exo.playbackState == Player.STATE_ENDED) {
+                exo.seekTo(0L)
+            }
+            exo.playWhenReady = true
+            exo.play()
+        }
+    }
+
+    private fun remoteVideoUrl(langCode: String): String =
+        "${BuildConfig.VIDEO_CDN_BASE_URL.trimEnd('/')}/onboarding_${langCode}.mp4"
+
+    private fun prefetchVideoToCacheAsync(langCode: String, target: File) {
+        val urlStr = remoteVideoUrl(langCode)
+        prefetchExecutor.execute {
+            if (target.isFile && target.length() > 50_000L) return@execute
+            runCatching {
+                target.parentFile?.mkdirs()
+                val part = File(target.parentFile, "${target.name}.part")
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10_000
+                    readTimeout = 20_000
+                    setRequestProperty("User-Agent", "PaySpeak-Android/${BuildConfig.VERSION_NAME}")
+                }
+                try {
+                    if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                        conn.inputStream.use { input ->
+                            FileOutputStream(part).use { out -> input.copyTo(out) }
+                        }
+                        if (part.length() > 50_000L) {
+                            part.renameTo(target)
+                        } else {
+                            part.delete()
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            }
+        }
+    }
+
+    private fun initializePlayer(startAtMs: Long, autoPlay: Boolean) {
+        val lang = activeLangCode ?: return
+        releasePlayerInternal(clearLang = false)
+        val gen = initGeneration.incrementAndGet()
+        isInitializingPlayer = true
+        hasRenderedVideoFrame = false
+        hasVideoError = false
+        playerView.alpha = 0f
+        fallbackStage.visibility = View.VISIBLE
+        tvCaption.visibility = View.VISIBLE
         startFallbackMode(autoSpeak = false)
 
-        val videoUrl = "${BuildConfig.VIDEO_CDN_BASE_URL.trimEnd('/')}/onboarding_${langCode.lowercase(Locale.US)}.mp4"
+        val localFile = File(File(context.cacheDir, "onboarding_videos"), "onboarding_${lang}_$ONBOARDING_VIDEO_CACHE_VER.mp4")
+        cacheStatExecutor.execute {
+            val useLocal = localFile.isFile && localFile.length() > 50_000L
+            if (!useLocal) {
+                prefetchVideoToCacheAsync(lang, localFile)
+            }
+            val resolvedItem = if (useLocal) {
+                MediaItem.fromUri(Uri.fromFile(localFile))
+            } else {
+                MediaItem.fromUri(remoteVideoUrl(lang))
+            }
+            mainHandler.post {
+                if (gen != initGeneration.get() || activeLangCode != lang || isLifecyclePaused || !isAttachedToWindow) {
+                    isInitializingPlayer = false
+                    return@post
+                }
+                attachAndPreparePlayer(gen, resolvedItem, localFile, startAtMs, autoPlay)
+            }
+        }
+    }
+
+    private fun attachAndPreparePlayer(
+        gen: Long,
+        mediaItem: MediaItem,
+        localFile: File,
+        startAtMs: Long,
+        autoPlay: Boolean
+    ) {
+        isInitializingPlayer = false
+        if (gen != initGeneration.get() || isLifecyclePaused || !isAttachedToWindow) return
+
+        // Defensively release any pre-existing player before allocating a fresh hardware decoder
+        exoPlayer?.let { prev ->
+            playerView.player = null
+            runCatching { prev.release() }
+            exoPlayer = null
+        }
+
         val audioAttributes = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
             .build()
+
         val player = ExoPlayer.Builder(context)
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
             .build()
-            .also { exo ->
-                exoPlayer = exo
-                playerView.player = exo
-                exo.repeatMode = Player.REPEAT_MODE_ONE
-                exo.volume = if (isMuted) 0f else 1f
-                exo.addListener(object : Player.Listener {
-                    override fun onRenderedFirstFrame() {
-                        stopFallbackTicker()
-                        fallbackStage.visibility = View.GONE
-                        tvCaption.visibility = View.GONE
-                        playerView.visibility = View.VISIBLE
-                        if (userPaused) {
-                            exo.pause()
-                            btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
-                            mainHandler.removeCallbacks(exoProgressTicker)
-                        } else {
-                            btnPlayPause.setImageResource(R.drawable.ic_pause)
-                            mainHandler.removeCallbacks(exoProgressTicker)
-                            mainHandler.post(exoProgressTicker)
-                        }
-                    }
 
-                    override fun onPlayerError(error: PlaybackException) {
-                        mainHandler.removeCallbacks(exoProgressTicker)
-                        playerView.visibility = View.INVISIBLE
-                        fallbackStage.visibility = View.VISIBLE
-                        tvCaption.visibility = View.VISIBLE
-                        startFallbackMode(autoSpeak = false)
-                    }
-                })
-                exo.setMediaItem(MediaItem.fromUri(videoUrl))
-                exo.prepare()
-                exo.playWhenReady = true
+        exoPlayer = player
+        playerView.player = player
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        player.volume = if (isMuted) 0f else 1f
+        player.addListener(object : Player.Listener {
+            override fun onRenderedFirstFrame() {
+                hasRenderedVideoFrame = true
+                hasVideoError = false
+                stopFallbackTicker()
+                fallbackStage.visibility = View.GONE
+                tvCaption.visibility = View.GONE
+                bufferingSpinner.visibility = View.GONE
+                playerView.animate().alpha(1f).setDuration(180L).start()
+                syncPlayButtonAndTicker(player)
             }
-        player.play()
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                syncPlayButtonAndTicker(player)
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                syncPlayButtonAndTicker(player)
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                bufferingSpinner.visibility =
+                    if (hasRenderedVideoFrame && playbackState == Player.STATE_BUFFERING && player.playWhenReady) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
+                syncPlayButtonAndTicker(player)
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                hasVideoError = true
+                hasRenderedVideoFrame = false
+                bufferingSpinner.visibility = View.GONE
+                mainHandler.removeCallbacks(exoProgressTicker)
+                playerView.alpha = 0f
+                fallbackStage.visibility = View.VISIBLE
+                tvCaption.visibility = View.VISIBLE
+                // Delete potentially corrupted cached file off the UI thread so next retry fetches clean copy
+                cacheStatExecutor.execute { runCatching { if (localFile.isFile) localFile.delete() } }
+                startFallbackMode(autoSpeak = false)
+            }
+        })
+
+        player.setMediaItem(mediaItem)
+        if (startAtMs > 0L) {
+            player.seekTo(startAtMs)
+        }
+        player.playWhenReady = autoPlay && !userPaused
+        player.prepare()
+    }
+
+    private fun syncPlayButtonAndTicker(player: ExoPlayer) {
+        if (!hasRenderedVideoFrame) return
+        val activelyPlayingOrLoading = player.isPlaying ||
+            (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING)
+        btnPlayPause.setImageResource(if (activelyPlayingOrLoading) R.drawable.ic_pause else R.drawable.ic_play_arrow)
+        mainHandler.removeCallbacks(exoProgressTicker)
+        if (player.isPlaying) {
+            mainHandler.post(exoProgressTicker)
+        }
     }
 
     private fun animateStageBeat(index: Int) {
@@ -402,26 +575,51 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     }
 
     private fun togglePlayPause() {
+        // Stop any active PaySpeak voice help so AudioFocus never conflicts with video playback
+        PaymentAnnouncerController.getInstance(context).stopPreviews()
+
         val exo = exoPlayer
-        if (exo != null && playerView.visibility == View.VISIBLE) {
-            if (exo.isPlaying) {
+        if (exo == null || hasVideoError) {
+            userPaused = false
+            isLifecyclePaused = false
+            initializePlayer(startAtMs = savedPositionMs, autoPlay = true)
+            return
+        }
+
+        if (hasRenderedVideoFrame) {
+            val shouldPause = exo.isPlaying || (exo.playWhenReady && exo.playbackState == Player.STATE_BUFFERING)
+            if (shouldPause) {
                 userPaused = true
+                savedPositionMs = exo.currentPosition
+                exo.playWhenReady = false
                 exo.pause()
                 mainHandler.removeCallbacks(exoProgressTicker)
                 btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
             } else {
                 userPaused = false
+                isLifecyclePaused = false
+                if (exo.playbackState == Player.STATE_IDLE) {
+                    exo.prepare()
+                } else if (exo.playbackState == Player.STATE_ENDED) {
+                    exo.seekTo(0L)
+                }
+                exo.playWhenReady = true
                 exo.play()
                 btnPlayPause.setImageResource(R.drawable.ic_pause)
                 mainHandler.removeCallbacks(exoProgressTicker)
                 mainHandler.post(exoProgressTicker)
             }
         } else {
-            if (isPlayingFallback) {
+            // Still buffering first frame or offline fallback
+            if (isPlayingFallback && !userPaused) {
                 pausePlayback()
             } else {
                 userPaused = false
-                startFallbackMode(autoSpeak = !isMuted)
+                isLifecyclePaused = false
+                if (exo.playbackState == Player.STATE_IDLE) exo.prepare()
+                exo.playWhenReady = true
+                exo.play()
+                startFallbackMode(autoSpeak = false)
             }
         }
     }
@@ -430,7 +628,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         isMuted = !isMuted
         exoPlayer?.volume = if (isMuted) 0f else 1f
         btnMute.alpha = if (isMuted) 0.55f else 1.0f
-        if (!isMuted && playerView.visibility != View.VISIBLE) {
+        if (!isMuted && !hasRenderedVideoFrame) {
             onSpeakNarration?.invoke()
         }
     }
@@ -480,24 +678,57 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         stageAnimatorSet = null
     }
 
+    /** Soft pause triggered by Fragment lifecycle or Listen button (does NOT permanently lock userPaused). */
+    fun pausePlaybackForLifecycle() {
+        pauseInternal(fromLifecycle = true)
+    }
+
     fun pausePlayback() {
         userPaused = true
-        exoPlayer?.pause()
+        pauseInternal(fromLifecycle = false)
+    }
+
+    private fun pauseInternal(fromLifecycle: Boolean) {
+        if (fromLifecycle) {
+            isLifecyclePaused = true
+        }
+        isInitializingPlayer = false
+        initGeneration.incrementAndGet()
+        exoPlayer?.let { exo ->
+            savedPositionMs = exo.currentPosition
+            exo.playWhenReady = false
+            exo.pause()
+        }
         mainHandler.removeCallbacks(exoProgressTicker)
         stopFallbackTicker()
         btnPlayPause.setImageResource(R.drawable.ic_play_arrow)
     }
 
-    fun releasePlayer() {
+    private fun releasePlayerInternal(clearLang: Boolean) {
+        initGeneration.incrementAndGet()
+        isInitializingPlayer = false
         mainHandler.removeCallbacks(exoProgressTicker)
         stopFallbackTicker()
-        playerView.player = null
-        exoPlayer?.release()
+        bufferingSpinner.visibility = View.GONE
+        exoPlayer?.let { exo ->
+            savedPositionMs = exo.currentPosition.coerceAtLeast(savedPositionMs)
+            playerView.player = null
+            exo.release()
+        }
         exoPlayer = null
+        if (clearLang) {
+            activeLangCode = null
+        }
+    }
+
+    fun releasePlayer() {
+        releasePlayerInternal(clearLang = true)
     }
 
     override fun onDetachedFromWindow() {
-        releasePlayer()
+        // Save position & release hardware decoder cleanly without erasing activeLangCode so ViewPager2
+        // re-attachment immediately recovers playback!
+        releasePlayerInternal(clearLang = false)
         super.onDetachedFromWindow()
     }
 }

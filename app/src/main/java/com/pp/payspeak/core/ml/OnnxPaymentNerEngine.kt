@@ -9,6 +9,9 @@ import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.utils.DebugLogger
 import java.io.File
 import java.nio.LongBuffer
+import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 
 private const val TAG = "OnnxPaymentNerEngine"
 
@@ -37,7 +40,7 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
 
     private val downloadManager = ModelDownloadManager.getInstance(appContext)
     private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
-    private val loadLock = Any()
+    private val sessionRwLock = ReentrantReadWriteLock()
     @Volatile private var loadedModel: LoadedNerModel? = null
 
     fun isModelAvailable(): Boolean = downloadManager.isInstalled(ModelCatalog.NER_PAYMENT_ID)
@@ -52,62 +55,67 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
     }
 
     fun predict(rawText: String): NerPredictionResult {
-        val model = getOrLoadModel() ?: return NerPredictionResult.Uncertain
-        return try {
-            val tokenized = model.tokenizer.tokenize(rawText)
-            val seqLen = tokenized.inputIds.size.toLong()
-            val shape = longArrayOf(1L, seqLen)
-
-            val inputs = LinkedHashMap<String, OnnxTensor>()
+        if (loadedModel == null) {
+            getOrLoadModel() ?: return NerPredictionResult.Uncertain
+        }
+        return sessionRwLock.read {
+            val model = loadedModel ?: return@read NerPredictionResult.Uncertain
             try {
-                inputs["input_ids"] = OnnxTensor.createTensor(env, LongBuffer.wrap(tokenized.inputIds), shape)
-                if ("attention_mask" in model.session.inputNames) {
-                    inputs["attention_mask"] =
-                        OnnxTensor.createTensor(env, LongBuffer.wrap(tokenized.attentionMask), shape)
-                }
-                if ("token_type_ids" in model.session.inputNames) {
-                    inputs["token_type_ids"] =
-                        OnnxTensor.createTensor(env, LongBuffer.wrap(LongArray(tokenized.inputIds.size)), shape)
-                }
+                val tokenized = model.tokenizer.tokenize(rawText)
+                val seqLen = tokenized.inputIds.size.toLong()
+                val shape = longArrayOf(1L, seqLen)
 
-                model.session.run(inputs).use { result ->
-                    @Suppress("UNCHECKED_CAST")
-                    val intentBatch = result[0].value as? Array<FloatArray> ?: return NerPredictionResult.Uncertain
-                    @Suppress("UNCHECKED_CAST")
-                    val nerBatch = result[1].value as? Array<Array<FloatArray>> ?: return NerPredictionResult.Uncertain
+                val inputs = LinkedHashMap<String, OnnxTensor>()
+                try {
+                    inputs["input_ids"] = OnnxTensor.createTensor(env, LongBuffer.wrap(tokenized.inputIds), shape)
+                    if ("attention_mask" in model.session.inputNames) {
+                        inputs["attention_mask"] =
+                            OnnxTensor.createTensor(env, LongBuffer.wrap(tokenized.attentionMask), shape)
+                    }
+                    if ("token_type_ids" in model.session.inputNames) {
+                        inputs["token_type_ids"] =
+                            OnnxTensor.createTensor(env, LongBuffer.wrap(LongArray(tokenized.inputIds.size)), shape)
+                    }
 
-                    val intentLogits = intentBatch.firstOrNull() ?: return NerPredictionResult.Uncertain
-                    val nerLogits = nerBatch.firstOrNull() ?: return NerPredictionResult.Uncertain
+                    model.session.run(inputs).use { result ->
+                        @Suppress("UNCHECKED_CAST")
+                        val intentBatch = result[0].value as? Array<FloatArray> ?: return@read NerPredictionResult.Uncertain
+                        @Suppress("UNCHECKED_CAST")
+                        val nerBatch = result[1].value as? Array<Array<FloatArray>> ?: return@read NerPredictionResult.Uncertain
 
-                    PaymentNerPostProcessor.decode(
-                        rawText = rawText,
-                        charSpans = tokenized.charSpans,
-                        intentLogits = intentLogits,
-                        nerLogitsPerToken = nerLogits
-                    )
+                        val intentLogits = intentBatch.firstOrNull() ?: return@read NerPredictionResult.Uncertain
+                        val nerLogits = nerBatch.firstOrNull() ?: return@read NerPredictionResult.Uncertain
+
+                        PaymentNerPostProcessor.decode(
+                            rawText = rawText,
+                            charSpans = tokenized.charSpans,
+                            intentLogits = intentLogits,
+                            nerLogitsPerToken = nerLogits
+                        )
+                    }
+                } finally {
+                    inputs.values.forEach { runCatching { it.close() } }
                 }
-            } finally {
-                inputs.values.forEach { runCatching { it.close() } }
+            } catch (e: Exception) {
+                DebugLogger.logError(TAG, "ONNX NER inference failed — falling back to rules", e)
+                NerPredictionResult.Uncertain
             }
-        } catch (e: Exception) {
-            DebugLogger.logError(TAG, "ONNX NER inference failed — falling back to rules", e)
-            NerPredictionResult.Uncertain
         }
     }
 
     private fun getOrLoadModel(): LoadedNerModel? {
         loadedModel?.let { return it }
         val dir = downloadManager.getInstalledDir(ModelCatalog.NER_PAYMENT_ID) ?: return null
-        return synchronized(loadLock) {
-            loadedModel?.let { return@synchronized it }
+        return sessionRwLock.write {
+            loadedModel?.let { return@write it }
             runCatching {
                 val onnxFile = File(dir, "payment_ner.int8.onnx")
                 val vocabFile = File(dir, "vocab.txt")
-                val opts = OrtSession.SessionOptions().apply {
-                    setIntraOpNumThreads(2)
-                    setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                val session = OrtSession.SessionOptions().use { opts ->
+                    opts.setIntraOpNumThreads(2)
+                    opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                    env.createSession(onnxFile.absolutePath, opts)
                 }
-                val session = env.createSession(onnxFile.absolutePath, opts)
                 val tokenizer = WordPieceTokenizer.fromVocabFile(vocabFile)
                 LoadedNerModel(session, tokenizer).also { loadedModel = it }
             }.onFailure {
@@ -117,7 +125,7 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
     }
 
     fun release() {
-        synchronized(loadLock) {
+        sessionRwLock.write {
             runCatching { loadedModel?.session?.close() }
             loadedModel = null
         }

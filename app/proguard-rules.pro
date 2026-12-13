@@ -4,10 +4,6 @@
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
 
-# Keep AndroidSVG classes
--keep class com.caverock.androidsvg.** { *; }
--dontwarn com.caverock.androidsvg.**
-
 # Keep Room entities, DAOs, and database classes
 -keep class com.pp.payspeak.database.** { *; }
 -keep class com.pp.payspeak.model.** { *; }
@@ -20,11 +16,15 @@
 -keep class com.pp.payspeak.services.FeedbackUploadWorker { *; }
 -keep class com.pp.payspeak.services.PassExpiryWatchdogWorker { *; }
 
-# Keep Google Play Billing and Media3 classes
+# Keep Google Play Billing, Media3, AppLovin MAX, and InMobi mediation SDK classes
 -keep class com.android.billingclient.** { *; }
 -dontwarn com.android.billingclient.**
 -keep class androidx.media3.** { *; }
 -dontwarn androidx.media3.**
+-keep class com.applovin.** { *; }
+-dontwarn com.applovin.**
+-keep class com.inmobi.** { *; }
+-dontwarn com.inmobi.**
 
 # Preserve line numbers for readable crash diagnostics
 -keepattributes SourceFile,LineNumberTable

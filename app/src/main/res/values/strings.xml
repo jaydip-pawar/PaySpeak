@@ -35,7 +35,7 @@
     <string name="onboarding_trust_private" formatted="false">100% Private</string>
     <string name="onboarding_voice_help_step1">Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.</string>
     <string name="onboarding_voice_help_step2">Allow notification access and background running so PaySpeak never misses any payment even when your screen is off.</string>
-    <string name="onboarding_voice_help_step3">You are all set! Tap the green Play button to hear a sample payment announcement, then tap Start Listening.</string>
+    <string name="onboarding_voice_help_step3">You are all set! Tap the Play button to hear a sample payment announcement, then tap Start Listening.</string>
 
     <!-- Onboarding Step 2: Interactive Permissions & Visual Walkthrough -->
     <string name="onboard_perm_title">Quick 30-second setup</string>
@@ -257,7 +257,7 @@
     <string name="pro_restore">Restore</string>
     <string name="pro_headline">Upgrade to PaySpeak Pro</string>
     <string name="pro_subtitle">Turn your phone into a complete smart business soundbox.</string>
-    <string name="pro_benefit_1">All 7 Indian Studio Voices &amp; Custom Chimes</string>
+    <string name="pro_benefit_1">Studio HD Male &amp; Female Voices + Loud Soundbox Modes</string>
     <string name="pro_benefit_2">Monthly &amp; Yearly Credit/Debit Analytics Graphs</string>
     <string name="pro_benefit_3">One-Tap CSV &amp; WhatsApp Business Statements</string>
     <string name="pro_benefit_4">Smart Shop Quiet Hours Scheduling</string>
@@ -448,4 +448,31 @@
     <string name="perm_guide_battery_step2">Tap Battery or App battery usage</string>
     <string name="perm_guide_battery_step3">Choose Unrestricted and press Back</string>
     <string name="perm_guide_battery_spoken">To keep announcements working when the screen is off, tap Open App Settings below, open Battery, choose Unrestricted, and press Back.</string>
+
+    <!-- App Notifications Card & Expandable Voice Groups -->
+    <string name="setup_post_notif_title">App notifications</string>
+    <string name="setup_post_notif_desc">Receive helpful reminders before your free soundbox time runs out.</string>
+    <string name="voice_group_pack_count">%1$d voice packs · Tap to expand</string>
+    <string name="voice_pack_variant_standard_en">Studio Voices (10 Speakers)</string>
+    <string name="voice_pack_variant_indian_en">Indian Studio HD</string>
+    <string name="voice_pack_variant_female_hd">Female Studio HD</string>
+    <string name="voice_pack_variant_male_hd">Male Studio HD</string>
+
+    <!-- Merchant Quick Actions, Volume Boost, Tile, Widget & Terms -->
+    <string name="privacy_open_terms">View Terms of Service</string>
+    <string name="activity_next_period_cd">Next period</string>
+    <string name="home_low_volume_warn">Phone volume is low · Tap to boost</string>
+    <string name="home_volume_boosted_toast">Volume boosted for clear alerts</string>
+    <string name="home_quick_repeat_last">Repeat Last</string>
+    <string name="home_quick_repeat_amount">Repeat %1$s</string>
+    <string name="home_quick_today_total">Today\'s Total</string>
+    <string name="home_quick_no_payments">No payments recorded yet</string>
+    <string name="tile_voice_label">PaySpeak Voice</string>
+    <string name="tile_voice_on">Voice ON</string>
+    <string name="tile_voice_off">Muted</string>
+    <string name="widget_description">See today\'s payments, replay the last alert, and toggle voice</string>
+    <string name="widget_today_label">Today Received</string>
+    <string name="widget_today_count">%1$d payments</string>
+    <string name="widget_replay_cd">Replay last payment</string>
+    <string name="widget_voice_toggle_cd">Toggle payment voice</string>
 </resources>

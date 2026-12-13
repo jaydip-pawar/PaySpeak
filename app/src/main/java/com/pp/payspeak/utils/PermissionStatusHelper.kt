@@ -2,11 +2,11 @@ package com.pp.payspeak.utils
 
 import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.PermissionChecker
 
 /**
  * Single source of truth for PaySpeak permission checks across Activities, Fragments, and Workers.
@@ -19,14 +19,14 @@ object PermissionStatusHelper {
     fun isPostNotificationsGranted(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                PermissionChecker.PERMISSION_GRANTED
+                PackageManager.PERMISSION_GRANTED
         } else {
             true
         }
 
     fun isSmsGranted(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) ==
-            PermissionChecker.PERMISSION_GRANTED
+            PackageManager.PERMISSION_GRANTED
 
     fun isBatteryOptimizationDisabled(context: Context): Boolean {
         val pm = context.getSystemService(PowerManager::class.java)
@@ -43,6 +43,7 @@ object PermissionStatusHelper {
             true
         }
         return isNotificationListenerGranted(context) &&
+            isPostNotificationsGranted(context) &&
             isBatteryOptimizationDisabled(context) &&
             oemGranted
     }

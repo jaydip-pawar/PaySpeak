@@ -73,6 +73,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private val manifestOverrides = HashMap<String, RemoteArtifactManifestEntry>()
     private val pauseFlags = ConcurrentHashMap<String, AtomicBoolean>()
     private val activeDownloads = ConcurrentHashMap<String, Boolean>()
+    private val activeConnections = ConcurrentHashMap<String, HttpURLConnection>()
 
     /**
      * Launches a download on a process-wide scope so navigating between Activities/Tabs
@@ -139,6 +140,9 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
      */
     fun pauseDownload(artifactId: String) {
         pauseFlags.computeIfAbsent(artifactId) { AtomicBoolean(false) }.set(true)
+        activeConnections.remove(artifactId)?.let { conn ->
+            downloadScope.launch { runCatching { conn.disconnect() } }
+        }
         val current = stateFlowFor(artifactId).value
         if (current is ModelInstallState.Downloading) {
             updateState(artifactId, ModelInstallState.Paused(current.progressPercent))
@@ -255,12 +259,12 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
         val previousPct = (stateFlowFor(artifactId).value as? ModelInstallState.Paused)?.progressPercent ?: 0
         updateState(artifactId, ModelInstallState.Downloading(previousPct))
+        var lastReportedPct = previousPct
 
         return try {
             stagingDir.mkdirs()
 
             val fileCount = artifact.directFiles.size
-            var lastReportedPct = previousPct
             for ((index, spec) in artifact.directFiles.withIndex()) {
                 if (pauseFlag.get()) {
                     updateState(artifactId, ModelInstallState.Paused(lastReportedPct))
@@ -292,6 +296,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                     readTimeout = 45_000,
                     rangeStartBytes = existingBytes
                 )
+                activeConnections[artifactId] = conn
                 try {
                     val code = conn.responseCode
                     val isPartialResume = code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L
@@ -334,6 +339,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                         }
                     }
                 } finally {
+                    activeConnections.remove(artifactId, conn)
                     conn.disconnect()
                 }
 
@@ -367,7 +373,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             true
         } catch (e: Exception) {
             if (pauseFlag.get()) {
-                updateState(artifactId, ModelInstallState.Paused(previousPct))
+                updateState(artifactId, ModelInstallState.Paused(lastReportedPct))
             } else {
                 DebugLogger.logError(TAG, "Direct download failed for $artifactId", e)
                 updateState(artifactId, ModelInstallState.Failed)
@@ -407,6 +413,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                 readTimeout = 30_000,
                 rangeStartBytes = existingBytes
             )
+            activeConnections[artifactId] = conn
             try {
                 val code = conn.responseCode
                 val isPartialResume = code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L
@@ -444,6 +451,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                     }
                 }
             } finally {
+                activeConnections.remove(artifactId, conn)
                 conn.disconnect()
             }
 
@@ -459,7 +467,12 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             }
 
             stagingDir.mkdirs()
-            extractZipSafely(partFile, stagingDir)
+            try {
+                extractZipSafely(partFile, stagingDir)
+            } catch (zipErr: Exception) {
+                partFile.delete()
+                throw zipErr
+            }
             partFile.delete()
 
             if (!hasAllRequiredFiles(stagingDir, artifact.requiredFiles)) {
@@ -476,7 +489,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             if (pauseFlag.get()) {
                 updateState(artifactId, ModelInstallState.Paused(lastReportedPct))
             } else {
-                partFile.delete()
+                // Preserve `.part` file on transient network errors so next retry resumes via HTTP 206 Range!
                 stagingDir.deleteRecursively()
                 DebugLogger.logError(TAG, "Download failed for $artifactId", e)
                 updateState(artifactId, ModelInstallState.Failed)

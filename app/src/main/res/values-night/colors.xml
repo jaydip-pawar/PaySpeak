@@ -87,6 +87,7 @@
     <color name="ps_pro_gold_bg">#33270F</color>
     <color name="ps_pro_gold_text">#FDE293</color>
     <color name="ps_warn_amber">#FDD663</color>
+    <color name="ps_warn_amber_on_badge">#1A1404</color>
     <color name="ps_warn_amber_bg">#33270F</color>
 
     <!-- Analytics Series (Dark OLED) -->

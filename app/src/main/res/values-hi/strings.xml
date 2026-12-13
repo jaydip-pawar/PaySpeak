@@ -243,7 +243,7 @@
     <string name="pro_restore">रीस्टोर</string>
     <string name="pro_headline">PaySpeak Pro में अपग्रेड करें</string>
     <string name="pro_subtitle">अपने फोन को पूरा स्मार्ट बिज़नेस साउंडबॉक्स बनाएँ।</string>
-    <string name="pro_benefit_1">सभी 7 भारतीय स्टूडियो आवाज़ें और कस्टम टोन</string>
+    <string name="pro_benefit_1">स्टूडियो HD पुरुष और महिला आवाज़ें + लाउड साउंडबॉक्स मोड</string>
     <string name="pro_benefit_2">मासिक और वार्षिक आय-व्यय ग्राफ़ और चार्ट</string>
     <string name="pro_benefit_3">एक टैप में CSV और WhatsApp बिज़नेस स्टेटमेंट</string>
     <string name="pro_benefit_4">दुकान के लिए स्मार्ट शांत समय शेड्यूल</string>
@@ -433,4 +433,31 @@
     <string name="perm_guide_battery_step2">बैटरी (Battery) विकल्प पर टैप करें</string>
     <string name="perm_guide_battery_step3">बिना रोक-टोक (Unrestricted) चुनें और वापस आएँ</string>
     <string name="perm_guide_battery_spoken">स्क्रीन बंद होने पर भी आवाज़ चालू रखने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ, बैटरी में जाकर अनरिस्ट्रिक्टेड चुनें और वापस आएँ।</string>
+
+    <!-- App Notifications Card & Expandable Voice Groups -->
+    <string name="setup_post_notif_title">ऐप नोटिफिकेशन</string>
+    <string name="setup_post_notif_desc">मुफ़्त साउंडबॉक्स समय खत्म होने से पहले समय पर याद दिलाने के लिए चालू करें।</string>
+    <string name="voice_group_pack_count">%1$d आवाज़ पैक · देखने के लिए टैप करें</string>
+    <string name="voice_pack_variant_standard_en">स्टूडियो आवाज़ें (10 स्पीकर)</string>
+    <string name="voice_pack_variant_indian_en">भारतीय स्टूडियो HD</string>
+    <string name="voice_pack_variant_female_hd">महिला स्टूडियो HD</string>
+    <string name="voice_pack_variant_male_hd">पुरुष स्टूडियो HD</string>
+
+    <!-- Merchant Quick Actions, Volume Boost, Tile, Widget & Terms -->
+    <string name="privacy_open_terms">सेवा की शर्तें देखें</string>
+    <string name="activity_next_period_cd">अगली अवधि</string>
+    <string name="home_low_volume_warn">फ़ोन की आवाज़ कम है · बढ़ाने के लिए दबाएँ</string>
+    <string name="home_volume_boosted_toast">साफ़ अलर्ट के लिए आवाज़ बढ़ाई गई</string>
+    <string name="home_quick_repeat_last">पिछला सुनें</string>
+    <string name="home_quick_repeat_amount">%1$s दोहराएँ</string>
+    <string name="home_quick_today_total">आज का कुल</string>
+    <string name="home_quick_no_payments">अभी तक कोई पेमेंट दर्ज नहीं</string>
+    <string name="tile_voice_label">पेस्पीक आवाज़</string>
+    <string name="tile_voice_on">आवाज़ चालू</string>
+    <string name="tile_voice_off">म्यूट है</string>
+    <string name="widget_description">आज के पेमेंट देखें, पिछला अलर्ट सुनें और आवाज़ चालू/बंद करें</string>
+    <string name="widget_today_label">आज प्राप्त</string>
+    <string name="widget_today_count">%1$d पेमेंट</string>
+    <string name="widget_replay_cd">पिछला पेमेंट फिर सुनें</string>
+    <string name="widget_voice_toggle_cd">पेमेंट आवाज़ बदलें</string>
 </resources>

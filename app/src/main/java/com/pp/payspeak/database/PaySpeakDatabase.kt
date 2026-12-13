@@ -34,6 +34,43 @@ interface AnnouncedPaymentDao {
     @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 ORDER BY timestamp DESC LIMIT 1")
     fun observeLastPayment(): Flow<AnnouncedPayment?>
 
+    @Query("SELECT * FROM announced_payments WHERE reportedFalse = 0 ORDER BY timestamp DESC LIMIT 1")
+    suspend fun getLastPaymentSnapshot(): AnnouncedPayment?
+
+    @Query(
+        "SELECT * FROM announced_payments WHERE reportedFalse = 0 AND amount = :amount " +
+            "AND transactionType = :txnType AND source = 'SMS' AND timestamp >= :sinceMs " +
+            "ORDER BY timestamp DESC LIMIT 1"
+    )
+    suspend fun findRecentSmsForUpgrade(amount: Long, txnType: String, sinceMs: Long): AnnouncedPayment?
+
+    @Query(
+        "UPDATE announced_payments SET appName = :appName, sender = :sender, rawText = :rawText, " +
+            "source = 'NOTIFICATION', sourceIdentifier = :sourceIdentifier, sourcePackage = :sourcePackage, " +
+            "confidence = :confidence WHERE id = :id"
+    )
+    suspend fun upgradeSmsToNotification(
+        id: Long,
+        appName: String,
+        sender: String,
+        rawText: String,
+        sourceIdentifier: String,
+        sourcePackage: String,
+        confidence: Float
+    )
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    suspend fun getTodayCreditTotalPaiseSnapshot(startOfDayMs: Long): Long
+
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    suspend fun getTodayCreditCountSnapshot(startOfDayMs: Long): Int
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    suspend fun getTodayDebitTotalPaiseSnapshot(startOfDayMs: Long): Long
+
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    suspend fun getTodayDebitCountSnapshot(startOfDayMs: Long): Int
+
     @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
     fun observeTodayTotalPaise(startOfDayMs: Long): Flow<Long>
 

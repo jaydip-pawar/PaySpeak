@@ -82,8 +82,7 @@ function suggestIntent(reportType, subReason) {
 async function verifyAdmin(request, env) {
   const expected = env.ADMIN_API_KEY;
   if (!expected) return false;
-  const url = new URL(request.url);
-  const provided = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
+  const provided = request.headers.get("X-Admin-Key") || "";
   if (!provided) return false;
   const enc = new TextEncoder();
   const [h1, h2] = await Promise.all([
@@ -179,7 +178,19 @@ async function handleFeedbackPost(request, env) {
   if (contentLen > 32768) {
     return Response.json({ error: "Payload too large" }, { status: 413 });
   }
-  const body = await request.json();
+  const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).byteLength > 32768) {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
+  }
+  let body;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  if (!body || typeof body !== "object") {
+    return Response.json({ error: "Invalid payload" }, { status: 400 });
+  }
   const reportType = String(body.report_type || "");
   if (reportType !== "FALSE_POSITIVE" && reportType !== "FALSE_NEGATIVE") {
     return Response.json({ error: "Invalid report_type" }, { status: 400 });
@@ -197,7 +208,7 @@ async function handleFeedbackPost(request, env) {
   const installId = String(body.install_id || "").slice(0, 64);
   const detectedPaise = Math.max(0, Number.parseInt(String(body.detected_amount_paise || 0), 10) || 0);
   const expectedPaise = Math.max(0, Number.parseInt(String(body.expected_amount_paise || 0), 10) || 0);
-  const expectedSender = String(body.expected_sender || "").trim().slice(0, 60);
+  const expectedSender = scrubText(body.expected_sender).slice(0, 60);
   const modelVersion = String(body.model_version || "unknown").slice(0, 32);
   const fp = await structuralFingerprint(reportType, source, cleanedText);
   const now = Date.now();
@@ -231,34 +242,60 @@ async function handleFeedbackPost(request, env) {
     expectedPaise > 0 ? (expectedPaise / 100).toFixed(2).replace(/\.?0+$/, "") : "";
   const installsJson = JSON.stringify(installId ? [installId] : []);
 
-  const inserted = await env.FEEDBACK_DB.prepare(
-    `INSERT INTO feedback_reports (
-      fingerprint, report_type, sub_reason, source, source_identifier, app_name,
-      message_text, detected_amount_paise, expected_amount_paise, expected_sender,
-      model_version, occurrence_count, unique_installs_json, status,
-      target_intent, target_amount_str, target_sender_str, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'PENDING', ?, ?, ?, ?, ?)`
-  )
-    .bind(
-      fp,
-      reportType,
-      subReason,
-      source,
-      sourceIdentifier,
-      appName,
-      cleanedText,
-      detectedPaise,
-      expectedPaise,
-      expectedSender,
-      modelVersion,
-      installsJson,
-      suggested,
-      expectedAmtStr,
-      expectedSender,
-      now,
-      now
+  let inserted;
+  try {
+    inserted = await env.FEEDBACK_DB.prepare(
+      `INSERT INTO feedback_reports (
+        fingerprint, report_type, sub_reason, source, source_identifier, app_name,
+        message_text, detected_amount_paise, expected_amount_paise, expected_sender,
+        model_version, occurrence_count, unique_installs_json, status,
+        target_intent, target_amount_str, target_sender_str, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'PENDING', ?, ?, ?, ?, ?)`
     )
-    .run();
+      .bind(
+        fp,
+        reportType,
+        subReason,
+        source,
+        sourceIdentifier,
+        appName,
+        cleanedText,
+        detectedPaise,
+        expectedPaise,
+        expectedSender,
+        modelVersion,
+        installsJson,
+        suggested,
+        expectedAmtStr,
+        expectedSender,
+        now,
+        now
+      )
+      .run();
+  } catch (insertErr) {
+    // Handle concurrent first-time identical fingerprint collision cleanly
+    const raceRow = await env.FEEDBACK_DB.prepare(
+      "SELECT id, occurrence_count, unique_installs_json, status FROM feedback_reports WHERE fingerprint = ?"
+    )
+      .bind(fp)
+      .first();
+    if (!raceRow) throw insertErr;
+    const installs = new Set(JSON.parse(raceRow.unique_installs_json || "[]"));
+    if (installId) installs.add(installId);
+    const newCount = Number(raceRow.occurrence_count || 1) + 1;
+    await env.FEEDBACK_DB.prepare(
+      "UPDATE feedback_reports SET occurrence_count = ?, unique_installs_json = ?, updated_at = ? WHERE id = ?"
+    )
+      .bind(newCount, JSON.stringify([...installs].sort()), now, raceRow.id)
+      .run();
+    return Response.json({
+      ok: true,
+      id: raceRow.id,
+      deduplicated: true,
+      occurrence_count: newCount,
+      status: raceRow.status,
+    });
+  }
 
   return Response.json({
     ok: true,
@@ -296,6 +333,14 @@ input,select{padding:6px 8px;border:1px solid #c6c6cd;border-radius:6px;margin-r
 <div id="reports"></div>
 <script>
 const H = () => ({'Content-Type':'application/json','X-Admin-Key':document.getElementById('key').value});
+function esc(v){
+  return String(v==null?'':v)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
 async function refreshAll(){
   const [repRes, manRes] = await Promise.all([
     fetch('/admin/reports',{headers:H()}), fetch('/models/manifest.json')
@@ -304,24 +349,28 @@ async function refreshAll(){
   const rep = await repRes.json();
   const man = manRes.ok ? await manRes.json() : {artifacts:{}};
   const arts = Object.entries(man.artifacts || {});
-  document.getElementById('status').innerText = 'Live OTA artifacts: ' + arts.length + ' | Total feedback reports: ' + rep.reports.length;
+  document.getElementById('status').innerText = 'Live OTA artifacts: ' + arts.length + ' | Total feedback reports: ' + (rep.reports||[]).length;
   document.getElementById('manifest').innerHTML = arts.map(([id,a]) =>
-    '<div class="card"><strong>'+id+'</strong> <span class="badge">'+a.version+'</span> · '+(a.sizeBytes/1048576).toFixed(2)+' MB · <code>'+a.url+'</code></div>'
+    '<div class="card"><strong>'+esc(id)+'</strong> <span class="badge">'+esc(a.version)+'</span> · '+(Number(a.sizeBytes||0)/1048576).toFixed(2)+' MB · <code>'+esc(a.url)+'</code></div>'
   ).join('') || '<div class="card">No OTA manifest uploaded yet.</div>';
-  document.getElementById('reports').innerHTML = (rep.reports||[]).map(r => \`
+  document.getElementById('reports').innerHTML = (rep.reports||[]).map(r => {
+    const rid = Number.parseInt(String(r.id), 10) || 0;
+    const occ = Number.parseInt(String(r.occurrence_count || 1), 10) || 1;
+    return \`
     <div class="card">
-      <div><strong>#\${r.id}</strong> <span class="badge">\${r.status}</span> <strong>\${r.report_type}</strong> (\${r.sub_reason}) · \${r.source} · \${r.app_name} · Seen \${r.occurrence_count}x</div>
-      <pre>\${String(r.message_text||'').replace(/</g,'&lt;')}</pre>
+      <div><strong>#\${rid}</strong> <span class="badge">\${esc(r.status)}</span> <strong>\${esc(r.report_type)}</strong> (\${esc(r.sub_reason)}) · \${esc(r.source)} · \${esc(r.app_name)} · Seen \${occ}x</div>
+      <pre>\${esc(r.message_text)}</pre>
       <div class="row">
-        <select id="intent_\${r.id}">
+        <select id="intent_\${rid}">
           \${['GENUINE_CREDIT','DEBIT','COLLECT_REQUEST','OTP_OR_INFO','SPAM_OR_PROMO'].map(i=>\`<option value="\${i}" \${r.target_intent===i?'selected':''}>\${i}</option>\`).join('')}
         </select>
-        <input id="amt_\${r.id}" placeholder="Amount (e.g. 500)" value="\${r.target_amount_str||''}">
-        <input id="snd_\${r.id}" placeholder="Sender (optional)" value="\${r.target_sender_str||''}">
-        <button class="primary" onclick="approve(\${r.id})">Approve</button>
-        <button class="danger" onclick="reject(\${r.id})">Reject</button>
+        <input id="amt_\${rid}" placeholder="Amount (e.g. 500)" value="\${esc(r.target_amount_str)}">
+        <input id="snd_\${rid}" placeholder="Sender (optional)" value="\${esc(r.target_sender_str)}">
+        <button class="primary" onclick="approve(\${rid})">Approve</button>
+        <button class="danger" onclick="reject(\${rid})">Reject</button>
       </div>
-    </div>\`).join('') || '<div class="card">No reports submitted yet.</div>';
+    </div>\`;
+  }).join('') || '<div class="card">No reports submitted yet.</div>';
 }
 async function approve(id){
   await fetch('/admin/reports/'+id+'/approve',{method:'POST',headers:H(),body:JSON.stringify({
@@ -435,8 +484,13 @@ export default {
         const approveMatch = path.match(/^\/admin\/reports\/(\d+)\/approve$/);
         if (request.method === "POST" && approveMatch) {
           const id = Number.parseInt(approveMatch[1], 10);
-          const body = await request.json();
-          const intent = String(body.target_intent || "").toUpperCase().trim();
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return Response.json({ error: "Invalid JSON" }, { status: 400 });
+          }
+          const intent = String(body?.target_intent || "").toUpperCase().trim();
           if (!VALID_INTENTS.has(intent)) {
             return Response.json({ error: "Invalid target_intent" }, { status: 400 });
           }

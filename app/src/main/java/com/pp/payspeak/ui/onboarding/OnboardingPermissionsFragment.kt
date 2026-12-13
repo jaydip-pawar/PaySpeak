@@ -2,7 +2,6 @@ package com.pp.payspeak.ui.onboarding
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +20,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
+import com.pp.payspeak.ui.OnboardingActivity
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
@@ -33,24 +33,30 @@ class OnboardingPermissionsFragment : Fragment() {
     private lateinit var llContainer: LinearLayout
     private lateinit var tvProgressPill: TextView
     private lateinit var cardNotif: MaterialCardView
+    private lateinit var cardPostNotif: MaterialCardView
     private lateinit var cardBg: MaterialCardView
     private lateinit var cardSms: MaterialCardView
     private lateinit var llBodyNotif: View
+    private lateinit var llBodyPostNotif: View
     private lateinit var llBodyBg: View
     private lateinit var llBodySms: View
     private lateinit var ivCheckNotif: ImageView
+    private lateinit var ivCheckPostNotif: ImageView
     private lateinit var ivCheckBg: ImageView
     private lateinit var ivCheckSms: ImageView
     private lateinit var tvBadgeNotif: View
+    private lateinit var tvBadgePostNotif: View
     private lateinit var tvBadgeBg: View
     private lateinit var tvBadgeSms: View
     private lateinit var btnAllowAutostart: MaterialButton
 
     private lateinit var prefs: PreferenceManager
     private var pendingOemAck = false
-    private var askedPostNotifications = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
+
+    private val requiresPostNotifCard: Boolean
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     private val smsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -96,30 +102,52 @@ class OnboardingPermissionsFragment : Fragment() {
         llContainer = view.findViewById(R.id.llOnboardPermContainer)
         tvProgressPill = view.findViewById(R.id.tvPermProgressPill)
         cardNotif = view.findViewById(R.id.cardPermNotif)
+        cardPostNotif = view.findViewById(R.id.cardPermPostNotif)
         cardBg = view.findViewById(R.id.cardPermBg)
         cardSms = view.findViewById(R.id.cardPermSms)
         llBodyNotif = view.findViewById(R.id.llBodyNotif)
+        llBodyPostNotif = view.findViewById(R.id.llBodyPostNotif)
         llBodyBg = view.findViewById(R.id.llBodyBg)
         llBodySms = view.findViewById(R.id.llBodySms)
         ivCheckNotif = view.findViewById(R.id.ivCheckNotif)
+        ivCheckPostNotif = view.findViewById(R.id.ivCheckPostNotif)
         ivCheckBg = view.findViewById(R.id.ivCheckBg)
         ivCheckSms = view.findViewById(R.id.ivCheckSms)
         tvBadgeNotif = view.findViewById(R.id.tvBadgeNotif)
+        tvBadgePostNotif = view.findViewById(R.id.tvBadgePostNotif)
         tvBadgeBg = view.findViewById(R.id.tvBadgeBg)
         tvBadgeSms = view.findViewById(R.id.tvBadgeSms)
         btnAllowAutostart = view.findViewById(R.id.btnAllowAutostart)
 
         val btnNotif = view.findViewById<MaterialButton>(R.id.btnAllowNotif)
+        val btnPostNotif = view.findViewById<MaterialButton>(R.id.btnAllowPostNotif)
         val btnBg = view.findViewById<MaterialButton>(R.id.btnAllowBg)
         val btnSms = view.findViewById<MaterialButton>(R.id.btnAllowSms)
 
-        listOf(btnNotif, btnBg, btnAllowAutostart, btnSms).forEach { it.applySpringPress() }
+        listOf(btnNotif, btnPostNotif, btnBg, btnAllowAutostart, btnSms).forEach { it.applySpringPress() }
+
+        cardPostNotif.visibility = if (requiresPostNotifCard) View.VISIBLE else View.GONE
 
         btnNotif.setOnClickListener {
             PermissionGuideBottomSheet.show(
                 context = requireContext(),
                 type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
             )
+        }
+
+        btnPostNotif.setOnClickListener {
+            val act = activity ?: return@setOnClickListener
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (PermissionGuideBottomSheet.isPermanentlyDenied(act, Manifest.permission.POST_NOTIFICATIONS, prefs)) {
+                    PermissionGuideBottomSheet.show(
+                        context = act,
+                        type = PermissionGuideBottomSheet.BlockedPermissionType.POST_NOTIFICATIONS
+                    )
+                } else {
+                    postNotifPromptStartMs = SystemClock.elapsedRealtime()
+                    postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
         }
 
         btnBg.setOnClickListener {
@@ -165,6 +193,7 @@ class OnboardingPermissionsFragment : Fragment() {
         }
 
         cardNotif.setOnClickListener { toggleBody(llBodyNotif) }
+        cardPostNotif.setOnClickListener { toggleBody(llBodyPostNotif) }
         cardBg.setOnClickListener { toggleBody(llBodyBg) }
         cardSms.setOnClickListener { toggleBody(llBodySms) }
 
@@ -177,25 +206,7 @@ class OnboardingPermissionsFragment : Fragment() {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(requireContext())
         }
-        requestPostNotificationsIfNeeded()
         refreshStates()
-    }
-
-    private fun requestPostNotificationsIfNeeded() {
-        if (askedPostNotifications || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val act = activity ?: return
-        if (!PermissionStatusHelper.isNotificationListenerGranted(act)) return
-        val granted = ContextCompat.checkSelfPermission(
-            act,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-        if (granted) return
-        if (PermissionGuideBottomSheet.isPermanentlyDenied(act, Manifest.permission.POST_NOTIFICATIONS, prefs)) {
-            return
-        }
-        askedPostNotifications = true
-        postNotifPromptStartMs = SystemClock.elapsedRealtime()
-        runCatching { postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
     }
 
     private fun toggleBody(target: View) {
@@ -206,6 +217,7 @@ class OnboardingPermissionsFragment : Fragment() {
     private fun refreshStates() {
         val ctx = requireContext()
         val notifOk = PermissionStatusHelper.isNotificationListenerGranted(ctx)
+        val postNotifOk = PermissionStatusHelper.isPostNotificationsGranted(ctx)
         val batteryOk = PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
         val oemRequired = OemAutoStartHelper.isRequired(ctx)
         val oemOk = !oemRequired || OemAutoStartHelper.isGranted(ctx)
@@ -214,13 +226,24 @@ class OnboardingPermissionsFragment : Fragment() {
 
         btnAllowAutostart.visibility = if (oemRequired && !oemOk) View.VISIBLE else View.GONE
 
-        val count = listOf(notifOk, bgOk, smsOk).count { it }
-        tvProgressPill.text = getString(R.string.onboard_perm_progress_pill, count, 3)
+        val states = if (requiresPostNotifCard) {
+            listOf(notifOk, postNotifOk, bgOk, smsOk)
+        } else {
+            listOf(notifOk, bgOk, smsOk)
+        }
+        val count = states.count { it }
+        tvProgressPill.text = getString(R.string.onboard_perm_progress_pill, count, states.size)
 
         TransitionManager.beginDelayedTransition(llContainer)
         styleCard(cardNotif, llBodyNotif, ivCheckNotif, tvBadgeNotif, granted = notifOk, autoExpand = !notifOk)
-        styleCard(cardBg, llBodyBg, ivCheckBg, tvBadgeBg, granted = bgOk, autoExpand = notifOk && !bgOk)
-        styleCard(cardSms, llBodySms, ivCheckSms, tvBadgeSms, granted = smsOk, autoExpand = notifOk && bgOk && !smsOk)
+        if (requiresPostNotifCard) {
+            styleCard(cardPostNotif, llBodyPostNotif, ivCheckPostNotif, tvBadgePostNotif, granted = postNotifOk, autoExpand = notifOk && !postNotifOk)
+        }
+        val beforeBgOk = notifOk && postNotifOk
+        styleCard(cardBg, llBodyBg, ivCheckBg, tvBadgeBg, granted = bgOk, autoExpand = beforeBgOk && !bgOk)
+        styleCard(cardSms, llBodySms, ivCheckSms, tvBadgeSms, granted = smsOk, autoExpand = beforeBgOk && bgOk && !smsOk)
+
+        (activity as? OnboardingActivity)?.refreshPermissionsButtonState()
     }
 
     private fun styleCard(

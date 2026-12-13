@@ -197,6 +197,106 @@
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <!-- Card 1B: App Notifications (Android 13+ POST_NOTIFICATIONS) -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cardPostNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_surface"
+                android:padding="@dimen/spacing_lg"
+                android:layout_marginBottom="@dimen/spacing_md"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:id="@+id/iconFramePostNotifications"
+                    android:layout_width="@dimen/icon_container_size"
+                    android:layout_height="@dimen/icon_container_size"
+                    android:background="@drawable/bg_icon_rounded_white"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:layout_width="@dimen/icon_size_medium"
+                        android:layout_height="@dimen/icon_size_medium"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_notifications_active"
+                        app:tint="@color/md_theme_secondary"
+                        android:contentDescription="@null" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvBadgePostNotifications"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_badge_recommended"
+                    android:textAllCaps="true"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.05"
+                    android:paddingHorizontal="@dimen/spacing_md"
+                    android:paddingVertical="@dimen/spacing_xs"
+                    android:background="@drawable/bg_badge_recommended"
+                    android:textColor="@color/md_theme_onSecondaryContainer"
+                    app:layout_constraintTop_toTopOf="@id/iconFramePostNotifications"
+                    app:layout_constraintBottom_toBottomOf="@id/iconFramePostNotifications"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <ImageView
+                    android:id="@+id/ivCheckPostNotifications"
+                    android:layout_width="@dimen/icon_size_medium"
+                    android:layout_height="@dimen/icon_size_medium"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="@color/md_theme_secondary"
+                    android:visibility="gone"
+                    android:contentDescription="@null"
+                    app:layout_constraintTop_toTopOf="@id/iconFramePostNotifications"
+                    app:layout_constraintBottom_toBottomOf="@id/iconFramePostNotifications"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <TextView
+                    android:id="@+id/tvTitlePostNotifications"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_post_notif_title"
+                    android:textAppearance="@style/TextAppearance.PaySpeak.LabelLarge"
+                    android:textSize="16sp"
+                    android:layout_marginStart="@dimen/spacing_md"
+                    app:layout_constraintStart_toEndOf="@id/iconFramePostNotifications"
+                    app:layout_constraintEnd_toStartOf="@id/tvBadgePostNotifications"
+                    app:layout_constraintTop_toTopOf="@id/iconFramePostNotifications"
+                    app:layout_constraintBottom_toBottomOf="@id/iconFramePostNotifications" />
+
+                <TextView
+                    android:id="@+id/tvDescPostNotifications"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/setup_post_notif_desc"
+                    android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
+                    android:visibility="gone"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    app:layout_constraintTop_toBottomOf="@id/tvTitlePostNotifications"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPostNotifications"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
+                    android:visibility="gone"
+                    android:text="@string/setup_btn_allow"
+                    android:textColor="@color/md_theme_onSecondary"
+                    android:textStyle="bold"
+                    android:textAllCaps="false"
+                    android:layout_marginTop="@dimen/spacing_lg"
+                    app:backgroundTint="@color/md_theme_secondary"
+                    app:cornerRadius="@dimen/radius_card"
+                    android:stateListAnimator="@null"
+                    app:layout_constraintTop_toBottomOf="@id/tvDescPostNotifications"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
             <!-- Card 2: SMS Access -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/cardSmsAccess"

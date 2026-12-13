@@ -243,7 +243,7 @@
     <string name="pro_restore">పునరుద్ధరించు</string>
     <string name="pro_headline">PaySpeak Pro కు అప్‌గ్రేడ్ చేయండి</string>
     <string name="pro_subtitle">మీ ఫోన్‌ను పూర్తి స్మార్ట్ బిజినెస్ సౌండ్‌బాక్స్‌గా మార్చండి.</string>
-    <string name="pro_benefit_1">అన్ని 7 భారతీయ స్టూడియో వాయిస్‌లు &amp; కస్టమ్ టోన్లు</string>
+    <string name="pro_benefit_1">స్టూడియో HD పురుష &amp; మహిళా వాయిస్‌లు + లౌడ్ సౌండ్‌బాక్స్ మోడ్</string>
     <string name="pro_benefit_2">నెలవారీ &amp; వార్షిక ఆదాయ-వ్యయ గ్రాఫ్‌లు &amp; చార్టులు</string>
     <string name="pro_benefit_3">ఒకే ట్యాప్ CSV &amp; WhatsApp స్టేట్‌మెంట్లు</string>
     <string name="pro_benefit_4">దుకాణం కోసం స్మార్ట్ నిశ్శబ్ద సమయం</string>
@@ -433,4 +433,31 @@
     <string name="perm_guide_battery_step2">బ్యాటరీ (Battery) ఎంపికపై నొక్కండి</string>
     <string name="perm_guide_battery_step3">నియంత్రణ లేదు (Unrestricted) ఎంచుకొని వెనక్కి రండి</string>
     <string name="perm_guide_battery_spoken">స్క్రీన్ ఆఫ్‌లో ఉన్నా వాయిస్ రావడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి, బ్యాటరీలో అన్‌రెస్ట్రిక్టెడ్ ఎంచుకొని వెనక్కి రండి.</string>
+
+    <!-- App Notifications Card & Expandable Voice Groups -->
+    <string name="setup_post_notif_title">యాప్ నోటిఫికేషన్లు</string>
+    <string name="setup_post_notif_desc">ఉచిత సౌండ్‌బాక్స్ సమయం ముగిసే ముందు గుర్తు చేయడానికి ఆన్ చేయండి.</string>
+    <string name="voice_group_pack_count">%1$d వాయిస్ ప్యాక్‌లు · చూడటానికి నొక్కండి</string>
+    <string name="voice_pack_variant_standard_en">స్టూడియో వాయిస్‌లు (10 స్పీకర్లు)</string>
+    <string name="voice_pack_variant_indian_en">ఇండియన్ స్టూడియో HD</string>
+    <string name="voice_pack_variant_female_hd">మహిళా స్టూడియో HD</string>
+    <string name="voice_pack_variant_male_hd">పురుష స్టూడియో HD</string>
+
+    <!-- Merchant Quick Actions, Volume Boost, Tile, Widget & Terms -->
+    <string name="privacy_open_terms">సేవా నిబంధనలు చూడండి</string>
+    <string name="activity_next_period_cd">తదుపరి వ్యవధి</string>
+    <string name="home_low_volume_warn">ఫోన్ వాల్యూమ్ తక్కువగా ఉంది · పెంచడానికి నొక్కండి</string>
+    <string name="home_volume_boosted_toast">స్పష్టమైన అలర్ట్‌ల కోసం వాల్యూమ్ పెంచబడింది</string>
+    <string name="home_quick_repeat_last">చివరిది వినండి</string>
+    <string name="home_quick_repeat_amount">%1$s మళ్లీ వినండి</string>
+    <string name="home_quick_today_total">ఈరోజు మొత్తం</string>
+    <string name="home_quick_no_payments">ఇంకా ఏ పేమెంట్ నమోదు కాలేదు</string>
+    <string name="tile_voice_label">పేస్పీక్ వాయిస్</string>
+    <string name="tile_voice_on">వాయిస్ ఆన్</string>
+    <string name="tile_voice_off">మ్యూట్‌లో ఉంది</string>
+    <string name="widget_description">ఈరోజు పేమెంట్లు చూడండి, చివరి అలర్ట్ వినండి మరియు వాయిస్ మార్చండి</string>
+    <string name="widget_today_label">ఈరోజు వచ్చినది</string>
+    <string name="widget_today_count">%1$d చెల్లింపులు</string>
+    <string name="widget_replay_cd">చివరి పేమెంట్ మళ్లీ వినండి</string>
+    <string name="widget_voice_toggle_cd">పేమెంట్ వాయిస్ మార్చండి</string>
 </resources>

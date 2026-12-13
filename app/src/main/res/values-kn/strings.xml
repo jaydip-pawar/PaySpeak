@@ -243,7 +243,7 @@
     <string name="pro_restore">ಮರುಸ್ಥಾಪಿಸಿ</string>
     <string name="pro_headline">PaySpeak Pro ಗೆ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ</string>
     <string name="pro_subtitle">ನಿಮ್ಮ ಫೋನ್ ಅನ್ನು ಪೂರ್ಣ ಸ್ಮಾರ್ಟ್ ಬಿಸಿನೆಸ್ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಮಾಡಿ.</string>
-    <string name="pro_benefit_1">ಎಲ್ಲಾ 7 ಭಾರತೀಯ ಸ್ಟುಡಿಯೋ ಧ್ವನಿಗಳು ಮತ್ತು ಕಸ್ಟಮ್ ಟೋನ್</string>
+    <string name="pro_benefit_1">ಸ್ಟುಡಿಯೋ HD ಪುರುಷ ಮತ್ತು ಮಹಿಳಾ ಧ್ವನಿಗಳು + ಲೌಡ್ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಮೋಡ್</string>
     <string name="pro_benefit_2">ತಿಂಗಳ ಮತ್ತು ವರ್ಷದ ಆದಾಯ-ಖರ್ಚು ಗ್ರಾಫ್ ಮತ್ತು ಚಾರ್ಟ್</string>
     <string name="pro_benefit_3">ಒಂದು ಟ್ಯಾಪ್ CSV ಮತ್ತು WhatsApp ಸ್ಟೇಟ್‌ಮೆಂಟ್</string>
     <string name="pro_benefit_4">ಅಂಗಡಿಗಾಗಿ ಸ್ಮಾರ್ಟ್ ನಿಶ್ಯಬ್ದ ಸಮಯ</string>
@@ -433,4 +433,31 @@
     <string name="perm_guide_battery_step2">ಬ್ಯಾಟರಿ (Battery) ಆಯ್ಕೆಯನ್ನು ಒತ್ತಿ</string>
     <string name="perm_guide_battery_step3">ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ (Unrestricted) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
     <string name="perm_guide_battery_spoken">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಧ್ವನಿ ಬರಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ಬ್ಯಾಟರಿ ತೆರೆದು ಅನ್‌ರೆಸ್ಟ್ರಿಕ್ಟೆಡ್ ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+
+    <!-- App Notifications Card & Expandable Voice Groups -->
+    <string name="setup_post_notif_title">ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್</string>
+    <string name="setup_post_notif_desc">ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಮಯ ಮುಗಿಯುವ ಮೊದಲು ನೆನಪಿಸಲು ಇದನ್ನು ಆನ್ ಮಾಡಿ.</string>
+    <string name="voice_group_pack_count">%1$d ಧ್ವನಿ ಪ್ಯಾಕ್‌ಗಳು · ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="voice_pack_variant_standard_en">ಸ್ಟುಡಿಯೋ ಧ್ವನಿಗಳು (10 ಸ್ಪೀಕರ್)</string>
+    <string name="voice_pack_variant_indian_en">ಭಾರತೀಯ ಸ್ಟುಡಿಯೋ HD</string>
+    <string name="voice_pack_variant_female_hd">ಮಹಿಳಾ ಸ್ಟುಡಿಯೋ HD</string>
+    <string name="voice_pack_variant_male_hd">ಪುರುಷ ಸ್ಟುಡಿಯೋ HD</string>
+
+    <!-- Merchant Quick Actions, Volume Boost, Tile, Widget & Terms -->
+    <string name="privacy_open_terms">ಸೇವಾ ನಿಯಮಗಳನ್ನು ನೋಡಿ</string>
+    <string name="activity_next_period_cd">ಮುಂದಿನ ಅವಧಿ</string>
+    <string name="home_low_volume_warn">ಫೋನ್ ಧ್ವನಿ ಕಡಿಮೆ ಇದೆ · ಹೆಚ್ಚಿಸಲು ಒತ್ತಿ</string>
+    <string name="home_volume_boosted_toast">ಸ್ಪಷ್ಟ ಧ್ವನಿಗಾಗಿ ವಾಲ್ಯೂಮ್ ಹೆಚ್ಚಿಸಲಾಗಿದೆ</string>
+    <string name="home_quick_repeat_last">ಕೊನೆಯದು ಕೇಳಿ</string>
+    <string name="home_quick_repeat_amount">%1$s ಮತ್ತೆ ಕೇಳಿ</string>
+    <string name="home_quick_today_total">ಇಂದಿನ ಒಟ್ಟು</string>
+    <string name="home_quick_no_payments">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲಾಗಿಲ್ಲ</string>
+    <string name="tile_voice_label">ಪೇಸ್ಪೀಕ್ ಧ್ವನಿ</string>
+    <string name="tile_voice_on">ಧ್ವನಿ ಆನ್</string>
+    <string name="tile_voice_off">ಮ್ಯೂಟ್ ಆಗಿದೆ</string>
+    <string name="widget_description">ಇಂದಿನ ಪಾವತಿ ನೋಡಿ, ಕೊನೆಯ ಅಲರ್ಟ್ ಕೇಳಿ ಮತ್ತು ಧ್ವನಿ ಬದಲಾಯಿಸಿ</string>
+    <string name="widget_today_label">ಇಂದು ಬಂದ ಹಣ</string>
+    <string name="widget_today_count">%1$d ಪಾವತಿಗಳು</string>
+    <string name="widget_replay_cd">ಕೊನೆಯ ಪಾವತಿ ಮತ್ತೆ ಕೇಳಿ</string>
+    <string name="widget_voice_toggle_cd">ಪಾವತಿ ಧ್ವನಿ ಬದಲಾಯಿಸಿ</string>
 </resources>

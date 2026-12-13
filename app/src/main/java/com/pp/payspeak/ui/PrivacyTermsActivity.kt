@@ -38,9 +38,10 @@ class PrivacyTermsActivity : AppCompatActivity() {
         }
         topBar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             background = null
-            layoutParams = LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams((48 * dp).toInt(), (48 * dp).toInt())
             setOnClickListener { finish() }
         })
         topBar.addView(TextView(this).apply {
@@ -92,6 +93,21 @@ class PrivacyTermsActivity : AppCompatActivity() {
             }
         }
         content.addView(btnWeb)
+
+        val btnTerms = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.privacy_open_terms)
+            isAllCaps = false
+            cornerRadius = (24 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (50 * dp).toInt()
+            ).apply { topMargin = (10 * dp).toInt() }
+            applySpringPress()
+            setOnClickListener {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.TERMS_URL))) }
+            }
+        }
+        content.addView(btnTerms)
 
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))

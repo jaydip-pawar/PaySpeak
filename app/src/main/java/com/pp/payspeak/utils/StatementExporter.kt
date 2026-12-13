@@ -91,10 +91,16 @@ object StatementExporter {
 
     private fun csvEscape(raw: String): String {
         val clean = raw.replace("\r", " ").replace("\n", " ").trim()
-        return if (',' in clean || '"' in clean) {
-            "\"${clean.replace("\"", "\"\"")}\""
+        // Neutralize spreadsheet formula injection (=, +, -, @, tab)
+        val safe = if (clean.isNotEmpty() && clean[0] in charArrayOf('=', '+', '-', '@', '\t')) {
+            "'$clean"
         } else {
             clean
+        }
+        return if (',' in safe || '"' in safe) {
+            "\"${safe.replace("\"", "\"\"")}\""
+        } else {
+            safe
         }
     }
 }

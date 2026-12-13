@@ -7,6 +7,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.pp.payspeak.core.pass.PassTimeManager
+import com.pp.payspeak.utils.FeatureFlags
+import com.pp.payspeak.utils.PreferenceManager
 import java.util.concurrent.TimeUnit
 
 /**
@@ -19,7 +21,9 @@ class PassExpiryWatchdogWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        PassTimeManager.getInstance(applicationContext).syncServerTime()
+        if (!FeatureFlags.hasProAccess(PreferenceManager(applicationContext))) {
+            PassTimeManager.getInstance(applicationContext).syncServerTime()
+        }
         PassExpiryNotificationHelper.refresh(applicationContext)
         return Result.success()
     }

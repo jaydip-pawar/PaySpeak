@@ -1,0 +1,17 @@
+# PaySpeak Production Monetization & Backend Configuration (copy values into local gradle.properties or CI secrets)
+# Never commit real production signing keys or ad keys to git!
+
+# 1. AppLovin MAX Mediation (Primary — mediates AppLovin + InMobi + Google AdMob in one waterfall)
+#    In AppLovin MAX Dashboard -> Ad Units -> Create Rewarded Ad Unit:
+#    - Enable InMobi (enter InMobi Account ID & Placement ID)
+#    - Enable Google Bidding / Google AdMob (enter AdMob App ID & Rewarded Unit ID)
+PAYSPEAK_APPLOVIN_SDK_KEY=
+PAYSPEAK_APPLOVIN_REWARDED_ID=
+
+# 2. Google AdMob (Required for both MAX Google Adapter & direct fill-rate fallback)
+#    Defaults to Google's official test IDs when left unset.
+PAYSPEAK_ADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713
+PAYSPEAK_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917
+
+# 3. Cloudflare Worker OTA & Time Server (already live)
+PAYSPEAK_API_URL=https://payspeak-api.payspeak-in.workers.dev

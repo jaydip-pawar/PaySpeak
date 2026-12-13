@@ -6,11 +6,13 @@
         <exclude domain="database" path="payspeak_database-wal" />
         <exclude domain="database" path="payspeak_database-shm" />
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
+        <exclude domain="file" path="payspeak_models" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="database" path="payspeak_database" />
         <exclude domain="database" path="payspeak_database-wal" />
         <exclude domain="database" path="payspeak_database-shm" />
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
+        <exclude domain="file" path="payspeak_models" />
     </device-transfer>
 </data-extraction-rules>

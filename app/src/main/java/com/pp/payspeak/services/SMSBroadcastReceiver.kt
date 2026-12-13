@@ -71,14 +71,16 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                             val processed = eventManager.procesPaymentEvent(event, currentLang)
                             if (processed != null) {
                                 val smsEvent = processed.copy(appName = PaymentApp.UNKNOWN)
+                                val eventId = "sms_${smsEvent.timestamp}_${smsEvent.amount}_${System.nanoTime()}"
+                                val utrs = PaymentEventManager.extractUtrsStatic(smsEvent.rawText)
                                 // Fast path: speak directly within goAsync() window; if cold-start
-                                // exceeds budget, hand off to Expedited WorkManager (Android 14-16 safe).
+                                // exceeds budget BEFORE speech even began, hand off to Expedited WorkManager.
                                 val completedInTime = withTimeoutOrNull(GO_ASYNC_SPEECH_BUDGET_MS) {
-                                    controller.announceAndAwait(smsEvent)
+                                    controller.announceAndAwait(smsEvent, eventId = eventId, explicitUtrs = utrs)
                                     true
                                 } ?: false
-                                if (!completedInTime) {
-                                    PaymentAnnouncementWorker.enqueue(appContext, smsEvent)
+                                if (!completedInTime && !controller.hasClaimedAnnouncement(eventId)) {
+                                    PaymentAnnouncementWorker.enqueue(appContext, smsEvent, eventId, utrs)
                                 }
                             } else {
                                 DebugLogger.logDuplicateDetected(event.amount, "sms")

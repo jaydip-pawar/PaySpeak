@@ -41,12 +41,23 @@ class OnboardingVideoFragment : Fragment() {
     }
 
     fun pauseVideoForVoiceHelp() {
-        videoCard?.pausePlayback()
+        videoCard?.pausePlaybackForLifecycle()
+    }
+
+    fun resumeVideoIfVisible() {
+        if (isResumed) {
+            videoCard?.resumePlaybackIfNotUserPaused()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        videoCard?.resumePlaybackIfNotUserPaused()
     }
 
     override fun onPause() {
         super.onPause()
-        videoCard?.pausePlayback()
+        videoCard?.pausePlaybackForLifecycle()
     }
 
     override fun onDestroyView() {
