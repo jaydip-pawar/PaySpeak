@@ -9,17 +9,35 @@ import org.junit.Test
 class VoiceStreamingAndOemGuardTest {
 
     @Test
-    fun splitIntoChunksCreatesFastShortOpeningChunkForMarathiVitsGuidance() {
+    fun splitIntoChunksNeverIsolatesShortExclamationLikeAbhinandan() {
+        val marathiCongrats = "अभिनंदन! अजून 2 व्हिडिओ जाहिराती पहा आणि 7 दिवस मोफत मिळवा."
+        // Medium phrases <= 72 chars stay 1 single fluent chunk with zero awkward pause after "अभिनंदन!"
+        val chunks = PhoneticG2p.splitIntoChunks(
+            text = marathiCongrats,
+            maxChars = 72,
+            firstChunkMaxChars = 64,
+            minChunkChars = 28
+        )
+        assertEquals("Short congratulations must stay 1 fluent chunk, got $chunks", 1, chunks.size)
+        assertEquals(marathiCongrats, chunks.first())
+    }
+
+    @Test
+    fun splitIntoChunksCreatesBalancedChunksForLongMarathiVitsGuidance() {
         val marathiGuide =
             "पेमेंटचा आवाज ऐकण्यासाठी, खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या."
         val chunks = PhoneticG2p.splitIntoChunks(
             text = marathiGuide,
-            maxChars = 56,
-            firstChunkMaxChars = 42
+            maxChars = 72,
+            firstChunkMaxChars = 64,
+            minChunkChars = 28
         )
-        assertTrue("Expected multi-chunk streaming split, got $chunks", chunks.size >= 3)
-        assertTrue("First chunk must be <= 42 chars for ~1s VITS latency, got ${chunks.first().length}: ${chunks.first()}", chunks.first().length <= 42)
-        assertTrue("Subsequent chunks must stay <= 56 chars, got $chunks", chunks.drop(1).all { it.length <= 56 })
+        assertTrue("Expected balanced multi-chunk split, got $chunks", chunks.size in 2..3)
+        assertTrue(
+            "Opening chunk must be substantial (>= 28 chars) so its audio masks chunk 1 synthesis, got ${chunks.first().length}: ${chunks.first()}",
+            chunks.first().length in 28..64
+        )
+        assertTrue("Subsequent chunks must stay reasonably bounded, got $chunks", chunks.drop(1).all { it.length <= 90 })
     }
 
     @Test

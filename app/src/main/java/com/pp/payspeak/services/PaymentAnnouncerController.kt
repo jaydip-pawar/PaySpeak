@@ -582,58 +582,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun speakAdDotProgress(dotsCompleted: Int, daysAdded: Int, isFirstBonus: Boolean) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
-            val lang = languageManager.getCurrentLanguage()
-            val targetDays = if (isFirstBonus) 7 else 1
-            val phrase = if (daysAdded > 0) {
-                when (lang) {
-                    Language.HINDI ->
-                        if (daysAdded == 7) "बधाई हो! आपको 7 दिन बिल्कुल मुफ़्त मिल गए हैं।"
-                        else "बधाई हो! आपका 1 पूरा दिन मुफ़्त जुड़ गया है।"
-                    Language.MARATHI ->
-                        if (daysAdded == 7) "अभिनंदन! तुम्हाला 7 दिवस पूर्णपणे मोफत मिळाले आहेत."
-                        else "अभिनंदन! तुमचा 1 पूर्ण दिवस मोफत जोडला गेला आहे."
-                    Language.GUJARATI ->
-                        if (daysAdded == 7) "અભિનંદન! તમને 7 દિવસ બિલકુલ મફત મળી ગયા છે."
-                        else "અભિનંદન! તમારો 1 આખો દિવસ મફત ઉમેરાઈ ગયો છે."
-                    Language.BENGALI ->
-                        if (daysAdded == 7) "অভিনন্দন! আপনি 7 দিন একদম ফ্রি পেয়ে গেছেন।"
-                        else "অভিনন্দন! আপনার 1 পুরো দিন ফ্রি যোগ হয়েছে।"
-                    Language.KANNADA ->
-                        if (daysAdded == 7) "ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ 7 ದಿನಗಳು ಸಂಪೂರ್ಣ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿವೆ."
-                        else "ಅಭಿನಂದನೆಗಳು! ನಿಮ್ಮ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ."
-                    Language.TELUGU ->
-                        if (daysAdded == 7) "అభినందనలు! మీకు 7 రోజులు పూర్తిగా ఉచితంగా వచ్చాయి."
-                        else "అభినందనలు! మీ 1 పూర్తి రోజు ఉచితంగా జోడించబడింది."
-                    else ->
-                        if (daysAdded == 7) "Congratulations! You have unlocked 7 full days free!"
-                        else "Congratulations! 1 full free day has been added!"
-                }
-            } else {
-                val left = (3 - dotsCompleted).coerceIn(1, 2)
-                when (lang) {
-                    Language.HINDI ->
-                        if (left == 2) "बधाई हो! 2 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
-                        else "बधाई हो! बस 1 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
-                    Language.MARATHI ->
-                        if (left == 2) "अभिनंदन! अजून 2 व्हिडिओ जाहिराती पहा आणि $targetDays दिवस मोफत मिळवा."
-                        else "अभिनंदन! फक्त 1 व्हिडिओ जाहिरात पहा आणि $targetDays दिवस मोफत मिळवा."
-                    Language.GUJARATI ->
-                        if (left == 2) "અભિનંદન! વધુ 2 વીડિયો જાહેરાતો જુઓ અને $targetDays દિવસ મફત મેળવો."
-                        else "અભિનંદન! ફક્ત 1 વીડિયો જાહેરાત જુઓ અને $targetDays દિવસ મફત મેળવો."
-                    Language.BENGALI ->
-                        if (left == 2) "অভিনন্দন! আরও 2টি ভিডিও বিজ্ঞাপন দেখুন আর $targetDays দিন ফ্রি পান।"
-                        else "অভিনন্দন! আর মাত্র 1টি ভিডিও বিজ্ঞাপন দেখুন আর $targetDays দিন ফ্রি পান।"
-                    Language.KANNADA ->
-                        if (left == 2) "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 2 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-                        else "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-                    Language.TELUGU ->
-                        if (left == 2) "అభినందనలు! మరో 2 వీడియో ప్రకటనలు చూసి $targetDays రోజులు ఉచితంగా పొందండి."
-                        else "అభినందనలు! ఇంకో 1 వీడియో ప్రకటన చూసి $targetDays రోజులు ఉచితంగా పొందండి."
-                    else ->
-                        if (left == 2) "Congratulations! Watch 2 more video advertisements to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
-                        else "Congratulations! Watch 1 more video advertisement to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
-                }
-            }
+            val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
+            val phrase = buildAdDotPhrase(lang, dotsCompleted, daysAdded, isFirstBonus)
             val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = phrase,
@@ -645,6 +595,87 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 interruptPrevious = true,
                 isPreview = true
             )
+        }
+    }
+
+    /**
+     * Quietly pre-synthesizes the next expected ad-reward voice phrase while the video ad plays,
+     * so congratulations play instantaneously (0ms wait, 100% fluent) when the ad closes.
+     */
+    fun preWarmNextAdDotProgress(currentDotsCompleted: Int, isFirstBonus: Boolean) {
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines()
+            val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
+            val nextDots = (currentDotsCompleted + 1).coerceIn(1, 3)
+            val daysAdded = if (nextDots >= 3) (if (isFirstBonus) 7 else 1) else 0
+            val phrase = buildAdDotPhrase(lang, nextDots, daysAdded, isFirstBonus)
+            val effectivePack = resolveAllowedPackId(lang.code)
+            speechEngine.preWarmPhrase(
+                text = phrase,
+                languageCode = lang.code,
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle()
+            )
+        }
+    }
+
+    private fun buildAdDotPhrase(
+        lang: Language,
+        dotsCompleted: Int,
+        daysAdded: Int,
+        isFirstBonus: Boolean
+    ): String {
+        val targetDays = if (isFirstBonus) 7 else 1
+        return if (daysAdded > 0) {
+            when (lang) {
+                Language.HINDI ->
+                    if (daysAdded == 7) "बधाई हो! आपको 7 दिन बिल्कुल मुफ़्त मिल गए हैं।"
+                    else "बधाई हो! आपका 1 पूरा दिन मुफ़्त जुड़ गया है।"
+                Language.MARATHI ->
+                    if (daysAdded == 7) "अभिनंदन! तुम्हाला 7 दिवस पूर्णपणे मोफत मिळाले आहेत."
+                    else "अभिनंदन! तुमचा 1 पूर्ण दिवस मोफत जोडला गेला आहे."
+                Language.GUJARATI ->
+                    if (daysAdded == 7) "અભિનંદન! તમને 7 દિવસ બિલકુલ મફત મળી ગયા છે."
+                    else "અભિનંદન! તમારો 1 આખો દિવસ મફત ઉમેરાઈ ગયો છે."
+                Language.BENGALI ->
+                    if (daysAdded == 7) "অভিনন্দন! আপনি 7 দিন একদম ফ্রি পেয়ে গেছেন।"
+                    else "অভিনন্দন! আপনার 1 পুরো দিন ফ্রি যোগ হয়েছে।"
+                Language.KANNADA ->
+                    if (daysAdded == 7) "ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ 7 ದಿನಗಳು ಸಂಪೂರ್ಣ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿವೆ."
+                    else "ಅಭಿನಂದನೆಗಳು! ನಿಮ್ಮ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ."
+                Language.TELUGU ->
+                    if (daysAdded == 7) "అభినందనలు! మీకు 7 రోజులు పూర్తిగా ఉచితంగా వచ్చాయి."
+                    else "అభినందనలు! మీ 1 పూర్తి రోజు ఉచితంగా జోడించబడింది."
+                else ->
+                    if (daysAdded == 7) "Congratulations! You have unlocked 7 full days free!"
+                    else "Congratulations! 1 full free day has been added!"
+            }
+        } else {
+            val left = (3 - dotsCompleted).coerceIn(1, 2)
+            when (lang) {
+                Language.HINDI ->
+                    if (left == 2) "बधाई हो! 2 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
+                    else "बधाई हो! बस 1 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
+                Language.MARATHI ->
+                    if (left == 2) "अभिनंदन! अजून 2 व्हिडिओ जाहिराती पहा आणि $targetDays दिवस मोफत मिळवा."
+                    else "अभिनंदन! फक्त 1 व्हिडिओ जाहिरात पहा आणि $targetDays दिवस मोफत मिळवा."
+                Language.GUJARATI ->
+                    if (left == 2) "અભિનંદન! વધુ 2 વીડિયો જાહેરાતો જુઓ અને $targetDays દિવસ મફત મેળવો."
+                    else "અભિનંદન! ફક્ત 1 વીડિયો જાહેરાત જુઓ અને $targetDays દિવસ મફત મેળવો."
+                Language.BENGALI ->
+                    if (left == 2) "অভিনন্দন! আরও 2টি ভিডিও বিজ্ঞাপন দেখুন আর $targetDays দিন ফ্রি পান।"
+                    else "অভিনন্দন! আর মাত্র 1টি ভিডিও বিজ্ঞাপন দেখুন আর $targetDays দিন ফ্রি পান।"
+                Language.KANNADA ->
+                    if (left == 2) "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 2 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+                    else "ಅಭಿನಂದನೆಗಳು! ಇನ್ನೂ 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಮತ್ತು $targetDays ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+                Language.TELUGU ->
+                    if (left == 2) "అభినందనలు! మరో 2 వీడియో ప్రకటనలు చూసి $targetDays రోజులు ఉచితంగా పొందండి."
+                    else "అభినందనలు! ఇంకో 1 వీడియో ప్రకటన చూసి $targetDays రోజులు ఉచితంగా పొందండి."
+                else ->
+                    if (left == 2) "Congratulations! Watch 2 more video advertisements to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
+                    else "Congratulations! Watch 1 more video advertisement to get $targetDays ${if (targetDays == 1) "day" else "days"} free!"
+            }
         }
     }
 

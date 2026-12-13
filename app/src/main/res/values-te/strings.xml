@@ -52,7 +52,7 @@
     <string name="setup_sms_title">బ్యాంక్ SMS బ్యాకప్</string>
     <string name="setup_sms_desc">యాప్ అలర్ట్ రానప్పుడు బ్యాంక్ SMS ద్వారా గుర్తిస్తుంది.</string>
     <string name="setup_background_title">బ్యాక్‌గ్రౌండ్‌లో యాక్టివ్‌గా ఉంచండి</string>
-    <string name="setup_background_desc">స్క్రీన్ ఆఫ్ ఉన్నా వాయిస్ అలర్ట్లు ఆగకుండా చూస్తుంది.</string>
+    <string name="setup_background_desc">బ్యాటరీ సెట్టింగ్స్‌లో \'No restrictions\' (ఎలాంటి నియంత్రణ లేదు) ఎంచుకోండి, స్క్రీన్ ఆఫ్ ఉన్నా వాయిస్ అలర్ట్లు ఆగవు.</string>
     <string name="setup_autostart_title">యాప్ ఎప్పుడూ యాక్టివ్‌గా ఉంచండి</string>
     <string name="setup_autostart_desc">ఫోన్ రీస్టార్ట్ తర్వాత కూడా PaySpeak నడవడానికి ఆటోస్టార్ట్ ఆన్ చేయండి.</string>
     <string name="setup_autostart_btn">సెట్టింగ్స్ తెరవండి</string>
@@ -421,11 +421,11 @@
     <string name="perm_guide_listener_step3">స్విచ్ ఆఫ్‌లో ఉంటే: యాప్ సమాచారం → ⋮ మెనూ → నిరోధిత సెట్టింగ్స్ అనుమతించండి</string>
     <string name="perm_guide_listener_spoken">చెల్లింపుల వాయిస్ వినడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ ఎంచుకొని స్విచ్ ఆన్ చేసి అనుమతించి వెనక్కి రండి.</string>
     <string name="perm_guide_battery_title">బ్యాక్‌గ్రౌండ్ రన్నింగ్ అనుమతించండి</string>
-    <string name="perm_guide_battery_subtitle">స్క్రీన్ ఆఫ్‌లో ఉన్నా చెల్లింపులు వినిపించడానికి ఇది ఆన్ చేయండి.</string>
+    <string name="perm_guide_battery_subtitle">దయచేసి \'No restrictions\' (ఎలాంటి నియంత్రణ లేదు) ఎంచుకోండి, ఫోన్ పేమెంట్ వాయిస్‌ను ఆపదు.</string>
     <string name="perm_guide_battery_step1">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి</string>
-    <string name="perm_guide_battery_step2">బ్యాటరీ (Battery) ఎంపికపై నొక్కండి</string>
-    <string name="perm_guide_battery_step3">నియంత్రణ లేదు (Unrestricted) ఎంచుకొని వెనక్కి రండి</string>
-    <string name="perm_guide_battery_spoken">స్క్రీన్ ఆఫ్‌లో ఉన్నా వాయిస్ రావడానికి కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి, బ్యాటరీలో అన్‌రెస్ట్రిక్టెడ్ ఎంచుకొని వెనక్కి రండి.</string>
+    <string name="perm_guide_battery_step2">పాప్-అప్‌లో Allow నొక్కండి, లేదా బ్యాటరీ (Battery saver) తెరవండి</string>
+    <string name="perm_guide_battery_step3">\'No restrictions\' (ఎలాంటి నియంత్రణ లేదు / Unrestricted) ఎంచుకొని వెనక్కి రండి</string>
+    <string name="perm_guide_battery_spoken">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. పాప్-అప్‌లో అనుమతించండి, లేదా బ్యాటరీలో నో రెస్ట్రిక్షన్స్ ఎంచుకొని వెనక్కి రండి.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">యాప్ నోటిఫికేషన్లు</string>
@@ -552,4 +552,13 @@
     <string name="perm_guide_autostart_step2">ఆటోస్టార్ట్ (Autostart) స్విచ్ ఆన్ చేయండి</string>
     <string name="perm_guide_autostart_step3">పేస్పీక్‌కు తిరిగి రావడానికి వెనక్కి రండి</string>
     <string name="perm_guide_autostart_spoken">కింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ కనుగొని, ఆటోస్టార్ట్ ఆన్ చేసి వెనక్కి రండి.</string>
+
+    <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
+    <string name="pass_active_hero_label">ఉచిత సౌండ్‌బాక్స్ యాక్టివ్‌గా ఉంది</string>
+    <string name="pass_active_valid_until_fmt">%1$s వరకు యాక్టివ్</string>
+    <string name="pass_active_confirm_note">అంతా సిద్ధంగా ఉంది — ప్రతి UPI మరియు బ్యాంక్ పేమెంట్ ఆటోమేటిక్‌గా వినిపిస్తుంది.</string>
+    <string name="pass_compact_add_days">అదనపు ఉచిత రోజులు కావాలా?</string>
+    <string name="pass_compact_add_days_progress">అదనపు రోజు: 3 లో %1$d వీడియోలు పూర్తయ్యాయి</string>
+    <string name="pass_compact_btn_add">+1 రోజు</string>
+    <string name="pass_compact_btn_continue">వీడియో %1$d/3</string>
 </resources>

@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +23,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -95,12 +99,20 @@ class HomeFragment : Fragment() {
     private lateinit var btnQuickTodayTotal: View
     private var latestPayment: AnnouncedPayment? = null
 
+    private lateinit var llHomeRoot: LinearLayout
     private lateinit var llPassHeaderBand: View
     private lateinit var flPassHeaderIcon: View
     private lateinit var ivPassHeaderIcon: ImageView
     private lateinit var tvPassTimeRemaining: TextView
     private lateinit var tvPassTimerNote: TextView
     private lateinit var tvPassStatusBadge: TextView
+
+    private lateinit var llPassActiveHero: View
+    private lateinit var tvPassActiveHeroCountdown: TextView
+    private lateinit var tvPassActiveValidUntil: TextView
+    private lateinit var llCompactAddMoreDays: View
+    private lateinit var tvCompactTopUpTitle: TextView
+    private lateinit var btnCompactWatchAd: MaterialButton
 
     private lateinit var llFreeAdTopUpBody: View
     private lateinit var tvAdDot1: TextView
@@ -266,12 +278,20 @@ class HomeFragment : Fragment() {
         tvQuickRepeatLast = v.findViewById(R.id.tvQuickRepeatLast)
         btnQuickTodayTotal = v.findViewById(R.id.btnQuickTodayTotal)
 
+        llHomeRoot = v.findViewById(R.id.llHomeRoot)
         llPassHeaderBand = v.findViewById(R.id.llPassHeaderBand)
         flPassHeaderIcon = v.findViewById(R.id.flPassHeaderIcon)
         ivPassHeaderIcon = v.findViewById(R.id.ivPassHeaderIcon)
         tvPassTimeRemaining = v.findViewById(R.id.tvPassTimeRemaining)
         tvPassTimerNote = v.findViewById(R.id.tvPassTimerNote)
         tvPassStatusBadge = v.findViewById(R.id.tvPassStatusBadge)
+
+        llPassActiveHero = v.findViewById(R.id.llPassActiveHero)
+        tvPassActiveHeroCountdown = v.findViewById(R.id.tvPassActiveHeroCountdown)
+        tvPassActiveValidUntil = v.findViewById(R.id.tvPassActiveValidUntil)
+        llCompactAddMoreDays = v.findViewById(R.id.llCompactAddMoreDays)
+        tvCompactTopUpTitle = v.findViewById(R.id.tvCompactTopUpTitle)
+        btnCompactWatchAd = v.findViewById(R.id.btnCompactWatchAd)
 
         llFreeAdTopUpBody = v.findViewById(R.id.llFreeAdTopUpBody)
         tvAdDot1 = v.findViewById(R.id.tvAdDot1)
@@ -381,20 +401,32 @@ class HomeFragment : Fragment() {
         chipServiceBattery.setOnClickListener {
             val ctx = requireContext()
             if (!PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)) {
-                val ok = runCatching {
-                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = Uri.parse("package:${ctx.packageName}")
-                    })
-                }.isSuccess
-                if (!ok) {
-                    PermissionGuideBottomSheet.show(
-                        context = ctx,
-                        type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-                    )
-                }
+                PermissionGuideBottomSheet.show(
+                    context = ctx,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
+                    onOpenSettings = {
+                        val launchedDirect = runCatching {
+                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = Uri.parse("package:${ctx.packageName}")
+                            })
+                        }.isSuccess
+                        if (!launchedDirect) {
+                            PermissionGuideBottomSheet.openSettingsFor(
+                                ctx,
+                                PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                            )
+                        }
+                    }
+                )
             } else if (OemAutoStartHelper.isRequired(ctx) && !OemAutoStartHelper.isGranted(ctx)) {
-                pendingOemAck = true
-                runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
+                PermissionGuideBottomSheet.show(
+                    context = ctx,
+                    type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
+                    onOpenSettings = {
+                        pendingOemAck = true
+                        runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
+                    }
+                )
             }
         }
 
@@ -413,6 +445,8 @@ class HomeFragment : Fragment() {
 
         btnWatchAdTopUp.applySpringPress(scaleDown = 0.97f)
         btnWatchAdTopUp.setOnClickListener { triggerRewardedVideoTopUp() }
+        btnCompactWatchAd.applySpringPress(scaleDown = 0.96f)
+        btnCompactWatchAd.setOnClickListener { triggerRewardedVideoTopUp() }
 
         rowGoProPromo.applySpringPress(scaleDown = 0.985f)
         rowGoProPromo.setOnClickListener {
@@ -635,6 +669,9 @@ class HomeFragment : Fragment() {
         val snap = passManager.getSnapshot()
 
         if (snap.status == PassStatus.PRO_ACTIVE) {
+            llPassHeaderBand.visibility = View.VISIBLE
+            llPassActiveHero.visibility = View.GONE
+            llCompactAddMoreDays.visibility = View.GONE
             llFreeAdTopUpBody.visibility = View.GONE
             rowGoProPromo.visibility = View.GONE
             llProActiveBody.visibility = View.VISIBLE
@@ -651,23 +688,52 @@ class HomeFragment : Fragment() {
             return
         }
 
-        llFreeAdTopUpBody.visibility = View.VISIBLE
         rowGoProPromo.visibility = View.VISIBLE
         llProActiveBody.visibility = View.GONE
+
+        // Active Free Pass layout: highlight remaining countdown & expiry date prominently and
+        // collapse the giant 3-dot ad section into a compact optional top-up row!
+        if (snap.status == PassStatus.ACTIVE) {
+            llPassHeaderBand.visibility = View.GONE
+            llPassActiveHero.visibility = View.VISIBLE
+            llFreeAdTopUpBody.visibility = View.GONE
+            llCompactAddMoreDays.visibility = View.VISIBLE
+
+            val timeStr = PassExpiryNotificationHelper.formatShortRemaining(ctx, snap.remainingMs)
+            tvPassActiveHeroCountdown.text = getString(R.string.pass_time_left_fmt, timeStr)
+            val validUntilDate = runCatching {
+                val fmt = SimpleDateFormat("d MMM, h:mm a", Locale.getDefault())
+                fmt.format(Date(snap.expiryUtcMs))
+            }.getOrDefault("")
+            tvPassActiveValidUntil.text = if (validUntilDate.isNotEmpty()) {
+                getString(R.string.pass_active_valid_until_fmt, validUntilDate)
+            } else {
+                getString(R.string.pass_timer_runs_always)
+            }
+            val dots = snap.dotsCompleted
+            tvCompactTopUpTitle.text = if (dots > 0) {
+                getString(R.string.pass_compact_add_days_progress, dots)
+            } else {
+                getString(R.string.pass_compact_add_days)
+            }
+            if (!isAdRequestInFlight) {
+                btnCompactWatchAd.isEnabled = true
+                btnCompactWatchAd.text = if (dots > 0) {
+                    getString(R.string.pass_compact_btn_continue, dots)
+                } else {
+                    getString(R.string.pass_compact_btn_add)
+                }
+            }
+            return
+        }
+
+        llPassHeaderBand.visibility = View.VISIBLE
+        llPassActiveHero.visibility = View.GONE
+        llCompactAddMoreDays.visibility = View.GONE
+        llFreeAdTopUpBody.visibility = View.VISIBLE
         ivPassHeaderIcon.setImageResource(R.drawable.ic_verified_user)
 
         when (snap.status) {
-            PassStatus.ACTIVE -> {
-                val timeStr = PassExpiryNotificationHelper.formatShortRemaining(ctx, snap.remainingMs)
-                tvPassTimeRemaining.text = getString(R.string.pass_time_left_fmt, timeStr)
-                tvPassTimerNote.text = getString(R.string.pass_timer_runs_always)
-                tvPassStatusBadge.text = getString(R.string.pass_badge_active)
-                llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_secondarySurface))
-                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondaryContainer))
-                ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-                tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondaryContainer))
-                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondaryContainer))
-            }
             PassStatus.EXPIRING_SOON -> {
                 val timeStr = PassExpiryNotificationHelper.formatShortRemaining(ctx, snap.remainingMs)
                 tvPassTimeRemaining.text = getString(R.string.pass_time_left_fmt, timeStr)
@@ -755,10 +821,19 @@ class HomeFragment : Fragment() {
         val act = activity ?: return
         if (isAdRequestInFlight || isRecordingReward) return
         val appCtx = act.applicationContext
+        val preSnap = passManager.getSnapshot()
+        // Pre-synthesize the exact next reward congratulation while the 15-30s video ad plays,
+        // so fluent voice feedback starts in 0ms the instant the ad finishes!
+        announcer.preWarmNextAdDotProgress(
+            currentDotsCompleted = preSnap.dotsCompleted,
+            isFirstBonus = !preSnap.firstBonusClaimed
+        )
         setAdRequestInFlight(true)
         (act as? MainActivity)?.suppressNextGreetingOnResume = true
         btnWatchAdTopUp.isEnabled = false
         btnWatchAdTopUp.text = getString(R.string.pass_cta_loading_video)
+        btnCompactWatchAd.isEnabled = false
+        btnCompactWatchAd.text = getString(R.string.pass_cta_loading_video)
 
         pendingAdCancel = adManager.show(
             activity = act,
@@ -783,15 +858,22 @@ class HomeFragment : Fragment() {
                             suppressNextGreetingOnResume = false
                         }
                         if (!isAdded || view == null) return@launch
+                        TransitionManager.beginDelayedTransition(llHomeRoot)
                         refreshAll()
-                        animateCompletedDot(result.dotsCompleted)
                         if (result.daysAdded > 0) {
+                            tvPassActiveHeroCountdown.animate()
+                                .scaleX(1.08f).scaleY(1.08f).setDuration(160L)
+                                .withEndAction {
+                                    tvPassActiveHeroCountdown.animate().scaleX(1f).scaleY(1f).setDuration(180L).start()
+                                }.start()
                             val msg = if (result.isFirstBonus) {
                                 getString(R.string.pass_toast_added_7d)
                             } else {
                                 getString(R.string.pass_toast_added_1d)
                             }
                             Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+                        } else if (llFreeAdTopUpBody.visibility == View.VISIBLE) {
+                            animateCompletedDot(result.dotsCompleted)
                         }
                     } finally {
                         isRecordingReward = false

@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.app.ActivityCompat
@@ -28,6 +29,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.Language
+import com.pp.payspeak.core.models.ModelCatalog
+import com.pp.payspeak.core.models.ModelDownloadManager
+import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.utils.OemAutoStartHelper
@@ -99,7 +103,7 @@ object PermissionGuideBottomSheet {
             step2Res = R.string.perm_guide_battery_step2,
             step3Res = R.string.perm_guide_battery_step3,
             spokenGuideRes = R.string.perm_guide_battery_spoken,
-            englishSpokenFallback = "To keep announcements working when the screen is off, tap Open App Settings below, open Battery, choose Unrestricted, and press Back."
+            englishSpokenFallback = "To keep announcements working when the screen is off, tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then press Back."
         ),
         AUTOSTART_RELIABILITY(
             iconRes = R.drawable.ic_bolt,
@@ -225,7 +229,8 @@ object PermissionGuideBottomSheet {
         val dp = context.resources.displayMetrics.density
         val prefs = PreferenceManager(context)
         val announcer = PaymentAnnouncerController.getInstance(context)
-        val voiceLangCode = prefs.getLanguage().code.ifBlank { Language.ENGLISH.code }
+        val selectedLang = prefs.getLanguage()
+        val voiceLangCode = selectedLang.code.ifBlank { Language.ENGLISH.code }
         val spokenText = getStringInLanguage(context, type.spokenGuideRes, voiceLangCode)
         val speakSeq = AtomicInteger(0)
         lateinit var listenPill: LinearLayout
@@ -241,6 +246,17 @@ object PermissionGuideBottomSheet {
         }
 
         val speakGuide = {
+            val pack = ModelCatalog.voicePackForLanguage(voiceLangCode)
+            if (pack != null && selectedLang != Language.ENGLISH) {
+                val st = ModelDownloadManager.getInstance(context).stateFlowFor(pack.id).value
+                if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.voice_downloading_inline, selectedLang.displayName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
             val token = speakSeq.incrementAndGet()
             setListenVisual(true)
             announcer.speakPreview(

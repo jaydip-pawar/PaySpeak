@@ -182,30 +182,36 @@ object PhoneticG2p {
         text.any { ch -> ch in '\u0900'..'\u0D7F' }
 
     /**
-     * Splits long multi-sentence announcements into clean chunks at natural sentence/clause
-     * boundaries so ONNX attention & duration alignment stay fast and never collapse.
+     * Splits long multi-sentence announcements into balanced chunks at natural sentence/clause
+     * boundaries so ONNX attention stays fast AND speech sounds completely fluent without awkward
+     * mid-sentence pauses.
      *
-     * [firstChunkMaxChars] allows an extra-snappy opening chunk for heavy VITS models so
-     * audio playback begins in ~1s while remaining clauses synthesize concurrently.
+     * Guarantees:
+     * - Short/medium utterances (`<= maxChars`) remain ONE single chunk (zero pause).
+     * - Tiny exclamations/openers (e.g. "अभिनंदन!", "नमस्कार!", "बधाई हो!") under [minChunkChars]
+     *   are merged with the following clause instead of creating a short clip followed by a wait.
      */
     fun splitIntoChunks(
         text: String,
         maxChars: Int = 150,
-        firstChunkMaxChars: Int = maxChars
+        firstChunkMaxChars: Int = maxChars,
+        minChunkChars: Int = 26
     ): List<String> {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return emptyList()
         val safeMax = maxChars.coerceAtLeast(16)
         val safeFirst = firstChunkMaxChars.coerceIn(16, safeMax)
+        if (trimmed.length <= safeFirst) return listOf(trimmed)
+
         val sentences = trimmed.split(SENTENCE_SPLIT_RE).map { it.trim() }.filter { it.isNotEmpty() }
-        val chunks = mutableListOf<String>()
+        val rawChunks = mutableListOf<String>()
         val cur = StringBuilder()
 
-        fun currentLimit(): Int = if (chunks.isEmpty()) safeFirst else safeMax
+        fun currentLimit(): Int = if (rawChunks.isEmpty()) safeFirst else safeMax
 
         fun flush() {
             val s = cur.toString().trim()
-            if (s.isNotEmpty()) chunks += s
+            if (s.isNotEmpty()) rawChunks += s
             cur.setLength(0)
         }
 
@@ -218,7 +224,8 @@ object PhoneticG2p {
                 if (cur.isNotEmpty()) cur.append(' ')
                 cur.append(p)
             } else {
-                flush()
+                // Keep any short accumulated opener (e.g. "अभिनंदन!") attached to the first words of `p`
+                if (cur.length >= minChunkChars) flush()
                 for (w in p.split(Regex("""\s+"""))) {
                     if (w.isEmpty()) continue
                     val wLimit = currentLimit()
@@ -226,7 +233,6 @@ object PhoneticG2p {
                     if (cur.isNotEmpty()) cur.append(' ')
                     cur.append(w)
                 }
-                flush()
             }
         }
 
@@ -237,17 +243,23 @@ object PhoneticG2p {
                 if (cur.isNotEmpty()) cur.append(' ')
                 cur.append(sent)
             } else {
-                flush()
-                // Split extra-long sentence on commas/dashes/colons, then word boundaries
+                // Only flush before splitting if `cur` is already a substantive chunk;
+                // otherwise keep tiny opener like "अभिनंदन!" attached to the first clause!
+                if (cur.length >= minChunkChars) flush()
                 val parts = sent.split(Regex("""(?<=[,;—–:])\s+"""))
                 for (p in parts) {
                     appendPiece(p)
                 }
-                flush()
             }
         }
         flush()
-        return chunks
+
+        // Final balance pass: merge any tiny orphan trailing/leading fragment (< minChunkChars)
+        if (rawChunks.size >= 2 && rawChunks.last().length < minChunkChars) {
+            val tail = rawChunks.removeAt(rawChunks.lastIndex)
+            rawChunks[rawChunks.lastIndex] = "${rawChunks.last()} $tail"
+        }
+        return rawChunks
     }
 
     fun numberToIndianEnglishWords(n: Long): String {

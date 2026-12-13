@@ -180,6 +180,26 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
+    fun preWarmPhrase(
+        text: String,
+        languageCode: String,
+        speakerKey: String? = activeSpeakerKey,
+        packId: String? = activePackId,
+        soundStyle: VoiceSoundStyle = activeSoundStyle
+    ) {
+        if (isReleased || text.isBlank()) return
+        val idle = synchronized(stateLock) { !isSpeaking && speechQueue.isEmpty() }
+        if (!idle) return
+        neuralVoiceEngine.preSynthesizeToCache(
+            text = text,
+            languageCode = languageCode,
+            speed = speechRate,
+            speakerKey = speakerKey,
+            preferredPackId = packId,
+            soundStyle = soundStyle
+        )
+    }
+
     fun announcePayment(
         announcement: String,
         language: String = Language.ENGLISH.code,

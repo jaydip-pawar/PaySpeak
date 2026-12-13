@@ -472,7 +472,128 @@
                         android:textSize="10.5sp" />
                 </LinearLayout>
 
-                <!-- 3-Dot Free Recharge Body (Visible for Non-Pro Users) -->
+                <!-- Active Free Pass Celebration Countdown Hero (Shown when PassStatus.ACTIVE so user clearly sees their unlocked time!) -->
+                <LinearLayout
+                    android:id="@+id/llPassActiveHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/md_theme_secondarySurface"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="18dp"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="16dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_mint"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="11dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginEnd="5dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_check_circle"
+                            app:tint="@color/md_theme_secondary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="@string/pass_active_hero_label"
+                            android:textColor="@color/md_theme_onSecondaryContainer"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvPassActiveHeroCountdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/manrope_extrabold"
+                        android:gravity="center"
+                        android:textColor="@color/md_theme_onSurface"
+                        android:textSize="28sp" />
+
+                    <TextView
+                        android:id="@+id/tvPassActiveValidUntil"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:gravity="center"
+                        android:textColor="@color/md_theme_secondary"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvPassActiveConfirmNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:lineSpacingMultiplier="1.25"
+                        android:text="@string/pass_active_confirm_note"
+                        android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                </LinearLayout>
+
+                <!-- Compact Optional Top-Up Strip (Replaces giant 3-dot card once free days are already Active!) -->
+                <LinearLayout
+                    android:id="@+id/llCompactAddMoreDays"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="11dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvCompactTopUpTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="@string/pass_compact_add_days"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:textSize="12.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvCompactTopUpSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="@string/pass_unlimited_note"
+                            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCompactWatchAd"
+                        style="@style/Widget.PaySpeak.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="14dp"
+                        android:text="@string/pass_compact_btn_add"
+                        android:textSize="12sp"
+                        app:icon="@drawable/ic_play_arrow"
+                        app:iconGravity="textStart"
+                        app:iconPadding="4dp"
+                        app:iconSize="15dp" />
+                </LinearLayout>
+
+                <!-- 3-Dot Free Recharge Body (Full view when Pass Needs Activation, Low, Grace, or Expired) -->
                 <LinearLayout
                     android:id="@+id/llFreeAdTopUpBody"
                     android:layout_width="match_parent"

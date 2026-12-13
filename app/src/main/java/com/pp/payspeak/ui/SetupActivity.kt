@@ -51,7 +51,6 @@ class SetupActivity : AppCompatActivity() {
     // Set true when user taps the OEM autostart button; cleared in onResume after acknowledging.
     // Prevents falsely marking OEM autostart as granted on first screen load.
     private var pendingOemAck = false
-    private var pendingBatteryGuideFallback = false
     private var launchedFromSettings = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
@@ -169,16 +168,7 @@ class SetupActivity : AppCompatActivity() {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(this)
         }
-        val showBatteryFallback = pendingBatteryGuideFallback &&
-            !isBatteryOptimizationDisabled()
-        pendingBatteryGuideFallback = false
         refreshButtonStates()
-        if (showBatteryFallback && !isFinishing && !isDestroyed) {
-            PermissionGuideBottomSheet.show(
-                context = this,
-                type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-            )
-        }
     }
 
     private fun initViews() {
@@ -400,19 +390,23 @@ class SetupActivity : AppCompatActivity() {
                 refreshButtonStates()
                 return@setOnClickListener
             }
-            pendingBatteryGuideFallback = true
-            val ok = runCatching {
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = android.net.Uri.parse("package:$packageName")
-                })
-            }.isSuccess
-            if (!ok) {
-                pendingBatteryGuideFallback = false
-                PermissionGuideBottomSheet.show(
-                    context = this,
-                    type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-                )
-            }
+            PermissionGuideBottomSheet.show(
+                context = this,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
+                onOpenSettings = {
+                    val launchedDirect = runCatching {
+                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                            data = android.net.Uri.parse("package:$packageName")
+                        })
+                    }.isSuccess
+                    if (!launchedDirect) {
+                        PermissionGuideBottomSheet.openSettingsFor(
+                            this,
+                            PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                        )
+                    }
+                }
+            )
         }
         btnAutoStart.setOnClickListener {
             PermissionGuideBottomSheet.show(

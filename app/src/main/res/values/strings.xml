@@ -58,7 +58,7 @@
     <string name="setup_sms_title">Bank SMS backup</string>
     <string name="setup_sms_desc">Read bank SMS to track payments when app notifications do not arrive.</string>
     <string name="setup_background_title">Keep active in background</string>
-    <string name="setup_background_desc">Prevents your phone from silencing announcements when idle or screen is off.</string>
+    <string name="setup_background_desc">Choose \'No restrictions\' (or Allow) so PaySpeak announces payments even when your screen is locked.</string>
     <string name="setup_autostart_title">Keep app always active</string>
     <string name="setup_autostart_desc">Your phone may pause PaySpeak after clearing recent apps. Allow autostart so payments are never missed.</string>
     <string name="setup_autostart_btn">Open settings</string>
@@ -436,11 +436,11 @@
     <string name="perm_guide_listener_step3">If greyed out: App Info → ⋮ menu → Allow restricted settings</string>
     <string name="perm_guide_listener_spoken">To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and press Back.</string>
     <string name="perm_guide_battery_title">Allow Background Running</string>
-    <string name="perm_guide_battery_subtitle">Keep PaySpeak awake so payments announce even when your screen is locked.</string>
+    <string name="perm_guide_battery_subtitle">Please select \'No restrictions\' (or Unrestricted) so your phone never stops payment voice alerts.</string>
     <string name="perm_guide_battery_step1">Tap Open App Settings below</string>
-    <string name="perm_guide_battery_step2">Tap Battery or App battery usage</string>
-    <string name="perm_guide_battery_step3">Choose Unrestricted and press Back</string>
-    <string name="perm_guide_battery_spoken">To keep announcements working when the screen is off, tap Open App Settings below, open Battery, choose Unrestricted, and press Back.</string>
+    <string name="perm_guide_battery_step2">Tap Allow on the pop-up, or open Battery / Battery saver</string>
+    <string name="perm_guide_battery_step3">Select \'No restrictions\' (or Unrestricted) and press Back</string>
+    <string name="perm_guide_battery_spoken">Tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then press Back.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">App notifications</string>
@@ -567,4 +567,13 @@
     <string name="perm_guide_autostart_step2">Turn Background Autostart ON</string>
     <string name="perm_guide_autostart_step3">Press Back to return to PaySpeak</string>
     <string name="perm_guide_autostart_spoken">Tap Open App Settings below. Find PaySpeak, turn Autostart on, and press Back.</string>
+
+    <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
+    <string name="pass_active_hero_label">Free Soundbox Active</string>
+    <string name="pass_active_valid_until_fmt">Active until %1$s</string>
+    <string name="pass_active_confirm_note">You\'re all set — every UPI and bank payment will be announced automatically.</string>
+    <string name="pass_compact_add_days">Want extra free days?</string>
+    <string name="pass_compact_add_days_progress">Extra day progress: %1$d of 3 videos done</string>
+    <string name="pass_compact_btn_add">+1 Day</string>
+    <string name="pass_compact_btn_continue">Video %1$d/3</string>
 </resources>

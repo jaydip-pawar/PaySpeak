@@ -52,7 +52,7 @@
     <string name="setup_sms_title">બેંક SMS બેકઅપ</string>
     <string name="setup_sms_desc">એપ એલર્ટ ન આવે ત્યારે બેંક SMS પરથી પેમેન્ટ ઓળખે છે.</string>
     <string name="setup_background_title">બેકગ્રાઉન્ડમાં ચાલુ રાખો</string>
-    <string name="setup_background_desc">સ્ક્રીન બંધ હોય ત્યારે પણ અવાજ ચાલુ રાખે છે.</string>
+    <string name="setup_background_desc">બેટરી સેટિંગ્સમાં \'No restrictions\' (કોઈ પ્રતિબંધ નહીં) પસંદ કરો જેથી સ્ક્રીન બંધ હોય ત્યારે પણ અવાજ ચાલુ રહે.</string>
     <string name="setup_autostart_title">એપ હંમેશા ચાલુ રાખો</string>
     <string name="setup_autostart_desc">ફોન રીસ્ટાર્ટ પછી પણ PaySpeak ચાલુ રાખવા ઓટોસ્ટાર્ટ આપો.</string>
     <string name="setup_autostart_btn">સેટિંગ્સ ખોલો</string>
@@ -421,11 +421,11 @@
     <string name="perm_guide_listener_step3">બટન બંધ દેખાય તો: એપ માહિતી → ⋮ મેનુ → પ્રતિબંધિત સેટિંગ્સને મંજૂરી આપો</string>
     <string name="perm_guide_listener_spoken">પેમેન્ટનો અવાજ સાંભળવા માટે નીચે એપ સેટિંગ્સ ખોલો દબાવો. યાદીમાં પેસ્પીક પસંદ કરો, બટન ચાલુ કરો, મંજૂરી આપો અને પાછા આવો.</string>
     <string name="perm_guide_battery_title">બેકગ્રાઉન્ડ ચાલવાની પરવાનગી</string>
-    <string name="perm_guide_battery_subtitle">સ્ક્રીન બંધ હોય ત્યારે પણ પેમેન્ટ બોલવા માટે આ ચાલુ રાખો.</string>
+    <string name="perm_guide_battery_subtitle">કૃપા કરીને \'No restrictions\' (કોઈ પ્રતિબંધ નહીં) પસંદ કરો જેથી ફોન પેમેન્ટનો અવાજ બંધ ન કરે.</string>
     <string name="perm_guide_battery_step1">નીચે એપ સેટિંગ્સ ખોલો પર ટેપ કરો</string>
-    <string name="perm_guide_battery_step2">બેટરી (Battery) વિકલ્પ પર ટેપ કરો</string>
-    <string name="perm_guide_battery_step3">કોઈ પ્રતિબંધ નહીં (Unrestricted) પસંદ કરો અને પાછા આવો</string>
-    <string name="perm_guide_battery_spoken">સ્ક્રીન બંધ હોય ત્યારે પણ અવાજ ચાલુ રાખવા નીચે એપ સેટિંગ્સ ખોલો દબાવો, બેટરીમાં જઈ અનરિસ્ટ્રિક્ટેડ પસંદ કરો અને પાછા આવો.</string>
+    <string name="perm_guide_battery_step2">પોપ-અપમાં Allow દબાવો, અથવા બેટરી (Battery saver) ખોલો</string>
+    <string name="perm_guide_battery_step3">\'No restrictions\' (કોઈ પ્રતિબંધ નહીં / Unrestricted) પસંદ કરો અને પાછા આવો</string>
+    <string name="perm_guide_battery_spoken">નીચે એપ સેટિંગ્સ ખોલો દબાવો. પોપ-અપમાં મંજૂરી આપો, અથવા બેટરીમાં નો રિસ્ટ્રિક્શન્સ પસંદ કરો અને પાછા આવો.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">એપ નોટિફિકેશન</string>
@@ -552,4 +552,13 @@
     <string name="perm_guide_autostart_step2">ઓટોસ્ટાર્ટ (Autostart) બટન ચાલુ કરો</string>
     <string name="perm_guide_autostart_step3">પેસ્પીક પર પાછા આવવા બેક દબાવો</string>
     <string name="perm_guide_autostart_spoken">નીચે એપ સેટિંગ્સ ખોલો દબાવો. યાદીમાં પેસ્પીક શોધો, ઓટોસ્ટાર્ટ ચાલુ કરો અને પાછા આવો.</string>
+
+    <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
+    <string name="pass_active_hero_label">મફત સાઉન્ડબોક્સ સક્રિય</string>
+    <string name="pass_active_valid_until_fmt">%1$s સુધી સક્રિય</string>
+    <string name="pass_active_confirm_note">બધું તૈયાર છે — દરેક UPI અને બેંક પેમેન્ટનો અવાજ આપમેળે આવશે.</string>
+    <string name="pass_compact_add_days">વધુ મફત દિવસો ઉમેરવા છે?</string>
+    <string name="pass_compact_add_days_progress">વધારાનો દિવસ: 3 માંથી %1$d વીડિયો પૂરા</string>
+    <string name="pass_compact_btn_add">+1 દિવસ</string>
+    <string name="pass_compact_btn_continue">વીડિયો %1$d/3</string>
 </resources>

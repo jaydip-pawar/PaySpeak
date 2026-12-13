@@ -52,7 +52,7 @@
     <string name="setup_sms_title">ಬ್ಯಾಂಕ್ SMS ಬ್ಯಾಕಪ್</string>
     <string name="setup_sms_desc">ಆ್ಯಪ್ ಅಲರ್ಟ್ ಬರದಿದ್ದಾಗ ಬ್ಯಾಂಕ್ SMS ನಿಂದ ಪೇಮೆಂಟ್ ಗುರುತಿಸುತ್ತದೆ.</string>
     <string name="setup_background_title">ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್‌ನಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿರಿಸಿ</string>
-    <string name="setup_background_desc">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಧ್ವನಿ ಘೋಷಣೆ ನಿಲ್ಲದಂತೆ ನೋಡಿಕೊಳ್ಳುತ್ತದೆ.</string>
+    <string name="setup_background_desc">ಬ್ಯಾಟರಿ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ \'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ) ಆಯ್ಕೆಮಾಡಿ, ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಧ್ವನಿ ನಿಲ್ಲುವುದಿಲ್ಲ.</string>
     <string name="setup_autostart_title">ಆ್ಯಪ್ ಯಾವಾಗಲೂ ಸಕ್ರಿಯವಾಗಿರಲಿ</string>
     <string name="setup_autostart_desc">ಫೋನ್ ರೀಸ್ಟಾರ್ಟ್ ನಂತರವೂ PaySpeak ಕೆಲಸ ಮಾಡಲು ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ.</string>
     <string name="setup_autostart_btn">ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ</string>
@@ -421,11 +421,11 @@
     <string name="perm_guide_listener_step3">ಸ್ವಿಚ್ ಬ್ಲಾಕ್ ಆಗಿದ್ದರೆ: ಆ್ಯಪ್ ಮಾಹಿತಿ → ⋮ ಮೆನು → ನಿರ್ಬಂಧಿತ ಸೆಟ್ಟಿಂಗ್ಸ್ ಅನುಮತಿಸಿ</string>
     <string name="perm_guide_listener_spoken">ಪಾವತಿ ಧ್ವನಿ ಕೇಳಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅನುಮತಿಸಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
     <string name="perm_guide_battery_title">ಹಿನ್ನೆಲೆ ಚಾಲನೆಗೆ ಅನುಮತಿಸಿ</string>
-    <string name="perm_guide_battery_subtitle">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಪಾವತಿ ಘೋಷಣೆ ಆಗಲು ಇದನ್ನು ಆನ್ ಮಾಡಿ.</string>
+    <string name="perm_guide_battery_subtitle">ದಯವಿಟ್ಟು \'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ) ಆಯ್ಕೆಮಾಡಿ, ಫೋನ್ ಪಾವತಿ ಧ್ವನಿಯನ್ನು ನಿಲ್ಲಿಸುವುದಿಲ್ಲ.</string>
     <string name="perm_guide_battery_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
-    <string name="perm_guide_battery_step2">ಬ್ಯಾಟರಿ (Battery) ಆಯ್ಕೆಯನ್ನು ಒತ್ತಿ</string>
-    <string name="perm_guide_battery_step3">ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ (Unrestricted) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
-    <string name="perm_guide_battery_spoken">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಧ್ವನಿ ಬರಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ಬ್ಯಾಟರಿ ತೆರೆದು ಅನ್‌ರೆಸ್ಟ್ರಿಕ್ಟೆಡ್ ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_battery_step2">ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ Allow ಒತ್ತಿ, ಅಥವಾ ಬ್ಯಾಟರಿ (Battery saver) ತೆರೆಯಿರಿ</string>
+    <string name="perm_guide_battery_step3">\'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ / Unrestricted) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
+    <string name="perm_guide_battery_spoken">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್</string>
@@ -552,4 +552,13 @@
     <string name="perm_guide_autostart_step2">ಆಟೋಸ್ಟಾರ್ಟ್ (Autostart) ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ</string>
     <string name="perm_guide_autostart_step3">ಪೇಸ್ಪೀಕ್‌ಗೆ ಮರಳಲು ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
     <string name="perm_guide_autostart_spoken">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಹುಡುಕಿ, ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+
+    <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
+    <string name="pass_active_hero_label">ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಕ್ರಿಯವಾಗಿದೆ</string>
+    <string name="pass_active_valid_until_fmt">%1$s ರವರೆಗೆ ಸಕ್ರಿಯ</string>
+    <string name="pass_active_confirm_note">ಎಲ್ಲಾ ಸಿದ್ಧವಾಗಿದೆ — ಪ್ರತಿ UPI ಮತ್ತು ಬ್ಯಾಂಕ್ ಪಾವತಿ ತಾನಾಗಿಯೇ ಘೋಷಿಸಲ್ಪಡುತ್ತದೆ.</string>
+    <string name="pass_compact_add_days">ಹೆಚ್ಚುವರಿ ಉಚಿತ ದಿನಗಳು ಬೇಕೇ?</string>
+    <string name="pass_compact_add_days_progress">ಹೆಚ್ಚುವರಿ ದಿನ: 3 ರಲ್ಲಿ %1$d ವಿಡಿಯೋ ಪೂರ್ಣ</string>
+    <string name="pass_compact_btn_add">+1 ದಿನ</string>
+    <string name="pass_compact_btn_continue">ವಿಡಿಯೋ %1$d/3</string>
 </resources>

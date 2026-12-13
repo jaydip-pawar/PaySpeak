@@ -57,7 +57,6 @@ class OnboardingPermissionsFragment : Fragment() {
 
     private lateinit var prefs: PreferenceManager
     private var pendingOemAck = false
-    private var pendingBatteryGuideFallback = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
 
@@ -166,19 +165,23 @@ class OnboardingPermissionsFragment : Fragment() {
                 refreshStates()
                 return@setOnClickListener
             }
-            pendingBatteryGuideFallback = true
-            val ok = runCatching {
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:${ctx.packageName}")
-                })
-            }.isSuccess
-            if (!ok) {
-                pendingBatteryGuideFallback = false
-                PermissionGuideBottomSheet.show(
-                    context = ctx,
-                    type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-                )
-            }
+            PermissionGuideBottomSheet.show(
+                context = ctx,
+                type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
+                onOpenSettings = {
+                    val launchedDirect = runCatching {
+                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                            data = Uri.parse("package:${ctx.packageName}")
+                        })
+                    }.isSuccess
+                    if (!launchedDirect) {
+                        PermissionGuideBottomSheet.openSettingsFor(
+                            ctx,
+                            PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                        )
+                    }
+                }
+            )
         }
 
         btnAllowAutostart.setOnClickListener {
@@ -222,16 +225,7 @@ class OnboardingPermissionsFragment : Fragment() {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(ctx)
         }
-        val showBatteryFallback = pendingBatteryGuideFallback &&
-            !PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
-        pendingBatteryGuideFallback = false
         refreshStates()
-        if (showBatteryFallback && isAdded) {
-            PermissionGuideBottomSheet.show(
-                context = ctx,
-                type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-            )
-        }
     }
 
     private fun toggleBody(target: View) {

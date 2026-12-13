@@ -115,8 +115,8 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     private val trackLock = Any()
     private val cacheLock = Any()
     private val synthExecutor = Executors.newSingleThreadExecutor()
-    private val speechFloatCache = object : LinkedHashMap<String, FloatArray>(10, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FloatArray>?): Boolean = size > 8
+    private val speechFloatCache = object : LinkedHashMap<String, FloatArray>(24, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FloatArray>?): Boolean = size > 24
     }
     @Volatile private var loadedVoice: LoadedVoice? = null
     @Volatile private var activeAudioTrack: AudioTrack? = null
@@ -172,6 +172,50 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     fun preloadVoice(languageCode: String, preferredPackId: String? = null) {
         if (hasVoicePackFor(languageCode, preferredPackId)) {
             getOrLoadVoice(languageCode, preferredPackId)
+        }
+    }
+
+    /**
+     * Quietly pre-synthesizes a static upcoming phrase (e.g., next ad-reward congratulation or
+     * Home launch greeting) into [speechFloatCache] on the background synth thread so playback
+     * starts in 0ms with 100% fluent continuous audio.
+     */
+    fun preSynthesizeToCache(
+        text: String,
+        languageCode: String,
+        speed: Float,
+        speakerKey: String? = null,
+        preferredPackId: String? = null,
+        soundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
+    ) {
+        if (text.isBlank() || !hasVoicePackFor(languageCode, preferredPackId)) return
+        val voice = getOrLoadVoice(languageCode, preferredPackId) ?: return
+        val safeSpeed = speed.coerceIn(0.5f, 2.0f)
+        val cacheKey = "${voice.artifactId}|${speakerKey?.lowercase().orEmpty()}|${soundStyle.id}|${(safeSpeed * 10f).roundToInt()}|$text"
+        val alreadyCached = synchronized(cacheLock) { speechFloatCache.containsKey(cacheKey) }
+        if (alreadyCached) return
+        runCatching {
+            synthExecutor.execute {
+                val stillMissing = synchronized(cacheLock) { !speechFloatCache.containsKey(cacheKey) }
+                if (!stillMissing) return@execute
+                val sink = LinkedBlockingQueue<StreamChunk>()
+                val combined = synthesizeAndStreamChunks(
+                    voice = voice,
+                    text = text,
+                    languageCode = languageCode,
+                    speed = safeSpeed,
+                    speakerKey = speakerKey,
+                    soundStyle = soundStyle,
+                    utteranceId = 0L,
+                    chunkQueue = sink
+                )
+                if (combined.isNotEmpty()) {
+                    synchronized(cacheLock) { speechFloatCache[cacheKey] = combined }
+                    if (BuildConfig.DEBUG) {
+                        Log.d("PaySpeak", "[VoicePreCache] lang=$languageCode samples=${combined.size}")
+                    }
+                }
+            }
         }
     }
 
@@ -309,12 +353,16 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
     ): FloatArray {
         val t0 = System.currentTimeMillis()
         val isKittenStyle = "input_ids" in voice.session.inputNames || "tokens" in voice.session.inputNames
-        // VITS transformer self-attention scales O(N^2): short clause chunks cut first-audio latency
-        // from 10-20s down to ~1-2s and stream chunk 0 immediately while chunk 1 synthesizes in parallel.
+        // Keep short/medium utterances (<= 95 chars, including all payment announcements & ad-dot
+        // messages) as ONE single fluent VITS pass so there is NEVER a mid-sentence pause.
+        // Only split longer multi-sentence guides into balanced chunks (~64/72 chars) where chunk 0
+        // plays ~4-4.5s of audio, cleanly masking chunk 1's synthesis time!
         val chunks = if (isKittenStyle) {
             PhoneticG2p.splitIntoChunks(text, maxChars = 150)
+        } else if (text.trim().length <= 95) {
+            listOf(text.trim())
         } else {
-            PhoneticG2p.splitIntoChunks(text, maxChars = 56, firstChunkMaxChars = 42)
+            PhoneticG2p.splitIntoChunks(text, maxChars = 72, firstChunkMaxChars = 64, minChunkChars = 28)
         }
         if (chunks.isEmpty()) return FloatArray(0)
 
@@ -324,7 +372,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         } else {
             vitsStyle?.targetRms ?: 0.18f
         }
-        val gapSamples = (voice.sampleRateHz * 115) / 1000
+        val gapSamples = (voice.sampleRateHz * 60) / 1000
         val synthesizedParts = ArrayList<FloatArray>(chunks.size)
         var totalTokens = 0
         var firstChunkMs = -1L
@@ -870,7 +918,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                     }
                 } else if (chunkQueue != null) {
                     val keepAlivePcm = ShortArray((sampleRateHz * 60) / 1000)
-                    val interChunkGap = ShortArray((sampleRateHz * 115) / 1000)
+                    val interChunkGap = ShortArray((sampleRateHz * 60) / 1000)
                     while (!isCancelled(utteranceId)) {
                         val item = try {
                             chunkQueue.poll(60L, TimeUnit.MILLISECONDS)
