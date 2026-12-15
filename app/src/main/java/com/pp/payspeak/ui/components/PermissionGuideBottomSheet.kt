@@ -2,6 +2,7 @@ package com.pp.payspeak.ui.components
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -14,7 +15,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -22,9 +22,13 @@ import androidx.annotation.StringRes
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
@@ -175,6 +179,10 @@ object PermissionGuideBottomSheet {
 
     /** Opens the exact respective Android system Settings page for [type], with App Info fallback. */
     fun openSettingsFor(context: Context, type: BlockedPermissionType) {
+        if (type == BlockedPermissionType.AUTOSTART_RELIABILITY) {
+            OemAutoStartHelper.launchAutoStartSafely(context)
+            return
+        }
         val pkg = context.packageName
         val primaryIntent = when (type) {
             BlockedPermissionType.POST_NOTIFICATIONS -> {
@@ -191,13 +199,31 @@ object PermissionGuideBottomSheet {
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             // BATTERY_RELIABILITY sheet instructs "Open App Settings -> Battery -> Unrestricted"
             BlockedPermissionType.BATTERY_RELIABILITY -> appDetailsIntent(pkg)
-            BlockedPermissionType.AUTOSTART_RELIABILITY -> OemAutoStartHelper.getAutoStartIntent(context)
+            BlockedPermissionType.AUTOSTART_RELIABILITY -> appDetailsIntent(pkg)
         }
 
         val launched = runCatching { context.startActivity(primaryIntent) }.isSuccess
         if (!launched) {
             runCatching { context.startActivity(appDetailsIntent(pkg)) }
         }
+    }
+
+    private fun findActivity(context: Context): Activity? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) return ctx
+            ctx = ctx.baseContext
+        }
+        return null
+    }
+
+    private fun findLifecycleOwner(context: Context): LifecycleOwner? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is LifecycleOwner) return ctx
+            ctx = ctx.baseContext
+        }
+        return ctx as? LifecycleOwner
     }
 
     private fun appDetailsIntent(pkg: String): Intent =
@@ -223,7 +249,8 @@ object PermissionGuideBottomSheet {
         autoSpeak: Boolean = true,
         onOpenSettings: (() -> Unit)? = null
     ) {
-        if (context is Activity && (context.isFinishing || context.isDestroyed)) return
+        val hostActivity = findActivity(context)
+        if (hostActivity != null && (hostActivity.isFinishing || hostActivity.isDestroyed)) return
 
         val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
         val dp = context.resources.displayMetrics.density
@@ -271,14 +298,20 @@ object PermissionGuideBottomSheet {
             }
         }
 
-        val scroll = ScrollView(context).apply {
+        val scroll = NestedScrollView(context).apply {
             isVerticalScrollBarEnabled = false
         }
+        val baseBottomPad = (26 * dp).toInt()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding((22 * dp).toInt(), (16 * dp).toInt(), (22 * dp).toInt(), (26 * dp).toInt())
+            setPadding((22 * dp).toInt(), (16 * dp).toInt(), (22 * dp).toInt(), baseBottomPad)
         }
         scroll.addView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            v.setPadding((22 * dp).toInt(), (16 * dp).toInt(), (22 * dp).toInt(), baseBottomPad + navBottom)
+            insets
+        }
 
         // Top drag handle
         root.addView(View(context).apply {
@@ -341,7 +374,8 @@ object PermissionGuideBottomSheet {
         }
         listenPill.addView(ImageView(context).apply {
             setImageResource(R.drawable.ic_volume_up)
-            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            contentDescription = null
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
             layoutParams = LinearLayout.LayoutParams((16 * dp).toInt(), (16 * dp).toInt()).apply {
                 marginEnd = (6 * dp).toInt()
             }
@@ -350,7 +384,7 @@ object PermissionGuideBottomSheet {
             text = context.getString(R.string.perm_guide_replay_voice)
             textSize = 12.5f
             typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
         })
         root.addView(listenPill)
 
@@ -375,11 +409,17 @@ object PermissionGuideBottomSheet {
                 text = num
                 textSize = 12.5f
                 gravity = Gravity.CENTER
+                minWidth = (26 * dp).toInt()
+                minHeight = (26 * dp).toInt()
+                setPadding((6 * dp).toInt(), (2 * dp).toInt(), (6 * dp).toInt(), (2 * dp).toInt())
                 typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
                 setBackgroundResource(R.drawable.bg_pill_mint)
                 backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
-                layoutParams = LinearLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
                     marginEnd = (12 * dp).toInt()
                 }
             })
@@ -401,9 +441,10 @@ object PermissionGuideBottomSheet {
             cornerRadius = (26 * dp).toInt()
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
+            minHeight = (52 * dp).toInt()
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                (52 * dp).toInt()
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = (12 * dp).toInt() }
             applySpringPress()
             setOnClickListener {
@@ -418,7 +459,7 @@ object PermissionGuideBottomSheet {
         }
         root.addView(btnOpen)
 
-        val lifecycleOwner = context as? LifecycleOwner
+        val lifecycleOwner = findLifecycleOwner(context)
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> announcer.stopPreviews()
@@ -437,6 +478,8 @@ object PermissionGuideBottomSheet {
             announcer.stopPreviews()
         }
         dialog.setContentView(scroll)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
 
         if (autoSpeak) {

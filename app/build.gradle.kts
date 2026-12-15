@@ -31,20 +31,19 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
         buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$apiUrl/models\"")
         buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"$apiUrl/videos\"")
-        buildConfigField("String", "SUPPORT_EMAIL", "\"support@payspeak.in\"")
-        buildConfigField("String", "SUPPORT_WHATSAPP", "\"+919999999999\"")
+        val supportEmail = (project.findProperty("PAYSPEAK_SUPPORT_EMAIL") as String?)?.trim()
+            ?.takeIf { it.isNotEmpty() } ?: "support@payspeak.in"
+        val supportWhatsApp = (project.findProperty("PAYSPEAK_SUPPORT_WHATSAPP") as String?)?.trim() ?: ""
+        buildConfigField("String", "SUPPORT_EMAIL", "\"$supportEmail\"")
+        buildConfigField("String", "SUPPORT_WHATSAPP", "\"$supportWhatsApp\"")
         buildConfigField("String", "PRIVACY_URL", "\"https://payspeak.in/privacy\"")
         buildConfigField("String", "TERMS_URL", "\"https://payspeak.in/terms\"")
         val admobAppId = (project.findProperty("PAYSPEAK_ADMOB_APP_ID") as String?)?.trim()
-            ?: "ca-app-pub-3940256099942544~3347511713"
+            ?.takeIf { it.isNotEmpty() } ?: "ca-app-pub-3940256099942544~3347511713"
         val admobRewardedId = (project.findProperty("PAYSPEAK_ADMOB_REWARDED_ID") as String?)?.trim()
-            ?: "ca-app-pub-3940256099942544/5224354917"
-        val applovinSdkKey = (project.findProperty("PAYSPEAK_APPLOVIN_SDK_KEY") as String?)?.trim() ?: ""
-        val applovinRewardedId = (project.findProperty("PAYSPEAK_APPLOVIN_REWARDED_ID") as String?)?.trim() ?: ""
+            ?.takeIf { it.isNotEmpty() } ?: "ca-app-pub-3940256099942544/5224354917"
         manifestPlaceholders["admobAppId"] = admobAppId
         buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$admobRewardedId\"")
-        buildConfigField("String", "APPLOVIN_SDK_KEY", "\"$applovinSdkKey\"")
-        buildConfigField("String", "APPLOVIN_REWARDED_UNIT_ID", "\"$applovinRewardedId\"")
     }
 
     androidResources {
@@ -77,10 +76,12 @@ android {
             dimension = "distribution"
             isDefault = true
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"playStore\"")
+            buildConfigField("boolean", "IS_PLAY_STORE_FLAVOR", "true")
         }
         create("directApk") {
             dimension = "distribution"
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"directApk\"")
+            buildConfigField("boolean", "IS_PLAY_STORE_FLAVOR", "false")
         }
     }
 
@@ -91,6 +92,9 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
             buildConfigField("String", "MODEL_CDN_BASE_URL", "\"$debugApiUrl/models\"")
             buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"$debugApiUrl/videos\"")
+            // Always force Google's official test ad IDs on debug builds so local testing never triggers an AdMob Invalid Traffic ban
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
         }
         release {
             isMinifyEnabled = true
@@ -138,13 +142,51 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.play.services.ads)
-    implementation(libs.applovin.sdk)
-    implementation(libs.applovin.google.adapter)
-    implementation(libs.applovin.inmobi.adapter)
+    implementation(libs.admob.inmobi.adapter)
     "playStoreImplementation"(libs.play.app.update)
     "playStoreImplementation"(libs.play.app.update.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     kapt(libs.androidx.room.compiler)
+}
+
+// Release safety guard: prevent accidentally uploading a Play Store release signed with debug
+// credentials or wired to Google's test AdMob IDs. Pass -PPAYSPEAK_ALLOW_TEST_RELEASE=true only
+// for local QA R8 smoke tests.
+tasks.register("verifyPlayStoreReleaseConfig") {
+    doLast {
+        val allowTestRelease = (project.findProperty("PAYSPEAK_ALLOW_TEST_RELEASE") as String?)
+            ?.equals("true", ignoreCase = true) == true
+        if (allowTestRelease) {
+            logger.warn("PAYSPEAK_ALLOW_TEST_RELEASE=true set — skipping production release signing/ad-key check (local QA only).")
+            return@doLast
+        }
+        val errors = mutableListOf<String>()
+        val storePath = keystoreProps.getProperty("storeFile")?.trim().orEmpty()
+        if (storePath.isEmpty() || !rootProject.file(storePath).isFile) {
+            errors += "Missing release upload keystore (keystore.properties -> storeFile)."
+        }
+        val admobApp = (project.findProperty("PAYSPEAK_ADMOB_APP_ID") as String?)?.trim().orEmpty()
+        val admobRewarded = (project.findProperty("PAYSPEAK_ADMOB_REWARDED_ID") as String?)?.trim().orEmpty()
+        if (admobApp.isEmpty() || admobApp.contains("3940256099942544")) {
+            errors += "PAYSPEAK_ADMOB_APP_ID is missing or still using Google's test App ID."
+        }
+        if (admobRewarded.isEmpty() || admobRewarded.contains("3940256099942544")) {
+            errors += "PAYSPEAK_ADMOB_REWARDED_ID is missing or still using Google's test Ad Unit ID."
+        }
+        if (errors.isNotEmpty()) {
+            throw GradleException(
+                "Blocked Play Store release build due to missing production config:\n - " +
+                    errors.joinToString("\n - ") +
+                    "\nConfigure keystore.properties & gradle.properties (or pass -PPAYSPEAK_ALLOW_TEST_RELEASE=true for local R8 QA)."
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "bundlePlayStoreRelease" || name == "assemblePlayStoreRelease") {
+        dependsOn("verifyPlayStoreReleaseConfig")
+    }
 }

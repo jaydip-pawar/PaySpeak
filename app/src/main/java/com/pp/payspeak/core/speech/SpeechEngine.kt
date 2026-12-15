@@ -101,7 +101,9 @@ class SpeechEngine(private val context: Context) {
             }
             for (t in expiredTasks) notifyTaskFinished(t, false)
             for (t in readyTasks) {
-                enqueueAndDispatch(t)
+                // Re-assign a fresh utterance ID so an intervening UI preview preemption
+                // (cancelCutoffUtteranceId) can never drop a real call-deferred payment!
+                enqueueAndDispatch(t.copy(id = nextUtteranceSeq.incrementAndGet()))
             }
         }
     }

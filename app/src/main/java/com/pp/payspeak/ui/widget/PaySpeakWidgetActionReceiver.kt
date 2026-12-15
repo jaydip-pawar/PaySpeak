@@ -6,6 +6,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.service.quicksettings.TileService
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import com.pp.payspeak.R
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.SoundboxTileService
@@ -15,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -37,18 +41,22 @@ class PaySpeakWidgetActionReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 actionScope.launch {
                     try {
-                        val prefs = PreferenceManager(appCtx)
-                        prefs.setMasterAnnouncementsEnabled(!prefs.isMasterAnnouncementsEnabled())
                         runCatching {
-                            TileService.requestListeningState(
-                                appCtx,
-                                ComponentName(appCtx, SoundboxTileService::class.java)
-                            )
-                        }
-                        val mgr = AppWidgetManager.getInstance(appCtx)
-                        val ids = mgr.getAppWidgetIds(ComponentName(appCtx, PaySpeakWidgetProvider::class.java))
-                        if (ids.isNotEmpty()) {
-                            PaySpeakWidgetProvider.updateAllWidgets(appCtx, mgr, ids)
+                            val prefs = PreferenceManager(appCtx)
+                            prefs.setMasterAnnouncementsEnabled(!prefs.isMasterAnnouncementsEnabled())
+                            runCatching {
+                                TileService.requestListeningState(
+                                    appCtx,
+                                    ComponentName(appCtx, SoundboxTileService::class.java)
+                                )
+                            }
+                            val mgr = AppWidgetManager.getInstance(appCtx)
+                            if (mgr != null) {
+                                val ids = mgr.getAppWidgetIds(ComponentName(appCtx, PaySpeakWidgetProvider::class.java))
+                                if (ids.isNotEmpty()) {
+                                    PaySpeakWidgetProvider.updateAllWidgets(appCtx, mgr, ids)
+                                }
+                            }
                         }
                     } finally {
                         pending.finish()
@@ -59,13 +67,20 @@ class PaySpeakWidgetActionReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 actionScope.launch {
                     try {
-                        val last = PaySpeakDatabase.getInstance(appCtx).announcedPaymentDao().getLastPaymentSnapshot()
-                        if (last != null) {
-                            val done = CompletableDeferred<Unit>()
-                            PaymentAnnouncerController.getInstance(appCtx).replayRecordedPayment(last) {
-                                done.complete(Unit)
+                        runCatching {
+                            val last = PaySpeakDatabase.getInstance(appCtx).announcedPaymentDao().getLastPaymentSnapshot()
+                            if (last != null) {
+                                val done = CompletableDeferred<Unit>()
+                                PaymentAnnouncerController.getInstance(appCtx).replayRecordedPayment(last) {
+                                    done.complete(Unit)
+                                }
+                                withTimeoutOrNull(8_000L) { done.await() }
+                            } else {
+                                withContext(Dispatchers.Main) {
+                                    val locCtx = ContextCompat.getContextForLanguage(appCtx)
+                                    Toast.makeText(locCtx, R.string.home_quick_no_payments, Toast.LENGTH_SHORT).show()
+                                }
                             }
-                            withTimeoutOrNull(8_000L) { done.await() }
                         }
                     } finally {
                         pending.finish()

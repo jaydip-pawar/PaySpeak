@@ -3,10 +3,12 @@ package com.pp.payspeak.services
 import android.app.Notification
 import android.app.Person
 import android.content.ComponentName
+import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.util.Locale
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.core.feedback.AutoTelemetryCollector
@@ -73,15 +75,16 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         }
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification) {
+    override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
         try {
-            val packageName = sbn.packageName ?: return
+            val safeSbn = sbn ?: return
+            val packageName = safeSbn.packageName ?: return
             val mappedHint = PackageAppMapper.mapPackage(packageName)
             val needsDynamicCheck = mappedHint == PaymentApp.UNKNOWN
             if (needsDynamicCheck && AppCatalogRegistry.isBlockedNonPaymentPackage(packageName)) return
             val appHint = if (needsDynamicCheck) PaymentApp.BANK_SMS else mappedHint
 
-            val notification = sbn.notification ?: return
+            val notification = safeSbn.notification ?: return
             // Skip group summary wrappers ("2 new messages") and ongoing service banners
             val flags = notification.flags
             val safeChannel = safeChannelTag(notification.channelId)
@@ -105,6 +108,34 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val text = if (appHint == PaymentApp.WHATSAPP) latestLine else extractNotificationText(notification)
             if (text.isEmpty()) {
                 DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_empty ch=$safeChannel keys=$extrasKeys")
+                return
+            }
+
+            // Android 15+ OS OTP/sensitive notification redaction guard (localized + English fallback).
+            // Return early BEFORE coroutineScope.launch / captureUnannounced so redacted OS banners never leak or stall.
+            if (isOsRedactedNotificationText(text, latestLine)) {
+                DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_os_redacted ch=$safeChannel")
+                return
+            }
+
+            // False-negative-safe metadata promo gate (uses channel.name ONLY in-memory; NEVER logs channel.name!).
+            val channelName = rankingMap?.let { rm ->
+                val ranking = Ranking()
+                if (rm.getRanking(safeSbn.key, ranking)) ranking.channel?.name?.toString() else null
+            }
+            val promoGate = evaluatePromoMetadataGate(
+                category = notification.category,
+                channelId = notification.channelId,
+                channelName = channelName,
+                text = text
+            )
+            if (promoGate != null) {
+                val catTag = notification.category?.take(24) ?: "none"
+                DebugLogger.logParserDecision(
+                    "NOTIF:${appHint.name}",
+                    false,
+                    "skip_promo_metadata cat=$catTag ch=$safeChannel promoGate=$promoGate"
+                )
                 return
             }
 
@@ -158,7 +189,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             appName = appHint,
                             sourceIdentifier = packageName,
                             sourcePackage = packageName,
-                            notificationKey = sbn.key.orEmpty(),
+                            notificationKey = safeSbn.key.orEmpty(),
                             notificationWhen = notification.`when`
                         )
                         DebugLogger.logExtractionResult(
@@ -186,19 +217,37 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             } else {
                                 DebugLogger.logDuplicateDetected(adjusted.amount, decision.reason)
                             }
-                            autoTelemetry.maybeCollectUnrecognizedBankOrApp(processed)
+                            val collectedMissing = autoTelemetry.maybeCollectUnrecognizedBankOrApp(processed)
+                            if (!collectedMissing) {
+                                autoTelemetry.maybeCollectLowConfidenceOnnx(
+                                    rawText = text,
+                                    source = PaymentSource.NOTIFICATION,
+                                    sourceIdentifier = packageName,
+                                    appHint = appHint,
+                                    outcome = outcome
+                                )
+                            }
                         } else {
                             DebugLogger.logDuplicateDetected(adjusted.amount, decision.reason)
                         }
                     } else {
                         captureUnannounced(text, packageName, appHint, outcome.reason)
-                        autoTelemetry.maybeCollectFailedExtraction(
+                        val collectedFailure = autoTelemetry.maybeCollectFailedExtraction(
                             rawText = text,
                             source = PaymentSource.NOTIFICATION,
                             sourceIdentifier = packageName,
                             appHint = appHint,
                             reason = outcome.reason
                         )
+                        if (!collectedFailure) {
+                            autoTelemetry.maybeCollectLowConfidenceOnnx(
+                                rawText = text,
+                                source = PaymentSource.NOTIFICATION,
+                                sourceIdentifier = packageName,
+                                appHint = appHint,
+                                outcome = outcome
+                            )
+                        }
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Error processing notification", e)
@@ -341,6 +390,83 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         private val AMOUNT_TOKEN_PATTERN = """(?:₹|Rs\.?|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?"""
         private val UNREAD_COUNT_SUFFIX_RE = Regex("""\s*\(\d+\s+messages?\)\s*$""", RegexOption.IGNORE_CASE)
         private val STACKED_SUMMARY_LINE_RE = Regex("""^\d+\s+(?:new\s+)?(?:messages?|payments?|transactions?|notifications?)$""", RegexOption.IGNORE_CASE)
+
+        // Strict promo-only channel tokens (NEVER matches generic fcm_fallback / default / general / alerts / misc channels)
+        private val STRICT_PROMO_CHANNEL_RE = Regex(
+            """(?:^|[._\-\s/])(?:promo|promos|promotional|marketing|campaign|campaigns|deals|offers|upsell|referral|referrals|ads|advertisements?|engagement)(?:$|[._\-\s/])""",
+            RegexOption.IGNORE_CASE
+        )
+
+        // Completed-payment rescue proof for metadata promo gate (prevents false negatives if an app mislabels its channel)
+        private val STRICT_COMPLETED_TXN_PROOF_RE = Regex(
+            """(?:\breceived\s+(?:₹|rs\.?|inr\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?|(?:₹|\brs\.?|\binr\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+received\s+from\b|\bcredited\s+to\s+(?:your\s+)?(?:[a-z\s]{0,20})?(?:a/c|acct|account|bank)\b|\bdebited\s+from\s+(?:your\s+)?(?:[a-z\s]{0,20})?(?:a/c|acct|account|bank)\b|\bpaid\s+you\s+(?:₹|rs\.?|inr\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?|\bsent\s+(?:₹|rs\.?|inr\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?[^\n]{0,20}\s+to\s+(?:you|your\s+bank)\b)""",
+            RegexOption.IGNORE_CASE
+        )
+
+        private val PROMO_CUE_RE = Regex(
+            """\b(?:off|discount|cashback|loan|voucher|coupon|win|won|scratch|hurry|save|flat|upto|up\s+to|grab|nfo|sip|supercoins|cred\s+coins|neucoins|apply\s+now|refer|invite|borrow|offer|deal|deals|reward\s+points?|pre-?approved|smartemi)\b""",
+            RegexOption.IGNORE_CASE
+        )
+
+        private val cachedOsRedactedMessage: String? by lazy {
+            runCatching {
+                val res = Resources.getSystem()
+                val resId = res.getIdentifier("redacted_notification_message", "string", "android")
+                if (resId != 0) res.getString(resId)?.trim()?.takeIf { it.isNotEmpty() } else null
+            }.getOrNull()
+        }
+
+        /**
+         * Detects Android 15+ OS OTP / sensitive notification redaction across both the device's
+         * localized `android:string/redacted_notification_message` and the English fallback.
+         */
+        internal fun isOsRedactedNotificationText(
+            fullText: String,
+            latestLine: String = "",
+            osRedactedString: String? = cachedOsRedactedMessage
+        ): Boolean {
+            val candidates = listOf(fullText.trim(), latestLine.trim()).filter { it.isNotEmpty() }
+            if (candidates.isEmpty()) return false
+            val localized = osRedactedString?.trim()?.lowercase(Locale.ROOT)
+            for (cand in candidates) {
+                val low = cand.lowercase(Locale.ROOT)
+                if (low == "sensitive notification content hidden" ||
+                    low.endsWith("\nsensitive notification content hidden")
+                ) {
+                    return true
+                }
+                if (!localized.isNullOrEmpty() && (low == localized || low.endsWith("\n$localized"))) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        /**
+         * False-negative-safe metadata promo gate:
+         * Flags `CATEGORY_PROMO`, `CATEGORY_RECOMMENDATION`, or strict promo-only channel tokens
+         * UNLESS the notification body explicitly proves a completed payment with zero promo cues.
+         * Returns an opaque tag (`category_promo`, `category_rec`, `promo_channel`) or `null` to allow.
+         * NOTE: `channelName` is inspected ONLY in-memory and MUST NEVER be logged (ConversationChannel PII).
+         */
+        internal fun evaluatePromoMetadataGate(
+            category: String?,
+            channelId: String?,
+            channelName: String?,
+            text: String
+        ): String? {
+            val gateTag = when {
+                category.equals(Notification.CATEGORY_PROMO, ignoreCase = true) -> "category_promo"
+                category.equals(Notification.CATEGORY_RECOMMENDATION, ignoreCase = true) -> "category_rec"
+                (!channelId.isNullOrBlank() && STRICT_PROMO_CHANNEL_RE.containsMatchIn(channelId)) ||
+                    (!channelName.isNullOrBlank() && STRICT_PROMO_CHANNEL_RE.containsMatchIn(channelName)) -> "promo_channel"
+                else -> null
+            } ?: return null
+
+            val hasCompletedProof = STRICT_COMPLETED_TXN_PROOF_RE.containsMatchIn(text)
+            val hasPromoCue = PROMO_CUE_RE.containsMatchIn(text)
+            return if (hasCompletedProof && !hasPromoCue) null else gateTag
+        }
 
         /**
          * Strict anti-spoof validator for WhatsApp Pay & WhatsApp Business notifications (Android 12–16):

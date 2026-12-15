@@ -68,7 +68,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
-                    android:maxLines="2"
+                    android:maxLines="3"
                     android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
                     android:textColor="@color/md_theme_statusSubtitle" />
             </LinearLayout>
@@ -129,20 +129,23 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
                         android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="34dp"
+                    android:minHeight="38dp"
                     android:background="@drawable/bg_pill_mint"
                     android:fontFamily="@font/inter_semibold"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="6dp"
+                    android:paddingVertical="7dp"
                     android:text="@string/voice_change_languages"
-                    android:textColor="@color/md_theme_secondary"
+                    android:textColor="@color/md_theme_onSecondaryContainer"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -178,7 +181,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="44dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_search_pill"
                     android:gravity="center_vertical"
@@ -189,51 +192,51 @@
                         android:id="@+id/pillAnnounceCredit"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="32dp"
+                        android:minHeight="40dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="6dp"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="8dp"
                         android:text="@string/txn_type_received"
                         android:textSize="12sp"
                         app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMinTextSize="9.5sp"
                         app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:id="@+id/pillAnnounceDebit"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="32dp"
+                        android:minHeight="40dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="6dp"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="8dp"
                         android:text="@string/txn_type_sent"
                         android:textSize="12sp"
                         app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMinTextSize="9.5sp"
                         app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:id="@+id/pillAnnounceBoth"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="32dp"
+                        android:minHeight="40dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:paddingHorizontal="4dp"
-                        android:paddingVertical="6dp"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="8dp"
                         android:text="@string/announce_mode_both"
                         android:textSize="12sp"
                         app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMinTextSize="9.5sp"
                         app:autoSizeTextType="uniform" />
                 </LinearLayout>
 

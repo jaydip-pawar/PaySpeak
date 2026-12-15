@@ -29,7 +29,7 @@
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/md_theme_onSurface" />
 
-        <!-- 3-Segment Sleek Emerald Progress Bar -->
+        <!-- 4-Segment Sleek Emerald Progress Bar -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -58,6 +58,14 @@
                 android:id="@+id/seg2"
                 android:layout_width="0dp"
                 android:layout_height="5dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_dot_inactive" />
+
+            <View
+                android:id="@+id/seg3"
+                android:layout_width="0dp"
+                android:layout_height="5dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_dot_inactive" />
         </LinearLayout>
@@ -66,13 +74,15 @@
         <LinearLayout
             android:id="@+id/btnListenStep"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:minHeight="42dp"
             android:background="@drawable/bg_pill_mint"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
             <ImageView
                 android:layout_width="16dp"
@@ -80,20 +90,20 @@
                 android:layout_marginEnd="5dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_volume_up"
-                app:tint="@color/md_theme_secondary" />
+                app:tint="@color/md_theme_onSecondaryContainer" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter_semibold"
                 android:text="@string/onboarding_listen_pill"
-                android:textColor="@color/md_theme_secondary"
+                android:textColor="@color/md_theme_onSecondaryContainer"
                 android:textSize="12sp" />
         </LinearLayout>
 
     </LinearLayout>
 
-    <!-- 3-Step ViewPager -->
+    <!-- 4-Step ViewPager -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
         android:layout_width="0dp"
@@ -122,8 +132,19 @@
             android:id="@+id/btnAction"
             style="@style/Widget.PaySpeak.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_height"
             android:text="@string/onboarding_continue" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSecondaryAction"
+            style="@style/Widget.PaySpeak.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="44dp"
+            android:text="@string/onboard_consent_decline"
+            android:visibility="gone" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

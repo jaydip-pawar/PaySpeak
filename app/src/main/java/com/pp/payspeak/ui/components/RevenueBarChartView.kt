@@ -43,6 +43,7 @@ class RevenueBarChartView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val rect = RectF()
     private val barHitRects = mutableListOf<RectF>()
+    private var activeHitCount = 0
 
     private val creditPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.ps_chart_bar_muted)
@@ -68,10 +69,24 @@ class RevenueBarChartView @JvmOverloads constructor(
     private val peakPillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.ps_credit_bg)
     }
+    private val debitLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.ps_debit_coral)
+        textSize = 10f * density
+        textAlign = Paint.Align.CENTER
+        typeface = ResourcesCompat.getFont(context, R.font.manrope_bold) ?: Typeface.DEFAULT_BOLD
+    }
+    private val debitPillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.ps_debit_bg)
+    }
+    private val onSurfaceColor = ContextCompat.getColor(context, R.color.md_theme_onSurface)
+    private val onSurfaceVariantColor = ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
 
     fun setData(newBuckets: List<BarChartBucket>, animate: Boolean = true) {
         buckets = newBuckets
         selectedIndex = -1
+        while (barHitRects.size < newBuckets.size) {
+            barHitRects.add(RectF())
+        }
         if (animate && MotionExtensions.isMotionEnabled()) {
             animator?.cancel()
             animator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -91,7 +106,13 @@ class RevenueBarChartView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_UP) {
-            val hit = barHitRects.indexOfFirst { it.contains(event.x, event.y) }
+            var hit = -1
+            for (i in 0 until activeHitCount) {
+                if (barHitRects[i].contains(event.x, event.y)) {
+                    hit = i
+                    break
+                }
+            }
             selectedIndex = if (hit == selectedIndex) -1 else hit
             onBucketSelected?.invoke(buckets.getOrNull(selectedIndex))
             invalidate()
@@ -111,13 +132,15 @@ class RevenueBarChartView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        barHitRects.clear()
+        activeHitCount = 0
         if (buckets.isEmpty()) return
 
         val w = width.toFloat()
         val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+
         val topPad = 26f * density
-        val bottomPad = 24f * density
+        val bottomPad = 28f * density
         val chartHeight = (h - topPad - bottomPad).coerceAtLeast(24f * density)
         val baselineY = topPad + chartHeight
 
@@ -126,18 +149,34 @@ class RevenueBarChartView @JvmOverloads constructor(
         val showDebitBars = buckets.any { it.debitPaise > 0L }
 
         val n = buckets.size
+        while (barHitRects.size < n) {
+            barHitRects.add(RectF())
+        }
+        activeHitCount = n
+
         val slotW = w / n.toFloat()
         val barCorner = 6f * density
+
+        // Dynamically scale X-axis label font so 12-month / multi-char localized labels never collide
+        val baseLabelSize = 11f * density
+        labelPaint.textSize = baseLabelSize
+        val maxRawLabelW = buckets.maxOfOrNull { labelPaint.measureText(it.label) } ?: 0f
+        val maxAllowedLabelW = (slotW - 4f * density).coerceAtLeast(16f * density)
+        if (maxRawLabelW > maxAllowedLabelW && maxRawLabelW > 0f) {
+            labelPaint.textSize = (baseLabelSize * (maxAllowedLabelW / maxRawLabelW)).coerceAtLeast(8.5f * density)
+        }
+        val labelBaselineY = h - 4f * density - labelPaint.descent()
 
         for (i in 0 until n) {
             val b = buckets[i]
             val slotLeft = i * slotW
             val centerX = slotLeft + slotW / 2f
-            barHitRects.add(RectF(slotLeft, 0f, slotLeft + slotW, h))
+            barHitRects[i].set(slotLeft, 0f, slotLeft + slotW, h)
 
             val isHighlight = (selectedIndex == i) || (selectedIndex == -1 && i == peakIdx && b.creditPaise > 0L)
             val creditFrac = (b.creditPaise.toFloat() / maxPaise.toFloat()).coerceIn(0f, 1f) * animProgress
             val creditH = (creditFrac * chartHeight).coerceAtLeast(if (b.creditPaise > 0L) 6f * density else 3f * density)
+            var debitH = 0f
 
             if (showDebitBars) {
                 val cBarW = (slotW * 0.34f).coerceIn(8f * density, 22f * density)
@@ -150,9 +189,9 @@ class RevenueBarChartView @JvmOverloads constructor(
 
                 if (b.debitPaise > 0L) {
                     val dFrac = (b.debitPaise.toFloat() / maxPaise.toFloat()).coerceIn(0f, 1f) * animProgress
-                    val dH = (dFrac * chartHeight).coerceAtLeast(5f * density)
+                    debitH = (dFrac * chartHeight).coerceAtLeast(5f * density)
                     val dLeft = groupLeft + cBarW + gap
-                    rect.set(dLeft, baselineY - dH, dLeft + dBarW, baselineY)
+                    rect.set(dLeft, baselineY - debitH, dLeft + dBarW, baselineY)
                     canvas.drawRoundRect(rect, barCorner * 0.8f, barCorner * 0.8f, debitPaint)
                 }
             } else {
@@ -161,24 +200,35 @@ class RevenueBarChartView @JvmOverloads constructor(
                 canvas.drawRoundRect(rect, barCorner, barCorner, if (isHighlight) creditPeakPaint else creditPaint)
             }
 
-            if (isHighlight && b.creditPaise > 0L) {
-                val badgeText = compactRupees(b.creditPaise)
-                val tw = peakLabelPaint.measureText(badgeText)
+            val showCreditCallout = isHighlight && b.creditPaise > 0L
+            val showDebitOnlyCallout = !showCreditCallout && selectedIndex == i && b.debitPaise > 0L
+            if (showCreditCallout || showDebitOnlyCallout) {
+                val badgeText = if (showCreditCallout) {
+                    compactRupees(b.creditPaise)
+                } else {
+                    "-${compactRupees(b.debitPaise)}"
+                }
+                val textPaint = if (showCreditCallout) peakLabelPaint else debitLabelPaint
+                val pillPaint = if (showCreditCallout) peakPillPaint else debitPillPaint
+                val tw = textPaint.measureText(badgeText)
                 val pillW = tw + 12f * density
                 val pillH = 18f * density
-                val pillTop = (baselineY - creditH - pillH - 4f * density).coerceAtLeast(2f * density)
+                val tallestBarH = maxOf(creditH, debitH)
+                val pillTop = (baselineY - tallestBarH - pillH - 4f * density).coerceAtLeast(2f * density)
                 val halfPill = pillW / 2f
                 val clampedX = centerX.coerceIn(halfPill + 2f * density, (w - halfPill - 2f * density).coerceAtLeast(halfPill))
                 rect.set(clampedX - halfPill, pillTop, clampedX + halfPill, pillTop + pillH)
-                canvas.drawRoundRect(rect, pillH / 2f, pillH / 2f, peakPillPaint)
-                canvas.drawText(badgeText, clampedX, pillTop + pillH * 0.72f, peakLabelPaint)
+                canvas.drawRoundRect(rect, pillH / 2f, pillH / 2f, pillPaint)
+                canvas.drawText(badgeText, clampedX, pillTop + pillH * 0.72f, textPaint)
             }
 
-            labelPaint.color = ContextCompat.getColor(
-                context,
-                if (isHighlight) R.color.md_theme_onSurface else R.color.md_theme_onSurfaceVariant
+            labelPaint.color = if (isHighlight) onSurfaceColor else onSurfaceVariantColor
+            val halfLabelW = labelPaint.measureText(b.label) / 2f
+            val clampedLabelX = centerX.coerceIn(
+                halfLabelW + 2f * density,
+                (w - halfLabelW - 2f * density).coerceAtLeast(halfLabelW)
             )
-            canvas.drawText(b.label, centerX, h - 6f * density, labelPaint)
+            canvas.drawText(b.label, clampedLabelX, labelBaselineY, labelPaint)
         }
     }
 

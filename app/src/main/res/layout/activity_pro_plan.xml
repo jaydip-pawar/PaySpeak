@@ -22,12 +22,12 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
-            <!-- Sovereign Midnight Navy Hero -->
+            <!-- Sovereign Midnight Navy Hero (flat top edge — zero corner gap under status bar) -->
             <LinearLayout
                 android:id="@+id/llProHero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_hero_navy_gradient"
+                android:background="@drawable/bg_hero_navy_fullbleed"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
@@ -83,12 +83,12 @@
                         android:background="@drawable/bg_navy_inner_strip">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_soundwave_brand"
-                            app:tint="@color/ps_on_navy_accent" />
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_brand_logo_on_dark" />
                     </FrameLayout>
 
                     <FrameLayout
@@ -147,12 +147,13 @@
                     android:padding="15dp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Plan Selector Cards: ₹99/month vs ₹499/year (Save 58% Best Value) -->
+            <!-- Plan Selector Cards: ₹99/month vs ₹499/year (matched equal heights in all 7 languages) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="14dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <!-- Monthly ₹99 -->
@@ -160,8 +161,8 @@
                     android:id="@+id/cardPlanMonthly"
                     style="@style/Widget.PaySpeak.Card"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="14dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     app:cardCornerRadius="20dp">
@@ -225,7 +226,7 @@
                 <!-- Yearly ₹499 (Save 58% Best Value) -->
                 <FrameLayout
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1">
 
@@ -233,7 +234,7 @@
                         android:id="@+id/cardPlanYearly"
                         style="@style/Widget.PaySpeak.Card"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginTop="14dp"
                         app:cardCornerRadius="20dp">
 
@@ -300,16 +301,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|center_horizontal"
+                        android:layout_marginHorizontal="4dp"
                         android:background="@drawable/bg_pill_gold"
                         android:backgroundTint="@color/ps_pro_gold"
                         android:ellipsize="end"
                         android:fontFamily="@font/manrope_bold"
+                        android:gravity="center"
                         android:maxLines="1"
-                        android:paddingHorizontal="9dp"
+                        android:paddingHorizontal="8dp"
                         android:paddingVertical="3dp"
                         android:text="@string/pro_save_badge"
                         android:textColor="@color/ps_pro_gold_on_badge"
-                        android:textSize="10sp" />
+                        android:textSize="9.5sp" />
                 </FrameLayout>
 
             </LinearLayout>

@@ -1,22 +1,32 @@
 package com.pp.payspeak.ui.components
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.widget.PaySpeakWidgetProvider
 import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.PreferenceManager
+import java.util.Locale
 
 /**
  * Reusable 7-language instant App UI Language Bottom Sheet (opened from Home header pill or Settings).
@@ -33,15 +43,42 @@ object AppLanguageBottomSheet {
         Language.TELUGU to "Telugu"
     )
 
+    private fun findActivity(context: Context): Activity? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) return ctx
+            ctx = ctx.baseContext
+        }
+        return null
+    }
+
+    private fun findLifecycleOwner(context: Context): LifecycleOwner? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is LifecycleOwner) return ctx
+            ctx = ctx.baseContext
+        }
+        return ctx as? LifecycleOwner
+    }
+
     fun show(context: Context, onSelected: (Language) -> Unit) {
+        val hostActivity = findActivity(context)
+        if (hostActivity != null && (hostActivity.isFinishing || hostActivity.isDestroyed)) return
+
         val prefs = PreferenceManager(context)
         val current = AppLocaleHelper.resolveAppLanguage(context, prefs)
         val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
         val dp = context.resources.displayMetrics.density
 
+        val baseBottomPad = (24 * dp).toInt()
         val outer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
+            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), baseBottomPad)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(outer) { v, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            v.setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), baseBottomPad + navBottom)
+            insets
         }
 
         // Handle bar
@@ -68,7 +105,13 @@ object AppLanguageBottomSheet {
             setPadding(0, 0, 0, (14 * dp).toInt())
         })
 
-        val scroll = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
+        val scroll = NestedScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(root)
         outer.addView(scroll)
@@ -99,8 +142,11 @@ object AppLanguageBottomSheet {
             }
 
             val codePill = TextView(context).apply {
-                text = lang.code.uppercase()
+                text = lang.code.uppercase(Locale.US)
                 textSize = 11f
+                minWidth = (38 * dp).toInt()
+                minHeight = (28 * dp).toInt()
+                setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
                 typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
                 gravity = Gravity.CENTER
                 setTextColor(
@@ -113,7 +159,10 @@ object AppLanguageBottomSheet {
                 if (isSelected) {
                     backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
                 }
-                layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (28 * dp).toInt()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
                     marginEnd = (12 * dp).toInt()
                 }
             }
@@ -139,6 +188,7 @@ object AppLanguageBottomSheet {
             if (isSelected) {
                 row.addView(ImageView(context).apply {
                     setImageResource(R.drawable.ic_check_circle)
+                    contentDescription = null
                     imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
                     layoutParams = LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt())
                 })
@@ -147,15 +197,30 @@ object AppLanguageBottomSheet {
             card.addView(row)
             card.applySpringPress()
             card.setOnClickListener {
+                val appCtx = context.applicationContext
                 prefs.setAppLanguage(lang)
                 dialog.dismiss()
                 onSelected(lang)
                 MotionExtensions.applyAppLocale(lang.code)
+                PaySpeakWidgetProvider.requestUpdate(appCtx)
             }
             root.addView(card)
         }
 
+        val lifecycleOwner = findLifecycleOwner(context)
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY && dialog.isShowing) {
+                runCatching { dialog.dismiss() }
+            }
+        }
+        lifecycleOwner?.lifecycle?.addObserver(lifecycleObserver)
+        dialog.setOnDismissListener {
+            lifecycleOwner?.lifecycle?.removeObserver(lifecycleObserver)
+        }
+
         dialog.setContentView(outer)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
     }
 }

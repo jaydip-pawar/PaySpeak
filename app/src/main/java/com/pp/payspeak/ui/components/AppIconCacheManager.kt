@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import android.util.LruCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,11 +31,12 @@ import java.util.concurrent.ConcurrentHashMap
 object AppIconCacheManager {
 
     private const val CACHE_DIR_NAME = "app_icons"
-    private const val MAX_ICON_PX = 96
+    private const val MAX_ICON_PX = 192
     private const val MAX_CACHED_FILES = 80
+    private const val MISS_TTL_MS = 5L * 60L * 1000L
 
     private val memoryCache = LruCache<String, Bitmap>(48)
-    private val missCache = ConcurrentHashMap<String, Boolean>()
+    private val missCache = ConcurrentHashMap<String, Long>()
     private val inFlightCaptures = ConcurrentHashMap<String, Boolean>()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -44,7 +46,14 @@ object AppIconCacheManager {
         return memoryCache.get(packageName)
     }
 
-    fun isKnownMiss(packageName: String): Boolean = missCache.containsKey(packageName)
+    fun isKnownMiss(packageName: String): Boolean {
+        val ts = missCache[packageName] ?: return false
+        if (SystemClock.elapsedRealtime() - ts >= MISS_TTL_MS) {
+            missCache.remove(packageName, ts)
+            return false
+        }
+        return true
+    }
 
     /**
      * Resolves the first available authentic app icon among [packageCandidates] asynchronously on
@@ -55,7 +64,7 @@ object AppIconCacheManager {
         packageCandidates: List<String>,
         onResult: (Bitmap?) -> Unit
     ) {
-        val valid = packageCandidates.filter { it.isNotBlank() && "." in it && !missCache.containsKey(it) }
+        val valid = packageCandidates.filter { it.isNotBlank() && "." in it && !isKnownMiss(it) }
         if (valid.isEmpty()) return
         val appCtx = context.applicationContext
         ioScope.launch {
@@ -77,9 +86,9 @@ object AppIconCacheManager {
 
     private fun loadBitmapBlocking(appCtx: Context, packageName: String): Bitmap? {
         memoryCache.get(packageName)?.let { return it }
-        if (missCache.containsKey(packageName)) return null
+        if (isKnownMiss(packageName)) return null
 
-        // 1. Live PackageManager icon (rasterized into an immutable 96x96 Bitmap for multi-size reuse)
+        // 1. Live PackageManager icon (rasterized into an immutable 192x192 Bitmap for crisp high-DPI reuse)
         val liveDrawable = runCatching { appCtx.packageManager.getApplicationIcon(packageName) }.getOrNull()
         if (liveDrawable != null) {
             val bmp = drawableToSquareBitmap(liveDrawable, MAX_ICON_PX)
@@ -100,7 +109,7 @@ object AppIconCacheManager {
         }
 
         if (missCache.size < 256) {
-            missCache[packageName] = true
+            missCache[packageName] = SystemClock.elapsedRealtime()
         }
         return null
     }
@@ -122,10 +131,10 @@ object AppIconCacheManager {
 
         ioScope.launch {
             try {
+                // Never cache monochrome status-bar smallIcon (renders invisible white-on-white in Light Mode)
                 val drawable: Drawable? =
                     runCatching { appCtx.packageManager.getApplicationIcon(packageName) }.getOrNull()
                         ?: runCatching { notification?.getLargeIcon()?.loadDrawable(appCtx) }.getOrNull()
-                        ?: runCatching { notification?.smallIcon?.loadDrawable(appCtx) }.getOrNull()
 
                 if (drawable != null) {
                     val bmp = drawableToSquareBitmap(drawable, MAX_ICON_PX)

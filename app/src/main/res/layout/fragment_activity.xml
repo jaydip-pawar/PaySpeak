@@ -20,156 +20,161 @@
         android:paddingTop="4dp"
         android:paddingBottom="22dp">
 
-        <!-- Period Control Bar: Today / Week / Month / Year + Missed? button -->
+        <!-- Full-Width Period Control Bar: Today / Week / Month / Year (never crushed on Indic scripts!) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="42dp"
+            android:background="@drawable/bg_search_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tabPeriodToday"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="7dp"
+                android:text="@string/period_today"
+                android:textSize="12sp"
+                app:autoSizeMaxTextSize="12sp"
+                app:autoSizeMinTextSize="9.5sp"
+                app:autoSizeTextType="uniform" />
+
+            <TextView
+                android:id="@+id/tabPeriodWeek"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="7dp"
+                android:text="@string/period_week"
+                android:textSize="12sp"
+                app:autoSizeMaxTextSize="12sp"
+                app:autoSizeMinTextSize="9.5sp"
+                app:autoSizeTextType="uniform" />
+
+            <TextView
+                android:id="@+id/tabPeriodMonth"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="7dp"
+                android:text="@string/period_month"
+                android:textSize="12sp"
+                app:autoSizeMaxTextSize="12sp"
+                app:autoSizeMinTextSize="9.5sp"
+                app:autoSizeTextType="uniform" />
+
+            <TextView
+                android:id="@+id/tabPeriodYear"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="7dp"
+                android:text="@string/period_year"
+                android:textSize="12sp"
+                app:autoSizeMaxTextSize="12sp"
+                app:autoSizeMinTextSize="9.5sp"
+                app:autoSizeTextType="uniform" />
+        </LinearLayout>
+
+        <!-- Row 2: Date Stepper Pill (< December 2026 >) + Report Missed Payment Pill -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="36dp"
+                android:minHeight="38dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_search_pill"
+                android:background="@drawable/bg_card_surface"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="3dp">
+                android:paddingHorizontal="4dp">
+
+                <ImageButton
+                    android:id="@+id/btnPeriodPrev"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/back"
+                    android:src="@drawable/ic_chevron_left"
+                    app:tint="@color/md_theme_onSurface" />
+
+                <ImageView
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_calendar_today"
+                    app:tint="@color/md_theme_secondary" />
 
                 <TextView
-                    android:id="@+id/tabPeriodToday"
+                    android:id="@+id/tvPeriodLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:minHeight="32dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/inter_semibold"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/manrope_bold"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/period_today"
-                    android:textSize="12sp"
-                    app:autoSizeMaxTextSize="12sp"
-                    app:autoSizeMinTextSize="9sp"
-                    app:autoSizeTextType="uniform" />
+                    android:paddingEnd="4dp"
+                    android:textColor="@color/md_theme_onSurface"
+                    android:textSize="13sp" />
 
-                <TextView
-                    android:id="@+id/tabPeriodWeek"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:minHeight="32dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_semibold"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/period_week"
-                    android:textSize="12sp"
-                    app:autoSizeMaxTextSize="12sp"
-                    app:autoSizeMinTextSize="9sp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/tabPeriodMonth"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:minHeight="32dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_semibold"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/period_month"
-                    android:textSize="12sp"
-                    app:autoSizeMaxTextSize="12sp"
-                    app:autoSizeMinTextSize="9sp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/tabPeriodYear"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:minHeight="32dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_semibold"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/period_year"
-                    android:textSize="12sp"
-                    app:autoSizeMaxTextSize="12sp"
-                    app:autoSizeMinTextSize="9sp"
-                    app:autoSizeTextType="uniform" />
+                <ImageButton
+                    android:id="@+id/btnPeriodNext"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/activity_next_period_cd"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/md_theme_onSurface" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/btnReportMissedPayment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="36dp"
+                android:minHeight="38dp"
                 android:background="@drawable/bg_pill_mint"
                 android:clickable="true"
                 android:focusable="true"
                 android:fontFamily="@font/inter_semibold"
                 android:gravity="center"
+                android:maxLines="1"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:paddingVertical="7dp"
                 android:text="@string/action_missed_short"
-                android:textColor="@color/md_theme_secondary"
+                android:textColor="@color/md_theme_onSecondaryContainer"
                 android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Date Stepper Pill (< December 2026 >) -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="34dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_surface"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="4dp">
-
-            <ImageButton
-                android:id="@+id/btnPeriodPrev"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/back"
-                android:src="@drawable/ic_chevron_left"
-                app:tint="@color/md_theme_onSurface" />
-
-            <ImageView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:layout_marginHorizontal="6dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_calendar_today"
-                app:tint="@color/md_theme_secondary" />
-
-            <TextView
-                android:id="@+id/tvPeriodLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/manrope_bold"
-                android:paddingEnd="6dp"
-                android:textColor="@color/md_theme_onSurface"
-                android:textSize="13sp" />
-
-            <ImageButton
-                android:id="@+id/btnPeriodNext"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/activity_next_period_cd"
-                android:src="@drawable/ic_chevron_right"
-                app:tint="@color/md_theme_onSurface" />
         </LinearLayout>
 
         <!-- Analytics Card 1: Received / Sent / Net Cashflow + Dual Bar Chart -->
@@ -207,13 +212,19 @@
 
                         <com.pp.payspeak.ui.components.AnimatedAmountTextView
                             android:id="@+id/tvAnalyticsCredit"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
+                            android:layout_marginEnd="6dp"
+                            android:ellipsize="end"
                             android:fontFamily="@font/manrope_extrabold"
+                            android:maxLines="1"
                             android:text="+₹0"
                             android:textColor="@color/ps_credit_green"
-                            android:textSize="19sp" />
+                            android:textSize="19sp"
+                            app:autoSizeMaxTextSize="19sp"
+                            app:autoSizeMinTextSize="12sp"
+                            app:autoSizeTextType="uniform" />
 
                         <TextView
                             android:id="@+id/tvAnalyticsCreditCount"
@@ -239,13 +250,20 @@
 
                         <com.pp.payspeak.ui.components.AnimatedAmountTextView
                             android:id="@+id/tvAnalyticsDebit"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
                             android:layout_marginTop="2dp"
+                            android:ellipsize="end"
                             android:fontFamily="@font/manrope_extrabold"
+                            android:gravity="end"
+                            android:maxLines="1"
                             android:text="-₹0"
                             android:textColor="@color/ps_debit_coral"
-                            android:textSize="19sp" />
+                            android:textSize="19sp"
+                            app:autoSizeMaxTextSize="19sp"
+                            app:autoSizeMinTextSize="12sp"
+                            app:autoSizeTextType="uniform" />
 
                         <TextView
                             android:id="@+id/tvAnalyticsDebitCount"
@@ -270,7 +288,10 @@
                         android:id="@+id/tvAnalyticsBarHint"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="2"
                         android:text="@string/analytics_net_cashflow"
                         android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
 
@@ -339,8 +360,8 @@
 
                     <com.pp.payspeak.ui.components.AppBreakdownDonutView
                         android:id="@+id/donutAppBreakdown"
-                        android:layout_width="98dp"
-                        android:layout_height="98dp"
+                        android:layout_width="112dp"
+                        android:layout_height="112dp"
                         android:layout_marginEnd="14dp" />
 
                     <LinearLayout
@@ -353,15 +374,17 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Search Bar (Containerless Pill) -->
+        <!-- Search Bar (Containerless Pill — expandable height for scaled Indic fonts) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
+            android:minHeight="46dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_search_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp">
 
             <ImageView
                 android:layout_width="20dp"
@@ -374,7 +397,8 @@
             <EditText
                 android:id="@+id/etActivitySearch"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="34dp"
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="@string/activity_search_hint"
@@ -386,58 +410,67 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- ONLY 3 Simple Cashflow Pills: All / Received / Sent (STRICTLY NO UPI app chips!) -->
-        <LinearLayout
+        <!-- ONLY 3 Simple Cashflow Pills: All / Received / Sent (horizontally scrollable for Indic locales) -->
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"
-            android:orientation="horizontal">
+            android:scrollbars="none">
 
-            <TextView
-                android:id="@+id/pillFilterAll"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="34dp"
-                android:layout_marginEnd="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/inter_semibold"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:text="@string/activity_filter_all"
-                android:textSize="13sp" />
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/pillFilterReceived"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="34dp"
-                android:layout_marginEnd="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/inter_semibold"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:text="@string/txn_type_received"
-                android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/pillFilterAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="7dp"
+                    android:text="@string/activity_filter_all"
+                    android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/pillFilterSent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="34dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/inter_semibold"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:text="@string/txn_type_sent"
-                android:textSize="13sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/pillFilterReceived"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="7dp"
+                    android:text="@string/txn_type_received"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/pillFilterSent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="38dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="7dp"
+                    android:text="@string/txn_type_sent"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <!-- Transaction List -->
         <androidx.recyclerview.widget.RecyclerView

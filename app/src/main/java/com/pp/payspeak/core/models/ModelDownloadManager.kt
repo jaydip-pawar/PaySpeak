@@ -467,143 +467,9 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         pauseFlag.set(false)
 
         try {
-            if (artifact.directFiles.isNotEmpty()) {
-                downloadDirectFilesArtifact(artifact, pauseFlag)
-            } else {
-                downloadZipArtifact(artifact, pauseFlag)
-            }
+            downloadZipArtifact(artifact, pauseFlag)
         } finally {
             activeDownloads.remove(artifactId)
-        }
-    }
-
-    private fun downloadDirectFilesArtifact(artifact: ModelArtifact, pauseFlag: AtomicBoolean): Boolean {
-        val artifactId = artifact.id
-        val stagingDir = File(modelsRootDir, "$artifactId.staging")
-        val finalDir = File(modelsRootDir, artifactId)
-
-        val previousPct = (stateFlowFor(artifactId).value as? ModelInstallState.Paused)?.progressPercent ?: 0
-        updateState(artifactId, ModelInstallState.Downloading(previousPct))
-        var lastReportedPct = previousPct
-
-        return try {
-            stagingDir.mkdirs()
-
-            val fileCount = artifact.directFiles.size
-            for ((index, spec) in artifact.directFiles.withIndex()) {
-                if (pauseFlag.get()) {
-                    updateState(artifactId, ModelInstallState.Paused(lastReportedPct))
-                    return false
-                }
-
-                val partFile = File(stagingDir, "${spec.fileName}.part")
-                val destFile = File(stagingDir, spec.fileName)
-                val basePct = (index * 100) / fileCount
-                val slicePct = 100 / fileCount
-
-                // Skip files already completed & verified from a previous paused session
-                if (destFile.isFile && destFile.length() > 0L) {
-                    val alreadyValid = spec.sha256.isBlank() ||
-                        computeSha256(destFile).equals(spec.sha256, ignoreCase = true)
-                    if (alreadyValid) {
-                        lastReportedPct = ((index + 1) * 100 / fileCount).coerceIn(1, 99)
-                        updateState(artifactId, ModelInstallState.Downloading(lastReportedPct))
-                        continue
-                    } else {
-                        destFile.delete()
-                    }
-                }
-
-                val existingBytes = if (partFile.isFile) partFile.length() else 0L
-                val conn = openWithRedirects(
-                    startUrl = spec.url,
-                    connectTimeout = 20_000,
-                    readTimeout = 45_000,
-                    rangeStartBytes = existingBytes
-                )
-                activeConnections[artifactId] = conn
-                try {
-                    val code = conn.responseCode
-                    val isPartialResume = code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L
-                    if (code != HttpURLConnection.HTTP_OK && !isPartialResume) {
-                        if (code == 416 && partFile.isFile) {
-                            // Range exceeded (partial file may already be complete or stale) — restart cleanly
-                            partFile.delete()
-                        }
-                        DebugLogger.logError(TAG, "Direct download HTTP $code for $artifactId/${spec.fileName}", null)
-                        updateState(artifactId, ModelInstallState.Failed)
-                        return false
-                    }
-
-                    val contentLen = conn.contentLengthLong
-                    val totalBytes = if (isPartialResume && contentLen > 0L) existingBytes + contentLen else contentLen
-                    var downloadedBytes = if (isPartialResume) existingBytes else 0L
-                    val buffer = ByteArray(32 * 1024)
-
-                    BufferedInputStream(conn.inputStream).use { input ->
-                        FileOutputStream(partFile, isPartialResume).use { output ->
-                            var read = input.read(buffer)
-                            while (read != -1) {
-                                if (pauseFlag.get()) {
-                                    output.flush()
-                                    updateState(artifactId, ModelInstallState.Paused(lastReportedPct))
-                                    return false
-                                }
-                                output.write(buffer, 0, read)
-                                downloadedBytes += read
-                                if (totalBytes > 0L) {
-                                    val filePct = ((downloadedBytes * slicePct) / totalBytes).toInt()
-                                    val totalPct = (basePct + filePct).coerceIn(1, 99)
-                                    if (totalPct != lastReportedPct) {
-                                        lastReportedPct = totalPct
-                                        updateState(artifactId, ModelInstallState.Downloading(totalPct))
-                                    }
-                                }
-                                read = input.read(buffer)
-                            }
-                        }
-                    }
-                } finally {
-                    activeConnections.remove(artifactId, conn)
-                    conn.disconnect()
-                }
-
-                if (spec.sha256.isNotBlank()) {
-                    updateState(artifactId, ModelInstallState.Verifying)
-                    val actualSha = computeSha256(partFile)
-                    if (!actualSha.equals(spec.sha256, ignoreCase = true)) {
-                        partFile.delete()
-                        stagingDir.deleteRecursively()
-                        DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId/${spec.fileName}", null)
-                        updateState(artifactId, ModelInstallState.Failed)
-                        return false
-                    }
-                }
-
-                if (!partFile.renameTo(destFile)) {
-                    partFile.copyTo(destFile, overwrite = true)
-                    partFile.delete()
-                }
-            }
-
-            if (!hasAllRequiredFiles(stagingDir, artifact.requiredFiles)) {
-                stagingDir.deleteRecursively()
-                updateState(artifactId, ModelInstallState.Failed)
-                return false
-            }
-
-            File(stagingDir, ".version").writeText(artifact.version)
-            swapIntoFinalDir(stagingDir, finalDir)
-            updateState(artifactId, ModelInstallState.Ready(finalDir, isBundled = false, version = artifact.version))
-            true
-        } catch (e: Exception) {
-            if (pauseFlag.get()) {
-                updateState(artifactId, ModelInstallState.Paused(lastReportedPct))
-            } else {
-                DebugLogger.logError(TAG, "Direct download failed for $artifactId", e)
-                updateState(artifactId, ModelInstallState.Failed)
-            }
-            false
         }
     }
 
@@ -615,8 +481,15 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
         val remote = synchronized(manifestOverrides) { manifestOverrides[artifactId] }
         val downloadUrl = remote?.url ?: artifact.resolveDownloadUrl()
-        val expectedSha256 = remote?.sha256 ?: artifact.sha256
+        val expectedSha256 = (remote?.sha256?.takeIf { it.isNotBlank() } ?: artifact.sha256).trim()
         val targetVersion = remote?.version?.takeIf { it.isNotBlank() } ?: artifact.version
+
+        val hasValidSha = expectedSha256.length == 64 && expectedSha256.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+        if (!hasValidSha && !BuildConfig.DEBUG) {
+            DebugLogger.logError(TAG, "Refusing unverified OTA download (missing valid SHA-256) for $artifactId", null)
+            updateState(artifactId, ModelInstallState.Failed)
+            return false
+        }
 
         val previousPct = (stateFlowFor(artifactId).value as? ModelInstallState.Paused)?.progressPercent ?: 0
         updateState(artifactId, ModelInstallState.Downloading(previousPct))
@@ -642,7 +515,17 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             activeConnections[artifactId] = conn
             try {
                 val code = conn.responseCode
-                val isPartialResume = code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L
+                val contentRange = conn.getHeaderField("Content-Range").orEmpty()
+                val validPartialRange = code == HttpURLConnection.HTTP_PARTIAL &&
+                    existingBytes > 0L &&
+                    contentRange.startsWith("bytes $existingBytes-", ignoreCase = true)
+                val isPartialResume = validPartialRange
+                if (code == HttpURLConnection.HTTP_PARTIAL && !validPartialRange) {
+                    // Server returned mismatched Content-Range — discard stale partial file and fail cleanly to retry full download
+                    partFile.delete()
+                    updateState(artifactId, ModelInstallState.Failed)
+                    return false
+                }
                 if (code != HttpURLConnection.HTTP_OK && !isPartialResume) {
                     if (code == 416) partFile.delete()
                     updateState(artifactId, ModelInstallState.Failed)
@@ -683,7 +566,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
             updateState(artifactId, ModelInstallState.Verifying)
             val verifiedSha = computeSha256(partFile)
-            if (expectedSha256.isNotBlank() && !verifiedSha.equals(expectedSha256, ignoreCase = true)) {
+            if (hasValidSha && !verifiedSha.equals(expectedSha256, ignoreCase = true)) {
                 partFile.delete()
                 DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId", null)
                 updateState(artifactId, ModelInstallState.Failed)
@@ -810,10 +693,27 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     private fun swapIntoFinalDir(stagingDir: File, finalDir: File) {
-        if (finalDir.exists()) finalDir.deleteRecursively()
-        if (!stagingDir.renameTo(finalDir)) {
+        val backupDir = File(modelsRootDir, "${finalDir.name}.prev_backup")
+        if (backupDir.exists()) backupDir.deleteRecursively()
+        val hadPrevious = finalDir.exists()
+        val movedToBackup = if (hadPrevious) finalDir.renameTo(backupDir) else false
+        if (hadPrevious && !movedToBackup) {
+            finalDir.deleteRecursively()
+        }
+        val promoted = stagingDir.renameTo(finalDir) || runCatching {
             stagingDir.copyRecursively(finalDir, overwrite = true)
             stagingDir.deleteRecursively()
+            true
+        }.getOrDefault(false)
+
+        if (promoted) {
+            if (backupDir.exists()) backupDir.deleteRecursively()
+        } else {
+            if (finalDir.exists()) finalDir.deleteRecursively()
+            if (movedToBackup && backupDir.exists()) {
+                backupDir.renameTo(finalDir)
+            }
+            throw IllegalStateException("Atomic directory promotion failed for ${finalDir.name}")
         }
     }
 
@@ -870,17 +770,36 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     private fun extractZipSafely(zipFile: File, targetDir: File) {
+        val maxEntries = 64
+        val maxTotalUncompressedBytes = 250L * 1024L * 1024L // 250 MB safety ceiling against zip bombs
+        var entryCount = 0
+        var totalBytesWritten = 0L
+        val buffer = ByteArray(16 * 1024)
         val canonicalTarget = targetDir.canonicalPath
         ZipInputStream(BufferedInputStream(FileInputStream(zipFile))).use { zis ->
             var entry = zis.nextEntry
             while (entry != null) {
+                entryCount++
+                if (entryCount > maxEntries) {
+                    throw SecurityException("Zip archive exceeded max entry limit")
+                }
                 if (!entry.isDirectory) {
                     val fileNameOnly = File(entry.name).name
                     val outFile = File(targetDir, fileNameOnly)
                     if (!outFile.canonicalPath.startsWith(canonicalTarget + File.separator)) {
                         throw SecurityException("Blocked zip path traversal entry")
                     }
-                    FileOutputStream(outFile).use { fos -> zis.copyTo(fos) }
+                    FileOutputStream(outFile).use { fos ->
+                        var read = zis.read(buffer)
+                        while (read != -1) {
+                            totalBytesWritten += read
+                            if (totalBytesWritten > maxTotalUncompressedBytes) {
+                                throw SecurityException("Zip archive exceeded uncompressed size limit")
+                            }
+                            fos.write(buffer, 0, read)
+                            read = zis.read(buffer)
+                        }
+                    }
                 }
                 zis.closeEntry()
                 entry = zis.nextEntry

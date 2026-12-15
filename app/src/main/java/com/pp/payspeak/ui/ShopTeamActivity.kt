@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
@@ -20,13 +21,16 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -104,6 +108,7 @@ class ShopTeamActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_shop_team)
 
@@ -112,10 +117,13 @@ class ShopTeamActivity : AppCompatActivity() {
         fromFirstLaunch = intent.getBooleanExtra(EXTRA_FROM_FIRST_LAUNCH, false)
 
         val topBar = findViewById<View>(R.id.llShopTopBar)
+        val scroll = findViewById<View>(R.id.shopTeamScroll)
         val baseTop = topBar.paddingTop
+        val baseScrollBottom = scroll.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.shopTeamRoot)) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             topBar.setPadding(topBar.paddingStart, baseTop + bars.top, topBar.paddingEnd, topBar.paddingBottom)
+            scroll.setPadding(scroll.paddingStart, scroll.paddingTop, scroll.paddingEnd, baseScrollBottom + bars.bottom)
             insets
         }
 
@@ -408,7 +416,19 @@ class ShopTeamActivity : AppCompatActivity() {
             }
         }
         root.addView(btnGenerate)
-        dialog.setContentView(root)
+        val scrollWrap = NestedScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(scrollWrap) { _, insets ->
+            val navAndIme = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime())
+            root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, baseBottom + navAndIme.bottom)
+            insets
+        }
+        dialog.setContentView(scrollWrap)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
     }
 
@@ -466,11 +486,15 @@ class ShopTeamActivity : AppCompatActivity() {
 
             val infoCol = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (8 * dp).toInt()
+                }
             }
             infoCol.addView(TextView(this).apply {
                 text = worker.name
                 textSize = 14.5f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
                 typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
@@ -486,6 +510,8 @@ class ShopTeamActivity : AppCompatActivity() {
             infoCol.addView(TextView(this).apply {
                 text = "$statusStr · $scopeStr"
                 textSize = 12f
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             })
             row.addView(infoCol)
@@ -659,7 +685,19 @@ class ShopTeamActivity : AppCompatActivity() {
             }
         }
         root.addView(btnJoin)
-        dialog.setContentView(root)
+        val scrollWrap = NestedScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(scrollWrap) { _, insets ->
+            val navAndIme = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime())
+            root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, baseBottom + navAndIme.bottom)
+            insets
+        }
+        dialog.setContentView(scrollWrap)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
     }
 }

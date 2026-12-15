@@ -197,6 +197,8 @@ object SmsAmountEngine {
         "neft sent","imps sent","upi sent","rtgs sent",
         "cash withdrawn","atm withdrawal","pos transaction",
         "card transaction","swipe transaction","tap to pay",
+        "was charged","charge of","used for","made a purchase of","purchase of",
+        "transaction of","is sucessful","is successful",
         "dr.","dr amount","amount dr","inr dr","rs dr",
         "total amt","total amount due","amount due","amt due",
         "min amt due","minimum amount due","minimum due",
@@ -277,7 +279,10 @@ object SmsAmountEngine {
         "no documents","zero documents","paperless loan",
         "minimal documents","no income proof","no collateral",
         "apply for loan","apply loan","get loan now",
-        "loan offer","exclusive loan",
+        "loan offer","exclusive loan","smartemi","convert into emi","into smartemi",
+        "min. trxn","min trxn","max. cashback","max cashback","supercoins","cred coins",
+        "neucoins","cashback points","nfo alert","paid internship","average ctc",
+        "grab deals","flat discount","welcome voucher","cashback voucher",
         "emi starts at","zero emi","no cost emi offer",
         "guaranteed return","guaranteed returns","guaranteed profit",
         "assured return","assured returns","assured profit",
@@ -539,7 +544,7 @@ object SmsAmountEngine {
         "ucobank.com","ucobank.co.in",
         "bankofmaharashtra.in",
         "hdfcbank.com","hdfc.com","hdfcbk.io","hdfc.bank.in",
-        "sbi.bank.in","sbicard.com",
+        "sbi.bank.in","sbicard.com","1crd.in","bobcard.co.in",
         "icicibank.com","icicidirect.com","icici.bank.in","icici.co",
         "axisbank.com","axis.bank.in","ccm.axis.bank.in","axbk.in",
         "kotak.com","kotakbank.com","kotak811.com","kotak.in","kotak.bank.in",
@@ -817,7 +822,7 @@ object SmsAmountEngine {
             Regex("""\brefund\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
             !Regex("""\bwill\s+be\s+refunded\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
         val isHardNonCompleted = Regex(
-            """\b(?:will\s+be\s+(?:debited|credited|deducted|transferred|processed)|to\s+be\s+(?:credited|received)|is\s+scheduled\s+to\s+be\s+debited|is\s+set\s+for\s+nach\s+auto-?debit|keep\s+sufficient\s+balance|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|sip\s+(?:request\s+is\s+)?registered|not\s+(?:debited|credited|received|settled)|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?declined|unsuccessful|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me|towards\s+(?:your\s+)?(?:[a-z0-9\s]{0,25})?credit\s+card|on\s+your\s+[a-z\s]{0,20}credit\s+card\s+through|repayment\s+towards\s+your\s+pay\s+later)\b""",
+            """\b(?:will\s+be\s+(?:debited|credited|deducted|transferred|processed)|to\s+be\s+(?:credited|received)|is\s+scheduled\s+to\s+be\s+debited|is\s+set\s+for\s+nach\s+auto-?debit|keep\s+sufficient\s+balance|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|mandate\s+(?:created|registered|paused|revoked)|asba\s+(?:block|mandate)|ipo\s+(?:mandate|block)|sip\s+(?:request\s+is\s+)?registered|not\s+(?:debited|credited|received|settled)|insufficient\s+(?:funds?|balance|limit)|(?:has\s+|was\s+)?declined|unsuccessful|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|approval\s+request|requested\s+(?:money|₹|rs\.?|inr)|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me|due\s+by\s+\d{1,2}|smartemi|convert\s+[^\n]{0,45}\s+into\s+(?:smart)?emi|towards\s+(?:your\s+)?(?:[a-z0-9\s]{0,25})?(?:credit\s+card|bobcard)|for\s+(?:your\s+|the\s+)?(?:[a-z0-9\s]{0,20})?(?:bobcard|credit\s+card|slice\s+credit\s+card)|on\s+your\s+[a-z\s]{0,20}credit\s+card\s+through|repayment\s+towards\s+your\s+pay\s+later)\b""",
             RegexOption.IGNORE_CASE
         ).containsMatchIn(lower)
         val isFailedNotice = Regex("""\b(?:has\s+|was\s+)?failed\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
@@ -948,6 +953,8 @@ object SmsAmountEngine {
         var ds     = 0.0
 
         for (kw in CREDIT_STRONG) {
+            // Skip "added" when it's a card loyalty footer ("Reward points added") on a completed card spend!
+            if (kw == "added" && lower.contains("reward points added")) continue
             val matched = when {
                 kw == "cr." -> Regex("""\bcr\.?(?=\s|\d|$)""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
                 kw.length <= 4 && ' ' !in kw -> Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)
@@ -1048,14 +1055,14 @@ object SmsAmountEngine {
             ds += 30.0; cs = (cs - 38.0).coerceAtLeast(0.0)
             r += "[DEBIT+30] 'debited/Dr ... credited/Cr' outgoing UPI transfer"
         }
-        // Outgoing "Sent Rs.X from A/c ..." / "Paid Rs.X from A/c ..." (HDFC/Kotak/Axis/GS Mahanagar/Co-op banks)
+        // Outgoing "Sent Rs.X from A/c ..." / "Paid Rs.X from A/c ..." / "Rs.X transferred from A/c ..." (HDFC/Kotak/Axis/BOB/GS Mahanagar/Co-op banks)
         if (Regex(
-                """\b(?:sent|paid)\s+(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*[\d,]+(?:\.\d{1,2})?\s+from\s+(?:your\s+)?(?:[a-z0-9\s]{0,28})?(?:a/c|ac\b|acct|account|card)\b""",
+                """\b(?:(?:sent|paid)\s+(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*[\d,]+(?:\.\d{1,2})?\s+from|transferred\s+from)\s+(?:your\s+)?(?:[a-z0-9\s]{0,28})?(?:a/c|ac\b|acct|account|card)\b""",
                 RegexOption.IGNORE_CASE
             ).containsMatchIn(lower)
         ) {
             ds += 25.0; cs = (cs - 10.0).coerceAtLeast(0.0)
-            r += "[DEBIT+25] 'sent/paid Rs from A/c' outgoing transfer"
+            r += "[DEBIT+25] 'sent/paid/transferred from A/c' outgoing transfer"
         }
 
         val type = when {

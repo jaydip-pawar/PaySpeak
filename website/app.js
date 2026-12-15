@@ -102,26 +102,31 @@
     tile.addEventListener("click", () => triggerLiveDemo(tile.dataset.lang));
   });
 
-  // 3. Interactive 3-Dot Free Pass Simulator inside Hero Phone
+  // 3. Interactive Single-Ad Free Pass Simulator inside Hero Phone
+  // (3-dot counter preserved in comment for future 3-ad mode)
+  // const ADS_PER_TOPUP = 3;
+  const ADS_PER_TOPUP = 1;
   let dots = 0;
   let totalDays = 0;
   const simBtn = document.getElementById("btnSimAdDot");
   const timerEl = document.getElementById("mockTimerTitle");
+  const timerSubEl = document.getElementById("mockTimerSub");
   const dotEls = [document.getElementById("dot1"), document.getElementById("dot2"), document.getElementById("dot3")];
   const lineEls = [document.getElementById("line1"), document.getElementById("line2")];
 
   if (simBtn) {
     simBtn.addEventListener("click", () => {
       dots++;
-      if (dots >= 3) {
+      if (dots >= ADS_PER_TOPUP) {
         dots = 0;
         totalDays += totalDays === 0 ? 7 : 1;
         playPaySpeakBellChime();
-        if (timerEl) timerEl.textContent = `${totalDays}d 0h Left · Active`;
-        simBtn.textContent = "Watch Video Ad (0/3) · +1 Free Day";
+        if (timerEl) timerEl.textContent = `🎉 ${totalDays} ${totalDays === 1 ? "day" : "days"} Left · Active`;
+        if (timerSubEl) timerSubEl.textContent = "Free soundbox active · Tap to add more days";
+        simBtn.textContent = "▶ +1 Free Day (1 Video Ad)";
       } else {
         const label = totalDays > 0 ? "+1 Free Day" : "7 Days Free";
-        simBtn.textContent = `Watch Video Ad (${dots}/3) · ${label}`;
+        simBtn.textContent = `Watch Video Ad (${dots}/${ADS_PER_TOPUP}) · ${label}`;
       }
       dotEls.forEach((d, idx) => {
         if (!d) return;

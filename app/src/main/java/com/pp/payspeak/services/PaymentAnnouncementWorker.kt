@@ -3,6 +3,7 @@ package com.pp.payspeak.services
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
@@ -102,7 +103,15 @@ class PaymentAnnouncementWorker(
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
             .build()
-        return ForegroundInfo(WORKER_NOTIFICATION_ID, notif)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ForegroundInfo(
+                WORKER_NOTIFICATION_ID,
+                notif,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE
+            )
+        } else {
+            ForegroundInfo(WORKER_NOTIFICATION_ID, notif)
+        }
     }
 
     override suspend fun doWork(): Result {

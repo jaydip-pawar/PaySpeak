@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -40,9 +41,6 @@ import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.services.PaymentAnnouncerController
 import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
@@ -50,17 +48,18 @@ import java.util.concurrent.atomic.AtomicLong
 private const val ONBOARDING_VIDEO_CACHE_VER = "v3"
 
 /**
- * Bulletproof 4:5 Onboarding Video Card (Media3 ExoPlayer + TextureView + Disk Cache).
+ * Bulletproof 4:5 Onboarding Video Card (Media3 ExoPlayer + TextureView + Responsive Fallback Stage).
  *
- * Fixes all ViewPager2 / pause / stall issues:
+ * Reliability guarantees:
  * - Uses `TextureView` (`view_onboarding_player.xml`) so video clips smoothly inside rounded
  *   `MaterialCardView` corners and never blacks out inside `ViewPager2`.
  * - Tracks `onIsPlayingChanged`, `onPlayWhenReadyChanged`, and `onPlaybackStateChanged` so the
  *   Play/Pause icon and buffering spinner NEVER desync (even after AudioFocus loss from voice help).
- * - Preserves `activeLangCode` & `savedPositionMs` across `ViewPager2` detach/reattach so pressing
- *   Back to Step 1 cleanly restores playback instead of staying permanently stuck on pause.
- * - Caches the MP4 locally in `cacheDir/onboarding_videos/` for instant zero-stall replays.
- * - Tapping Play after an error or pause retries cleanly from the exact state.
+ * - Preserves `activeLangCode` & `savedPositionMs` across `ViewPager2` detach/reattach and handles
+ *   `startForLanguage` invoked before window attach via `onAttachedToWindow()`.
+ * - Vertical `LinearLayout` bottom overlay guarantees captions, progress bar, timer, and play/mute
+ *   controls never overlap even at 1.3x–1.5x accessibility font sizes.
+ * - Single-stream playback avoids redundant parallel MP4 downloads over mobile data.
  */
 @OptIn(UnstableApi::class)
 class OnboardingVideoCardView @JvmOverloads constructor(
@@ -103,7 +102,6 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
     companion object {
         private val cacheStatExecutor = Executors.newSingleThreadExecutor()
-        private val prefetchExecutor = Executors.newSingleThreadExecutor()
     }
 
     private val demoAmounts = listOf("+₹500", "+₹1,250", "+₹280", "+₹2,400")
@@ -120,8 +118,8 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 savedPositionMs = pos
                 val pct = ((pos * 100L) / dur).toInt().coerceIn(0, 100)
                 progressBar.progress = pct
-                val posSec = (pos / 1000L).toInt().coerceAtLeast(0)
-                val durSec = (dur / 1000L).toInt().coerceAtLeast(1)
+                val durSec = ((dur + 500L) / 1000L).toInt().coerceAtLeast(1)
+                val posSec = (pos / 1000L).toInt().coerceIn(0, durSec)
                 tvTimer.text = String.format(Locale.US, "%d:%02d / %d:%02d", posSec / 60, posSec % 60, durSec / 60, durSec % 60)
             }
             if (exo.isPlaying) {
@@ -132,11 +130,14 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
     private val fallbackTicker = object : Runnable {
         override fun run() {
-            if (!isPlayingFallback || fallbackCaptions.isEmpty()) return
+            if (!isPlayingFallback || fallbackCaptions.isEmpty() || !isAttachedToWindow) return
             fallbackIndex = (fallbackIndex + 1) % fallbackCaptions.size
+            val nextCaption = fallbackCaptions[fallbackIndex]
             animateStageBeat(fallbackIndex)
+            tvCaption.animate().cancel()
             tvCaption.animate().alpha(0f).setDuration(150).withEndAction {
-                tvCaption.text = fallbackCaptions[fallbackIndex]
+                if (!isAttachedToWindow) return@withEndAction
+                tvCaption.text = nextCaption
                 tvCaption.animate().alpha(1f).setDuration(220).start()
             }.start()
             val progressPct = ((fallbackIndex + 1) * 100) / fallbackCaptions.size
@@ -172,32 +173,29 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 intArrayOf(
                     ContextCompat.getColor(context, R.color.ps_navy_start),
                     ContextCompat.getColor(context, R.color.ps_navy_end),
-                    Color.parseColor("#0D274E")
+                    ContextCompat.getColor(context, R.color.ps_video_stage_deep)
                 )
             )
+            setPadding(0, 0, 0, (118 * density).toInt())
             setOnClickListener { togglePlayPause() }
         }
 
         rippleOuter = View(context).apply {
-            layoutParams = FrameLayout.LayoutParams((196 * density).toInt(), (196 * density).toInt(), Gravity.CENTER).apply {
-                bottomMargin = (40 * density).toInt()
-            }
+            layoutParams = FrameLayout.LayoutParams((176 * density).toInt(), (176 * density).toInt(), Gravity.CENTER)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setStroke((2 * density).toInt(), Color.parseColor("#554285F4"))
-                setColor(Color.parseColor("#184285F4"))
+                setStroke((2 * density).toInt(), ContextCompat.getColor(context, R.color.ps_video_ripple_outer_stroke))
+                setColor(ContextCompat.getColor(context, R.color.ps_video_ripple_outer_fill))
             }
         }
         fallbackStage.addView(rippleOuter)
 
         rippleInner = View(context).apply {
-            layoutParams = FrameLayout.LayoutParams((132 * density).toInt(), (132 * density).toInt(), Gravity.CENTER).apply {
-                bottomMargin = (40 * density).toInt()
-            }
+            layoutParams = FrameLayout.LayoutParams((120 * density).toInt(), (120 * density).toInt(), Gravity.CENTER)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setStroke((2 * density).toInt(), Color.parseColor("#884285F4"))
-                setColor(Color.parseColor("#241A73E8"))
+                setStroke((2 * density).toInt(), ContextCompat.getColor(context, R.color.ps_video_ripple_inner_stroke))
+                setColor(ContextCompat.getColor(context, R.color.ps_video_ripple_inner_fill))
             }
         }
         fallbackStage.addView(rippleInner)
@@ -205,19 +203,17 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         phoneAlertPill = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding((22 * density).toInt(), (18 * density).toInt(), (22 * density).toInt(), (18 * density).toInt())
+            setPadding((20 * density).toInt(), (14 * density).toInt(), (20 * density).toInt(), (14 * density).toInt())
             background = GradientDrawable().apply {
                 cornerRadius = 22f * density
-                setColor(Color.parseColor("#EE141E36"))
-                setStroke((1.5f * density).toInt(), Color.parseColor("#664285F4"))
+                setColor(ContextCompat.getColor(context, R.color.ps_video_pill_bg))
+                setStroke((1.5f * density).toInt(), ContextCompat.getColor(context, R.color.ps_video_pill_stroke))
             }
             layoutParams = FrameLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT,
                 LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER
-            ).apply {
-                bottomMargin = (40 * density).toInt()
-            }
+            )
         }
 
         val badgeRow = LinearLayout(context).apply {
@@ -226,6 +222,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         }
         badgeRow.addView(ImageView(context).apply {
             setImageResource(R.drawable.ic_soundwave_brand)
+            contentDescription = null
             imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ps_on_navy_accent))
             layoutParams = LinearLayout.LayoutParams((18 * density).toInt(), (18 * density).toInt()).apply {
                 marginEnd = (6 * density).toInt()
@@ -242,15 +239,16 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
         tvStageAmount = TextView(context).apply {
             text = demoAmounts[0]
-            textSize = 32f
+            textSize = 30f
             typeface = ResourcesCompat.getFont(context, R.font.manrope_extrabold)
             setTextColor(Color.WHITE)
-            setPadding(0, (6 * density).toInt(), 0, (8 * density).toInt())
+            setPadding(0, (4 * density).toInt(), 0, (6 * density).toInt())
         }
         phoneAlertPill.addView(tvStageAmount)
 
         stageWave = AcousticWaveView(context).apply {
-            layoutParams = LinearLayout.LayoutParams((68 * density).toInt(), (26 * density).toInt())
+            layoutParams = LinearLayout.LayoutParams((68 * density).toInt(), (24 * density).toInt())
+            setBarColor(ContextCompat.getColor(context, R.color.ps_on_navy_accent))
         }
         phoneAlertPill.addView(stageWave)
         fallbackStage.addView(phoneAlertPill)
@@ -264,99 +262,116 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         }
         root.addView(bufferingSpinner)
 
-        // 3. Bottom Contrast Scrim
-        val scrim = View(context).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT,
-                (148 * density).toInt(),
-                Gravity.BOTTOM
-            )
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.TRANSPARENT, Color.parseColor("#D90B132B"))
-            )
-        }
-        root.addView(scrim)
-
-        // 4. Captions (shown only in fallback stage; rendered MP4 already has crisp subtitles)
-        tvCaption = TextView(context).apply {
+        // 3. Bottom Scrim + Vertical Non-Overlapping Overlay Stack (Caption -> Progress/Timer -> Controls)
+        val bottomOverlay = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT,
                 LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM
+            )
+            setPadding((14 * density).toInt(), (26 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.TRANSPARENT, ContextCompat.getColor(context, R.color.ps_video_scrim_end))
+            )
+        }
+
+        // Captions (shown only in fallback stage; rendered MP4 already has crisp subtitles)
+        tvCaption = TextView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.WRAP_CONTENT
             ).apply {
-                setMargins((16 * density).toInt(), 0, (16 * density).toInt(), (74 * density).toInt())
+                bottomMargin = (8 * density).toInt()
             }
             gravity = Gravity.CENTER
-            textSize = 15f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            textSize = 14f
             setTextColor(Color.WHITE)
             typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
-            setShadowLayer(6f, 0f, 2f, Color.parseColor("#99000000"))
+            setShadowLayer(6f, 0f, 2f, ContextCompat.getColor(context, R.color.ps_video_caption_shadow))
         }
-        root.addView(tvCaption)
+        bottomOverlay.addView(tvCaption)
 
-        // 5. Progress bar + timer
-        progressBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-            layoutParams = FrameLayout.LayoutParams(
+        // Progress bar + timer on one horizontal flex row (zero overlap at any font scale!)
+        val progressRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT,
-                (4 * density).toInt(),
-                Gravity.BOTTOM
+                LayoutParams.WRAP_CONTENT
             ).apply {
-                setMargins((16 * density).toInt(), 0, (88 * density).toInt(), (56 * density).toInt())
+                bottomMargin = (8 * density).toInt()
+            }
+        }
+        progressBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+            layoutParams = LinearLayout.LayoutParams(0, (4 * density).toInt(), 1f).apply {
+                marginEnd = (10 * density).toInt()
             }
             max = 100
             progress = 0
             progressTintList = ContextCompat.getColorStateList(context, R.color.md_theme_secondary)
-            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#55FFFFFF"))
+            progressBackgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ps_video_progress_track))
         }
-        root.addView(progressBar)
+        progressRow.addView(progressBar)
 
         tvTimer = TextView(context).apply {
-            layoutParams = FrameLayout.LayoutParams(
+            layoutParams = LinearLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT,
-                LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM or Gravity.END
-            ).apply {
-                setMargins(0, 0, (16 * density).toInt(), (50 * density).toInt())
-            }
+                LayoutParams.WRAP_CONTENT
+            )
             text = "0:00 / 0:24"
             textSize = 11f
+            maxLines = 1
             setTextColor(ContextCompat.getColor(context, R.color.ps_on_navy_secondary))
             typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
         }
-        root.addView(tvTimer)
+        progressRow.addView(tvTimer)
+        bottomOverlay.addView(progressRow)
 
-        // 6. Circular Play/Pause & Mute controls
+        // Circular Play/Pause & Mute controls row
+        val controlsRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.WRAP_CONTENT
+            )
+        }
         val circleBg = {
             GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#880B132B"))
+                setColor(ContextCompat.getColor(context, R.color.ps_video_control_bg))
             }
         }
         btnPlayPause = ImageButton(context).apply {
-            layoutParams = FrameLayout.LayoutParams((42 * density).toInt(), (42 * density).toInt(), Gravity.BOTTOM or Gravity.START).apply {
-                setMargins((16 * density).toInt(), 0, 0, (10 * density).toInt())
-            }
+            layoutParams = LinearLayout.LayoutParams((42 * density).toInt(), (42 * density).toInt())
             background = circleBg()
             contentDescription = context.getString(R.string.onboarding_play_pause_cd)
             setImageResource(R.drawable.ic_pause)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
             setOnClickListener { togglePlayPause() }
         }
-        root.addView(btnPlayPause)
+        controlsRow.addView(btnPlayPause)
+
+        controlsRow.addView(View(context).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+        })
 
         btnMute = ImageButton(context).apply {
-            layoutParams = FrameLayout.LayoutParams((42 * density).toInt(), (42 * density).toInt(), Gravity.BOTTOM or Gravity.END).apply {
-                setMargins(0, 0, (16 * density).toInt(), (10 * density).toInt())
-            }
+            layoutParams = LinearLayout.LayoutParams((42 * density).toInt(), (42 * density).toInt())
             background = circleBg()
             contentDescription = context.getString(R.string.onboarding_mute_cd)
             setImageResource(R.drawable.ic_volume_up)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
             setOnClickListener { toggleMute() }
         }
-        root.addView(btnMute)
+        controlsRow.addView(btnMute)
+        bottomOverlay.addView(controlsRow)
 
+        root.addView(bottomOverlay)
         addView(root)
     }
 
@@ -404,36 +419,6 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private fun remoteVideoUrl(langCode: String): String =
         "${BuildConfig.VIDEO_CDN_BASE_URL.trimEnd('/')}/onboarding_${langCode}.mp4"
 
-    private fun prefetchVideoToCacheAsync(langCode: String, target: File) {
-        val urlStr = remoteVideoUrl(langCode)
-        prefetchExecutor.execute {
-            if (target.isFile && target.length() > 50_000L) return@execute
-            runCatching {
-                target.parentFile?.mkdirs()
-                val part = File(target.parentFile, "${target.name}.part")
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000
-                    readTimeout = 20_000
-                    setRequestProperty("User-Agent", "PaySpeak-Android/${BuildConfig.VERSION_NAME}")
-                }
-                try {
-                    if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                        conn.inputStream.use { input ->
-                            FileOutputStream(part).use { out -> input.copyTo(out) }
-                        }
-                        if (part.length() > 50_000L) {
-                            part.renameTo(target)
-                        } else {
-                            part.delete()
-                        }
-                    }
-                } finally {
-                    conn.disconnect()
-                }
-            }
-        }
-    }
-
     private fun initializePlayer(startAtMs: Long, autoPlay: Boolean) {
         val lang = activeLangCode ?: return
         releasePlayerInternal(clearLang = false)
@@ -449,9 +434,6 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         val localFile = File(File(context.cacheDir, "onboarding_videos"), "onboarding_${lang}_$ONBOARDING_VIDEO_CACHE_VER.mp4")
         cacheStatExecutor.execute {
             val useLocal = localFile.isFile && localFile.length() > 50_000L
-            if (!useLocal) {
-                prefetchVideoToCacheAsync(lang, localFile)
-            }
             val resolvedItem = if (useLocal) {
                 MediaItem.fromUri(Uri.fromFile(localFile))
             } else {
@@ -580,9 +562,14 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
         val exo = exoPlayer
         if (exo == null || hasVideoError) {
-            userPaused = false
-            isLifecyclePaused = false
-            initializePlayer(startAtMs = savedPositionMs, autoPlay = true)
+            // If offline fallback animation is currently playing, honor Pause instead of retry-looping!
+            if (isPlayingFallback && !userPaused) {
+                pausePlayback()
+            } else {
+                userPaused = false
+                isLifecyclePaused = false
+                initializePlayer(startAtMs = savedPositionMs, autoPlay = true)
+            }
             return
         }
 
@@ -627,8 +614,11 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private fun toggleMute() {
         isMuted = !isMuted
         exoPlayer?.volume = if (isMuted) 0f else 1f
-        btnMute.alpha = if (isMuted) 0.55f else 1.0f
-        if (!isMuted && !hasRenderedVideoFrame) {
+        btnMute.setImageResource(if (isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume_up)
+        btnMute.alpha = if (isMuted) 0.72f else 1.0f
+        if (isMuted) {
+            PaymentAnnouncerController.getInstance(context).stopPreviews()
+        } else if (!hasRenderedVideoFrame) {
             onSpeakNarration?.invoke()
         }
     }
@@ -667,12 +657,13 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         }
         mainHandler.removeCallbacks(fallbackTicker)
         mainHandler.postDelayed(fallbackTicker, 4200L)
-        if (autoSpeak) onSpeakNarration?.invoke()
+        if (autoSpeak && !isMuted) onSpeakNarration?.invoke()
     }
 
     private fun stopFallbackTicker() {
         isPlayingFallback = false
         mainHandler.removeCallbacks(fallbackTicker)
+        tvCaption.animate().cancel()
         stageWave.setIdle()
         stageAnimatorSet?.cancel()
         stageAnimatorSet = null
@@ -723,6 +714,14 @@ class OnboardingVideoCardView @JvmOverloads constructor(
 
     fun releasePlayer() {
         releasePlayerInternal(clearLang = true)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Recover if startForLanguage() ran before window attach completed
+        if (activeLangCode != null && exoPlayer == null && !isInitializingPlayer && !userPaused && !isLifecyclePaused) {
+            initializePlayer(startAtMs = savedPositionMs, autoPlay = true)
+        }
     }
 
     override fun onDetachedFromWindow() {

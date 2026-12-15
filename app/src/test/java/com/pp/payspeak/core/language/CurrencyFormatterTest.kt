@@ -32,4 +32,17 @@ class CurrencyFormatterTest {
         val yesterday = CurrencyFormatter.startOfTodayMillis(now) - 3_600_000L
         assertTrue(CurrencyFormatter.formatTimestamp(yesterday, nowMs = now, labels = mrLabels).startsWith("काल, "))
     }
+
+    @Test
+    fun `handles slight negative clock skew as Just now and preserves exact minute boundaries`() {
+        val now = 1_797_379_200_000L
+        val labels = RelativeTimeLabels()
+        assertEquals("Just now", CurrencyFormatter.formatTimestamp(now + 5_000L, nowMs = now, labels = labels))
+        assertEquals("Just now", CurrencyFormatter.formatTimestamp(now, nowMs = now, labels = labels))
+        assertEquals("Just now", CurrencyFormatter.formatTimestamp(now - 59_999L, nowMs = now, labels = labels))
+        assertEquals("1m ago", CurrencyFormatter.formatTimestamp(now - 60_000L, nowMs = now, labels = labels))
+        assertEquals("1m ago", CurrencyFormatter.formatTimestamp(now - 119_999L, nowMs = now, labels = labels))
+        assertEquals("59m ago", CurrencyFormatter.formatTimestamp(now - 3_599_999L, nowMs = now, labels = labels))
+        assertTrue(CurrencyFormatter.formatTimestamp(now - 3_600_000L, nowMs = now, labels = labels).startsWith("Today, "))
+    }
 }

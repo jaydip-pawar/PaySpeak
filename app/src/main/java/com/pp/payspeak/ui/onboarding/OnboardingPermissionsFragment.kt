@@ -23,6 +23,7 @@ import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.ui.OnboardingActivity
+import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
@@ -30,6 +31,10 @@ import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 
 class OnboardingPermissionsFragment : Fragment() {
+
+    private companion object {
+        const val KEY_PENDING_OEM_ACK = "pending_oem_ack"
+    }
 
     private lateinit var llContainer: LinearLayout
     private lateinit var tvProgressPill: TextView
@@ -48,11 +53,11 @@ class OnboardingPermissionsFragment : Fragment() {
     private lateinit var ivCheckBg: ImageView
     private lateinit var ivCheckAutostart: ImageView
     private lateinit var ivCheckSms: ImageView
-    private lateinit var tvBadgeNotif: View
-    private lateinit var tvBadgePostNotif: View
-    private lateinit var tvBadgeBg: View
-    private lateinit var tvBadgeAutostart: View
-    private lateinit var tvBadgeSms: View
+    private lateinit var tvBadgeNotif: TextView
+    private lateinit var tvBadgePostNotif: TextView
+    private lateinit var tvBadgeBg: TextView
+    private lateinit var tvBadgeAutostart: TextView
+    private lateinit var tvBadgeSms: TextView
     private lateinit var btnAllowAutostart: MaterialButton
 
     private lateinit var prefs: PreferenceManager
@@ -67,7 +72,7 @@ class OnboardingPermissionsFragment : Fragment() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (!isAdded) return@registerForActivityResult
-        refreshStates()
+        refreshStates(animate = true)
         val act = activity ?: return@registerForActivityResult
         PermissionGuideBottomSheet.handleRuntimePermissionResult(
             activity = act,
@@ -84,7 +89,7 @@ class OnboardingPermissionsFragment : Fragment() {
     ) { granted ->
         if (!isAdded) return@registerForActivityResult
         com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(requireContext())
-        refreshStates()
+        refreshStates(animate = true)
         val act = activity ?: return@registerForActivityResult
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             PermissionGuideBottomSheet.handleRuntimePermissionResult(
@@ -101,8 +106,14 @@ class OnboardingPermissionsFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_onboarding_permissions, container, false)
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PENDING_OEM_ACK, pendingOemAck)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        pendingOemAck = savedInstanceState?.getBoolean(KEY_PENDING_OEM_ACK, false) ?: false
         prefs = PreferenceManager(requireContext())
         llContainer = view.findViewById(R.id.llOnboardPermContainer)
         tvProgressPill = view.findViewById(R.id.tvPermProgressPill)
@@ -137,6 +148,20 @@ class OnboardingPermissionsFragment : Fragment() {
 
         cardPostNotif.visibility = if (requiresPostNotifCard) View.VISIBLE else View.GONE
 
+        // Reflect flavor policy honestly: Play Store marks Bank SMS / Battery / OEM AutoStart as Recommended
+        tvBadgeBg.setText(
+            if (PermissionStatusHelper.isBatteryMandatory()) R.string.setup_badge_required
+            else R.string.setup_badge_recommended
+        )
+        tvBadgeAutostart.setText(
+            if (PermissionStatusHelper.isOemAutoStartMandatory()) R.string.setup_badge_required
+            else R.string.setup_badge_recommended
+        )
+        tvBadgeSms.setText(
+            if (PermissionStatusHelper.isSmsMandatory()) R.string.setup_badge_required
+            else R.string.setup_badge_recommended
+        )
+
         btnNotif.setOnClickListener {
             PermissionGuideBottomSheet.show(
                 context = requireContext(),
@@ -162,18 +187,22 @@ class OnboardingPermissionsFragment : Fragment() {
         btnBg.setOnClickListener {
             val ctx = requireContext()
             if (PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)) {
-                refreshStates()
+                refreshStates(animate = true)
                 return@setOnClickListener
             }
             PermissionGuideBottomSheet.show(
                 context = ctx,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
                 onOpenSettings = {
-                    val launchedDirect = runCatching {
-                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                            data = Uri.parse("package:${ctx.packageName}")
-                        })
-                    }.isSuccess
+                    val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
+                        runCatching {
+                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = Uri.parse("package:${ctx.packageName}")
+                            })
+                        }.isSuccess
+                    } else {
+                        false
+                    }
                     if (!launchedDirect) {
                         PermissionGuideBottomSheet.openSettingsFor(
                             ctx,
@@ -190,8 +219,9 @@ class OnboardingPermissionsFragment : Fragment() {
                 context = ctx,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
                 onOpenSettings = {
-                    pendingOemAck = true
-                    runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
+                    if (OemAutoStartHelper.launchAutoStartSafely(ctx)) {
+                        pendingOemAck = true
+                    }
                 }
             )
         }
@@ -209,13 +239,23 @@ class OnboardingPermissionsFragment : Fragment() {
             }
         }
 
-        cardNotif.setOnClickListener { toggleBody(llBodyNotif) }
-        cardPostNotif.setOnClickListener { toggleBody(llBodyPostNotif) }
-        cardBg.setOnClickListener { toggleBody(llBodyBg) }
-        cardAutostart.setOnClickListener { toggleBody(llBodyAutostart) }
-        cardSms.setOnClickListener { toggleBody(llBodySms) }
+        cardNotif.setOnClickListener {
+            if (!PermissionStatusHelper.isNotificationListenerGranted(requireContext())) toggleBody(llBodyNotif)
+        }
+        cardPostNotif.setOnClickListener {
+            if (!PermissionStatusHelper.isPostNotificationsGranted(requireContext())) toggleBody(llBodyPostNotif)
+        }
+        cardBg.setOnClickListener {
+            if (!PermissionStatusHelper.isBatteryOptimizationDisabled(requireContext())) toggleBody(llBodyBg)
+        }
+        cardAutostart.setOnClickListener {
+            if (!OemAutoStartHelper.isGranted(requireContext())) toggleBody(llBodyAutostart)
+        }
+        cardSms.setOnClickListener {
+            if (!PermissionStatusHelper.isSmsGranted(requireContext())) toggleBody(llBodySms)
+        }
 
-        refreshStates()
+        refreshStates(animate = false)
     }
 
     override fun onResume() {
@@ -225,15 +265,17 @@ class OnboardingPermissionsFragment : Fragment() {
             pendingOemAck = false
             OemAutoStartHelper.acknowledge(ctx)
         }
-        refreshStates()
+        refreshStates(animate = true)
     }
 
     private fun toggleBody(target: View) {
-        TransitionManager.beginDelayedTransition(llContainer)
+        if (MotionExtensions.isMotionEnabled()) {
+            TransitionManager.beginDelayedTransition(llContainer)
+        }
         target.visibility = if (target.visibility == View.VISIBLE) View.GONE else View.VISIBLE
     }
 
-    private fun refreshStates() {
+    private fun refreshStates(animate: Boolean) {
         val ctx = requireContext()
         val notifOk = PermissionStatusHelper.isNotificationListenerGranted(ctx)
         val postNotifOk = PermissionStatusHelper.isPostNotificationsGranted(ctx)
@@ -261,7 +303,9 @@ class OnboardingPermissionsFragment : Fragment() {
             )
         }
 
-        TransitionManager.beginDelayedTransition(llContainer)
+        if (animate && MotionExtensions.isMotionEnabled()) {
+            TransitionManager.beginDelayedTransition(llContainer)
+        }
         styleCard(cardNotif, llBodyNotif, ivCheckNotif, tvBadgeNotif, granted = notifOk, autoExpand = !notifOk)
         if (requiresPostNotifCard) {
             styleCard(cardPostNotif, llBodyPostNotif, ivCheckPostNotif, tvBadgePostNotif, granted = postNotifOk, autoExpand = notifOk && !postNotifOk)
@@ -284,17 +328,21 @@ class OnboardingPermissionsFragment : Fragment() {
         granted: Boolean,
         autoExpand: Boolean
     ) {
+        val ctx = requireContext()
         val dp = resources.displayMetrics.density
         if (granted) {
-            card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.md_theme_secondarySurfaceDim))
+            card.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_secondarySurfaceDim))
             card.strokeWidth = 0
             body.visibility = View.GONE
             check.visibility = View.VISIBLE
             badge.visibility = View.GONE
         } else {
-            card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.md_theme_surfaceContainerLowest))
-            card.strokeWidth = if (autoExpand) (2 * dp).toInt() else 0
-            card.strokeColor = ContextCompat.getColor(requireContext(), R.color.md_theme_secondary)
+            card.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerLowest))
+            card.strokeWidth = if (autoExpand) (2 * dp).toInt() else (1 * dp).toInt()
+            card.strokeColor = ContextCompat.getColor(
+                ctx,
+                if (autoExpand) R.color.md_theme_secondary else R.color.md_theme_outlineVariant
+            )
             body.visibility = if (autoExpand) View.VISIBLE else View.GONE
             check.visibility = View.GONE
             badge.visibility = View.VISIBLE

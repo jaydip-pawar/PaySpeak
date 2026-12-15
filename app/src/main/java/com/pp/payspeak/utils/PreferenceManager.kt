@@ -3,6 +3,7 @@ package com.pp.payspeak.utils
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.model.AnnouncementMode
 import java.util.Calendar
@@ -40,6 +41,13 @@ class PreferenceManager(context: Context) {
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
         private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
+
+        /**
+         * Google Play User Data policy requires explicit opt-in (never opt-out) before uploading
+         * anonymized patterns derived from financial notifications/SMS in background telemetry.
+         */
+        fun defaultImproveDetectionEnabled(isPlayStoreFlavor: Boolean = BuildConfig.IS_PLAY_STORE_FLAVOR): Boolean =
+            !isPlayStoreFlavor
     }
 
     /** Voice announcement language */
@@ -204,7 +212,8 @@ class PreferenceManager(context: Context) {
     fun isSetupCompleted(): Boolean = prefs.getBoolean(KEY_SETUP_COMPLETED, false)
     fun setSetupCompleted(completed: Boolean) { prefs.edit().putBoolean(KEY_SETUP_COMPLETED, completed).apply() }
 
-    fun isImproveDetectionEnabled(): Boolean = prefs.getBoolean(KEY_IMPROVE_DETECTION, true)
+    fun isImproveDetectionEnabled(): Boolean =
+        prefs.getBoolean(KEY_IMPROVE_DETECTION, defaultImproveDetectionEnabled())
     fun setImproveDetectionEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_IMPROVE_DETECTION, enabled).apply() }
 
     fun isSetupDeferred(): Boolean = prefs.getBoolean(KEY_SETUP_DEFERRED, false)

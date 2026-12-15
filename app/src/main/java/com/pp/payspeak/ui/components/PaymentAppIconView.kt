@@ -11,7 +11,9 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import com.pp.payspeak.R
 import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.core.parser.PackageAppMapper
@@ -20,8 +22,8 @@ import com.pp.payspeak.model.PaymentApp
 /**
  * Non-blocking 4-tier payment app & bank icon renderer:
  * 1. Instant in-memory Bitmap cache (`AppIconCacheManager.getCachedBitmap`)
- * 2. Async off-main-thread load of authentic `PackageManager` icon or disk-cached notification icon
- * 3. Instant OTA `AppCatalogRegistry` brand-accurate colored badge + monogram (150+ UPI apps & RBI banks)
+ * 2. Async off-main-thread load of authentic `PackageManager` icon or disk-cached large notification icon
+ * 3. Instant OTA `AppCatalogRegistry` brand-accurate colored badge + WCAG-contrast monogram
  * 4. Clean emerald `₹` emblem fallback
  */
 class PaymentAppIconView @JvmOverloads constructor(
@@ -30,7 +32,13 @@ class PaymentAppIconView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
+    private val density = resources.displayMetrics.density
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * density
+        color = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
+    }
     private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -68,6 +76,12 @@ class PaymentAppIconView @JvmOverloads constructor(
         badgeColor = runCatching { Color.parseColor(brand.brandColorHex) }.getOrDefault(Color.parseColor("#007A53"))
         badgeLabel = brand.monogram
         bgPaint.color = badgeColor
+        // Pick dark charcoal ink on light/yellow brand badges (WCAG AA >= 4.5:1)
+        textPaint.color = if (ColorUtils.calculateContrast(Color.WHITE, badgeColor) >= 4.5) {
+            Color.WHITE
+        } else {
+            0xFF1F1F1F.toInt()
+        }
 
         val pkgCandidates = buildList {
             if (sourcePackage.isNotBlank() && "." in sourcePackage) add(sourcePackage)
@@ -102,6 +116,9 @@ class PaymentAppIconView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+        val cx = w / 2f
+        val cy = h / 2f
+        val r = minOf(w, h) / 2f
 
         val bmp = appIconBitmap
         if (bmp != null && !bmp.isRecycled) {
@@ -113,15 +130,19 @@ class PaymentAppIconView @JvmOverloads constructor(
             dstRect.set(0, 0, width, height)
             canvas.drawBitmap(bmp, null, dstRect, bmpPaint)
             canvas.restoreToCount(save)
+            canvas.drawCircle(cx, cy, (r - ringPaint.strokeWidth / 2f).coerceAtLeast(1f), ringPaint)
             return
         }
 
-        val cx = w / 2f
-        val cy = h / 2f
-        val r = minOf(w, h) / 2f
         canvas.drawCircle(cx, cy, r, bgPaint)
 
-        textPaint.textSize = if (badgeLabel.length <= 1) r * 0.92f else r * 0.78f
+        val desiredSize = if (badgeLabel.length <= 1) r * 0.92f else r * 0.78f
+        textPaint.textSize = desiredSize
+        val measuredW = textPaint.measureText(badgeLabel)
+        val maxW = r * 1.46f
+        if (measuredW > maxW && measuredW > 0f) {
+            textPaint.textSize = (desiredSize * (maxW / measuredW)).coerceAtLeast(r * 0.42f)
+        }
         val baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
         canvas.drawText(badgeLabel, cx, baseline, textPaint)
     }

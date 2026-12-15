@@ -29,11 +29,11 @@ class ServiceWatchdogWorker(
 
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<ServiceWatchdogWorker>(
-                15, TimeUnit.MINUTES
+                30, TimeUnit.MINUTES
             ).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 request
             )
         }

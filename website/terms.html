@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terms of Service — PaySpeak</title>
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+  <link rel="shortcut icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
@@ -13,9 +17,9 @@
 <body>
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="index.html">
-        <img src="assets/logo.svg" alt="PaySpeak logo" />
-        <span>PaySpeak</span>
+      <a class="brand" href="index.html" aria-label="PaySpeak">
+        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
+        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
       </a>
       <div class="nav-actions">
         <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
@@ -30,21 +34,27 @@
       <p><b>Effective Date:</b> December 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
 
       <h2>1. Service Description</h2>
-      <p>PaySpeak is an audio announcement and local ledger assistant that detects incoming payment notifications and bank SMS on your Android device and announces verified transaction amounts aloud.</p>
+      <p>PaySpeak is an Android voice announcement and local payment ledger assistant that detects incoming payment notifications and optional bank SMS on your device and announces verified transaction amounts aloud in 7 Indian languages.</p>
 
       <h2>2. Verification Responsibility</h2>
-      <p>While PaySpeak uses on-device AI filtering to minimize false alerts, PaySpeak is an assistive convenience tool and is not a bank or payment gateway. Merchants remain responsible for verifying high-value settlements in their official UPI or bank app.</p>
+      <p>While PaySpeak uses on-device neural classification to minimize fake or promotional alerts, PaySpeak is an assistive merchant convenience tool and is <b>not</b> a bank, UPI PSP, or payment gateway. Merchants remain solely responsible for verifying high-value settlements directly inside their official UPI or banking app.</p>
 
       <h2>3. Free Ad-Supported Access &amp; PaySpeak Pro</h2>
       <ul>
-        <li><b>Free Access:</b> Users may unlock free active soundbox time by voluntarily watching rewarded video advertisements (7 days on first activation; +1 day per 3 completed video ads thereafter).</li>
-        <li><b>PaySpeak Pro:</b> Offered via Google Play subscriptions (₹99/month or ₹499/year with a 7-day free trial where eligible). Subscriptions auto-renew unless cancelled in Google Play Store before the renewal date.</li>
+        <li><b>Free Access:</b> Both Shop Owner and linked Shop Staff devices may unlock free active soundbox time by voluntarily watching rewarded video advertisements (7 days on first activation; +1 full day per completed video advertisement thereafter). Active pass timers run continuously from activation.</li>
+        <li><b>PaySpeak Pro:</b> Offered exclusively via Google Play subscriptions (₹99/month or ₹499/year with a 7-day free trial where eligible). Subscriptions automatically renew at the end of each billing cycle unless cancelled before the renewal date inside <b>Google Play Store → Payments &amp; subscriptions</b>.</li>
       </ul>
 
-      <h2>4. Acceptable Use</h2>
-      <p>Attempting to tamper with pass timers, bypass ad completion checks, or reverse-engineer PaySpeak models is prohibited.</p>
+      <h2>4. Shop Staff &amp; Worker Pairing</h2>
+      <p>Shop owners are responsible for managing which staff phones are paired to their shop channel and revoking access when a staff member leaves or changes devices.</p>
 
-      <h2>5. Contact &amp; Support</h2>
+      <h2>5. Acceptable Use</h2>
+      <p>Attempting to tamper with pass timers, manipulate clock checks, abuse relay invite codes, bypass ad completion checks, or reverse-engineer PaySpeak models is strictly prohibited and may result in service restriction.</p>
+
+      <h2>6. Limitation of Liability</h2>
+      <p>PaySpeak is provided on an "as-is" and "as-available" basis. To the maximum extent permitted by applicable law, PaySpeak shall not be liable for missed announcements caused by OEM battery restrictions, muted device volume, delayed bank notifications, or network outages.</p>
+
+      <h2>7. Contact &amp; Support</h2>
       <p>Questions? Reach us at <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a>.</p>
     </article>
   </main>

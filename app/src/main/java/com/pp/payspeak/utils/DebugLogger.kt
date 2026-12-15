@@ -107,6 +107,66 @@ object DebugLogger {
         }
     }
 
+    fun logPassDurationFormat(
+        surface: String,
+        status: String,
+        remainingMs: Long,
+        days: Int,
+        hours: Int,
+        mins: Int,
+        unitShape: String,
+        langCode: String = "ui"
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[PassFormat] surface=$surface status=$status remainingMs=$remainingMs days=$days hours=$hours mins=$mins unitShape=$unitShape lang=$langCode"
+            )
+        }
+    }
+
+    fun logPassNotification(
+        action: String,
+        status: String,
+        remainingMs: Long,
+        force: Boolean,
+        bucket: String
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[PassNotif] action=$action status=$status remainingMs=$remainingMs force=$force bucket=$bucket"
+            )
+        }
+    }
+
+    fun logPassGreeting(
+        action: String,
+        status: String,
+        langCode: String,
+        remainingMs: Long,
+        days: Int,
+        hours: Int,
+        mins: Int,
+        unitShape: String
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[PassGreeting] action=$action status=$status lang=$langCode remainingMs=$remainingMs days=$days hours=$hours mins=$mins unitShape=$unitShape"
+            )
+        }
+    }
+
+    fun logPassDebugOverride(targetRemainingMs: Long, graceUsed: Int, status: String) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[PassDebugSet] targetRemainingMs=$targetRemainingMs graceUsed=$graceUsed status=$status"
+            )
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)

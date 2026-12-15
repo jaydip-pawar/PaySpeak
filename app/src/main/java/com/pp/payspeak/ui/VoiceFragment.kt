@@ -292,9 +292,12 @@ class VoiceFragment : Fragment() {
             val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
                 id = View.generateViewId()
                 text = label
+                textSize = 12f
+                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
                 isCheckable = true
                 isCheckedIconVisible = false
                 chipStrokeWidth = 0f
+                chipCornerRadius = 999f * resources.displayMetrics.density
                 chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
                 setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
                 tag = persona.key
@@ -372,9 +375,12 @@ class VoiceFragment : Fragment() {
             val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
                 id = View.generateViewId()
                 text = label
+                textSize = 12f
+                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
                 isCheckable = true
                 isCheckedIconVisible = false
                 chipStrokeWidth = 0f
+                chipCornerRadius = 999f * resources.displayMetrics.density
                 chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
                 setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
                 tag = style.id

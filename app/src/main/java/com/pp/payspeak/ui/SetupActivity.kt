@@ -14,11 +14,13 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import com.google.android.material.button.MaterialButton
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
@@ -120,9 +122,11 @@ class SetupActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_setup)
 
+        pendingOemAck = savedInstanceState?.getBoolean("pending_oem_ack", false) ?: false
         preferenceManager = PreferenceManager(this)
         launchedFromSettings = intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false)
 
@@ -157,6 +161,11 @@ class SetupActivity : AppCompatActivity() {
             }
         })
         refreshButtonStates()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("pending_oem_ack", pendingOemAck)
     }
 
     override fun onResume() {
@@ -227,11 +236,12 @@ class SetupActivity : AppCompatActivity() {
                 setVisibility(buttonId, View.VISIBLE)
             }
 
-            // Granted: title inline, badge hidden, check shown
+            // Granted: title inline, badge hidden, check shown — re-constrain title END to check START so Indic text never collides!
             val grantedSet = ConstraintSet().apply {
                 clone(collapsedSet)
                 setVisibility(badgeId, View.GONE)
                 setVisibility(checkId, View.VISIBLE)
+                connect(titleId, ConstraintSet.END, checkId, ConstraintSet.START, spacingSm)
             }
 
             return CardInfo(card, iconFrame, title, desc, button, collapsedSet, expandedSet, grantedSet, isGranted)
@@ -265,6 +275,17 @@ class SetupActivity : AppCompatActivity() {
                 expandedCardIndex = 0
             }
             return
+        }
+
+        // Reflect Play Store policy: Notifications are mandatory; SMS, Battery & OEM are recommended on Play Store builds
+        if (!PermissionStatusHelper.isSmsMandatory()) {
+            findViewById<TextView>(R.id.tvBadgeSmsAccess).setText(R.string.setup_badge_recommended)
+        }
+        if (!PermissionStatusHelper.isBatteryMandatory()) {
+            findViewById<TextView>(R.id.tvBadgeBackground).setText(R.string.setup_badge_recommended)
+        }
+        if (!PermissionStatusHelper.isOemAutoStartMandatory()) {
+            findViewById<TextView>(R.id.tvBadgeAutoStart).setText(R.string.setup_badge_recommended)
         }
 
         // Card order: Recommended → Reliability → Optional
@@ -394,11 +415,15 @@ class SetupActivity : AppCompatActivity() {
                 context = this,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
                 onOpenSettings = {
-                    val launchedDirect = runCatching {
-                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                            data = android.net.Uri.parse("package:$packageName")
-                        })
-                    }.isSuccess
+                    val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
+                        runCatching {
+                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = android.net.Uri.parse("package:$packageName")
+                            })
+                        }.isSuccess
+                    } else {
+                        false
+                    }
                     if (!launchedDirect) {
                         PermissionGuideBottomSheet.openSettingsFor(
                             this,
@@ -413,8 +438,9 @@ class SetupActivity : AppCompatActivity() {
                 context = this,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
                 onOpenSettings = {
-                    pendingOemAck = true
-                    runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
+                    if (OemAutoStartHelper.launchAutoStartSafely(this)) {
+                        pendingOemAck = true
+                    }
                 }
             )
         }

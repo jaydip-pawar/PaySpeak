@@ -7,11 +7,25 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.pp.payspeak.BuildConfig
 
 /**
  * Single source of truth for PaySpeak permission checks across Activities, Fragments, and Workers.
+ *
+ * On Play Store builds (`BuildConfig.IS_PLAY_STORE_FLAVOR`):
+ * - Mandatory: Payment Notification Access + App Notifications (API 33+)
+ * - Strongly Recommended (non-blocking): Bank SMS Backup, Battery Optimization, OEM AutoStart
+ *
+ * On Direct APK builds:
+ * - All applicable permissions are mandatory for maximum zero-miss counter reliability.
  */
 object PermissionStatusHelper {
+
+    fun isSmsMandatory(): Boolean = !BuildConfig.IS_PLAY_STORE_FLAVOR
+
+    fun isBatteryMandatory(): Boolean = !BuildConfig.IS_PLAY_STORE_FLAVOR
+
+    fun isOemAutoStartMandatory(): Boolean = !BuildConfig.IS_PLAY_STORE_FLAVOR
 
     fun isNotificationListenerGranted(context: Context): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
@@ -42,6 +56,26 @@ object PermissionStatusHelper {
             // they do NOT need Notification Access or Bank SMS permissions.
             return isPostNotificationsGranted(context)
         }
+        val baseGranted = isNotificationListenerGranted(context) &&
+            isPostNotificationsGranted(context)
+        if (!baseGranted) return false
+        if (BuildConfig.IS_PLAY_STORE_FLAVOR) {
+            return true
+        }
+        val oemGranted = if (OemAutoStartHelper.isRequired(context)) {
+            isOemAutoStartGranted(context)
+        } else {
+            true
+        }
+        return isSmsGranted(context) &&
+            isBatteryOptimizationDisabled(context) &&
+            oemGranted
+    }
+
+    fun allRecommendedGranted(context: Context): Boolean {
+        if (com.pp.payspeak.core.shop.ShopTeamPrefs(context).isWorkerMode()) {
+            return isPostNotificationsGranted(context)
+        }
         val oemGranted = if (OemAutoStartHelper.isRequired(context)) {
             isOemAutoStartGranted(context)
         } else {
@@ -53,6 +87,4 @@ object PermissionStatusHelper {
             isBatteryOptimizationDisabled(context) &&
             oemGranted
     }
-
-    fun allRecommendedGranted(context: Context): Boolean = allMandatoryGranted(context)
 }

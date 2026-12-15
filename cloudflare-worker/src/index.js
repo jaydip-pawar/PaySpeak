@@ -39,6 +39,64 @@ const MAX_SHOP_EVENTS = 200;
 const MAX_WORKERS_PER_SHOP = 25;
 
 let pairCodeTableReady = false;
+let rateLimitTableReady = false;
+
+async function ensureRateLimitTable(env) {
+  if (rateLimitTableReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS api_rate_limits (
+      bucket_key TEXT PRIMARY KEY,
+      window_start INTEGER NOT NULL,
+      count INTEGER NOT NULL
+    )`
+  ).run();
+  rateLimitTableReady = true;
+}
+
+async function checkRateLimit(request, env, scope, maxRequests, windowMs) {
+  if (!env.FEEDBACK_DB) return { allowed: true };
+  try {
+    await ensureRateLimitTable(env);
+    const ip =
+      request.headers.get("CF-Connecting-IP") ||
+      (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() ||
+      "unknown";
+    const key = `${scope}:${ip}`;
+    const now = Date.now();
+    const row = await env.FEEDBACK_DB.prepare(
+      "SELECT window_start, count FROM api_rate_limits WHERE bucket_key = ?"
+    )
+      .bind(key)
+      .first();
+
+    if (!row || now - Number(row.window_start) >= windowMs) {
+      await env.FEEDBACK_DB.prepare(
+        "INSERT OR REPLACE INTO api_rate_limits (bucket_key, window_start, count) VALUES (?, ?, 1)"
+      )
+        .bind(key, now)
+        .run();
+      // Opportunistic cleanup of expired buckets (~2% of calls)
+      if ((now & 63) === 0) {
+        await env.FEEDBACK_DB.prepare("DELETE FROM api_rate_limits WHERE window_start < ?")
+          .bind(now - 2 * 60 * 60 * 1000)
+          .run();
+      }
+      return { allowed: true };
+    }
+
+    const nextCount = Number(row.count || 0) + 1;
+    if (nextCount > maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((Number(row.window_start) + windowMs - now) / 1000));
+      return { allowed: false, retryAfterSec };
+    }
+    await env.FEEDBACK_DB.prepare("UPDATE api_rate_limits SET count = ? WHERE bucket_key = ?")
+      .bind(nextCount, key)
+      .run();
+    return { allowed: true };
+  } catch {
+    return { allowed: true };
+  }
+}
 
 const OTP_NEAR_CODE_RE =
   /(\b(?:otp|one\s+time\s+password|verification\s+code|passcode|mpin|pin)\b[^\d]{0,18})(\d{4,8})\b/gi;
@@ -803,9 +861,12 @@ function joinLandingHtml(code) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Join Shop on PaySpeak</title>
+<link rel="icon" type="image/svg+xml" href="https://payspeak.in/assets/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://payspeak.in/assets/apple-touch-icon.png" />
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f9fb;color:#111827;padding:20px;box-sizing:border-box}
 .card{max-width:400px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.05)}
+.logo{height:38px;width:auto;display:block;margin:0 auto 14px}
 .badge{display:inline-block;padding:6px 14px;border-radius:999px;background:#e8f0fe;color:#1a73e8;font-weight:700;font-size:12px;margin-bottom:14px}
 h1{font-size:22px;margin:0 0 8px}
 p{font-size:14px;color:#4b5563;line-height:1.5;margin:0 0 20px}
@@ -814,6 +875,7 @@ p{font-size:14px;color:#4b5563;line-height:1.5;margin:0 0 20px}
 .hint{font-size:12px;color:#6b7280;margin-top:14px}
 </style></head><body>
 <div class="card">
+  <img class="logo" src="https://payspeak.in/assets/logo-horizontal-light.svg" alt="PaySpeak" onerror="this.style.display='none'" />
   <div class="badge">PaySpeak Shop Staff Invite</div>
   <h1>Connect to Your Shop</h1>
   <p>Open PaySpeak to hear live payment alerts on your phone. No login or password needed.</p>
@@ -830,8 +892,15 @@ async function handleShopRoute(request, env, url, path) {
     return Response.json({ error: "Shop relay not configured" }, { status: 503 });
   }
 
-  // POST /api/v1/shop/create -> zero-login anonymous shop creation
+  // POST /api/v1/shop/create -> zero-login anonymous shop creation (rate-limited: 10/hr per IP)
   if (request.method === "POST" && path === "/api/v1/shop/create") {
+    const rl = await checkRateLimit(request, env, "shop_create", 10, 60 * 60 * 1000);
+    if (!rl.allowed) {
+      return Response.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 60) } }
+      );
+    }
     let body = {};
     try {
       body = await request.json();
@@ -894,8 +963,15 @@ async function handleShopRoute(request, env, url, path) {
     });
   }
 
-  // POST /api/v1/shop/join -> Worker redeems 6-digit code
+  // POST /api/v1/shop/join -> Worker redeems 6-digit code (rate-limited: 10 attempts / 10 min per IP)
   if (request.method === "POST" && path === "/api/v1/shop/join") {
+    const rl = await checkRateLimit(request, env, "shop_join", 10, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return Response.json(
+        { error: "Too many code attempts. Please wait a few minutes." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 120) } }
+      );
+    }
     let body;
     try {
       body = await request.json();
@@ -1013,6 +1089,13 @@ async function handleShopRoute(request, env, url, path) {
 }
 
 async function handleFeedbackPost(request, env) {
+  const rl = await checkRateLimit(request, env, "feedback_post", 60, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 120) } }
+    );
+  }
   const contentLen = Number.parseInt(request.headers.get("Content-Length") || "0", 10);
   if (contentLen > 32768) {
     return Response.json({ error: "Payload too large" }, { status: 413 });
@@ -1147,6 +1230,7 @@ async function handleFeedbackPost(request, env) {
 function adminHtml() {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>PaySpeak Cloudflare OTA &amp; Feedback Console</title>
+<link rel="icon" type="image/svg+xml" href="https://payspeak.in/assets/favicon.svg" />
 <style>
 body{font-family:system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#191c1e;background:#f7f9fb}
 .card{background:#fff;border:1px solid #d8dde3;border-radius:12px;padding:16px;margin-bottom:14px}

@@ -1,6 +1,8 @@
 package com.pp.payspeak.ui.components
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.transition.TransitionManager
@@ -11,12 +13,18 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -56,6 +64,24 @@ object VoiceLanguagesBottomSheet {
         Language.TELUGU to "తెలుగు (Telugu)"
     )
 
+    private fun findActivity(context: Context): Activity? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) return ctx
+            ctx = ctx.baseContext
+        }
+        return null
+    }
+
+    private fun findLifecycleOwner(context: Context): LifecycleOwner? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is LifecycleOwner) return ctx
+            ctx = ctx.baseContext
+        }
+        return ctx as? LifecycleOwner
+    }
+
     fun show(
         context: Context,
         scope: LifecycleCoroutineScope,
@@ -63,6 +89,9 @@ object VoiceLanguagesBottomSheet {
         activePackIdFlow: MutableStateFlow<String>,
         onPackActivated: (Language, ModelArtifact) -> Unit
     ) {
+        val hostActivity = findActivity(context)
+        if (hostActivity != null && (hostActivity.isFinishing || hostActivity.isDestroyed)) return
+
         val prefs = PreferenceManager(context)
         val isProUser = FeatureFlags.hasProAccess(prefs)
         val downloadManager = ModelDownloadManager.getInstance(context)
@@ -70,9 +99,15 @@ object VoiceLanguagesBottomSheet {
         val dp = context.resources.displayMetrics.density
         val jobs = mutableListOf<Job>()
 
+        val baseBottomPad = (24 * dp).toInt()
         val outer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
+            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), baseBottomPad)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(outer) { v, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            v.setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), baseBottomPad + navBottom)
+            insets
         }
 
         outer.addView(View(context).apply {
@@ -98,8 +133,12 @@ object VoiceLanguagesBottomSheet {
             setPadding(0, 0, 0, (14 * dp).toInt())
         })
 
-        val scroll = ScrollView(context).apply {
+        val scroll = NestedScrollView(context).apply {
             isVerticalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         }
         val listContainer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -142,7 +181,7 @@ object VoiceLanguagesBottomSheet {
 
             val proLocked = artifact.isPro && !isProUser
             tvTitle.text = titleLabel
-            tvSubtitle.text = artifact.subtitle
+            tvSubtitle.text = localizedPackSubtitle(context, artifact)
             tvSubtitle.visibility = View.VISIBLE
 
             btnActivate.applySpringPress()
@@ -223,9 +262,14 @@ object VoiceLanguagesBottomSheet {
                                     circularProgress.setProgressCompat(state.progressPercent, true)
                                 }
                                 btnDownloadPause.setImageResource(R.drawable.ic_pause)
-                                btnDownloadPause.contentDescription = context.getString(R.string.pack_btn_pause)
+                                val pauseCd = context.getString(R.string.pack_btn_pause)
+                                btnDownloadPause.contentDescription = pauseCd
+                                flDownload.contentDescription = pauseCd
                                 btnDownloadPause.isEnabled = true
-                                btnDownloadPause.setOnClickListener { downloadManager.pauseDownload(artifact.id) }
+                                flDownload.isEnabled = true
+                                val pauseClick = View.OnClickListener { downloadManager.pauseDownload(artifact.id) }
+                                btnDownloadPause.setOnClickListener(pauseClick)
+                                flDownload.setOnClickListener(pauseClick)
                             }
                             is ModelInstallState.Paused -> {
                                 card.strokeWidth = 0
@@ -236,11 +280,16 @@ object VoiceLanguagesBottomSheet {
                                 circularProgress.isIndeterminate = false
                                 circularProgress.setProgressCompat(state.progressPercent.coerceIn(1, 99), false)
                                 btnDownloadPause.setImageResource(R.drawable.ic_play_arrow)
-                                btnDownloadPause.contentDescription = context.getString(R.string.pack_btn_resume)
+                                val resumeCd = context.getString(R.string.pack_btn_resume)
+                                btnDownloadPause.contentDescription = resumeCd
+                                flDownload.contentDescription = resumeCd
                                 btnDownloadPause.isEnabled = true
-                                btnDownloadPause.setOnClickListener {
+                                flDownload.isEnabled = true
+                                val resumeClick = View.OnClickListener {
                                     launchDownload(context, downloadManager, artifact)
                                 }
+                                btnDownloadPause.setOnClickListener(resumeClick)
+                                flDownload.setOnClickListener(resumeClick)
                             }
                             is ModelInstallState.Verifying -> {
                                 btnActivate.visibility = View.GONE
@@ -249,7 +298,9 @@ object VoiceLanguagesBottomSheet {
                                 circularProgress.isIndeterminate = true
                                 btnDownloadPause.setImageResource(R.drawable.ic_pause)
                                 btnDownloadPause.isEnabled = false
+                                flDownload.isEnabled = false
                                 btnDownloadPause.setOnClickListener(null)
+                                flDownload.setOnClickListener(null)
                             }
                             is ModelInstallState.NotInstalled,
                             is ModelInstallState.Failed -> {
@@ -259,11 +310,16 @@ object VoiceLanguagesBottomSheet {
                                 flDownload.visibility = View.VISIBLE
                                 circularProgress.visibility = View.INVISIBLE
                                 btnDownloadPause.setImageResource(R.drawable.ic_download)
-                                btnDownloadPause.contentDescription = context.getString(R.string.pack_btn_download)
+                                val dlCd = context.getString(R.string.pack_btn_download)
+                                btnDownloadPause.contentDescription = dlCd
+                                flDownload.contentDescription = dlCd
                                 btnDownloadPause.isEnabled = true
-                                btnDownloadPause.setOnClickListener {
+                                flDownload.isEnabled = true
+                                val dlClick = View.OnClickListener {
                                     launchDownload(context, downloadManager, artifact)
                                 }
+                                btnDownloadPause.setOnClickListener(dlClick)
+                                flDownload.setOnClickListener(dlClick)
                             }
                         }
                     }
@@ -309,6 +365,7 @@ object VoiceLanguagesBottomSheet {
             val headerRow = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (48 * dp).toInt()
                 isClickable = true
                 isFocusable = true
             }
@@ -349,6 +406,7 @@ object VoiceLanguagesBottomSheet {
 
             val ivChevron = ImageView(context).apply {
                 setImageResource(R.drawable.ic_chevron_right)
+                contentDescription = null
                 imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
                 layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt())
             }
@@ -384,7 +442,9 @@ object VoiceLanguagesBottomSheet {
             ivChevron.rotation = if (startExpanded) 90f else 0f
 
             headerRow.setOnClickListener {
-                TransitionManager.beginDelayedTransition(listContainer)
+                if (MotionExtensions.isMotionEnabled()) {
+                    TransitionManager.beginDelayedTransition(listContainer)
+                }
                 val nowExpanded = childrenContainer.visibility != View.VISIBLE
                 childrenContainer.visibility = if (nowExpanded) View.VISIBLE else View.GONE
                 ivChevron.animate().rotation(if (nowExpanded) 90f else 0f).setDuration(180L).start()
@@ -409,9 +469,29 @@ object VoiceLanguagesBottomSheet {
             listContainer.addView(groupCard)
         }
 
-        dialog.setOnDismissListener { jobs.forEach { it.cancel() } }
+        val lifecycleOwner = findLifecycleOwner(context)
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY && dialog.isShowing) {
+                runCatching { dialog.dismiss() }
+            }
+        }
+        lifecycleOwner?.lifecycle?.addObserver(lifecycleObserver)
+
+        dialog.setOnDismissListener {
+            lifecycleOwner?.lifecycle?.removeObserver(lifecycleObserver)
+            jobs.forEach { it.cancel() }
+        }
         dialog.setContentView(outer)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
+    }
+
+    private fun localizedPackSubtitle(context: Context, pack: ModelArtifact): String = when {
+        pack.id == ModelCatalog.VOICE_EN_ID -> context.getString(R.string.voice_pack_sub_builtin_en)
+        pack.id == ModelCatalog.VOICE_EN_INDIAN_ID -> context.getString(R.string.voice_pack_sub_indian_en_mb, pack.approxSizeMb)
+        pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_sub_male_mb, pack.approxSizeMb)
+        else -> context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)
     }
 
     private fun childPackTitle(context: Context, pack: ModelArtifact): String = when {

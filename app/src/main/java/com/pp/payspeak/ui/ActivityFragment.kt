@@ -3,6 +3,7 @@ package com.pp.payspeak.ui
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -339,9 +340,13 @@ class ActivityFragment : Fragment() {
             row.addView(TextView(ctx).apply {
                 text = share.displayName
                 textSize = 13f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
                 typeface = ResourcesCompat.getFont(ctx, R.font.inter_medium)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (8 * dp).toInt()
+                }
             })
             row.addView(TextView(ctx).apply {
                 text = "${share.percent}%"

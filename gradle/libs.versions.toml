@@ -9,7 +9,7 @@ material = "1.13.0"
 kotlinxCoroutines = "1.7.3"
 lifecycleRuntime = "2.8.0"
 roomVersion = "2.7.1"
-workVersion = "2.8.1"
+workVersion = "2.9.1"
 viewpager2 = "1.1.0"
 constraintlayout = "2.2.0"
 fragmentKtx = "1.6.2"
@@ -17,9 +17,7 @@ onnxRuntime = "1.32.0"
 billingKtx = "8.2.0"
 media3 = "1.5.1"
 playServicesAds = "24.8.0"
-applovinSdk = "13.7.1"
-applovinGoogleAdapter = "24.8.0.0"
-applovinInmobiAdapter = "11.6.0.0"
+admobInmobiAdapter = "11.5.1.0"
 playAppUpdate = "2.1.0"
 kotlin = "1.9.24"
 ksp = "2.0.0-1.0.24"
@@ -46,9 +44,7 @@ billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", versi
 media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
-applovin-sdk = { group = "com.applovin", name = "applovin-sdk", version.ref = "applovinSdk" }
-applovin-google-adapter = { group = "com.applovin.mediation", name = "google-adapter", version.ref = "applovinGoogleAdapter" }
-applovin-inmobi-adapter = { group = "com.applovin.mediation", name = "inmobi-adapter", version.ref = "applovinInmobiAdapter" }
+admob-inmobi-adapter = { group = "com.google.ads.mediation", name = "inmobi", version.ref = "admobInmobiAdapter" }
 play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
 play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 

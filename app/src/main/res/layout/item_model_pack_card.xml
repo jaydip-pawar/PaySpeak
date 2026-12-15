@@ -33,7 +33,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/md_theme_onSurface"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/md_theme_onSurfaceVariant"
                 android:textSize="11.5sp"
                 android:visibility="gone" />
@@ -55,6 +55,8 @@
             android:id="@+id/flDownloadControl"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
             android:visibility="gone">
 
             <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -87,13 +89,17 @@
             android:id="@+id/btnPackActivate"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:minWidth="92dp"
+            android:layout_height="wrap_content"
+            android:insetTop="4dp"
+            android:insetBottom="4dp"
+            android:minHeight="48dp"
+            android:minWidth="88dp"
+            android:paddingHorizontal="14dp"
             android:text="@string/pack_btn_activate"
             android:textAllCaps="false"
-            android:textSize="13sp"
+            android:textSize="12.5sp"
             android:visibility="gone"
-            app:cornerRadius="20dp" />
+            app:cornerRadius="22dp" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

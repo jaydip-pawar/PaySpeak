@@ -87,6 +87,17 @@ object OemAutoStartHelper {
             ?: fallback
     }
 
+    /**
+     * Safely launches OEM autostart settings, falling back to App Details if the OEM activity
+     * throws SecurityException (e.g. non-exported activity on HyperOS/ColorOS/OneUI).
+     * Returns `true` only if an Activity was actually launched.
+     */
+    fun launchAutoStartSafely(context: Context): Boolean {
+        val primary = getAutoStartIntent(context)
+        if (runCatching { context.startActivity(primary) }.isSuccess) return true
+        return runCatching { context.startActivity(appInfoIntent(context)) }.isSuccess
+    }
+
     // ── Private ───────────────────────────────────────────────────────────
 
     /**
@@ -98,8 +109,8 @@ object OemAutoStartHelper {
 
     private fun Intent.resolves(pm: PackageManager): Boolean =
         component?.let { comp ->
-            runCatching { pm.getActivityInfo(comp, 0); true }.getOrDefault(false)
-        } ?: (action != null && pm.queryIntentActivities(this, 0).isNotEmpty())
+            runCatching { pm.getActivityInfo(comp, 0).exported }.getOrDefault(false)
+        } ?: (action != null && pm.queryIntentActivities(this, 0).any { it.activityInfo?.exported != false })
 
     private fun appInfoIntent(context: Context) =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {

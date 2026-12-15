@@ -120,7 +120,7 @@ class ModelSyncWorker(
             manager.recordBackgroundSyncSuccess()
         }
 
-        return if (nerReady && activeVoiceReady) {
+        return if ((nerReady && activeVoiceReady) || runAttemptCount >= 5) {
             Result.success()
         } else {
             Result.retry()

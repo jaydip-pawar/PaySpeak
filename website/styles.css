@@ -64,8 +64,13 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; justify-content: space-between;
   height: 70px; gap: 16px;
 }
-.brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 20px; }
-.brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: var(--shadow-sm); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.brand-logo { height: 36px; width: auto; display: block; }
+.brand-logo-dark { display: none; }
+[data-theme="dark"] .brand-logo-light { display: none; }
+[data-theme="dark"] .brand-logo-dark { display: block; }
+.app-topbar-brand { display: inline-flex; align-items: center; gap: 6px; }
+.app-topbar-brand img { width: 20px; height: 20px; display: block; }
 .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14.5px; font-weight: 500; color: var(--muted); }
 .nav-links a:hover { color: var(--blue); }
 .nav-actions { display: flex; align-items: center; gap: 10px; }

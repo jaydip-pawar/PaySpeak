@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.pp.payspeak.R
@@ -22,7 +23,7 @@ import kotlinx.coroutines.launch
  * Compact 4x1 Home Screen Merchant Soundbox Widget:
  * - Displays live Today's Received total & count (tap to open Activity tab)
  * - 1-tap Replay Last Payment button (routed via non-exported [PaySpeakWidgetActionReceiver])
- * - 1-tap Voice ON / Muted toggle (never pauses Free Pass expiry timer)
+ * - 1-tap Voice ON / Muted toggle using dual XML views so Android Launcher resolves Day/Night colors atomically
  */
 class PaySpeakWidgetProvider : AppWidgetProvider() {
 
@@ -31,7 +32,7 @@ class PaySpeakWidgetProvider : AppWidgetProvider() {
 
         fun requestUpdate(context: Context) {
             val appCtx = context.applicationContext
-            val mgr = AppWidgetManager.getInstance(appCtx)
+            val mgr = AppWidgetManager.getInstance(appCtx) ?: return
             val ids = mgr.getAppWidgetIds(ComponentName(appCtx, PaySpeakWidgetProvider::class.java))
             if (ids.isEmpty()) return
             val intent = Intent(appCtx, PaySpeakWidgetProvider::class.java).apply {
@@ -90,25 +91,16 @@ class PaySpeakWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tvWidgetTitle, locCtx.getString(R.string.widget_today_label))
                 views.setTextViewText(R.id.tvWidgetAmount, CurrencyFormatter.formatRupees(todayPaise))
                 views.setTextViewText(R.id.tvWidgetCount, locCtx.getString(R.string.widget_today_count, todayCount))
-                views.setTextViewText(
-                    R.id.btnWidgetVoiceToggle,
-                    locCtx.getString(if (voiceOn) R.string.home_voice_on else R.string.home_voice_off)
-                )
-                views.setInt(
-                    R.id.btnWidgetVoiceToggle,
-                    "setBackgroundResource",
-                    if (voiceOn) R.drawable.bg_widget_voice_on else R.drawable.bg_widget_voice_off
-                )
-                views.setTextColor(
-                    R.id.btnWidgetVoiceToggle,
-                    ContextCompat.getColor(
-                        appCtx,
-                        if (voiceOn) R.color.md_theme_onSecondary else R.color.md_theme_onSurfaceVariant
-                    )
-                )
+
+                views.setTextViewText(R.id.btnWidgetVoiceOn, locCtx.getString(R.string.home_voice_on))
+                views.setTextViewText(R.id.btnWidgetVoiceOff, locCtx.getString(R.string.home_voice_off))
+                views.setViewVisibility(R.id.btnWidgetVoiceOn, if (voiceOn) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.btnWidgetVoiceOff, if (voiceOn) View.GONE else View.VISIBLE)
+
                 views.setOnClickPendingIntent(R.id.llWidgetInfo, openPi)
                 views.setOnClickPendingIntent(R.id.btnWidgetReplay, replayPi)
-                views.setOnClickPendingIntent(R.id.btnWidgetVoiceToggle, togglePi)
+                views.setOnClickPendingIntent(R.id.btnWidgetVoiceOn, togglePi)
+                views.setOnClickPendingIntent(R.id.btnWidgetVoiceOff, togglePi)
                 manager.updateAppWidget(widgetId, views)
             }
         }
@@ -119,7 +111,9 @@ class PaySpeakWidgetProvider : AppWidgetProvider() {
         val appCtx = context.applicationContext
         widgetScope.launch {
             try {
-                updateAllWidgets(appCtx, appWidgetManager, appWidgetIds)
+                runCatching {
+                    updateAllWidgets(appCtx, appWidgetManager, appWidgetIds)
+                }
             } finally {
                 pending.finish()
             }

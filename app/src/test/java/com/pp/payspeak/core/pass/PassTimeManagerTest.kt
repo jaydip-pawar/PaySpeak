@@ -31,7 +31,7 @@ class PassTimeManagerTest {
     }
 
     @Test
-    fun `fresh install has NO automatic gift and awards 7 days on first 3 ads then 1 day stackable`() {
+    fun `fresh install has NO automatic gift and awards 7 days on first ad then 1 day stackable`() {
         val clock = FakeClock()
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
 
@@ -39,30 +39,23 @@ class PassTimeManagerTest {
         assertEquals(PassStatus.NEEDS_FIRST_ACTIVATION, initial.status)
         assertEquals(0L, initial.remainingMs)
         assertEquals(7, initial.nextGrantDays)
+        assertEquals(1, PassTimeManager.ADS_PER_TOPUP)
 
+        // Single ad immediately unlocks the 7-day welcome pass (growth-phase 1-ad mode)
         val r1 = mgr.recordAdWatched(clock.wallMs)
-        assertEquals(1, r1.dotsCompleted)
-        assertEquals(0, r1.daysAdded)
+        assertEquals(PassTimeManager.ADS_PER_TOPUP, r1.dotsCompleted)
+        assertEquals(7, r1.daysAdded)
+        assertTrue(r1.isFirstBonus)
+        assertEquals(PassStatus.ACTIVE, r1.snapshot.status)
+        assertEquals(7L * PassTimeManager.DAY_MS, r1.snapshot.remainingMs)
+        assertEquals(0, r1.snapshot.dotsCompleted)
+        assertEquals(1, r1.snapshot.nextGrantDays)
 
-        val r2 = mgr.recordAdWatched(clock.wallMs + 30_000L)
-        assertEquals(2, r2.dotsCompleted)
-        assertEquals(0, r2.daysAdded)
-
-        val r3 = mgr.recordAdWatched(clock.wallMs + 60_000L)
-        assertEquals(3, r3.dotsCompleted)
-        assertEquals(7, r3.daysAdded)
-        assertTrue(r3.isFirstBonus)
-        assertEquals(PassStatus.ACTIVE, r3.snapshot.status)
-        assertEquals(7L * PassTimeManager.DAY_MS, r3.snapshot.remainingMs)
-        assertEquals(0, r3.snapshot.dotsCompleted)
-        assertEquals(1, r3.snapshot.nextGrantDays)
-
-        mgr.recordAdWatched(clock.wallMs + 90_000L)
-        mgr.recordAdWatched(clock.wallMs + 120_000L)
-        val r6 = mgr.recordAdWatched(clock.wallMs + 150_000L)
-        assertEquals(1, r6.daysAdded)
-        assertFalse(r6.isFirstBonus)
-        assertEquals(8L * PassTimeManager.DAY_MS - 90_000L, r6.snapshot.remainingMs)
+        // Next single ad stacks +1 full day cleanly onto remaining balance
+        val r2 = mgr.recordAdWatched(clock.wallMs + 90_000L)
+        assertEquals(1, r2.daysAdded)
+        assertFalse(r2.isFirstBonus)
+        assertEquals(8L * PassTimeManager.DAY_MS - 90_000L, r2.snapshot.remainingMs)
     }
 
     @Test
@@ -70,7 +63,7 @@ class PassTimeManagerTest {
         val clock = FakeClock()
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
 
-        repeat(3) { mgr.recordAdWatched(clock.wallMs) }
+        repeat(PassTimeManager.ADS_PER_TOPUP) { mgr.recordAdWatched(clock.wallMs) }
 
         val advanceMs = 6L * PassTimeManager.DAY_MS + 22L * 3_600_000L
         clock.elapsedMs += advanceMs
@@ -100,9 +93,9 @@ class PassTimeManagerTest {
         clock.elapsedMs = 50_000L
         mgr.getSnapshot() // Pollutes untrusted highWatermark with +10yr wall clock
 
-        // Attacker reconnects and watches 3 ads (server returns authoritative realUtc)
+        // Attacker reconnects and activates pass (server returns authoritative realUtc)
         clock.wallMs = realUtc
-        repeat(3) { mgr.recordAdWatched(realUtc) }
+        repeat(PassTimeManager.ADS_PER_TOPUP) { mgr.recordAdWatched(realUtc) }
 
         val rightAfterAds = mgr.getSnapshot()
         assertEquals(PassStatus.ACTIVE, rightAfterAds.status)
@@ -124,7 +117,7 @@ class PassTimeManagerTest {
         val store = InMemoryPassStore()
         val mgr = PassTimeManager(store, clock, { false }, "test_secret")
 
-        repeat(3) { mgr.recordAdWatched(clock.wallMs) }
+        repeat(PassTimeManager.ADS_PER_TOPUP) { mgr.recordAdWatched(clock.wallMs) }
         assertEquals(PassStatus.ACTIVE, mgr.getSnapshot().status)
 
         // Rooted attacker deletes integrity_hmac and edits expiry_utc_ms
@@ -140,7 +133,7 @@ class PassTimeManagerTest {
         val clock = FakeClock()
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { pro }, "test_secret")
 
-        repeat(3) { mgr.recordAdWatched(clock.wallMs) }
+        repeat(PassTimeManager.ADS_PER_TOPUP) { mgr.recordAdWatched(clock.wallMs) }
         assertEquals(PassStatus.ACTIVE, mgr.getSnapshot().status)
 
         clock.elapsedMs += 7L * PassTimeManager.DAY_MS + 60_000L
@@ -162,7 +155,7 @@ class PassTimeManagerTest {
         val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
 
         // User legitimately unlocks 7-day pass while online with authoritative server time
-        repeat(3) { mgr.recordAdWatched(realUtc) }
+        repeat(PassTimeManager.ADS_PER_TOPUP) { mgr.recordAdWatched(realUtc) }
         assertEquals(PassStatus.ACTIVE, mgr.getSnapshot().status)
         assertEquals(7L * PassTimeManager.DAY_MS, mgr.getSnapshot().remainingMs)
 

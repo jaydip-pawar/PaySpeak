@@ -3,10 +3,6 @@
     <string name="app_subtitle">Payment Announcement Assistant</string>
     <string name="notification_channel_name">PaySpeak Announcements</string>
     <string name="notification_channel_description">Notifications for payment announcements</string>
-    <string name="setup_reminder_channel_name">Setup Reminders</string>
-    <string name="setup_reminder_channel_description">Reminds you to complete PaySpeak setup</string>
-    <string name="setup_reminder_notif_title">Finish setting up PaySpeak</string>
-    <string name="setup_reminder_notif_text">A few quick steps left to unlock instant payment alerts.</string>
     <string name="service_listening">Listening for payments…</string>
 
     <!-- Language Start Screen & Picker -->
@@ -29,13 +25,14 @@
     <string name="onboarding_video_cap_1">“Every UPI payment is spoken out loud instantly!”</string>
     <string name="onboarding_video_cap_2">“Works with PhonePe, Google Pay, Paytm, WhatsApp &amp; Bank SMS.”</string>
     <string name="onboarding_video_cap_3">“Tracks both money received and money sent automatically.”</string>
-    <string name="onboarding_video_cap_4">“Tap Continue below and allow 2 quick permissions!”</string>
+    <string name="onboarding_video_cap_4">“Tap Continue below and allow quick permissions!”</string>
     <string name="onboarding_trust_loud">Loud Voice</string>
     <string name="onboarding_trust_no_login">No Login</string>
     <string name="onboarding_trust_private" formatted="false">100% Private</string>
     <string name="onboarding_voice_help_step1">Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.</string>
     <string name="onboarding_voice_help_step2">Allow all required permissions — payment alert access, app notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off.</string>
     <string name="onboarding_voice_help_step3">You are all set! Tap the Play button to hear a sample payment announcement, then tap Start Listening.</string>
+    <string name="onboarding_voice_help_consent">Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak can share only a masked format with your name, exact amount, balance, account number, and OTP removed first. Tap Allow and Continue to turn this on, or Not now to keep it off.</string>
 
     <!-- Onboarding Step 2: Interactive Permissions & Visual Walkthrough -->
     <string name="onboard_perm_title">Quick 30-second setup</string>
@@ -43,7 +40,19 @@
     <string name="onboard_perm_progress_pill">%1$d of %2$d enabled</string>
     <string name="onboard_perm_privacy_note">Payment details stay strictly private on your phone.</string>
 
-    <!-- Onboarding Step 3: Ready & Live Sound Check -->
+    <!-- Onboarding Step 3: Accuracy Improvement Prominent Disclosure (Play Policy Compliant) -->
+    <string name="onboard_consent_title">Keep bank &amp; UPI alerts accurate</string>
+    <string name="onboard_consent_subtitle">Help PaySpeak recognize new formats from your bank and payment apps.</string>
+    <string name="onboard_consent_point1_title">Only masked payment patterns</string>
+    <string name="onboard_consent_point1_desc">Shared only if a payment alert is missed, uncertain, or unrecognized, so future updates work smoothly for your bank.</string>
+    <string name="onboard_consent_point2_title">Private details stay on your phone</string>
+    <string name="onboard_consent_point2_desc">Names, exact amounts, balances, account numbers, phone numbers, OTPs, and UPI IDs are always removed first. WhatsApp chats are never shared.</string>
+    <string name="onboard_consent_point3_title">Optional &amp; always your choice</string>
+    <string name="onboard_consent_point3_desc">You can turn this on or off anytime in Settings → Detection &amp; privacy.</string>
+    <string name="onboard_consent_allow">Allow &amp; Continue</string>
+    <string name="onboard_consent_decline">Not now</string>
+
+    <!-- Onboarding Step 4: Ready & Live Sound Check -->
     <string name="onboard_ready_title">You\'re all set!</string>
     <string name="onboard_ready_subtitle">Tap Play below to hear how PaySpeak announces payments on your phone.</string>
     <string name="onboard_ready_test_title">Hear a test payment</string>
@@ -223,7 +232,7 @@
     <string name="settings_model_updated_toast">Smart payment detection updated.</string>
     <string name="settings_model_up_to_date_toast">Smart payment detection is already up to date.</string>
     <string name="settings_improve_detection_title">Improve detection</string>
-    <string name="settings_improve_detection_desc">Automatically share masked, anonymous payment patterns when an alert is missed or unrecognized. Names, amounts, balances, accounts, and OTPs are always removed first.</string>
+    <string name="settings_improve_detection_desc">When turned on, masked anonymous payment patterns are shared if an alert is missed, uncertain, or unrecognized. Names, amounts, balances, accounts, and OTPs are always removed first.</string>
     <string name="settings_export_statement">Export &amp; share statement</string>
     <string name="export_option_summary">Share text summary (WhatsApp)</string>
     <string name="export_option_csv">Export CSV statement (Excel / CA)</string>
@@ -242,7 +251,8 @@
     <string name="contact_whatsapp_support">Chat on WhatsApp</string>
     <string name="contact_email_support">Email Support</string>
     <string name="settings_share_app">Share PaySpeak</string>
-    <string name="share_app_message">Turn your phone into a smart UPI voice soundbox! Try PaySpeak — announces PhonePe, GPay, Paytm &amp; WhatsApp payments aloud in 7 Indian languages.</string>
+    <string name="share_app_message">Turn your phone into a smart UPI voice soundbox! Try PaySpeak — announces PhonePe, GPay, Paytm &amp; WhatsApp payments aloud in 7 Indian languages.
+https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_rate_us">Rate us on Play Store</string>
     <string name="settings_privacy_terms">Privacy policy &amp; terms</string>
     <string name="settings_footer_version">PaySpeak v%1$s · Made in India</string>
@@ -268,8 +278,8 @@
     <string name="pro_trust_strip">✓ 7-day free trial · Cancel anytime in 1 tap · UPI &amp; Google Play</string>
     <string name="pro_cta_trial">Start 7-Day Free Trial</string>
     <string name="pro_cta_monthly">Subscribe ₹99/month</string>
-    <string name="pro_billing_note_yearly">Then ₹499/year. No charge today.</string>
-    <string name="pro_billing_note_monthly">Billed ₹99 every month. Cancel anytime.</string>
+    <string name="pro_billing_note_yearly">Then ₹499/year. Auto-renews yearly unless cancelled anytime in Google Play. No charge today.</string>
+    <string name="pro_billing_note_monthly">Billed ₹99/month. Auto-renews monthly unless cancelled anytime in Google Play.</string>
     <string name="pro_status_active">PaySpeak Pro Active ✓</string>
     <string name="pro_status_pending_upi">Waiting for UPI AutoPay approval in your UPI app…</string>
     <string name="pro_restore_success">PaySpeak Pro subscription restored!</string>
@@ -298,7 +308,7 @@
     <string name="faq_q6">How do I cancel PaySpeak Pro if I change my mind?</string>
     <string name="faq_a6">You can cancel anytime in 1 tap from Google Play Store → Payments &amp; subscriptions. There are no hidden fees or lock-in contracts.</string>
 
-    <string name="privacy_summary_body">PaySpeak Privacy Promise\n\n• No Login Required: Use PaySpeak without creating an account or sharing your phone number.\n\n• On-Device Payment History: All received and sent payment records stay strictly inside your phone\'s private storage.\n\n• Automatic Format Learning: When Improve Detection is on, anonymous structural patterns from missed or unrecognized alerts have names, exact amounts, balances, accounts, phones, OTPs, and UPI IDs automatically removed before sharing. You can turn this off anytime in Settings.\n\n• Manual Reports: When you manually report a false or missed alert, account numbers, phone numbers, OTPs, and UPI IDs are automatically hidden while keeping the message format and amount you choose to submit.\n\n• Contact &amp; Support: support@payspeak.in</string>
+    <string name="privacy_summary_body">PaySpeak Privacy Promise\n\n• No Login Required: Use PaySpeak without creating an account, sharing your phone number, or entering bank/UPI PINs.\n\n• On-Device Payment History: Payment notifications and optional bank SMS are processed locally on your phone. Your history stays inside your device\'s private storage.\n\n• Automatic Accuracy Improvement (Optional): When enabled, anonymous structural patterns from missed, uncertain, or unrecognized alerts have customer names, exact amounts, balances, accounts, phones, OTPs, and UPI IDs automatically removed before sharing. You can turn this on or off anytime in Settings → Detection &amp; privacy.\n\n• Optional Shop Staff Relay: When you link staff phones, only payment amount, app name, type, and time are relayed over encrypted TLS — never your SMS, balance, or customer details.\n\n• Ads &amp; Subscriptions: Free mode uses optional rewarded video ads (Google AdMob, InMobi) which may use your Advertising ID. PaySpeak Pro removes all ads via Google Play.\n\n• Contact &amp; Deletion Requests: support@payspeak.in</string>
     <string name="privacy_open_full_policy">Open Full Privacy Policy</string>
 
     <string name="time_just_now">Just now</string>
@@ -346,19 +356,19 @@
     <string name="home_status_muted">Announcements Stopped</string>
     <string name="home_status_muted_desc">Voice muted · Payments still saved · Timer keeps running</string>
     <string name="home_status_start_free">Activate 7 Days Free</string>
-    <string name="home_status_start_free_desc">Watch 3 video advertisements below to start voice alerts</string>
+    <string name="home_status_start_free_desc">Watch 1 short video ad below to start voice alerts</string>
     <string name="home_status_time_ended">Free Time Ended</string>
-    <string name="home_status_time_ended_desc">Watch 3 video advertisements below to resume free alerts</string>
+    <string name="home_status_time_ended_desc">Watch 1 short video ad below to resume free alerts</string>
     <string name="home_chip_notifications_off">Turn on Alerts</string>
     <string name="home_chip_sms_off">Turn on SMS</string>
     <string name="home_chip_battery_fix">Battery</string>
     <string name="pass_first_title">Get 7 Days Free</string>
-    <string name="pass_first_sub">Watch your first 3 video advertisements to unlock 7 full days</string>
+    <string name="pass_first_sub">Watch 1 short video ad to unlock 7 full days free</string>
     <string name="pass_timer_runs_always">Timer runs continuously</string>
     <string name="pass_expiring_soon_note">Expiring soon — top up 1 free day anytime</string>
     <string name="pass_ended_title">Free Time Ended</string>
     <string name="pass_grace_note">Grace active (%1$d free alerts left) — top up now</string>
-    <string name="pass_expired_note">Watch 3 video advertisements to hear payment amounts again</string>
+    <string name="pass_expired_note">Watch 1 short video ad to hear payment amounts again</string>
     <string name="pass_badge_active">Active</string>
     <string name="pass_badge_low">Low Time</string>
     <string name="pass_badge_bonus_7d">7 Days Bonus</string>
@@ -366,16 +376,26 @@
     <string name="pass_badge_ended">Ended</string>
     <string name="pass_badge_pro">PRO</string>
     <string name="pass_time_left_fmt">%1$s Left</string>
-    <string name="pass_time_days_hours">%1$dd %2$dh</string>
-    <string name="pass_time_hours_mins">%1$dh %2$dm</string>
-    <string name="pass_time_mins_only">%1$dm</string>
-    <string name="pass_first_hint_0">Watch 3 video advertisements to start with 7 Full Days Free!</string>
+    <plurals name="pass_unit_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="pass_unit_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="pass_unit_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="pass_first_hint_0">Watch 1 short video ad to activate 7 Full Days Free!</string>
     <string name="pass_first_hint_1">1 done! Watch 2 more video advertisements for 7 Days Free.</string>
     <string name="pass_first_hint_2">2 done! Just 1 more video advertisement for 7 Days Free!</string>
-    <string name="pass_repeat_hint_0">Watch 3 video advertisements anytime to add +1 Full Day Free.</string>
+    <string name="pass_repeat_hint_0">Watch 1 short video ad anytime to add +1 Full Day Free.</string>
     <string name="pass_repeat_hint_1">1 done! Watch 2 more video advertisements for +1 Free Day.</string>
     <string name="pass_repeat_hint_2">2 done! Just 1 more video advertisement for +1 Free Day!</string>
-    <string name="pass_cta_watch_first">Watch Video Ad (0/3) · 7 Days Free</string>
+    <string name="pass_cta_watch_first">Watch 1 Video Ad · 7 Days Free</string>
+    <string name="pass_cta_watch_repeat">Watch 1 Video Ad · +1 Free Day</string>
     <string name="pass_cta_watch_first_progress">Watch Video Ad (%1$d/3) · 7 Days Free</string>
     <string name="pass_cta_watch_repeat_progress">Watch Video Ad (%1$d/3) · +1 Free Day</string>
     <string name="pass_cta_loading_video">Loading video advertisement…</string>
@@ -387,19 +407,19 @@
     <string name="pass_go_pro_strip">Want zero ads? Go Pro · ₹99/mo or ₹499/yr</string>
     <string name="pass_toast_added_7d">Congratulations! 7 full free days activated!</string>
     <string name="pass_toast_added_1d">Congratulations! +1 full free day added!</string>
-    <string name="pass_toast_video_incomplete">Please watch the full video advertisement to light up the dot.</string>
+    <string name="pass_toast_video_incomplete">Please watch the full video advertisement to activate your free time.</string>
     <string name="pass_toast_video_unavailable">Video advertisement could not load right now. Please check internet and try again.</string>
     <string name="pass_notif_channel_name">Free Time Alerts</string>
     <string name="pass_notif_channel_desc">Keeps you notified when your free soundbox time is low or ended</string>
     <string name="pass_notif_action_topup">Add Free Day</string>
     <string name="pass_notif_low_title">Free time ending soon (%1$s left)</string>
-    <string name="pass_notif_low_body">Tap to watch 3 video advertisements and add 1 full free day.</string>
+    <string name="pass_notif_low_body">Open PaySpeak to extend your free soundbox time.</string>
     <string name="pass_notif_grace_title">Free time ended — Grace mode active</string>
-    <string name="pass_notif_grace_body">%1$d full voice alerts left. Tap to watch 3 video advertisements for 1 free day.</string>
+    <string name="pass_notif_grace_body">%1$d full voice alerts left. Open PaySpeak to add free time.</string>
     <string name="pass_notif_first_title">Activate your 7 Days Free Soundbox</string>
-    <string name="pass_notif_first_body">Tap to watch 3 video advertisements and unlock 7 full days free.</string>
+    <string name="pass_notif_first_body">Open PaySpeak to activate your 7 days free soundbox.</string>
     <string name="pass_notif_expired_title">Voice amounts paused — Free time ended</string>
-    <string name="pass_notif_expired_body">Tap to watch 3 video advertisements and resume full payment announcements.</string>
+    <string name="pass_notif_expired_body">Open PaySpeak to resume full payment voice announcements.</string>
     <string name="pro_test_deactivated">Switched back to Free mode for testing.</string>
     <string name="pro_test_cancel_cta">Switch Back to Free Mode (Test)</string>
     <string name="pro_test_checkout_title">Complete Pro Activation</string>
@@ -576,4 +596,12 @@
     <string name="pass_compact_add_days_progress">Extra day progress: %1$d of 3 videos done</string>
     <string name="pass_compact_btn_add">+1 Day</string>
     <string name="pass_compact_btn_continue">Video %1$d/3</string>
+
+    <!-- Play Store Readiness & Localized Voice Subtitles -->
+    <string name="setup_badge_recommended">Recommended</string>
+    <string name="report_invalid_amount_error">Please enter a valid amount in ₹</string>
+    <string name="voice_pack_sub_builtin_en">Built-in HD studio voices (10 speakers)</string>
+    <string name="voice_pack_sub_indian_en_mb">Indian English natural HD voice (~%1$d MB)</string>
+    <string name="voice_pack_sub_hd_mb">Studio HD voice (~%1$d MB)</string>
+    <string name="voice_pack_sub_male_mb">Deep male studio HD voice (~%1$d MB)</string>
 </resources>

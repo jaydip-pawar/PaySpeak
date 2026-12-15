@@ -1,6 +1,7 @@
 package com.pp.payspeak.core.shop
 
 import android.content.Context
+import com.pp.payspeak.core.ota.RemoteConfigManager
 import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
@@ -39,6 +40,8 @@ object ShopEventBridge {
      */
     fun relayOwnerPaymentAsync(context: Context, event: PaymentEvent) {
         val appCtx = context.applicationContext
+        RemoteConfigManager.ensureLoaded(appCtx)
+        if (!RemoteConfigManager.current().workerModeEnabled) return
         val shopPrefs = ShopTeamPrefs(appCtx)
         if (!shopPrefs.isOwnerRelayActive()) return
         val owner = shopPrefs.getOwnerState()
@@ -83,6 +86,8 @@ object ShopEventBridge {
     suspend fun handleIncomingWorkerPayment(context: Context, relayed: RelayedShopPayment): Boolean =
         workerDispatchMutex.withLock {
             val appCtx = context.applicationContext
+            RemoteConfigManager.ensureLoaded(appCtx)
+            if (!RemoteConfigManager.current().workerModeEnabled) return@withLock false
             val shopPrefs = ShopTeamPrefs(appCtx)
             val link = shopPrefs.getWorkerLink() ?: return@withLock false
             if (relayed.seq <= link.lastEventSeq) return@withLock false
@@ -141,43 +146,4 @@ object ShopEventBridge {
             PaymentAnnouncerController.getInstance(appCtx).announceRelayedShopPayment(paymentEvent)
             true
         }
-}
-
-/**
- * Pluggable Firebase Cloud Messaging (FCM) hook.
- * When FCM is added later, forward `onNewToken` and `onMessageReceived` directly here so Worker
- * phones wake up instantly even without an active foreground shift connection.
- */
-object ShopFcmHook {
-    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    fun onNewFcmToken(context: Context, token: String) {
-        if (token.isBlank()) return
-        val appCtx = context.applicationContext
-        val shopPrefs = ShopTeamPrefs(appCtx)
-        shopPrefs.setFcmToken(token)
-        val link = shopPrefs.getWorkerLink() ?: return
-        ioScope.launch {
-            ShopRelayClient.registerFcmToken(link.shopId, link.workerToken, token)
-        }
-    }
-
-    fun onRemoteFcmPaymentMessage(context: Context, data: Map<String, String>) {
-        val seq = data["seq"]?.toLongOrNull() ?: return
-        val amountPaise = data["amount_paise"]?.toLongOrNull() ?: return
-        if (seq <= 0L || amountPaise <= 0L) return
-        val relayed = RelayedShopPayment(
-            seq = seq,
-            eventId = data["event_id"].orEmpty().ifBlank { "fcm_$seq" },
-            amountPaise = amountPaise,
-            txnType = data["txn_type"].orEmpty().ifBlank { "CREDIT" },
-            appName = data["app_name"].orEmpty().ifBlank { "BANK_SMS" },
-            sourcePackage = data["source_package"].orEmpty(),
-            bankLabel = data["bank_label"].orEmpty(),
-            createdAtMs = data["created_at"]?.toLongOrNull() ?: System.currentTimeMillis()
-        )
-        ioScope.launch {
-            ShopEventBridge.handleIncomingWorkerPayment(context.applicationContext, relayed)
-        }
-    }
 }

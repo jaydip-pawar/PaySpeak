@@ -74,8 +74,8 @@ sealed class NerPredictionResult {
  */
 object PaymentNerPostProcessor {
 
-    private const val MIN_CREDIT_CONFIDENCE = 0.72f
-    private const val MIN_DEBIT_CONFIDENCE = 0.72f
+    private const val MIN_CREDIT_CONFIDENCE = 0.78f
+    private const val MIN_DEBIT_CONFIDENCE = 0.78f
     private const val MIN_REJECT_CONFIDENCE = 0.85f
 
     private val PRECEDING_BALANCE_LABEL_RE = Regex(
@@ -83,16 +83,44 @@ object PaymentNerPostProcessor {
         RegexOption.IGNORE_CASE
     )
 
-    // Tense-aware guardrail for DEBIT: allows completed past-tense Standing Instruction / AutoPay debits
+    // Symmetric guardrail for DEBIT: allows completed past-tense Standing Instruction / AutoPay debits
     // and RBI "Never share OTP/PIN" footers, while blocking pre-debit notices, failures, payment links, and real OTP codes.
     private val NON_COMPLETED_DEBIT_RE = Regex(
-        """\b(?:will\s+be\s+(?:debited|deducted|transferred|processed)|is\s+scheduled\s+to\s+be\s+debited|is\s+set\s+for\s+nach\s+auto-?debit|keep\s+sufficient\s+balance|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|standing\s+instruction\s+(?:activated|registered|created|scheduled|upcoming)|autopay\s+(?:created|registered|scheduled|upcoming|paused|revoked)|sip\s+(?:request\s+is\s+)?registered|not\s+debited|insufficient\s+(?:funds?|balance|limit)|(?<!if\s)(?:has\s+|was\s+)?failed|(?:has\s+|was\s+)?declined|unsuccessful|could\s+not\s+be|has\s+been\s+reversed|refund\s+initiated|bill\s+(?:is\s+)?due|due\s+on|due\s+date|minimum\s+(?:amount\s+)?due|min\s+amt\s+due|requested\s+(?:money|₹|rs\.?|inr)|collect\s+request|approve\s+to\s+pay|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me)\b|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+        """\b(?:will\s+be\s+(?:debited|deducted|transferred|processed)|is\s+scheduled\s+to\s+be\s+debited|is\s+set\s+for\s+nach\s+auto-?debit|keep\s+sufficient\s+balance|scheduled\s+on|upcoming\s+debit|pre-?debit|activated\s+standing\s+instruction|standing\s+instruction\s+(?:activated|registered|created|scheduled|upcoming)|autopay\s+(?:created|registered|scheduled|upcoming|paused|revoked)|mandate\s+(?:created|registered|approved|paused|revoked|set\s+up)|sip\s+(?:request\s+is\s+)?registered|asba\s+(?:block|mandate)|ipo\s+(?:mandate|block)|not\s+debited|insufficient\s+(?:funds?|balance|limit)|(?<!if\s)(?:has\s+|was\s+)?failed|(?:has\s+|was\s+)?declined|unsuccessful|could\s+not\s+be|has\s+been\s+reversed|refund\s+initiated|bill\s+(?:is\s+)?due|due\s+(?:on|by|date)|minimum\s+(?:amount\s+)?due|min\.?\s*amt\.?\s*due|requested\s+(?:money|₹|rs\.?|inr)|collect\s+request|approval\s+request|approve\s+to\s+pay|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me)\b|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
         RegexOption.IGNORE_CASE
     )
 
-    // Symmetric guardrail for CREDIT: blocks future credits, failed/pending/reversed-out credits, collect requests, payment links, and real OTPs
+    // Symmetric guardrail for CREDIT: blocks future credits, failed/pending/reversed-out credits, collect requests, CC repayments/bills, payment links, and real OTPs
     private val NON_COMPLETED_CREDIT_RE = Regex(
-        """\b(?:will\s+be\s+(?:credited|deposited|transferred|refunded)|to\s+be\s+(?:credited|received)|not\s+(?:credited|received|settled)|(?:transfer|payment)\s+failed|was\s+declined|unsuccessful|request\s+pending|payment\s+is\s+pending|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|requested\s+(?:money|₹|rs\.?|inr)|approve\s+to\s+pay|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me)\b|प्राप्त\s+नहीं|सफल\s+नहीं|प्राप्त\s+करें|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+        """\b(?:will\s+be\s+(?:credited|deposited|transferred|refunded)|to\s+be\s+(?:credited|received)|not\s+(?:credited|received|settled)|(?:transfer|payment)\s+failed|was\s+declined|unsuccessful|request\s+pending|payment\s+is\s+pending|has\s+been\s+reversed|then\s+reversed|returned\s+unpaid|collect\s+request|approval\s+request|requested\s+(?:money|₹|rs\.?|inr)|approve\s+to\s+pay|bill\s+pay\s+alert|bill\s+(?:is\s+)?(?:due|generated)|statement\s+(?:is\s+)?generated|due\s+(?:on|by|date)|minimum\s+(?:amount\s+)?due|min\.?\s*amt\.?\s*due|towards\s+(?:your\s+)?(?:[a-z0-9\s]{0,25})?(?:credit\s+card|bobcard)|for\s+(?:your\s+|the\s+)?(?:[a-z0-9\s]{0,20})?(?:bobcard|credit\s+card|slice\s+credit\s+card)|on\s+your\s+[a-z\s]{0,20}credit\s+card\s+through|repayment\s+towards\s+your\s+pay\s+later|please\s+pay\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,40}\s+using\s+(?:secure\s+)?link|rzp\.io|cfpe\.me)\b|प्राप्त\s+नहीं|सफल\s+नहीं|प्राप्त\s+करें|(?:\b\d{4,8}\s+is\s+(?:your|the)\s+(?:otp|one[- ]time\s+password)\b|\b(?:otp|one[- ]time\s+password)\b[^\n]{0,20}\bis\s+\d{4,8}\b|\b(?:use|enter|this)\s+otp\s+\d{4,8}\b|\botp\s+\d{4,8}\s+for\b)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    // Defense-in-depth promotional / marketing / loan / discount / loyalty-coin / summary veto
+    // (explicitly preserves genuine bank cashback credits like "Cashback of Rs.50 credited to Kotak Bank A/c 7890"
+    //  and genuine card spends with "Reward points added" footers!).
+    private val PROMO_OR_NON_TXN_VETO_RE = Regex(
+        """\b(?:pre-?approved|preapproved|instant\s+(?:personal\s+|business\s+|cash\s+)?loan|personal\s+loan|business\s+loan|cash\s+loan|affordable\s+loans?|low\s+interest\s+loan|emis?\s+(?:from|starting)\s+(?:at\s+)?(?:₹|rs\.?|inr\.?)|instant\s+cash\s+of|borrow\s+up\s+to|ready\s+for\s+transfer\s+to\s+your\s+bank|credited\s+to\s+your\s+bank\s+in\s+\d+\s*(?:sec|min)|smartemi|convert\s+[^\n]{0,45}\s+into\s+(?:smart)?emi|flat\s+(?:₹|rs\.?|inr\.?)\s*[\d,.]+\s*(?:off|back|discount|instant\s+discount|cashback)|(?:min\.?|flat|up\s*to|upto|extra)?\s*\d+(?:\.\d+)?%\s*(?:off|sale|discount)|end\s+of\s+season\s+sale|eoss|lowest\s+prices?|tonight'?s\s+deals?|flash\s+sale|steal\s+deals?|save\s+(?:up\s+to\s+)?(?:₹|rs\.?|inr\.?)\s*[\d,.]+|enjoy\s+(?:₹|rs\.?|inr\.?)\s*[\d,.]+\s+off|get\s+(?:up\s+to\s+)?\d+%\s+(?:extra\s+)?cashback|min\.?\s*trxn\.?|max\.?\s*cashback|grab\s+deals|welcome\s+voucher|cashback\s+voucher|gift\s+voucher|voucher\s+added|scratch\s+card|win\s+up\s+to|stand\s+a\s+chance\s+to\s+win|spin\s+to\s+win|jackpot|rummycircle|rummy|winzo|dream11|bonus\s+wallet|supercoins|cred\s+coins|neucoins|famcoins|fi-?coins|navi\s+coins|bajaj\s+coins|cashback\s+points|cash\s+points|worth\s+(?:₹|rs\.?|inr\.?)\s*[\d,.]+|start\s+(?:daily\s+|mutual\s+fund\s+)?sip|nfo\s+alert|invest\s+starting|invest\s+(?:₹|rs\.?|inr\.?)\s*[\d,.]+\s+in|build\s+wealth|earn\s+(?:up\s+to\s+)?\d+(?:\.\d+)?%\s*(?:p\.a\.|interest)|invite\s+(?:\d+\s+)?friends|refer\s+a\s+friend|refer\s+(?:and|&)\s+earn|upgrade\s+to\s+[^\n]{0,30}credit\s+card|lifetime\s+free|insta\s+emi\s+card|paytm\s+postpaid\s+limit|zip\s+pay\s+later\s+limit|credit\s+limit\s+is\s+(?:now|approved|enhanced|increased)|cibil\s+score|credit\s+score|book\s+(?:train|flight|movie)\s+tickets|flight\s+bookings|zero\s+convenience\s+fee|great\s+indian\s+festival|big\s+billion\s+days|paid\s+internship|average\s+ctc|waiting\s+in\s+(?:your\s+)?cart|daily\s+summary|weekly\s+summary|monthly\s+summary|collection\s+summary|total\s+collection|across\s+\d+\s+(?:payments?|transactions?)|from\s+\d+\s+(?:payments?|transactions?)|settled\s+to\s+your\s+bank|settlement\s+of\s+(?:₹|rs\.?|inr\.?))\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val COMPLETED_CARD_SPEND_RE = Regex(
+        """\b(?:spent|used\s+for|charged|purchase\s+of|debited)\b[^\n]{0,80}\b(?:card|onecard|amex)\b|\b(?:card|onecard|amex)\b[^\n]{0,80}\b(?:spent|used\s+for|charged|debited)\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val COMPLETED_BANK_CASHBACK_CREDIT_RE = Regex(
+        """\bcashback\s+of\s+(?:₹|rs\.?|inr\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+(?:has\s+been\s+)?credited\s+to\s+(?:your\s+)?[a-z\s]{2,25}(?:a/c|acct|account)\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val COMPLETED_TXN_VERB_FOR_FALLBACK_RE = Regex(
+        """\b(?:credited|debited|received|paid|sent|spent|withdrawn|deducted|transferred|charged|deposited|refunded|cr\.?\s+by|dr\.?\s+by)\b|प्राप्त|जमा|मिले|मिळाले|મળ્યા|পেয়েছেন|ಬಂದಿದೆ|వచ్చాయి|कटे|कपात|કપાયા|কাটা|ಕಡಿತ|డెబిట్""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val PROMO_AMOUNT_LOOKBACK_RE = Regex(
+        """\b(?:up\s+to|upto|off|save|worth|win|won|bonus|loan\s+of|limit\s+of|starting\s+(?:at|from)?|min\.?\s*(?:trxn|order)?|max\.?|flat|extra|get|earn|just)\s*(?:of\s+)?[:=\-]?\s*(?:rs\.?|inr\.?|₹)?\s*$""",
         RegexOption.IGNORE_CASE
     )
 
@@ -157,13 +185,19 @@ object PaymentNerPostProcessor {
             }
         }
 
+        // Defense-in-depth promo guardrail on BOTH Credit and Debit predictions:
+        // Always returns confidence = 1.0f so PaymentExtractionEngine treats deterministic vetoes as authoritative!
+        if (matchesPromoVeto(rawText)) {
+            return NerPredictionResult.RejectedNonCredit(PaymentIntent.SPAM_OR_PROMO, 1.0f)
+        }
+
         val tokenCount = minOf(charSpans.size, nerLogitsPerToken.size)
         val tags = Array(tokenCount) { idx -> NerTag.fromId(argMax(nerLogitsPerToken[idx])) }
 
         // Handle GENUINE DEBIT (Money Sent)
         if (intent == PaymentIntent.DEBIT) {
             if (NON_COMPLETED_DEBIT_RE.containsMatchIn(rawText)) {
-                return NerPredictionResult.RejectedNonCredit(PaymentIntent.OTP_OR_INFO, confidence)
+                return NerPredictionResult.RejectedNonCredit(PaymentIntent.OTP_OR_INFO, 1.0f)
             }
             if (confidence < MIN_DEBIT_CONFIDENCE) {
                 return NerPredictionResult.Uncertain
@@ -192,7 +226,7 @@ object PaymentNerPostProcessor {
 
         // Handle GENUINE CREDIT (Money Received)
         if (NON_COMPLETED_CREDIT_RE.containsMatchIn(rawText)) {
-            return NerPredictionResult.RejectedNonCredit(PaymentIntent.OTP_OR_INFO, confidence)
+            return NerPredictionResult.RejectedNonCredit(PaymentIntent.OTP_OR_INFO, 1.0f)
         }
         if (confidence < MIN_CREDIT_CONFIDENCE) {
             return NerPredictionResult.Uncertain
@@ -239,6 +273,9 @@ object PaymentNerPostProcessor {
         for ((start, end, _) in rawSpans) {
             val (snappedStart, snappedEnd) = snapToWholeNumberBounds(rawText, start, end)
             if (snappedStart < 0 || snappedEnd <= snappedStart) continue
+            // Reject percentage tokens (e.g. "50% off", "70% off", "50% SALE" from super.money / shopping promos)
+            val trailing = rawText.substring(snappedEnd).trimStart()
+            if (trailing.startsWith("%")) continue
             if (isPrecededByBalanceMarker(rawText, snappedStart)) continue
             if (isPrecededByPhoneOrIdMarker(rawText, snappedStart)) continue
             val candidate = rawText.substring(snappedStart, snappedEnd).trim()
@@ -300,7 +337,36 @@ object PaymentNerPostProcessor {
         return s to e
     }
 
-    private fun isDigitChar(ch: Char): Boolean = ch in '0'..'9' || ch in '०'..'९'
+    private fun isDigitChar(ch: Char): Boolean =
+        ch in '0'..'9' || ch in '०'..'९' || ch in '૦'..'૯' || ch in '০'..'৯' || ch in '೦'..'೯' || ch in '౦'..'౯'
+
+    internal fun matchesPromoVeto(rawText: String): Boolean {
+        if (COMPLETED_BANK_CASHBACK_CREDIT_RE.containsMatchIn(rawText)) return false
+        if (COMPLETED_CARD_SPEND_RE.containsMatchIn(rawText) &&
+            !Regex("""\b(?:pre-?approved|smartemi|convert|voucher|offer|discount|off|win|scratch|upgrade)\b""", RegexOption.IGNORE_CASE)
+                .containsMatchIn(rawText)
+        ) {
+            return false
+        }
+        return PROMO_OR_NON_TXN_VETO_RE.containsMatchIn(rawText)
+    }
+
+    internal fun extractFallbackAmountPaise(rawText: String): Long? {
+        if (matchesPromoVeto(rawText)) return null
+        if (!COMPLETED_TXN_VERB_FOR_FALLBACK_RE.containsMatchIn(rawText)) return null
+        val normalized = normalizeDevanagariDigits(INVISIBLE_FORMAT_RE.replace(rawText, ""))
+        val stripped = BALANCE_CLAUSE_STRIP_RE.replace(normalized, " ")
+        for (regex in listOf(FALLBACK_PREFIX_AMOUNT_RE, FALLBACK_SUFFIX_AMOUNT_RE, FALLBACK_VERB_AMOUNT_RE)) {
+            for (m in regex.findAll(stripped)) {
+                val lookbackStart = (m.range.first - 32).coerceAtLeast(0)
+                val prefix = stripped.substring(lookbackStart, m.range.first)
+                if (PROMO_AMOUNT_LOOKBACK_RE.containsMatchIn(prefix)) continue
+                val cand = m.groupValues.getOrNull(1) ?: continue
+                parseVerifiedAmountPaise(cand)?.let { return it }
+            }
+        }
+        return null
+    }
     private fun isNumericStart(text: String, idx: Int, end: Int): Boolean {
         val ch = text[idx]
         if (isDigitChar(ch)) return true
@@ -320,21 +386,6 @@ object PaymentNerPostProcessor {
         if (idx >= 0 && rawText[idx] == '+') return true
         if (idx >= 0 && (rawText[idx] == 'X' || rawText[idx] == 'x' || rawText[idx] == '*')) return true
         return false
-    }
-
-    internal fun extractFallbackAmountPaise(rawText: String): Long? {
-        val normalized = normalizeDevanagariDigits(INVISIBLE_FORMAT_RE.replace(rawText, ""))
-        val stripped = BALANCE_CLAUSE_STRIP_RE.replace(normalized, " ")
-        FALLBACK_PREFIX_AMOUNT_RE.find(stripped)?.groupValues?.getOrNull(1)?.let { cand ->
-            parseVerifiedAmountPaise(cand)?.let { return it }
-        }
-        FALLBACK_SUFFIX_AMOUNT_RE.find(stripped)?.groupValues?.getOrNull(1)?.let { cand ->
-            parseVerifiedAmountPaise(cand)?.let { return it }
-        }
-        FALLBACK_VERB_AMOUNT_RE.find(stripped)?.groupValues?.getOrNull(1)?.let { cand ->
-            parseVerifiedAmountPaise(cand)?.let { return it }
-        }
-        return null
     }
 
     internal fun extractFallbackPayee(rawText: String): String {
@@ -418,10 +469,13 @@ object PaymentNerPostProcessor {
     internal fun normalizeDevanagariDigits(text: String): String {
         val sb = StringBuilder(text.length)
         for (ch in text) {
-            if (ch in '०'..'९') {
-                sb.append(('0'.code + (ch.code - '०'.code)).toChar())
-            } else {
-                sb.append(ch)
+            when (ch) {
+                in '०'..'९' -> sb.append(('0'.code + (ch.code - '०'.code)).toChar())
+                in '૦'..'૯' -> sb.append(('0'.code + (ch.code - '૦'.code)).toChar())
+                in '০'..'৯' -> sb.append(('0'.code + (ch.code - '০'.code)).toChar())
+                in '೦'..'೯' -> sb.append(('0'.code + (ch.code - '೦'.code)).toChar())
+                in '౦'..'౯' -> sb.append(('0'.code + (ch.code - '౦'.code)).toChar())
+                else -> sb.append(ch)
             }
         }
         return sb.toString()

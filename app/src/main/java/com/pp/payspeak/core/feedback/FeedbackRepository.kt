@@ -29,29 +29,29 @@ class FeedbackRepository(private val appContext: Context) {
         expectedAmountPaise: Long = 0L
     ): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            if (prefs.isImproveDetectionEnabled()) {
-                val baseText = payment.rawText.ifBlank {
-                    "Announced ${payment.amount} paise via ${payment.appName}"
-                }
-                val scrubbed = PrivacyScrubber.scrub(baseText)
-                val report = PendingFeedbackReport(
-                    reportType = "FALSE_POSITIVE",
-                    subReason = subReason,
-                    source = payment.source,
-                    sourceIdentifier = PrivacyScrubber.scrubSourceIdentifier(payment.sourceIdentifier),
-                    appName = payment.appName,
-                    scrubbedText = scrubbed,
-                    detectedAmountPaise = payment.amount,
-                    expectedAmountPaise = expectedAmountPaise,
-                    expectedSender = "",
-                    modelVersion = payment.modelVersion.ifBlank { "unknown" }
-                )
-                db.pendingFeedbackDao().insert(report)
+            val baseText = payment.rawText.ifBlank {
+                "Announced ${payment.amount} paise via ${payment.appName}"
             }
+            val scrubbed = PrivacyScrubber.scrub(baseText)
+            val report = PendingFeedbackReport(
+                reportType = "FALSE_POSITIVE",
+                subReason = subReason,
+                source = payment.source,
+                sourceIdentifier = PrivacyScrubber.scrubSourceIdentifier(payment.sourceIdentifier),
+                appName = payment.appName,
+                scrubbedText = scrubbed,
+                detectedAmountPaise = payment.amount,
+                expectedAmountPaise = expectedAmountPaise,
+                expectedSender = "",
+                modelVersion = payment.modelVersion.ifBlank { "unknown" }
+            )
+            db.pendingFeedbackDao().insert(report)
             when {
-                subReason == "WRONG_AMOUNT" && expectedAmountPaise > 0L -> {
-                    // Correct the recorded amount directly so analytics & totals match immediately
-                    db.announcedPaymentDao().updateCorrectedAmount(payment.id, expectedAmountPaise)
+                subReason == "WRONG_AMOUNT" -> {
+                    // Never delete a genuine payment when user reports wrong amount; only update if a valid positive amount was supplied
+                    if (expectedAmountPaise > 0L) {
+                        db.announcedPaymentDao().updateCorrectedAmount(payment.id, expectedAmountPaise)
+                    }
                 }
                 subReason == "DEBIT" -> {
                     // Flip between Credit and Debit so it leaves Received total and tracks accurately
@@ -67,9 +67,8 @@ class FeedbackRepository(private val appContext: Context) {
                     db.announcedPaymentDao().markReportedFalse(payment.id)
                 }
             }
-            if (prefs.isImproveDetectionEnabled()) {
-                FeedbackUploadWorker.enqueueNow(appContext)
-            }
+            com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
+            FeedbackUploadWorker.enqueueNow(appContext)
             true
         }.onFailure {
             DebugLogger.logError(TAG, "Failed to queue false payment report", it)
@@ -86,30 +85,28 @@ class FeedbackRepository(private val appContext: Context) {
         expectedSender: String = ""
     ): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            val raw = captured?.rawText?.ifBlank { manualText } ?: manualText
+            val raw = manualText.trim().ifBlank { captured?.rawText.orEmpty() }
             val scrubbed = PrivacyScrubber.scrub(raw)
             if (scrubbed.isBlank()) return@withContext false
 
-            if (prefs.isImproveDetectionEnabled()) {
-                val scrubbedSender = PrivacyScrubber.scrub(expectedSender).trim().take(40)
-                val report = PendingFeedbackReport(
-                    reportType = "FALSE_NEGATIVE",
-                    subReason = "MISSED_PAYMENT",
-                    source = captured?.source ?: source,
-                    sourceIdentifier = PrivacyScrubber.scrubSourceIdentifier(
-                        captured?.sourceIdentifier ?: sourceIdentifier
-                    ),
-                    appName = captured?.appName ?: appName,
-                    scrubbedText = scrubbed,
-                    detectedAmountPaise = 0L,
-                    expectedAmountPaise = expectedAmountPaise,
-                    expectedSender = scrubbedSender,
-                    modelVersion = com.pp.payspeak.core.ml.OnnxPaymentNerEngine.getInstance(appContext)
-                        .installedModelVersion()
-                )
-                db.pendingFeedbackDao().insert(report)
-                FeedbackUploadWorker.enqueueNow(appContext)
-            }
+            val scrubbedSender = PrivacyScrubber.scrub(expectedSender).trim().take(40)
+            val report = PendingFeedbackReport(
+                reportType = "FALSE_NEGATIVE",
+                subReason = "MISSED_PAYMENT",
+                source = captured?.source ?: source,
+                sourceIdentifier = PrivacyScrubber.scrubSourceIdentifier(
+                    captured?.sourceIdentifier ?: sourceIdentifier
+                ),
+                appName = captured?.appName ?: appName,
+                scrubbedText = scrubbed,
+                detectedAmountPaise = 0L,
+                expectedAmountPaise = expectedAmountPaise,
+                expectedSender = scrubbedSender,
+                modelVersion = com.pp.payspeak.core.ml.OnnxPaymentNerEngine.getInstance(appContext)
+                    .installedModelVersion()
+            )
+            db.pendingFeedbackDao().insert(report)
+            FeedbackUploadWorker.enqueueNow(appContext)
             if (captured != null) {
                 db.capturedMessageDao().markReportedMissed(captured.id)
             }
@@ -124,8 +121,12 @@ class FeedbackRepository(private val appContext: Context) {
      * Returns `true` if queue is fully drained, or `false` if any transient failure should retry.
      */
     suspend fun flushPendingReports(): Boolean = withContext(Dispatchers.IO) {
-        if (!prefs.isImproveDetectionEnabled()) return@withContext true
         val dao = db.pendingFeedbackDao()
+        if (!prefs.isImproveDetectionEnabled()) {
+            // Purge any automatic background reports immediately while still allowing
+            // explicit user-submitted manual false/missed reports to upload.
+            dao.deleteAutoTelemetryReports()
+        }
         dao.dropExhausted(maxRetries = 8)
         val pending = dao.getPending(limit = 25)
         if (pending.isEmpty()) return@withContext true
@@ -151,6 +152,9 @@ class FeedbackRepository(private val appContext: Context) {
         installId: String,
         report: PendingFeedbackReport
     ): Boolean {
+        if (!endpoint.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) {
+            return false
+        }
         var conn: HttpURLConnection? = null
         return try {
             val payload = JSONObject().apply {

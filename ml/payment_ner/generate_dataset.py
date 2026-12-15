@@ -230,12 +230,11 @@ RBI_SECURITY_FOOTERS = [
     " To report fraud visit https://hdfcbk.io/block",
 ]
 
-# Real merchant app instant-settlement / running-total / cashback footers attached to INDIVIDUAL credits!
+# Real merchant app instant-settlement / running-total footers attached to INDIVIDUAL credits!
 MERCHANT_INDIVIDUAL_FOOTERS = [
     " Instant settlement completed.",
     " Instant settlement to HDFC Bank.",
     " Instant settlement to your bank account.",
-    " Claim cashback on your next payment!",
     " Check your balance.",
     "\nTap to view",
     "\nCheck balance",
@@ -572,7 +571,7 @@ def make_credit(rng: random.Random) -> dict:
             f"Payment received\nAmount: {curr}{amt} from {sender}",
             f"Payment received\n{amt} rupees credited to your account",
             f"Payment received\n{curr}{amt} has been credited to your account",
-            f"Payment update\n{curr}{amt} transferred from {sender}",
+            f"Payment update\n{curr}{amt} credited to your account from {sender}",
         ])
         spans += [_span_of(text, amt, "AMOUNT")]
         if sender in text:
@@ -1298,7 +1297,7 @@ def make_terse_notification(rng: random.Random) -> dict:
             text = f"{app}{sep}{sender} paid you {amt_tok}"
             spans += [_span_of(text, app, "APP"), _span_of(text, sender, "SENDER")]
         elif mode == 12:
-            text = f"{sender} paid {amt_tok}"
+            text = f"{sender} paid you {amt_tok}"
             spans.append(_span_of(text, sender, "SENDER"))
         elif mode == 13:
             text = f"{sender} sent {amt_tok} to you"
@@ -1900,48 +1899,131 @@ def build_hard_test_suite() -> list[dict]:
         {"text": "আপনার অ্যাকাউন্ট থেকে ₹400 কাটা হয়েছে", "intent": 1, "expected_amount": 40000},
         {"text": "ನಿಮ್ಮ ಖಾತೆಯಿಂದ ₹200 ಕಡಿತಗೊಂಡಿದೆ", "intent": 1, "expected_amount": 20000},
         {"text": "మీ ఖాతా నుండి ₹350 డెబిట్ చేయబడింది", "intent": 1, "expected_amount": 35000},
+        # === 12. v10 MULTI-BANK REAL FORMATS & ADVERSARIAL PROMO PUSH HARD SUITE ===
+        {"text": "Bank of Baroda: Rs.500.00 transferred from A/c XX4321 to VPA merchant@ybl via UPI. Ref 634977889900. Bal Rs.12,000.00", "intent": 1, "expected_amount": 50000},
+        {"text": "Your Amex Card ending 1004 was charged INR 6,200.00 at INDIGO AIRLINES on 15/12/2026.", "intent": 1, "expected_amount": 620000},
+        {"text": "You have made a purchase of INR 4,500.00 on your OneCard ending 4321 at CROMA on 15-Dec-26. Available limit: INR 95,500.00.", "intent": 1, "expected_amount": 450000},
+        {"text": "Tank's full! Rs. 210.00 spent at Veer Petroleum, Surat on your SBM One Credit Card xxXX6438. Reward points added. To dispute, click: https://1crd.in/OneCrd/HQL", "intent": 1, "expected_amount": 21000},
+        {"text": "Your slice credt card transaction of Rs.188.33 on Amazon is sucessful. Avl limit Rs.14,811.67", "intent": 1, "expected_amount": 18833},
+        {"text": "Alert! Your AU Bank A/c No. X4321 has been Dr with INR 2,345.00 on 15-DEC-2026 for IMPS-MERCHANT. Avl Bal: INR 18,000.00.\n- AU Bank", "intent": 1, "expected_amount": 234500},
+        {"text": "Credited INR 1,000.00 to A/c X4321 on 15-DEC-2026 Ref 634988112233 | RAHUL SHARMA. Bal INR 12,000.00.\n-AU Bank", "intent": 0, "expected_amount": 100000},
+        {"text": "Rs 1158 spent@ WWW AMAZON on 15DEC26 from Federal Bank Card XX4321. BAL-Rs.24,500.00", "intent": 1, "expected_amount": 115800},
+        {"text": "Cashback of Rs.50.00 credited to Kotak Bank A/c XX7890 on 15-12-26. Avl Bal Rs.11,250.00.", "intent": 0, "expected_amount": 5000},
+        {"text": "तुमच्या SBI खाते XX4321 मध्ये ₹500 जमा झाले. UPI Ref 634912345678. शिल्लक ₹12,500", "intent": 0, "expected_amount": 50000},
+        {"text": "તમારા HDFC ખાતા XX4321 માં ₹750 જમા થયા છે. UPI Ref 634912345678. બેલેન્સ ₹14,250", "intent": 0, "expected_amount": 75000},
+        {"text": "PhonePe\nSave ₹200 on flight bookings with PhonePe Switch!", "intent": 4},
+        {"text": "Groww\nNFO Alert: Invest starting ₹500 in Nifty 500 Momentum Index Fund", "intent": 4},
+        {"text": "Axis Bank\nGrab Deals: Flat Rs. 500 instant discount on Amazon using Axis Credit Card", "intent": 4},
+        {"text": "CRED\nGet instant cash of ₹3,00,000 in your bank account in 60 seconds", "intent": 4},
+        {"text": "ICICI Bank\nInstant Personal Loan up to Rs. 10,00,000 credited to your bank in 3 seconds! T&C apply", "intent": 4},
+        {"text": "PhonePe\nStart SIP with just ₹100/month and build wealth!", "intent": 4},
+        {"text": "Slice\nBorrow up to ₹50,000 instantly at 0% interest for 1 month!", "intent": 4},
+        {"text": "Flipkart\n₹500 SuperCoins credited to your Flipkart account! Redeem on Big Billion Days", "intent": 4},
+        {"text": "UPDATE : You can convert your Credit Card xx0000 outstanding bill of Rs.27169.6 into SmartEMI of Rs.3282 + GST", "intent": 4},
+        {"text": "SBI Card Bill Pay Alert! Statement for Rs. 1234.56 due by 20-Nov-2026. Click here to pay now", "intent": 3},
+        {"text": "Payment of Rs 1317.80 received for your BOBCARD ending 2844", "intent": 3},
+        {"text": "Repayment of Rs.5,000 received for the slice credit card. The amount has been credited to your card account", "intent": 3},
+        {"text": "Internshala\nPaid Internship — ₹25,000/month Remote Software Role. Apply today!", "intent": 4},
     ]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", type=Path, default=Path("./data"))
-    parser.add_argument("--samples", type=int, default=260000)
+    parser.add_argument("--samples", type=int, default=175000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--external-dir",
         type=Path,
-        default=None,
-        help="Optional directory with verified permissive-license external datasets (FinEE/TARizvi/Meowniece/Yash/Ridham)",
+        default=Path(__file__).resolve().parent / "data" / "external_datasets",
+        help="Directory with verified permissive-license external datasets (`train_pool/` + `ood_eval_holdout/`)",
     )
     args = parser.parse_args()
+
+    from promo_and_bank_variants import (
+        make_contrastive_hard_negative,
+        make_multibank_real_variant,
+        make_promo_push,
+    )
+    from ingest_external_datasets import (
+        _norm_key,
+        _skel_key,
+        load_all_external_splits,
+        load_holdout_fingerprints,
+    )
 
     rng = random.Random(args.seed)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Lakh-scale symmetric v9 mix: ~95k Credit, ~95k Debit, ~18k Collect, ~26k OTP/Info, ~26k Spam
-    generators = [
-        make_credit, make_credit, make_credit, make_credit, make_credit,
-        make_debit, make_debit, make_debit, make_debit, make_debit,
-        make_terse_notification, make_terse_notification, make_terse_notification, make_terse_notification,
-        make_collect,
+    ext_train, ext_val = load_all_external_splits(args.external_dir, seed=args.seed)
+    holdout_exact, holdout_skel = load_holdout_fingerprints(args.external_dir / "ood_eval_holdout")
+
+    def _mb(r: random.Random, split: str) -> dict:
+        return make_multibank_real_variant(r, _span_of, _rand_amount, _rand_balance, _rand_name, _rand_utr, _rand_vpa, split=split)
+
+    # Balanced v10 synthetic mix (~45% non-transaction negatives across all 16 promo categories + multi-bank + Indic!)
+    train_generators = [
+        make_credit, make_credit, make_credit,
+        make_debit, make_debit, make_debit,
+        lambda r: _mb(r, "train"), lambda r: _mb(r, "train"), lambda r: _mb(r, "train"),
+        make_terse_notification, make_terse_notification, make_terse_notification,
+        make_collect, make_collect,
         make_otp_or_info, make_otp_or_info,
         make_spam, make_spam,
+        lambda r: make_promo_push(r, "train"), lambda r: make_promo_push(r, "train"),
+        lambda r: make_promo_push(r, "train"), lambda r: make_promo_push(r, "train"),
+        lambda r: make_contrastive_hard_negative(r, "train"), lambda r: make_contrastive_hard_negative(r, "train"),
     ]
-    rows = [rng.choice(generators)(rng) for _ in range(args.samples)]
+    synth_train = [rng.choice(train_generators)(rng) for _ in range(args.samples)]
 
-    if args.external_dir is not None and args.external_dir.is_dir():
-        from ingest_external_datasets import load_all_external_training_rows
+    # Strictly template-disjoint synthetic VAL & CAL splits (promo/multibank/contrastive use disjoint template IDs!)
+    def build_disjoint_split(n: int, split_name: str, split_seed: int) -> list[dict]:
+        srng = random.Random(split_seed)
+        gens = [
+            make_credit, make_debit,
+            lambda r: _mb(r, split_name), lambda r: _mb(r, split_name), lambda r: _mb(r, split_name),
+            make_terse_notification,
+            make_collect,
+            make_otp_or_info,
+            lambda r: make_promo_push(r, split_name), lambda r: make_promo_push(r, split_name),
+            lambda r: make_promo_push(r, split_name), lambda r: make_promo_push(r, split_name),
+            lambda r: make_contrastive_hard_negative(r, split_name), lambda r: make_contrastive_hard_negative(r, split_name),
+        ]
+        return [srng.choice(gens)(srng) for _ in range(n)]
 
-        ext_rows = load_all_external_training_rows(args.external_dir, seed=args.seed)
-        rows.extend(ext_rows)
+    synth_val = build_disjoint_split(12000, "val", args.seed + 1001)
+    synth_cal = build_disjoint_split(7000, "cal", args.seed + 2002)
 
-    rng.shuffle(rows)
+    # Combine & enforce strict zero-leakage against ood_eval_holdout/
+    def filter_leak(rows: list[dict]) -> list[dict]:
+        out = []
+        for row in rows:
+            txt = row.get("text", "")
+            if _norm_key(txt) in holdout_exact or _skel_key(txt) in holdout_skel:
+                continue
+            out.append({"text": txt, "intent": row["intent"], "spans": row.get("spans", [])})
+        return out
 
-    split = int(len(rows) * 0.88)
+    train_rows = filter_leak(synth_train + ext_train)
+    # Split external val 70/30 between val and calibration split
+    rng.shuffle(ext_val)
+    ev_split = int(len(ext_val) * 0.70)
+    val_rows = filter_leak(synth_val + ext_val[:ev_split])
+    cal_rows = filter_leak(synth_cal + ext_val[ev_split:])
+
+    rng.shuffle(train_rows)
+    rng.shuffle(val_rows)
+    rng.shuffle(cal_rows)
+
+    from collections import Counter
+    print("Final TRAIN intents:", dict(sorted(Counter(r["intent"] for r in train_rows).items())))
+    print("Final VAL   intents:", dict(sorted(Counter(r["intent"] for r in val_rows).items())))
+    print("Final CAL   intents:", dict(sorted(Counter(r["intent"] for r in cal_rows).items())))
+
     for name, subset in [
-        ("train.jsonl", rows[:split]),
-        ("val.jsonl", rows[split:]),
+        ("train.jsonl", train_rows),
+        ("val.jsonl", val_rows),
+        ("cal.jsonl", cal_rows),
         ("hard_test.jsonl", build_hard_test_suite()),
     ]:
         out_path = args.out_dir / name

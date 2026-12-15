@@ -20,10 +20,12 @@ import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
 
 class OnboardingReadyFragment : Fragment() {
 
     private var waveView: AcousticWaveView? = null
+    private val previewToken = AtomicLong(0L)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_onboarding_ready, container, false)
@@ -63,6 +65,7 @@ class OnboardingReadyFragment : Fragment() {
         }
 
         btnPlay.setOnClickListener {
+            val token = previewToken.incrementAndGet()
             waveView?.startAnimating(intense = true)
             PaymentAnnouncerController.getInstance(ctx).speakPreview(
                 text = sampleText,
@@ -70,12 +73,23 @@ class OnboardingReadyFragment : Fragment() {
                 englishFallbackText = enFallback,
                 playChime = true
             ) {
-                activity?.runOnUiThread { waveView?.setIdle() }
+                activity?.runOnUiThread {
+                    if (isAdded && previewToken.get() == token) {
+                        waveView?.setIdle()
+                    }
+                }
             }
         }
     }
 
+    override fun onPause() {
+        previewToken.incrementAndGet()
+        waveView?.setIdle()
+        super.onPause()
+    }
+
     override fun onDestroyView() {
+        previewToken.incrementAndGet()
         waveView?.setIdle()
         waveView = null
         super.onDestroyView()

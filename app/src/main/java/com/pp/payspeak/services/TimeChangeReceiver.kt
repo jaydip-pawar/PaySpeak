@@ -23,12 +23,16 @@ class TimeChangeReceiver : BroadcastReceiver() {
             val appCtx = context.applicationContext
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val passMgr = PassTimeManager.getInstance(appCtx)
-                    passMgr.getTrustedNowMs()
-                    withTimeoutOrNull(4_500L) {
-                        passMgr.syncServerTime()
+                    runCatching {
+                        val passMgr = PassTimeManager.getInstance(appCtx)
+                        passMgr.getTrustedNowMs()
+                        withTimeoutOrNull(4_500L) {
+                            passMgr.syncServerTime()
+                        }
+                        PassExpiryNotificationHelper.refresh(appCtx)
+                    }.onFailure {
+                        DebugLogger.logError("TimeChangeReceiver", "Time change re-anchor failed", it)
                     }
-                    PassExpiryNotificationHelper.refresh(appCtx)
                 } finally {
                     pending.finish()
                 }

@@ -33,6 +33,7 @@ class AcousticWaveView @JvmOverloads constructor(
 
     private var phase = 0f
     private var activeAmplitude = 0f
+    private var currentIntense = false
     private var animator: ValueAnimator? = null
 
     fun setBarColor(colorInt: Int) {
@@ -43,10 +44,13 @@ class AcousticWaveView @JvmOverloads constructor(
     fun startAnimating(intense: Boolean = false) {
         activeAmplitude = if (intense) 0.48f else 0.22f
         if (!MotionExtensions.isMotionEnabled()) {
+            currentIntense = intense
             invalidate()
             return
         }
-        if (animator?.isRunning == true) return
+        if (animator?.isRunning == true && currentIntense == intense) return
+        currentIntense = intense
+        animator?.cancel()
         animator = ValueAnimator.ofFloat(0f, (2.0 * PI).toFloat()).apply {
             duration = if (intense) 900L else 1800L
             repeatCount = ValueAnimator.INFINITE
@@ -63,6 +67,7 @@ class AcousticWaveView @JvmOverloads constructor(
         animator?.cancel()
         animator = null
         activeAmplitude = 0f
+        currentIntense = false
         phase = 0f
         invalidate()
     }
@@ -75,13 +80,13 @@ class AcousticWaveView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val w = width.toFloat()
-        val h = height.toFloat()
-        if (w <= 0f || h <= 0f) return
+        val availW = (width - paddingLeft - paddingRight).toFloat()
+        val availH = (height - paddingTop - paddingBottom).toFloat()
+        if (availW <= 0f || availH <= 0f) return
 
         val count = baseWeights.size
-        val barWidth = (w / (count * 2f - 1f)).coerceAtLeast(3f * resources.displayMetrics.density)
-        val gap = if (count > 1) (w - barWidth * count) / (count - 1) else 0f
+        val barWidth = (availW / (count * 2f - 1f)).coerceAtLeast(3f * resources.displayMetrics.density)
+        val gap = if (count > 1) (availW - barWidth * count) / (count - 1) else 0f
         val radius = barWidth / 2f
 
         for (i in 0 until count) {
@@ -91,9 +96,9 @@ class AcousticWaveView @JvmOverloads constructor(
                 0f
             }
             val frac = (baseWeights[i] * (1f - activeAmplitude * 0.6f) + wave).coerceIn(0.22f, 1.0f)
-            val barH = h * frac
-            val left = i * (barWidth + gap)
-            val top = (h - barH) / 2f
+            val barH = availH * frac
+            val left = paddingLeft + i * (barWidth + gap)
+            val top = paddingTop + (availH - barH) / 2f
             rect.set(left, top, left + barWidth, top + barH)
             canvas.drawRoundRect(rect, radius, radius, barPaint)
         }

@@ -223,7 +223,7 @@ class Rfc6455WebSocket private constructor(
                 } else if (len == 127L) {
                     len = input.readLong()
                 }
-                if (len < 0L || len > 512 * 1024L) return -1
+                if (len < 0L || len > 64 * 1024L) return -1
 
                 val maskKey = if (masked) ByteArray(4).also { input.readFully(it) } else null
                 val payload = ByteArray(len.toInt())
@@ -248,6 +248,10 @@ class Rfc6455WebSocket private constructor(
                     }
                     0x0 -> { // Continuation
                         if (fragOpcode == 0x1) {
+                            if (fragBuffer.size() + payload.size > 64 * 1024) {
+                                closeQuietly()
+                                return -1
+                            }
                             fragBuffer.write(payload)
                             if (fin) {
                                 onTextMessage(fragBuffer.toString(Charsets.UTF_8.name()))
@@ -306,6 +310,9 @@ class Rfc6455WebSocket private constructor(
             val parsed = URL(httpsOrHttpUrl)
             val isTls = parsed.protocol.equals("https", ignoreCase = true) ||
                 parsed.protocol.equals("wss", ignoreCase = true)
+            if (!isTls && !BuildConfig.DEBUG) {
+                return ConnectResult(null, -4)
+            }
             val host = parsed.host
             val port = if (parsed.port != -1) parsed.port else if (isTls) 443 else 80
             val pathAndQuery = buildString {
@@ -605,18 +612,6 @@ object ShopRelayClient {
         }
     }
 
-    suspend fun registerFcmToken(
-        shopId: String,
-        workerToken: String,
-        fcmToken: String
-    ): Boolean = withContext(Dispatchers.IO) {
-        val body = JSONObject().apply {
-            put("shop_id", shopId)
-            put("fcm_token", fcmToken)
-        }.toString()
-        requestJson("POST", "${apiBase()}/api/v1/shop/fcm-token", body, workerToken) is ShopApiResult.Success
-    }
-
     fun buildWorkerWebSocketUrl(shopId: String, afterSeq: Long): String {
         return "${apiBase()}/api/v1/shop/ws?shop_id=${encodeQuery(shopId)}&after_seq=$afterSeq"
     }
@@ -627,6 +622,9 @@ object ShopRelayClient {
         jsonBody: String?,
         bearerToken: String? = null
     ): ShopApiResult<JSONObject> {
+        if (!urlStr.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) {
+            return ShopApiResult.Failure(-4, "HTTPS required")
+        }
         var conn: HttpURLConnection? = null
         return try {
             conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {

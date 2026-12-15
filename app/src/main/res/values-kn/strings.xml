@@ -3,10 +3,6 @@
     <string name="app_subtitle">ಪೇಮೆಂಟ್ ಧ್ವನಿ ಸಹಾಯಕ</string>
     <string name="notification_channel_name">PaySpeak ಘೋಷಣೆಗಳು</string>
     <string name="notification_channel_description">ಪೇಮೆಂಟ್ ಧ್ವನಿ ಸೂಚನೆಗಳು</string>
-    <string name="setup_reminder_channel_name">ಸೆಟಪ್ ಜ್ಞಾಪನೆ</string>
-    <string name="setup_reminder_channel_description">PaySpeak ಸೆಟಪ್ ಪೂರ್ಣಗೊಳಿಸಲು ನೆನಪಿಸುತ್ತದೆ</string>
-    <string name="setup_reminder_notif_title">PaySpeak ಸೆಟಪ್ ಪೂರ್ಣಗೊಳಿಸಿ</string>
-    <string name="setup_reminder_notif_text">ತಕ್ಷಣದ ಪೇಮೆಂಟ್ ಧ್ವನಿಗಾಗಿ ಕೆಲವು ಸುಲಭ ಹಂತಗಳು ಮಾತ್ರ ಬಾಕಿ ಇವೆ.</string>
     <string name="service_listening">ಪೇಮೆಂಟ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</string>
 
     <string name="lang_start_title">ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
@@ -26,18 +22,30 @@
     <string name="onboarding_video_cap_1">“ಪ್ರತಿ UPI ಪೇಮೆಂಟ್ ತಕ್ಷಣ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿಸುತ್ತದೆ!”</string>
     <string name="onboarding_video_cap_2">“PhonePe, Google Pay, Paytm, WhatsApp ಮತ್ತು ಬ್ಯಾಂಕ್ SMS ಜೊತೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.”</string>
     <string name="onboarding_video_cap_3">“ಬಂದ ಮತ್ತು ಕಳುಹಿಸಿದ ಎರಡೂ ಹಣದ ಲೆಕ್ಕ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ದಾಖಲಾಗುತ್ತದೆ.”</string>
-    <string name="onboarding_video_cap_4">“ಮುಂದುವರಿಸಿ ಒತ್ತಿ ಮತ್ತು ಕೇವಲ 2 ಸುಲಭ ಅನುಮತಿ ನೀಡಿ!”</string>
+    <string name="onboarding_video_cap_4">“ಕೆಳಗಿನ ಮುಂದುವರಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ ಮತ್ತು ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ!”</string>
     <string name="onboarding_trust_loud">ಸ್ಪಷ್ಟ ಧ್ವನಿ</string>
     <string name="onboarding_trust_no_login">ಲಾಗಿನ್ ಇಲ್ಲ</string>
     <string name="onboarding_trust_private" formatted="false">100% ಖಾಸಗಿ</string>
     <string name="onboarding_voice_help_step1">ಪೇಸ್ಪೀಕ್ ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿ ಯುಪಿಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪೇಮೆಂಟ್ ತಕ್ಷಣ ಜೋರಾಗಿ ಹೇಳಲಾಗುತ್ತದೆ. ಮುಂದುವರಿಯಲು ಕೆಳಗೆ ಒತ್ತಿ.</string>
     <string name="onboarding_voice_help_step2">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವುದೇ ಪೇಮೆಂಟ್ ತಪ್ಪದಂತೆ ಪೇಮೆಂಟ್ ಅಲರ್ಟ್, ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್, ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್ ಮತ್ತು ಬ್ಯಾಂಕ್ SMS — ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.</string>
     <string name="onboarding_voice_help_step3">ಎಲ್ಲವೂ ಸಿದ್ಧವಾಗಿದೆ! ಮಾದರಿ ಪೇಮೆಂಟ್ ಕೇಳಲು ಹಸಿರು ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ.</string>
+    <string name="onboarding_voice_help_consent">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪೇಮೆಂಟ್ ಆ್ಯಪ್ ಅಲರ್ಟ್‌ಗಳನ್ನು ನಿಖರವಾಗಿಡಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದೇ ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, PaySpeak ನಿಮ್ಮ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು OTP ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಬಹುದು. ಆನ್ ಮಾಡಲು ಅನುಮತಿಸಿ ಮತ್ತು ಮುಂದುವರಿಸಿ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆರಿಸಿ.</string>
 
     <string name="onboard_perm_title">30 ಸೆಕೆಂಡುಗಳ ಸುಲಭ ಸೆಟಪ್</string>
     <string name="onboard_perm_subtitle">ಸ್ಕ್ರೀನ್ ಲಾಕ್ ಇದ್ದರೂ ಯಾವುದೇ ಪೇಮೆಂಟ್ ತಪ್ಪದಂತೆ ಕೆಳಗಿನ ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.</string>
     <string name="onboard_perm_progress_pill">%2$d ರಲ್ಲಿ %1$d ಸಕ್ರಿಯ</string>
     <string name="onboard_perm_privacy_note">ನಿಮ್ಮ ಪೇಮೆಂಟ್ ವಿವರಗಳು ನಿಮ್ಮ ಫೋನಿನಲ್ಲಿ ಮಾತ್ರ ಸುರಕ್ಷಿತವಾಗಿರುತ್ತವೆ.</string>
+
+    <string name="onboard_consent_title">ಬ್ಯಾಂಕ್ ಮತ್ತು UPI ಅಲರ್ಟ್ ನಿಖರವಾಗಿರಲಿ</string>
+    <string name="onboard_consent_subtitle">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪೇಮೆಂಟ್ ಆ್ಯಪ್‌ಗಳ ಹೊಸ ಸಂದೇಶಗಳನ್ನು ಗುರುತಿಸಲು PaySpeak ಗೆ ಸಹಾಯ ಮಾಡಿ.</string>
+    <string name="onboard_consent_point1_title">ಸುರಕ್ಷಿತ ಪೇಮೆಂಟ್ ಮಾದರಿ ಮಾತ್ರ</string>
+    <string name="onboard_consent_point1_desc">ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ತಪ್ಪಿದಾಗ, ಅನಿಶ್ಚಿತ ಅಥವಾ ಅಪರಿಚಿತವಾಗಿದ್ದಾಗ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ, ಇದರಿಂದ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಗುರುತಿಸುವಿಕೆ ಉತ್ತಮಗೊಳ್ಳುತ್ತದೆ.</string>
+    <string name="onboard_consent_point2_title">ಖಾಸಗಿ ವಿವರಗಳು ಫೋನಿನಲ್ಲೇ ಇರುತ್ತವೆ</string>
+    <string name="onboard_consent_point2_desc">ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ, ಫೋನ್ ಸಂಖ್ಯೆ, OTP ಮತ್ತು UPI ID ಮೊದಲೇ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. WhatsApp ಚಾಟ್ ಎಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="onboard_consent_point3_title">ಸಂಪೂರ್ಣ ಐಚ್ಛಿಕ</string>
+    <string name="onboard_consent_point3_desc">ನೀವು Settings → Detection &amp; privacy ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಬಹುದು.</string>
+    <string name="onboard_consent_allow">ಅನುಮತಿಸಿ ಮತ್ತು ಮುಂದುವರಿಸಿ</string>
+    <string name="onboard_consent_decline">ಈಗ ಬೇಡ</string>
 
     <string name="onboard_ready_title">ನೀವು ಸಿದ್ಧರಾಗಿದ್ದೀರಿ!</string>
     <string name="onboard_ready_subtitle">ಪೇಮೆಂಟ್ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಲು ಕೆಳಗಿನ ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ.</string>
@@ -210,7 +218,7 @@
     <string name="settings_model_updated_toast">ಸ್ಮಾರ್ಟ್ ಪೇಮೆಂಟ್ ಗುರುತಿಸುವಿಕೆ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ.</string>
     <string name="settings_model_up_to_date_toast">ಸ್ಮಾರ್ಟ್ ಪೇಮೆಂಟ್ ಗುರುತಿಸುವಿಕೆ ಈಗಾಗಲೇ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ.</string>
     <string name="settings_improve_detection_title">ಗುರುತಿಸುವಿಕೆ ಸುಧಾರಿಸಿ</string>
-    <string name="settings_improve_detection_desc">ಆನ್ ಇದ್ದಾಗ, ತಪ್ಪಿದ ಅಥವಾ ಗುರುತಿಸದ ಪೇಮೆಂಟ್‌ನ ಹೆಸರು, ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಮತ್ತು OTP ಮರೆಮಾಡಿ ಸುರಕ್ಷಿತ ಮಾದರಿ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.</string>
+    <string name="settings_improve_detection_desc">ಆನ್ ಇದ್ದಾಗ, ತಪ್ಪಿದ, ಅನಿಶ್ಚಿತ ಅಥವಾ ಗುರುತಿಸದ ಪೇಮೆಂಟ್‌ನ ಹೆಸರು, ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಮತ್ತು OTP ಮರೆಮಾಡಿ ಸುರಕ್ಷಿತ ಮಾದರಿ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.</string>
     <string name="settings_export_statement">ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಹಂಚಿಕೊಳ್ಳಿ / ರಫ್ತು</string>
     <string name="export_option_summary">ಸಾರಾಂಶ ಕಳುಹಿಸಿ (WhatsApp)</string>
     <string name="export_option_csv">CSV ಸ್ಟೇಟ್‌ಮೆಂಟ್ ರಫ್ತು (Excel / CA)</string>
@@ -229,7 +237,8 @@
     <string name="contact_whatsapp_support">WhatsApp ನಲ್ಲಿ ಚಾಟ್ ಮಾಡಿ</string>
     <string name="contact_email_support">ಇಮೇಲ್ ಬೆಂಬಲ</string>
     <string name="settings_share_app">PaySpeak ಹಂಚಿಕೊಳ್ಳಿ</string>
-    <string name="share_app_message">ನಿಮ್ಮ ಫೋನ್ ಅನ್ನು ಸ್ಮಾರ್ಟ್ UPI ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಮಾಡಿ! 7 ಭಾರತೀಯ ಭಾಷೆಗಳಲ್ಲಿ PaySpeak ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="share_app_message">ನಿಮ್ಮ ಫೋನ್ ಅನ್ನು ಸ್ಮಾರ್ಟ್ UPI ಧ್ವನಿ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಮಾಡಿ! PaySpeak ಪ್ರಯತ್ನಿಸಿ — PhonePe, GPay, Paytm ಮತ್ತು WhatsApp ಪಾವತಿಗಳನ್ನು 7 ಭಾರತೀಯ ಭಾಷೆಗಳಲ್ಲಿ ಜೋರಾಗಿ ಹೇಳುತ್ತದೆ.
+https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_rate_us">Play Store ನಲ್ಲಿ ರೇಟ್ ಮಾಡಿ</string>
     <string name="settings_privacy_terms">ಗೌಪ್ಯತೆ ನೀತಿ ಮತ್ತು ನಿಯಮಗಳು</string>
     <string name="settings_footer_version">PaySpeak v%1$s · ಭಾರತದಲ್ಲಿ ನಿರ್ಮಿತ</string>
@@ -254,8 +263,8 @@
     <string name="pro_trust_strip">✓ 7 ದಿನ ಉಚಿತ ಟ್ರಯಲ್ · ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಿ · UPI ಮತ್ತು Google Play</string>
     <string name="pro_cta_trial">7 ದಿನಗಳ ಉಚಿತ ಟ್ರಯಲ್ ಪ್ರಾರಂಭಿಸಿ</string>
     <string name="pro_cta_monthly">₹99/ತಿಂಗಳು ಚಂದಾದಾರರಾಗಿ</string>
-    <string name="pro_billing_note_yearly">ನಂತರ ₹499/ವರ್ಷ. ಇಂದು ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ.</string>
-    <string name="pro_billing_note_monthly">ಪ್ರತಿ ತಿಂಗಳು ₹99. ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಿ.</string>
+    <string name="pro_billing_note_yearly">ನಂತರ ₹499/ವರ್ಷ. Google Play ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸುವವರೆಗೆ ಪ್ರತಿ ವರ್ಷ ಸ್ವಯಂ ನವೀಕರಣ. ಇಂದು ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ.</string>
+    <string name="pro_billing_note_monthly">₹99/ತಿಂಗಳು. Google Play ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸುವವರೆಗೆ ಪ್ರತಿ ತಿಂಗಳು ಸ್ವಯಂ ನವೀಕರಣ.</string>
     <string name="pro_status_active">PaySpeak Pro ಸಕ್ರಿಯ ✓</string>
     <string name="pro_status_pending_upi">ನಿಮ್ಮ UPI ಆ್ಯಪ್‌ನಲ್ಲಿ AutoPay ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ…</string>
     <string name="pro_restore_success">PaySpeak Pro ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ!</string>
@@ -283,7 +292,7 @@
     <string name="faq_q6">PaySpeak Pro ಹೇಗೆ ರದ್ದುಗೊಳಿಸುವುದು?</string>
     <string name="faq_a6">Google Play Store → Payments &amp; subscriptions ನಲ್ಲಿ 1 ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಬಹುದು.</string>
 
-    <string name="privacy_summary_body">PaySpeak ಗೌಪ್ಯತೆ ಭರವಸೆ\n\n• ಲಾಗಿನ್ ಅಗತ್ಯವಿಲ್ಲ: ಖಾತೆ ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ ಇಲ್ಲದೆ ಬಳಸಿ.\n\n• ಫೋನಿನಲ್ಲಿ ಸುರಕ್ಷಿತ ಡೇಟಾ: ನಿಮ್ಮ ಎಲ್ಲಾ ವಹಿವಾಟುಗಳು ನಿಮ್ಮ ಫೋನಿನಲ್ಲೇ ಇರುತ್ತವೆ.\n\n• ಸ್ವಯಂಚಾಲಿತ ಸುಧಾರಣೆ: ಈ ಆಯ್ಕೆ ಆನ್ ಇದ್ದಾಗ, ತಪ್ಪಿದ ಅಥವಾ ಅಪರಿಚಿತ ಅಲರ್ಟ್‌ನಿಂದ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ, ಫೋನ್ ಸಂಖ್ಯೆ, OTP ಮತ್ತು UPI ID ಸ್ವಯಂಚಾಲಿತವಾಗಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ. ನೀವು ಇದನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಆಫ್ ಮಾಡಬಹುದು.\n\n• ಹಸ್ತಚಾಲಿತ ವರದಿ: ನೀವು ಸ್ವತಃ ತಪ್ಪು ಅಥವಾ ತಪ್ಪಿದ ಅಲರ್ಟ್ ವರದಿ ಮಾಡುವಾಗ ಖಾತೆ ಸಂಖ್ಯೆ, ಫೋನ್ ಸಂಖ್ಯೆ, OTP ಮತ್ತು UPI ID ಮರೆಮಾಡಿ ನೀವು ಕಳುಹಿಸಿದ ಸಂದೇಶ ಮಾದರಿ ಮತ್ತು ಮೊತ್ತವನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.\n\n• ಸಹಾಯ: support@payspeak.in</string>
+    <string name="privacy_summary_body">PaySpeak ಗೌಪ್ಯತೆ ಭರವಸೆ\n\n• ಲಾಗಿನ್ ಅಗತ್ಯವಿಲ್ಲ: ಖಾತೆ, ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಬ್ಯಾಂಕ್/UPI PIN ಇಲ್ಲದೆ PaySpeak ಬಳಸಿ.\n\n• ಫೋನ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತ ಇತಿಹಾಸ: ಪಾವತಿ ನೋಟಿಫಿಕೇಶನ್ ಮತ್ತು ಐಚ್ಛಿಕ ಬ್ಯಾಂಕ್ SMS ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿಯೇ ಪ್ರಕ್ರಿಯೆಯಾಗಿ ಸುರಕ್ಷಿತವಾಗಿರುತ್ತವೆ.\n\n• ಸ್ವಯಂಚಾಲಿತ ನಿಖರತೆ ಸುಧಾರಣೆ (ಐಚ್ಛಿಕ): ಆನ್ ಮಾಡಿದಾಗ, ತಪ್ಪಿದ, ಅನಿಶ್ಚಿತ ಅಥವಾ ಗುರುತಿಸದ ಅಲರ್ಟ್ ಮಾದರಿಗಳನ್ನು ಕಳುಹಿಸುವ ಮೊದಲು ಹೆಸರು, ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ, ಫೋನ್, OTP ಮತ್ತು UPI ID ಸ್ವಯಂಚಾಲಿತವಾಗಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. Settings ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಬಹುದು.\n\n• ಐಚ್ಛಿಕ ಸಿಬ್ಬಂದಿ ಅಲರ್ಟ್: ಸಿಬ್ಬಂದಿ ಫೋನ್ ಸಂಪರ್ಕಿಸಿದಾಗ ಕೇವಲ ಮೊತ್ತ, ಆ್ಯಪ್ ಹೆಸರು ಮತ್ತು ಸಮಯ ಮಾತ್ರ ಸುರಕ್ಷಿತವಾಗಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ — SMS ಅಥವಾ ಬ್ಯಾಲೆನ್ಸ್ ಅಲ್ಲ.\n\n• ಜಾಹೀರಾತುಗಳು ಮತ್ತು ಚಂದಾದಾರಿಕೆ: ಉಚಿತ ಮೋಡ್‌ನಲ್ಲಿ ಐಚ್ಛಿಕ ವೀಡಿಯೊ ಜಾಹೀರಾತುಗಳು (Google AdMob, InMobi) Advertising ID ಬಳಸಬಹುದು. PaySpeak Pro ಸಂಪೂರ್ಣ ಜಾಹೀರಾತು-ಮುಕ್ತವಾಗಿದೆ.\n\n• ಸಂಪರ್ಕ ಮತ್ತು ಡೇಟಾ ಅಳಿಸಲು: support@payspeak.in</string>
     <string name="privacy_open_full_policy">ಪೂರ್ಣ ಗೌಪ್ಯತೆ ನೀತಿ ನೋಡಿ</string>
 
     <string name="time_just_now">ಈಗಷ್ಟೇ</string>
@@ -331,19 +340,19 @@
     <string name="home_status_muted">ಧ್ವನಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ</string>
     <string name="home_status_muted_desc">ಧ್ವನಿ ಬಂದ್ · ಪಾವತಿಗಳು ಸೇವ್ ಆಗುತ್ತವೆ · ಸಮಯ ಮುಂದುವರಿಯುತ್ತದೆ</string>
     <string name="home_status_start_free">೭ ದಿನ ಉಚಿತ ಶುರು ಮಾಡಿ</string>
-    <string name="home_status_start_free_desc">ಧ್ವನಿ ಆರಂಭಿಸಲು ಕೆಳಗೆ ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ</string>
+    <string name="home_status_start_free_desc">ಧ್ವನಿ ಆರಂಭಿಸಲು ಕೆಳಗೆ ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ</string>
     <string name="home_status_time_ended">ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ</string>
-    <string name="home_status_time_ended_desc">ಮತ್ತೆ ಆರಂಭಿಸಲು ಕೆಳಗೆ ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ</string>
+    <string name="home_status_time_ended_desc">ಮತ್ತೆ ಆರಂಭಿಸಲು ಕೆಳಗೆ ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ</string>
     <string name="home_chip_notifications_off">ಅಲರ್ಟ್ ಆನ್ ಮಾಡಿ</string>
     <string name="home_chip_sms_off">SMS ಆನ್ ಮಾಡಿ</string>
     <string name="home_chip_battery_fix">ಬ್ಯಾಟರಿ</string>
     <string name="pass_first_title">೭ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ</string>
-    <string name="pass_first_sub">ಮೊದಲ ಬಾರಿ ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ೭ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ</string>
+    <string name="pass_first_sub">೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ೭ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ</string>
     <string name="pass_timer_runs_always">ಸಮಯ ನಿರಂತರವಾಗಿ ನಡೆಯುತ್ತದೆ</string>
     <string name="pass_expiring_soon_note">ಸಮಯ ಬೇಗ ಮುಗಿಯಲಿದೆ — ಈಗಲೇ ೧ ದಿನ ಉಚಿತ ಸೇರಿಸಿ</string>
     <string name="pass_ended_title">ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ</string>
     <string name="pass_grace_note">ಗ್ರೇಸ್ ಚಾಲನೆಯಲ್ಲಿದೆ (%1$d ಅಲರ್ಟ್ ಬಾಕಿ) — ಈಗಲೇ ಟಾಪ್-ಅಪ್ ಮಾಡಿ</string>
-    <string name="pass_expired_note">ಮೊತ್ತವನ್ನು ಮತ್ತೆ ಕೇಳಲು ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ</string>
+    <string name="pass_expired_note">ಮೊತ್ತವನ್ನು ಮತ್ತೆ ಕೇಳಲು ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ</string>
     <string name="pass_badge_active">ಸಕ್ರಿಯ</string>
     <string name="pass_badge_low">ಕಡಿಮೆ ಸಮಯ</string>
     <string name="pass_badge_bonus_7d">೭ ದಿನ ಬೋನಸ್</string>
@@ -351,16 +360,26 @@
     <string name="pass_badge_ended">ಮುಗಿದಿದೆ</string>
     <string name="pass_badge_pro">PRO</string>
     <string name="pass_time_left_fmt">%1$s ಬಾಕಿ</string>
-    <string name="pass_time_days_hours">%1$d ದಿ %2$d ಗಂ</string>
-    <string name="pass_time_hours_mins">%1$d ಗಂ %2$d ನಿ</string>
-    <string name="pass_time_mins_only">%1$d ನಿ</string>
-    <string name="pass_first_hint_0">೭ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಲು ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ!</string>
+    <plurals name="pass_unit_days">
+        <item quantity="one">%d ದಿನ</item>
+        <item quantity="other">%d ದಿನಗಳು</item>
+    </plurals>
+    <plurals name="pass_unit_hours">
+        <item quantity="one">%d ಗಂಟೆ</item>
+        <item quantity="other">%d ಗಂಟೆಗಳು</item>
+    </plurals>
+    <plurals name="pass_unit_minutes">
+        <item quantity="one">%d ನಿಮಿಷ</item>
+        <item quantity="other">%d ನಿಮಿಷಗಳು</item>
+    </plurals>
+    <string name="pass_first_hint_0">೭ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಆರಂಭಿಸಲು ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ!</string>
     <string name="pass_first_hint_1">೧ ಪೂರ್ಣ! ೭ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೨ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
     <string name="pass_first_hint_2">೨ ಪೂರ್ಣ! ೭ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು!</string>
-    <string name="pass_repeat_hint_0">+೧ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಸೇರಿಸಲು ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
+    <string name="pass_repeat_hint_0">+೧ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಸೇರಿಸಲು ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
     <string name="pass_repeat_hint_1">೧ ಪೂರ್ಣ! +೧ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೨ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
     <string name="pass_repeat_hint_2">೨ ಪೂರ್ಣ! +೧ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು!</string>
-    <string name="pass_cta_watch_first">ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ (0/3) · ೭ ದಿನ ಉಚಿತ</string>
+    <string name="pass_cta_watch_first">೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ · ೭ ದಿನ ಉಚಿತ</string>
+    <string name="pass_cta_watch_repeat">೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ · +೧ ದಿನ ಉಚಿತ</string>
     <string name="pass_cta_watch_first_progress">ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ (%1$d/3) · ೭ ದಿನ ಉಚಿತ</string>
     <string name="pass_cta_watch_repeat_progress">ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ (%1$d/3) · +೧ ದಿನ ಉಚಿತ</string>
     <string name="pass_cta_loading_video">ವಿಡಿಯೋ ಜಾಹೀರಾತು ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
@@ -378,13 +397,13 @@
     <string name="pass_notif_channel_desc">ಉಚಿತ ಸಮಯ ಕಡಿಮೆಯಾದಾಗ ಅಥವಾ ಮುಗಿದಾಗ ನೆನಪಿಸುತ್ತದೆ</string>
     <string name="pass_notif_action_topup">ಉಚಿತ ದಿನ ಸೇರಿಸಿ</string>
     <string name="pass_notif_low_title">ಉಚಿತ ಸಮಯ ಬೇಗ ಮುಗಿಯಲಿದೆ (%1$s ಬಾಕಿ)</string>
-    <string name="pass_notif_low_body">೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ೧ ದಿನ ಉಚಿತ ಸೇರಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="pass_notif_low_body">ನಿಮ್ಮ ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಮಯವನ್ನು ವಿಸ್ತರಿಸಲು PaySpeak ತೆರೆಯಿರಿ.</string>
     <string name="pass_notif_grace_title">ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ — ಗ್ರೇಸ್ ಮೋಡ್</string>
-    <string name="pass_notif_grace_body">%1$d ಪೂರ್ಣ ಧ್ವನಿ ಅಲರ್ಟ್ ಬಾಕಿ. ೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ೧ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ.</string>
+    <string name="pass_notif_grace_body">%1$d ಪೂರ್ಣ ಧ್ವನಿ ಅಲರ್ಟ್‌ಗಳು ಉಳಿದಿವೆ. ಉಚಿತ ಸಮಯ ಸೇರಿಸಲು PaySpeak ತೆರೆಯಿರಿ.</string>
     <string name="pass_notif_first_title">೭ ದಿನ ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಶುರು ಮಾಡಿ</string>
-    <string name="pass_notif_first_body">೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ೭ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ.</string>
+    <string name="pass_notif_first_body">ನಿಮ್ಮ 7 ದಿನಗಳ ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಕ್ರಿಯಗೊಳಿಸಲು PaySpeak ತೆರೆಯಿರಿ.</string>
     <string name="pass_notif_expired_title">ಮೊತ್ತ ಹೇಳುವುದು ನಿಂತಿದೆ — ಸಮಯ ಮುಗಿದಿದೆ</string>
-    <string name="pass_notif_expired_body">೩ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಪೂರ್ಣ ಧ್ವನಿ ಮತ್ತೆ ಶುರು ಮಾಡಿ.</string>
+    <string name="pass_notif_expired_body">ಪೂರ್ಣ ಪಾವತಿ ಧ್ವನಿ ಪ್ರಕಟಣೆಗಳನ್ನು ಪುನರಾರಂಭಿಸಲು PaySpeak ತೆರೆಯಿರಿ.</string>
     <string name="pro_test_deactivated">ಪರೀಕ್ಷೆಗಾಗಿ ಫ್ರೀ ಮೋಡ್‌ಗೆ ಹಿಂತಿರುಗಲಾಗಿದೆ.</string>
     <string name="pro_test_cancel_cta">ಫ್ರೀ ಮೋಡ್‌ಗೆ ಹಿಂತಿರುಗಿ (ಟೆಸ್ಟ್)</string>
     <string name="pro_test_checkout_title">ಪ್ರೊ ಪ್ಲಾನ್ ಸಕ್ರಿಯಗೊಳಿಸಿ</string>
@@ -561,4 +580,12 @@
     <string name="pass_compact_add_days_progress">ಹೆಚ್ಚುವರಿ ದಿನ: 3 ರಲ್ಲಿ %1$d ವಿಡಿಯೋ ಪೂರ್ಣ</string>
     <string name="pass_compact_btn_add">+1 ದಿನ</string>
     <string name="pass_compact_btn_continue">ವಿಡಿಯೋ %1$d/3</string>
+
+    <!-- Play Store Readiness & Localized Voice Subtitles -->
+    <string name="setup_badge_recommended">ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ</string>
+    <string name="report_invalid_amount_error">ದಯವಿಟ್ಟು ₹ ನಲ್ಲಿ ಸರಿಯಾದ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ</string>
+    <string name="voice_pack_sub_builtin_en">ಅಂತರ್ನಿರ್ಮಿತ HD ಸ್ಟುಡಿಯೋ ಧ್ವನಿಗಳು (10 ಧ್ವನಿಗಳು)</string>
+    <string name="voice_pack_sub_indian_en_mb">ಭಾರತೀಯ ಇಂಗ್ಲಿಷ್ ಸಹಜ HD ಧ್ವನಿ (~%1$d MB)</string>
+    <string name="voice_pack_sub_hd_mb">ಸ್ಟುಡಿಯೋ HD ಧ್ವನಿ (~%1$d MB)</string>
+    <string name="voice_pack_sub_male_mb">ಪುರುಷ ಸ್ಟುಡಿಯೋ HD ಧ್ವನಿ (~%1$d MB)</string>
 </resources>

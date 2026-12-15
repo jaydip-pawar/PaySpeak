@@ -22,9 +22,9 @@ object MotionExtensions {
     @SuppressLint("ClickableViewAccessibility")
     fun View.applySpringPress(scaleDown: Float = 0.97f, haptic: Boolean = true) {
         setOnTouchListener { v, event ->
-            if (!v.isEnabled) return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    if (!v.isEnabled) return@setOnTouchListener false
                     if (isMotionEnabled()) {
                         v.animate().cancel()
                         v.animate()
@@ -39,14 +39,20 @@ object MotionExtensions {
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (isMotionEnabled()) {
+                    // Always restore scale to 1.0 even if the view was disabled mid-click
+                    if (v.scaleX != 1f || v.scaleY != 1f) {
                         v.animate().cancel()
-                        v.animate()
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .setDuration(140L)
-                            .setInterpolator(DecelerateInterpolator())
-                            .start()
+                        if (isMotionEnabled()) {
+                            v.animate()
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .setDuration(140L)
+                                .setInterpolator(DecelerateInterpolator())
+                                .start()
+                        } else {
+                            v.scaleX = 1f
+                            v.scaleY = 1f
+                        }
                     }
                 }
             }
@@ -55,8 +61,9 @@ object MotionExtensions {
     }
 
     fun View.animateFadeSlideUp(delayMs: Long = 0L, distanceDp: Float = 14f, durationMs: Long = 280L) {
+        val targetAlpha = if (alpha in 0.05f..0.99f) alpha else 1f
         if (!isMotionEnabled()) {
-            alpha = 1f
+            alpha = targetAlpha
             translationY = 0f
             return
         }
@@ -64,7 +71,7 @@ object MotionExtensions {
         alpha = 0f
         translationY = px
         animate()
-            .alpha(1f)
+            .alpha(targetAlpha)
             .translationY(0f)
             .setStartDelay(delayMs)
             .setDuration(durationMs)

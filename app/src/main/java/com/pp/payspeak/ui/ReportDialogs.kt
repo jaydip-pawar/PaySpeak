@@ -1,7 +1,10 @@
 package com.pp.payspeak.ui
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.text.InputType
+import android.text.TextUtils
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -10,6 +13,7 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -17,6 +21,7 @@ import com.pp.payspeak.R
 import com.pp.payspeak.core.feedback.FeedbackRepository
 import com.pp.payspeak.core.feedback.PrivacyScrubber
 import com.pp.payspeak.core.language.CurrencyFormatter
+import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.CapturedMessage
@@ -25,26 +30,44 @@ import com.pp.payspeak.utils.AppLocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToLong
+import java.math.BigDecimal
+import java.math.RoundingMode
 
 object ReportDialogs {
+
+    private const val MAX_REPORTABLE_PAISE = 10_00_00_000_00L // ₹10 Crore
+
+    private fun isActivityAlive(context: Context): Boolean {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) {
+                return !ctx.isFinishing && !ctx.isDestroyed
+            }
+            ctx = ctx.baseContext
+        }
+        return true
+    }
 
     fun showReportFalseDialog(
         context: Context,
         scope: LifecycleCoroutineScope,
         payment: AnnouncedPayment
     ) {
+        if (!isActivityAlive(context)) return
         if (payment.reportedFalse) {
             Toast.makeText(context, R.string.report_already_submitted, Toast.LENGTH_SHORT).show()
             return
         }
 
+        val appCtx = context.applicationContext
         val dp = context.resources.displayMetrics.density
         val pad = (20 * dp).toInt()
+        val scroll = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, (12 * dp).toInt(), pad, (4 * dp).toInt())
         }
+        scroll.addView(container)
 
         val scrubbedPreview = PrivacyScrubber.scrub(
             payment.rawText.ifBlank {
@@ -54,6 +77,8 @@ object ReportDialogs {
         val tvPreview = TextView(context).apply {
             text = context.getString(R.string.report_message_preview, scrubbedPreview)
             textSize = 12f
+            maxLines = 4
+            ellipsize = TextUtils.TruncateAt.END
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             setPadding(0, 0, 0, (10 * dp).toInt())
         }
@@ -86,71 +111,98 @@ object ReportDialogs {
             hint = context.getString(R.string.report_expected_amount_hint)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).toInt() }
         }
         container.addView(etExpectedAmount)
 
         radioGroup.setOnCheckedChangeListener { group, checkedId ->
             val selectedTag = group.findViewById<RadioButton>(checkedId)?.tag as? String
             etExpectedAmount.visibility = if (selectedTag == "WRONG_AMOUNT") View.VISIBLE else View.GONE
+            if (selectedTag != "WRONG_AMOUNT") {
+                etExpectedAmount.error = null
+            }
         }
 
         val tvPrivacyNote = TextView(context).apply {
             text = context.getString(R.string.report_privacy_note)
-            textSize = 11f
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_outline))
+            textSize = 11.5f
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             setPadding(0, (10 * dp).toInt(), 0, 0)
         }
         container.addView(tvPrivacyNote)
 
-        MaterialAlertDialogBuilder(context)
+        val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.report_false_dialog_title)
-            .setView(container)
+            .setView(scroll)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.report_submit_button) { _, _ ->
-                val selectedBtn = radioGroup.findViewById<RadioButton>(radioGroup.checkedRadioButtonId)
-                val reason = (selectedBtn?.tag as? String) ?: "NOT_A_PAYMENT"
-                val expectedPaise = if (reason == "WRONG_AMOUNT") {
-                    parseRupeesToPaise(etExpectedAmount.text?.toString().orEmpty())
-                } else {
-                    0L
+            .setPositiveButton(R.string.report_submit_button, null)
+            .create()
+
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+            val selectedBtn = radioGroup.findViewById<RadioButton>(radioGroup.checkedRadioButtonId)
+            val reason = (selectedBtn?.tag as? String) ?: "NOT_A_PAYMENT"
+            val expectedPaise = if (reason == "WRONG_AMOUNT") {
+                val parsed = parseRupeesToPaise(etExpectedAmount.text?.toString().orEmpty())
+                if (parsed <= 0L) {
+                    etExpectedAmount.error = context.getString(R.string.report_invalid_amount_error)
+                    etExpectedAmount.requestFocus()
+                    return@setOnClickListener
                 }
-                scope.launch {
-                    val ok = FeedbackRepository(context.applicationContext)
-                        .queueFalsePaymentReport(payment, reason, expectedPaise)
-                    val toastRes = when {
-                        !ok -> R.string.report_submit_failed_toast
-                        reason == "WRONG_AMOUNT" && expectedPaise > 0L -> R.string.report_amount_updated_toast
-                        reason == "DEBIT" -> R.string.report_type_updated_toast
-                        else -> R.string.report_false_removed_toast
-                    }
-                    Toast.makeText(context, toastRes, Toast.LENGTH_SHORT).show()
-                }
+                parsed
+            } else {
+                0L
             }
-            .show()
+            dialog.dismiss()
+            scope.launch {
+                val ok = FeedbackRepository(appCtx)
+                    .queueFalsePaymentReport(payment, reason, expectedPaise)
+                val toastRes = when {
+                    !ok -> R.string.report_submit_failed_toast
+                    reason == "WRONG_AMOUNT" && expectedPaise > 0L -> R.string.report_amount_updated_toast
+                    reason == "DEBIT" -> R.string.report_type_updated_toast
+                    else -> R.string.report_false_removed_toast
+                }
+                val locCtx = ContextCompat.getContextForLanguage(appCtx)
+                Toast.makeText(locCtx, toastRes, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     fun showReportMissedDialog(
         context: Context,
         scope: LifecycleCoroutineScope
     ) {
+        if (!isActivityAlive(context)) return
+        val appCtx = context.applicationContext
         scope.launch {
             val capturedList = withContext(Dispatchers.IO) {
-                PaySpeakDatabase.getInstance(context.applicationContext)
+                PaySpeakDatabase.getInstance(appCtx)
                     .capturedMessageDao()
                     .getRecentCaptured(limit = 25)
             }
+            if (!isActivityAlive(context)) return@launch
             if (capturedList.isEmpty()) {
                 showManualMissedPaymentDialog(context, scope, prefilled = null)
                 return@launch
             }
 
             val timeLabels = AppLocaleHelper.relativeTimeLabels(context)
+            val catalogCtx = if (AppCatalogRegistry.isLoaded()) context else null
             val items = capturedList.map { msg ->
                 val time = CurrencyFormatter.formatTimestamp(msg.timestamp, labels = timeLabels)
                 val sourceLabel = if (msg.source == PaymentSource.SMS.name) {
                     context.getString(R.string.payment_bank_sms)
                 } else {
-                    msg.appName.replace('_', ' ')
+                    AppCatalogRegistry.resolveBrand(
+                        context = catalogCtx,
+                        appNameRaw = msg.appName,
+                        sourceIdentifier = msg.sourceIdentifier,
+                        rawText = msg.rawText
+                    ).displayName
                 }
                 val snippet = msg.rawText.replace('\n', ' ').take(72)
                 val statusTag = if (msg.reportedMissed) " ✓" else ""
@@ -180,9 +232,11 @@ object ReportDialogs {
         scope: LifecycleCoroutineScope,
         prefilled: CapturedMessage?
     ) {
+        if (!isActivityAlive(context)) return
+        val appCtx = context.applicationContext
         val dp = context.resources.displayMetrics.density
         val pad = (20 * dp).toInt()
-        val scroll = ScrollView(context)
+        val scroll = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, (12 * dp).toInt(), pad, (4 * dp).toInt())
@@ -202,60 +256,95 @@ object ReportDialogs {
         val etAmount = EditText(context).apply {
             hint = context.getString(R.string.report_expected_amount_hint)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).toInt() }
         }
         container.addView(etAmount)
 
         val etSender = EditText(context).apply {
             hint = context.getString(R.string.report_expected_sender_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).toInt() }
         }
         container.addView(etSender)
 
         val tvPrivacyNote = TextView(context).apply {
             text = context.getString(R.string.report_privacy_note)
-            textSize = 11f
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_outline))
+            textSize = 11.5f
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             setPadding(0, (10 * dp).toInt(), 0, 0)
         }
         container.addView(tvPrivacyNote)
 
-        MaterialAlertDialogBuilder(context)
+        val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.report_missed_dialog_title)
             .setView(scroll)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.report_submit_button) { _, _ ->
-                val messageText = etMessage.text?.toString()?.trim().orEmpty()
-                if (messageText.isBlank()) {
-                    Toast.makeText(context, R.string.report_missed_empty_toast, Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val expectedPaise = parseRupeesToPaise(etAmount.text?.toString().orEmpty())
-                val expectedSender = etSender.text?.toString()?.trim().orEmpty()
+            .setPositiveButton(R.string.report_submit_button, null)
+            .create()
 
-                scope.launch {
-                    val ok = FeedbackRepository(context.applicationContext).queueMissedPaymentReport(
-                        captured = prefilled,
-                        manualText = messageText,
-                        source = prefilled?.source ?: PaymentSource.SMS.name,
-                        sourceIdentifier = prefilled?.sourceIdentifier ?: "MANUAL_ENTRY",
-                        appName = prefilled?.appName ?: "UNKNOWN",
-                        expectedAmountPaise = expectedPaise,
-                        expectedSender = expectedSender
-                    )
-                    Toast.makeText(
-                        context,
-                        if (ok) R.string.report_missed_submitted_toast else R.string.report_submit_failed_toast,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+            val messageText = etMessage.text?.toString()?.trim().orEmpty()
+            if (messageText.isBlank()) {
+                etMessage.error = context.getString(R.string.report_missed_empty_toast)
+                etMessage.requestFocus()
+                return@setOnClickListener
             }
-            .show()
+            val rawAmt = etAmount.text?.toString()?.trim().orEmpty()
+            val expectedPaise = if (rawAmt.isNotBlank()) {
+                val parsed = parseRupeesToPaise(rawAmt)
+                if (parsed <= 0L) {
+                    etAmount.error = context.getString(R.string.report_invalid_amount_error)
+                    etAmount.requestFocus()
+                    return@setOnClickListener
+                }
+                parsed
+            } else {
+                0L
+            }
+            val expectedSender = etSender.text?.toString()?.trim().orEmpty()
+            dialog.dismiss()
+
+            scope.launch {
+                val ok = FeedbackRepository(appCtx).queueMissedPaymentReport(
+                    captured = prefilled,
+                    manualText = messageText,
+                    source = prefilled?.source ?: PaymentSource.SMS.name,
+                    sourceIdentifier = prefilled?.sourceIdentifier ?: "MANUAL_ENTRY",
+                    appName = prefilled?.appName ?: "UNKNOWN",
+                    expectedAmountPaise = expectedPaise,
+                    expectedSender = expectedSender
+                )
+                val locCtx = ContextCompat.getContextForLanguage(appCtx)
+                Toast.makeText(
+                    locCtx,
+                    if (ok) R.string.report_missed_submitted_toast else R.string.report_submit_failed_toast,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
     }
 
-    private fun parseRupeesToPaise(raw: String): Long {
-        val cleaned = raw.replace(",", "").trim()
-        val rupees = cleaned.toDoubleOrNull() ?: return 0L
-        if (rupees <= 0.0) return 0L
-        return (rupees * 100.0).roundToLong()
+    internal fun parseRupeesToPaise(raw: String): Long {
+        val cleaned = raw
+            .replace("₹", "")
+            .replace("Rs.", "", ignoreCase = true)
+            .replace("Rs", "", ignoreCase = true)
+            .replace("INR", "", ignoreCase = true)
+            .replace(",", "")
+            .replace(" ", "")
+            .trim()
+        if (cleaned.isEmpty()) return 0L
+        val amount = runCatching { BigDecimal(cleaned) }.getOrNull() ?: return 0L
+        if (amount <= BigDecimal.ZERO) return 0L
+        val paiseBd = amount.movePointRight(2).setScale(0, RoundingMode.HALF_UP)
+        if (paiseBd > BigDecimal.valueOf(MAX_REPORTABLE_PAISE)) return 0L
+        return runCatching { paiseBd.longValueExact() }.getOrDefault(0L)
     }
 }

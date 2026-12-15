@@ -1,10 +1,7 @@
 package com.pp.payspeak.ui
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -14,14 +11,13 @@ import android.service.notification.NotificationListenerService
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
@@ -31,6 +27,7 @@ import com.pp.payspeak.core.billing.BillingRepository
 import com.pp.payspeak.core.ota.AppUpdateCallbacks
 import com.pp.payspeak.core.ota.AppUpdateEngine
 import com.pp.payspeak.core.ota.PlatformAppUpdateEngine
+import com.pp.payspeak.core.ota.RemoteConfigManager
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.services.ModelSyncWorker
 import com.pp.payspeak.services.NotificationListenerServiceImpl
@@ -38,7 +35,6 @@ import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PassExpiryWatchdogWorker
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.ServiceWatchdogWorker
-import com.pp.payspeak.services.SetupReminderWorker
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
@@ -49,7 +45,6 @@ import com.pp.payspeak.utils.PreferenceManager
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
@@ -124,9 +119,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         preferenceManager = PreferenceManager(this)
+        RemoteConfigManager.ensureLoaded(this)
 
         // Deep-link handling for Owner QR / WhatsApp invite (`payspeak://join?code=123456`)
         val joinCodeFromIntent = extractJoinCodeFromIntent(intent)
@@ -200,13 +197,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, ProPlanActivity::class.java))
         }
 
-        createSetupReminderChannel()
-        scheduleSetupReminder()
+        // Cancel legacy dead setup_reminder work from pre-launch builds
+        WorkManager.getInstance(this).cancelUniqueWork("setup_reminder")
         ServiceWatchdogWorker.schedule(this)
         PassExpiryWatchdogWorker.schedule(this)
         ModelSyncWorker.schedulePeriodic(this)
         ModelSyncWorker.enqueueImmediate(this)
-        if (!FeatureFlags.hasProAccess(preferenceManager)) {
+        if (!FeatureFlags.hasProAccess(preferenceManager) && RemoteConfigManager.current().rewardedAdsEnabled) {
             RewardedAdManager.getInstance(this).initializeAndPreload()
         }
         lifecycleScope.launch {
@@ -357,7 +354,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val workerLink = com.pp.payspeak.core.shop.ShopTeamPrefs(this).getWorkerLink()
-        if (workerLink != null &&
+        if (RemoteConfigManager.current().workerModeEnabled &&
+            workerLink != null &&
             workerLink.onDutyEnabled &&
             com.pp.payspeak.services.WorkerOnDutyService.connectionState.value ==
             com.pp.payspeak.services.WorkerConnectionState.OFF_DUTY
@@ -389,28 +387,6 @@ class MainActivity : AppCompatActivity() {
             tx.setCustomAnimations(R.anim.fade_slide_up, android.R.anim.fade_out)
         }
         tx.replace(R.id.fragmentContainer, fragment).commit()
-    }
-
-    private fun createSetupReminderChannel() {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel("setup_reminder") == null) {
-            val channel = NotificationChannel(
-                "setup_reminder",
-                getString(R.string.setup_reminder_channel_name),
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = getString(R.string.setup_reminder_channel_description)
-            }
-            nm.createNotificationChannel(channel)
-        }
-    }
-
-    private fun scheduleSetupReminder() {
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "setup_reminder",
-            ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<SetupReminderWorker>(1, TimeUnit.DAYS).build()
-        )
     }
 
     private fun refreshSettingsBadge() {

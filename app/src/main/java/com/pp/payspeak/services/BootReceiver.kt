@@ -32,13 +32,17 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Immediately re-anchor offline monotonic clock to the new boot BEFORE network sync
-                val passMgr = PassTimeManager.getInstance(appCtx)
-                passMgr.getTrustedNowMs()
-                withTimeoutOrNull(4_500L) {
-                    passMgr.syncServerTime()
+                runCatching {
+                    // Immediately re-anchor offline monotonic clock to the new boot BEFORE network sync
+                    val passMgr = PassTimeManager.getInstance(appCtx)
+                    passMgr.getTrustedNowMs()
+                    withTimeoutOrNull(4_500L) {
+                        passMgr.syncServerTime()
+                    }
+                    PassExpiryNotificationHelper.refresh(appCtx)
+                }.onFailure {
+                    DebugLogger.logError(TAG, "Boot time re-anchor failed", it)
                 }
-                PassExpiryNotificationHelper.refresh(appCtx)
             } finally {
                 pending.finish()
             }

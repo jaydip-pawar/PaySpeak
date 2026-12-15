@@ -19,7 +19,7 @@
         <com.pp.payspeak.ui.components.OnboardingVideoCardView
             android:id="@+id/videoPresenterCard"
             android:layout_width="match_parent"
-            android:layout_height="290dp" />
+            android:layout_height="316dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -37,27 +37,29 @@
             android:text="@string/onboarding_video_subtitle"
             android:textAppearance="@style/TextAppearance.PaySpeak.BodyMedium" />
 
-        <!-- 3 Simple Visual Trust Pills (ZERO '100% offline' claim) -->
+        <!-- 3 Simple Visual Trust Pills (equal heights & crisp Indic wrapping on 360dp screens) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.PaySpeak.Card"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 app:cardCornerRadius="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="12dp">
 
                     <FrameLayout
                         android:layout_width="36dp"
@@ -74,31 +76,32 @@
                     </FrameLayout>
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:text="@string/onboarding_trust_loud"
                         android:textColor="@color/md_theme_onSurface"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.PaySpeak.Card"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
                 app:cardCornerRadius="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="12dp">
 
                     <FrameLayout
                         android:layout_width="36dp"
@@ -115,31 +118,32 @@
                     </FrameLayout>
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:text="@string/onboarding_trust_no_login"
                         android:textColor="@color/md_theme_onSurface"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.PaySpeak.Card"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 app:cardCornerRadius="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="12dp">
 
                     <FrameLayout
                         android:layout_width="36dp"
@@ -156,14 +160,14 @@
                     </FrameLayout>
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:text="@string/onboarding_trust_private"
                         android:textColor="@color/md_theme_onSurface"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

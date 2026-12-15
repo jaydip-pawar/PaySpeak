@@ -21,11 +21,18 @@ class SoundboxTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val prefs = PreferenceManager(applicationContext)
-        val nextEnabled = !prefs.isMasterAnnouncementsEnabled()
-        prefs.setMasterAnnouncementsEnabled(nextEnabled)
-        syncTileState()
-        PaySpeakWidgetProvider.requestUpdate(applicationContext)
+        val toggle = {
+            val prefs = PreferenceManager(applicationContext)
+            val nextEnabled = !prefs.isMasterAnnouncementsEnabled()
+            prefs.setMasterAnnouncementsEnabled(nextEnabled)
+            syncTileState()
+            PaySpeakWidgetProvider.requestUpdate(applicationContext)
+        }
+        if (isLocked) {
+            unlockAndRun(toggle)
+        } else {
+            toggle()
+        }
     }
 
     private fun syncTileState() {

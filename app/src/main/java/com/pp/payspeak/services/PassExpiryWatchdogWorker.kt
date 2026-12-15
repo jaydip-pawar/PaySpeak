@@ -32,11 +32,11 @@ class PassExpiryWatchdogWorker(
         private const val WORK_NAME = "payspeak_pass_expiry_watchdog"
 
         fun schedule(context: Context) {
-            val req = PeriodicWorkRequestBuilder<PassExpiryWatchdogWorker>(30, TimeUnit.MINUTES)
+            val req = PeriodicWorkRequestBuilder<PassExpiryWatchdogWorker>(2, TimeUnit.HOURS)
                 .build()
             WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 req
             )
         }

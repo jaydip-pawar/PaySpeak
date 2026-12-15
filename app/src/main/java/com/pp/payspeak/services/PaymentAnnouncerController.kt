@@ -250,16 +250,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     /**
      * Announces a zero-PII payment alert relayed in real time from the Shop Owner to a linked
-     * Worker phone (respects Worker's Master Voice toggle, AnnouncementMode, language, and voice pack).
+     * Worker phone (respects Worker's Master Voice toggle, AnnouncementMode, Pro filters,
+     * Free Pass / Watch-Ads lifecycle, language, and voice pack).
      */
     fun announceRelayedShopPayment(event: PaymentEvent) {
-        if (event.amount <= 0L) return
-        if (!preferenceManager.isMasterAnnouncementsEnabled()) return
-        if (!preferenceManager.getAnnouncementMode().shouldAnnounce(event.transactionType)) return
+        if (!shouldAnnounceEvent(event)) return
         com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
-            val (lang, announcement) = synchronized(langLock) {
+            val (lang, baseAnnouncement, displayApp) = synchronized(langLock) {
                 val activeLang = languageManager.getCurrentLanguage()
                 val appLabel = if (event.source == PaymentSource.NOTIFICATION) {
                     com.pp.payspeak.core.parser.AppCatalogRegistry.resolveSpokenAppName(
@@ -276,7 +275,29 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 } else {
                     languageManager.formatAnnouncement(event.amount, appLabel)
                 }
-                activeLang to formatted
+                Triple(activeLang, formatted, appLabel)
+            }
+            val passSnapshot = passManager.getSnapshot()
+            val isDebit = event.transactionType == TransactionType.DEBIT
+            val announcement = when (passSnapshot.status) {
+                PassStatus.GRACE_PERIOD -> {
+                    passManager.consumeGracePayment()
+                    PassExpiryNotificationHelper.refresh(appContext)
+                    "$baseAnnouncement ${localizedGraceTailPrompt(lang)}"
+                }
+                PassStatus.NEEDS_FIRST_ACTIVATION -> {
+                    PassExpiryNotificationHelper.refresh(appContext)
+                    localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = true, isDebit = isDebit)
+                }
+                PassStatus.EXPIRED_PAUSED -> {
+                    PassExpiryNotificationHelper.refresh(appContext)
+                    localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = false, isDebit = isDebit)
+                }
+                PassStatus.EXPIRING_SOON -> {
+                    PassExpiryNotificationHelper.refresh(appContext)
+                    baseAnnouncement
+                }
+                else -> baseAnnouncement
             }
             val effectivePack = resolveAllowedPackId(lang.code)
             DebugLogger.logSpeechStart(lang.code, announcement.length)
@@ -450,20 +471,28 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
             val source = runCatching { PaymentSource.valueOf(payment.source) }.getOrDefault(PaymentSource.NOTIFICATION)
-            val (lang, text) = synchronized(langLock) {
+            val isDebit = payment.resolvedType() == com.pp.payspeak.model.TransactionType.DEBIT
+            val (lang, baseText, displayApp) = synchronized(langLock) {
                 val activeLang = languageManager.getCurrentLanguage()
-                val displayApp = if (source != PaymentSource.SMS) {
+                val app = if (source != PaymentSource.SMS) {
                     languageManager.getAppNameInCurrentLanguage(payment.appName)
                 } else {
                     ""
                 }
-                val formatted = when {
-                    payment.resolvedType() == com.pp.payspeak.model.TransactionType.DEBIT ->
-                        languageManager.formatDebitAnnouncement(payment.amount, displayApp)
-                    else ->
-                        languageManager.formatAnnouncement(payment.amount, displayApp)
+                val formatted = if (isDebit) {
+                    languageManager.formatDebitAnnouncement(payment.amount, app)
+                } else {
+                    languageManager.formatAnnouncement(payment.amount, app)
                 }
-                activeLang to formatted
+                Triple(activeLang, formatted, app)
+            }
+            val passSnapshot = passManager.getSnapshot()
+            val text = when (passSnapshot.status) {
+                PassStatus.NEEDS_FIRST_ACTIVATION ->
+                    localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = true, isDebit = isDebit)
+                PassStatus.EXPIRED_PAUSED ->
+                    localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = false, isDebit = isDebit)
+                else -> baseText
             }
             val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
@@ -533,7 +562,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     ) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
-            val lang = languageManager.getCurrentLanguage()
+            val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
             val creditRs = creditPaise / 100L
             val debitRs = debitPaise / 100L
             val summaryText = when (lang) {
@@ -578,7 +607,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
-    /** Speaks encouraging congratulation after every single completed rewarded video dot (1/3, 2/3, 3/3). */
+    /** Speaks encouraging congratulation after a completed rewarded video ad. */
     fun speakAdDotProgress(dotsCompleted: Int, daysAdded: Int, isFirstBonus: Boolean) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
@@ -606,8 +635,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
-            val nextDots = (currentDotsCompleted + 1).coerceIn(1, 3)
-            val daysAdded = if (nextDots >= 3) (if (isFirstBonus) 7 else 1) else 0
+            val adsRequired = com.pp.payspeak.core.pass.PassTimeManager.ADS_PER_TOPUP
+            val nextDots = (currentDotsCompleted + 1).coerceIn(1, adsRequired)
+            val daysAdded = if (nextDots >= adsRequired) (if (isFirstBonus) 7 else 1) else 0
             val phrase = buildAdDotPhrase(lang, nextDots, daysAdded, isFirstBonus)
             val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.preWarmPhrase(
@@ -652,7 +682,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     else "Congratulations! 1 full free day has been added!"
             }
         } else {
-            val left = (3 - dotsCompleted).coerceIn(1, 2)
+            val left = (com.pp.payspeak.core.pass.PassTimeManager.ADS_PER_TOPUP - dotsCompleted).coerceAtLeast(1)
             when (lang) {
                 Language.HINDI ->
                     if (left == 2) "बधाई हो! 2 और वीडियो विज्ञापन देखें और $targetDays दिन मुफ़्त पाएँ।"
@@ -683,41 +713,45 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun speakLowOrExpiredGreeting(snapshot: PassSnapshot) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
-            val lang = languageManager.getCurrentLanguage()
-            val hoursLeft = (snapshot.remainingMs / 3_600_000L).coerceAtLeast(0L)
-            val minsLeft = ((snapshot.remainingMs % 3_600_000L) / 60_000L).coerceAtLeast(1L)
+            val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
+            val breakdown = com.pp.payspeak.core.pass.RemainingTimeFormatter.decompose(snapshot.remainingMs)
             val phrase = when (snapshot.status) {
                 PassStatus.NEEDS_FIRST_ACTIVATION -> when (lang) {
-                    Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 3 वीडियो विज्ञापन देखें।"
-                    Language.MARATHI -> "नमस्कार! 7 दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि 3 व्हिडिओ जाहिराती पहा."
-                    Language.GUJARATI -> "નમસ્તે! 7 દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને 3 વીડિયો જાહેરાતો જુઓ."
-                    Language.BENGALI -> "নমস্কার! 7 দিন ফ্রি শুরু করতে বোতামে চাপ দিন আর 3টি ভিডিও বিজ্ঞাপন দেখুন।"
-                    Language.KANNADA -> "ನಮಸ್ಕಾರ! 7 ದಿನ ಉಚಿತವಾಗಿ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
-                    Language.TELUGU -> "నమస్కారం! 7 రోజులు ఉచితంగా మొదలుపెట్టడానికి బటన్ నొక్కి 3 వీడియో ప్రకటనలు చూడండి."
-                    else -> "Welcome! Press the button and watch 3 video advertisements to get 7 full days free!"
+                    // 3-ad phrasing kept for future restoration when PassTimeManager.ADS_PER_TOPUP = 3:
+                    // Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 3 वीडियो विज्ञापन देखें।"
+                    Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 1 छोटा वीडियो विज्ञापन देखें।"
+                    Language.MARATHI -> "नमस्कार! 7 दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि 1 व्हिडिओ जाहिरात पहा."
+                    Language.GUJARATI -> "નમસ્તે! 7 દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને 1 વીડિયો જાહેરાત જુઓ."
+                    Language.BENGALI -> "নমস্কার! 7 দিন ফ্রি শুরু করতে বোতামে চাপ দিন আর 1টি ভিডিও বিজ্ঞাপন দেখুন।"
+                    Language.KANNADA -> "ನಮಸ್ಕಾರ! 7 ದಿನ ಉಚಿತವಾಗಿ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
+                    Language.TELUGU -> "నమస్కారం! 7 రోజులు ఉచితంగా మొదలుపెట్టడానికి బటన్ నొక్కి 1 వీడియో ప్రకటన చూడండి."
+                    else -> "Welcome! Press the button and watch 1 short video advertisement to get 7 full days free!"
                 }
                 PassStatus.EXPIRING_SOON -> {
-                    val timePartEn = if (hoursLeft > 0L) "$hoursLeft hours" else "$minsLeft minutes"
-                    when (lang) {
-                        Language.HINDI -> "आपका मुफ़्त समय जल्द खत्म होने वाला है, केवल ${if (hoursLeft > 0) "$hoursLeft घंटे" else "$minsLeft मिनट"} बचे हैं। बटन दबाकर 3 वीडियो विज्ञापन देखें और 1 दिन जोड़ें।"
-                        Language.MARATHI -> "तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त ${if (hoursLeft > 0) "$hoursLeft तास" else "$minsLeft मिनिटे"} उरले आहेत. बटण दाबून 3 व्हिडिओ जाहिराती पहा आणि 1 दिवस वाढवा."
-                        Language.GUJARATI -> "તમારો મફત સમય જલ્દી પૂરો થવાનો છે, માત્ર ${if (hoursLeft > 0) "$hoursLeft કલાક" else "$minsLeft મિનિટ"} બાકી છે. બટન દબાવી 3 વીડિયો જાહેરાતો જુઓ."
-                        Language.BENGALI -> "আপনার ফ্রি সময় শীঘ্রই শেষ হচ্ছে, মাত্র ${if (hoursLeft > 0) "$hoursLeft ঘণ্টা" else "$minsLeft মিনিট"} বাকি আছে। বোতামে চাপ দিয়ে 3টি ভিডিও বিজ্ঞাপন দেখুন।"
-                        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಶೀಘ್ರದಲ್ಲೇ ಮುಗಿಯಲಿದೆ, ಕೇವಲ ${if (hoursLeft > 0) "$hoursLeft ಗಂಟೆ" else "$minsLeft ನಿಮಿಷ"} ಬಾಕಿ ಇದೆ. ಬಟನ್ ಒತ್ತಿ 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
-                        Language.TELUGU -> "మీ ఉచిత సమయం త్వరలో ముగుస్తుంది, కేవలం ${if (hoursLeft > 0) "$hoursLeft గంటలు" else "$minsLeft నిమిషాలు"} మాత్రమే ఉన్నాయి. బటన్ నొక్కి 3 వీడియో ప్రకటనలు చూడండి."
-                        else -> "Your free time will expire soon, only $timePartEn left. Press the button and watch 3 video advertisements to top up!"
-                    }
+                    DebugLogger.logPassDurationFormat(
+                        surface = "VOICE_GREETING",
+                        status = snapshot.status.name,
+                        remainingMs = snapshot.remainingMs,
+                        days = breakdown.days,
+                        hours = breakdown.hours,
+                        mins = breakdown.minutes,
+                        unitShape = breakdown.unitShape,
+                        langCode = lang.code
+                    )
+                    com.pp.payspeak.core.pass.RemainingTimeFormatter.buildExpiringSoonPhrase(lang, snapshot.remainingMs)
                 }
-                else -> when (lang) {
-                    Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। बटन दबाएँ और 3 वीडियो विज्ञापन देखकर 1 पूरा दिन मुफ़्त पाएँ।"
-                    Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि 3 व्हिडिओ जाहिराती पाहून 1 पूर्ण दिवस मोफत मिळवा."
-                    Language.GUJARATI -> "તમારો મફત સમય પૂરો થઈ ગયો છે. બટન દબાવો અને 3 વીડિયો જાહેરાતો જોઈને 1 આખો દિવસ મફત મેળવો."
-                    Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়ে গেছে। বোতামে চাপ দিন আর 3টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
-                    Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-                    Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. బటన్ నొక్కి 3 వీడియో ప్రకటనలు చూసి 1 పూర్తి రోజు ఉచితంగా పొందండి."
-                    else -> "Your free time has ended. Press the button and watch 3 video advertisements to get 1 full day free!"
-                }
+                else -> com.pp.payspeak.core.pass.RemainingTimeFormatter.buildExpiredPhrase(lang)
             }
+            DebugLogger.logPassGreeting(
+                action = "SPOKEN",
+                status = snapshot.status.name,
+                langCode = lang.code,
+                remainingMs = snapshot.remainingMs,
+                days = breakdown.days,
+                hours = breakdown.hours,
+                mins = breakdown.minutes,
+                unitShape = breakdown.unitShape
+            )
             val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = phrase,
@@ -736,7 +770,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun speakProActivated() {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
-            val lang = languageManager.getCurrentLanguage()
+            val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
             val phrase = when (lang) {
                 Language.HINDI -> "बधाई हो! पेस्पीक प्रो शुरू हो गया है। अब बिना किसी विज्ञापन के सभी सुविधाएँ चालू हैं।"
                 Language.MARATHI -> "अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत."
@@ -897,6 +931,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         // - PRO / ACTIVE / EXPIRING_SOON: speak full payment normally
         // - GRACE_PERIOD: speak full payment + short voice expiry reminder (first 2 payments)
         // - NEEDS_FIRST_ACTIVATION / EXPIRED_PAUSED: chime + teaser voice (NO amount spoken!)
+        val isDebitEvent = event.transactionType == TransactionType.DEBIT
         val announcement = when (passSnapshot.status) {
             PassStatus.GRACE_PERIOD -> {
                 if (!isPreview) {
@@ -907,11 +942,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             }
             PassStatus.NEEDS_FIRST_ACTIVATION -> {
                 PassExpiryNotificationHelper.refresh(appContext)
-                localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = true)
+                localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = true, isDebit = isDebitEvent)
             }
             PassStatus.EXPIRED_PAUSED -> {
                 PassExpiryNotificationHelper.refresh(appContext)
-                localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = false)
+                localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = false, isDebit = isDebitEvent)
             }
             PassStatus.EXPIRING_SOON -> {
                 PassExpiryNotificationHelper.refresh(appContext)
@@ -966,33 +1001,80 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun localizedGraceTailPrompt(lang: Language): String = when (lang) {
-        Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और 3 वीडियो विज्ञापन देखकर 1 दिन मुफ़्त पाएँ।"
-        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि 3 व्हिडिओ जाहिराती पाहून 1 दिवस मोफत मिळवा."
-        Language.GUJARATI -> "તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને 3 વીડિયો જાહેરાતો જોઈને 1 દિવસ મફત મેળવો."
-        Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন আর 3টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
-        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆದು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-        Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. యాప్ ఓపెన్ చేసి 3 వీడియో ప్రకటనలు చూసి 1 రోజు ఉచితంగా పొందండి."
-        else -> "Your free time has ended. Open PaySpeak and watch 3 video advertisements to get 1 free day."
+        Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और 1 वीडियो विज्ञापन देखकर 1 दिन मुफ़्त पाएँ।"
+        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि 1 व्हिडिओ जाहिरात पाहून 1 दिवस मोफत मिळवा."
+        Language.GUJARATI -> "તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને 1 વીડિયો જાહેરાત જોઈને 1 દિવસ મફત મેળવો."
+        Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন আর 1টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
+        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆದು 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+        Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. యాప్ ఓపెన్ చేసి 1 వీడియో ప్రకటన చూసి 1 రోజు ఉచితంగా పొందండి."
+        else -> "Your free time has ended. Open PaySpeak and watch 1 video advertisement to get 1 free day."
     }
 
-    private fun localizedTeaserNoAmountPrompt(lang: Language, appName: String, isFirstBonus: Boolean): String {
+    private fun localizedTeaserNoAmountPrompt(
+        lang: Language,
+        appName: String,
+        isFirstBonus: Boolean,
+        isDebit: Boolean = false
+    ): String {
         val days = if (isFirstBonus) 7 else 1
         val appPart = appName.takeIf { it.isNotBlank() }
         return when (lang) {
-            Language.HINDI ->
-                "${if (appPart != null) "$appPart पर पेमेंट प्राप्त हुआ।" else "नया पेमेंट प्राप्त हुआ।"} राशि सुनने के लिए पेस्पीक खोलें और 3 वीडियो विज्ञापन देखकर $days दिन मुफ़्त पाएँ।"
-            Language.MARATHI ->
-                "${if (appPart != null) "$appPart वर पेमेंट प्राप्त झाले." else "नवीन पेमेंट प्राप्त झाले."} रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 3 व्हिडिओ जाहिराती पाहून $days दिवस मोफत मिळवा."
-            Language.GUJARATI ->
-                "${if (appPart != null) "$appPart પર પેમેન્ટ મળ્યું." else "નવું પેમેન્ટ મળ્યું."} રકમ સાંભળવા માટે પેસ્પીક ખોલો અને 3 વીડિયો જાહેરાતો જોઈને $days દિવસ મફત મેળવો."
-            Language.BENGALI ->
-                "${if (appPart != null) "$appPart-এ পেমেন্ট এসেছে।" else "নতুন পেমেন্ট এসেছে।"} পরিমাণ শুনতে পেস্পিক খুলুন আর 3টি ভিডিও বিজ্ঞাপন দেখে $days দিন ফ্রি পান।"
-            Language.KANNADA ->
-                "${if (appPart != null) "$appPart ನಲ್ಲಿ ಪಾವತಿ ಬಂದಿದೆ." else "ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ."} ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು 3 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ $days ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-            Language.TELUGU ->
-                "${if (appPart != null) "$appPart లో చెల్లింపు వచ్చింది." else "కొత్త చెల్లింపు వచ్చింది."} మొత్తం వినడానికి పేస్పీక్ ఓపెన్ చేసి 3 వీడియో ప్రకటనలు చూసి $days రోజులు ఉచితంగా పొందండి."
-            else ->
-                "${if (appPart != null) "Payment received on $appPart." else "New payment received."} Open PaySpeak and watch 3 video advertisements to hear amounts free for $days ${if (days == 1) "day" else "days"}."
+            Language.HINDI -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "$appPart से पेमेंट भेजा गया।" else "नया पेमेंट भेजा गया।"
+                } else {
+                    if (appPart != null) "$appPart पर पेमेंट प्राप्त हुआ।" else "नया पेमेंट प्राप्त हुआ।"
+                }
+                "$lead राशि सुनने के लिए पेस्पीक खोलें और 1 वीडियो विज्ञापन देखकर $days दिन मुफ़्त पाएँ।"
+            }
+            Language.MARATHI -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "$appPart वरून पेमेंट पाठवले." else "नवीन पेमेंट पाठवले."
+                } else {
+                    if (appPart != null) "$appPart वर पेमेंट प्राप्त झाले." else "नवीन पेमेंट प्राप्त झाले."
+                }
+                "$lead रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 1 व्हिडिओ जाहिरात पाहून $days दिवस मोफत मिळवा."
+            }
+            Language.GUJARATI -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "$appPart થી પેમેન્ટ મોકલ્યું." else "નવું પેમેન્ટ મોકલ્યું."
+                } else {
+                    if (appPart != null) "$appPart પર પેમેન્ટ મળ્યું." else "નવું પેમેન્ટ મળ્યું."
+                }
+                "$lead રકમ સાંભળવા માટે પેસ્પીક ખોલો અને 1 વીડિયો જાહેરાત જોઈને $days દિવસ મફત મેળવો."
+            }
+            Language.BENGALI -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "$appPart থেকে পেমেন্ট পাঠানো হয়েছে।" else "নতুন পেমেন্ট পাঠানো হয়েছে।"
+                } else {
+                    if (appPart != null) "$appPart-এ পেমেন্ট এসেছে।" else "নতুন পেমেন্ট এসেছে।"
+                }
+                "$lead পরিমাণ শুনতে পেস্পিক খুলুন আর 1টি ভিডিও বিজ্ঞাপন দেখে $days দিন ফ্রি পান।"
+            }
+            Language.KANNADA -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "$appPart ನಿಂದ ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ." else "ಹೊಸ ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ."
+                } else {
+                    if (appPart != null) "$appPart ನಲ್ಲಿ ಪಾವತಿ ಬಂದಿದೆ." else "ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ."
+                }
+                "$lead ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ $days ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
+            }
+            Language.TELUGU -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "$appPart నుండి చెల్లింపు పంపబడింది." else "కొత్త చెల్లింపు పంపబడింది."
+                } else {
+                    if (appPart != null) "$appPart లో చెల్లింపు వచ్చింది." else "కొత్త చెల్లింపు వచ్చింది."
+                }
+                "$lead మొత్తం వినడానికి పేస్పీక్ ఓపెన్ చేసి 1 వీడియో ప్రకటన చూసి $days రోజులు ఉచితంగా పొందండి."
+            }
+            else -> {
+                val lead = if (isDebit) {
+                    if (appPart != null) "Payment sent on $appPart." else "New payment sent."
+                } else {
+                    if (appPart != null) "Payment received on $appPart." else "New payment received."
+                }
+                "$lead Open PaySpeak and watch 1 video advertisement to hear amounts free for $days ${if (days == 1) "day" else "days"}."
+            }
         }
     }
 }

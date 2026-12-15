@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Exclude local payment ledger database and tamper-proof pass store from cloud backup -->
+        <!-- Exclude local payment ledger, pass store, shop bearer tokens, and preferences from cloud backup -->
         <exclude domain="database" path="payspeak_database" />
         <exclude domain="database" path="payspeak_database-wal" />
         <exclude domain="database" path="payspeak_database-shm" />
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.shop_team.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.preferences.xml" />
         <exclude domain="file" path="payspeak_models" />
     </cloud-backup>
     <device-transfer>
@@ -13,6 +15,8 @@
         <exclude domain="database" path="payspeak_database-wal" />
         <exclude domain="database" path="payspeak_database-shm" />
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.shop_team.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.preferences.xml" />
         <exclude domain="file" path="payspeak_models" />
     </device-transfer>
 </data-extraction-rules>

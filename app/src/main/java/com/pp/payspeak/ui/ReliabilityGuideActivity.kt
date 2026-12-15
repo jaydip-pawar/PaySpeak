@@ -11,6 +11,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -18,8 +19,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
 
 /**
@@ -39,6 +42,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val dp = resources.displayMetrics.density
         val brand = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
@@ -79,7 +83,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
             text = getString(R.string.reliability_device_banner, brand)
             textSize = 14f
             typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
             setBackgroundResource(R.drawable.bg_pill_mint)
             setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
             layoutParams = LinearLayout.LayoutParams(
@@ -142,10 +146,20 @@ class ReliabilityGuideActivity : AppCompatActivity() {
             getString(R.string.reliability_step2_desc),
             getString(R.string.setup_autostart_btn)
         ) {
-            runCatching {
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:$packageName")
-                })
+            val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:$packageName")
+                    })
+                }.isSuccess
+            } else {
+                false
+            }
+            if (!launchedDirect) {
+                PermissionGuideBottomSheet.openSettingsFor(
+                    this,
+                    PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
+                )
             }
         }
 
@@ -155,8 +169,9 @@ class ReliabilityGuideActivity : AppCompatActivity() {
                 getString(R.string.reliability_step3_desc),
                 getString(R.string.setup_autostart_btn)
             ) {
-                pendingOemAck = true
-                runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(this)) }
+                if (OemAutoStartHelper.launchAutoStartSafely(this)) {
+                    pendingOemAck = true
+                }
             }
         }
 

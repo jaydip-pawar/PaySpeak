@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,38 +19,52 @@ import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
+import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
+import com.pp.payspeak.ui.onboarding.OnboardingAccuracyConsentFragment
 import com.pp.payspeak.ui.onboarding.OnboardingPermissionsFragment
 import com.pp.payspeak.ui.onboarding.OnboardingReadyFragment
 import com.pp.payspeak.ui.onboarding.OnboardingVideoFragment
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Streamlined, mass-market 3-Step Onboarding Experience:
+ * Streamlined, mass-market 4-Step Onboarding Experience:
  *   Step 1: AI Presenter + Real App UI Video Guide (localized + captions + Listen)
  *   Step 2: Interactive Permissions Setup (Payment Alerts, App Notifications, Background, Bank SMS)
- *           - ALL permissions are mandatory; `Continue` stays locked until every permission is granted
- *           - Zero skip bypasses allowed
- *   Step 3: Live Sound Check & All Set -> Start Listening
+ *           - `Continue` stays locked until every mandatory permission is granted
+ *   Step 3: 1-Tap Prominent Disclosure & Affirmative Opt-In for Accuracy Improvement
+ *           - Play-compliant: explicit "Allow & Continue" vs "Not now"; Back never grants consent
+ *   Step 4: Live Sound Check & All Set -> Start Listening
  */
 class OnboardingActivity : AppCompatActivity() {
+
+    private companion object {
+        const val STEP_VIDEO = 0
+        const val STEP_PERMISSIONS = 1
+        const val STEP_ACCURACY_CONSENT = 2
+        const val STEP_READY = 3
+        const val STEP_COUNT = 4
+    }
 
     private lateinit var prefs: PreferenceManager
     private lateinit var viewPager: ViewPager2
     private lateinit var btnBack: ImageButton
     private lateinit var btnListenStep: View
     private lateinit var btnAction: MaterialButton
+    private lateinit var btnSecondaryAction: MaterialButton
     private lateinit var segments: List<View>
     private val listenSpeakSeq = AtomicInteger(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_onboarding)
 
@@ -86,18 +101,26 @@ class OnboardingActivity : AppCompatActivity() {
         btnBack = findViewById(R.id.btnBack)
         btnListenStep = findViewById(R.id.btnListenStep)
         btnAction = findViewById(R.id.btnAction)
-        segments = listOf(findViewById(R.id.seg0), findViewById(R.id.seg1), findViewById(R.id.seg2))
+        btnSecondaryAction = findViewById(R.id.btnSecondaryAction)
+        segments = listOf(
+            findViewById(R.id.seg0),
+            findViewById(R.id.seg1),
+            findViewById(R.id.seg2),
+            findViewById(R.id.seg3)
+        )
 
         btnAction.applySpringPress()
+        btnSecondaryAction.applySpringPress()
         btnListenStep.applySpringPress()
 
         // Single source of truth for step transitions: prevent swiping past required permissions
         viewPager.isUserInputEnabled = false
         viewPager.adapter = object : FragmentStateAdapter(this) {
-            override fun getItemCount(): Int = 3
+            override fun getItemCount(): Int = STEP_COUNT
             override fun createFragment(position: Int): Fragment = when (position) {
-                0 -> OnboardingVideoFragment()
-                1 -> OnboardingPermissionsFragment()
+                STEP_VIDEO -> OnboardingVideoFragment()
+                STEP_PERMISSIONS -> OnboardingPermissionsFragment()
+                STEP_ACCURACY_CONSENT -> OnboardingAccuracyConsentFragment()
                 else -> OnboardingReadyFragment()
             }
         }
@@ -137,13 +160,29 @@ class OnboardingActivity : AppCompatActivity() {
 
         btnAction.setOnClickListener {
             val cur = viewPager.currentItem
-            if (cur == 1 && !PermissionStatusHelper.allMandatoryGranted(this)) {
+            if (cur == STEP_PERMISSIONS && !PermissionStatusHelper.allMandatoryGranted(this)) {
                 return@setOnClickListener
             }
-            if (cur < 2) {
-                viewPager.currentItem = cur + 1
-            } else {
-                completeOnboardingAndEnterApp()
+            when (cur) {
+                STEP_ACCURACY_CONSENT -> {
+                    prefs.setImproveDetectionEnabled(true)
+                    viewPager.currentItem = STEP_READY
+                }
+                STEP_READY -> completeOnboardingAndEnterApp()
+                else -> viewPager.currentItem = cur + 1
+            }
+        }
+
+        btnSecondaryAction.setOnClickListener {
+            if (viewPager.currentItem == STEP_ACCURACY_CONSENT) {
+                prefs.setImproveDetectionEnabled(false)
+                val appCtx = applicationContext
+                lifecycleScope.launch(Dispatchers.IO) {
+                    runCatching {
+                        PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao().deleteAutoTelemetryReports()
+                    }
+                }
+                viewPager.currentItem = STEP_READY
             }
         }
 
@@ -167,11 +206,13 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun updateBottomButtonsForPosition(position: Int) {
         btnAction.text = when (position) {
-            2 -> getString(R.string.onboarding_start_listening)
+            STEP_ACCURACY_CONSENT -> getString(R.string.onboard_consent_allow)
+            STEP_READY -> getString(R.string.onboarding_start_listening)
             else -> getString(R.string.onboarding_continue)
         }
+        btnSecondaryAction.visibility = if (position == STEP_ACCURACY_CONSENT) View.VISIBLE else View.GONE
 
-        if (position == 1) {
+        if (position == STEP_PERMISSIONS) {
             val allDone = PermissionStatusHelper.allMandatoryGranted(this)
             btnAction.isEnabled = allDone
             btnAction.alpha = if (allDone) 1.0f else 0.42f
@@ -230,10 +271,12 @@ class OnboardingActivity : AppCompatActivity() {
             pauseStep1Video()
         }
         val (resId, enFallback) = when (viewPager.currentItem) {
-            0 -> R.string.onboarding_voice_help_step1 to
+            STEP_VIDEO -> R.string.onboarding_voice_help_step1 to
                 "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
-            1 -> R.string.onboarding_voice_help_step2 to
+            STEP_PERMISSIONS -> R.string.onboarding_voice_help_step2 to
                 "Allow all required permissions — payment alert access, notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off."
+            STEP_ACCURACY_CONSENT -> R.string.onboarding_voice_help_consent to
+                "Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak can share only a masked format with your name, exact amount, balance, account number, and OTP removed first. Tap Allow and Continue to turn this on, or Not now to keep it off."
             else -> R.string.onboarding_voice_help_step3 to
                 "Tap the play button to hear a sample payment announcement, then tap Start Listening."
         }
@@ -267,8 +310,8 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun completeOnboardingAndEnterApp() {
         if (!PermissionStatusHelper.allMandatoryGranted(this)) {
-            viewPager.currentItem = 1
-            updateBottomButtonsForPosition(1)
+            viewPager.currentItem = STEP_PERMISSIONS
+            updateBottomButtonsForPosition(STEP_PERMISSIONS)
             return
         }
         prefs.setOnboardingCompleted(true)

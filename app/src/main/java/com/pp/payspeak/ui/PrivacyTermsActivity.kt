@@ -9,6 +9,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -23,6 +24,7 @@ import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 class PrivacyTermsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val dp = resources.displayMetrics.density
 
@@ -83,9 +85,10 @@ class PrivacyTermsActivity : AppCompatActivity() {
             text = getString(R.string.privacy_open_full_policy)
             isAllCaps = false
             cornerRadius = (24 * dp).toInt()
+            minHeight = (50 * dp).toInt()
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                (50 * dp).toInt()
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = (16 * dp).toInt() }
             applySpringPress()
             setOnClickListener {
@@ -98,9 +101,10 @@ class PrivacyTermsActivity : AppCompatActivity() {
             text = getString(R.string.privacy_open_terms)
             isAllCaps = false
             cornerRadius = (24 * dp).toInt()
+            minHeight = (50 * dp).toInt()
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                (50 * dp).toInt()
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = (10 * dp).toInt() }
             applySpringPress()
             setOnClickListener {

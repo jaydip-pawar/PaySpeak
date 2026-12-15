@@ -1,6 +1,7 @@
 package com.pp.payspeak.ui
 
 import android.Manifest
+import android.animation.ArgbEvaluator
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
@@ -32,19 +33,25 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.core.ads.RewardedAdManager
 import com.pp.payspeak.core.language.CurrencyFormatter
+import com.pp.payspeak.core.ota.RemoteConfigManager
 import com.pp.payspeak.core.pass.PassSnapshot
 import com.pp.payspeak.core.pass.PassStatus
 import com.pp.payspeak.core.pass.PassTimeManager
+import com.pp.payspeak.core.pass.RemainingTimeFormatter
 import com.pp.payspeak.core.speech.ChimeSound
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.ui.components.CelebrationFireworksView
+import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.widget.PaySpeakWidgetProvider
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
@@ -64,8 +71,9 @@ import kotlinx.coroutines.launch
  * - ZERO recent transactions or clutter on Home (all transactions & charts live in Activity tab)
  * - Block 1: Active status card + 1-tap Master Voice ON/OFF switch (never pauses expiry timer) +
  *            clear self-explanatory Notification & Bank SMS service rows (zero confusing cross icons!)
- * - Block 2: Tamper-proof Free Time countdown + 3-Dot Video Top-Up (First time = 7 Days Free,
- *            ongoing = +1 Day Free, unlimited repeatable) + spoken mother-tongue guidance + Go Pro strip
+ * - Block 2: Tamper-proof Free Time countdown + Single-Ad Highlighted Activation CTA
+ *            (First time = 7 Days Free, ongoing = +1 Day Free, collapses to compact strip once active
+ *            with celebratory fireworks popplet animation) + spoken mother-tongue guidance + Go Pro strip
  */
 class HomeFragment : Fragment() {
 
@@ -74,6 +82,8 @@ class HomeFragment : Fragment() {
     private lateinit var adManager: RewardedAdManager
     private lateinit var announcer: PaymentAnnouncerController
 
+    private lateinit var cardSoundboxStatus: MaterialCardView
+    private lateinit var vPulseHalo: View
     private lateinit var vPulseRipple: View
     private lateinit var vPulseCore: View
     private lateinit var tvStatusTitle: TextView
@@ -100,6 +110,8 @@ class HomeFragment : Fragment() {
     private var latestPayment: AnnouncedPayment? = null
 
     private lateinit var llHomeRoot: LinearLayout
+    private lateinit var cardFreePassSection: MaterialCardView
+    private lateinit var fireworksOverlay: CelebrationFireworksView
     private lateinit var llPassHeaderBand: View
     private lateinit var flPassHeaderIcon: View
     private lateinit var ivPassHeaderIcon: ImageView
@@ -115,11 +127,12 @@ class HomeFragment : Fragment() {
     private lateinit var btnCompactWatchAd: MaterialButton
 
     private lateinit var llFreeAdTopUpBody: View
-    private lateinit var tvAdDot1: TextView
-    private lateinit var tvAdDot2: TextView
-    private lateinit var tvAdDot3: TextView
-    private lateinit var vDotLine1: View
-    private lateinit var vDotLine2: View
+    // 3-Dot views preserved commented out for future 3-ad mode (PassTimeManager.ADS_PER_TOPUP = 3):
+    // private lateinit var tvAdDot1: TextView
+    // private lateinit var tvAdDot2: TextView
+    // private lateinit var tvAdDot3: TextView
+    // private lateinit var vDotLine1: View
+    // private lateinit var vDotLine2: View
     private lateinit var tvAdProgressHint: TextView
     private lateinit var btnWatchAdTopUp: MaterialButton
 
@@ -128,6 +141,10 @@ class HomeFragment : Fragment() {
     private lateinit var rowGoProPromo: View
 
     private var pulseAnimator: ObjectAnimator? = null
+    private var pulseHaloAnimator: ObjectAnimator? = null
+    private var statusCardGlowAnimator: ValueAnimator? = null
+    private var ctaHighlightAnimator: ObjectAnimator? = null
+    private var lastRenderedPassStatus: PassStatus? = null
     private var pendingOemAck = false
     private var isAdRequestInFlight = false
     private var isRecordingReward = false
@@ -155,10 +172,24 @@ class HomeFragment : Fragment() {
     private val countdownTicker = object : Runnable {
         override fun run() {
             if (isAdded) {
-                refreshPassUi()
-                uiHandler.postDelayed(this, 30_000L)
+                val snap = passManager.getSnapshot()
+                val statusChanged = snap.status != lastRenderedPassStatus
+                if (statusChanged) {
+                    refreshAll()
+                } else {
+                    refreshPassUi()
+                }
+                if (statusChanged || snap.status == PassStatus.EXPIRING_SOON) {
+                    PassExpiryNotificationHelper.refresh(requireContext())
+                }
+                scheduleNextCountdownTick(snap.remainingMs)
             }
         }
+    }
+
+    private fun scheduleNextCountdownTick(remainingMs: Long) {
+        uiHandler.removeCallbacks(countdownTicker)
+        uiHandler.postDelayed(countdownTicker, RemainingTimeFormatter.nextUpdateDelayMs(remainingMs))
     }
 
     private val smsPermissionLauncher = registerForActivityResult(
@@ -198,7 +229,7 @@ class HomeFragment : Fragment() {
             }
         }
         startPulseAnimation()
-        if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
+        if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) && RemoteConfigManager.current().rewardedAdsEnabled) {
             adManager.initializeAndPreload()
         }
 
@@ -229,8 +260,7 @@ class HomeFragment : Fragment() {
         refreshAll()
         maybeSpeakLowTimeGreeting()
         PassExpiryNotificationHelper.refresh(requireContext())
-        uiHandler.removeCallbacks(countdownTicker)
-        uiHandler.postDelayed(countdownTicker, 30_000L)
+        scheduleNextCountdownTick(passManager.getSnapshot().remainingMs)
     }
 
     private fun setAdRequestInFlight(inFlight: Boolean) {
@@ -240,6 +270,8 @@ class HomeFragment : Fragment() {
 
     override fun onPause() {
         uiHandler.removeCallbacks(countdownTicker)
+        stopPulseAnimation()
+        stopCtaHighlightPulse()
         super.onPause()
     }
 
@@ -248,12 +280,17 @@ class HomeFragment : Fragment() {
         pendingAdCancel = null
         setAdRequestInFlight(false)
         uiHandler.removeCallbacks(countdownTicker)
-        pulseAnimator?.cancel()
-        pulseAnimator = null
+        stopPulseAnimation()
+        stopCtaHighlightPulse()
+        if (::fireworksOverlay.isInitialized) {
+            fireworksOverlay.cancel()
+        }
         super.onDestroyView()
     }
 
     private fun bindViews(v: View) {
+        cardSoundboxStatus = v.findViewById(R.id.cardSoundboxStatus)
+        vPulseHalo = v.findViewById(R.id.vPulseHalo)
         vPulseRipple = v.findViewById(R.id.vPulseRipple)
         vPulseCore = v.findViewById(R.id.vPulseCore)
         tvStatusTitle = v.findViewById(R.id.tvStatusTitle)
@@ -279,6 +316,8 @@ class HomeFragment : Fragment() {
         btnQuickTodayTotal = v.findViewById(R.id.btnQuickTodayTotal)
 
         llHomeRoot = v.findViewById(R.id.llHomeRoot)
+        cardFreePassSection = v.findViewById(R.id.cardFreePassSection)
+        fireworksOverlay = v.findViewById(R.id.fireworksOverlay)
         llPassHeaderBand = v.findViewById(R.id.llPassHeaderBand)
         flPassHeaderIcon = v.findViewById(R.id.flPassHeaderIcon)
         ivPassHeaderIcon = v.findViewById(R.id.ivPassHeaderIcon)
@@ -294,11 +333,12 @@ class HomeFragment : Fragment() {
         btnCompactWatchAd = v.findViewById(R.id.btnCompactWatchAd)
 
         llFreeAdTopUpBody = v.findViewById(R.id.llFreeAdTopUpBody)
-        tvAdDot1 = v.findViewById(R.id.tvAdDot1)
-        tvAdDot2 = v.findViewById(R.id.tvAdDot2)
-        tvAdDot3 = v.findViewById(R.id.tvAdDot3)
-        vDotLine1 = v.findViewById(R.id.vDotLine1)
-        vDotLine2 = v.findViewById(R.id.vDotLine2)
+        // 3-Dot bindings preserved commented out for future 3-ad mode:
+        // tvAdDot1 = v.findViewById(R.id.tvAdDot1)
+        // tvAdDot2 = v.findViewById(R.id.tvAdDot2)
+        // tvAdDot3 = v.findViewById(R.id.tvAdDot3)
+        // vDotLine1 = v.findViewById(R.id.vDotLine1)
+        // vDotLine2 = v.findViewById(R.id.vDotLine2)
         tvAdProgressHint = v.findViewById(R.id.tvAdProgressHint)
         btnWatchAdTopUp = v.findViewById(R.id.btnWatchAdTopUp)
 
@@ -405,11 +445,15 @@ class HomeFragment : Fragment() {
                     context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
                     onOpenSettings = {
-                        val launchedDirect = runCatching {
-                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                data = Uri.parse("package:${ctx.packageName}")
-                            })
-                        }.isSuccess
+                        val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
+                            runCatching {
+                                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                    data = Uri.parse("package:${ctx.packageName}")
+                                })
+                            }.isSuccess
+                        } else {
+                            false
+                        }
                         if (!launchedDirect) {
                             PermissionGuideBottomSheet.openSettingsFor(
                                 ctx,
@@ -423,8 +467,9 @@ class HomeFragment : Fragment() {
                     context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
                     onOpenSettings = {
-                        pendingOemAck = true
-                        runCatching { startActivity(OemAutoStartHelper.getAutoStartIntent(ctx)) }
+                        if (OemAutoStartHelper.launchAutoStartSafely(ctx)) {
+                            pendingOemAck = true
+                        }
                     }
                 )
             }
@@ -561,6 +606,7 @@ class HomeFragment : Fragment() {
             }
         }
 
+        vPulseHalo.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
         vPulseRipple.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
         vPulseCore.backgroundTintList = ColorStateList.valueOf(
             ContextCompat.getColor(
@@ -572,6 +618,7 @@ class HomeFragment : Fragment() {
                 }
             )
         )
+        updateStatusCardGlow(activelySpeaking)
 
         styleStatusChip(
             chip = chipServiceNotifications,
@@ -667,8 +714,11 @@ class HomeFragment : Fragment() {
     private fun refreshPassUi() {
         val ctx = requireContext()
         val snap = passManager.getSnapshot()
+        lastRenderedPassStatus = snap.status
 
         if (snap.status == PassStatus.PRO_ACTIVE) {
+            stopCtaHighlightPulse()
+            stylePassCardBorder(highlighted = false)
             llPassHeaderBand.visibility = View.VISIBLE
             llPassActiveHero.visibility = View.GONE
             llCompactAddMoreDays.visibility = View.GONE
@@ -691,18 +741,29 @@ class HomeFragment : Fragment() {
         rowGoProPromo.visibility = View.VISIBLE
         llProActiveBody.visibility = View.GONE
 
-        // Active Free Pass layout: highlight remaining countdown & expiry date prominently and
-        // collapse the giant 3-dot ad section into a compact optional top-up row!
+        // Active Free Pass layout: show countdown hero & collapse activation CTA into compact small bar
         if (snap.status == PassStatus.ACTIVE) {
+            stopCtaHighlightPulse()
+            stylePassCardBorder(highlighted = false)
             llPassHeaderBand.visibility = View.GONE
             llPassActiveHero.visibility = View.VISIBLE
             llFreeAdTopUpBody.visibility = View.GONE
             llCompactAddMoreDays.visibility = View.VISIBLE
 
+            val breakdown = RemainingTimeFormatter.decompose(snap.remainingMs)
             val timeStr = PassExpiryNotificationHelper.formatShortRemaining(ctx, snap.remainingMs)
+            com.pp.payspeak.utils.DebugLogger.logPassDurationFormat(
+                surface = "HOME_ACTIVE",
+                status = snap.status.name,
+                remainingMs = snap.remainingMs,
+                days = breakdown.days,
+                hours = breakdown.hours,
+                mins = breakdown.minutes,
+                unitShape = breakdown.unitShape
+            )
             tvPassActiveHeroCountdown.text = getString(R.string.pass_time_left_fmt, timeStr)
             val validUntilDate = runCatching {
-                val fmt = SimpleDateFormat("d MMM, h:mm a", Locale.getDefault())
+                val fmt = SimpleDateFormat("d MMM, h:mm a", com.pp.payspeak.utils.AppLocaleHelper.activeLocale(ctx))
                 fmt.format(Date(snap.expiryUtcMs))
             }.getOrDefault("")
             tvPassActiveValidUntil.text = if (validUntilDate.isNotEmpty()) {
@@ -711,14 +772,14 @@ class HomeFragment : Fragment() {
                 getString(R.string.pass_timer_runs_always)
             }
             val dots = snap.dotsCompleted
-            tvCompactTopUpTitle.text = if (dots > 0) {
+            tvCompactTopUpTitle.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
                 getString(R.string.pass_compact_add_days_progress, dots)
             } else {
                 getString(R.string.pass_compact_add_days)
             }
             if (!isAdRequestInFlight) {
                 btnCompactWatchAd.isEnabled = true
-                btnCompactWatchAd.text = if (dots > 0) {
+                btnCompactWatchAd.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
                     getString(R.string.pass_compact_btn_continue, dots)
                 } else {
                     getString(R.string.pass_compact_btn_add)
@@ -727,6 +788,7 @@ class HomeFragment : Fragment() {
             return
         }
 
+        stylePassCardBorder(highlighted = true)
         llPassHeaderBand.visibility = View.VISIBLE
         llPassActiveHero.visibility = View.GONE
         llCompactAddMoreDays.visibility = View.GONE
@@ -735,7 +797,17 @@ class HomeFragment : Fragment() {
 
         when (snap.status) {
             PassStatus.EXPIRING_SOON -> {
+                val breakdown = RemainingTimeFormatter.decompose(snap.remainingMs)
                 val timeStr = PassExpiryNotificationHelper.formatShortRemaining(ctx, snap.remainingMs)
+                com.pp.payspeak.utils.DebugLogger.logPassDurationFormat(
+                    surface = "HOME_LOW",
+                    status = snap.status.name,
+                    remainingMs = snap.remainingMs,
+                    days = breakdown.days,
+                    hours = breakdown.hours,
+                    mins = breakdown.minutes,
+                    unitShape = breakdown.unitShape
+                )
                 tvPassTimeRemaining.text = getString(R.string.pass_time_left_fmt, timeStr)
                 tvPassTimerNote.text = getString(R.string.pass_expiring_soon_note)
                 tvPassStatusBadge.text = getString(R.string.pass_badge_low)
@@ -779,9 +851,70 @@ class HomeFragment : Fragment() {
             else -> Unit
         }
 
-        renderThreeDots(snap)
+        // Single highlighted button mode (growth-phase 1-ad activation).
+        // Uncomment `renderThreeDots(snap)` below when PassTimeManager.ADS_PER_TOPUP = 3 is restored.
+        renderSingleAdCta(snap)
+        // renderThreeDots(snap)
     }
 
+    private fun renderSingleAdCta(snap: PassSnapshot) {
+        val daysGrant = snap.nextGrantDays
+        tvAdProgressHint.text = if (daysGrant == 7) {
+            getString(R.string.pass_first_hint_0)
+        } else {
+            getString(R.string.pass_repeat_hint_0)
+        }
+
+        if (!isAdRequestInFlight) {
+            btnWatchAdTopUp.isEnabled = true
+            btnWatchAdTopUp.text = if (daysGrant == 7) {
+                getString(R.string.pass_cta_watch_first)
+            } else {
+                getString(R.string.pass_cta_watch_repeat)
+            }
+            startCtaHighlightPulse()
+        } else {
+            stopCtaHighlightPulse()
+        }
+    }
+
+    private fun stylePassCardBorder(highlighted: Boolean) {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        cardFreePassSection.strokeWidth = ((if (highlighted) 2f else 1f) * dp).roundToInt()
+        cardFreePassSection.strokeColor = ContextCompat.getColor(
+            ctx,
+            if (highlighted) R.color.md_theme_secondary else R.color.md_theme_outlineVariant
+        )
+    }
+
+    private fun startCtaHighlightPulse() {
+        if (!MotionExtensions.isMotionEnabled()) return
+        if (ctaHighlightAnimator?.isRunning == true) return
+        ctaHighlightAnimator?.cancel()
+        ctaHighlightAnimator = ObjectAnimator.ofPropertyValuesHolder(
+            btnWatchAdTopUp,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 1.028f, 1.0f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 1.028f, 1.0f)
+        ).apply {
+            duration = 1_500L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+    }
+
+    private fun stopCtaHighlightPulse() {
+        ctaHighlightAnimator?.cancel()
+        ctaHighlightAnimator = null
+        if (::btnWatchAdTopUp.isInitialized) {
+            btnWatchAdTopUp.scaleX = 1.0f
+            btnWatchAdTopUp.scaleY = 1.0f
+        }
+    }
+
+    /*
+    // Preserved 3-Dot progress renderer (uncomment together with tvAdDot1..3 when ADS_PER_TOPUP = 3 is restored)
     private fun renderThreeDots(snap: PassSnapshot) {
         val ctx = requireContext()
         val dots = snap.dotsCompleted
@@ -816,6 +949,7 @@ class HomeFragment : Fragment() {
             }
         }
     }
+    */
 
     private fun triggerRewardedVideoTopUp() {
         val act = activity ?: return
@@ -828,6 +962,7 @@ class HomeFragment : Fragment() {
             currentDotsCompleted = preSnap.dotsCompleted,
             isFirstBonus = !preSnap.firstBonusClaimed
         )
+        stopCtaHighlightPulse()
         setAdRequestInFlight(true)
         (act as? MainActivity)?.suppressNextGreetingOnResume = true
         btnWatchAdTopUp.isEnabled = false
@@ -861,10 +996,16 @@ class HomeFragment : Fragment() {
                         TransitionManager.beginDelayedTransition(llHomeRoot)
                         refreshAll()
                         if (result.daysAdded > 0) {
-                            tvPassActiveHeroCountdown.animate()
-                                .scaleX(1.08f).scaleY(1.08f).setDuration(160L)
+                            fireworksOverlay.launchFireworks()
+                            cardFreePassSection.animate()
+                                .scaleX(1.03f).scaleY(1.03f).setDuration(150L)
                                 .withEndAction {
-                                    tvPassActiveHeroCountdown.animate().scaleX(1f).scaleY(1f).setDuration(180L).start()
+                                    cardFreePassSection.animate().scaleX(1f).scaleY(1f).setDuration(220L).start()
+                                }.start()
+                            tvPassActiveHeroCountdown.animate()
+                                .scaleX(1.12f).scaleY(1.12f).setDuration(180L)
+                                .withEndAction {
+                                    tvPassActiveHeroCountdown.animate().scaleX(1f).scaleY(1f).setDuration(200L).start()
                                 }.start()
                             val msg = if (result.isFirstBonus) {
                                 getString(R.string.pass_toast_added_7d)
@@ -872,9 +1013,11 @@ class HomeFragment : Fragment() {
                                 getString(R.string.pass_toast_added_1d)
                             }
                             Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
-                        } else if (llFreeAdTopUpBody.visibility == View.VISIBLE) {
-                            animateCompletedDot(result.dotsCompleted)
                         }
+                        // Preserved for future 3-dot mode when PassTimeManager.ADS_PER_TOPUP = 3:
+                        // else if (llFreeAdTopUpBody.visibility == View.VISIBLE) {
+                        //     animateCompletedDot(result.dotsCompleted)
+                        // }
                     } finally {
                         isRecordingReward = false
                         if (isAdRequestInFlight && !adManager.isShowingAd()) {
@@ -903,6 +1046,8 @@ class HomeFragment : Fragment() {
         )
     }
 
+    /*
+    // Preserved for future 3-dot mode when PassTimeManager.ADS_PER_TOPUP = 3:
     private fun animateCompletedDot(completedCount: Int) {
         val target = when (completedCount) {
             1 -> tvAdDot1
@@ -913,11 +1058,11 @@ class HomeFragment : Fragment() {
             target.animate().scaleX(1f).scaleY(1f).setDuration(160L).start()
         }.start()
     }
+    */
 
     private fun maybeSpeakLowTimeGreeting() {
         val host = activity as? MainActivity ?: return
         if (!isAdded || !host.pendingHomeGreetingForSession) return
-        if (com.pp.payspeak.core.shop.ShopTeamPrefs(requireContext()).isWorkerMode()) return
         val snap = passManager.getSnapshot()
         if (!snap.isLowOrExpired) return
         if (!prefs.isMasterAnnouncementsEnabled()) return
@@ -925,19 +1070,90 @@ class HomeFragment : Fragment() {
         announcer.speakLowOrExpiredGreeting(snap)
     }
 
+    private fun updateStatusCardGlow(activelySpeaking: Boolean) {
+        val ctx = context ?: return
+        val dp = resources.displayMetrics.density
+        if (!activelySpeaking) {
+            stopPulseAnimation()
+            cardSoundboxStatus.strokeWidth = (1f * dp).roundToInt()
+            cardSoundboxStatus.strokeColor = ContextCompat.getColor(ctx, R.color.md_theme_outlineVariant)
+            return
+        }
+        cardSoundboxStatus.strokeWidth = (1.75f * dp).roundToInt()
+        if (!MotionExtensions.isMotionEnabled()) {
+            cardSoundboxStatus.strokeColor = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
+            return
+        }
+        startPulseAnimation()
+        if (statusCardGlowAnimator?.isRunning != true) {
+            val softColor = ContextCompat.getColor(ctx, R.color.ps_mint_card_stroke)
+            val brightColor = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
+            statusCardGlowAnimator?.cancel()
+            statusCardGlowAnimator = ValueAnimator.ofObject(ArgbEvaluator(), softColor, brightColor).apply {
+                duration = 1_500L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.REVERSE
+                interpolator = AccelerateDecelerateInterpolator()
+                addUpdateListener { anim ->
+                    if (isAdded && ::cardSoundboxStatus.isInitialized) {
+                        cardSoundboxStatus.strokeColor = anim.animatedValue as Int
+                    }
+                }
+                start()
+            }
+        }
+    }
+
     private fun startPulseAnimation() {
+        if (!MotionExtensions.isMotionEnabled()) return
+        if (pulseAnimator?.isRunning != true) {
+            pulseAnimator?.cancel()
+            pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
+                vPulseRipple,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.45f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.45f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.78f, 0f)
+            ).apply {
+                duration = 1_500L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.RESTART
+                interpolator = AccelerateDecelerateInterpolator()
+                start()
+            }
+        }
+        if (pulseHaloAnimator?.isRunning != true) {
+            pulseHaloAnimator?.cancel()
+            pulseHaloAnimator = ObjectAnimator.ofPropertyValuesHolder(
+                vPulseHalo,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, 1.18f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, 1.18f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.18f, 0.38f)
+            ).apply {
+                duration = 1_500L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.REVERSE
+                interpolator = AccelerateDecelerateInterpolator()
+                start()
+            }
+        }
+    }
+
+    private fun stopPulseAnimation() {
         pulseAnimator?.cancel()
-        pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
-            vPulseRipple,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.15f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.15f),
-            PropertyValuesHolder.ofFloat(View.ALPHA, 0.55f, 0f)
-        ).apply {
-            duration = 1600
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.RESTART
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
+        pulseAnimator = null
+        pulseHaloAnimator?.cancel()
+        pulseHaloAnimator = null
+        statusCardGlowAnimator?.cancel()
+        statusCardGlowAnimator = null
+        if (::vPulseRipple.isInitialized) {
+            vPulseRipple.scaleX = 1f
+            vPulseRipple.scaleY = 1f
+            vPulseRipple.alpha = 0f
+        }
+        if (::vPulseHalo.isInitialized) {
+            vPulseHalo.scaleX = 1f
+            vPulseHalo.scaleY = 1f
+            vPulseHalo.alpha = 0.26f
         }
     }
 }

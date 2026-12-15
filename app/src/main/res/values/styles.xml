@@ -173,9 +173,11 @@
         <item name="trackTint">@color/switch_track_color</item>
     </style>
 
-    <!-- Bottom Sheet Rounded Top -->
+    <!-- Bottom Sheet Rounded Top with Android 15/16 Edge-to-Edge Nav Bar Support -->
     <style name="ThemeOverlay.PaySpeak.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.PaySpeak.BottomSheet</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="enableEdgeToEdge">true</item>
     </style>
 
     <style name="Widget.PaySpeak.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">

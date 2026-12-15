@@ -106,4 +106,29 @@ class AnalyticsAggregatorTest {
         assertEquals(7, weekSum.buckets.size)
         assertEquals(40000L, weekSum.creditTotalPaise)
     }
+
+    @Test
+    fun `week window handles Dec 31 to Jan 1 year rollover and rounds app share percentages accurately`() {
+        // Week starting Monday Dec 28, 2026 spans across Dec 31 -> Jan 3, 2027
+        val dec31 = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 31, 22, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val jan2 = Calendar.getInstance().apply {
+            set(2027, Calendar.JANUARY, 2, 10, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        val week = AnalyticsAggregator.buildWindow(AnalyticsPeriod.WEEK, 0, dec31)
+        val items = listOf(
+            makePayment(1, 66700L, dec31, PaymentApp.PHONEPE.name), // 66.7% -> rounds to 67%
+            makePayment(2, 33300L, jan2, PaymentApp.GOOGLE_PAY.name) // 33.3% -> rounds to 33%
+        )
+        val summary = AnalyticsAggregator.summarize(week, items, "Bank SMS")
+        // Mon=0, Tue=1, Wed=2, Thu(Dec 31)=3, Fri(Jan 1)=4, Sat(Jan 2)=5, Sun(Jan 3)=6
+        assertEquals(66700L, summary.buckets[3].creditPaise)
+        assertEquals(33300L, summary.buckets[5].creditPaise)
+        assertEquals(67, summary.appShares[0].percent)
+        assertEquals(33, summary.appShares[1].percent)
+    }
 }

@@ -1,15 +1,25 @@
 package com.pp.payspeak.ui.components
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.R
@@ -28,19 +38,50 @@ import java.util.Date
  */
 object TransactionDetailBottomSheet {
 
+    private fun findActivity(context: Context): Activity? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) return ctx
+            ctx = ctx.baseContext
+        }
+        return null
+    }
+
+    private fun findLifecycleOwner(context: Context): LifecycleOwner? {
+        var ctx: Context? = context
+        while (ctx is ContextWrapper) {
+            if (ctx is LifecycleOwner) return ctx
+            ctx = ctx.baseContext
+        }
+        return ctx as? LifecycleOwner
+    }
+
     fun show(
         context: Context,
         scope: LifecycleCoroutineScope,
         payment: AnnouncedPayment,
         displayAppName: String
     ) {
+        val hostActivity = findActivity(context)
+        if (hostActivity != null && (hostActivity.isFinishing || hostActivity.isDestroyed)) return
+
         val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
         val dp = context.resources.displayMetrics.density
         val isDebit = payment.resolvedType() == TransactionType.DEBIT
 
+        val scroll = NestedScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
+        }
+        val baseBottomPad = (28 * dp).toInt()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding((24 * dp).toInt(), (16 * dp).toInt(), (24 * dp).toInt(), (28 * dp).toInt())
+            setPadding((24 * dp).toInt(), (16 * dp).toInt(), (24 * dp).toInt(), baseBottomPad)
+        }
+        scroll.addView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            v.setPadding((24 * dp).toInt(), (16 * dp).toInt(), (24 * dp).toInt(), baseBottomPad + navBottom)
+            insets
         }
 
         root.addView(View(context).apply {
@@ -121,30 +162,42 @@ object TransactionDetailBottomSheet {
             context.getString(R.string.txn_detail_time) to fullTime,
             context.getString(R.string.txn_detail_source) to sourceLabel
         )
-        rows.forEachIndexed { i, (k, v) ->
+        rows.forEach { (k, v) ->
             val r = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
             }
             r.addView(TextView(context).apply {
                 text = k
                 textSize = 13f
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (12 * dp).toInt() }
             })
             r.addView(TextView(context).apply {
                 text = v
                 textSize = 13f
+                gravity = Gravity.END
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
                 typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             infoBox.addView(r)
         }
         root.addView(infoBox)
 
-        // Action row: Share Receipt + Report False
+        // Action row: Share Receipt + Report False (equal height across long localized labels)
         val btnRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         }
 
         val btnShare = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
@@ -153,7 +206,8 @@ object TransactionDetailBottomSheet {
             cornerRadius = (24 * dp).toInt()
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = (8 * dp).toInt() }
+            setPadding((10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt(), (8 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = (8 * dp).toInt() }
             minHeight = (48 * dp).toInt()
             applySpringPress()
             setOnClickListener {
@@ -173,7 +227,8 @@ object TransactionDetailBottomSheet {
             cornerRadius = (24 * dp).toInt()
             strokeColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ps_debit_coral))
             setTextColor(ContextCompat.getColor(context, R.color.ps_debit_coral))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (8 * dp).toInt() }
+            setPadding((10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt(), (8 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = (8 * dp).toInt() }
             minHeight = (48 * dp).toInt()
             applySpringPress()
             setOnClickListener {
@@ -186,7 +241,20 @@ object TransactionDetailBottomSheet {
         btnRow.addView(btnReport)
         root.addView(btnRow)
 
-        dialog.setContentView(root)
+        val lifecycleOwner = findLifecycleOwner(context)
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY && dialog.isShowing) {
+                runCatching { dialog.dismiss() }
+            }
+        }
+        lifecycleOwner?.lifecycle?.addObserver(lifecycleObserver)
+        dialog.setOnDismissListener {
+            lifecycleOwner?.lifecycle?.removeObserver(lifecycleObserver)
+        }
+
+        dialog.setContentView(scroll)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
     }
 }

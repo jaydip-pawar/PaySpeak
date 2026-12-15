@@ -66,7 +66,7 @@ object CurrencyFormatter {
         labels: RelativeTimeLabels = RelativeTimeLabels()
     ): String {
         val diff = nowMs - timestampMs
-        if (diff in 0 until 60_000L) return labels.justNow
+        if (diff in -60_000L until 60_000L) return labels.justNow
         if (diff in 60_000L until 3_600_000L) {
             val mins = diff / 60_000L
             return runCatching { String.format(labels.locale, labels.minutesAgoFmt, mins) }
@@ -74,7 +74,10 @@ object CurrencyFormatter {
         }
 
         val todayStart = startOfTodayMillis(nowMs)
-        val yesterdayStart = todayStart - 86_400_000L
+        val yesterdayStart = Calendar.getInstance().apply {
+            timeInMillis = todayStart
+            add(Calendar.DAY_OF_YEAR, -1)
+        }.timeInMillis
         val timeFmt = SimpleDateFormat("h:mm a", labels.locale)
         return when {
             timestampMs >= todayStart -> runCatching {

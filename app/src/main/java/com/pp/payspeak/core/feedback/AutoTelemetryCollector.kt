@@ -2,7 +2,9 @@ package com.pp.payspeak.core.feedback
 
 import android.content.Context
 import com.pp.payspeak.BuildConfig
+import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.core.ml.OnnxPaymentNerEngine
+import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentEvent
@@ -32,11 +34,15 @@ private const val MAX_DAILY_AUTO_REPORTS = 5
 private const val MAX_PENDING_QUEUE_SIZE = 15
 
 /**
- * Privacy-safe, consent-gated background collector for two narrow ML retraining gaps:
+ * Privacy-safe, consent-gated background collector for three narrow ML retraining gaps:
  *   1. `AUTO_AMOUNT_NOT_FOUND:<reason>` — payment-looking Bank SMS or UPI app notification where
  *      extraction failed / amount could not be parsed (never WhatsApp chats, OTPs, promos, or vetoes).
  *   2. `AUTO_MISSING_BANK_APP` — detected payment where no app or recognized bank name could be
  *      resolved (e.g., new TPAP or unseen regional/co-op bank template).
+ *   3. `AUTO_LOW_CONFIDENCE_ONNX:<kind>` — active-learning trigger for borderline model decisions:
+ *      ONNX uncertain/low-confidence disagreed and rescued by fallback rules, borderline ONNX
+ *      acceptance (0.78–0.86), or borderline ONNX rejection (0.55–0.88) on a payment-looking
+ *      known bank SMS / catalogued UPI app alert (never WhatsApp, OTPs, or arbitrary unknown apps).
  *
  * All messages pass through [PrivacyScrubber.scrubForAutoTelemetry] BEFORE touching SQLite or
  * network (stripping names, exact amounts, balances, phones, accounts, OTPs, UTRs, dates, times,
@@ -84,12 +90,41 @@ class AutoTelemetryCollector(private val appContext: Context) {
         )
     }
 
+    suspend fun maybeCollectLowConfidenceOnnx(
+        rawText: String,
+        source: PaymentSource,
+        sourceIdentifier: String,
+        appHint: PaymentApp,
+        outcome: PaymentExtractionEngine.ExtractionOutcome
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (!com.pp.payspeak.core.ota.RemoteConfigManager.current().autoTelemetryEnabled) return@withContext false
+        if (!prefs.isImproveDetectionEnabled()) return@withContext false
+        val decision = evaluateLowConfidenceOnnx(
+            rawText = rawText,
+            source = source,
+            sourceIdentifier = sourceIdentifier,
+            appHint = appHint,
+            outcome = outcome
+        )
+        if (!decision.shouldCollect) return@withContext false
+
+        enqueueAutoReport(
+            rawText = rawText,
+            reportType = decision.reportType,
+            subReason = decision.subReason,
+            source = source.name,
+            sourceIdentifier = sourceIdentifier,
+            appName = appHint.name
+        )
+    }
+
     private suspend fun enqueueAutoReport(
         rawText: String,
         subReason: String,
         source: String,
         sourceIdentifier: String,
-        appName: String
+        appName: String,
+        reportType: String = "FALSE_NEGATIVE"
     ): Boolean {
         return runCatching {
             val scrubbed = PrivacyScrubber.scrubForAutoTelemetry(rawText)
@@ -111,7 +146,7 @@ class AutoTelemetryCollector(private val appContext: Context) {
 
             dao.insert(
                 PendingFeedbackReport(
-                    reportType = "FALSE_NEGATIVE",
+                    reportType = reportType,
                     subReason = subReason,
                     source = source,
                     sourceIdentifier = scrubbedSrcId,
@@ -192,6 +227,21 @@ class AutoTelemetryCollector(private val appContext: Context) {
             "skip_whatsapp_filter"
         )
 
+        internal data class LowConfidenceAutoDecision(
+            val shouldCollect: Boolean,
+            val reportType: String = "FALSE_NEGATIVE",
+            val subReason: String = ""
+        )
+
+        private const val BORDERLINE_ACCEPT_MIN_CONF = 0.78f
+        private const val BORDERLINE_ACCEPT_MAX_CONF = 0.86f
+        private const val BORDERLINE_REJECT_MIN_CONF = 0.55f
+        private const val BORDERLINE_REJECT_MAX_CONF = 0.88f
+
+        private val OTP_HARD_SKIP_RE = Regex(
+            """(?i)\b(?:otp|one[- ]time\s+password|verification\s+code|login\s+code|mpin|cvv|passcode)\b"""
+        )
+
         private val HARD_SKIP_TEXT_RE = Regex(
             """(?i)\b(?:otp|one[- ]time\s+password|verification\s+code|login\s+code|mpin|cvv|rummy|dream11|winzo|jackpot|scratch\s+card|loan\s+approved|pre-?approved|collect\s+request|statement\s+generated|bill\s+generated|bill\s+reminder|due\s+on|due\s+in|min(?:imum)?\s+(?:amt|amount)\s+due|please\s+pay\s+[^\n]{0,30}\s+using\s+(?:secure\s+)?link|complete\s+your\s+payment\s+[^\n]{0,30}\s+using\s+(?:secure\s+)?link|failed|declined|unsuccessful|pending|expired|cancelled|canceled|mandate|autopay|standing\s+instruction|complete\s+kyc|update\s+kyc|kyc|cashback|reward|voucher|refer\s+a\s+friend|referral|will\s+be\s+(?:debited|credited|deducted)|scheduled\s+(?:on|to\s+be)|daily\s+summary|weekly\s+summary|settlement)\b"""
         )
@@ -240,6 +290,81 @@ class AutoTelemetryCollector(private val appContext: Context) {
                     !isRecognizedBankSms(event.sourceIdentifier, event.rawText)
                 PaymentSource.UNKNOWN -> false
             }
+        }
+
+        internal fun evaluateLowConfidenceOnnx(
+            rawText: String,
+            source: PaymentSource,
+            sourceIdentifier: String,
+            appHint: PaymentApp,
+            outcome: PaymentExtractionEngine.ExtractionOutcome,
+            isCataloguedNotificationPackage: Boolean =
+                source == PaymentSource.NOTIFICATION &&
+                    AppCatalogRegistry.findPackageEntry(sourceIdentifier) != null
+        ): LowConfidenceAutoDecision {
+            if (rawText.isBlank()) return LowConfidenceAutoDecision(false)
+            // Strictly NEVER collect WhatsApp chats or OTP/security codes
+            if (appHint == PaymentApp.WHATSAPP) return LowConfidenceAutoDecision(false)
+            if (OTP_HARD_SKIP_RE.containsMatchIn(rawText)) return LowConfidenceAutoDecision(false)
+
+            when (source) {
+                PaymentSource.NOTIFICATION -> {
+                    // Only known UPI/banking apps (never arbitrary unknown/personal chat apps)
+                    if (appHint == PaymentApp.UNKNOWN) return LowConfidenceAutoDecision(false)
+                    if (appHint == PaymentApp.BANK_SMS && !isCataloguedNotificationPackage) {
+                        return LowConfidenceAutoDecision(false)
+                    }
+                }
+                PaymentSource.SMS -> Unit
+                PaymentSource.UNKNOWN -> return LowConfidenceAutoDecision(false)
+            }
+
+            // ONNX must have actively evaluated the message (skip disabled/unavailable or deterministic 1.0 vetoes)
+            if (outcome.onnxState == "DISABLED" || outcome.onnxState == "UNAVAILABLE") {
+                return LowConfidenceAutoDecision(false)
+            }
+            if (outcome.onnxConfidence >= 0.999f) {
+                return LowConfidenceAutoDecision(false)
+            }
+
+            // Trigger A: ONNX was uncertain or low-conf rejected, yet hardened fallback rules rescued a payment
+            if (outcome.event != null && outcome.reason.startsWith("rules_fallback_")) {
+                val tag = outcome.onnxState.lowercase(Locale.US).replace(Regex("[^a-z0-9_]"), "").take(24)
+                return LowConfidenceAutoDecision(
+                    shouldCollect = true,
+                    reportType = "FALSE_NEGATIVE",
+                    subReason = "AUTO_LOW_CONFIDENCE_ONNX:fallback_${tag.ifBlank { "uncertain" }}"
+                )
+            }
+
+            // Trigger B: ONNX accepted the alert right near the 0.78 decision boundary (0.78..0.86)
+            if (outcome.event != null &&
+                (outcome.reason == "onnx_ner_credit" || outcome.reason == "onnx_ner_debit") &&
+                outcome.onnxConfidence in BORDERLINE_ACCEPT_MIN_CONF..BORDERLINE_ACCEPT_MAX_CONF
+            ) {
+                return LowConfidenceAutoDecision(
+                    shouldCollect = true,
+                    reportType = "FALSE_POSITIVE",
+                    subReason = "AUTO_LOW_CONFIDENCE_ONNX:borderline_accept"
+                )
+            }
+
+            // Trigger C: ONNX rejected with borderline confidence (0.55..0.88) on a payment-looking bank/UPI alert
+            if (outcome.event == null &&
+                outcome.onnxState.startsWith("REJECTED_") &&
+                outcome.onnxConfidence in BORDERLINE_REJECT_MIN_CONF..BORDERLINE_REJECT_MAX_CONF &&
+                !HARD_SKIP_TEXT_RE.containsMatchIn(rawText) &&
+                PAYMENT_INTENT_SIGNAL_RE.containsMatchIn(rawText) &&
+                AMOUNT_OR_CURRENCY_SIGNAL_RE.containsMatchIn(rawText)
+            ) {
+                return LowConfidenceAutoDecision(
+                    shouldCollect = true,
+                    reportType = "FALSE_NEGATIVE",
+                    subReason = "AUTO_LOW_CONFIDENCE_ONNX:borderline_reject"
+                )
+            }
+
+            return LowConfidenceAutoDecision(false)
         }
 
         internal fun isRecognizedBankSms(sender: String, body: String): Boolean =

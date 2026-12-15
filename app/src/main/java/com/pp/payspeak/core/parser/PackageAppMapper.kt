@@ -27,6 +27,7 @@ object PackageAppMapper {
         "in.gokiwi.kiwitpap" to PaymentApp.KIWI,
         "indwin.c3.shareapp" to PaymentApp.SLICE,
         "com.tatadigital.tcp" to PaymentApp.TATA_NEU,
+        "com.mobikwik.business" to PaymentApp.MOBIKWIK,
         "com.mobikwik_new" to PaymentApp.MOBIKWIK,
         "com.freecharge.android" to PaymentApp.BANK_SMS,
         "com.myairtelapp" to PaymentApp.AIRTEL_THANKS,
@@ -42,8 +43,10 @@ object PackageAppMapper {
         "org.altruist.BajajExperia" to PaymentApp.BANK_SMS,      // Bajaj Finserv / Bajaj Pay
         "in.bajajfinservmarkets.app" to PaymentApp.BANK_SMS,     // Bajaj Markets
         "com.jio.myjio" to PaymentApp.BANK_SMS,                  // MyJio / JioPay
-        "com.jio.bapp" to PaymentApp.BANK_SMS,                   // JioPay Business
-        "com.jio.jfs" to PaymentApp.BANK_SMS,                    // JioFinance
+        "com.jiopay.business" to PaymentApp.BANK_SMS,            // JioPay Business (Play-verified)
+        "com.jio.bapp" to PaymentApp.BANK_SMS,                   // JioPay Business legacy
+        "in.jfs.jiofinance" to PaymentApp.BANK_SMS,              // JioFinance (Play-verified)
+        "com.jio.jfs" to PaymentApp.BANK_SMS,                    // JioFinance legacy
         "com.jio.jiomoney" to PaymentApp.BANK_SMS,               // JioMoney
         "com.samsung.android.spay" to PaymentApp.BANK_SMS,       // Samsung Wallet
         "com.flipkart.android" to PaymentApp.BANK_SMS,           // Flipkart UPI
@@ -81,6 +84,7 @@ object PackageAppMapper {
         "com.sbi.lotusintouch" to PaymentApp.SBI_PAY,
         "com.sbi.SBIFreedomPlus" to PaymentApp.SBI_PAY,
         "com.sbi.yono" to PaymentApp.SBI_PAY,
+        "com.hdfcbank.android.now" to PaymentApp.HDFC_BANK,      // New HDFC Bank App (Play-verified)
         "com.snapwork.hdfc" to PaymentApp.HDFC_BANK,
         "com.hdfcbank.payzapp" to PaymentApp.HDFC_BANK,
         "com.enstage.wibmo.hdfc" to PaymentApp.HDFC_BANK,
@@ -92,6 +96,7 @@ object PackageAppMapper {
         "com.icicibank.instabiz" to PaymentApp.ICICI_IMOBILE,
         "com.upi.axispay" to PaymentApp.AXIS_PAY,
         "com.axis.mobile" to PaymentApp.AXIS_PAY,
+        "com.kotak.bank.mobile" to PaymentApp.KOTAK_BANK,        // New Kotak Bank App (Play-verified)
         "com.msf.kbank.mobile" to PaymentApp.KOTAK_BANK,
         "com.kotak811mobilebankingapp.instantsavings" to PaymentApp.KOTAK_BANK,
         "com.olive.kotak.upi" to PaymentApp.KOTAK_BANK,

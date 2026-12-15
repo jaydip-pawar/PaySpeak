@@ -39,6 +39,7 @@
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/shopTeamScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -250,26 +251,29 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="14dp"
+                            android:baselineAligned="false"
                             android:orientation="horizontal">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnShareInviteWhatsApp"
                                 style="@style/Widget.PaySpeak.Button.Primary"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="match_parent"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:minHeight="44dp"
+                                android:minHeight="48dp"
+                                android:paddingHorizontal="10dp"
                                 android:text="@string/shop_invite_share_cta" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCopyInviteCode"
                                 style="@style/Widget.PaySpeak.Button.Tonal"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="match_parent"
                                 android:layout_marginStart="6dp"
                                 android:layout_weight="1"
-                                android:minHeight="44dp"
+                                android:minHeight="48dp"
+                                android:paddingHorizontal="10dp"
                                 android:text="@string/shop_invite_copy_cta" />
                         </LinearLayout>
                     </LinearLayout>

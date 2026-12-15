@@ -5,8 +5,8 @@
     android:background="@drawable/bg_widget_container"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="14dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp">
 
     <LinearLayout
         android:id="@+id/llWidgetInfo"
@@ -17,9 +17,9 @@
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginEnd="10dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="8dp"
             android:contentDescription="@string/app_name"
             android:src="@mipmap/ic_launcher_round" />
 
@@ -29,50 +29,57 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvWidgetTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/widget_today_label"
-                android:textColor="@color/md_theme_onSurfaceVariant"
-                android:textSize="11sp" />
-
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="bottom"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tvWidgetAmount"
+                    android:id="@+id/tvWidgetTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="₹0"
-                    android:textColor="@color/md_theme_onSurface"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/widget_today_label"
+                    android:textColor="@color/md_theme_onSurfaceVariant"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/tvWidgetCount"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/ps_credit_green"
-                    android:textSize="11sp"
+                    android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvWidgetAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="18sp"
+                android:autoSizeMinTextSize="12sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="₹0"
+                android:textColor="@color/md_theme_onSurface"
+                android:textSize="18sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/btnWidgetReplay"
-        android:layout_width="38dp"
-        android:layout_height="38dp"
-        android:layout_marginEnd="8dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="6dp"
         android:background="@drawable/bg_widget_voice_off"
         android:contentDescription="@string/widget_replay_cd"
         android:padding="9dp"
@@ -80,16 +87,39 @@
         android:src="@drawable/ic_history"
         android:tint="@color/md_theme_secondary" />
 
+    <!-- Dual pre-styled ON / OFF pills so Android Launcher always resolves Day/Night colors atomically -->
     <TextView
-        android:id="@+id/btnWidgetVoiceToggle"
+        android:id="@+id/btnWidgetVoiceOn"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
+        android:layout_height="wrap_content"
+        android:minHeight="40dp"
         android:background="@drawable/bg_widget_voice_on"
         android:contentDescription="@string/widget_voice_toggle_cd"
+        android:ellipsize="end"
         android:gravity="center"
-        android:paddingHorizontal="12dp"
-        android:text="@string/home_voice_on"
+        android:maxLines="1"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp"
+        android:text="@string/tile_voice_on"
         android:textColor="@color/md_theme_onSecondary"
         android:textSize="11.5sp"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/btnWidgetVoiceOff"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="40dp"
+        android:background="@drawable/bg_widget_voice_off"
+        android:contentDescription="@string/widget_voice_toggle_cd"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp"
+        android:text="@string/tile_voice_off"
+        android:textColor="@color/md_theme_onSurfaceVariant"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 </LinearLayout>

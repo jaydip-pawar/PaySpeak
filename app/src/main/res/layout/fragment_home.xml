@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/md_theme_background"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:background="@color/md_theme_background">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/md_theme_background"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
     <LinearLayout
         android:id="@+id/llHomeRoot"
@@ -22,6 +27,7 @@
 
         <!-- BLOCK 1: Clean Compact Active Soundbox Card + Master Voice Switch + Simple Inline Status Chips -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSoundboxStatus"
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,22 +55,30 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:clipChildren="false"
                         android:clipToPadding="false">
 
                         <View
+                            android:id="@+id/vPulseHalo"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:alpha="0.26"
+                            android:background="@drawable/bg_pulse_ripple" />
+
+                        <View
                             android:id="@+id/vPulseRipple"
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
                             android:layout_gravity="center"
                             android:background="@drawable/bg_pulse_ripple" />
 
                         <View
                             android:id="@+id/vPulseCore"
-                            android:layout_width="9dp"
-                            android:layout_height="9dp"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
                             android:layout_gravity="center"
                             android:background="@drawable/bg_ad_dot_done" />
                     </FrameLayout>
@@ -118,7 +132,8 @@
                             android:id="@+id/switchMasterVoice"
                             style="@style/Widget.PaySpeak.Switch"
                             android:layout_width="wrap_content"
-                            android:layout_height="32dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginStart="3dp"
                             android:checked="true"
                             android:contentDescription="@string/home_voice_toggle_cd" />
@@ -316,12 +331,14 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:orientation="horizontal">
 
                     <LinearLayout
                         android:id="@+id/btnQuickRepeatLast"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="match_parent"
+                        android:minHeight="42dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_search_pill"
@@ -329,7 +346,8 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="10dp">
+                        android:paddingHorizontal="9dp"
+                        android:paddingVertical="7dp">
 
                         <ImageView
                             android:layout_width="15dp"
@@ -345,16 +363,18 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:fontFamily="@font/inter_semibold"
-                            android:maxLines="1"
+                            android:gravity="center"
+                            android:maxLines="2"
                             android:text="@string/home_quick_repeat_last"
                             android:textColor="@color/md_theme_onSurface"
-                            android:textSize="12sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/btnQuickTodayTotal"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="match_parent"
+                        android:minHeight="42dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_search_pill"
@@ -362,7 +382,8 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="10dp">
+                        android:paddingHorizontal="9dp"
+                        android:paddingVertical="7dp">
 
                         <ImageView
                             android:layout_width="15dp"
@@ -378,16 +399,17 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:fontFamily="@font/inter_semibold"
-                            android:maxLines="1"
+                            android:gravity="center"
+                            android:maxLines="2"
                             android:text="@string/home_quick_today_total"
                             android:textColor="@color/md_theme_onSurface"
-                            android:textSize="12sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- BLOCK 2: Compact Free Time & 3-Dot Video Advertisement Top-Up Card (Zero Dark Shadows) -->
+        <!-- BLOCK 2: Free Time & Single-Ad Highlighted Activation Card (Collapses to Compact Row Once Active) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardFreePassSection"
             style="@style/Widget.PaySpeak.Card"
@@ -464,9 +486,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_pill_mint"
+                        android:ellipsize="end"
                         android:fontFamily="@font/inter_semibold"
+                        android:maxLines="1"
                         android:paddingHorizontal="9dp"
-                        android:paddingVertical="3dp"
+                        android:paddingVertical="4dp"
                         android:text="@string/pass_badge_active"
                         android:textColor="@color/md_theme_onSecondaryContainer"
                         android:textSize="10.5sp" />
@@ -513,13 +537,15 @@
 
                     <TextView
                         android:id="@+id/tvPassActiveHeroCountdown"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:fontFamily="@font/manrope_extrabold"
                         android:gravity="center"
+                        android:lineSpacingMultiplier="1.15"
+                        android:maxLines="2"
                         android:textColor="@color/md_theme_onSurface"
-                        android:textSize="28sp" />
+                        android:textSize="23sp" />
 
                     <TextView
                         android:id="@+id/tvPassActiveValidUntil"
@@ -582,9 +608,12 @@
                         android:id="@+id/btnCompactWatchAd"
                         style="@style/Widget.PaySpeak.Button.Tonal"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
+                        android:layout_height="wrap_content"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
+                        android:minHeight="44dp"
                         android:minWidth="0dp"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="12dp"
                         android:text="@string/pass_compact_btn_add"
                         android:textSize="12sp"
                         app:icon="@drawable/ic_play_arrow"
@@ -593,7 +622,7 @@
                         app:iconSize="15dp" />
                 </LinearLayout>
 
-                <!-- 3-Dot Free Recharge Body (Full view when Pass Needs Activation, Low, Grace, or Expired) -->
+                <!-- Single Highlighted Ad Activation Body (Shown when Pass Needs Activation, Low, Grace, or Expired) -->
                 <LinearLayout
                     android:id="@+id/llFreeAdTopUpBody"
                     android:layout_width="match_parent"
@@ -603,10 +632,11 @@
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
                     android:paddingHorizontal="16dp"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="14dp">
+                    android:paddingTop="14dp"
+                    android:paddingBottom="16dp">
 
-                    <!-- 3 Compact Balanced Progress Circles (1 - 2 - 3) -->
+                    <!--
+                    3-Dot Progress Stepper (Preserved commented out for future 3-ad mode when PassTimeManager.ADS_PER_TOPUP = 3)
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -663,39 +693,43 @@
                             android:textColor="@color/md_theme_onSurfaceVariant"
                             android:textSize="15sp" />
                     </LinearLayout>
+                    -->
 
                     <TextView
                         android:id="@+id/tvAdProgressHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:fontFamily="@font/inter_medium"
+                        android:fontFamily="@font/inter_semibold"
                         android:gravity="center"
                         android:lineSpacingMultiplier="1.3"
                         android:text="@string/pass_first_hint_0"
                         android:textColor="@color/md_theme_onSurface"
-                        android:textSize="13sp" />
+                        android:textSize="13.5sp" />
 
-                    <!-- Clean Google Blue Primary CTA Button -->
+                    <!-- Single Prominent Highlighted CTA Button (Collapses to small compact row once activated) -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnWatchAdTopUp"
                         style="@style/Widget.PaySpeak.Button.Primary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="13dp"
-                        android:minHeight="@dimen/button_height"
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/manrope_extrabold"
+                        android:minHeight="56dp"
                         android:text="@string/pass_cta_watch_first"
+                        android:textSize="15.5sp"
+                        app:cornerRadius="28dp"
+                        app:elevation="4dp"
                         app:icon="@drawable/ic_play_arrow"
                         app:iconGravity="textStart"
-                        app:iconPadding="6dp"
-                        app:iconSize="19dp"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
                         app:iconTint="@color/btn_primary_text_tint" />
 
                     <TextView
                         android:id="@+id/tvAdRepeatNote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="8dp"
                         android:gravity="center"
                         android:text="@string/pass_unlimited_note"
                         android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
@@ -773,4 +807,12 @@
         </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <!-- Non-interactive Popplet Fireworks Celebration Overlay (Fires when free days activate) -->
+    <com.pp.payspeak.ui.components.CelebrationFireworksView
+        android:id="@+id/fireworksOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

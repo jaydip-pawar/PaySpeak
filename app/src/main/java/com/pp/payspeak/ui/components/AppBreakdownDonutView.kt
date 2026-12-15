@@ -12,6 +12,7 @@ import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.pp.payspeak.R
+import kotlin.math.sqrt
 
 data class DonutSlice(
     val label: String,
@@ -23,7 +24,7 @@ data class DonutSlice(
 
 /**
  * Custom 60fps Canvas animated circular Donut Chart showing Payment App share with smooth
- * 0->360 degree sweep animation and centered KPI text.
+ * 0->360 degree sweep animation and centered KPI text fitted to exact circular chord widths.
  */
 class AppBreakdownDonutView @JvmOverloads constructor(
     context: Context,
@@ -122,26 +123,45 @@ class AppBreakdownDonutView @JvmOverloads constructor(
                 if (sliceSweep > 0.4f) {
                     strokePaint.color = slice.colorInt
                     canvas.drawArc(arcRect, startAngle, sliceSweep, false, strokePaint)
+                    startAngle += sliceSweep + gapDeg * sweepProgress
                 }
-                startAngle += sliceSweep + gapDeg * sweepProgress
             }
         }
 
-        // Center KPI text — dynamically shrink secondary label so long Indic words never touch the donut ring
-        val innerMaxWidth = ((size - strokeW * 2f) * 0.84f).coerceAtLeast(24f * density)
-        centerTitlePaint.textSize = 18f * density
-        val primaryW = centerTitlePaint.measureText(centerPrimary)
-        if (primaryW > innerMaxWidth) {
-            centerTitlePaint.textSize = (18f * density * (innerMaxWidth / primaryW)).coerceAtLeast(12f * density)
+        // Exact circular chord width inside the donut hole so Indic scripts never touch the colored arc
+        val innerRadius = ((size / 2f) - strokeW - 5f * density).coerceAtLeast(14f * density)
+        fun chordWidthAt(dyFromCenter: Float): Float {
+            val sq = (innerRadius * innerRadius - dyFromCenter * dyFromCenter).coerceAtLeast(0f)
+            return (2f * sqrt(sq) * 0.92f).coerceAtLeast(18f * density)
         }
-        canvas.drawText(centerPrimary, cx, cy - 1f * density, centerTitlePaint)
-        if (centerSecondary.isNotBlank()) {
-            centerSubPaint.textSize = 11f * density
-            val subW = centerSubPaint.measureText(centerSecondary)
-            if (subW > innerMaxWidth) {
-                centerSubPaint.textSize = (11f * density * (innerMaxWidth / subW)).coerceAtLeast(8f * density)
+
+        centerTitlePaint.textSize = 18f * density
+        if (centerSecondary.isBlank()) {
+            val maxW = chordWidthAt(0f)
+            val primaryW = centerTitlePaint.measureText(centerPrimary)
+            if (primaryW > maxW) {
+                centerTitlePaint.textSize = (18f * density * (maxW / primaryW)).coerceAtLeast(11f * density)
             }
-            canvas.drawText(centerSecondary, cx, cy + 15f * density, centerSubPaint)
+            val centeredY = cy - (centerTitlePaint.descent() + centerTitlePaint.ascent()) / 2f
+            canvas.drawText(centerPrimary, cx, centeredY, centerTitlePaint)
+        } else {
+            val primaryBaseline = cy - 1f * density
+            val primaryMaxW = chordWidthAt(kotlin.math.abs(primaryBaseline - cy + centerTitlePaint.ascent() * 0.5f))
+            val primaryW = centerTitlePaint.measureText(centerPrimary)
+            if (primaryW > primaryMaxW) {
+                centerTitlePaint.textSize = (18f * density * (primaryMaxW / primaryW)).coerceAtLeast(11f * density)
+            }
+            canvas.drawText(centerPrimary, cx, primaryBaseline, centerTitlePaint)
+
+            centerSubPaint.textSize = 11f * density
+            val subBaseline = cy + 14f * density
+            val subBottomOffset = (subBaseline + centerSubPaint.descent()) - cy
+            val subMaxW = chordWidthAt(subBottomOffset)
+            val subW = centerSubPaint.measureText(centerSecondary)
+            if (subW > subMaxW) {
+                centerSubPaint.textSize = (11f * density * (subMaxW / subW)).coerceAtLeast(7.5f * density)
+            }
+            canvas.drawText(centerSecondary, cx, subBaseline, centerSubPaint)
         }
     }
 }

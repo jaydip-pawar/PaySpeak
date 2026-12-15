@@ -5,9 +5,13 @@ import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.TransactionType
 import com.pp.payspeak.ui.components.BarChartBucket
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 enum class AnalyticsPeriod {
     TODAY,
@@ -174,8 +178,11 @@ object AnalyticsAggregator {
                 val dTotals = LongArray(7)
                 val cCounts = IntArray(7)
                 val dCounts = IntArray(7)
+                val zone = ZoneId.systemDefault()
+                val startLocalDate = Instant.ofEpochMilli(window.startMs).atZone(zone).toLocalDate()
                 for (p in items) {
-                    val dayIdx = ((p.timestamp - window.startMs) / 86_400_000L).toInt().coerceIn(0, 6)
+                    val itemLocalDate = Instant.ofEpochMilli(p.timestamp).atZone(zone).toLocalDate()
+                    val dayIdx = ChronoUnit.DAYS.between(startLocalDate, itemLocalDate).toInt().coerceIn(0, 6)
                     if (p.resolvedType() == TransactionType.DEBIT) {
                         dTotals[dayIdx] += p.amount; dCounts[dayIdx]++
                     } else {
@@ -228,7 +235,7 @@ object AnalyticsAggregator {
         val grouped = items.groupBy { normalizeAppBucket(it.appName) }
         return grouped.entries.map { (key, list) ->
             val sum = list.sumOf { it.amount }
-            val pct = ((sum * 100.0) / total).toInt().coerceIn(1, 100)
+            val pct = ((sum * 100.0) / total).roundToInt().coerceIn(1, 100)
             AppShareBreakdown(
                 appKey = key,
                 displayName = displayNameForBucket(key, bankSmsLabel),

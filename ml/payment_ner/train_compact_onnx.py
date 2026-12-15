@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Train PaySpeak ONNX NER v8: 100% MIT-licensed Joint Intent + BIO NER neural model in pure NumPy,
-export directly to ONNX (opset 17), quantize to INT8, and verify accuracy via onnxruntime.
+"""Train PaySpeak ONNX NER v10: 100% MIT-licensed Joint Intent + BIO NER neural model in pure NumPy,
+export directly to ONNX (opset 17), quantize to INT8, fit post-quantization temperature calibration,
+and verify accuracy via onnxruntime across held-out OOD benchmarks.
 
 Exact ONNX Graph Contract matching Android `OnnxPaymentNerEngine.kt`:
   Inputs:
@@ -10,23 +11,16 @@ Exact ONNX Graph Contract matching Android `OnnxPaymentNerEngine.kt`:
     - intent_logits  : float32 [batch, 5]       (GENUINE_CREDIT, DEBIT, COLLECT, OTP_INFO, SPAM)
     - ner_logits     : float32 [batch, seq, 9]  (O, B/I-AMOUNT, B/I-SENDER, B/I-APP, B/I-UTR)
 
-v7 Architecture Upgrades (fixing every Stage-1 Checker finding):
-  1. Exact Python <-> Kotlin Tokenizer Parity:
-     - Skips invisible Unicode Cf format marks (\u200E, \u200F, \u200B, \u200C, \u200D, \uFEFF) while
-       tracking exact character offsets in raw text (fixes WhatsApp LTR marks around phone numbers/amounts).
-     - Splits non-BMP emojis and punctuation/symbols at codepoint granularity so emojis never glue onto words.
-     - Raises max_len from 128 -> 192 so verbose 2-part Indian bank SMSes never truncate.
-  2. Unpolluted Structural Vocab (max_vocab=1800):
-     - Protects CORE_STRUCTURAL_WHITELIST (`upi`, `paytm`, `amazon`, `pnb`, `new`, `airtel`, `cr`, `dr`,
-       `dt`, `rtgs`, `imps`, `neft`, `otp`, `pin`, `settlement`, `cashback`, `note`, etc.) so entity_words
-       can never ban structural keywords!
-     - Includes full punctuation (`;—–=[]|\\$`), Marathi `ळ`, Devanagari `़०-९`, and all 7 Indic scripts
-       (Devanagari, Gujarati, Bengali, Kannada, Telugu).
-  3. Variance-Scaled Dilated Residual Conv1D + 2-Head Masked Attention Pooling (Replaces Raw MaxPool!):
-     - Eliminates single-token footer hijack (`Never share OTP/PIN`, `Note: electricity bill split`,
-       `Instant settlement completed`) by replacing unbounded raw max_pool with 2 learned softmax attention
-       heads + masked mean pooling (`glob = [mean_pool, attn_0, attn_1]`, 3*D = 384).
-     - Scales residual skips by 0.7071 for smooth, well-conditioned gradients across 4 dilated blocks (d=1,2,4,8).
+v10 Upgrades:
+  1. Expanded Class-Balanced Structural + Subword WordPiece Vocab (max_vocab=4000) with all 5 Indic digit
+     sets (Devanagari, Gujarati, Bengali, Kannada, Telugu) and frequent English/domain suffixes (`##ing`,
+     `##ed`, `##s`, `##back`, `##card`, etc.) — 100% parity with Kotlin `WordPieceTokenizer.kt`.
+  2. Per-Epoch Aligned OOV / Char-Shatter Dropout (12%) across all 5 intent classes (protecting amounts/
+     currency/digits) so unseen promo words never shortcut-trigger GENUINE_CREDIT.
+  3. Asymmetric Cost-Weighted Cross-Entropy Loss penalizing non-txn -> CREDIT/DEBIT false positives.
+  4. Post-Quantization Scalar Temperature Calibration (`Div(intent_logits_raw, c_temp)`) fitted directly on
+     INT8-quantized logits over template-disjoint `cal.jsonl`.
+  5. Integrated 11-suite held-out OOD evaluation (`eval_ood_benchmarks.py`) with realistic OOD quality gates.
 """
 
 from __future__ import annotations
@@ -87,7 +81,35 @@ CORE_STRUCTURAL_WHITELIST = {
     "मिळाले", "झाले", "कडून", "मळ्यात", "મળ્યા", "જમા", "পেয়েছেন", "জমা", "ಬಂದಿದೆ", "ಜಮಾ", "వచ్చాయి", "జమ",
     "bheje", "aapko", "ne", "mile", "mahanagar", "gsmcbl", "blockupi", "fwd", "complete", "completed",
     "virtual", "address", "mob", "bk", "fastag", "toll", "biller", "autodebit", "umrn", "dr", "cr",
+    # v10 promo / non-txn / multi-bank / Indic structural coverage
+    "discount", "voucher", "vouchers", "coupon", "coupons", "flight", "flights", "train", "movie", "movies",
+    "nfo", "ipo", "asba", "supercoins", "neucoins", "coins", "points", "grab", "deal", "deals", "borrow",
+    "save", "saving", "savings", "free", "flat", "off", "extra", "upto", "up", "redeem", "exclusive",
+    "limited", "hurry", "expires", "expiring", "expire", "expired", "congratulations", "congrats", "eligible",
+    "activate", "upgrade", "invite", "refer", "referral", "streak", "wishlist", "cart", "shop", "shopping",
+    "store", "ticket", "tickets", "insurance", "renew", "renewal", "cibil", "score", "report", "invest",
+    "investment", "mutual", "fund", "funds", "shares", "portfolio", "gold", "postpaid", "jumbo", "disbursal",
+    "collateral", "commission", "smartemi", "convert", "max", "trxn", "repayment", "bobcard", "amex",
+    "charged", "charge", "charges", "purchase", "purchased", "hsbc", "scb", "standard", "chartered", "dbs",
+    "karnataka", "pluxee", "cheque", "chq", "tds", "fee", "fees", "blocked", "circle", "sanctioned",
+    "enhanced", "internship", "job", "jobs", "ctc", "lpa", "sucessful", "credt", "used", "using", "made",
+    "today", "monthly", "yearly", "zero", "down", "percent", "starting", "start", "earn", "earned", "earning",
+    "assured", "chance", "worth", "waiting", "ready", "away", "clicks", "click", "mins", "seconds", "sec",
+    "instant", "personal", "business", "credit", "card", "debit", "lite", "supercash", "xtra", "insights",
+    "collection", "collected", "transactions", "order", "confirmed", "initiated", "delivery", "delivered",
+    "shipped", "pack", "plan", "data", "weekend", "festive", "season", "sale", "store", "code", "apply",
+    "tonight", "midnight", "tomorrow", "beneficiary", "towards", "ending", "end", "no", "number", "txns",
+    "लोन", "पर्सनल", "छूट", "ऑफर", "कैशबैक", "अर्ज", "मंजूर", "शुरू", "सुरू", "परतावा", "શિક્ષણ",
+    "લોન", "ડિસ્કાઉન્ટ", "ઓફર", "અરજી", "ખાતા", "ઉધાર", "બેલેન્સ", "शिल्लक", "लোন", "আবেদন",
+    "ಲೋನ್", "ಅರ್ಜಿ", "లోన్", "దరఖాస్తు",
 }
+
+COMMON_SUBWORD_SUFFIXES = [
+    "##ing", "##ed", "##s", "##es", "##er", "##ers", "##ly", "##tion", "##ation", "##ment",
+    "##al", "##able", "##ful", "##less", "##ness", "##ity", "##ive", "##ous", "##ary", "##ory",
+    "##back", "##pay", "##card", "##bank", "##coin", "##coins", "##loan", "##emi", "##upi", "##bill",
+    "##cash", "##free", "##off", "##sale", "##deal", "##shop", "##app", "##lite", "##now", "##day",
+]
 
 
 def is_ignored_format_char(ch: str) -> bool:
@@ -121,14 +143,17 @@ def basic_tokenize_with_spans(text: str) -> list[tuple[str, tuple[int, int]]]:
     return out
 
 
-def build_structural_vocab(train_rows: list[dict], max_vocab: int = 2500) -> dict[str, int]:
-    """Build an unpolluted structural WordPiece vocab excluding dynamic person names & arbitrary numbers
-    while ALWAYS preserving CORE_STRUCTURAL_WHITELIST and all 7 Indian scripts."""
+def build_structural_vocab(train_rows: list[dict], max_vocab: int = 4000) -> dict[str, int]:
+    """Build a class-balanced structural + subword WordPiece vocab excluding dynamic person names
+    while ALWAYS preserving CORE_STRUCTURAL_WHITELIST, frequent suffixes, and all 7 Indian scripts
+    including all 5 PaySpeak native Indic digit ranges."""
     entity_words: set[str] = set()
-    counts: Counter[str] = Counter()
+    class_counts: list[Counter[str]] = [Counter() for _ in range(len(INTENT_LABELS))]
+    total_counts: Counter[str] = Counter()
 
     for row in train_rows:
         text = row["text"]
+        intent = int(row.get("intent", 0))
         spans = row.get("spans", [])
         for tok, (s, e) in basic_tokenize_with_spans(text):
             low = tok.lower()
@@ -142,17 +167,18 @@ def build_structural_vocab(train_rows: list[dict], max_vocab: int = 2500) -> dic
                 entity_words.add(low)
                 continue
             if len(low) >= 2:
-                counts[low] += 1
+                class_counts[intent][low] += 1
+                total_counts[low] += 1
 
     vocab = {"[PAD]": 0, "[UNK]": 1, "[CLS]": 2, "[SEP]": 3}
 
-    # All ASCII digits/letters/punctuation + all 7 PaySpeak Indian script characters!
+    # All ASCII digits/letters/punctuation + all 7 PaySpeak Indian script characters + ALL 5 Indic digit sets!
     ascii_chars = "0123456789abcdefghijklmnopqrstuvwxyz₹.,;:/-@()*?!%+'\"&_#—–=[]|\\$"
     devanagari = "अआइईउऊएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलळवशषसहॉािीुूृेैोौ्ंँः़०१२३४५६७८९ॲ"
-    gujarati = "અઆઇઈઉઊએઐઓઔકખગઘચછજઝટઠડઢણતથદધનપફબભમયરલળવશષસહાિીુૂૃેૈોૌ્ંઃ"
-    bengali = "অআইঈউঊএঐওঔকখগঘচছজঝটঠডঢণতথদধনপফবভমযরলশষসহািীুূৃেৈোৌ্ংঃ\u09df\u09dc\u09dd\u09bc"
-    kannada = "ಅಆಇಈಉಊಎಏಐಒಓಔಕಖಗಘಚಛಜಝಟಠಡಢಣತಥದಧನಪಫಬಭಮಯರಲಳವಶಷಸಹಾಿೀುೂೃೆೇೈೊೋೌ್ಂ"
-    telugu = "అఆఇఈఉఊఎఏఐఒఓఔకఖగఘచఛజఝటఠడఢణతథదధనపఫబభమయరలళవశషసహాిీుూృెేైొోౌ్ం"
+    gujarati = "અઆઇઈઉઊએઐઓઔકખગઘચછજઝટઠડઢણતથદધનપફબભમયરલળવશષસહાિીુૂૃેૈોૌ્ંઃઁઍઑ૦૧૨૩૪૫૬૭૮૯"
+    bengali = "অআইঈউঊএঐওঔকখগঘচছজঝটঠডঢণতথদধনপফবভমযরলশষসহািীুূৃেৈোৌ্ংঃঁ০১২৩৪৫৬৭৮৯\u09df\u09dc\u09dd\u09bc"
+    kannada = "ಅಆಇಈಉಊಎಏಐಒಓಔಕಖಗಘಚಛಜಝಟಠಡಢಣತಥದಧನಪಫಬಭಮಯರಲಳವಶಷಸಹಾಿೀುೂೃೆೇೈೊೋೌ್ಂಃ೦೧೨೩೪೫೬೭೮೯"
+    telugu = "అఆఇఈఉఊఎఏఐఒఓఔకఖగఘచఛజఝటఠడఢణతథదధనపఫబభమయరలళవశషసహాిీుూృెేైొోౌ్ంః౦౧౨౩౪౫౬౭౮౯"
     tamil = "அஆஇஈஉஊஎஏஐஒஓஔகஙசஞடணதநனபமயரறலளழவஶஷஸஹாிீுூெேைொோௌ்"
 
     for ch in ascii_chars + devanagari + gujarati + bengali + kannada + telugu + tamil:
@@ -162,19 +188,47 @@ def build_structural_vocab(train_rows: list[dict], max_vocab: int = 2500) -> dic
         if sub not in vocab:
             vocab[sub] = len(vocab)
 
-    # Always reserve CORE_STRUCTURAL_WHITELIST words first!
+    # Always reserve frequent WordPiece suffixes & CORE_STRUCTURAL_WHITELIST first!
+    for suf in COMMON_SUBWORD_SUFFIXES:
+        if len(vocab) >= max_vocab:
+            break
+        if suf not in vocab:
+            vocab[suf] = len(vocab)
+
     for w in sorted(CORE_STRUCTURAL_WHITELIST):
         if len(vocab) >= max_vocab:
             break
         if w not in vocab:
             vocab[w] = len(vocab)
 
-    for word, freq in counts.most_common(max_vocab * 2):
+    # Class-balanced round-robin selection across all 5 intent classes (protects promo/OTP/collect vocab!)
+    ranked_per_cls = [
+        [w for w, f in c.most_common(max_vocab) if f >= 6 and w not in entity_words and w not in vocab]
+        for c in class_counts
+    ]
+    cursors = [0] * len(INTENT_LABELS)
+    # Round-robin giving slightly higher quota to promo/OTP/collect while keeping credit/debit rich
+    cls_cycle = [4, 3, 2, 0, 1, 4, 0, 1]
+    made_progress = True
+    while len(vocab) < max_vocab and made_progress:
+        made_progress = False
+        for c_idx in cls_cycle:
+            if len(vocab) >= max_vocab:
+                break
+            lst = ranked_per_cls[c_idx]
+            while cursors[c_idx] < len(lst):
+                w = lst[cursors[c_idx]]
+                cursors[c_idx] += 1
+                if w not in vocab:
+                    vocab[w] = len(vocab)
+                    made_progress = True
+                    break
+
+    # Backfill any remaining slots by global frequency
+    for word, freq in total_counts.most_common(max_vocab * 2):
         if len(vocab) >= max_vocab:
             break
-        if freq < 8:
-            continue
-        if word in entity_words:
+        if freq < 6 or word in entity_words:
             continue
         if word not in vocab:
             vocab[word] = len(vocab)
@@ -231,21 +285,128 @@ def wordpiece_tokenize(text: str, vocab: dict[str, int], max_len: int = MAX_SEQ_
     return ids, spans
 
 
-def encode_dataset(rows: list[dict], vocab: dict[str, int], max_len: int = MAX_SEQ_LEN):
+PROTECTED_SHATTER_WORDS = {"₹", "rs", "inr", "rupees", "rupee"}
+
+
+def _wordpiece_tokenize_with_dropout(
+    text: str,
+    vocab: dict[str, int],
+    max_len: int = MAX_SEQ_LEN,
+    oov_shatter_prob: float = 0.0,
+    amount_spans: list[tuple[int, int]] | None = None,
+    rng: np.random.Generator | None = None,
+) -> tuple[list[int], list[tuple[int, int]]]:
+    """Tokenize with optional aligned OOV char-shatter dropout during training.
+    Protects currency symbols, digits, and AMOUNT spans so numeric extraction stays sharp while
+    breaking the v9 shortcut that treated any char-shattered OOV word as a dynamic sender name."""
+    if oov_shatter_prob <= 0.0 or rng is None:
+        return wordpiece_tokenize(text, vocab, max_len=max_len)
+
+    cls_id, sep_id, unk_id = vocab["[CLS]"], vocab["[SEP]"], vocab["[UNK]"]
+    ids = [cls_id]
+    spans: list[tuple[int, int]] = [(-1, -1)]
+    amt_spans = amount_spans or []
+
+    for raw_word, (base_s, base_e) in basic_tokenize_with_spans(text):
+        word = raw_word.lower()
+        if len(word) > 64:
+            if len(ids) < max_len - 1:
+                ids.append(unk_id)
+                spans.append((base_s, base_e))
+            continue
+
+        len_changed = len(word) != len(raw_word)
+        in_amt = any(base_s >= a_s and base_e <= a_e for a_s, a_e in amt_spans)
+        can_shatter = (
+            len(word) >= 3
+            and word not in PROTECTED_SHATTER_WORDS
+            and not in_amt
+            and not any(ch.isdigit() for ch in word)
+            and not is_punct_or_symbol(word[0])
+        )
+        force_char = can_shatter and float(rng.random()) < oov_shatter_prob
+
+        sub_out: list[tuple[int, tuple[int, int]]] = []
+        if force_char:
+            is_bad = False
+            for idx_c, ch in enumerate(word):
+                tok = f"##{ch}" if idx_c > 0 else ch
+                tid = vocab.get(tok)
+                if tid is None:
+                    is_bad = True
+                    break
+                sp = (base_s, base_e) if len_changed else (base_s + idx_c, base_s + idx_c + 1)
+                sub_out.append((tid, sp))
+            if is_bad:
+                sub_out = [(unk_id, (base_s, base_e))]
+        else:
+            start = 0
+            is_bad = False
+            while start < len(word):
+                end = len(word)
+                matched = None
+                while start < end:
+                    sub = f"##{word[start:end]}" if start > 0 else word[start:end]
+                    if sub in vocab:
+                        matched = vocab[sub]
+                        break
+                    end -= 1
+                if matched is None:
+                    is_bad = True
+                    break
+                sp = (base_s, base_e) if len_changed else (base_s + start, base_s + end)
+                sub_out.append((matched, sp))
+                start = end
+            if is_bad:
+                sub_out = [(unk_id, (base_s, base_e))]
+
+        for sid, sp in sub_out:
+            if len(ids) >= max_len - 1:
+                break
+            ids.append(sid)
+            spans.append(sp)
+        if len(ids) >= max_len - 1:
+            break
+
+    ids.append(sep_id)
+    spans.append((-1, -1))
+    return ids, spans
+
+
+def encode_dataset(
+    rows: list[dict],
+    vocab: dict[str, int],
+    max_len: int = MAX_SEQ_LEN,
+    oov_shatter_prob: float = 0.0,
+    rng: np.random.Generator | None = None,
+    keep_text: bool = False,
+):
     encoded = []
     for row in rows:
-        ids, spans = wordpiece_tokenize(row["text"], vocab, max_len=max_len)
+        row_spans = row.get("spans", [])
+        amt_spans = [(sp["start"], sp["end"]) for sp in row_spans if sp.get("label") == "AMOUNT"]
+        ids, spans = _wordpiece_tokenize_with_dropout(
+            row["text"],
+            vocab,
+            max_len=max_len,
+            oov_shatter_prob=oov_shatter_prob,
+            amount_spans=amt_spans,
+            rng=rng,
+        )
         ner_tags = [0] * len(ids)
         for ti, (s, e) in enumerate(spans):
             if s < 0:
                 ner_tags[ti] = -100
                 continue
-            for sp in row.get("spans", []):
+            for sp in row_spans:
                 if s >= sp["start"] and e <= sp["end"]:
                     prefix = "B-" if s == sp["start"] else "I-"
                     ner_tags[ti] = NER_TO_ID[f"{prefix}{sp['label']}"]
                     break
-        encoded.append((ids, row["intent"], ner_tags, spans, row["text"]))
+        if keep_text:
+            encoded.append((ids, row["intent"], ner_tags, spans, row["text"]))
+        else:
+            encoded.append((ids, row["intent"], ner_tags, None, None))
     return encoded
 
 
@@ -294,9 +455,15 @@ def conv1d_dilated_backward(
     return dx_pad[:, pad : pad + T, :], dW, db
 
 
-def softmax_ce(logits: np.ndarray, targets: np.ndarray, ignore_index: int = -100, label_smooth: float = 0.0):
+def softmax_ce(
+    logits: np.ndarray,
+    targets: np.ndarray,
+    ignore_index: int = -100,
+    label_smooth: float = 0.0,
+    class_weights: np.ndarray | None = None,
+    asymmetric_fp_boost: float = 0.0,
+):
     valid = targets != ignore_index
-    n_valid = max(1, int(valid.sum()))
     shifted = logits - logits.max(axis=-1, keepdims=True)
     exp_l = np.exp(shifted)
     probs = exp_l / exp_l.sum(axis=-1, keepdims=True)
@@ -307,15 +474,31 @@ def softmax_ce(logits: np.ndarray, targets: np.ndarray, ignore_index: int = -100
     if valid.any():
         v_probs = probs[valid]
         v_targets = targets[valid]
+        sample_w = np.ones(len(v_targets), dtype=np.float32)
+        if class_weights is not None:
+            sample_w = class_weights[v_targets].astype(np.float32)
+        if asymmetric_fp_boost > 0.0 and n_cls == len(INTENT_LABELS):
+            # Penalize non-transaction samples (COLLECT=2, OTP=3, SPAM=4) that leak >0.12 mass onto CREDIT/DEBIT
+            non_txn = v_targets >= 2
+            txn_mass = v_probs[:, 0] + v_probs[:, 1]
+            fp_leak = non_txn & (txn_mass > 0.12)
+            if fp_leak.any():
+                sample_w = sample_w.copy()
+                sample_w[fp_leak] *= (1.0 + asymmetric_fp_boost * np.clip(txn_mass[fp_leak], 0.12, 1.0))
+        w_sum = float(max(1e-6, sample_w.sum()))
+
         if label_smooth > 0.0:
             one_hot = np.full_like(v_probs, label_smooth / n_cls)
             one_hot[np.arange(len(v_targets)), v_targets] += 1.0 - label_smooth
-            loss = float(-(one_hot * np.log(np.clip(v_probs, 1e-9, 1.0))).sum(axis=-1).mean())
-            dlogits[valid] = (v_probs - one_hot) / n_valid
+            per_loss = -(one_hot * np.log(np.clip(v_probs, 1e-9, 1.0))).sum(axis=-1)
+            loss = float((per_loss * sample_w).sum() / w_sum)
+            dlogits[valid] = (v_probs - one_hot) * (sample_w[:, None] / w_sum)
         else:
-            loss = float(-np.log(np.clip(v_probs[np.arange(len(v_targets)), v_targets], 1e-9, 1.0)).mean())
-            v_probs[np.arange(len(v_targets)), v_targets] -= 1.0
-            dlogits[valid] = v_probs / n_valid
+            per_loss = -np.log(np.clip(v_probs[np.arange(len(v_targets)), v_targets], 1e-9, 1.0))
+            loss = float((per_loss * sample_w).sum() / w_sum)
+            grad = v_probs.copy()
+            grad[np.arange(len(v_targets)), v_targets] -= 1.0
+            dlogits[valid] = grad * (sample_w[:, None] / w_sum)
     return loss, dlogits
 
 
@@ -500,8 +683,8 @@ class AttentionDilatedJointModel:
             v_hat = self.v[k] / (1.0 - beta2 ** self.step_num)
             self.params[k] -= lr * (m_hat / (np.sqrt(v_hat) + eps) + wd * self.params[k])
 
-    def export_onnx(self, path: Path) -> None:
-        """Build opset 17 ONNX graph (100% onnxruntime-android compatible)."""
+    def export_onnx(self, path: Path, temperature: float = 1.0) -> None:
+        """Build opset 17 ONNX graph (100% onnxruntime-android compatible) with embedded intent temperature scaling."""
         p = self.params
         inits = [
             helper.make_tensor(name, TensorProto.FLOAT, arr.shape, arr.flatten().tolist())
@@ -512,6 +695,7 @@ class AttentionDilatedJointModel:
             helper.make_tensor("c_one_f", TensorProto.FLOAT, [1], [1.0]),
             helper.make_tensor("c_res_scale", TensorProto.FLOAT, [1], [float(RES_SCALE)]),
             helper.make_tensor("c_neginf_f", TensorProto.FLOAT, [1], [-1e4]),
+            helper.make_tensor("c_temp", TensorProto.FLOAT, [1], [float(temperature)]),
             helper.make_tensor("axes_1", TensorProto.INT64, [1], [1]),
             helper.make_tensor("axes_2", TensorProto.INT64, [1], [2]),
             helper.make_tensor("split_1_1", TensorProto.INT64, [2], [1, 1]),
@@ -570,12 +754,13 @@ class AttentionDilatedJointModel:
             helper.make_node("Mul", ["h4", "att_p1"], ["w_h4_1"]),
             helper.make_node("ReduceSum", ["w_h4_1", "axes_1"], ["attn_pool_1"], keepdims=0),
             helper.make_node("Concat", ["mean_pool", "attn_pool_0", "attn_pool_1"], ["glob"], axis=-1),
-            # Intent head
+            # Intent head with post-quantization scalar temperature scaling
             helper.make_node("MatMul", ["glob", "int_w1"], ["int_mm1"]),
             helper.make_node("Add", ["int_mm1", "int_b1"], ["int_pre"]),
             helper.make_node("Relu", ["int_pre"], ["int_h"]),
             helper.make_node("MatMul", ["int_h", "int_w2"], ["int_mm2"]),
-            helper.make_node("Add", ["int_mm2", "int_b2"], ["intent_logits"]),
+            helper.make_node("Add", ["int_mm2", "int_b2"], ["intent_logits_raw"]),
+            helper.make_node("Div", ["intent_logits_raw", "c_temp"], ["intent_logits"]),
             # NER head
             helper.make_node("Unsqueeze", ["glob", "axes_1"], ["glob_3d"]),
             helper.make_node("Concat", ["h4", "h4", "h4"], ["h4_3d"], axis=-1),
@@ -591,7 +776,7 @@ class AttentionDilatedJointModel:
 
         graph = helper.make_graph(
             nodes,
-            "PaySpeakDilatedConvAttnJointNerV9",
+            "PaySpeakDilatedConvAttnJointNerV11",
             inputs=[
                 helper.make_tensor_value_info("input_ids", TensorProto.INT64, ["batch", "seq"]),
                 helper.make_tensor_value_info("attention_mask", TensorProto.INT64, ["batch", "seq"]),
@@ -632,8 +817,77 @@ def extract_first_span(raw_text: str, spans: list[tuple[int, int]], tag_ids: lis
     return raw_text[s_start:s_end].strip() if s_start >= 0 else None
 
 
-def normalize_devanagari_digits(s: str) -> str:
-    return s.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+INDIC_DIGIT_TRANS = str.maketrans(
+    "०१२३४५६७८९૦૧૨૩૪૫૬૭૮૯০১২৩৪৫৬৭৮৯೦೧೨೩೪೫೬೭೮೯౦౧౨౩౪౫౬౭౮౯",
+    "0123456789" * 5,
+)
+
+
+def normalize_indic_digits(s: str) -> str:
+    return s.translate(INDIC_DIGIT_TRANS)
+
+
+def _collect_intent_logits(onnx_path: Path, encoded_rows, eval_bs: int = 128) -> tuple[np.ndarray, np.ndarray]:
+    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    all_logits = []
+    all_targets = []
+    for start in range(0, len(encoded_rows), eval_bs):
+        chunk = encoded_rows[start : start + eval_bs]
+        max_t = max(len(x[0]) for x in chunk)
+        bsz = len(chunk)
+        inp_ids = np.zeros((bsz, max_t), dtype=np.int64)
+        mask = np.zeros((bsz, max_t), dtype=np.int64)
+        for b, (ids, intent, _, _, _) in enumerate(chunk):
+            inp_ids[b, : len(ids)] = ids
+            mask[b, : len(ids)] = 1
+            all_targets.append(int(intent))
+        il = sess.run(["intent_logits"], {"input_ids": inp_ids, "attention_mask": mask})[0]
+        all_logits.append(il)
+    return np.concatenate(all_logits, axis=0), np.array(all_targets, dtype=np.int64)
+
+
+def compute_nll_and_ece(logits: np.ndarray, targets: np.ndarray, temperature: float = 1.0, n_bins: int = 15) -> tuple[float, float]:
+    scaled = logits / float(temperature)
+    shifted = scaled - scaled.max(axis=-1, keepdims=True)
+    probs = np.exp(shifted)
+    probs /= probs.sum(axis=-1, keepdims=True)
+    nll = float(-np.log(np.clip(probs[np.arange(len(targets)), targets], 1e-9, 1.0)).mean())
+    confs = probs.max(axis=-1)
+    preds = probs.argmax(axis=-1)
+    correct = (preds == targets).astype(np.float64)
+    ece = 0.0
+    n = max(1, len(targets))
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        in_bin = (confs > lo) & (confs <= hi) if lo > 0.0 else (confs >= lo) & (confs <= hi)
+        cnt = int(in_bin.sum())
+        if cnt > 0:
+            ece += (cnt / n) * abs(float(correct[in_bin].mean()) - float(confs[in_bin].mean()))
+    return nll, float(ece)
+
+
+def fit_int8_temperature(int8_onnx: Path, cal_enc) -> tuple[float, float, float]:
+    """Fit post-quantization scalar temperature T in [0.5, 5.0] directly on INT8-quantized logits."""
+    logits, targets = _collect_intent_logits(int8_onnx, cal_enc)
+    raw_nll, raw_ece = compute_nll_and_ece(logits, targets, temperature=1.0)
+    grid = np.linspace(0.5, 5.0, 91)
+    best_t = 1.0
+    best_nll = float("inf")
+    for t in grid:
+        nll, _ = compute_nll_and_ece(logits, targets, temperature=float(t))
+        if nll < best_nll:
+            best_nll = nll
+            best_t = float(t)
+    # Fine refinement around best_t
+    lo, hi = max(0.5, best_t - 0.1), min(5.0, best_t + 0.1)
+    for t in np.linspace(lo, hi, 41):
+        nll, _ = compute_nll_and_ece(logits, targets, temperature=float(t))
+        if nll < best_nll:
+            best_nll = nll
+            best_t = float(t)
+    cal_nll, cal_ece = compute_nll_and_ece(logits, targets, temperature=best_t)
+    print(f"[Calibration on {len(targets)} cal samples] raw NLL={raw_nll:.4f} ECE={raw_ece:.4f} -> T={best_t:.3f} cal NLL={cal_nll:.4f} ECE={cal_ece:.4f}")
+    return round(best_t, 4), cal_nll, cal_ece
 
 
 def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows: list[dict]):
@@ -681,8 +935,18 @@ def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows
                     if int(ptags[j]) == tt:
                         ner_correct += 1
 
+    # Compute macro-F1 across all 5 intent classes
+    f1s = []
+    for c in range(len(INTENT_LABELS)):
+        tp = conf_mat[c][c]
+        fp = sum(conf_mat[r][c] for r in range(len(INTENT_LABELS)) if r != c)
+        fn = sum(conf_mat[c][k] for k in range(len(INTENT_LABELS)) if k != c)
+        denom = 2 * tp + fp + fn
+        f1s.append((2.0 * tp / denom) if denom > 0 else 1.0)
+    val_macro_f1 = 100.0 * sum(f1s) / len(f1s)
+
     print(f"\n[ONNX Eval on {len(val_encoded)} val samples]")
-    print(f"  Intent Accuracy : {intent_correct}/{len(val_encoded)} ({100.0 * intent_correct / len(val_encoded):.2f}%)")
+    print(f"  Intent Accuracy : {intent_correct}/{len(val_encoded)} ({100.0 * intent_correct / len(val_encoded):.2f}%) | Macro-F1: {val_macro_f1:.2f}%")
     print(f"  Credit FP / FN  : FP={credit_fp} | FN={credit_fn}")
     print(f"  Debit  FP / FN  : FP={debit_fp} | FN={debit_fn}")
     print(f"  BIO Token Acc   : {ner_correct}/{ner_total} ({100.0 * ner_correct / max(1, ner_total):.2f}%)")
@@ -709,7 +973,7 @@ def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows
         snd_span = extract_first_span(row["text"], spans, pred_tags, 3, 4)
         passed = pred_intent == row["intent"]
         if passed and row["intent"] in (0, 1) and "expected_amount" in row:
-            cleaned = re.sub(r"(?i)rs\.?|inr\.?|₹|/-|[,\s\u00A0]", "", normalize_devanagari_digits(amt_span or ""))
+            cleaned = re.sub(r"(?i)rs\.?|inr\.?|₹|/-|[,\s\u00A0]", "", normalize_indic_digits(amt_span or ""))
             try:
                 paise = round(float(cleaned) * 100)
                 passed = paise == row["expected_amount"]
@@ -728,6 +992,7 @@ def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows
         "val_total": len(val_encoded),
         "val_correct": intent_correct,
         "val_accuracy_pct": round(100.0 * intent_correct / max(1, len(val_encoded)), 3),
+        "val_macro_f1_pct": round(val_macro_f1, 3),
         "false_positives": credit_fp,
         "false_negatives": credit_fn,
         "debit_false_positives": debit_fp,
@@ -736,6 +1001,15 @@ def evaluate_onnx(onnx_path: Path, vocab: dict[str, int], val_encoded, hard_rows
         "hard_passed": hard_ok,
         "hard_total": len(hard_rows),
     }
+
+
+def _load_jsonl(path: Path) -> list[dict]:
+    rows = []
+    with path.open(encoding="utf-8") as fh:
+        for ln in fh:
+            if ln.strip():
+                rows.append(json.loads(ln))
+    return rows
 
 
 def main() -> None:
@@ -747,29 +1021,51 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=3e-3)
     parser.add_argument("--dim", type=int, default=128)
     parser.add_argument("--hidden", type=int, default=128)
-    parser.add_argument("--version", type=str, default="v9")
+    parser.add_argument("--max-vocab", type=int, default=4000)
+    parser.add_argument("--oov-shatter-prob", type=float, default=0.12)
+    parser.add_argument("--num-views", type=int, default=4)
+    parser.add_argument("--version", type=str, default="v11")
     args = parser.parse_args()
 
-    train_rows = [json.loads(l) for l in (args.data_dir / "train.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    val_rows = [json.loads(l) for l in (args.data_dir / "val.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    hard_rows = [json.loads(l) for l in (args.data_dir / "hard_test.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    train_rows = _load_jsonl(args.data_dir / "train.jsonl")
+    val_rows = _load_jsonl(args.data_dir / "val.jsonl")
+    cal_path = args.data_dir / "cal.jsonl"
+    cal_rows = _load_jsonl(cal_path) if cal_path.is_file() else val_rows
+    hard_rows = _load_jsonl(args.data_dir / "hard_test.jsonl")
 
-    vocab = build_structural_vocab(train_rows, max_vocab=2500)
-    print(f"Built Structural MIT WordPiece vocab: {len(vocab)} tokens (protected whitelist={len(CORE_STRUCTURAL_WHITELIST)}, max_len={MAX_SEQ_LEN})")
-    # Sanity check previously banned tokens!
-    for w in ("upi", "paytm", "amazon", "pnb", "new", "airtel", "cr", "dr", "otp"):
+    vocab = build_structural_vocab(train_rows, max_vocab=args.max_vocab)
+    print(f"Built Class-Balanced Structural+Subword MIT WordPiece vocab: {len(vocab)} tokens (whitelist={len(CORE_STRUCTURAL_WHITELIST)}, max_len={MAX_SEQ_LEN})")
+    for w in ("upi", "paytm", "amazon", "pnb", "new", "airtel", "cr", "dr", "otp", "discount", "loan", "voucher", "##ing"):
         assert w in vocab, f"Structural token missing from vocab: {w}"
 
-    train_enc = encode_dataset(train_rows, vocab)
-    val_enc = encode_dataset(val_rows, vocab)
+    enc_t0 = time.perf_counter()
+    # Pre-encode clean view 0 + (num_views - 1) aligned OOV char-shatter views rotated across epochs
+    train_views = [encode_dataset(train_rows, vocab, oov_shatter_prob=0.0)]
+    for v_idx in range(1, max(2, args.num_views)):
+        view_rng = np.random.default_rng(100 + v_idx)
+        train_views.append(
+            encode_dataset(train_rows, vocab, oov_shatter_prob=args.oov_shatter_prob, rng=view_rng)
+        )
+    val_enc = encode_dataset(val_rows, vocab, oov_shatter_prob=0.0)
+    cal_enc = encode_dataset(cal_rows, vocab, oov_shatter_prob=0.0)
+    print(f"Encoded {len(train_rows)} train x {len(train_views)} aligned OOV views + {len(val_enc)} val + {len(cal_enc)} cal in {time.perf_counter() - enc_t0:.1f}s", flush=True)
 
     model = AttentionDilatedJointModel(vocab_size=len(vocab), dim=args.dim, hidden=args.hidden, seed=42)
     rng = np.random.default_rng(42)
+    # Asymmetric class weights favoring non-transaction rejection (CR, DR, COL, OTP, SPAM)
+    intent_class_weights = np.array([1.0, 1.0, 1.8, 1.8, 2.2], dtype=np.float32)
 
-    lengths_arr = np.array([len(x[0]) for x in train_enc], dtype=np.int32)
     t_start = time.perf_counter()
     for epoch in range(1, args.epochs + 1):
-        # Length-bucketed mini-batches with stochastic jitter + shuffled batch order (3x faster, zero bias!)
+        # Rotate aligned OOV char-shatter views; use clean view on final 2 fine-tuning epochs
+        if epoch >= args.epochs - 1:
+            train_enc = train_views[0]
+            shatter_tag = "clean"
+        else:
+            v_idx = (epoch - 1) % (len(train_views) - 1) + 1
+            train_enc = train_views[v_idx]
+            shatter_tag = f"shatter_v{v_idx}"
+        lengths_arr = np.array([len(x[0]) for x in train_enc], dtype=np.int32)
         jitter = rng.integers(0, 6, size=len(train_enc))
         order = np.argsort(lengths_arr + jitter, kind="mergesort")
         batches = [order[start : start + args.batch_size] for start in range(0, len(train_enc), args.batch_size)]
@@ -782,19 +1078,35 @@ def main() -> None:
             batch_items = [train_enc[int(i)] for i in batch_idx]
             ids, mask, intents, ner_tags = make_batch(batch_items)
             il, nl, cache = model.forward(ids, mask, rng=rng, dropout=0.10)
-            l_int, d_int = softmax_ce(il, intents, label_smooth=0.02)
+            l_int, d_int = softmax_ce(
+                il,
+                intents,
+                label_smooth=0.02,
+                class_weights=intent_class_weights,
+                asymmetric_fp_boost=1.5,
+            )
             l_ner, d_ner = softmax_ce(nl.reshape(-1, len(NER_LABELS)), ner_tags.reshape(-1), label_smooth=0.01)
             d_ner = d_ner.reshape(nl.shape)
             model.backward_and_step(cache, d_int, d_ner * 2.0, lr=lr)
             loss_sum += l_int + 2.0 * l_ner
             steps += 1
-        print(f"Epoch {epoch:2d}/{args.epochs} lr={lr:.5f} loss={loss_sum / max(1, steps):.4f} elapsed={time.perf_counter() - t_start:.1f}s", flush=True)
+        print(f"Epoch {epoch:2d}/{args.epochs} [{shatter_tag:10s}] lr={lr:.5f} loss={loss_sum / max(1, steps):.4f} elapsed={time.perf_counter() - t_start:.1f}s", flush=True)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     fp32_onnx = args.out_dir / "payment_ner.fp32.onnx"
     int8_onnx = args.out_dir / "payment_ner.int8.onnx"
-    model.export_onnx(fp32_onnx)
+
+    # Pass 1: Export & quantize uncalibrated (T=1.0), then fit scalar T directly on INT8 logits over cal.jsonl!
+    model.export_onnx(fp32_onnx, temperature=1.0)
     quantize_dynamic(str(fp32_onnx), str(int8_onnx), weight_type=QuantType.QInt8)
+    best_temp, _, _ = fit_int8_temperature(int8_onnx, cal_enc)
+
+    # Pass 2: Re-export & re-quantize final INT8 ONNX with embedded Div(intent_logits_raw, c_temp)
+    model.export_onnx(fp32_onnx, temperature=best_temp)
+    quantize_dynamic(str(fp32_onnx), str(int8_onnx), weight_type=QuantType.QInt8)
+    final_cal_logits, final_cal_targets = _collect_intent_logits(int8_onnx, cal_enc)
+    final_cal_nll, final_cal_ece = compute_nll_and_ece(final_cal_logits, final_cal_targets, temperature=1.0)
+    print(f"[Final Calibrated INT8 Check] T={best_temp:.4f} -> final INT8 cal NLL={final_cal_nll:.4f}, ECE={final_cal_ece:.4f}")
 
     id_to_tok = [None] * len(vocab)
     for tok, idx in vocab.items():
@@ -806,12 +1118,14 @@ def main() -> None:
     labels_path.write_text(
         json.dumps(
             {
-                "architecture": "PaySpeakDilatedConvAttnJointNerV9",
+                "architecture": f"PaySpeakDilatedConvAttnJointNer{args.version.upper()}",
                 "license": "MIT",
                 "max_seq_len": MAX_SEQ_LEN,
                 "intents": INTENT_LABELS,
                 "ner_tags": NER_LABELS,
                 "vocab_size": len(vocab),
+                "temperature": best_temp,
+                "cal_ece": round(final_cal_ece, 5),
             },
             indent=2,
         ),
@@ -822,6 +1136,14 @@ def main() -> None:
     print(f"Exported INT8 ONNX: {int8_onnx.stat().st_size / 1024:.1f} KB")
     metrics = evaluate_onnx(int8_onnx, vocab, val_enc, hard_rows)
 
+    # Evaluate ALL held-out OOD benchmarks
+    ood_results = {}
+    try:
+        from eval_ood_benchmarks import evaluate_all_ood
+        ood_results = evaluate_all_ood(int8_onnx, vocab_path, verbose=True)
+    except Exception as exc:
+        print(f"[WARN] OOD benchmark runner failed: {exc}")
+
     zip_path = args.out_dir / "ner_payment_intent_v1.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.write(int8_onnx, arcname="payment_ner.int8.onnx")
@@ -829,28 +1151,40 @@ def main() -> None:
         zf.write(labels_path, arcname="labels.json")
     fp32_onnx.unlink(missing_ok=True)
     digest = sha256_file(zip_path)
+
+    base50_fpr = ood_results.get("baseline_50_promos", {}).get("fpr_pct", 100.0)
+    ext50_fpr = ood_results.get("extended_50_promos", {}).get("fpr_pct", 100.0)
+    mb50_acc = ood_results.get("multibank_50_txns", {}).get("accuracy_pct", 0.0)
+    zip_kb = round(zip_path.stat().st_size / 1024.0, 1)
+
     quality_gate_passed = (
         metrics["hard_passed"] >= metrics["hard_total"] - 2
-        and metrics["false_positives"] <= 20
-        and metrics["debit_false_positives"] <= 25
-        and metrics["debit_false_negatives"] <= 30
-        and metrics["val_accuracy_pct"] >= 98.5
+        and metrics["val_macro_f1_pct"] >= 95.0
+        and final_cal_ece <= 0.05
+        and base50_fpr <= 2.0
+        and ext50_fpr <= 2.0
+        and mb50_acc >= 95.0
+        and zip_kb <= 1200.0
     )
     eval_report = {
         "version": args.version,
-        "architecture": "PaySpeakDilatedConvAttnJointNerV9",
+        "architecture": f"PaySpeakDilatedConvAttnJointNer{args.version.upper()}",
         "dim": args.dim,
         "hidden": args.hidden,
         "max_seq_len": MAX_SEQ_LEN,
         "vocab_size": len(vocab),
+        "temperature": best_temp,
+        "cal_nll": round(final_cal_nll, 5),
+        "cal_ece": round(final_cal_ece, 5),
         "int8_size_kb": round(int8_onnx.stat().st_size / 1024.0, 1),
-        "zip_size_kb": round(zip_path.stat().st_size / 1024.0, 1),
+        "zip_size_kb": zip_kb,
         "sha256": digest,
         "quality_gate_passed": quality_gate_passed,
         **metrics,
+        "ood_benchmarks": ood_results,
     }
     (args.out_dir / "eval_report.json").write_text(json.dumps(eval_report, indent=2), encoding="utf-8")
-    print(f"\nPackaged ZIP: {zip_path} ({zip_path.stat().st_size / 1024:.1f} KB) sha256={digest} gate={quality_gate_passed}")
+    print(f"\nPackaged ZIP: {zip_path} ({zip_kb:.1f} KB) sha256={digest} gate={quality_gate_passed}")
 
 
 if __name__ == "__main__":

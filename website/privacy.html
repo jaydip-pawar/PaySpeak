@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — PaySpeak</title>
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+  <link rel="shortcut icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
@@ -13,9 +17,9 @@
 <body>
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="index.html">
-        <img src="assets/logo.svg" alt="PaySpeak logo" />
-        <span>PaySpeak</span>
+      <a class="brand" href="index.html" aria-label="PaySpeak">
+        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
+        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
       </a>
       <div class="nav-actions">
         <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
@@ -27,26 +31,53 @@
   <main class="container">
     <article class="legal-wrap">
       <h1>Privacy Policy</h1>
-      <p><b>Effective Date:</b> December 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
+      <p><b>Effective Date:</b> December 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>) · <b>Developer:</b> PaySpeak</p>
 
       <h2>1. Our Privacy Promise</h2>
-      <p>PaySpeak is built for everyday Indian merchants and consumers. We do <b>not</b> require account registration, login, phone numbers, bank credentials, or UPI PINs.</p>
+      <p>PaySpeak is built for everyday Indian merchants, shopkeepers, and consumers. We do <b>not</b> require account creation, login, phone numbers, bank credentials, or UPI PINs to use the app.</p>
 
       <h2>2. Data Processed Strictly On-Device</h2>
       <ul>
-        <li><b>Payment Notifications &amp; Bank SMS:</b> Read strictly on your device to identify genuine UPI/bank payments, block fake alerts, announce the amount aloud, and maintain your local payment ledger.</li>
-        <li><b>Transaction History:</b> Stored exclusively inside your phone's private local database. You can export or permanently clear your history anytime inside Settings.</li>
-        <li><b>No Banking Access:</b> PaySpeak never accesses your bank account, never initiates transactions, and never reads OTPs or personal messages for advertising.</li>
+        <li><b>Payment Notifications (Notification Access):</b> When you grant Notification Access, PaySpeak reads incoming notifications on your device solely to identify genuine UPI and bank payment alerts (such as PhonePe, Google Pay, Paytm, BHIM, WhatsApp Pay, and Indian bank apps), filter out promotional or fake alerts using our on-device neural classifier, announce the verified amount aloud, and save the entry to your local ledger.</li>
+        <li><b>Optional Bank SMS Backup (<code>RECEIVE_SMS</code>):</b> If you grant SMS permission, PaySpeak inspects incoming bank transaction SMS on-device to detect payments when app notifications do not arrive. PaySpeak never reads your historical SMS inbox, never requests <code>READ_SMS</code>, never sends SMS, and never reads OTPs or personal messages for advertising.</li>
+        <li><b>Local Payment Ledger:</b> Your payment history and analytics are stored locally inside your phone's private app database (excluded from Android cloud backup). You can export statements or permanently clear your history anytime from <b>Settings → Clear payment history</b>.</li>
       </ul>
 
-      <h2>3. Optional Accuracy Reports (Privacy-Masked)</h2>
-      <p>If you choose to report a false or missed payment alert to improve detection accuracy, PaySpeak automatically scrubs account numbers, phone numbers, OTPs, UPI IDs, and personal identifiers on your phone before sending the masked sample.</p>
+      <h2>3. Optional Masked Detection Improvement &amp; User Reports</h2>
+      <p>To keep fake-alert blocking and bank format detection accurate across 700+ Indian banks and UPI apps, <b>Improve detection</b> is optional (offered via a clear 1-tap consent step during setup on Google Play, and off until you allow it) and can be turned on or off anytime under <b>Settings → Detection &amp; privacy → Improve detection</b>:</p>
+      <ul>
+        <li><b>Optional Missed, Uncertain, or Unrecognized Format Learning:</b> When enabled and a payment alert is missed, uncertain, or unrecognized, PaySpeak scrubs customer names, exact rupee amounts, account balances, bank account numbers, phone numbers, OTPs, and UPI IDs/VPAs <i>on your device</i> before uploading the anonymous structural template over encrypted HTTPS to our Cloudflare backend. WhatsApp chats and OTPs are never auto-collected.</li>
+        <li><b>Manual False or Missed Payment Reports:</b> When you explicitly tap <i>Report false</i> or <i>Missed?</i>, PaySpeak masks sensitive identifiers (account numbers, phone numbers, OTPs, UPI IDs) before transmitting the sample and the correction you choose to submit.</li>
+        <li><b>Retention:</b> Masked training samples are retained for up to <b>90 days</b> solely to improve our on-device payment detector and are automatically purged afterward.</li>
+      </ul>
 
-      <h2>4. Rewarded Video Advertising &amp; Subscriptions</h2>
-      <p>Free users may voluntarily watch rewarded video advertisements powered by AppLovin MAX, InMobi, and Google AdMob to unlock free soundbox days. Paid PaySpeak Pro subscriptions are processed securely via Google Play Billing and remove all advertisements.</p>
+      <h2>4. Optional Shop Staff &amp; Worker Live Relay</h2>
+      <p>If a shop owner voluntarily links a cashier or staff phone using a temporary 6-digit invite code or QR code:</p>
+      <ul>
+        <li>Only <b>zero-PII payment summaries</b> — transaction amount, payment app name (e.g., PhonePe), credit/debit type, and timestamp — are transmitted over encrypted HTTPS/WSS (TLS) through our Cloudflare Worker &amp; Durable Object relay so the staff phone can announce the payment locally in its own chosen language.</li>
+        <li>Raw notification/SMS text, bank account numbers, balances, OTPs, and customer names are <b>never</b> sent to worker phones or stored on our relay.</li>
+        <li>Temporary catch-up buffers on the relay expire automatically within <b>24 hours</b>, and the shop owner can pause or revoke any staff device instantaneously from <b>Settings → Shop Staff &amp; Workers</b>.</li>
+      </ul>
 
-      <h2>5. Contact Us</h2>
-      <p>For any privacy questions or data deletion requests, contact us at <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a>.</p>
+      <h2>5. Rewarded Video Advertising &amp; Subscriptions</h2>
+      <ul>
+        <li><b>Free Ad-Supported Mode:</b> Free users may voluntarily watch rewarded video advertisements to unlock active soundbox time. Advertising is delivered through <b>Google AdMob Mediation</b> and <b>InMobi</b>. These third-party SDKs may collect your Android Advertising ID (<code>AD_ID</code>), IP-derived coarse region, device model, and ad interaction metrics for ad delivery, frequency capping, and fraud prevention. You can reset or delete your Advertising ID anytime in Android <b>Settings → Google → Ads</b>.</li>
+        <li><b>PaySpeak Pro Subscriptions:</b> Monthly (₹99/mo) and yearly (₹499/yr) subscriptions are processed exclusively by <b>Google Play Billing</b>. We never see or store your card, UPI, or payment method details. Active Pro subscribers experience zero ads.</li>
+      </ul>
+
+      <h2>6. Children's Privacy</h2>
+      <p>PaySpeak is a business and personal finance utility intended for adult merchants and users aged 13 and older. We do not knowingly collect personal information from children under 13.</p>
+
+      <h2>7. Your Choices &amp; Data Deletion</h2>
+      <ul>
+        <li>Turn off automatic masked format learning anytime under <b>Settings → Detection &amp; privacy</b>.</li>
+        <li>Delete all local payment history anytime under <b>Settings → Clear payment history</b>, or uninstall the app.</li>
+        <li>Remove any Shop Team pairing immediately under <b>Settings → Shop Staff &amp; Workers</b>.</li>
+        <li>To request deletion of any feedback or shop relay records associated with your device or shop code, email <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a>. We process verified deletion requests within 7 business days.</li>
+      </ul>
+
+      <h2>8. Contact Us</h2>
+      <p>Questions about this Privacy Policy? Email us at <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a>.</p>
     </article>
   </main>
   <script src="app.js"></script>

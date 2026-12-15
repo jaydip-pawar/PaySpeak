@@ -1,0 +1,4 @@
+deploy_pages.sh
+wrangler.jsonc
+.assetsignore
+.wrangler/

@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -18,8 +19,12 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -95,7 +100,7 @@ class SettingsHomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (prefs.isProActive()) {
+        if (com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
             tvProBannerTitle.text = getString(R.string.pro_status_active)
             tvProBannerCta.text = getString(R.string.pack_btn_active)
         } else {
@@ -176,25 +181,27 @@ class SettingsHomeFragment : Fragment() {
         // 2. PROTECTION & RELIABILITY
         addSectionHeader(getString(R.string.settings_group_protection))
         llMenuContainer.addView(createSectionCard { protCard ->
-            val shopPrefs = com.pp.payspeak.core.shop.ShopTeamPrefs(ctx)
-            val shopPill = when {
-                shopPrefs.isWorkerMode() -> getString(R.string.shop_team_badge_worker)
-                shopPrefs.isOwnerRelayActive() -> getString(R.string.shop_team_badge_live)
-                else -> null
-            }
-            addMenuRow(
-                protCard,
-                iconRes = R.drawable.ic_person,
-                title = getString(R.string.shop_team_title),
-                subtitle = if (shopPrefs.isWorkerMode()) {
-                    shopPrefs.getWorkerLink()?.shopName ?: getString(R.string.shop_team_settings_sub)
-                } else {
-                    getString(R.string.shop_team_settings_sub)
-                },
-                pillText = shopPill,
-                pillIsEmerald = true
-            ) {
-                startActivity(Intent(ctx, ShopTeamActivity::class.java))
+            if (com.pp.payspeak.core.ota.RemoteConfigManager.current().workerModeEnabled) {
+                val shopPrefs = com.pp.payspeak.core.shop.ShopTeamPrefs(ctx)
+                val shopPill = when {
+                    shopPrefs.isWorkerMode() -> getString(R.string.shop_team_badge_worker)
+                    shopPrefs.isOwnerRelayActive() -> getString(R.string.shop_team_badge_live)
+                    else -> null
+                }
+                addMenuRow(
+                    protCard,
+                    iconRes = R.drawable.ic_person,
+                    title = getString(R.string.shop_team_title),
+                    subtitle = if (shopPrefs.isWorkerMode()) {
+                        shopPrefs.getWorkerLink()?.shopName ?: getString(R.string.shop_team_settings_sub)
+                    } else {
+                        getString(R.string.shop_team_settings_sub)
+                    },
+                    pillText = shopPill,
+                    pillIsEmerald = true
+                ) {
+                    startActivity(Intent(ctx, ShopTeamActivity::class.java))
+                }
             }
             val allActive = PermissionStatusHelper.allRecommendedGranted(ctx)
             addMenuRow(
@@ -345,7 +352,7 @@ class SettingsHomeFragment : Fragment() {
                     qaCard,
                     iconRes = R.drawable.ic_bolt,
                     title = "Simulate Low Time (2 Hrs Left)",
-                    subtitle = "Shows non-discardable alert & Home voice reminder"
+                    subtitle = "Shows dismissible alert & Home voice reminder"
                 ) {
                     prefs.setProActive(false)
                     passMgr.debugSetPassState(remainingMs = 2L * 3_600_000L)
@@ -353,7 +360,7 @@ class SettingsHomeFragment : Fragment() {
                         pendingHomeGreetingForSession = true
                         requestPostNotificationsIfNeeded(force = true)
                     }
-                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
                     rebuildMenu()
                     Toast.makeText(ctx, "Pass set to 2 hours remaining", Toast.LENGTH_SHORT).show()
                 }
@@ -369,7 +376,7 @@ class SettingsHomeFragment : Fragment() {
                         pendingHomeGreetingForSession = true
                         requestPostNotificationsIfNeeded(force = true)
                     }
-                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
                     rebuildMenu()
                     Toast.makeText(ctx, "Pass set to Grace Period (2 grace alerts left)", Toast.LENGTH_SHORT).show()
                 }
@@ -385,7 +392,7 @@ class SettingsHomeFragment : Fragment() {
                         pendingHomeGreetingForSession = true
                         requestPostNotificationsIfNeeded(force = true)
                     }
-                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
                     rebuildMenu()
                     Toast.makeText(ctx, "Pass set to Expired (No-Amount Teaser)", Toast.LENGTH_SHORT).show()
                 }
@@ -393,7 +400,7 @@ class SettingsHomeFragment : Fragment() {
                     qaCard,
                     iconRes = R.drawable.ic_history,
                     title = "Reset to Fresh User (0 Days · 7-Day Bonus)",
-                    subtitle = "Re-test first-time 3-video = 7 Days Free flow"
+                    subtitle = "Re-test first-time 1-video = 7 Days Free flow"
                 ) {
                     prefs.setProActive(false)
                     passMgr.debugSetPassState(remainingMs = null, resetFirstBonus = true, graceUsed = 0)
@@ -401,7 +408,7 @@ class SettingsHomeFragment : Fragment() {
                         pendingHomeGreetingForSession = true
                         requestPostNotificationsIfNeeded(force = true)
                     }
-                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx)
+                    com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
                     rebuildMenu()
                     Toast.makeText(ctx, "Reset to fresh user (7-day first bonus ready)", Toast.LENGTH_SHORT).show()
                 }
@@ -504,17 +511,27 @@ class SettingsHomeFragment : Fragment() {
             row.addView(TextView(ctx).apply {
                 text = pillText
                 textSize = 10.5f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                maxWidth = (128 * dp).toInt()
                 typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
                 setTextColor(ContextCompat.getColor(ctx, if (pillIsEmerald) R.color.md_theme_onSecondaryContainer else R.color.ps_debit_coral))
                 setBackgroundResource(if (pillIsEmerald) R.drawable.bg_pill_mint else R.drawable.bg_pill_coral)
-                setPadding((9 * dp).toInt(), (3 * dp).toInt(), (9 * dp).toInt(), (3 * dp).toInt())
+                setPadding((9 * dp).toInt(), (4 * dp).toInt(), (9 * dp).toInt(), (4 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = (8 * dp).toInt() }
             })
         } else if (!trailingText.isNullOrBlank()) {
             row.addView(TextView(ctx).apply {
                 text = trailingText
                 textSize = 12f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                maxWidth = (124 * dp).toInt()
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
-                setPadding((6 * dp).toInt(), 0, (4 * dp).toInt(), 0)
+                setPadding((8 * dp).toInt(), 0, (4 * dp).toInt(), 0)
             })
         }
 
@@ -691,6 +708,11 @@ class SettingsHomeFragment : Fragment() {
         val btnStart = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = getString(R.string.quiet_hours_start, formatMinutes(prefs.getQuietHoursStartMinutes()))
             isAllCaps = false
+            minHeight = (48 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * dp).toInt() }
             setOnClickListener {
                 val cur = prefs.getQuietHoursStartMinutes()
                 val is24h = android.text.format.DateFormat.is24HourFormat(ctx)
@@ -704,6 +726,11 @@ class SettingsHomeFragment : Fragment() {
         val btnEnd = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = getString(R.string.quiet_hours_end, formatMinutes(prefs.getQuietHoursEndMinutes()))
             isAllCaps = false
+            minHeight = (48 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
             setOnClickListener {
                 val cur = prefs.getQuietHoursEndMinutes()
                 val is24h = android.text.format.DateFormat.is24HourFormat(ctx)
@@ -716,7 +743,16 @@ class SettingsHomeFragment : Fragment() {
         }
         root.addView(btnStart)
         root.addView(btnEnd)
-        dialog.setContentView(root)
+        val scroll = NestedScrollView(ctx).apply { addView(root) }
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(scroll) { _, insets ->
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, baseBottom + nav.bottom)
+            insets
+        }
+        dialog.setContentView(scroll)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
     }
 
@@ -781,10 +817,13 @@ class SettingsHomeFragment : Fragment() {
                 prefs.setImproveDetectionEnabled(checked)
                 if (!checked) {
                     val appCtx = ctx.applicationContext
-                    androidx.work.WorkManager.getInstance(appCtx).cancelUniqueWork("payspeak_feedback_upload")
                     kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
                         runCatching {
-                            PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao().deleteAutoTelemetryReports()
+                            val dao = PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao()
+                            dao.deleteAutoTelemetryReports()
+                            if (dao.getPendingCount() == 0) {
+                                androidx.work.WorkManager.getInstance(appCtx).cancelUniqueWork("payspeak_feedback_upload")
+                            }
                         }
                     }
                 }
@@ -796,6 +835,11 @@ class SettingsHomeFragment : Fragment() {
             text = getString(R.string.settings_check_model_update)
             isAllCaps = false
             cornerRadius = (24 * dp).toInt()
+            minHeight = (48 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
             setOnClickListener {
                 isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -834,7 +878,16 @@ class SettingsHomeFragment : Fragment() {
             }
         }
         root.addView(btnCheck)
-        dialog.setContentView(root)
+        val scroll = NestedScrollView(ctx).apply { addView(root) }
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(scroll) { _, insets ->
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            root.setPadding(root.paddingLeft, root.paddingTop, root.paddingRight, baseBottom + nav.bottom)
+            insets
+        }
+        dialog.setContentView(scroll)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.show()
     }
 

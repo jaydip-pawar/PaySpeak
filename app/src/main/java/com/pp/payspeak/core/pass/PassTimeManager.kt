@@ -125,7 +125,10 @@ class PassTimeManager internal constructor(
         const val LOW_TIME_THRESHOLD_MS = 4L * 60L * 60L * 1000L
         const val FIRST_BONUS_DAYS = 7
         const val STANDARD_TOPUP_DAYS = 1
-        const val ADS_PER_TOPUP = 3
+        // Growth-phase offer: 1 rewarded video ad unlocks immediately (7 Days Free first time, +1 Day ongoing).
+        // Uncomment `ADS_PER_TOPUP = 3` (and 3-dot UI in HomeFragment / fragment_home.xml) to restore 3-ad top-up later.
+        // const val ADS_PER_TOPUP = 3
+        const val ADS_PER_TOPUP = 1
         const val MAX_GRACE_PAYMENTS = 2
         private const val CLOCK_SKEW_TOLERANCE_MS = 60_000L
 
@@ -301,6 +304,7 @@ class PassTimeManager internal constructor(
             "https://www.google.com/generate_204" to false
         )
         for ((urlStr, parseJson) in endpoints) {
+            if (!urlStr.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) continue
             val synced = runCatching {
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     requestMethod = if (parseJson) "GET" else "HEAD"
@@ -372,10 +376,9 @@ class PassTimeManager internal constructor(
 
     /**
      * Records one completed rewarded video ad.
-     * - Dot 1 -> 1/3 completed
-     * - Dot 2 -> 2/3 completed
-     * - Dot 3 -> resets dots to 0, awards 7 Days Free (first time) or +1 Day Free (ongoing),
-     *   stacking cleanly onto `max(trustedNow, currentExpiry)` so users can top up anytime.
+     * - Currently `ADS_PER_TOPUP = 1`: 1 ad immediately awards 7 Days Free (first time) or +1 Day Free
+     *   (ongoing), stacking cleanly onto `max(trustedNow, currentExpiry)` so users can top up anytime.
+     * - When `ADS_PER_TOPUP = 3` is re-enabled later, dots progress 1/3 -> 2/3 -> 3/3 before unlocking.
      */
     fun recordAdWatched(serverUtcMs: Long? = null): AdProgressResult = synchronized(lock) {
         if (serverUtcMs != null) {
@@ -468,6 +471,12 @@ class PassTimeManager internal constructor(
             m[K_EXPIRY_SERVER_ANCHORED] = true
             m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, true)
         }
+        val nextSnap = getSnapshot()
+        DebugLogger.logPassDebugOverride(
+            targetRemainingMs = remainingMs ?: -1L,
+            graceUsed = graceUsed,
+            status = nextSnap.status.name
+        )
     }
 
     private fun verifyOrHealIntegrity() {

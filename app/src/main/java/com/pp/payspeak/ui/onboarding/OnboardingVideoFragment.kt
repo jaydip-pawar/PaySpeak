@@ -6,8 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.pp.payspeak.R
+import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.OnboardingVideoCardView
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
+import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.PreferenceManager
 
 class OnboardingVideoFragment : Fragment() {
@@ -21,7 +24,8 @@ class OnboardingVideoFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val ctx = requireContext()
         val prefs = PreferenceManager(ctx)
-        val langCode = com.pp.payspeak.utils.AppLocaleHelper.resolveAppLanguage(ctx, prefs).code
+        val langCode = AppLocaleHelper.resolveAppLanguage(ctx, prefs).code
+        val voiceLangCode = prefs.getLanguage().code.ifBlank { Language.ENGLISH.code }
 
         videoCard = view.findViewById(R.id.videoPresenterCard)
         val captions = listOf(
@@ -31,10 +35,20 @@ class OnboardingVideoFragment : Fragment() {
             getString(R.string.onboarding_video_cap_4)
         )
         videoCard?.startForLanguage(langCode, captions) {
+            val spoken = PermissionGuideBottomSheet.getStringInLanguage(
+                ctx,
+                R.string.onboarding_voice_help_step1,
+                voiceLangCode
+            )
+            val englishFallback = PermissionGuideBottomSheet.getStringInLanguage(
+                ctx,
+                R.string.onboarding_voice_help_step1,
+                Language.ENGLISH.code
+            )
             PaymentAnnouncerController.getInstance(ctx).speakPreview(
-                text = getString(R.string.onboarding_voice_help_step1),
-                languageCode = prefs.getLanguage().code,
-                englishFallbackText = "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly.",
+                text = spoken,
+                languageCode = voiceLangCode,
+                englishFallbackText = englishFallback,
                 playChime = false
             )
         }
