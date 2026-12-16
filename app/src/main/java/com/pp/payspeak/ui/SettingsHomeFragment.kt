@@ -66,6 +66,21 @@ class SettingsHomeFragment : Fragment() {
     private lateinit var tvProBannerCta: TextView
 
     private var savedPaymentsCount: Int = 0
+    private val refreshMenu: () -> Unit = { if (isAdded) rebuildMenu() }
+
+    private val backupExportLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null || !isAdded) return@registerForActivityResult
+        performBackupExport(uri)
+    }
+
+    private val backupImportLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null || !isAdded) return@registerForActivityResult
+        performBackupImport(uri)
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_settings_home, container, false)
@@ -128,7 +143,7 @@ class SettingsHomeFragment : Fragment() {
                 pillText = AppLocaleHelper.resolveAppLanguage(ctx, prefs).displayName,
                 pillIsEmerald = true
             ) {
-                AppLanguageBottomSheet.show(ctx) { rebuildMenu() }
+                AppLanguageBottomSheet.show(ctx) { refreshMenu.invoke() }
             }
             addMenuRow(
                 prefCard,
@@ -175,6 +190,15 @@ class SettingsHomeFragment : Fragment() {
                 pillIsEmerald = true
             ) {
                 if (isPro) showShopNameDialog() else openPro()
+            }
+            addMenuRow(
+                prefCard,
+                iconRes = R.drawable.ic_globe,
+                title = getString(R.string.settings_shop_area_title),
+                subtitle = getString(R.string.settings_shop_area_sub),
+                trailingText = formatShopAreaLabel()
+            ) {
+                showShopAreaDialog()
             }
         })
 
@@ -237,6 +261,14 @@ class SettingsHomeFragment : Fragment() {
             ) {
                 showDetectionPrivacySheet()
             }
+            addMenuRow(
+                protCard,
+                iconRes = R.drawable.ic_verified_user,
+                title = getString(R.string.settings_supported_apps_title),
+                subtitle = getString(R.string.settings_supported_apps_sub)
+            ) {
+                startActivity(Intent(ctx, SupportedAppsActivity::class.java))
+            }
         })
 
         // 3. DATA & STATEMENTS
@@ -251,6 +283,23 @@ class SettingsHomeFragment : Fragment() {
                 pillIsEmerald = true
             ) {
                 if (isPro) showExportSheet() else openPro()
+            }
+            addMenuRow(
+                dataCard,
+                iconRes = R.drawable.ic_download,
+                title = getString(R.string.settings_backup_data_title),
+                subtitle = getString(R.string.settings_backup_data_sub)
+            ) {
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+                runCatching { backupExportLauncher.launch("PaySpeak_Backup_$stamp.json") }
+            }
+            addMenuRow(
+                dataCard,
+                iconRes = R.drawable.ic_history,
+                title = getString(R.string.settings_restore_data_title),
+                subtitle = getString(R.string.settings_restore_data_sub)
+            ) {
+                runCatching { backupImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
             }
             addMenuRow(
                 dataCard,
@@ -361,7 +410,7 @@ class SettingsHomeFragment : Fragment() {
                         requestPostNotificationsIfNeeded(force = true)
                     }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
-                    rebuildMenu()
+                    refreshMenu.invoke()
                     Toast.makeText(ctx, "Pass set to 2 hours remaining", Toast.LENGTH_SHORT).show()
                 }
                 addMenuRow(
@@ -377,7 +426,7 @@ class SettingsHomeFragment : Fragment() {
                         requestPostNotificationsIfNeeded(force = true)
                     }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
-                    rebuildMenu()
+                    refreshMenu.invoke()
                     Toast.makeText(ctx, "Pass set to Grace Period (2 grace alerts left)", Toast.LENGTH_SHORT).show()
                 }
                 addMenuRow(
@@ -393,7 +442,7 @@ class SettingsHomeFragment : Fragment() {
                         requestPostNotificationsIfNeeded(force = true)
                     }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
-                    rebuildMenu()
+                    refreshMenu.invoke()
                     Toast.makeText(ctx, "Pass set to Expired (No-Amount Teaser)", Toast.LENGTH_SHORT).show()
                 }
                 addMenuRow(
@@ -409,7 +458,7 @@ class SettingsHomeFragment : Fragment() {
                         requestPostNotificationsIfNeeded(force = true)
                     }
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
-                    rebuildMenu()
+                    refreshMenu.invoke()
                     Toast.makeText(ctx, "Reset to fresh user (7-day first bonus ready)", Toast.LENGTH_SHORT).show()
                 }
             })
@@ -582,7 +631,7 @@ class SettingsHomeFragment : Fragment() {
             .setTitle(R.string.settings_min_amount_title)
             .setSingleChoiceItems(labels, curIdx) { dialog, which ->
                 prefs.setMinAnnouncementAmountRupees(values[which])
-                rebuildMenu()
+                refreshMenu.invoke()
                 dialog.dismiss()
             }
             .show()
@@ -614,9 +663,119 @@ class SettingsHomeFragment : Fragment() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.settings_save) { _, _ ->
                 prefs.setCustomShopName(edit.text?.toString().orEmpty())
-                rebuildMenu()
+                refreshMenu.invoke()
             }
             .show()
+    }
+
+    private fun formatShopAreaLabel(): String {
+        val city = prefs.getShopCity()
+        val pin = prefs.getShopPincode()
+        return when {
+            city.isNotBlank() && pin.isNotBlank() -> "$city · $pin"
+            city.isNotBlank() -> city
+            pin.isNotBlank() -> pin
+            else -> getString(R.string.settings_shop_name_none)
+        }
+    }
+
+    private fun showShopAreaDialog() {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((22 * dp).toInt(), (12 * dp).toInt(), (22 * dp).toInt(), (4 * dp).toInt())
+        }
+        container.addView(TextView(ctx).apply {
+            text = getString(R.string.settings_shop_area_desc)
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            setPadding(0, 0, 0, (12 * dp).toInt())
+        })
+        val etCity = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.settings_shop_city_hint)
+            setText(prefs.getShopCity())
+            maxLines = 1
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        }
+        val etPin = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.settings_shop_pincode_hint)
+            setText(prefs.getShopPincode())
+            maxLines = 1
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        container.addView(etCity)
+        container.addView(etPin)
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_shop_area_title)
+            .setView(container)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.settings_save) { _, _ ->
+                prefs.setShopCity(etCity.text?.toString().orEmpty())
+                prefs.setShopPincode(etPin.text?.toString().orEmpty())
+                refreshMenu.invoke()
+            }
+            .show()
+    }
+
+    private fun performBackupExport(uri: Uri) {
+        val ctx = requireContext()
+        val appCtx = ctx.applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val savedCount = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dao = PaySpeakDatabase.getInstance(appCtx).announcedPaymentDao()
+                    val payments = dao.getAllPaymentsSnapshot()
+                    val settings = com.pp.payspeak.core.backup.MerchantBackupManager.captureSettings(prefs)
+                    val json = com.pp.payspeak.core.backup.MerchantBackupManager.buildBackupJson(payments, settings)
+                    appCtx.contentResolver.openOutputStream(uri)?.use { os ->
+                        os.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: return@runCatching -1
+                    payments.size
+                }.getOrDefault(-1)
+            }
+            if (!isAdded) return@launch
+            if (savedCount >= 0) {
+                Toast.makeText(ctx, getString(R.string.settings_backup_success, savedCount), Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(ctx, R.string.settings_backup_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun performBackupImport(uri: Uri) {
+        val ctx = requireContext()
+        val appCtx = ctx.applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val restoredCount = withContext(Dispatchers.IO) {
+                runCatching {
+                    val raw = appCtx.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)
+                        ?.use { it.readText() } ?: return@runCatching -1
+                    val parsed = com.pp.payspeak.core.backup.MerchantBackupManager.parseBackupJson(raw)
+                        ?: return@runCatching -1
+                    parsed.settings?.let {
+                        com.pp.payspeak.core.backup.MerchantBackupManager.applySettings(prefs, it)
+                    }
+                    val dao = PaySpeakDatabase.getInstance(appCtx).announcedPaymentDao()
+                    val existing = dao.getAllPaymentsSnapshot()
+                    val (toInsert, _) = com.pp.payspeak.core.backup.MerchantBackupManager.filterNonDuplicatePayments(
+                        existing = existing,
+                        incoming = parsed.payments
+                    )
+                    for (p in toInsert) {
+                        dao.insertAnnouncedPayment(p)
+                    }
+                    toInsert.size
+                }.getOrDefault(-1)
+            }
+            if (!isAdded) return@launch
+            if (restoredCount >= 0) {
+                refreshMenu.invoke()
+                Toast.makeText(ctx, getString(R.string.settings_restore_success, restoredCount), Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(ctx, R.string.settings_restore_invalid, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun formatMinutes(totalMin: Int): String =
@@ -656,7 +815,7 @@ class SettingsHomeFragment : Fragment() {
             .setTitle(R.string.voice_announce_mode_title)
             .setSingleChoiceItems(labels, curIdx) { dialog, which ->
                 prefs.setAnnouncementMode(modes[which])
-                rebuildMenu()
+                refreshMenu.invoke()
                 dialog.dismiss()
             }
             .show()
@@ -699,7 +858,7 @@ class SettingsHomeFragment : Fragment() {
             isChecked = prefs.isQuietHoursEnabled()
             setOnCheckedChangeListener { _, checked ->
                 prefs.setQuietHoursEnabled(checked)
-                rebuildMenu()
+                refreshMenu.invoke()
             }
         }
         toggleRow.addView(sw)
@@ -719,7 +878,7 @@ class SettingsHomeFragment : Fragment() {
                 TimePickerDialog(ctx, { _, h, m ->
                     prefs.setQuietHoursStartMinutes(h * 60 + m)
                     text = getString(R.string.quiet_hours_start, formatMinutes(h * 60 + m))
-                    rebuildMenu()
+                    refreshMenu.invoke()
                 }, cur / 60, cur % 60, is24h).show()
             }
         }
@@ -737,7 +896,7 @@ class SettingsHomeFragment : Fragment() {
                 TimePickerDialog(ctx, { _, h, m ->
                     prefs.setQuietHoursEndMinutes(h * 60 + m)
                     text = getString(R.string.quiet_hours_end, formatMinutes(h * 60 + m))
-                    rebuildMenu()
+                    refreshMenu.invoke()
                 }, cur / 60, cur % 60, is24h).show()
             }
         }
@@ -872,7 +1031,7 @@ class SettingsHomeFragment : Fragment() {
                             if (updated || catalogUpdated || remoteUpdated) R.string.settings_model_updated_toast else R.string.settings_model_up_to_date_toast,
                             Toast.LENGTH_SHORT
                         ).show()
-                        rebuildMenu()
+                        refreshMenu.invoke()
                     }
                 }
             }

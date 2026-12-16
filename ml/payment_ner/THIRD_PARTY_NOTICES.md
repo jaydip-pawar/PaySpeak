@@ -1,4 +1,4 @@
-# Third-Party Open-Source Dataset & Fixture Notices (PaySpeak NER v11)
+# Third-Party Open-Source Dataset & Fixture Notices (PaySpeak NER v12)
 
 PaySpeak strictly adheres to commercial Play Store distribution compliance (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `CC-BY-4.0`, `CC0-1.0`).
 Zero code, regexes, templates, or fixtures from copyleft (`AGPL-3.0`, `GPL-3.0`), `CC-BY-NC`, `CC-BY-SA`, or unlicensed repositories are used in PaySpeak's training corpus or Android app.
@@ -71,6 +71,10 @@ Zero code, regexes, templates, or fixtures from copyleft (`AGPL-3.0`, `GPL-3.0`)
     - `anujkdotexe/Finance-Automation-Android` (**MIT**, `https://github.com/anujkdotexe/Finance-Automation-Android` — Indian bank/UPI fixtures)
     - `Justinvcj/Intent_Pay` (**MIT**, `https://github.com/Justinvcj/Intent_Pay` — UPI/merchant fixtures)
     - `DarkNeuronAI/spam-sms-collection-01` (**MIT**, `https://huggingface.co/datasets/DarkNeuronAI/spam-sms-collection-01` — real mobile spam SMS)
+17. **Multi-Currency & Credit Card Debit/Refund Corpus Sources (v12, Commercial-Safe Permissive Licenses):**
+    - `peteretelej/sms-transaction-parser` (**Apache-2.0**, `https://github.com/peteretelej/sms-transaction-parser` — ISO-4217 multi-currency transaction SMS provider patterns)
+    - `MabudAlam/transaction_sms_parser` (**MIT**, `https://github.com/MabudAlam/transaction_sms_parser` — credit card spend/refund & multi-currency SMS parsing patterns)
+    - `saurabhgupta050890/transaction-sms-parser` (**MIT**, `https://github.com/saurabhgupta050890/transaction-sms-parser` — Indian bank & credit card debit/refund SMS patterns)
 
 ## 2. Strictly Held-Out OOD Evaluation Benchmarks (Never Used for Training)
 
@@ -86,3 +90,4 @@ Zero code, regexes, templates, or fixtures from copyleft (`AGPL-3.0`, `GPL-3.0`)
 10. **`shariul-islam/bengali-sms-smishing-dataset`** (`test` split, 1,192 BN/Banglish/CodeMix SMS) — **MIT** (evaluation-only).
 11. **Wide OSS Live Android UPI Notification Benchmark** (`46` cases, strictly evaluation-only): `AkashPriyadarshii/kharcha-core` (**MIT**, `tests/notifications.rs`), `Delfrost/PayUp` (**Apache-2.0**, `NotificationParserTest.kt`), `riteshsahu/soundbox` (**MIT**, `PaymentNotificationParserTest.kt`), `himanta11/UPIAwaaz` (**MIT**, `EngineTestRunner.kt`).
 12. **PaySpeak Production Cloudflare D1 Reports Benchmark** (`8` real user-reported messages from `super.money`, `Google Pay`, and `GS Mahanagar Bank`) — **Internal PaySpeak Telemetry** (strictly held-out evaluation-only).
+13. **PaySpeak Credit Card Debit/Credit & Multi-Currency Held-Out OOD Benchmark** (`30` cases across `USD`, `EUR`, `GBP`, `AED`, `SGD`, `AUD`, `CAD`, `JPY`, INR CC spends, CC refunds/cashbacks, and hard CC promo/repayment negatives) — **Strictly Held-Out Evaluation-Only** (`credit_card_multicurrency_ood.jsonl`).

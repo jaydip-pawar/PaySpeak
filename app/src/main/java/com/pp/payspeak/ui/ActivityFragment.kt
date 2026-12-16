@@ -387,7 +387,8 @@ class ActivityFragment : Fragment() {
                 p.sender.lowercase(locale).contains(q) ||
                 p.appName.lowercase(locale).contains(q) ||
                 appNormalized.contains(q) ||
-                CurrencyFormatter.formatRupees(p.amount).lowercase(locale).contains(q)
+                CurrencyFormatter.formatMoney(p.amount, p.resolvedCurrency()).lowercase(locale).contains(q) ||
+                p.resolvedCurrency().lowercase(locale).contains(q)
             inPeriod && matchesType && matchesQuery
         }
 

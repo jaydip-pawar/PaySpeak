@@ -41,6 +41,10 @@ class PreferenceManager(context: Context) {
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
         private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
+        private const val KEY_SPEAK_IN_DND = "speak_in_dnd"
+        private const val KEY_SHOP_PINCODE = "shop_pincode"
+        private const val KEY_SHOP_CITY = "shop_city"
+        private const val KEY_LAST_STATS_UPLOAD_DAY = "last_stats_upload_day"
 
         /**
          * Google Play User Data policy requires explicit opt-in (never opt-out) before uploading
@@ -195,6 +199,29 @@ class PreferenceManager(context: Context) {
     fun getCustomShopName(): String = (prefs.getString(KEY_CUSTOM_SHOP_NAME, "") ?: "").trim()
     fun setCustomShopName(name: String) {
         prefs.edit().putString(KEY_CUSTOM_SHOP_NAME, name.trim().take(40)).apply()
+    }
+
+    /** Optional DND override: uses Android's Alarm stream so payments speak aloud even in Do Not Disturb. */
+    fun isSpeakInDndEnabled(): Boolean = prefs.getBoolean(KEY_SPEAK_IN_DND, false)
+    fun setSpeakInDndEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SPEAK_IN_DND, enabled).apply()
+    }
+
+    /** Optional zero-GPS shop pincode & city for aggregated local business insights (never PII). */
+    fun getShopPincode(): String = (prefs.getString(KEY_SHOP_PINCODE, "") ?: "").trim()
+    fun setShopPincode(pincode: String) {
+        val clean = pincode.filter(Char::isDigit).take(10)
+        prefs.edit().putString(KEY_SHOP_PINCODE, clean).apply()
+    }
+
+    fun getShopCity(): String = (prefs.getString(KEY_SHOP_CITY, "") ?: "").trim()
+    fun setShopCity(city: String) {
+        prefs.edit().putString(KEY_SHOP_CITY, city.trim().take(48)).apply()
+    }
+
+    fun getLastStatsUploadDay(): String = (prefs.getString(KEY_LAST_STATS_UPLOAD_DAY, "") ?: "").trim()
+    fun setLastStatsUploadDay(dayKey: String) {
+        prefs.edit().putString(KEY_LAST_STATS_UPLOAD_DAY, dayKey.trim().take(16)).apply()
     }
 
     /** Random opaque per-install UUID used strictly for report deduplication (never PII). */

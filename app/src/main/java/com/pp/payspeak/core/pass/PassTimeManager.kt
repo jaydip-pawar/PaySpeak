@@ -29,6 +29,12 @@ enum class PassStatus {
     EXPIRED_PAUSED
 }
 
+enum class TopUpBlockReason {
+    NONE,
+    MAX_BALANCE_REACHED,
+    DAILY_LIMIT_REACHED
+}
+
 data class PassSnapshot(
     val status: PassStatus,
     val remainingMs: Long,
@@ -36,9 +42,13 @@ data class PassSnapshot(
     val dotsCompleted: Int,
     val firstBonusClaimed: Boolean,
     val gracePaymentsUsed: Int,
-    val maxGracePayments: Int
+    val maxGracePayments: Int,
+    val topUpBlockReason: TopUpBlockReason = TopUpBlockReason.NONE,
+    val dailyAdsWatchedToday: Int = 0,
+    val maxDailyTopUpAds: Int = PassTimeManager.MAX_DAILY_TOPUP_ADS
 ) {
     val nextGrantDays: Int get() = if (firstBonusClaimed) 1 else 7
+    val canWatchTopUpAd: Boolean get() = topUpBlockReason == TopUpBlockReason.NONE
     val isLowOrExpired: Boolean
         get() = status == PassStatus.EXPIRING_SOON ||
             status == PassStatus.GRACE_PERIOD ||
@@ -125,6 +135,10 @@ class PassTimeManager internal constructor(
         const val LOW_TIME_THRESHOLD_MS = 4L * 60L * 60L * 1000L
         const val FIRST_BONUS_DAYS = 7
         const val STANDARD_TOPUP_DAYS = 1
+        // Anti-binge & AdMob Invalid-Traffic protection + max 30-day banked balance cap
+        const val MAX_ACTIVE_PASS_DAYS = 30
+        const val MAX_ACTIVE_PASS_MS = MAX_ACTIVE_PASS_DAYS * DAY_MS
+        const val MAX_DAILY_TOPUP_ADS = 12
         // Growth-phase offer: 1 rewarded video ad unlocks immediately (7 Days Free first time, +1 Day ongoing).
         // Uncomment `ADS_PER_TOPUP = 3` (and 3-dot UI in HomeFragment / fragment_home.xml) to restore 3-ad top-up later.
         // const val ADS_PER_TOPUP = 3
@@ -143,6 +157,8 @@ class PassTimeManager internal constructor(
         private const val K_AD_DOTS = "ad_dots_progress"
         private const val K_GRACE_USED = "grace_payments_used"
         private const val K_EXPIRY_SERVER_ANCHORED = "expiry_server_anchored"
+        private const val K_DAILY_AD_DAY = "daily_ad_day_bucket"
+        private const val K_DAILY_AD_COUNT = "daily_ad_watch_count"
         private const val K_HMAC = "integrity_hmac"
 
         @Volatile private var INSTANCE: PassTimeManager? = null
@@ -228,7 +244,9 @@ class PassTimeManager internal constructor(
                     anchorUtc = newAnchorUtc,
                     anchorBoot = newAnchorBoot,
                     anchorElapsed = newAnchorElapsed,
-                    expiryServerAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
+                    expiryServerAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false),
+                    dailyDay = store.getInt(K_DAILY_AD_DAY, 0),
+                    dailyCount = store.getInt(K_DAILY_AD_COUNT, 0)
                 )
             }
         }
@@ -249,6 +267,8 @@ class PassTimeManager internal constructor(
         val dots = store.getInt(K_AD_DOTS, 0)
         val grace = store.getInt(K_GRACE_USED, 0)
         val expiryServerAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
+        val dailyDay = store.getInt(K_DAILY_AD_DAY, 0)
+        val dailyCount = store.getInt(K_DAILY_AD_COUNT, 0)
 
         val newHighWater: Long
         if (prevHighWater > serverUtcMs + CLOCK_SKEW_TOLERANCE_MS) {
@@ -288,7 +308,9 @@ class PassTimeManager internal constructor(
                 anchorUtc = serverUtcMs,
                 anchorBoot = nowBoot,
                 anchorElapsed = nowElapsed,
-                expiryServerAnchored = expiryServerAnchored
+                expiryServerAnchored = expiryServerAnchored,
+                dailyDay = dailyDay,
+                dailyCount = dailyCount
             )
         }
     }
@@ -363,6 +385,16 @@ class PassTimeManager internal constructor(
             else -> PassStatus.EXPIRED_PAUSED
         }
 
+        val todayBucket = (now / DAY_MS).toInt()
+        val storedDay = store.getInt(K_DAILY_AD_DAY, 0)
+        val dailyCount = if (storedDay == todayBucket) store.getInt(K_DAILY_AD_COUNT, 0).coerceAtLeast(0) else 0
+        val blockReason = when {
+            status == PassStatus.NEEDS_FIRST_ACTIVATION -> TopUpBlockReason.NONE
+            remaining + STANDARD_TOPUP_DAYS * DAY_MS > MAX_ACTIVE_PASS_MS -> TopUpBlockReason.MAX_BALANCE_REACHED
+            dailyCount >= MAX_DAILY_TOPUP_ADS -> TopUpBlockReason.DAILY_LIMIT_REACHED
+            else -> TopUpBlockReason.NONE
+        }
+
         PassSnapshot(
             status = status,
             remainingMs = remaining,
@@ -370,20 +402,35 @@ class PassTimeManager internal constructor(
             dotsCompleted = dots,
             firstBonusClaimed = firstBonus,
             gracePaymentsUsed = graceUsed,
-            maxGracePayments = MAX_GRACE_PAYMENTS
+            maxGracePayments = MAX_GRACE_PAYMENTS,
+            topUpBlockReason = blockReason,
+            dailyAdsWatchedToday = dailyCount,
+            maxDailyTopUpAds = MAX_DAILY_TOPUP_ADS
         )
     }
 
     /**
      * Records one completed rewarded video ad.
+     * - Enforces anti-binge protections: max 30-day active balance cap and max 3 rewarded ads per UTC day
+     *   (first-ever welcome activation is always allowed; users can watch up to 3 videos consecutively with zero wait).
      * - Currently `ADS_PER_TOPUP = 1`: 1 ad immediately awards 7 Days Free (first time) or +1 Day Free
-     *   (ongoing), stacking cleanly onto `max(trustedNow, currentExpiry)` so users can top up anytime.
-     * - When `ADS_PER_TOPUP = 3` is re-enabled later, dots progress 1/3 -> 2/3 -> 3/3 before unlocking.
+     *   (ongoing), stacking cleanly onto `max(trustedNow, currentExpiry)` up to `now + 30 days`.
      */
     fun recordAdWatched(serverUtcMs: Long? = null): AdProgressResult = synchronized(lock) {
         if (serverUtcMs != null) {
             anchorServerTime(serverUtcMs)
         }
+        val preSnap = getSnapshot()
+        if (preSnap.topUpBlockReason != TopUpBlockReason.NONE) {
+            DebugLogger.logParserDecision(TAG, false, "ad_topup_blocked_${preSnap.topUpBlockReason.name}")
+            return@synchronized AdProgressResult(
+                dotsCompleted = preSnap.dotsCompleted,
+                daysAdded = 0,
+                isFirstBonus = false,
+                snapshot = preSnap
+            )
+        }
+
         val now = getTrustedNowMs()
         val prevDots = store.getInt(K_AD_DOTS, 0).coerceIn(0, ADS_PER_TOPUP - 1)
         val newDots = prevDots + 1
@@ -398,13 +445,18 @@ class PassTimeManager internal constructor(
             grantedFirstBonus = !firstBonusClaimed
             daysAdded = if (grantedFirstBonus) FIRST_BONUS_DAYS else STANDARD_TOPUP_DAYS
             val base = max(now, expiry)
-            expiry = base + daysAdded * DAY_MS
+            val unclampedExpiry = base + daysAdded * DAY_MS
+            val maxAllowedExpiry = now + MAX_ACTIVE_PASS_MS
+            expiry = minOf(unclampedExpiry, maxAllowedExpiry)
             graceUsed = 0
             storedDots = 0
         } else {
             storedDots = newDots
         }
 
+        val todayBucket = (now / DAY_MS).toInt()
+        val prevDay = store.getInt(K_DAILY_AD_DAY, 0)
+        val updatedDailyCount = (if (prevDay == todayBucket) store.getInt(K_DAILY_AD_COUNT, 0) else 0) + 1
         val updatedFirstBonus = firstBonusClaimed || grantedFirstBonus
         val prevExpiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
         val expiryAnchored = if (daysAdded > 0) (serverUtcMs != null) else prevExpiryAnchored
@@ -419,7 +471,21 @@ class PassTimeManager internal constructor(
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
             m[K_EXPIRY_SERVER_ANCHORED] = expiryAnchored
-            m[K_HMAC] = computeHmac(expiry, updatedFirstBonus, storedDots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
+            m[K_DAILY_AD_DAY] = todayBucket
+            m[K_DAILY_AD_COUNT] = updatedDailyCount
+            m[K_HMAC] = computeHmac(
+                expiry = expiry,
+                firstBonus = updatedFirstBonus,
+                dots = storedDots,
+                grace = graceUsed,
+                highWater = highWater,
+                anchorUtc = anchorUtc,
+                anchorBoot = anchorBoot,
+                anchorElapsed = anchorElapsed,
+                expiryServerAnchored = expiryAnchored,
+                dailyDay = todayBucket,
+                dailyCount = updatedDailyCount
+            )
         }
 
         AdProgressResult(
@@ -442,9 +508,23 @@ class PassTimeManager internal constructor(
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
         val expiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
+        val dailyDay = store.getInt(K_DAILY_AD_DAY, 0)
+        val dailyCount = store.getInt(K_DAILY_AD_COUNT, 0)
         store.putValues { m ->
             m[K_GRACE_USED] = graceUsed
-            m[K_HMAC] = computeHmac(expiry, firstBonus, dots, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
+            m[K_HMAC] = computeHmac(
+                expiry = expiry,
+                firstBonus = firstBonus,
+                dots = dots,
+                grace = graceUsed,
+                highWater = highWater,
+                anchorUtc = anchorUtc,
+                anchorBoot = anchorBoot,
+                anchorElapsed = anchorElapsed,
+                expiryServerAnchored = expiryAnchored,
+                dailyDay = dailyDay,
+                dailyCount = dailyCount
+            )
         }
         graceUsed
     }
@@ -469,7 +549,9 @@ class PassTimeManager internal constructor(
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
             m[K_EXPIRY_SERVER_ANCHORED] = true
-            m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, true)
+            m[K_DAILY_AD_DAY] = 0
+            m[K_DAILY_AD_COUNT] = 0
+            m[K_HMAC] = computeHmac(expiry, firstBonus, 0, graceUsed, highWater, anchorUtc, anchorBoot, anchorElapsed, true, 0, 0)
         }
         val nextSnap = getSnapshot()
         DebugLogger.logPassDebugOverride(
@@ -490,10 +572,12 @@ class PassTimeManager internal constructor(
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
         val expiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
+        val dailyDay = store.getInt(K_DAILY_AD_DAY, 0)
+        val dailyCount = store.getInt(K_DAILY_AD_COUNT, 0)
 
         // Fresh empty store has no HMAC yet — legitimate clean state
         if (savedHmac == null) {
-            if (expiry == 0L && !firstBonus && dots == 0 && grace == 0 && highWater == 0L) {
+            if (expiry == 0L && !firstBonus && dots == 0 && grace == 0 && highWater == 0L && dailyCount == 0) {
                 return
             }
             // Someone deleted `integrity_hmac` on a populated XML store -> treat as tampered!
@@ -501,15 +585,16 @@ class PassTimeManager internal constructor(
             return
         }
 
-        val expectedV3 = computeHmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
-        if (savedHmac == expectedV3) return
+        val expectedV4 = computeHmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored, dailyDay, dailyCount)
+        if (savedHmac == expectedV4) return
 
-        // Backward compatibility: seamlessly migrate legitimate v2 or v1 HMACs from prior app install
+        // Backward compatibility: seamlessly migrate legitimate v3, v2, or v1 HMACs from prior app install
+        val expectedLegacyV3 = computeLegacyV3Hmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed, expiryAnchored)
         val expectedLegacyV2 = computeLegacyV2Hmac(expiry, firstBonus, dots, grace, highWater, anchorUtc, anchorBoot, anchorElapsed)
         val expectedLegacyV1 = computeLegacyV1Hmac(expiry, firstBonus, dots, grace, highWater)
-        if (savedHmac == expectedLegacyV2 || savedHmac == expectedLegacyV1) {
+        if (savedHmac == expectedLegacyV3 || savedHmac == expectedLegacyV2 || savedHmac == expectedLegacyV1) {
             store.putValues { m ->
-                m[K_HMAC] = expectedV3
+                m[K_HMAC] = expectedV4
             }
             return
         }
@@ -526,7 +611,9 @@ class PassTimeManager internal constructor(
             m[K_AD_DOTS] = 0
             m[K_GRACE_USED] = MAX_GRACE_PAYMENTS
             m[K_EXPIRY_SERVER_ANCHORED] = false
-            m[K_HMAC] = computeHmac(1L, true, 0, MAX_GRACE_PAYMENTS, highWater, anchorUtc, anchorBoot, anchorElapsed, false)
+            m[K_DAILY_AD_DAY] = 0
+            m[K_DAILY_AD_COUNT] = 0
+            m[K_HMAC] = computeHmac(1L, true, 0, MAX_GRACE_PAYMENTS, highWater, anchorUtc, anchorBoot, anchorElapsed, false, 0, 0)
         }
     }
 
@@ -549,7 +636,7 @@ class PassTimeManager internal constructor(
         anchorElapsed: Long
     ): String = signPayload("v2|$expiry|$firstBonus|$dots|$grace|$highWater|$anchorUtc|$anchorBoot|$anchorElapsed")
 
-    private fun computeHmac(
+    private fun computeLegacyV3Hmac(
         expiry: Long,
         firstBonus: Boolean,
         dots: Int,
@@ -560,6 +647,20 @@ class PassTimeManager internal constructor(
         anchorElapsed: Long,
         expiryServerAnchored: Boolean
     ): String = signPayload("v3|$expiry|$firstBonus|$dots|$grace|$highWater|$anchorUtc|$anchorBoot|$anchorElapsed|$expiryServerAnchored")
+
+    private fun computeHmac(
+        expiry: Long,
+        firstBonus: Boolean,
+        dots: Int,
+        grace: Int,
+        highWater: Long,
+        anchorUtc: Long,
+        anchorBoot: Int,
+        anchorElapsed: Long,
+        expiryServerAnchored: Boolean,
+        dailyDay: Int,
+        dailyCount: Int
+    ): String = signPayload("v4|$expiry|$firstBonus|$dots|$grace|$highWater|$anchorUtc|$anchorBoot|$anchorElapsed|$expiryServerAnchored|$dailyDay|$dailyCount")
 
     private fun signPayload(payload: String): String = runCatching {
         val mac = Mac.getInstance("HmacSHA256")

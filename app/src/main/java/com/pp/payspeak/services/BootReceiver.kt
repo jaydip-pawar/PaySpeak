@@ -27,6 +27,7 @@ class BootReceiver : BroadcastReceiver() {
         PassExpiryWatchdogWorker.schedule(appCtx)
         ModelSyncWorker.schedulePeriodic(appCtx)
         ModelSyncWorker.enqueueThrottled(appCtx)
+        MerchantStatsUploadWorker.schedule(appCtx)
         requestNlsRebind(appCtx)
 
         val pending = goAsync()

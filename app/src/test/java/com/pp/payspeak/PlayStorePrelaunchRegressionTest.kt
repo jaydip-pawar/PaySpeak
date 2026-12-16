@@ -166,5 +166,15 @@ class PlayStorePrelaunchRegressionTest {
             }
             assertEquals("Missing full-word time unit plurals in $folder", requiredPlurals, seenPlurals)
         }
+
+        // Verify server-driven offline legal fallback JSONs exist & comply with Play Store & Pro scope policies
+        val legalDir = listOf(File("src/main/assets/legal"), File("app/src/main/assets/legal")).first { it.isDirectory }
+        val privacyJson = File(legalDir, "privacy.json").readText(Charsets.UTF_8)
+        assertFalse("privacy.json must not claim Default ON for Play Store compliance", privacyJson.contains("Default ON", ignoreCase = true))
+        val termsJson = File(legalDir, "terms.json").readText(Charsets.UTF_8)
+        assertTrue("terms.json must explicitly cover Pro feature scope and future sponsored audio announcements",
+            termsJson.contains("Current Listed Features Only", ignoreCase = true) &&
+                termsJson.contains("Sponsored & Local Audio Announcements", ignoreCase = true)
+        )
     }
 }

@@ -63,11 +63,11 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `OTA payment NER model is pinned to v11 with SHA-256 and remains OTA-only`() {
+    fun `OTA payment NER model is pinned to v1 with SHA-256 and remains OTA-only`() {
         val ner = ModelCatalog.nerModel()
-        assertEquals("v11", ner.version)
+        assertEquals("v1", ner.version)
         assertEquals(null, ner.bundledAssetDir)
-        assertEquals("01dc1dbf2dcb812b46abbd1963df4c0d3f55feae5d52975f3d718324d61e142f", ner.sha256)
+        assertEquals("5b71219902ae6a3c7e0ab46d043e734167550a98a465ddc425eb05520f8bf536", ner.sha256)
         assertEquals(64, ner.sha256.length)
         assertTrue(ner.sha256.all { it in '0'..'9' || it in 'a'..'f' })
     }

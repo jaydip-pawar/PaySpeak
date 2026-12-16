@@ -468,6 +468,12 @@ class VoiceFragment : Fragment() {
             override fun onStartTrackingTouch(slider: Slider) {}
             override fun onStopTrackingTouch(slider: Slider) { prefs.setVoiceVolume(slider.value.toInt()) }
         })
+
+        val switchDnd = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchSpeakInDnd)
+        switchDnd.isChecked = prefs.isSpeakInDndEnabled()
+        switchDnd.setOnCheckedChangeListener { _, isChecked ->
+            prefs.setSpeakInDndEnabled(isChecked)
+        }
     }
 
     private fun updatePreviewText() {

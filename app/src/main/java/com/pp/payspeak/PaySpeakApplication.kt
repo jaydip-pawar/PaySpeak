@@ -22,6 +22,7 @@ class PaySpeakApplication : Application() {
         runCatching {
             ModelSyncWorker.enqueueImmediate(this)
             ModelSyncWorker.schedulePeriodic(this)
+            com.pp.payspeak.services.MerchantStatsUploadWorker.schedule(this)
         }
     }
 }

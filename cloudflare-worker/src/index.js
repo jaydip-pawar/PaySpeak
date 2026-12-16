@@ -33,13 +33,23 @@ const VALID_INTENTS = new Set([
 
 const VALID_WORKER_SCOPES = new Set(["VOICE_ONLY", "VOICE_AND_TODAY"]);
 const VALID_TXN_TYPES = new Set(["CREDIT", "DEBIT"]);
+const VALID_CURRENCIES = new Set(["INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY"]);
+const VALID_LEGAL_DOCS = new Set(["terms", "privacy", "refund", "supported_apps"]);
+const VALID_ANALYTICS_EVENTS = new Set(["APP_ACTIVE", "AD_IMPRESSION", "AD_REWARD_EARNED", "AD_LOAD_FAIL"]);
+const ALLOWED_ADMIN_ORIGINS = new Set(["https://payspeak.in", "https://www.payspeak.in"]);
 const VALID_SHOP_ID_RE = /^shop_[0-9a-f]{20}$/;
 const PAIR_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const PRO_LEASE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
+const IST_OFFSET_MS = 330 * 60 * 1000; // UTC+05:30
 const MAX_SHOP_EVENTS = 200;
 const MAX_WORKERS_PER_SHOP = 25;
 
 let pairCodeTableReady = false;
 let rateLimitTableReady = false;
+let proLeaseTableReady = false;
+let merchantStatsTableReady = false;
+let appAnalyticsTableReady = false;
 
 async function ensureRateLimitTable(env) {
   if (rateLimitTableReady || !env.FEEDBACK_DB) return;
@@ -180,17 +190,98 @@ function suggestIntent(reportType, subReason) {
   return "SPAM_OR_PROMO";
 }
 
-async function verifyAdmin(request, env) {
+async function hmacSha256Hex(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function createAdminSessionToken(env) {
+  const expiresAt = Date.now() + ADMIN_SESSION_TTL_MS;
+  const nonce = randomHex(12);
+  const payload = `v1.${expiresAt}.${nonce}`;
+  const sig = await hmacSha256Hex(`ps_admin_sess:${env.ADMIN_API_KEY}`, payload);
+  return { token: `${payload}.${sig}`, expiresAt };
+}
+
+async function verifyAdminSessionToken(token, env) {
+  if (!token || !env.ADMIN_API_KEY) return false;
+  const parts = token.split(".");
+  if (parts.length !== 4 || parts[0] !== "v1") return false;
+  const expMs = Number.parseInt(parts[1], 10);
+  if (!Number.isFinite(expMs) || expMs <= Date.now()) return false;
+  const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
+  const expectedSig = await hmacSha256Hex(`ps_admin_sess:${env.ADMIN_API_KEY}`, payload);
+  return timingSafeEqualsHex(parts[3], expectedSig);
+}
+
+async function verifyAdminKeyRaw(provided, env) {
   const expected = env.ADMIN_API_KEY;
-  if (!expected) return false;
-  const provided = request.headers.get("X-Admin-Key") || "";
-  if (!provided) return false;
+  if (!expected || !provided) return false;
   const enc = new TextEncoder();
   const [h1, h2] = await Promise.all([
     crypto.subtle.digest("SHA-256", enc.encode(provided)),
     crypto.subtle.digest("SHA-256", enc.encode(expected)),
   ]);
   return crypto.subtle.timingSafeEqual(h1, h2);
+}
+
+async function verifyAdmin(request, env) {
+  if (!env.ADMIN_API_KEY) return false;
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.startsWith("Bearer ")) {
+    const bearer = auth.slice(7).trim();
+    if (await verifyAdminSessionToken(bearer, env)) return true;
+  }
+  const provided = request.headers.get("X-Admin-Key") || "";
+  return verifyAdminKeyRaw(provided, env);
+}
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  if (!ALLOWED_ADMIN_ORIGINS.has(origin)) return null;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Key",
+    "Access-Control-Max-Age": "3600",
+    Vary: "Origin",
+  };
+}
+
+function withCors(request, response) {
+  const cors = getCorsHeaders(request);
+  if (!cors) return response;
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(cors)) {
+    headers.set(k, v);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function istDayKey(epochMs = Date.now()) {
+  return new Date(epochMs + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function buildDayRangeKeys(days, endEpochMs = Date.now()) {
+  const keys = [];
+  for (let i = days - 1; i >= 0; i--) {
+    keys.push(istDayKey(endEpochMs - i * 86400 * 1000));
+  }
+  return keys;
 }
 
 function extractBearerToken(request) {
@@ -217,6 +308,7 @@ function parseRangeHeader(rangeHeader, totalSize) {
 }
 
 function cacheControlForKey(key) {
+  if (key.startsWith("legal/")) return "public, max-age=300";
   return key === "manifest.json" ||
     key === "apps_catalog.json" ||
     key === "remote_config.json" ||
@@ -391,9 +483,13 @@ export class ShopChannelDO extends DurableObject {
           app_name TEXT NOT NULL,
           source_package TEXT NOT NULL,
           bank_label TEXT NOT NULL,
+          currency TEXT NOT NULL DEFAULT 'INR',
           created_at INTEGER NOT NULL
         );
       `);
+      try {
+        this.ctx.storage.sql.exec("ALTER TABLE shop_events ADD COLUMN currency TEXT NOT NULL DEFAULT 'INR'");
+      } catch {}
     });
   }
 
@@ -634,6 +730,8 @@ export class ShopChannelDO extends DurableObject {
     const appName = String(payload?.app_name || "BANK_SMS").trim().slice(0, 40);
     const sourcePackage = String(payload?.source_package || "").trim().slice(0, 100);
     const bankLabel = String(payload?.bank_label || "").trim().slice(0, 40);
+    const rawCurrency = String(payload?.currency || "INR").trim().toUpperCase();
+    const currency = VALID_CURRENCIES.has(rawCurrency) ? rawCurrency : "INR";
     const eventId = String(payload?.event_id || `ev_${Date.now()}_${randomHex(4)}`).trim().slice(0, 80);
     const now = Date.now();
 
@@ -646,14 +744,15 @@ export class ShopChannelDO extends DurableObject {
 
     const inserted = this.ctx.storage.sql
       .exec(
-        `INSERT INTO shop_events (event_id, amount_paise, txn_type, app_name, source_package, bank_label, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING seq`,
+        `INSERT INTO shop_events (event_id, amount_paise, txn_type, app_name, source_package, bank_label, currency, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING seq`,
         eventId,
         amountPaise,
         txnType,
         appName,
         sourcePackage,
         bankLabel,
+        currency,
         now
       )
       .one();
@@ -674,6 +773,7 @@ export class ShopChannelDO extends DurableObject {
       app_name: appName,
       source_package: sourcePackage,
       bank_label: bankLabel,
+      currency,
       created_at: now,
     });
 
@@ -729,7 +829,7 @@ export class ShopChannelDO extends DurableObject {
     const cutoff = Date.now() - 24 * 60 * 60 * 1000;
     const rows = this.ctx.storage.sql
       .exec(
-        `SELECT seq, event_id, amount_paise, txn_type, app_name, source_package, bank_label, created_at
+        `SELECT seq, event_id, amount_paise, txn_type, app_name, source_package, bank_label, currency, created_at
          FROM shop_events WHERE seq > ? AND created_at >= ? ORDER BY seq ASC LIMIT 50`,
         safeAfter,
         cutoff
@@ -752,6 +852,7 @@ export class ShopChannelDO extends DurableObject {
         app_name: r.app_name,
         source_package: r.source_package,
         bank_label: r.bank_label,
+        currency: r.currency || "INR",
         created_at: Number(r.created_at),
       })),
     };
@@ -807,7 +908,7 @@ export class ShopChannelDO extends DurableObject {
         const cutoff = Date.now() - 12 * 60 * 60 * 1000;
         const missed = this.ctx.storage.sql
           .exec(
-            `SELECT seq, event_id, amount_paise, txn_type, app_name, source_package, bank_label, created_at
+            `SELECT seq, event_id, amount_paise, txn_type, app_name, source_package, bank_label, currency, created_at
              FROM shop_events WHERE seq > ? AND created_at >= ? ORDER BY seq ASC LIMIT 25`,
             afterSeq,
             cutoff
@@ -824,6 +925,7 @@ export class ShopChannelDO extends DurableObject {
               app_name: r.app_name,
               source_package: r.source_package,
               bank_label: r.bank_label,
+              currency: r.currency || "INR",
               created_at: Number(r.created_at),
             })
           );
@@ -1088,6 +1190,838 @@ async function handleShopRoute(request, env, url, path) {
   return Response.json({ error: "Not found" }, { status: 404 });
 }
 
+async function ensureProLeaseTable(env) {
+  if (proLeaseTableReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS pro_device_leases (
+      token_hash TEXT PRIMARY KEY,
+      install_id TEXT NOT NULL,
+      device_hint TEXT NOT NULL DEFAULT '',
+      plan_id TEXT NOT NULL DEFAULT '',
+      updated_at INTEGER NOT NULL
+    )`
+  ).run();
+  proLeaseTableReady = true;
+}
+
+async function ensureMerchantStatsTable(env) {
+  if (merchantStatsTableReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS merchant_daily_stats (
+      day_key TEXT NOT NULL,
+      install_id TEXT NOT NULL,
+      pincode TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT '',
+      country TEXT NOT NULL DEFAULT '',
+      credit_count INTEGER NOT NULL DEFAULT 0,
+      credit_paise INTEGER NOT NULL DEFAULT 0,
+      debit_count INTEGER NOT NULL DEFAULT 0,
+      debit_paise INTEGER NOT NULL DEFAULT 0,
+      voice_lang TEXT NOT NULL DEFAULT 'en',
+      plan_tier TEXT NOT NULL DEFAULT 'free',
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (day_key, install_id)
+    )`
+  ).run();
+  merchantStatsTableReady = true;
+}
+
+async function ensureAppAnalyticsTable(env) {
+  if (appAnalyticsTableReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS app_analytics_daily (
+      day_key TEXT NOT NULL,
+      install_id TEXT NOT NULL,
+      app_opens INTEGER NOT NULL DEFAULT 0,
+      ad_impressions INTEGER NOT NULL DEFAULT 0,
+      ad_rewards_earned INTEGER NOT NULL DEFAULT 0,
+      ad_load_failed INTEGER NOT NULL DEFAULT 0,
+      admob_impressions INTEGER NOT NULL DEFAULT 0,
+      inmobi_impressions INTEGER NOT NULL DEFAULT 0,
+      other_ad_impressions INTEGER NOT NULL DEFAULT 0,
+      pincode TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT '',
+      country TEXT NOT NULL DEFAULT '',
+      voice_lang TEXT NOT NULL DEFAULT 'en',
+      plan_tier TEXT NOT NULL DEFAULT 'free',
+      pass_status TEXT NOT NULL DEFAULT 'UNKNOWN',
+      app_version TEXT NOT NULL DEFAULT '',
+      channel TEXT NOT NULL DEFAULT 'playStore',
+      first_seen_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (day_key, install_id)
+    )`
+  ).run();
+  appAnalyticsTableReady = true;
+}
+
+async function handleProLeasePost(request, env) {
+  const rl = await checkRateLimit(request, env, "pro_lease", 60, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 60) } }
+    );
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const tokenHash = String(body?.token_hash || "").trim().toLowerCase();
+  const installId = String(body?.install_id || "").trim().slice(0, 64);
+  const deviceHint = String(body?.device_hint || "").trim().slice(0, 48);
+  const planId = String(body?.plan_id || "").trim().slice(0, 24);
+  const action = String(body?.action || "check").trim().toLowerCase();
+  if (!/^[0-9a-f]{32,128}$/.test(tokenHash) || installId.length < 8) {
+    return Response.json({ error: "Invalid token_hash or install_id" }, { status: 400 });
+  }
+  await ensureProLeaseTable(env);
+  const now = Date.now();
+  const existing = await env.FEEDBACK_DB.prepare(
+    "SELECT install_id, device_hint, updated_at FROM pro_device_leases WHERE token_hash = ?"
+  )
+    .bind(tokenHash)
+    .first();
+
+  const leaseFresh = existing && now - Number(existing.updated_at || 0) < PRO_LEASE_TTL_MS;
+  if (leaseFresh && existing.install_id !== installId && action !== "claim") {
+    return Response.json({
+      ok: true,
+      status: "LEASE_CONFLICT",
+      active_device_hint: existing.device_hint || "Another phone",
+    });
+  }
+
+  const transferred = Boolean(existing && existing.install_id !== installId);
+  await env.FEEDBACK_DB.prepare(
+    `INSERT OR REPLACE INTO pro_device_leases (token_hash, install_id, device_hint, plan_id, updated_at)
+     VALUES (?, ?, ?, ?, ?)`
+  )
+    .bind(tokenHash, installId, deviceHint, planId, now)
+    .run();
+
+  return Response.json({
+    ok: true,
+    status: "LEASE_ACTIVE",
+    transferred,
+  });
+}
+
+async function handleAnalyticsEventPost(request, env) {
+  const rl = await checkRateLimit(request, env, "analytics_event", 180, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 120) } }
+    );
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const dayKey = String(body?.day_key || istDayKey()).trim();
+  const installId = String(body?.install_id || "").trim().slice(0, 64);
+  const eventType = String(body?.event_type || "").trim().toUpperCase();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey) || installId.length < 8 || !VALID_ANALYTICS_EVENTS.has(eventType)) {
+    return Response.json({ error: "Invalid analytics event payload" }, { status: 400 });
+  }
+
+  const cf = request.cf || {};
+  const rawPin = String(body?.pincode || "").replace(/\D/g, "").slice(0, 10);
+  const pincode = rawPin || String(cf.postalCode || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 10);
+  const city = String(body?.city || "").trim().slice(0, 48) || String(cf.city || "").trim().slice(0, 48);
+  const region = String(cf.region || "").trim().slice(0, 48);
+  const country = String(cf.country || "IN").trim().slice(0, 8);
+  const voiceLang = String(body?.voice_lang || "en").trim().toLowerCase().slice(0, 8);
+  const planTier = body?.plan_tier === "pro" ? "pro" : "free";
+  const passStatus = String(body?.pass_status || "UNKNOWN").trim().toUpperCase().slice(0, 28);
+  const appVersion = String(body?.app_version || "").trim().slice(0, 24);
+  const channel = body?.channel === "directApk" ? "directApk" : "playStore";
+  const adNet = String(body?.ad_network || "").trim().toLowerCase();
+
+  const incOpens = eventType === "APP_ACTIVE" ? 1 : 0;
+  const incImp = eventType === "AD_IMPRESSION" ? 1 : 0;
+  const incRew = eventType === "AD_REWARD_EARNED" ? 1 : 0;
+  const incFail = eventType === "AD_LOAD_FAIL" ? 1 : 0;
+  const incAdmob = incImp && adNet === "admob" ? 1 : 0;
+  const incInmobi = incImp && adNet === "inmobi" ? 1 : 0;
+  const incOther = incImp && adNet !== "admob" && adNet !== "inmobi" ? 1 : 0;
+  const now = Date.now();
+
+  await ensureAppAnalyticsTable(env);
+  await env.FEEDBACK_DB.prepare(
+    `INSERT INTO app_analytics_daily (
+      day_key, install_id, app_opens, ad_impressions, ad_rewards_earned, ad_load_failed,
+      admob_impressions, inmobi_impressions, other_ad_impressions,
+      pincode, city, region, country, voice_lang, plan_tier, pass_status,
+      app_version, channel, first_seen_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(day_key, install_id) DO UPDATE SET
+      app_opens = app_analytics_daily.app_opens + excluded.app_opens,
+      ad_impressions = app_analytics_daily.ad_impressions + excluded.ad_impressions,
+      ad_rewards_earned = app_analytics_daily.ad_rewards_earned + excluded.ad_rewards_earned,
+      ad_load_failed = app_analytics_daily.ad_load_failed + excluded.ad_load_failed,
+      admob_impressions = app_analytics_daily.admob_impressions + excluded.admob_impressions,
+      inmobi_impressions = app_analytics_daily.inmobi_impressions + excluded.inmobi_impressions,
+      other_ad_impressions = app_analytics_daily.other_ad_impressions + excluded.other_ad_impressions,
+      pincode = CASE WHEN excluded.pincode != '' THEN excluded.pincode ELSE app_analytics_daily.pincode END,
+      city = CASE WHEN excluded.city != '' THEN excluded.city ELSE app_analytics_daily.city END,
+      region = CASE WHEN excluded.region != '' THEN excluded.region ELSE app_analytics_daily.region END,
+      country = CASE WHEN excluded.country != '' THEN excluded.country ELSE app_analytics_daily.country END,
+      voice_lang = excluded.voice_lang,
+      plan_tier = excluded.plan_tier,
+      pass_status = excluded.pass_status,
+      app_version = CASE WHEN excluded.app_version != '' THEN excluded.app_version ELSE app_analytics_daily.app_version END,
+      channel = excluded.channel,
+      updated_at = excluded.updated_at`
+  )
+    .bind(
+      dayKey,
+      installId,
+      incOpens,
+      incImp,
+      incRew,
+      incFail,
+      incAdmob,
+      incInmobi,
+      incOther,
+      pincode,
+      city,
+      region,
+      country,
+      voiceLang,
+      planTier,
+      passStatus,
+      appVersion,
+      channel,
+      now,
+      now
+    )
+    .run();
+
+  return Response.json({ ok: true, day_key: dayKey, event_type: eventType });
+}
+
+async function handleMerchantStatsPost(request, env) {
+  const rl = await checkRateLimit(request, env, "merchant_stats", 30, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 120) } }
+    );
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const dayKey = String(body?.day_key || "").trim();
+  const installId = String(body?.install_id || "").trim().slice(0, 64);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey) || installId.length < 8) {
+    return Response.json({ error: "Invalid day_key or install_id" }, { status: 400 });
+  }
+  const cf = request.cf || {};
+  const rawPin = String(body?.pincode || "").replace(/\D/g, "").slice(0, 10);
+  const pincode = rawPin || String(cf.postalCode || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 10);
+  const city = String(body?.city || "").trim().slice(0, 48) || String(cf.city || "").trim().slice(0, 48);
+  const region = String(cf.region || "").trim().slice(0, 48);
+  const country = String(cf.country || "IN").trim().slice(0, 8);
+  const creditCount = Math.max(0, Math.min(100000, Math.trunc(Number(body?.credit_count || 0))));
+  const creditPaise = Math.max(0, Math.min(1_000_000_000_000, Math.trunc(Number(body?.credit_paise || 0))));
+  const debitCount = Math.max(0, Math.min(100000, Math.trunc(Number(body?.debit_count || 0))));
+  const debitPaise = Math.max(0, Math.min(1_000_000_000_000, Math.trunc(Number(body?.debit_paise || 0))));
+  const voiceLang = String(body?.voice_lang || "en").trim().toLowerCase().slice(0, 8);
+  const planTier = body?.plan_tier === "pro" ? "pro" : "free";
+  const appOpens = Math.max(0, Math.min(10000, Math.trunc(Number(body?.app_opens || 0))));
+  const adImpressions = Math.max(0, Math.min(10000, Math.trunc(Number(body?.ad_impressions || 0))));
+  const adRewardsEarned = Math.max(0, Math.min(10000, Math.trunc(Number(body?.ad_rewards_earned || 0))));
+  const adLoadFailed = Math.max(0, Math.min(10000, Math.trunc(Number(body?.ad_load_failed || 0))));
+  const admobImpressions = Math.max(0, Math.min(10000, Math.trunc(Number(body?.admob_impressions || 0))));
+  const inmobiImpressions = Math.max(0, Math.min(10000, Math.trunc(Number(body?.inmobi_impressions || 0))));
+  const otherAdImpressions = Math.max(0, Math.min(10000, Math.trunc(Number(body?.other_ad_impressions || 0))));
+  const passStatus = String(body?.pass_status || "UNKNOWN").trim().toUpperCase().slice(0, 28);
+  const appVersion = String(body?.app_version || "").trim().slice(0, 24);
+  const channel = body?.channel === "directApk" ? "directApk" : "playStore";
+  const now = Date.now();
+
+  await Promise.all([ensureMerchantStatsTable(env), ensureAppAnalyticsTable(env)]);
+  await env.FEEDBACK_DB.prepare(
+    `INSERT OR REPLACE INTO merchant_daily_stats (
+      day_key, install_id, pincode, city, region, country,
+      credit_count, credit_paise, debit_count, debit_paise,
+      voice_lang, plan_tier, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      dayKey,
+      installId,
+      pincode,
+      city,
+      region,
+      country,
+      creditCount,
+      creditPaise,
+      debitCount,
+      debitPaise,
+      voiceLang,
+      planTier,
+      now
+    )
+    .run();
+
+  // Reconcile offline operational counters without double-counting real-time events via MAX()
+  await env.FEEDBACK_DB.prepare(
+    `INSERT INTO app_analytics_daily (
+      day_key, install_id, app_opens, ad_impressions, ad_rewards_earned, ad_load_failed,
+      admob_impressions, inmobi_impressions, other_ad_impressions,
+      pincode, city, region, country, voice_lang, plan_tier, pass_status,
+      app_version, channel, first_seen_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(day_key, install_id) DO UPDATE SET
+      app_opens = MAX(app_analytics_daily.app_opens, excluded.app_opens),
+      ad_impressions = MAX(app_analytics_daily.ad_impressions, excluded.ad_impressions),
+      ad_rewards_earned = MAX(app_analytics_daily.ad_rewards_earned, excluded.ad_rewards_earned),
+      ad_load_failed = MAX(app_analytics_daily.ad_load_failed, excluded.ad_load_failed),
+      admob_impressions = MAX(app_analytics_daily.admob_impressions, excluded.admob_impressions),
+      inmobi_impressions = MAX(app_analytics_daily.inmobi_impressions, excluded.inmobi_impressions),
+      other_ad_impressions = MAX(app_analytics_daily.other_ad_impressions, excluded.other_ad_impressions),
+      pincode = CASE WHEN excluded.pincode != '' THEN excluded.pincode ELSE app_analytics_daily.pincode END,
+      city = CASE WHEN excluded.city != '' THEN excluded.city ELSE app_analytics_daily.city END,
+      region = CASE WHEN excluded.region != '' THEN excluded.region ELSE app_analytics_daily.region END,
+      country = CASE WHEN excluded.country != '' THEN excluded.country ELSE app_analytics_daily.country END,
+      voice_lang = excluded.voice_lang,
+      plan_tier = excluded.plan_tier,
+      pass_status = CASE WHEN excluded.pass_status != 'UNKNOWN' THEN excluded.pass_status ELSE app_analytics_daily.pass_status END,
+      app_version = CASE WHEN excluded.app_version != '' THEN excluded.app_version ELSE app_analytics_daily.app_version END,
+      channel = excluded.channel,
+      updated_at = excluded.updated_at`
+  )
+    .bind(
+      dayKey,
+      installId,
+      Math.max(appOpens, creditCount > 0 || debitCount > 0 ? 1 : 0),
+      adImpressions,
+      adRewardsEarned,
+      adLoadFailed,
+      admobImpressions,
+      inmobiImpressions,
+      otherAdImpressions,
+      pincode,
+      city,
+      region,
+      country,
+      voiceLang,
+      planTier,
+      passStatus,
+      appVersion,
+      channel,
+      now,
+      now
+    )
+    .run();
+
+  return Response.json({ ok: true, day_key: dayKey, city, pincode });
+}
+
+async function handleAdminAnalyticsOverview(env, days) {
+  await Promise.all([
+    ensureAppAnalyticsTable(env),
+    ensureMerchantStatsTable(env),
+    ensureProLeaseTable(env),
+  ]);
+
+  const nowMs = Date.now();
+  const todayKey = istDayKey(nowMs);
+  const dayKeys = buildDayRangeKeys(days, nowMs);
+  const rangeStartKey = dayKeys[0];
+  const cutoff7d = istDayKey(nowMs - 6 * 86400 * 1000);
+  const cutoff30d = istDayKey(nowMs - 29 * 86400 * 1000);
+  const leaseFreshCutoff = nowMs - PRO_LEASE_TTL_MS;
+
+  const [
+    dauRow,
+    wauRow,
+    mauRow,
+    knownUsersRow,
+    todayAdsRow,
+    rangeOpsRows,
+    rangeMerchRows,
+    proLeaseRows,
+    reportStatsRows,
+  ] = await Promise.all([
+    env.FEEDBACK_DB.prepare(
+      `SELECT COUNT(DISTINCT install_id) AS cnt FROM (
+         SELECT install_id FROM app_analytics_daily WHERE day_key = ?
+         UNION
+         SELECT install_id FROM merchant_daily_stats WHERE day_key = ?
+       )`
+    )
+      .bind(todayKey, todayKey)
+      .first(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT COUNT(DISTINCT install_id) AS cnt FROM (
+         SELECT install_id FROM app_analytics_daily WHERE day_key >= ?
+         UNION
+         SELECT install_id FROM merchant_daily_stats WHERE day_key >= ?
+       )`
+    )
+      .bind(cutoff7d, cutoff7d)
+      .first(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT COUNT(DISTINCT install_id) AS cnt FROM (
+         SELECT install_id FROM app_analytics_daily WHERE day_key >= ?
+         UNION
+         SELECT install_id FROM merchant_daily_stats WHERE day_key >= ?
+       )`
+    )
+      .bind(cutoff30d, cutoff30d)
+      .first(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT COUNT(DISTINCT install_id) AS cnt FROM (
+         SELECT install_id FROM app_analytics_daily
+         UNION
+         SELECT install_id FROM merchant_daily_stats
+         UNION
+         SELECT install_id FROM pro_device_leases
+       )`
+    ).first(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT
+         COALESCE(SUM(ad_impressions), 0) AS imp,
+         COALESCE(SUM(ad_rewards_earned), 0) AS rew,
+         COALESCE(SUM(ad_load_failed), 0) AS fail
+       FROM app_analytics_daily WHERE day_key = ?`
+    )
+      .bind(todayKey)
+      .first(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT * FROM app_analytics_daily WHERE day_key >= ? ORDER BY day_key ASC`
+    )
+      .bind(rangeStartKey)
+      .all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT * FROM merchant_daily_stats WHERE day_key >= ? ORDER BY day_key ASC`
+    )
+      .bind(rangeStartKey)
+      .all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT token_hash, install_id, device_hint, plan_id, updated_at
+       FROM pro_device_leases
+       WHERE updated_at >= ?
+       ORDER BY updated_at DESC LIMIT 200`
+    )
+      .bind(leaseFreshCutoff)
+      .all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT status, COUNT(*) AS cnt FROM feedback_reports GROUP BY status`
+    ).all(),
+  ]);
+
+  const opsList = rangeOpsRows?.results || [];
+  const merchList = rangeMerchRows?.results || [];
+  const leases = proLeaseRows?.results || [];
+
+  // Index merchant stats by (day_key|install_id) so we combine ops + merchant payment stats cleanly
+  const combinedByDayUser = new Map();
+  for (const r of opsList) {
+    const k = `${r.day_key}|${r.install_id}`;
+    combinedByDayUser.set(k, {
+      day_key: r.day_key,
+      install_id: r.install_id,
+      app_opens: Number(r.app_opens || 0),
+      ad_impressions: Number(r.ad_impressions || 0),
+      ad_rewards_earned: Number(r.ad_rewards_earned || 0),
+      ad_load_failed: Number(r.ad_load_failed || 0),
+      admob_impressions: Number(r.admob_impressions || 0),
+      inmobi_impressions: Number(r.inmobi_impressions || 0),
+      other_ad_impressions: Number(r.other_ad_impressions || 0),
+      pincode: r.pincode || "",
+      city: r.city || "",
+      region: r.region || "",
+      country: r.country || "IN",
+      voice_lang: r.voice_lang || "en",
+      plan_tier: r.plan_tier === "pro" ? "pro" : "free",
+      pass_status: r.pass_status || "UNKNOWN",
+      app_version: r.app_version || "",
+      channel: r.channel || "playStore",
+      updated_at: Number(r.updated_at || 0),
+      credit_count: 0,
+      credit_paise: 0,
+      debit_count: 0,
+      debit_paise: 0,
+      has_merch: false,
+    });
+  }
+  for (const m of merchList) {
+    const k = `${m.day_key}|${m.install_id}`;
+    const existing = combinedByDayUser.get(k);
+    if (existing) {
+      existing.credit_count = Number(m.credit_count || 0);
+      existing.credit_paise = Number(m.credit_paise || 0);
+      existing.debit_count = Number(m.debit_count || 0);
+      existing.debit_paise = Number(m.debit_paise || 0);
+      existing.has_merch = true;
+      if (!existing.city && m.city) existing.city = m.city;
+      if (!existing.pincode && m.pincode) existing.pincode = m.pincode;
+      if (!existing.region && m.region) existing.region = m.region;
+      if (m.plan_tier === "pro") existing.plan_tier = "pro";
+      existing.updated_at = Math.max(existing.updated_at, Number(m.updated_at || 0));
+    } else {
+      combinedByDayUser.set(k, {
+        day_key: m.day_key,
+        install_id: m.install_id,
+        app_opens: 1,
+        ad_impressions: 0,
+        ad_rewards_earned: 0,
+        ad_load_failed: 0,
+        admob_impressions: 0,
+        inmobi_impressions: 0,
+        other_ad_impressions: 0,
+        pincode: m.pincode || "",
+        city: m.city || "",
+        region: m.region || "",
+        country: m.country || "IN",
+        voice_lang: m.voice_lang || "en",
+        plan_tier: m.plan_tier === "pro" ? "pro" : "free",
+        pass_status: m.plan_tier === "pro" ? "PRO_ACTIVE" : "ACTIVE",
+        app_version: "",
+        channel: "playStore",
+        updated_at: Number(m.updated_at || 0),
+        credit_count: Number(m.credit_count || 0),
+        credit_paise: Number(m.credit_paise || 0),
+        debit_count: Number(m.debit_count || 0),
+        debit_paise: Number(m.debit_paise || 0),
+        has_merch: true,
+      });
+    }
+  }
+
+  // Daily series buckets
+  const dailyMap = new Map();
+  for (const dk of dayKeys) {
+    dailyMap.set(dk, {
+      day_key: dk,
+      users: new Set(),
+      pro_users: new Set(),
+      free_users: new Set(),
+      ad_impressions: 0,
+      ad_rewards: 0,
+      ad_load_failed: 0,
+      app_opens: 0,
+      credit_count: 0,
+      credit_paise: 0,
+      debit_count: 0,
+      debit_paise: 0,
+    });
+  }
+
+  // Per-user, per-area, and distribution accumulators
+  const userMap = new Map();
+  const areaMap = new Map();
+  let totalImp = 0;
+  let totalRew = 0;
+  let totalFail = 0;
+  let totalOpens = 0;
+  let totalAdmob = 0;
+  let totalInmobi = 0;
+  let totalOtherNet = 0;
+  let totalCreditCount = 0;
+  let totalCreditPaise = 0;
+  let totalDebitCount = 0;
+  let totalDebitPaise = 0;
+  let activeUserDays = 0;
+  let merchShopDays = 0;
+  const reportingShopSet = new Set();
+  const activeCalendarDaysSet = new Set();
+
+  for (const rec of combinedByDayUser.values()) {
+    activeUserDays += 1;
+    activeCalendarDaysSet.add(rec.day_key);
+    totalImp += rec.ad_impressions;
+    totalRew += rec.ad_rewards_earned;
+    totalFail += rec.ad_load_failed;
+    totalOpens += rec.app_opens;
+    totalAdmob += rec.admob_impressions;
+    totalInmobi += rec.inmobi_impressions;
+    totalOtherNet += rec.other_ad_impressions;
+    totalCreditCount += rec.credit_count;
+    totalCreditPaise += rec.credit_paise;
+    totalDebitCount += rec.debit_count;
+    totalDebitPaise += rec.debit_paise;
+    if (rec.has_merch) {
+      merchShopDays += 1;
+      reportingShopSet.add(rec.install_id);
+    }
+
+    const dayBucket = dailyMap.get(rec.day_key);
+    if (dayBucket) {
+      dayBucket.users.add(rec.install_id);
+      if (rec.plan_tier === "pro") dayBucket.pro_users.add(rec.install_id);
+      else dayBucket.free_users.add(rec.install_id);
+      dayBucket.ad_impressions += rec.ad_impressions;
+      dayBucket.ad_rewards += rec.ad_rewards_earned;
+      dayBucket.ad_load_failed += rec.ad_load_failed;
+      dayBucket.app_opens += rec.app_opens;
+      dayBucket.credit_count += rec.credit_count;
+      dayBucket.credit_paise += rec.credit_paise;
+      dayBucket.debit_count += rec.debit_count;
+      dayBucket.debit_paise += rec.debit_paise;
+    }
+
+    let u = userMap.get(rec.install_id);
+    if (!u) {
+      u = {
+        install_id: rec.install_id,
+        city: rec.city || "Unknown",
+        pincode: rec.pincode || "—",
+        region: rec.region || "",
+        plan_tier: rec.plan_tier,
+        voice_lang: rec.voice_lang,
+        app_version: rec.app_version || "—",
+        channel: rec.channel,
+        pass_status: rec.pass_status,
+        active_days: 0,
+        today_impressions: 0,
+        total_impressions: 0,
+        total_rewards: 0,
+        ad_load_failed: 0,
+        app_opens: 0,
+        credit_count: 0,
+        credit_paise: 0,
+        debit_count: 0,
+        debit_paise: 0,
+        last_seen_day: rec.day_key,
+        last_updated_at: rec.updated_at,
+      };
+      userMap.set(rec.install_id, u);
+    }
+    u.active_days += 1;
+    if (rec.day_key === todayKey) u.today_impressions += rec.ad_impressions;
+    u.total_impressions += rec.ad_impressions;
+    u.total_rewards += rec.ad_rewards_earned;
+    u.ad_load_failed += rec.ad_load_failed;
+    u.app_opens += rec.app_opens;
+    u.credit_count += rec.credit_count;
+    u.credit_paise += rec.credit_paise;
+    u.debit_count += rec.debit_count;
+    u.debit_paise += rec.debit_paise;
+    if (rec.day_key >= u.last_seen_day) {
+      u.last_seen_day = rec.day_key;
+      u.last_updated_at = Math.max(u.last_updated_at, rec.updated_at);
+      if (rec.city) u.city = rec.city;
+      if (rec.pincode) u.pincode = rec.pincode;
+      if (rec.region) u.region = rec.region;
+      u.plan_tier = rec.plan_tier;
+      u.voice_lang = rec.voice_lang;
+      if (rec.app_version) u.app_version = rec.app_version;
+      u.channel = rec.channel;
+      if (rec.pass_status && rec.pass_status !== "UNKNOWN") u.pass_status = rec.pass_status;
+    }
+
+    const areaCity = rec.city || "Unknown";
+    const areaPin = rec.pincode || "UNSPECIFIED";
+    const areaRegion = rec.region || "";
+    const areaKey = `${areaCity}|${areaPin}|${areaRegion}`;
+    let a = areaMap.get(areaKey);
+    if (!a) {
+      a = {
+        city: areaCity,
+        pincode: areaPin,
+        region: areaRegion,
+        users: new Set(),
+        shops: new Set(),
+        shop_days: 0,
+        user_days: 0,
+        ad_impressions: 0,
+        ad_rewards: 0,
+        credit_count: 0,
+        credit_paise: 0,
+      };
+      areaMap.set(areaKey, a);
+    }
+    a.users.add(rec.install_id);
+    a.user_days += 1;
+    a.ad_impressions += rec.ad_impressions;
+    a.ad_rewards += rec.ad_rewards_earned;
+    if (rec.has_merch) {
+      a.shops.add(rec.install_id);
+      a.shop_days += 1;
+      a.credit_count += rec.credit_count;
+      a.credit_paise += rec.credit_paise;
+    }
+  }
+
+  // Latest-state breakdowns by unique user
+  const langCounts = {};
+  const tierCounts = { free: 0, pro: 0 };
+  const channelCounts = {};
+  const versionCounts = {};
+  const passCounts = {};
+  let uniqueAdWatchers = 0;
+
+  const usersOut = Array.from(userMap.values()).map((u) => {
+    langCounts[u.voice_lang] = (langCounts[u.voice_lang] || 0) + 1;
+    tierCounts[u.plan_tier] = (tierCounts[u.plan_tier] || 0) + 1;
+    channelCounts[u.channel] = (channelCounts[u.channel] || 0) + 1;
+    const vKey = u.app_version || "unknown";
+    versionCounts[vKey] = (versionCounts[vKey] || 0) + 1;
+    passCounts[u.pass_status] = (passCounts[u.pass_status] || 0) + 1;
+    if (u.total_impressions > 0) uniqueAdWatchers += 1;
+
+    const shortId = "usr_" + u.install_id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8);
+    return {
+      user_id_short: shortId,
+      city: u.city,
+      pincode: u.pincode,
+      region: u.region,
+      plan_tier: u.plan_tier,
+      voice_lang: u.voice_lang,
+      app_version: u.app_version,
+      channel: u.channel,
+      pass_status: u.pass_status,
+      active_days: u.active_days,
+      today_impressions: u.today_impressions,
+      total_impressions: u.total_impressions,
+      avg_daily_impressions: Number((u.total_impressions / Math.max(1, u.active_days)).toFixed(2)),
+      total_rewards: u.total_rewards,
+      ad_load_failed: u.ad_load_failed,
+      app_opens: u.app_opens,
+      credit_count: u.credit_count,
+      credit_rupees: Math.round(u.credit_paise / 100),
+      last_seen_day: u.last_seen_day,
+      last_updated_at: u.last_updated_at,
+    };
+  });
+
+  usersOut.sort((a, b) =>
+    b.total_impressions - a.total_impressions ||
+    b.active_days - a.active_days ||
+    b.credit_rupees - a.credit_rupees
+  );
+
+  const areasOut = Array.from(areaMap.values())
+    .map((a) => {
+      const shopDays = Math.max(1, a.shop_days);
+      return {
+        city: a.city,
+        pincode: a.pincode,
+        region: a.region,
+        active_users: a.users.size,
+        reporting_shops: a.shops.size,
+        total_ad_impressions: a.ad_impressions,
+        avg_daily_impressions_per_user: Number((a.ad_impressions / Math.max(1, a.user_days)).toFixed(2)),
+        total_credit_count: a.credit_count,
+        total_credit_rupees: Math.round(a.credit_paise / 100),
+        avg_daily_credit_rupees_per_shop: a.shops.size > 0 ? Math.round(a.credit_paise / 100 / shopDays) : 0,
+        avg_daily_txns_per_shop: a.shops.size > 0 ? Number((a.credit_count / shopDays).toFixed(1)) : 0,
+      };
+    })
+    .sort((a, b) => b.active_users - a.active_users || b.total_credit_rupees - a.total_credit_rupees)
+    .slice(0, 200);
+
+  const dailySeries = dayKeys.map((dk) => {
+    const b = dailyMap.get(dk);
+    const dau = b.users.size;
+    return {
+      day_key: dk,
+      dau,
+      pro_users: b.pro_users.size,
+      free_users: b.free_users.size,
+      ad_impressions: b.ad_impressions,
+      ad_rewards: b.ad_rewards,
+      ad_load_failed: b.ad_load_failed,
+      avg_impressions_per_user: dau > 0 ? Number((b.ad_impressions / dau).toFixed(2)) : 0,
+      app_opens: b.app_opens,
+      credit_count: b.credit_count,
+      credit_rupees: Math.round(b.credit_paise / 100),
+    };
+  });
+
+  const repCounts = { PENDING: 0, APPROVED: 0, REJECTED: 0 };
+  let totalReports = 0;
+  for (const r of reportStatsRows?.results || []) {
+    const c = Number(r.cnt || 0);
+    repCounts[r.status] = c;
+    totalReports += c;
+  }
+
+  const dauToday = Number(dauRow?.cnt || 0);
+  const wau7d = Number(wauRow?.cnt || 0);
+  const mau30d = Number(mauRow?.cnt || 0);
+  const activeCalendarDays = Math.max(1, activeCalendarDaysSet.size);
+
+  return {
+    ok: true,
+    generated_at: nowMs,
+    summary: {
+      today_key: todayKey,
+      days,
+      dau_today: dauToday,
+      wau_7d: wau7d,
+      mau_30d: mau30d,
+      active_users_in_range: userMap.size,
+      total_known_users: Number(knownUsersRow?.cnt || 0),
+      stickiness_pct: mau30d > 0 ? Number(((dauToday / mau30d) * 100).toFixed(1)) : 0,
+      today_ad_impressions: Number(todayAdsRow?.imp || 0),
+      today_ad_rewards: Number(todayAdsRow?.rew || 0),
+      today_ad_load_failed: Number(todayAdsRow?.fail || 0),
+      total_ad_impressions: totalImp,
+      total_ad_rewards: totalRew,
+      total_ad_load_failed: totalFail,
+      avg_daily_impressions: Number((totalImp / activeCalendarDays).toFixed(1)),
+      avg_daily_impressions_calendar: Number((totalImp / Math.max(1, days)).toFixed(1)),
+      avg_daily_impressions_per_active_user: activeUserDays > 0 ? Number((totalImp / activeUserDays).toFixed(2)) : 0,
+      avg_impressions_per_ad_watcher: uniqueAdWatchers > 0 ? Number((totalImp / uniqueAdWatchers).toFixed(2)) : 0,
+      unique_ad_watchers: uniqueAdWatchers,
+      ad_completion_rate_pct: totalImp > 0 ? Number(((totalRew / totalImp) * 100).toFixed(1)) : 0,
+      ad_fill_failure_rate_pct: totalImp + totalFail > 0 ? Number(((totalFail / (totalImp + totalFail)) * 100).toFixed(1)) : 0,
+      pro_active_leases: leases.length,
+      pro_active_users: tierCounts.pro || 0,
+      free_active_users: tierCounts.free || 0,
+      total_app_opens: totalOpens,
+      reporting_shops: reportingShopSet.size,
+      total_credit_count: totalCreditCount,
+      total_credit_rupees: Math.round(totalCreditPaise / 100),
+      total_debit_count: totalDebitCount,
+      total_debit_rupees: Math.round(totalDebitPaise / 100),
+      avg_daily_credit_rupees_per_shop: merchShopDays > 0 ? Math.round(totalCreditPaise / 100 / merchShopDays) : 0,
+      avg_daily_txns_per_shop: merchShopDays > 0 ? Number((totalCreditCount / merchShopDays).toFixed(1)) : 0,
+      pending_reports: repCounts.PENDING || 0,
+      approved_reports: repCounts.APPROVED || 0,
+      total_reports: totalReports,
+    },
+    daily_series: dailySeries,
+    users: usersOut.slice(0, 200),
+    areas: areasOut,
+    breakdowns: {
+      by_language: langCounts,
+      by_plan_tier: tierCounts,
+      by_channel: channelCounts,
+      by_app_version: versionCounts,
+      by_pass_status: passCounts,
+      by_ad_network: {
+        AdMob: totalAdmob,
+        InMobi: totalInmobi,
+        Other: totalOtherNet,
+      },
+    },
+    pro_leases: leases.map((l) => ({
+      device_hint: l.device_hint || "Android Device",
+      plan_id: l.plan_id || "pro",
+      token_prefix: String(l.token_hash || "").slice(0, 10),
+      user_short_id: "usr_" + String(l.install_id || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8),
+      updated_at: Number(l.updated_at || 0),
+    })),
+  };
+}
+
 async function handleFeedbackPost(request, env) {
   const rl = await checkRateLimit(request, env, "feedback_post", 60, 60 * 60 * 1000);
   if (!rl.allowed) {
@@ -1251,6 +2185,8 @@ input,select{padding:6px 8px;border:1px solid #c6c6cd;border-radius:6px;margin-r
 </div>
 <h3>Live R2 OTA Manifest</h3>
 <div id="manifest"></div>
+<h3>Area-Wise Shop Activity (Last 30 Days · Zero-PII)</h3>
+<div id="areas"></div>
 <h3>User Feedback Reports (D1)</h3>
 <div id="reports"></div>
 <script>
@@ -1264,17 +2200,21 @@ function esc(v){
     .replace(/'/g,'&#39;');
 }
 async function refreshAll(){
-  const [repRes, manRes] = await Promise.all([
-    fetch('/admin/reports',{headers:H()}), fetch('/models/manifest.json')
+  const [repRes, manRes, areaRes] = await Promise.all([
+    fetch('/admin/reports',{headers:H()}), fetch('/models/manifest.json'), fetch('/admin/stats/areas?days=30',{headers:H()})
   ]);
   if(!repRes.ok){document.getElementById('status').innerText='Unauthorized — check Admin Key.';return;}
   const rep = await repRes.json();
   const man = manRes.ok ? await manRes.json() : {artifacts:{}};
+  const areaData = areaRes.ok ? await areaRes.json() : {areas:[]};
   const arts = Object.entries(man.artifacts || {});
-  document.getElementById('status').innerText = 'Live OTA artifacts: ' + arts.length + ' | Total feedback reports: ' + (rep.reports||[]).length;
+  document.getElementById('status').innerText = 'Live OTA artifacts: ' + arts.length + ' | Active areas: ' + (areaData.areas||[]).length + ' | Total feedback reports: ' + (rep.reports||[]).length;
   document.getElementById('manifest').innerHTML = arts.map(([id,a]) =>
     '<div class="card"><strong>'+esc(id)+'</strong> <span class="badge">'+esc(a.version)+'</span> · '+(Number(a.sizeBytes||0)/1048576).toFixed(2)+' MB · <code>'+esc(a.url)+'</code></div>'
   ).join('') || '<div class="card">No OTA manifest uploaded yet.</div>';
+  document.getElementById('areas').innerHTML = (areaData.areas||[]).map(a =>
+    '<div class="card"><strong>'+esc(a.city)+'</strong> ('+esc(a.pincode)+') '+esc(a.region)+' · <span class="badge">'+Number(a.active_shops)+' active shops</span> · Avg ₹'+Number(a.avg_daily_credit_rupees_per_shop).toLocaleString('en-IN')+'/day/shop · Avg '+Number(a.avg_daily_txn_per_shop)+' txns/day/shop</div>'
+  ).join('') || '<div class="card">No daily shop stats reported yet.</div>';
   document.getElementById('reports').innerHTML = (rep.reports||[]).map(r => {
     const rid = Number.parseInt(String(r.id), 10) || 0;
     const occ = Number.parseInt(String(r.occurrence_count || 1), 10) || 1;
@@ -1310,6 +2250,14 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
+      if (request.method === "OPTIONS") {
+        const cors = getCorsHeaders(request);
+        if (cors) {
+          return new Response(null, { status: 204, headers: cors });
+        }
+        return new Response(null, { status: 403 });
+      }
+
       if (request.method === "GET" && path === "/api/time") {
         return Response.json(
           { utc_ms: Date.now() },
@@ -1327,30 +2275,56 @@ export default {
           artifactCount = Object.keys(arts).length;
           activeNer = arts.ner_payment_intent_v1?.version || "none";
         }
-        const [catalogHead, remoteConfigHead, appReleaseHead] = await Promise.all([
+        const [catalogHead, remoteConfigHead, appReleaseHead, legalTermsHead] = await Promise.all([
           env.OTA_BUCKET.head("apps_catalog.json"),
           env.OTA_BUCKET.head("remote_config.json"),
           env.OTA_BUCKET.head("app_release.json"),
+          env.OTA_BUCKET.head("legal/terms.json"),
         ]);
         const pendingRow = await env.FEEDBACK_DB.prepare(
           "SELECT COUNT(*) AS cnt FROM feedback_reports WHERE status = 'PENDING'"
         ).first();
-        return Response.json({
-          status: "ok",
-          runtime: "cloudflare-workers",
-          active_ner_version: activeNer,
-          ota_artifact_count: artifactCount,
-          apps_catalog_live: Boolean(catalogHead),
-          remote_config_live: Boolean(remoteConfigHead),
-          app_release_live: Boolean(appReleaseHead),
-          shop_relay_enabled: Boolean(env.SHOP_CHANNEL_DO),
-          pending_reports: Number(pendingRow?.cnt || 0),
-        });
+        return withCors(
+          request,
+          Response.json({
+            status: "ok",
+            runtime: "cloudflare-workers",
+            active_ner_version: activeNer,
+            ota_artifact_count: artifactCount,
+            apps_catalog_live: Boolean(catalogHead),
+            remote_config_live: Boolean(remoteConfigHead),
+            app_release_live: Boolean(appReleaseHead),
+            legal_docs_live: Boolean(legalTermsHead),
+            shop_relay_enabled: Boolean(env.SHOP_CHANNEL_DO),
+            pending_reports: Number(pendingRow?.cnt || 0),
+          })
+        );
+      }
+
+      const legalMatch = path.match(/^\/api\/v1\/legal\/([a-z_]{3,24})$/);
+      if ((request.method === "GET" || request.method === "HEAD") && legalMatch) {
+        const doc = legalMatch[1];
+        if (!VALID_LEGAL_DOCS.has(doc)) {
+          return Response.json({ error: "Unknown legal document" }, { status: 404 });
+        }
+        return await handleModelGet(request, env, `legal/${doc}.json`);
+      }
+
+      if (request.method === "POST" && path === "/api/v1/pro/lease") {
+        return await handleProLeasePost(request, env);
+      }
+
+      if (request.method === "POST" && path === "/api/v1/analytics/event") {
+        return await handleAnalyticsEventPost(request, env);
+      }
+
+      if (request.method === "POST" && path === "/api/v1/stats/daily") {
+        return await handleMerchantStatsPost(request, env);
       }
 
       if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/models/")) {
         const key = path.slice("/models/".length);
-        return await handleModelGet(request, env, key);
+        return withCors(request, await handleModelGet(request, env, key));
       }
 
       if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/videos/")) {
@@ -1397,15 +2371,55 @@ export default {
         });
       }
 
+      if (request.method === "POST" && path === "/admin/auth/login") {
+        const rl = await checkRateLimit(request, env, "admin_login", 5, 15 * 60 * 1000);
+        if (!rl.allowed) {
+          return withCors(
+            request,
+            Response.json(
+              { error: "Too many login attempts. Please wait before trying again." },
+              { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 300) } }
+            )
+          );
+        }
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return withCors(request, Response.json({ error: "Invalid JSON" }, { status: 400 }));
+        }
+        const provided = String(body?.admin_key || "");
+        if (!(await verifyAdminKeyRaw(provided, env))) {
+          return withCors(request, Response.json({ error: "Invalid admin credentials" }, { status: 401 }));
+        }
+        const session = await createAdminSessionToken(env);
+        return withCors(
+          request,
+          Response.json(
+            { ok: true, token: session.token, expires_at: session.expiresAt },
+            { headers: { "Cache-Control": "no-store" } }
+          )
+        );
+      }
+
       if (path.startsWith("/admin/")) {
         if (!(await verifyAdmin(request, env))) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
+          return withCors(request, Response.json({ error: "Unauthorized" }, { status: 401 }));
+        }
+
+        if (request.method === "GET" && path === "/admin/analytics/overview") {
+          const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "30", 10) || 30));
+          const overview = await handleAdminAnalyticsOverview(env, days);
+          return withCors(
+            request,
+            Response.json(overview, { headers: { "Cache-Control": "no-store" } })
+          );
         }
 
         if (request.method === "PUT" && path.startsWith("/admin/ota/")) {
           const key = path.slice("/admin/ota/".length);
           if (!key || key.includes("..") || key.startsWith("/") || key.includes("\\")) {
-            return Response.json({ error: "Invalid key" }, { status: 400 });
+            return withCors(request, Response.json({ error: "Invalid key" }, { status: 400 }));
           }
           const contentType = key.endsWith(".json")
             ? "application/json; charset=utf-8"
@@ -1418,7 +2432,52 @@ export default {
             httpMetadata: { contentType },
           });
           console.log(JSON.stringify({ event: "ota_uploaded", key, size: stored?.size ?? 0 }));
-          return Response.json({ ok: true, key, size: stored?.size ?? 0, etag: stored?.etag ?? "" });
+          return withCors(
+            request,
+            Response.json({ ok: true, key, size: stored?.size ?? 0, etag: stored?.etag ?? "" })
+          );
+        }
+
+        if (request.method === "GET" && path === "/admin/stats/areas") {
+          await ensureMerchantStatsTable(env);
+          const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "30", 10) || 30));
+          const cutoffDate = new Date(Date.now() - days * 86400 * 1000).toISOString().slice(0, 10);
+          const { results } = await env.FEEDBACK_DB.prepare(
+            `SELECT
+              COALESCE(NULLIF(pincode, ''), 'UNSPECIFIED') AS pincode,
+              COALESCE(NULLIF(city, ''), 'Unknown') AS city,
+              COALESCE(NULLIF(region, ''), '') AS region,
+              COUNT(DISTINCT install_id) AS active_shops,
+              COUNT(*) AS shop_days,
+              SUM(credit_count) AS total_credit_count,
+              SUM(credit_paise) AS total_credit_paise,
+              SUM(debit_count) AS total_debit_count,
+              SUM(debit_paise) AS total_debit_paise
+            FROM merchant_daily_stats
+            WHERE day_key >= ?
+            GROUP BY pincode, city, region
+            ORDER BY active_shops DESC, total_credit_paise DESC
+            LIMIT 200`
+          )
+            .bind(cutoffDate)
+            .all();
+          const areas = (results || []).map((r) => {
+            const shopDays = Math.max(1, Number(r.shop_days || 1));
+            const totalCreditPaise = Number(r.total_credit_paise || 0);
+            const totalCreditCount = Number(r.total_credit_count || 0);
+            return {
+              pincode: r.pincode,
+              city: r.city,
+              region: r.region,
+              active_shops: Number(r.active_shops || 0),
+              shop_days: shopDays,
+              total_credit_count: totalCreditCount,
+              total_credit_rupees: Math.round(totalCreditPaise / 100),
+              avg_daily_credit_rupees_per_shop: Math.round(totalCreditPaise / 100 / shopDays),
+              avg_daily_txn_per_shop: Number((totalCreditCount / shopDays).toFixed(1)),
+            };
+          });
+          return withCors(request, Response.json({ ok: true, days, areas }));
         }
 
         if (request.method === "GET" && path === "/admin/reports") {
@@ -1431,14 +2490,14 @@ export default {
                 "SELECT * FROM feedback_reports ORDER BY CASE status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, occurrence_count DESC, updated_at DESC LIMIT 100"
               );
           const { results } = await stmt.all();
-          return Response.json({ reports: results || [] });
+          return withCors(request, Response.json({ reports: results || [] }));
         }
 
         if (request.method === "GET" && path === "/admin/reports/export") {
           const { results } = await env.FEEDBACK_DB.prepare(
             "SELECT * FROM feedback_reports WHERE status IN ('APPROVED', 'TRAINED_AND_PUBLISHED') ORDER BY id ASC"
           ).all();
-          return Response.json({ reports: results || [] });
+          return withCors(request, Response.json({ reports: results || [] }));
         }
 
         const approveMatch = path.match(/^\/admin\/reports\/(\d+)\/approve$/);
@@ -1448,11 +2507,11 @@ export default {
           try {
             body = await request.json();
           } catch {
-            return Response.json({ error: "Invalid JSON" }, { status: 400 });
+            return withCors(request, Response.json({ error: "Invalid JSON" }, { status: 400 }));
           }
           const intent = String(body?.target_intent || "").toUpperCase().trim();
           if (!VALID_INTENTS.has(intent)) {
-            return Response.json({ error: "Invalid target_intent" }, { status: 400 });
+            return withCors(request, Response.json({ error: "Invalid target_intent" }, { status: 400 }));
           }
           const amt = String(body.target_amount_str || "").trim();
           const snd = String(body.target_sender_str || "").trim();
@@ -1467,9 +2526,12 @@ export default {
           )
             .bind(id)
             .first();
-          return updated
-            ? Response.json({ ok: true, report: updated })
-            : Response.json({ error: "Not found" }, { status: 404 });
+          return withCors(
+            request,
+            updated
+              ? Response.json({ ok: true, report: updated })
+              : Response.json({ error: "Not found" }, { status: 404 })
+          );
         }
 
         const rejectMatch = path.match(/^\/admin\/reports\/(\d+)\/reject$/);
@@ -1480,7 +2542,7 @@ export default {
           )
             .bind(Date.now(), id)
             .run();
-          return Response.json({ ok: true });
+          return withCors(request, Response.json({ ok: true }));
         }
       }
 

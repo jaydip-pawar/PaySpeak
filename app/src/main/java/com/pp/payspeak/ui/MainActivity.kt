@@ -206,6 +206,7 @@ class MainActivity : AppCompatActivity() {
         if (!FeatureFlags.hasProAccess(preferenceManager) && RemoteConfigManager.current().rewardedAdsEnabled) {
             RewardedAdManager.getInstance(this).initializeAndPreload()
         }
+        com.pp.payspeak.core.analytics.OperationalMetricsClient.recordDailyAppActiveIfNeeded(applicationContext)
         lifecycleScope.launch {
             PassTimeManager.getInstance(this@MainActivity).syncServerTime()
             PassExpiryNotificationHelper.refresh(this@MainActivity)

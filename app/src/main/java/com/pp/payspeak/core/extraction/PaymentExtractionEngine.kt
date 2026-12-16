@@ -24,20 +24,22 @@ private const val TAG = "PaymentExtractionEngine"
 class PaymentExtractionEngine(private val appContext: Context? = null) {
     private val commonParsers: List<PaymentParser> = listOf(CommonPaymentParser())
     private val senderRegex = Regex(
-        """(?:from|by|sender|VPA|UPI\s+ID)\s*:?\s*(?!(?:Rs\.?|INR\.?|₹|UPI\b|NEFT\b|IMPS\b|transfer\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
+        """(?:from|by|sender|VPA|UPI\s+ID)\s*:?\s*(?!(?:Rs\.?|INR\.?|₹|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$|UPI\b|NEFT\b|IMPS\b|transfer\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
     private val payeeRegex = Regex(
-        """(?:to|at|towards)\s*:?\s*(?!(?:you\b|your\b|Rs\.?|INR\.?|₹|a/c\b|acct\b|account\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
+        """(?:to|at|towards)\s*:?\s*(?!(?:you\b|your\b|Rs\.?|INR\.?|₹|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$|a/c\b|acct\b|account\b))([A-Za-z0-9\u0900-\u097F\s@._-]{2,40})""",
         RegexOption.IGNORE_CASE
     )
 
     companion object {
         // Authoritative ONNX rejection thresholds: SPAM/PROMO and COLLECT_REQUEST are trusted at 0.85+
-        // so fallback rules cannot resurrect rejected marketing pushes, while OTP_OR_INFO requires 0.92+
-        // so unseen bank formats can still fall back cleanly. Deterministic post-processor vetoes emit 1.0f.
+        // so fallback rules cannot resurrect rejected marketing pushes, while OTP_OR_INFO requires 0.96+
+        // so unseen bank phrasings (e.g. international card refunds or contactless receipts) can still
+        // fall back cleanly to hardened deterministic rules (which independently reject OTPs, bills,
+        // declined alerts, and card repayments). Deterministic post-processor vetoes always emit 1.0f.
         private const val AUTHORITATIVE_SPAM_COLLECT_REJECT_CONF = 0.85f
-        private const val AUTHORITATIVE_INFO_REJECT_CONF = 0.92f
+        private const val AUTHORITATIVE_INFO_REJECT_CONF = 0.96f
     }
 
     data class ExtractionOutcome(
@@ -129,7 +131,8 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                         sourceIdentifier = sourceIdentifier,
                                         modelVersion = modelVer,
                                         transactionType = TransactionType.CREDIT,
-                                        sourcePackage = if (source == PaymentSource.NOTIFICATION) sourceIdentifier else ""
+                                        sourcePackage = if (source == PaymentSource.NOTIFICATION) sourceIdentifier else "",
+                                        currency = mlResult.currency
                                     ),
                                     reason = "onnx_ner_credit",
                                     onnxState = "CREDIT",
@@ -155,7 +158,8 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                                         sourceIdentifier = sourceIdentifier,
                                         modelVersion = modelVer,
                                         transactionType = TransactionType.DEBIT,
-                                        sourcePackage = if (source == PaymentSource.NOTIFICATION) sourceIdentifier else ""
+                                        sourcePackage = if (source == PaymentSource.NOTIFICATION) sourceIdentifier else "",
+                                        currency = mlResult.currency
                                     ),
                                     reason = "onnx_ner_debit",
                                     onnxState = "DEBIT",
@@ -281,7 +285,8 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
             source = source,
             confidenceScore = confidence,
             rawText = text,
-            transactionType = txnType
+            transactionType = txnType,
+            currency = winner.currency
         ) to "ok"
     }
 }

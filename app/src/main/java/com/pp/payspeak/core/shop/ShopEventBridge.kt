@@ -68,7 +68,8 @@ object ShopEventBridge {
                         appName = event.appName.name,
                         sourcePackage = event.sourcePackage,
                         bankLabel = brand.displayName,
-                        createdAtMs = event.timestamp
+                        createdAtMs = event.timestamp,
+                        currency = event.currency
                     )
                 )
             }.onFailure {
@@ -123,7 +124,8 @@ object ShopEventBridge {
                             confidence = 1.0f,
                             modelVersion = "shop_relay",
                             transactionType = txnType.name,
-                            sourcePackage = relayed.sourcePackage
+                            sourcePackage = relayed.sourcePackage,
+                            currency = relayed.currency
                         )
                     )
                 }
@@ -141,7 +143,8 @@ object ShopEventBridge {
                 sourceIdentifier = relayed.bankLabel,
                 modelVersion = "shop_relay",
                 transactionType = txnType,
-                sourcePackage = relayed.sourcePackage
+                sourcePackage = relayed.sourcePackage,
+                currency = relayed.currency
             )
             PaymentAnnouncerController.getInstance(appCtx).announceRelayedShopPayment(paymentEvent)
             true

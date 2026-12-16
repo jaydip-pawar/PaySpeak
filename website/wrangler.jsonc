@@ -1,6 +1,7 @@
 {
   "name": "payspeak-web",
   "compatibility_date": "2025-05-01",
+  "workers_dev": false,
   "assets": {
     "directory": ".",
     "html_handling": "drop-trailing-slash"

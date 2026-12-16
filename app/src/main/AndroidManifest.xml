@@ -151,6 +151,7 @@
         <activity android:name=".ui.HelpFaqActivity" android:exported="false" />
         <activity android:name=".ui.ReliabilityGuideActivity" android:exported="false" />
         <activity android:name=".ui.PrivacyTermsActivity" android:exported="false" />
+        <activity android:name=".ui.SupportedAppsActivity" android:exported="false" />
 
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

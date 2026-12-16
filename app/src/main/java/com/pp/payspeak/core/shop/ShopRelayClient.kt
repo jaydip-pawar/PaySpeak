@@ -69,7 +69,8 @@ data class ShopPaymentRelayPayload(
     val appName: String,
     val sourcePackage: String,
     val bankLabel: String,
-    val createdAtMs: Long = System.currentTimeMillis()
+    val createdAtMs: Long = System.currentTimeMillis(),
+    val currency: String = "INR"
 )
 
 data class RelayedShopPayment(
@@ -80,7 +81,8 @@ data class RelayedShopPayment(
     val appName: String,
     val sourcePackage: String,
     val bankLabel: String,
-    val createdAtMs: Long
+    val createdAtMs: Long,
+    val currency: String = "INR"
 )
 
 /**
@@ -93,6 +95,7 @@ object ShopRelayProtocol {
     fun buildZeroPiiPublishJson(shopId: String, payload: ShopPaymentRelayPayload): String {
         val esc = com.pp.payspeak.core.utils.MiniJson::escape
         val safeTxn = if (payload.txnType.equals("DEBIT", true)) "DEBIT" else "CREDIT"
+        val safeCurrency = com.pp.payspeak.core.language.CurrencyFormatter.normalizeCurrency(payload.currency)
         return buildString {
             append('{')
             append("\"shop_id\":\"").append(esc(shopId)).append("\",")
@@ -101,7 +104,8 @@ object ShopRelayProtocol {
             append("\"txn_type\":\"").append(safeTxn).append("\",")
             append("\"app_name\":\"").append(esc(payload.appName.take(40))).append("\",")
             append("\"source_package\":\"").append(esc(payload.sourcePackage.take(100))).append("\",")
-            append("\"bank_label\":\"").append(esc(payload.bankLabel.take(40))).append("\"")
+            append("\"bank_label\":\"").append(esc(payload.bankLabel.take(40))).append("\",")
+            append("\"currency\":\"").append(safeCurrency).append("\"")
             append('}')
         }
     }
@@ -119,7 +123,8 @@ object ShopRelayProtocol {
             appName = (map["app_name"] as? String).orEmpty().ifBlank { "BANK_SMS" },
             sourcePackage = (map["source_package"] as? String).orEmpty(),
             bankLabel = (map["bank_label"] as? String).orEmpty(),
-            createdAtMs = (map["created_at"] as? Number)?.toLong() ?: System.currentTimeMillis()
+            createdAtMs = (map["created_at"] as? Number)?.toLong() ?: System.currentTimeMillis(),
+            currency = com.pp.payspeak.core.language.CurrencyFormatter.normalizeCurrency(map["currency"] as? String)
         )
     }
 
@@ -135,7 +140,8 @@ object ShopRelayProtocol {
             appName = obj.optString("app_name", "BANK_SMS"),
             sourcePackage = obj.optString("source_package", ""),
             bankLabel = obj.optString("bank_label", ""),
-            createdAtMs = obj.optLong("created_at", System.currentTimeMillis())
+            createdAtMs = obj.optLong("created_at", System.currentTimeMillis()),
+            currency = com.pp.payspeak.core.language.CurrencyFormatter.normalizeCurrency(obj.optString("currency", "INR"))
         )
     }
 

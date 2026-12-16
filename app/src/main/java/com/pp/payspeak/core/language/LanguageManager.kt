@@ -13,25 +13,59 @@ enum class Language(val code: String, val displayName: String, val bcp47Tag: Str
 }
 
 interface TextFormatter {
-    fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String
-    fun formatSmsAnnouncement(amountPaise: Long): String
-    fun formatDebitAnnouncement(amountPaise: Long, appName: String): String
-    fun formatDebitSmsAnnouncement(amountPaise: Long): String
+    fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String =
+        formatPaymentAnnouncement(amountPaise, appName, "INR")
+
+    fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String
+
+    fun formatSmsAnnouncement(amountPaise: Long): String =
+        formatSmsAnnouncement(amountPaise, "INR")
+
+    fun formatSmsAnnouncement(amountPaise: Long, currency: String): String =
+        formatPaymentAnnouncement(amountPaise, "", currency)
+
+    fun formatDebitAnnouncement(amountPaise: Long, appName: String): String =
+        formatDebitAnnouncement(amountPaise, appName, "INR")
+
+    fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String
+
+    fun formatDebitSmsAnnouncement(amountPaise: Long): String =
+        formatDebitSmsAnnouncement(amountPaise, "INR")
+
+    fun formatDebitSmsAnnouncement(amountPaise: Long, currency: String): String =
+        formatDebitAnnouncement(amountPaise, "", currency)
 }
 
-private data class AmountParts(val rupees: Long, val paise: Long)
+private data class AmountParts(val major: Long, val minor: Long)
 
-private fun splitAmount(amountPaise: Long): AmountParts {
-    val rupees = amountPaise / 100
-    val paise = amountPaise % 100
-    return AmountParts(rupees, paise)
+private data class SpokenCurrencyUnits(
+    val majorSingular: String,
+    val majorPlural: String,
+    val minorSingular: String,
+    val minorPlural: String,
+    val hasMinor: Boolean = true
+)
+
+private fun splitAmount(amountMinor: Long): AmountParts {
+    val major = amountMinor / 100
+    val minor = amountMinor % 100
+    return AmountParts(major, minor)
 }
 
-private fun formatRupeePaise(parts: AmountParts, rupeeLabel: String, paiseLabel: String): String {
+private fun formatSpokenAmount(
+    amountMinor: Long,
+    units: SpokenCurrencyUnits,
+    conjunction: String? = null
+): String {
+    val parts = splitAmount(amountMinor)
+    val majorWord = if (parts.major == 1L) units.majorSingular else units.majorPlural
+    val minorWord = if (parts.minor == 1L) units.minorSingular else units.minorPlural
     return when {
-        parts.rupees == 0L && parts.paise > 0L -> "${parts.paise} $paiseLabel"
-        parts.paise == 0L -> "${parts.rupees} $rupeeLabel"
-        else -> "${parts.rupees} $rupeeLabel ${parts.paise} $paiseLabel"
+        !units.hasMinor -> "${parts.major} $majorWord"
+        parts.major == 0L && parts.minor > 0L -> "${parts.minor} $minorWord"
+        parts.minor == 0L -> "${parts.major} $majorWord"
+        conjunction != null -> "${parts.major} $majorWord $conjunction ${parts.minor} $minorWord"
+        else -> "${parts.major} $majorWord ${parts.minor} $minorWord"
     }
 }
 
@@ -51,20 +85,98 @@ internal fun sanitizeSpokenAppName(raw: String): String {
     return trimmed
 }
 
-class EnglishFormatter : TextFormatter {
-    private fun formatAmount(amountPaise: Long): String {
-        val parts = splitAmount(amountPaise)
-        val rupeeWord = if (parts.rupees == 1L) "rupee" else "rupees"
-        val paiseWord = if (parts.paise == 1L) "paisa" else "paise"
-        return when {
-            parts.rupees == 0L && parts.paise > 0L -> "${parts.paise} $paiseWord"
-            parts.paise == 0L -> "${parts.rupees} $rupeeWord"
-            else -> "${parts.rupees} $rupeeWord and ${parts.paise} $paiseWord"
+private object SpokenCurrencyCatalog {
+    fun unitsFor(lang: Language, currency: String): SpokenCurrencyUnits {
+        val code = CurrencyFormatter.normalizeCurrency(currency)
+        return when (lang) {
+            Language.ENGLISH -> when (code) {
+                "USD" -> SpokenCurrencyUnits("dollar", "dollars", "cent", "cents")
+                "EUR" -> SpokenCurrencyUnits("euro", "euros", "cent", "cents")
+                "GBP" -> SpokenCurrencyUnits("pound", "pounds", "penny", "pence")
+                "AED" -> SpokenCurrencyUnits("dirham", "dirhams", "fils", "fils")
+                "SGD" -> SpokenCurrencyUnits("Singapore dollar", "Singapore dollars", "cent", "cents")
+                "AUD" -> SpokenCurrencyUnits("Australian dollar", "Australian dollars", "cent", "cents")
+                "CAD" -> SpokenCurrencyUnits("Canadian dollar", "Canadian dollars", "cent", "cents")
+                "JPY" -> SpokenCurrencyUnits("yen", "yen", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("rupee", "rupees", "paisa", "paise")
+            }
+            Language.HINDI -> when (code) {
+                "USD" -> SpokenCurrencyUnits("डॉलर", "डॉलर", "सेंट", "सेंट")
+                "EUR" -> SpokenCurrencyUnits("यूरो", "यूरो", "सेंट", "सेंट")
+                "GBP" -> SpokenCurrencyUnits("पाउंड", "पाउंड", "पेंस", "पेंस")
+                "AED" -> SpokenCurrencyUnits("दिरहम", "दिरहम", "फिल्स", "फिल्स")
+                "SGD" -> SpokenCurrencyUnits("सिंगापुर डॉलर", "सिंगापुर डॉलर", "सेंट", "सेंट")
+                "AUD" -> SpokenCurrencyUnits("ऑस्ट्रेलियाई डॉलर", "ऑस्ट्रेलियाई डॉलर", "सेंट", "सेंट")
+                "CAD" -> SpokenCurrencyUnits("कैनेडियन डॉलर", "कैनेडियन डॉलर", "सेंट", "सेंट")
+                "JPY" -> SpokenCurrencyUnits("येन", "येन", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("रुपये", "रुपये", "पैसे", "पैसे")
+            }
+            Language.MARATHI -> when (code) {
+                "USD" -> SpokenCurrencyUnits("डॉलर", "डॉलर", "सेंट", "सेंट")
+                "EUR" -> SpokenCurrencyUnits("युरो", "युरो", "सेंट", "सेंट")
+                "GBP" -> SpokenCurrencyUnits("पाउंड", "पाउंड", "पेन्स", "पेन्स")
+                "AED" -> SpokenCurrencyUnits("दिरहम", "दिरहम", "फिल्स", "फिल्स")
+                "SGD" -> SpokenCurrencyUnits("सिंगापूर डॉलर", "सिंगापूर डॉलर", "सेंट", "सेंट")
+                "AUD" -> SpokenCurrencyUnits("ऑस्ट्रेलियन डॉलर", "ऑस्ट्रेलियन डॉलर", "सेंट", "सेंट")
+                "CAD" -> SpokenCurrencyUnits("कॅनेडियन डॉलर", "कॅनेडियन डॉलर", "सेंट", "सेंट")
+                "JPY" -> SpokenCurrencyUnits("येन", "येन", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("रुपये", "रुपये", "पैसे", "पैसे")
+            }
+            Language.GUJARATI -> when (code) {
+                "USD" -> SpokenCurrencyUnits("ડોલર", "ડોલર", "સેન્ટ", "સેન્ટ")
+                "EUR" -> SpokenCurrencyUnits("યુરો", "યુરો", "સેન્ટ", "સેન્ટ")
+                "GBP" -> SpokenCurrencyUnits("પાઉન્ડ", "પાઉન્ડ", "પેન્સ", "પેન્સ")
+                "AED" -> SpokenCurrencyUnits("દિરહામ", "દિરહામ", "ફિલ્સ", "ફિલ્સ")
+                "SGD" -> SpokenCurrencyUnits("સિંગાપોર ડોલર", "સિંગાપોર ડોલર", "સેન્ટ", "સેન્ટ")
+                "AUD" -> SpokenCurrencyUnits("ઓસ્ટ્રેલિયન ડોલર", "ઓસ્ટ્રેલિયન ડોલર", "સેન્ટ", "સેન્ટ")
+                "CAD" -> SpokenCurrencyUnits("કેનેડિયન ડોલર", "કેનેડિયન ડોલર", "સેન્ટ", "સેન્ટ")
+                "JPY" -> SpokenCurrencyUnits("યેન", "યેન", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("રૂપિયા", "રૂપિયા", "પૈસા", "પૈસા")
+            }
+            Language.BENGALI -> when (code) {
+                "USD" -> SpokenCurrencyUnits("ডলার", "ডলার", "সেন্ট", "সেন্ট")
+                "EUR" -> SpokenCurrencyUnits("ইউরো", "ইউরো", "সেন্ট", "সেন্ট")
+                "GBP" -> SpokenCurrencyUnits("পাউন্ড", "পাউন্ড", "পেন্স", "পেন্স")
+                "AED" -> SpokenCurrencyUnits("দিরহাম", "দিরহাম", "ফিলস", "ফিলস")
+                "SGD" -> SpokenCurrencyUnits("সিঙ্গাপুর ডলার", "সিঙ্গাপুর ডলার", "সেন্ট", "সেন্ট")
+                "AUD" -> SpokenCurrencyUnits("অস্ট্রেলিয়ান ডলার", "অস্ট্রেলিয়ান ডলার", "সেন্ট", "সেন্ট")
+                "CAD" -> SpokenCurrencyUnits("কানাডিয়ান ডলার", "কানাডিয়ান ডলার", "সেন্ট", "সেন্ট")
+                "JPY" -> SpokenCurrencyUnits("ইয়েন", "ইয়েন", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("টাকা", "টাকা", "পয়সা", "পয়সা")
+            }
+            Language.KANNADA -> when (code) {
+                "USD" -> SpokenCurrencyUnits("ಡಾಲರ್", "ಡಾಲರ್", "ಸೆಂಟ್", "ಸೆಂಟ್")
+                "EUR" -> SpokenCurrencyUnits("ಯೂರೋ", "ಯೂರೋ", "ಸೆಂಟ್", "ಸೆಂಟ್")
+                "GBP" -> SpokenCurrencyUnits("ಪೌಂಡ್", "ಪೌಂಡ್", "ಪೆನ್ಸ್", "ಪೆನ್ಸ್")
+                "AED" -> SpokenCurrencyUnits("ದಿರ್ಹಾಮ್", "ದಿರ್ಹಾಮ್", "ಫಿಲ್ಸ್", "ಫಿಲ್ಸ್")
+                "SGD" -> SpokenCurrencyUnits("ಸಿಂಗಾಪುರ ಡಾಲರ್", "ಸಿಂಗಾಪುರ ಡಾಲರ್", "ಸೆಂಟ್", "ಸೆಂಟ್")
+                "AUD" -> SpokenCurrencyUnits("ಆಸ್ಟ್ರೇಲಿಯನ್ ಡಾಲರ್", "ಆಸ್ಟ್ರೇಲಿಯನ್ ಡಾಲರ್", "ಸೆಂಟ್", "ಸೆಂಟ್")
+                "CAD" -> SpokenCurrencyUnits("ಕೆನಡಿಯನ್ ಡಾಲರ್", "ಕೆನಡಿಯನ್ ಡಾಲರ್", "ಸೆಂಟ್", "ಸೆಂಟ್")
+                "JPY" -> SpokenCurrencyUnits("ಯೆನ್", "ಯೆನ್", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("ರೂಪಾಯಿ", "ರೂಪಾಯಿ", "ಪೈಸೆ", "ಪೈಸೆ")
+            }
+            Language.TELUGU -> when (code) {
+                "USD" -> SpokenCurrencyUnits("డాలర్", "డాలర్లు", "సెంట్", "సెంట్లు")
+                "EUR" -> SpokenCurrencyUnits("యూరో", "యూరోలు", "సెంట్", "సెంట్లు")
+                "GBP" -> SpokenCurrencyUnits("పౌండ్", "పౌండ్లు", "పెన్స్", "పెన్స్")
+                "AED" -> SpokenCurrencyUnits("దిర్హామ్", "దిర్హామ్లు", "ఫిల్స్", "ఫిల్స్")
+                "SGD" -> SpokenCurrencyUnits("సింగపూర్ డాలర్", "సింగపూర్ డాలర్లు", "సెంట్", "సెంట్లు")
+                "AUD" -> SpokenCurrencyUnits("ఆస్ట్రేలియన్ డాలర్", "ఆస్ట్రేలియన్ డాలర్లు", "సెంట్", "సెంట్లు")
+                "CAD" -> SpokenCurrencyUnits("కెనడియన్ డాలర్", "కెనడియన్ డాలర్లు", "సెంట్", "సెంట్లు")
+                "JPY" -> SpokenCurrencyUnits("యెన్", "యెన్", "", "", hasMinor = false)
+                else -> SpokenCurrencyUnits("రూపాయలు", "రూపాయలు", "పైసలు", "పైసలు")
+            }
         }
     }
+}
 
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatAmount(amountPaise)
+class EnglishFormatter : TextFormatter {
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(
+            amountPaise,
+            SpokenCurrencyCatalog.unitsFor(Language.ENGLISH, currency),
+            conjunction = "and"
+        )
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "You have received $amountText on $appLabel"
@@ -73,11 +185,12 @@ class EnglishFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatAmount(amountPaise)
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(
+            amountPaise,
+            SpokenCurrencyCatalog.unitsFor(Language.ENGLISH, currency),
+            conjunction = "and"
+        )
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$amountText debited on $appLabel"
@@ -85,14 +198,11 @@ class EnglishFormatter : TextFormatter {
             "$amountText debited"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class HindiFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.HINDI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel पर $amountText प्राप्त हुए"
@@ -101,11 +211,8 @@ class HindiFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.HINDI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel पर $amountText डेबिट हुए"
@@ -113,14 +220,11 @@ class HindiFormatter : TextFormatter {
             "$amountText डेबिट हुए"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class MarathiFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.MARATHI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel वर $amountText मिळाले"
@@ -129,11 +233,8 @@ class MarathiFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "रुपये", "पैसे")
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.MARATHI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel वर $amountText डेबिट झाले"
@@ -141,14 +242,11 @@ class MarathiFormatter : TextFormatter {
             "$amountText डेबिट झाले"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class GujaratiFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.GUJARATI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel પર $amountText મળ્યા"
@@ -157,11 +255,8 @@ class GujaratiFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "રૂપિયા", "પૈસા")
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.GUJARATI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel પર $amountText ડેબિટ થયા"
@@ -169,14 +264,11 @@ class GujaratiFormatter : TextFormatter {
             "$amountText ડેબિટ થયા"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class BengaliFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.BENGALI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel এ $amountText পেয়েছেন"
@@ -185,11 +277,8 @@ class BengaliFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "টাকা", "পয়সা")
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.BENGALI, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel এ $amountText ডেবিট হয়েছে"
@@ -197,14 +286,11 @@ class BengaliFormatter : TextFormatter {
             "$amountText ডেবিট হয়েছে"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class KannadaFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.KANNADA, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel ನಲ್ಲಿ $amountText ಬಂದಿದೆ"
@@ -213,11 +299,8 @@ class KannadaFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "ರೂಪಾಯಿ", "ಪೈಸೆ")
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.KANNADA, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel ನಲ್ಲಿ $amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
@@ -225,14 +308,11 @@ class KannadaFormatter : TextFormatter {
             "$amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class TeluguFormatter : TextFormatter {
-    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")
+    override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.TELUGU, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel లో $amountText వచ్చాయి"
@@ -241,11 +321,8 @@ class TeluguFormatter : TextFormatter {
         }
     }
 
-    override fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatPaymentAnnouncement(amountPaise, "")
-
-    override fun formatDebitAnnouncement(amountPaise: Long, appName: String): String {
-        val amountText = formatRupeePaise(splitAmount(amountPaise), "రూపాయలు", "పైసలు")
+    override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
+        val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.TELUGU, currency))
         val appLabel = sanitizeSpokenAppName(appName)
         return if (appLabel.isNotEmpty()) {
             "$appLabel లో $amountText డెబిట్ అయ్యాయి"
@@ -253,9 +330,6 @@ class TeluguFormatter : TextFormatter {
             "$amountText డెబిట్ అయ్యాయి"
         }
     }
-
-    override fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatDebitAnnouncement(amountPaise, "")
 }
 
 class LanguageManager {
@@ -279,17 +353,17 @@ class LanguageManager {
 
     fun getCurrentLanguage(): Language = currentLanguage
 
-    fun formatAnnouncement(amountPaise: Long, appName: String): String =
-        formatter.formatPaymentAnnouncement(amountPaise, appName)
+    fun formatAnnouncement(amountPaise: Long, appName: String, currency: String = "INR"): String =
+        formatter.formatPaymentAnnouncement(amountPaise, appName, currency)
 
-    fun formatSmsAnnouncement(amountPaise: Long): String =
-        formatter.formatSmsAnnouncement(amountPaise)
+    fun formatSmsAnnouncement(amountPaise: Long, currency: String = "INR"): String =
+        formatter.formatSmsAnnouncement(amountPaise, currency)
 
-    fun formatDebitAnnouncement(amountPaise: Long, appName: String): String =
-        formatter.formatDebitAnnouncement(amountPaise, appName)
+    fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String = "INR"): String =
+        formatter.formatDebitAnnouncement(amountPaise, appName, currency)
 
-    fun formatDebitSmsAnnouncement(amountPaise: Long): String =
-        formatter.formatDebitSmsAnnouncement(amountPaise)
+    fun formatDebitSmsAnnouncement(amountPaise: Long, currency: String = "INR"): String =
+        formatter.formatDebitSmsAnnouncement(amountPaise, currency)
 
     fun getAppNameInCurrentLanguage(appName: String): String {
         val upper = appName.trim().uppercase(Locale.US)

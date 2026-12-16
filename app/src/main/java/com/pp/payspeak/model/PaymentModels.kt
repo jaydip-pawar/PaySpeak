@@ -85,7 +85,8 @@ data class PaymentEvent(
     val transactionType: TransactionType = TransactionType.CREDIT,
     val sourcePackage: String = "",
     val notificationKey: String = "",
-    val notificationWhen: Long = 0L
+    val notificationWhen: Long = 0L,
+    val currency: String = "INR"
 ) {
     fun getAmountInRupees(): Double = amount.toDouble() / 100
     fun getAmountAsString(): String = String.format(java.util.Locale.US, "%.2f", getAmountInRupees())
@@ -107,9 +108,11 @@ data class AnnouncedPayment(
     val modelVersion: String = "",
     val reportedFalse: Boolean = false,
     val transactionType: String = TransactionType.CREDIT.name,
-    val sourcePackage: String = ""
+    val sourcePackage: String = "",
+    val currency: String = "INR"
 ) {
     fun resolvedType(): TransactionType = TransactionType.fromString(transactionType)
+    fun resolvedCurrency(): String = com.pp.payspeak.core.language.CurrencyFormatter.normalizeCurrency(currency)
 }
 
 /**

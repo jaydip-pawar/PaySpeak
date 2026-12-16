@@ -1,0 +1,125 @@
+{
+  "docId": "supported_apps",
+  "version": "2026-12-16",
+  "title": "Trained Banks, UPI Apps & Currencies",
+  "effectiveDate": "December 16, 2026",
+  "webUrl": "https://payspeak.in/supported-apps",
+  "disclaimer": "PaySpeak's smart payment detector is trained on the 23 UPI & payment apps, 50 banks & credit card issuers, and 9 currencies listed below. Other apps, smaller regional banks, or newly changed bank message templates may fail to detect or announce automatically. If a genuine payment is missed, tap 'Missed Payment?' in the Activity tab to report it so we can add support in our next automatic update.",
+  "currencies": [
+    { "code": "INR", "symbol": "₹", "name": "Indian Rupee" },
+    { "code": "USD", "symbol": "$", "name": "US Dollar" },
+    { "code": "EUR", "symbol": "€", "name": "Euro" },
+    { "code": "GBP", "symbol": "£", "name": "British Pound" },
+    { "code": "AED", "symbol": "AED", "name": "UAE Dirham" },
+    { "code": "SGD", "symbol": "S$", "name": "Singapore Dollar" },
+    { "code": "AUD", "symbol": "A$", "name": "Australian Dollar" },
+    { "code": "CAD", "symbol": "C$", "name": "Canadian Dollar" },
+    { "code": "JPY", "symbol": "¥", "name": "Japanese Yen" }
+  ],
+  "upiApps": [
+    "PhonePe & PhonePe Business",
+    "Google Pay (GPay) & GPay for Business",
+    "Paytm & Paytm for Business",
+    "BHIM UPI",
+    "BharatPe & BharatPe Merchant",
+    "Amazon Pay",
+    "WhatsApp Pay",
+    "CRED",
+    "MobiKwik",
+    "super.money",
+    "Navi UPI",
+    "FamPay / FamX",
+    "Slice UPI",
+    "Jupiter",
+    "Fi Money",
+    "Freecharge",
+    "HDFC PayZapp",
+    "Airtel Thanks",
+    "MyJio / JioFinance / JioPay",
+    "Groww UPI",
+    "Tata Neu",
+    "Flipkart UPI",
+    "Pop / CheQ / Kiwi / INDmoney / Khatabook / Moneyview"
+  ],
+  "bankGroups": [
+    {
+      "group": "Public Sector Banks (12/12 PSBs)",
+      "items": [
+        "State Bank of India (SBI / YONO / SBI Card)",
+        "Punjab National Bank (PNB)",
+        "Bank of Baroda (BOB / BOBCARD)",
+        "Canara Bank",
+        "Union Bank of India",
+        "Bank of India (BOI)",
+        "Indian Bank",
+        "Indian Overseas Bank (IOB)",
+        "Central Bank of India (CBI)",
+        "UCO Bank",
+        "Bank of Maharashtra (BOM)",
+        "Punjab & Sind Bank (PSB)"
+      ]
+    },
+    {
+      "group": "Private Sector Banks",
+      "items": [
+        "HDFC Bank (Accounts & Credit Cards)",
+        "ICICI Bank (Accounts, iMobile & Credit Cards)",
+        "Axis Bank (Accounts & Credit Cards)",
+        "Kotak Mahindra Bank & Kotak 811",
+        "IDFC FIRST Bank",
+        "IndusInd Bank",
+        "Yes Bank",
+        "Federal Bank",
+        "RBL Bank",
+        "IDBI Bank",
+        "Bandhan Bank",
+        "South Indian Bank (SIB)",
+        "Karur Vysya Bank (KVB)",
+        "City Union Bank (CUB)",
+        "Karnataka Bank",
+        "DCB Bank",
+        "Tamilnad Mercantile Bank (TMB)",
+        "CSB Bank",
+        "J&K Bank",
+        "Dhanlaxmi Bank"
+      ]
+    },
+    {
+      "group": "Small Finance & Payments Banks",
+      "items": [
+        "AU Small Finance Bank",
+        "Equitas Small Finance Bank",
+        "Ujjivan Small Finance Bank",
+        "Jana Small Finance Bank",
+        "Suryoday / Utkarsh / ESAF / Unity / Shivalik / Capital SFB",
+        "India Post Payments Bank (IPPB / POSB)",
+        "Airtel Payments Bank",
+        "Jio Payments Bank",
+        "Fino / NSDL / Paytm Payments Bank"
+      ]
+    },
+    {
+      "group": "Co-operative & Regional Rural Banks",
+      "items": [
+        "Saraswat Co-operative Bank",
+        "Cosmos Co-operative Bank",
+        "GS Mahanagar Co-op Bank",
+        "TJSB Sahakari Bank",
+        "SVC / Abhyudaya / Janata Sahakari & Gramin Banks"
+      ]
+    },
+    {
+      "group": "Foreign Banks, Credit Card & BNPL Issuers",
+      "items": [
+        "American Express (Amex)",
+        "HSBC India",
+        "Standard Chartered (SCB)",
+        "DBS Bank India",
+        "Citibank",
+        "OneCard / SBM Bank",
+        "Slice / Jupiter / Fi / Scapia Cards",
+        "Bajaj Finserv / Simpl / LazyPay / Pluxee"
+      ]
+    }
+  ]
+}

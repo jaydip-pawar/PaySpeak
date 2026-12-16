@@ -33,7 +33,7 @@ object StatementExporter {
     ): String {
         val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
-        sb.appendLine("Date,Type,Amount (INR),Counterparty,App,Source")
+        sb.appendLine("Date,Type,Amount (INR),Counterparty,App,Source,Currency")
         for (p in payments) {
             val date = dateFmt.format(Date(p.timestamp))
             val type = if (p.resolvedType() == TransactionType.DEBIT) labels.sentWord else labels.receivedWord
@@ -41,7 +41,8 @@ object StatementExporter {
             val counterparty = csvEscape(p.sender.ifBlank { labels.unknownWord })
             val app = csvEscape(p.appName.replace('_', ' '))
             val source = csvEscape(p.source)
-            sb.appendLine("$date,$type,$amountRupees,$counterparty,$app,$source")
+            val currency = csvEscape(p.resolvedCurrency())
+            sb.appendLine("$date,$type,$amountRupees,$counterparty,$app,$source,$currency")
         }
         return sb.toString()
     }
@@ -82,9 +83,19 @@ object StatementExporter {
             if (todayDebit.isNotEmpty()) {
                 appendLine(String.format(labels.todaySentFmt, CurrencyFormatter.formatRupees(todayDebit.sumOf { it.amount }), todayDebit.size))
             }
-            appendLine(String.format(labels.allTimeReceivedFmt, CurrencyFormatter.formatRupees(allCredit.sumOf { it.amount }), allCredit.size))
-            if (allDebit.isNotEmpty()) {
-                appendLine(String.format(labels.allTimeSentFmt, CurrencyFormatter.formatRupees(allDebit.sumOf { it.amount }), allDebit.size))
+            appendLine(String.format(labels.allTimeReceivedFmt, CurrencyFormatter.formatRupees(allCredit.filter { it.resolvedCurrency() == "INR" }.sumOf { it.amount }), allCredit.count { it.resolvedCurrency() == "INR" }))
+            if (allDebit.any { it.resolvedCurrency() == "INR" }) {
+                val inrDebit = allDebit.filter { it.resolvedCurrency() == "INR" }
+                appendLine(String.format(labels.allTimeSentFmt, CurrencyFormatter.formatRupees(inrDebit.sumOf { it.amount }), inrDebit.size))
+            }
+            val foreignByCode = payments.filter { it.resolvedCurrency() != "INR" }.groupBy { it.resolvedCurrency() }
+            for ((code, list) in foreignByCode) {
+                val cr = list.filter { it.resolvedType() == TransactionType.CREDIT }.sumOf { it.amount }
+                val dr = list.filter { it.resolvedType() == TransactionType.DEBIT }.sumOf { it.amount }
+                val parts = mutableListOf<String>()
+                if (cr > 0L) parts += "+${CurrencyFormatter.formatMoney(cr, code)}"
+                if (dr > 0L) parts += "-${CurrencyFormatter.formatMoney(dr, code)}"
+                if (parts.isNotEmpty()) appendLine("$code: ${parts.joinToString(" · ")} (${list.size})")
             }
         }
     }

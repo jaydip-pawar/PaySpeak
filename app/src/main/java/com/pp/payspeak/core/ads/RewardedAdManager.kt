@@ -12,6 +12,7 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.pp.payspeak.BuildConfig
+import com.pp.payspeak.core.analytics.OperationalMetricsClient
 import com.pp.payspeak.utils.DebugLogger
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
@@ -132,6 +133,7 @@ class RewardedAdManager private constructor(private val appContext: Context) {
                                 pendingWaiters.clear()
                             }
                             DebugLogger.logParserDecision(TAG, false, "rewarded_load_err_${error.code}")
+                            OperationalMetricsClient.recordAdLoadFailed(appContext)
                             waiters.forEach { cb -> runCatching { cb(false) } }
                         }
                     }
@@ -236,9 +238,23 @@ class RewardedAdManager private constructor(private val appContext: Context) {
         }
         var earned = false
         val finished = AtomicBoolean(false)
+        val impressionLogged = AtomicBoolean(false)
+        val adapterClass = ad.responseInfo.mediationAdapterClassName
         showingAd = true
 
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() {
+                if (impressionLogged.compareAndSet(false, true)) {
+                    OperationalMetricsClient.recordAdImpression(appContext, adapterClass)
+                }
+            }
+
+            override fun onAdImpression() {
+                if (impressionLogged.compareAndSet(false, true)) {
+                    OperationalMetricsClient.recordAdImpression(appContext, adapterClass)
+                }
+            }
+
             override fun onAdDismissedFullScreenContent() {
                 showingAd = false
                 preload()
@@ -256,6 +272,7 @@ class RewardedAdManager private constructor(private val appContext: Context) {
                 showingAd = false
                 preload()
                 DebugLogger.logParserDecision(TAG, false, "rewarded_show_err_${adError.code}")
+                OperationalMetricsClient.recordAdLoadFailed(appContext)
                 if (!finished.compareAndSet(false, true)) return
                 mainHandler.post { onUnavailable() }
             }
@@ -265,6 +282,7 @@ class RewardedAdManager private constructor(private val appContext: Context) {
             ad.show(activity) {
                 earned = true
                 DebugLogger.logParserDecision(TAG, true, "rewarded_earned")
+                OperationalMetricsClient.recordAdRewardEarned(appContext, adapterClass)
             }
         }.onFailure { err ->
             showingAd = false

@@ -12,11 +12,15 @@
 -keep class com.pp.payspeak.model.** { *; }
 
 # Keep WorkManager workers instantiated by reflection
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
 -keep class com.pp.payspeak.services.ServiceWatchdogWorker { *; }
 -keep class com.pp.payspeak.services.PaymentAnnouncementWorker { *; }
 -keep class com.pp.payspeak.services.ModelSyncWorker { *; }
 -keep class com.pp.payspeak.services.FeedbackUploadWorker { *; }
 -keep class com.pp.payspeak.services.PassExpiryWatchdogWorker { *; }
+-keep class com.pp.payspeak.services.MerchantStatsUploadWorker { *; }
 
 # Keep custom View constructors invoked by LayoutInflater reflection
 -keepclassmembers class com.pp.payspeak.ui.components.** extends android.view.View {

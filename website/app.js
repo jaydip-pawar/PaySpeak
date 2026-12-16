@@ -144,4 +144,29 @@
       btn.parentElement.classList.toggle("open");
     });
   });
+
+  // 5. Hidden Founder Shortcut (5 rapid taps on copyright footer or Ctrl/Cmd+Shift+A)
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+  const brandCopy = document.getElementById("footerCopyright");
+  if (brandCopy) {
+    brandCopy.addEventListener("click", () => {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        window.location.href = "/ps-console";
+        return;
+      }
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2500);
+    });
+  }
+  document.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && ev.key.toLowerCase() === "a") {
+      ev.preventDefault();
+      window.location.href = "/ps-console";
+    }
+  });
 })();

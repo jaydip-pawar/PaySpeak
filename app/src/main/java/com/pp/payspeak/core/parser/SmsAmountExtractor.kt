@@ -32,7 +32,8 @@ data class AmountCandidate(
     val hasCurrencyPrefix: Boolean,
     val matchType: String,
     val score: Double = 0.0,
-    val reasons: List<String> = emptyList()
+    val reasons: List<String> = emptyList(),
+    val currency: String = "INR"
 )
 
 data class TxnClassification(
@@ -67,7 +68,7 @@ data class SmsExtractionResult(
 object SmsAmountEngine {
 
     private val BALANCE_CLAUSE_RE = Regex(
-        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:cr|dr)\.?\s*)?(?:(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*)?[\d,]+(?:\.\d{1,2})?(?:\s*(?:cr|dr)\.?)?""",
+        """(?:(?:total|updated|new|closing|clear|ledger|net|eff(?:ective)?|curr(?:ent)?|remaining|available|avail\.?|avl\.?|avbl\.?)\s+)*(?:avl\.?\s*bal(?:ance)?|avbl\.?\s*bal(?:ance)?|avail(?:able)?\.?\s*bal(?:ance)?|\bbal(?:ance)?|avl\.?\s*l(?:i?m(?:i?t)?)|avail(?:able)?\.?\s*(?:credit\s+)?limit|credit\s*limit)(?:\s+on\s+your\s+(?:card|a/c|account))?(?:\s+as\s+on\s+[^\s]{4,16})?(?:\s+(?:is|of))?\s*[:=\-]?\s*(?:(?:cr|dr)\.?\s*)?(?:(?:rs\.?|inr\.?|₹|us\$|usd|eur|€|gbp|£|aed|dhs\.?|s\$|sgd|a\$|aud|c\$|cad|jpy|¥|\$)\s*[:=\-]?\s*)?[\d,]+(?:\.\d{1,2})?(?:\s*(?:cr|dr)\.?)?""",
         RegexOption.IGNORE_CASE
     )
 
@@ -79,11 +80,11 @@ object SmsAmountEngine {
     )
 
     private val CURRENCY_PREFIX_RE = Regex(
-        """(?:rs\.?\s*[:=\-]?\s*|inr\.?\s*[:=\-]?\s*|₹\s*)(?:(?:dr|cr)\.?\s*)?([\d,]+(?:\.\d{1,2})?)(?:/-)?""",
+        """(us\$|usd|s\$|sgd|a\$|aud|c\$|cad|eur|€|gbp|£|aed|dhs\.?|jpy|¥|rs\.?|inr\.?|₹|\$)\s*[:=\-]?\s*(?:(?:dr|cr)\.?\s*)?([\d,]+(?:\.\d{1,2})?)(?:/-)?""",
         RegexOption.IGNORE_CASE
     )
     private val CURRENCY_SUFFIX_RE = Regex(
-        """(?<![.\d])([\d,]+(?:\.\d{1,2})?)\s*(?:rs\.?|inr|₹|rupees?)(?=$|[^a-z])""",
+        """(?<![.\d])([\d,]+(?:\.\d{1,2})?)\s*(usd|dollars?|eur|euros?|€|gbp|pounds?|£|aed|dhs\.?|dirhams?|sgd|aud|cad|jpy|yen|¥|rs\.?|inr|₹|rupees?|\$)(?=$|[^a-z])""",
         RegexOption.IGNORE_CASE
     )
     private val DECIMAL_RE  = Regex("""(?<![a-z0-9.*])([\d,]{1,12}\.\d{1,2})(?![a-z0-9.])""", RegexOption.IGNORE_CASE)
@@ -112,10 +113,11 @@ object SmsAmountEngine {
     )
 
     private val POS_WEAK = setOf(
-        "rs","inr","amount","amt","upi","neft","imps","rtgs","nach","ecs",
+        "rs","inr","usd","eur","gbp","aed","sgd","aud","cad","jpy","forex","international",
+        "amount","amt","upi","neft","imps","rtgs","nach","ecs",
         "aeps","bbps","txn","transaction","transfer","payment","pay",
         "credit","debit","via","through","towards","wallet","bank",
-        "swift","wire","online","digital",
+        "swift","wire","online","digital","visa","mastercard","rupay",
         "paytm","phonepe","gpay","googlepay","bhim","amazonpay",
         "mobikwik","freecharge","lazypay","cred","slice"
     )
@@ -168,7 +170,8 @@ object SmsAmountEngine {
         "insurance claim credited","settlement credited",
         "neft received","imps received","upi received",
         "rtgs received","ecs credit","nach credit",
-        "has credit for","cr by","cr.","cr amount","amount cr","inr cr","rs cr"
+        "has credit for","cr by","cr.","cr amount","amount cr","inr cr","rs cr",
+        "credited to your credit card","refunded to your credit card","cashback credited"
     )
 
     private val CREDIT_WEAK = setOf(
@@ -196,7 +199,8 @@ object SmsAmountEngine {
         "amount deducted","amount debited","fund transferred",
         "neft sent","imps sent","upi sent","rtgs sent",
         "cash withdrawn","atm withdrawal","pos transaction",
-        "card transaction","swipe transaction","tap to pay",
+        "card transaction","swipe transaction","tap to pay","swiped","contactless",
+        "forex transaction","international transaction",
         "was charged","charge of","used for","made a purchase of","purchase of",
         "transaction of","is sucessful","is successful",
         "dr.","dr amount","amount dr","inr dr","rs dr",
@@ -638,16 +642,18 @@ object SmsAmountEngine {
         fun insideDate(range: IntRange): Boolean = dateRanges.any { dr -> range.first >= dr.first && range.last <= dr.last }
 
         CURRENCY_PREFIX_RE.findAll(norm).forEach { mr ->
-            val v = parseAmount(mr.groupValues[1]) ?: return@forEach
+            val cur = com.pp.payspeak.core.language.CurrencyFormatter.detectCurrencyFromToken(mr.groupValues[1])
+            val v = parseAmount(mr.groupValues[2]) ?: return@forEach
             val pos = idxFor(mr.range.first)
             if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
-            out += AmountCandidate(mr.groupValues[1], v, pos, true, "currency_prefix")
+            out += AmountCandidate(mr.groupValues[2], v, pos, true, "currency_prefix", currency = cur)
         }
         CURRENCY_SUFFIX_RE.findAll(norm).forEach { mr ->
             val v = parseAmount(mr.groupValues[1]) ?: return@forEach
+            val cur = com.pp.payspeak.core.language.CurrencyFormatter.detectCurrencyFromToken(mr.groupValues[2])
             val pos = idxFor(mr.range.first)
             if (v < 0.01 || (pos to v) in seenAtPos) return@forEach; seenAtPos += (pos to v)
-            out += AmountCandidate(mr.groupValues[1], v, pos, true, "currency_suffix")
+            out += AmountCandidate(mr.groupValues[1], v, pos, true, "currency_suffix", currency = cur)
         }
         DECIMAL_RE.findAll(norm).forEach { mr ->
             if (insideDate(mr.range)) return@forEach
@@ -815,7 +821,7 @@ object SmsAmountEngine {
             return SpamClassification(SmsCategory.INFORMATIONAL, 0.0, 80.0, "HIGH", r)
         }
         val hasCompletedTxnVerb = Regex(
-            """\b(?:credited|debited|received|deposited|withdrawn|spent|deducted|transferred)\b""",
+            """\b(?:credited|debited|received|deposited|withdrawn|spent|deducted|transferred|refunded|charged)\b""",
             RegexOption.IGNORE_CASE
         ).containsMatchIn(lower)
         val isCompletedRefundCredit = Regex("""\b(?:credited|refunded)\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower) &&
@@ -1031,7 +1037,11 @@ object SmsAmountEngine {
         if (Regex("""(withdrawal|withdrawn)\s+(from|at|via)""").containsMatchIn(lower)) {
             ds += 15.0; r += "[DEBIT +15] withdrawal from/at/via"
         }
-        if (lower.contains("credit card") && !lower.contains("credited") && !lower.contains("credit received")) {
+        if (lower.contains("credit card") &&
+            !lower.contains("credited") &&
+            !lower.contains("refunded") &&
+            !lower.contains("credit received")
+        ) {
             cs = (cs - 20.0).coerceAtLeast(0.0)
             r += "[CREDIT-20] 'credit card' noun removed from credit score"
         }
@@ -1055,9 +1065,9 @@ object SmsAmountEngine {
             ds += 30.0; cs = (cs - 38.0).coerceAtLeast(0.0)
             r += "[DEBIT+30] 'debited/Dr ... credited/Cr' outgoing UPI transfer"
         }
-        // Outgoing "Sent Rs.X from A/c ..." / "Paid Rs.X from A/c ..." / "Rs.X transferred from A/c ..." (HDFC/Kotak/Axis/BOB/GS Mahanagar/Co-op banks)
+        // Outgoing "Sent Rs.X from A/c ..." / "Paid $25 from Card ..." / "Rs.X transferred from A/c ..." (HDFC/Kotak/Axis/BOB/GS Mahanagar/Co-op banks)
         if (Regex(
-                """\b(?:(?:sent|paid)\s+(?:rs\.?|inr\.?|₹)\s*[:=\-]?\s*[\d,]+(?:\.\d{1,2})?\s+from|transferred\s+from)\s+(?:your\s+)?(?:[a-z0-9\s]{0,28})?(?:a/c|ac\b|acct|account|card)\b""",
+                """\b(?:(?:sent|paid)\s+(?:rs\.?|inr\.?|₹|us\$|usd|eur|€|gbp|£|aed|sgd|aud|cad|jpy|¥|\$)\s*[:=\-]?\s*[\d,]+(?:\.\d{1,2})?\s+from|transferred\s+from)\s+(?:your\s+)?(?:[a-z0-9\s]{0,28})?(?:a/c|ac\b|acct|account|card)\b""",
                 RegexOption.IGNORE_CASE
             ).containsMatchIn(lower)
         ) {

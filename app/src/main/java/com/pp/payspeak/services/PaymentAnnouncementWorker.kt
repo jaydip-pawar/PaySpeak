@@ -51,6 +51,7 @@ class PaymentAnnouncementWorker(
         private const val KEY_UTRS = "utrs"
         private const val KEY_SKIP_GRACE = "skip_grace"
         private const val KEY_DEDUP_RECORD_ID = "dedup_record_id"
+        private const val KEY_CURRENCY = "currency"
 
         fun enqueue(
             context: Context,
@@ -72,6 +73,7 @@ class PaymentAnnouncementWorker(
                 .putString(KEY_UTRS, utrs.joinToString(","))
                 .putBoolean(KEY_SKIP_GRACE, skipGrace)
                 .putLong(KEY_DEDUP_RECORD_ID, dedupRecordId)
+                .putString(KEY_CURRENCY, event.currency)
                 .build()
 
             val builder = OneTimeWorkRequestBuilder<PaymentAnnouncementWorker>()
@@ -131,6 +133,9 @@ class PaymentAnnouncementWorker(
         val eventId = inputData.getString(KEY_EVENT_ID)?.takeIf { it.isNotBlank() }
         val skipGrace = inputData.getBoolean(KEY_SKIP_GRACE, false)
         val dedupRecordId = inputData.getLong(KEY_DEDUP_RECORD_ID, 0L)
+        val currency = com.pp.payspeak.core.language.CurrencyFormatter.normalizeCurrency(
+            inputData.getString(KEY_CURRENCY)
+        )
         val utrs = inputData.getString(KEY_UTRS)
             .orEmpty()
             .split(",")
@@ -154,7 +159,8 @@ class PaymentAnnouncementWorker(
             confidenceScore = confidence,
             rawText = "",
             timestamp = timestamp,
-            transactionType = txnType
+            transactionType = txnType,
+            currency = currency
         )
 
         DebugLogger.logWorkerState(logId, "START", ageMs)

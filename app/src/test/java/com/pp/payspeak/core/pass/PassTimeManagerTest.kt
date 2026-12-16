@@ -174,4 +174,104 @@ class PassTimeManagerTest {
         assertEquals(PassStatus.ACTIVE, healed.status)
         assertEquals(7L * PassTimeManager.DAY_MS - 3_600_000L, healed.remainingMs)
     }
+
+    @Test
+    fun `allows back-to-back ads up to 12 per UTC day with zero cooldown and resets next day`() {
+        val dayStartUtc = 1_800_057_600_000L // Exact UTC midnight boundary
+        val clock = FakeClock(wallMs = dayStartUtc, elapsedMs = 10_000L, boot = 1)
+        val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
+
+        // 1st ad -> 7 days welcome pass, immediately ready for next ad (zero cooldown)
+        val r1 = mgr.recordAdWatched(dayStartUtc)
+        assertEquals(7, r1.daysAdded)
+        assertEquals(1, r1.snapshot.dailyAdsWatchedToday)
+        assertEquals(TopUpBlockReason.NONE, r1.snapshot.topUpBlockReason)
+        assertTrue(r1.snapshot.canWatchTopUpAd)
+
+        // Ads 2..12 succeed back-to-back with zero wait, then daily cap (12/day) engages
+        var nowUtc = dayStartUtc
+        for (i in 2..PassTimeManager.MAX_DAILY_TOPUP_ADS) {
+            nowUtc += 20_000L
+            clock.wallMs = nowUtc
+            clock.elapsedMs += 20_000L
+            val r = mgr.recordAdWatched(nowUtc)
+            assertEquals(1, r.daysAdded)
+            assertEquals(i, r.snapshot.dailyAdsWatchedToday)
+            val expectedReason = if (i == PassTimeManager.MAX_DAILY_TOPUP_ADS) {
+                TopUpBlockReason.DAILY_LIMIT_REACHED
+            } else {
+                TopUpBlockReason.NONE
+            }
+            assertEquals(expectedReason, r.snapshot.topUpBlockReason)
+        }
+
+        // 13th ad on the same UTC day is blocked even if user rolls clock backward
+        clock.elapsedMs += 120_000L
+        clock.wallMs -= 2L * PassTimeManager.DAY_MS
+        val blockedDaily = mgr.recordAdWatched()
+        assertEquals(0, blockedDaily.daysAdded)
+        assertEquals(TopUpBlockReason.DAILY_LIMIT_REACHED, blockedDaily.snapshot.topUpBlockReason)
+
+        // Next real UTC day resets the daily counter cleanly
+        val nextDayUtc = dayStartUtc + PassTimeManager.DAY_MS + 60_000L
+        clock.elapsedMs += PassTimeManager.DAY_MS
+        clock.wallMs = nextDayUtc
+        val nextDaySnap = mgr.getSnapshot()
+        assertEquals(0, nextDaySnap.dailyAdsWatchedToday)
+        assertEquals(TopUpBlockReason.NONE, nextDaySnap.topUpBlockReason)
+        assertTrue(nextDaySnap.canWatchTopUpAd)
+    }
+
+    @Test
+    fun `caps banked free pass balance strictly at 30 days maximum`() {
+        var nowUtc = 1_800_057_600_000L
+        val clock = FakeClock(wallMs = nowUtc, elapsedMs = 10_000L, boot = 1)
+        val mgr = PassTimeManager(InMemoryPassStore(), clock, { false }, "test_secret")
+
+        // Watch up to 3 ads per day across several days until reaching 30-day cap
+        var totalAdded = 0
+        for (day in 0..14) {
+            for (ad in 0 until PassTimeManager.MAX_DAILY_TOPUP_ADS) {
+                val snap = mgr.getSnapshot()
+                if (snap.topUpBlockReason == TopUpBlockReason.MAX_BALANCE_REACHED) break
+                val res = mgr.recordAdWatched(nowUtc)
+                totalAdded += res.daysAdded
+                nowUtc += 120_000L
+                clock.wallMs = nowUtc
+                clock.elapsedMs += 120_000L
+            }
+            if (mgr.getSnapshot().topUpBlockReason == TopUpBlockReason.MAX_BALANCE_REACHED) break
+            // Jump to next UTC day
+            nowUtc += PassTimeManager.DAY_MS
+            clock.wallMs = nowUtc
+            clock.elapsedMs += PassTimeManager.DAY_MS
+        }
+
+        val cappedSnap = mgr.getSnapshot()
+        assertEquals(TopUpBlockReason.MAX_BALANCE_REACHED, cappedSnap.topUpBlockReason)
+        assertFalse(cappedSnap.canWatchTopUpAd)
+        assertTrue(
+            "Remaining balance must never exceed 30 days, was ${cappedSnap.remainingMs}",
+            cappedSnap.remainingMs <= PassTimeManager.MAX_ACTIVE_PASS_MS
+        )
+        assertTrue(
+            "Should reach at least 29 days before max cap triggers",
+            cappedSnap.remainingMs > 29L * PassTimeManager.DAY_MS
+        )
+
+        // Extra ad attempt while at 30-day cap adds 0 days
+        nowUtc += PassTimeManager.DAY_MS / 4 // 6 hours later -> still > 29d
+        clock.wallMs = nowUtc
+        clock.elapsedMs += PassTimeManager.DAY_MS / 4
+        val blockedCap = mgr.recordAdWatched(nowUtc)
+        assertEquals(0, blockedCap.daysAdded)
+        assertTrue(blockedCap.snapshot.remainingMs <= PassTimeManager.MAX_ACTIVE_PASS_MS)
+
+        // Once 2 full days pass (< 29d remaining), top-up re-opens automatically
+        nowUtc += 2L * PassTimeManager.DAY_MS
+        clock.wallMs = nowUtc
+        clock.elapsedMs += 2L * PassTimeManager.DAY_MS
+        assertEquals(TopUpBlockReason.NONE, mgr.getSnapshot().topUpBlockReason)
+        assertEquals(1, mgr.recordAdWatched(nowUtc).daysAdded)
+    }
 }

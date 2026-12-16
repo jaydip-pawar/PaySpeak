@@ -65,6 +65,7 @@ class SpeechEngine(private val context: Context) {
     private var isSpeaking = false
     private var activeTask: SpeechTask? = null
     private var previousMusicVolume: Int? = null
+    private var previousVolumeStream: Int? = null
     private var watchdogRunnable: Runnable? = null
 
     private val callEndPollRunnable = object : Runnable {
@@ -139,6 +140,7 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var activeSpeakerKey: String? = null
     @Volatile private var activePackId: String? = null
     @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
+    @Volatile private var speakInDnd: Boolean = false
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
     private val neuralExecutor = Executors.newSingleThreadExecutor()
@@ -151,6 +153,19 @@ class SpeechEngine(private val context: Context) {
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
     }
+
+    private val alarmSpeechAudioAttributes: AudioAttributes by lazy {
+        AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+    }
+
+    private fun currentAudioAttributes(): AudioAttributes =
+        if (speakInDnd) alarmSpeechAudioAttributes else speechAudioAttributes
+
+    private fun currentAudioStream(): Int =
+        if (speakInDnd) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
 
     init {
         try {
@@ -405,10 +420,11 @@ class SpeechEngine(private val context: Context) {
                     }
 
                     val effectiveChime = if (task.playChime) (task.chimeOverride ?: chimeSound) else ChimeSound.NONE
+                    val playbackAttrs = currentAudioAttributes()
 
                     if (task.text.isBlank()) {
                         if (effectiveChime != ChimeSound.NONE) {
-                            chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
+                            chimePlayer.play(effectiveChime, playbackGain, playbackAttrs)
                         }
                         speechSucceeded = true
                     } else {
@@ -419,7 +435,7 @@ class SpeechEngine(private val context: Context) {
                         if (!hasAnyPack) {
                             DebugLogger.logSpeechEvent(task.id, "VOICE_PACK_MISSING", "lang=${task.language}")
                             if (effectiveChime != ChimeSound.NONE) {
-                                chimePlayer.play(effectiveChime, playbackGain, speechAudioAttributes)
+                                chimePlayer.play(effectiveChime, playbackGain, playbackAttrs)
                             }
                             speechSucceeded = false
                         } else {
@@ -428,7 +444,7 @@ class SpeechEngine(private val context: Context) {
                                 languageCode = effectiveLang,
                                 speed = speechRate,
                                 volume = playbackGain,
-                                audioAttributes = speechAudioAttributes,
+                                audioAttributes = playbackAttrs,
                                 speakerKey = task.speakerKey,
                                 chime = effectiveChime,
                                 utteranceId = task.id,
@@ -535,16 +551,18 @@ class SpeechEngine(private val context: Context) {
 
     private fun applyConfiguredVolumeLocked(): Boolean {
         return try {
-            val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val stream = currentAudioStream()
+            val max = audioManager.getStreamMaxVolume(stream)
+            val current = audioManager.getStreamVolume(stream)
             if (previousMusicVolume == null) {
                 previousMusicVolume = current
+                previousVolumeStream = stream
             }
             val target = (max * volume.coerceIn(0.0f, 1.0f)).roundToInt().coerceIn(0, max)
             if (target != current) {
-                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                audioManager.setStreamVolume(stream, target, 0)
             }
-            val applied = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val applied = audioManager.getStreamVolume(stream)
             // If fixed-volume Bluetooth / DND ignored setStreamVolume, fall back to PCM volume scaling
             applied == target || target == 0
         } catch (e: Exception) {
@@ -555,11 +573,16 @@ class SpeechEngine(private val context: Context) {
 
     private fun restoreVolumeLocked() {
         try {
-            previousMusicVolume?.let { audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, it, 0) }
+            val prevVol = previousMusicVolume
+            val prevStream = previousVolumeStream ?: AudioManager.STREAM_MUSIC
+            if (prevVol != null) {
+                audioManager.setStreamVolume(prevStream, prevVol, 0)
+            }
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error restoring volume", e)
         } finally {
             previousMusicVolume = null
+            previousVolumeStream = null
         }
     }
 
@@ -568,7 +591,7 @@ class SpeechEngine(private val context: Context) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                    .setAudioAttributes(speechAudioAttributes)
+                    .setAudioAttributes(currentAudioAttributes())
                     .setAcceptsDelayedFocusGain(false)
                     .build()
                 val result = audioManager.requestAudioFocus(focusRequest)
@@ -647,4 +670,5 @@ class SpeechEngine(private val context: Context) {
     fun setVoiceSpeaker(speakerKey: String?) { activeSpeakerKey = speakerKey?.takeIf { it.isNotBlank() } }
     fun setVoicePackId(packId: String?) { activePackId = packId?.takeIf { it.isNotBlank() } }
     fun setVoiceSoundStyle(style: VoiceSoundStyle) { activeSoundStyle = style }
+    fun setSpeakInDndEnabled(enabled: Boolean) { speakInDnd = enabled }
 }

@@ -125,7 +125,7 @@ object TransactionDetailBottomSheet {
 
         // Oversized amount
         val sign = if (isDebit) "-" else "+"
-        val formattedAmt = "$sign${CurrencyFormatter.formatRupees(payment.amount)}"
+        val formattedAmt = "$sign${CurrencyFormatter.formatMoney(payment.amount, payment.resolvedCurrency())}"
         root.addView(TextView(context).apply {
             text = formattedAmt
             textSize = 34f

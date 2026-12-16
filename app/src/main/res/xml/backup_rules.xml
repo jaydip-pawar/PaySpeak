@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!-- Exclude local payment ledger, tamper-proof pass store, shop bearer tokens, and preferences from cloud backup -->
-    <exclude domain="database" path="payspeak_database" />
-    <exclude domain="database" path="payspeak_database-wal" />
-    <exclude domain="database" path="payspeak_database-shm" />
+    <!-- Preserve merchant payment history (payspeak_database) & voice preferences across phone upgrades -->
+    <!-- Strictly exclude tamper-proof pass store, shop bearer tokens, and large downloadable ONNX models -->
     <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
     <exclude domain="sharedpref" path="com.pp.payspeak.shop_team.xml" />
-    <exclude domain="sharedpref" path="com.pp.payspeak.preferences.xml" />
+    <exclude domain="sharedpref" path="com.pp.payspeak.op_metrics.xml" />
     <exclude domain="file" path="payspeak_models" />
 </full-backup-content>

@@ -86,6 +86,12 @@ class ProPlanActivity : AppCompatActivity() {
         tvStatusBanner = findViewById(R.id.tvProStatusBanner)
 
         findViewById<ImageButton>(R.id.btnProClose).setOnClickListener { finish() }
+        findViewById<TextView>(R.id.tvProScopeTermsLink).setOnClickListener {
+            startActivity(
+                android.content.Intent(this, PrivacyTermsActivity::class.java)
+                    .putExtra(PrivacyTermsActivity.EXTRA_INITIAL_DOC, "terms")
+            )
+        }
         findViewById<TextView>(R.id.btnProRestore).setOnClickListener {
             billingRepo.queryExistingPurchases { restored ->
                 runOnUiThread {
@@ -115,6 +121,22 @@ class ProPlanActivity : AppCompatActivity() {
             updatePlanSelectionUi()
         }
         btnSubscribe.setOnClickListener {
+            if (billingRepo.status.value == ProBillingStatus.USED_ON_OTHER_DEVICE && !prefs.isProActive()) {
+                btnSubscribe.isEnabled = false
+                billingRepo.transferProToThisDevice { ok ->
+                    runOnUiThread {
+                        btnSubscribe.isEnabled = true
+                        PassExpiryNotificationHelper.refresh(this)
+                        refreshProStatusUi()
+                        Toast.makeText(
+                            this,
+                            if (ok) R.string.pro_transfer_success_toast else R.string.pro_restore_none,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                return@setOnClickListener
+            }
             if (prefs.isProActive()) {
                 if (BuildConfig.DEBUG) {
                     // Allow instant debug deactivation to test Free/Pro transitions cleanly
@@ -319,6 +341,14 @@ class ProPlanActivity : AppCompatActivity() {
                 btnSubscribe.isEnabled = true
                 btnSubscribe.text = getString(R.string.pass_pro_manage_cta)
             }
+        } else if (billingRepo.status.value == ProBillingStatus.USED_ON_OTHER_DEVICE) {
+            val otherDevice = billingRepo.leaseConflictDevice.value.ifBlank {
+                getString(R.string.pro_other_device_fallback)
+            }
+            tvStatusBanner.visibility = View.VISIBLE
+            tvStatusBanner.text = getString(R.string.pro_used_on_other_device_banner, otherDevice)
+            btnSubscribe.isEnabled = true
+            btnSubscribe.text = getString(R.string.pro_transfer_to_this_phone)
         } else {
             tvStatusBanner.visibility = View.GONE
             btnSubscribe.isEnabled = true
@@ -351,6 +381,7 @@ class ProPlanActivity : AppCompatActivity() {
                         tvStatusBanner.visibility = View.VISIBLE
                         tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
                     }
+                    ProBillingStatus.USED_ON_OTHER_DEVICE -> refreshProStatusUi()
                     else -> refreshProStatusUi()
                 }
             }

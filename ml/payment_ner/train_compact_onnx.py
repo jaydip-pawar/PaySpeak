@@ -102,6 +102,13 @@ CORE_STRUCTURAL_WHITELIST = {
     "लोन", "पर्सनल", "छूट", "ऑफर", "कैशबैक", "अर्ज", "मंजूर", "शुरू", "सुरू", "परतावा", "શિક્ષણ",
     "લોન", "ડિસ્કાઉન્ટ", "ઓફર", "અરજી", "ખાતા", "ઉધાર", "બેલેન્સ", "शिल्लक", "लোন", "আবেদন",
     "ಲೋನ್", "ಅರ್ಜಿ", "లోన్", "దరఖాస్తు",
+    # v12 credit card & multi-currency structural vocabulary
+    "usd", "eur", "gbp", "aed", "sgd", "aud", "cad", "jpy", "dhs", "dollar", "dollars",
+    "euro", "euros", "pound", "pounds", "dirham", "dirhams", "yen", "forex", "international",
+    "visa", "mastercard", "rupay", "diners", "swipe", "contactless", "tap", "merchant",
+    "cardholder", "back", "wire", "payout", "wise", "upwork", "paypal", "openai", "anthropic",
+    "github", "cloudflare", "spotify", "airbnb", "booking", "emirates", "unauthorized", "authorized",
+    "approved", "usage", "disabled", "increased", "hotel", "hotels", "croma", "tanishq", "starbucks",
 }
 
 COMMON_SUBWORD_SUFFIXES = [
@@ -172,8 +179,8 @@ def build_structural_vocab(train_rows: list[dict], max_vocab: int = 4000) -> dic
 
     vocab = {"[PAD]": 0, "[UNK]": 1, "[CLS]": 2, "[SEP]": 3}
 
-    # All ASCII digits/letters/punctuation + all 7 PaySpeak Indian script characters + ALL 5 Indic digit sets!
-    ascii_chars = "0123456789abcdefghijklmnopqrstuvwxyz₹.,;:/-@()*?!%+'\"&_#—–=[]|\\$"
+    # All ASCII digits/letters/punctuation + international currency symbols + all 7 PaySpeak Indian scripts!
+    ascii_chars = "0123456789abcdefghijklmnopqrstuvwxyz₹$€£¥.,;:/-@()*?!%+'\"&_#—–=[]|\\"
     devanagari = "अआइईउऊएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलळवशषसहॉािीुूृेैोौ्ंँः़०१२३४५६७८९ॲ"
     gujarati = "અઆઇઈઉઊએઐઓઔકખગઘચછજઝટઠડઢણતથદધનપફબભમયરલળવશષસહાિીુૂૃેૈોૌ્ંઃઁઍઑ૦૧૨૩૪૫૬૭૮૯"
     bengali = "অআইঈউঊএঐওঔকখগঘচছজঝটঠডঢণতথদধনপফবভমযরলশষসহািীুূৃেৈোৌ্ংঃঁ০১২৩৪৫৬৭৮৯\u09df\u09dc\u09dd\u09bc"

@@ -372,6 +372,17 @@
             android:gravity="center"
             android:text="@string/pro_billing_note_yearly"
             android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+
+        <TextView
+            android:id="@+id/tvProScopeTermsLink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:paddingVertical="4dp"
+            android:text="@string/pro_scope_terms_note"
+            android:textColor="@color/md_theme_onSurfaceVariant"
+            android:textSize="11sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

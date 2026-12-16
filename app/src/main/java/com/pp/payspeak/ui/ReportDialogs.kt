@@ -71,7 +71,7 @@ object ReportDialogs {
 
         val scrubbedPreview = PrivacyScrubber.scrub(
             payment.rawText.ifBlank {
-                "${CurrencyFormatter.formatRupees(payment.amount)} · ${payment.sender}"
+                "${CurrencyFormatter.formatMoney(payment.amount, payment.resolvedCurrency())} · ${payment.sender}"
             }
         )
         val tvPreview = TextView(context).apply {
@@ -133,6 +133,19 @@ object ReportDialogs {
             setPadding(0, (10 * dp).toInt(), 0, 0)
         }
         container.addView(tvPrivacyNote)
+
+        val tvSupportedLink = TextView(context).apply {
+            text = context.getString(R.string.report_missed_check_supported)
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
+            setOnClickListener {
+                runCatching {
+                    context.startActivity(android.content.Intent(context, SupportedAppsActivity::class.java))
+                }
+            }
+        }
+        container.addView(tvSupportedLink)
 
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.report_false_dialog_title)
@@ -280,6 +293,19 @@ object ReportDialogs {
             setPadding(0, (10 * dp).toInt(), 0, 0)
         }
         container.addView(tvPrivacyNote)
+
+        val tvSupportedLink = TextView(context).apply {
+            text = context.getString(R.string.report_missed_check_supported)
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
+            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
+            setOnClickListener {
+                runCatching {
+                    context.startActivity(android.content.Intent(context, SupportedAppsActivity::class.java))
+                }
+            }
+        }
+        container.addView(tvSupportedLink)
 
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.report_missed_dialog_title)

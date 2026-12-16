@@ -39,15 +39,20 @@ interface AnnouncedPaymentDao {
 
     @Query(
         "SELECT * FROM announced_payments WHERE reportedFalse = 0 AND amount = :amount " +
-            "AND transactionType = :txnType AND source = 'SMS' AND timestamp >= :sinceMs " +
+            "AND transactionType = :txnType AND currency = :currency AND source = 'SMS' AND timestamp >= :sinceMs " +
             "ORDER BY timestamp DESC LIMIT 1"
     )
-    suspend fun findRecentSmsForUpgrade(amount: Long, txnType: String, sinceMs: Long): AnnouncedPayment?
+    suspend fun findRecentSmsForUpgrade(
+        amount: Long,
+        txnType: String,
+        sinceMs: Long,
+        currency: String = "INR"
+    ): AnnouncedPayment?
 
     @Query(
         "UPDATE announced_payments SET appName = :appName, sender = :sender, rawText = :rawText, " +
             "source = 'NOTIFICATION', sourceIdentifier = :sourceIdentifier, sourcePackage = :sourcePackage, " +
-            "confidence = :confidence WHERE id = :id"
+            "confidence = :confidence, currency = :currency WHERE id = :id"
     )
     suspend fun upgradeSmsToNotification(
         id: Long,
@@ -56,7 +61,8 @@ interface AnnouncedPaymentDao {
         rawText: String,
         sourceIdentifier: String,
         sourcePackage: String,
-        confidence: Float
+        confidence: Float,
+        currency: String = "INR"
     )
 
     @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
@@ -168,7 +174,7 @@ interface PendingFeedbackDao {
         CapturedMessage::class,
         PendingFeedbackReport::class
     ],
-    version = 3
+    version = 4
 )
 abstract class PaySpeakDatabase : RoomDatabase() {
     abstract fun announcedPaymentDao(): AnnouncedPaymentDao
@@ -232,6 +238,12 @@ abstract class PaySpeakDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE announced_payments ADD COLUMN currency TEXT NOT NULL DEFAULT 'INR'")
+            }
+        }
+
         fun getInstance(context: Context): PaySpeakDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -239,7 +251,7 @@ abstract class PaySpeakDatabase : RoomDatabase() {
                     PaySpeakDatabase::class.java,
                     "payspeak_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                 INSTANCE = instance
                 instance

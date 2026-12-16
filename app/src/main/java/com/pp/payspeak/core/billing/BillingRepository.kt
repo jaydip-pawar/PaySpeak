@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicLong
 
 private const val TAG = "BillingRepository"
@@ -33,6 +34,7 @@ enum class ProBillingStatus {
     READY,
     PENDING_MANDATE, // UPI AutoPay e-mandate awaiting user approval in UPI app
     PURCHASED,
+    USED_ON_OTHER_DEVICE, // Subscription active on a different phone (1-tap transfer allowed)
     UNAVAILABLE,
     ERROR
 }
@@ -71,14 +73,21 @@ class BillingRepository private constructor(context: Context) : PurchasesUpdated
     private val appContext = context.applicationContext
     private val prefs = PreferenceManager(appContext)
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val leaseScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+    )
     private val lastSilentSyncMs = AtomicLong(0L)
     @Volatile private var lastRequestedPlanId: String = PLAN_YEARLY
+    @Volatile private var lastVerifiedPurchaseToken: String? = null
 
     private val _status = MutableStateFlow(ProBillingStatus.IDLE)
     val status: StateFlow<ProBillingStatus> = _status.asStateFlow()
 
     private val _isPro = MutableStateFlow(prefs.isProActive())
     val isPro: StateFlow<Boolean> = _isPro.asStateFlow()
+
+    private val _leaseConflictDevice = MutableStateFlow("")
+    val leaseConflictDevice: StateFlow<String> = _leaseConflictDevice.asStateFlow()
 
     private val _offers = MutableStateFlow(defaultFallbackOffers())
     val offers: StateFlow<Map<String, ProPlanOffer>> = _offers.asStateFlow()
@@ -190,12 +199,16 @@ class BillingRepository private constructor(context: Context) : PurchasesUpdated
             }
             if (active != null) {
                 acknowledgeIfNeeded(active)
+                lastVerifiedPurchaseToken = active.purchaseToken
                 val resolvedPlan = prefs.getProPlan().takeIf { it == PLAN_MONTHLY || it == PLAN_YEARLY }
                     ?: lastRequestedPlanId
-                prefs.setProActive(true, resolvedPlan)
-                _isPro.value = true
-                _status.value = ProBillingStatus.PURCHASED
-                onRestored?.invoke(true)
+                verifySingleDeviceLease(
+                    purchaseToken = active.purchaseToken,
+                    planId = resolvedPlan,
+                    claimOnThisDevice = false
+                ) { allowed ->
+                    onRestored?.invoke(allowed)
+                }
             } else {
                 val pending = purchases.any {
                     it.products.contains(SUB_PRODUCT_ID) && it.purchaseState == Purchase.PurchaseState.PENDING
@@ -239,12 +252,23 @@ class BillingRepository private constructor(context: Context) : PurchasesUpdated
                     when (purchase.purchaseState) {
                         Purchase.PurchaseState.PURCHASED -> {
                             acknowledgeIfNeeded(purchase)
+                            lastVerifiedPurchaseToken = purchase.purchaseToken
                             val plan = lastRequestedPlanId.takeIf { it == PLAN_MONTHLY || it == PLAN_YEARLY }
                                 ?: PLAN_YEARLY
                             prefs.setProActive(true, plan)
                             _isPro.value = true
+                            _leaseConflictDevice.value = ""
                             _status.value = ProBillingStatus.PURCHASED
                             _newlyPurchasedEvent.tryEmit(plan)
+                            // Claim single-device lease for this phone immediately
+                            leaseScope.launch {
+                                ProDeviceLeaseClient.verifyOrClaimLease(
+                                    purchaseToken = purchase.purchaseToken,
+                                    installId = prefs.getOrCreateAnonymousInstallId(),
+                                    planId = plan,
+                                    claimOnThisDevice = true
+                                )
+                            }
                         }
                         Purchase.PurchaseState.PENDING -> {
                             // UPI AutoPay e-mandate awaiting user approval inside their UPI app
@@ -276,6 +300,62 @@ class BillingRepository private constructor(context: Context) : PurchasesUpdated
                 DebugLogger.logParserDecision("BILLING", false, "ack_code_${res.responseCode}")
                 if (attempt < 2) {
                     mainHandler.postDelayed({ acknowledgeIfNeeded(purchase, attempt + 1) }, 2_500L * (attempt + 1))
+                }
+            }
+        }
+    }
+
+    /**
+     * Transfers an active Google Play Pro subscription to this phone (revoking the older phone's
+     * single-device lease on its next check).
+     */
+    fun transferProToThisDevice(onDone: (Boolean) -> Unit) {
+        val token = lastVerifiedPurchaseToken
+        if (token.isNullOrBlank()) {
+            queryExistingPurchases { active ->
+                val freshToken = lastVerifiedPurchaseToken
+                if (freshToken.isNullOrBlank()) {
+                    onDone(active)
+                } else {
+                    val plan = prefs.getProPlan().ifBlank { lastRequestedPlanId }
+                    verifySingleDeviceLease(freshToken, plan, claimOnThisDevice = true, onDone = onDone)
+                }
+            }
+            return
+        }
+        val plan = prefs.getProPlan().ifBlank { lastRequestedPlanId }
+        verifySingleDeviceLease(token, plan, claimOnThisDevice = true, onDone = onDone)
+    }
+
+    private fun verifySingleDeviceLease(
+        purchaseToken: String,
+        planId: String,
+        claimOnThisDevice: Boolean,
+        onDone: ((Boolean) -> Unit)? = null
+    ) {
+        leaseScope.launch {
+            val outcome = ProDeviceLeaseClient.verifyOrClaimLease(
+                purchaseToken = purchaseToken,
+                installId = prefs.getOrCreateAnonymousInstallId(),
+                planId = planId,
+                claimOnThisDevice = claimOnThisDevice
+            )
+            when (outcome) {
+                is ProLeaseResult.ConflictOnOtherDevice -> {
+                    prefs.setProActive(false)
+                    _isPro.value = false
+                    _leaseConflictDevice.value = outcome.activeDeviceHint
+                    _status.value = ProBillingStatus.USED_ON_OTHER_DEVICE
+                    DebugLogger.logParserDecision("BILLING", false, "pro_lease_conflict_other_device")
+                    onDone?.invoke(false)
+                }
+                is ProLeaseResult.Active, ProLeaseResult.NetworkUnavailable -> {
+                    // Fail-open offline so a paying Pro merchant without internet is never locked out
+                    prefs.setProActive(true, planId)
+                    _isPro.value = true
+                    _leaseConflictDevice.value = ""
+                    _status.value = ProBillingStatus.PURCHASED
+                    onDone?.invoke(true)
                 }
             }
         }

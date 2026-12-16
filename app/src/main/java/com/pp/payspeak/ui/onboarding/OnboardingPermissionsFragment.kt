@@ -254,6 +254,9 @@ class OnboardingPermissionsFragment : Fragment() {
         cardSms.setOnClickListener {
             if (!PermissionStatusHelper.isSmsGranted(requireContext())) toggleBody(llBodySms)
         }
+        view.findViewById<TextView>(R.id.tvOnboardSupportedAppsLink)?.setOnClickListener {
+            startActivity(Intent(requireContext(), com.pp.payspeak.ui.SupportedAppsActivity::class.java))
+        }
 
         refreshStates(animate = false)
     }

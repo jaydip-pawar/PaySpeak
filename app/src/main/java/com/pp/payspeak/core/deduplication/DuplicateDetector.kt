@@ -36,6 +36,7 @@ private data class RecentEvent(
     val notificationWhen: Long,
     val utrs: MutableSet<String>,
     val timestamp: Long,
+    val currency: String = "INR",
     var pairedCrossSource: Boolean = false,
     var isPendingSmsGrace: Boolean = false,
     var supersededByNotification: Boolean = false
@@ -47,7 +48,8 @@ private data class SuppressedSmsShadow(
     val rawHash: String,
     val normalizedBodyHash: String,
     val utrs: Set<String>,
-    val timestamp: Long
+    val timestamp: Long,
+    val currency: String = "INR"
 )
 
 class PaymentEventManager(
@@ -285,6 +287,7 @@ class PaymentEventManager(
                 val shadowUtrHit = suppressedSmsShadows.firstOrNull {
                     it.amount == event.amount &&
                         it.transactionType == event.transactionType &&
+                        it.currency == event.currency &&
                         (now - it.timestamp) <= utrDupWindowMs &&
                         it.utrs.intersect(utrs).isNotEmpty()
                 }
@@ -300,6 +303,7 @@ class PaymentEventManager(
                 val utrMatch = recent.firstOrNull { prev ->
                     prev.amount == event.amount &&
                         prev.transactionType == event.transactionType &&
+                        prev.currency == event.currency &&
                         (now - prev.timestamp) <= utrDupWindowMs &&
                         prev.utrs.intersect(utrs).isNotEmpty()
                 }
@@ -394,6 +398,7 @@ class PaymentEventManager(
                     notificationWhen = event.notificationWhen,
                     utrs = utrs.toMutableSet(),
                     timestamp = now,
+                    currency = event.currency,
                     pairedCrossSource = false,
                     isPendingSmsGrace = event.source == PaymentSource.SMS,
                     supersededByNotification = false
@@ -449,6 +454,7 @@ class PaymentEventManager(
                 notificationWhen = notifEvent.notificationWhen,
                 utrs = combinedUtrs,
                 timestamp = now,
+                currency = notifEvent.currency,
                 pairedCrossSource = true, // Already paired 1-to-1 with smsPrev so it never swallows Payment #2's SMS!
                 isPendingSmsGrace = false,
                 supersededByNotification = false
@@ -486,6 +492,7 @@ class PaymentEventManager(
             if (prev.pairedCrossSource) continue
             if (prev.amount != incoming.amount) continue
             if (prev.transactionType != incoming.transactionType) continue
+            if (prev.currency != incoming.currency) continue
             val windowMs = if (prev.source == PaymentSource.NOTIFICATION) notifFirstSmsWindowMs else smsFirstNotifWindowMs
             val delta = now - prev.timestamp
             if (delta < 0L || delta > windowMs) continue
@@ -529,7 +536,8 @@ class PaymentEventManager(
                 rawHash = rawHash,
                 normalizedBodyHash = normalizedBodyHash,
                 utrs = utrs,
-                timestamp = now
+                timestamp = now,
+                currency = event.currency
             )
         )
         while (suppressedSmsShadows.size > 64) {
@@ -565,7 +573,8 @@ class PaymentEventManager(
                     val existingSms = dao.findRecentSmsForUpgrade(
                         amount = event.amount,
                         txnType = event.transactionType.name,
-                        sinceMs = event.timestamp - smsFirstNotifWindowMs
+                        sinceMs = event.timestamp - smsFirstNotifWindowMs,
+                        currency = event.currency
                     )
                     if (existingSms != null) {
                         dao.upgradeSmsToNotification(
@@ -575,7 +584,8 @@ class PaymentEventManager(
                             rawText = event.rawText,
                             sourceIdentifier = event.sourceIdentifier,
                             sourcePackage = event.sourcePackage,
-                            confidence = event.confidenceScore
+                            confidence = event.confidenceScore,
+                            currency = event.currency
                         )
                         return@runCatching
                     }
@@ -593,7 +603,8 @@ class PaymentEventManager(
                     modelVersion = event.modelVersion,
                     reportedFalse = false,
                     transactionType = event.transactionType.name,
-                    sourcePackage = event.sourcePackage
+                    sourcePackage = event.sourcePackage,
+                    currency = event.currency
                 )
                 dao.insertAnnouncedPayment(announcedPayment)
             }.onFailure { DebugLogger.logError("DuplicateDetector", "Error storing announced payment", it) }

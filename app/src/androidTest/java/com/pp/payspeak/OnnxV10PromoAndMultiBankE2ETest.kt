@@ -33,6 +33,11 @@ class OnnxV10PromoAndMultiBankE2ETest {
     fun setUp() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         PreferenceManager(ctx).setUseOnnxNerEnabled(true)
+        runBlocking {
+            val dm = com.pp.payspeak.core.models.ModelDownloadManager.getInstance(ctx)
+            dm.refreshRemoteManifest()
+            dm.syncOtaModel(com.pp.payspeak.core.models.ModelCatalog.NER_PAYMENT_ID)
+        }
         OnnxPaymentNerEngine.getInstance(ctx).reload()
         extractionEngine = PaymentExtractionEngine(ctx)
     }
@@ -41,8 +46,8 @@ class OnnxV10PromoAndMultiBankE2ETest {
     fun v10ModelLoadsAndRejectsPromosWhilePassingMultiBankTxns() = runBlocking {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val nerEngine = OnnxPaymentNerEngine.getInstance(ctx)
-        assertTrue("Expected v11 ONNX model to be installed on device", nerEngine.isModelAvailable())
-        assertEquals("v11", nerEngine.installedModelVersion())
+        assertTrue("Expected v12 ONNX model to be installed on device", nerEngine.isModelAvailable())
+        assertEquals("v12", nerEngine.installedModelVersion())
 
         // 1. Metadata Promo Gate (A1_PROMO_META_GATE) — channelName MUST NEVER leak to logs
         val promoGate = NotificationListenerServiceImpl.evaluatePromoMetadataGate(
@@ -180,7 +185,7 @@ class OnnxV10PromoAndMultiBankE2ETest {
             assertNotNull("Txn case #$idx was unexpectedly rejected (${outcome.reason})", ev)
             assertEquals("Txn case #$idx wrong direction", tc.expectedType, ev!!.transactionType)
             assertEquals("Txn case #$idx wrong amount", tc.expectedPaise, ev.amount)
-            assertEquals("Txn case #$idx should be predicted by live ONNX v11", "v11", ev.modelVersion)
+            assertEquals("Txn case #$idx should be predicted by live ONNX v12", "v12", ev.modelVersion)
         }
     }
 }

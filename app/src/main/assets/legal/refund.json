@@ -1,0 +1,30 @@
+{
+  "docId": "refund",
+  "version": "2026-12-16",
+  "title": "Cancellation & Refund Policy",
+  "effectiveDate": "December 16, 2026",
+  "webUrl": "https://payspeak.in/refund",
+  "summary": "Clear, merchant-friendly instructions on cancelling your PaySpeak Pro free trial or subscription and requesting Google Play refunds.",
+  "sections": [
+    {
+      "heading": "1. Free Tier (No Charges)",
+      "body": "PaySpeak Free is 100% free via voluntary rewarded video ads and never charges your bank account, UPI, or card. No cancellation or refund is needed for Free users."
+    },
+    {
+      "heading": "2. How to Cancel PaySpeak Pro or Free Trial",
+      "body": "All PaySpeak Pro subscriptions (₹99/month or ₹499/year) and eligible 7-day free trials are billed exclusively through Google Play. You can cancel anytime with zero penalty:\n\n1. Open the Google Play Store app on your Android phone.\n2. Tap your profile icon at the top right.\n3. Select Payments & subscriptions → Subscriptions.\n4. Tap PaySpeak Pro and select Cancel subscription.\n\nCancel at least 24 hours before your trial or billing period ends to avoid renewal. Uninstalling the app alone does not cancel a Google Play subscription."
+    },
+    {
+      "heading": "3. Refund Eligibility & How to Request a Refund",
+      "body": "• Within 48 Hours of Purchase: You can request an instant refund directly from Google Play via play.google.com/store/account/orderhistory or Google Play Help.\n\n• Duplicate Charges or Billing Issues (Within 7 Days): If you were charged in error or experienced a verified technical issue that prevented Pro features from working, email support@payspeak.in with your Google Play Order ID (starts with GPA.) within 7 days of the charge. Approved refunds are processed back to your original UPI/card payment method by Google Play within 5–10 business days."
+    },
+    {
+      "heading": "4. Partial Billing Periods & Changing Phones",
+      "body": "After cancelling, your PaySpeak Pro access stays active until the end of the current paid billing cycle; partially used months or years are non-refundable unless required by applicable law. If you buy a new phone, you do not need a refund or second subscription — simply install PaySpeak with the same Google Play account and tap 'Use Pro on This Phone' to transfer your active subscription in one tap."
+    },
+    {
+      "heading": "5. Billing Support Contact",
+      "body": "Need help with a subscription or refund? Email support@payspeak.in with your Google Play Order ID (GPA.xxxx) and we will respond within 2 business days."
+    }
+  ]
+}

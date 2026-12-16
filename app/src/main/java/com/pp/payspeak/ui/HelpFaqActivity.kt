@@ -132,6 +132,22 @@ class HelpFaqActivity : AppCompatActivity() {
             content.addView(card)
         }
 
+        // Trained Banks & UPI Apps Directory CTA
+        val btnSupportedApps = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.help_view_supported_apps_cta)
+            isAllCaps = false
+            cornerRadius = (28 * dp).toInt()
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (50 * dp).toInt()
+            ).apply { topMargin = (8 * dp).toInt() }
+            applySpringPress()
+            setOnClickListener {
+                startActivity(Intent(this@HelpFaqActivity, SupportedAppsActivity::class.java))
+            }
+        }
+        content.addView(btnSupportedApps)
+
         // Direct Email Support CTA
         val btnContact = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
             text = getString(R.string.contact_email_support)

@@ -553,5 +553,17 @@
                 android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvOnboardSupportedAppsLink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:paddingVertical="8dp"
+            android:text="@string/onboard_view_supported_apps"
+            android:textColor="@color/md_theme_secondary"
+            android:textSize="12.5sp"
+            android:fontFamily="@font/inter_semibold" />
+
     </LinearLayout>
 </ScrollView>

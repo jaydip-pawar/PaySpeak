@@ -1,0 +1,42 @@
+{
+  "docId": "terms",
+  "version": "2026-12-16",
+  "title": "Terms & Conditions",
+  "effectiveDate": "December 16, 2026",
+  "webUrl": "https://payspeak.in/terms",
+  "summary": "By using PaySpeak, you agree to these terms governing free ad-supported access, PaySpeak Pro feature scope, future sponsored audio announcements, and single-device licensing.",
+  "sections": [
+    {
+      "heading": "1. Service Description",
+      "body": "PaySpeak (com.pp.payspeak) is an Android voice announcement and local payment ledger assistant that detects incoming UPI app notifications, bank SMS, credit card debit/refund alerts, and supported multi-currency alerts on your device and announces verified transaction amounts aloud in 7 Indian languages."
+    },
+    {
+      "heading": "2. Verification Responsibility & Trained App/Bank Coverage",
+      "body": "PaySpeak is an assistive convenience utility and is NOT a bank, UPI PSP, wallet, or payment gateway. Our on-device detector is trained on our published list of 50 Indian banks & card issuers, 23 UPI & payment apps, and 9 currencies. Other apps, regional co-operative banks, or newly modified bank message formats may fail to detect or announce automatically. Merchants and users remain solely responsible for verifying high-value settlements directly inside their official UPI or banking app."
+    },
+    {
+      "heading": "3. Free Ad-Supported Access & PaySpeak Pro Subscription",
+      "body": "Free Access: Shop Owners and linked Shop Staff phones may unlock free active voice time by voluntarily watching short rewarded video advertisements (7 full days on first activation; +1 full day per completed video ad thereafter, up to a 30-day maximum banked balance and daily fair-use limits of up to 12 videos/day). Active pass timers run continuously from activation, and PaySpeak may adjust free-pass ad requirements in the future.\n\nPaySpeak Pro: Offered via Google Play subscriptions (₹99/month or ₹499/year with a 7-day free trial where eligible). Subscriptions renew automatically unless cancelled before the renewal date inside Google Play Store → Payments & subscriptions.\n\nSingle-Device License: Each PaySpeak Pro subscription is licensed for one active phone at a time without requiring account login. If you switch to a new phone, you may transfer Pro to your new phone in one tap from the Pro screen, which deactivates Pro on the previous device."
+    },
+    {
+      "heading": "4. PaySpeak Pro Feature Scope & Future Features / Audio Ads",
+      "body": "IMPORTANT — Please read carefully before subscribing:\n\n• Current Listed Features Only: A PaySpeak Pro subscription grants access strictly and exclusively to the specific Pro features explicitly listed on the PaySpeak Pro plan screen at the time of your purchase (such as removal of daily rewarded video pass renewals, currently listed Pro Studio HD voice packs and sound styles, Custom Shop Name greeting, Shop Quiet Hours, Minimum Amount filter, Month/Year analytics, and CSV/Text statement export).\n\n• Future Features Not Automatically Included: Any new features, voice packs, business tools, cloud services, add-ons, or separate tiers introduced by PaySpeak in the future are NOT automatically included and cannot be claimed or redeemed as part of an existing PaySpeak Pro subscription unless expressly announced by PaySpeak in writing.\n\n• Sponsored & Local Audio Announcements (Including Pro): PaySpeak Pro removes the third-party rewarded video ads required to renew free daily voice time. However, PaySpeak expressly reserves the right, now or in the future, to introduce and deliver sponsored audio announcements, local business audio messages, merchant promotions, or partner voice announcements across ALL plans — including PaySpeak Pro subscribers. Exemption from future audio advertising or sponsored voice messages cannot be claimed or redeemed under an existing PaySpeak Pro subscription."
+    },
+    {
+      "heading": "5. Shop Staff & Worker Pairing",
+      "body": "Shop owners are solely responsible for choosing which staff phones are paired to their shop channel using 6-digit invite codes or QR codes, and for pausing or revoking staff access immediately when a staff member leaves or changes phones."
+    },
+    {
+      "heading": "6. Local Data, Backups & Acceptable Use",
+      "body": "Your payment ledger is stored locally on your device. You may back up and restore your shop data using Android Backup or PaySpeak's local backup file export. Attempting to tamper with pass timers, manipulate device clocks, bypass single-device subscription leases, abuse invite codes, bypass ad completion checks, or reverse-engineer PaySpeak models is strictly prohibited and may result in service restriction."
+    },
+    {
+      "heading": "7. Limitation of Liability & Updates to Terms",
+      "body": "PaySpeak is provided on an \"as-is\" and \"as-available\" basis. To the maximum extent permitted by applicable law in India, PaySpeak shall not be liable for missed announcements, delayed bank or UPI notifications, OEM battery restrictions, muted device audio, or network interruptions. We may update these Terms from time to time; updated terms take effect upon publication on payspeak.in and within the app."
+    },
+    {
+      "heading": "8. Governing Law & Contact",
+      "body": "These Terms are governed by the laws of India. For questions, billing inquiries, or legal notices, email us at support@payspeak.in."
+    }
+  ]
+}

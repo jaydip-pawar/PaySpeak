@@ -172,6 +172,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         speechEngine.setVoicePackId(effectivePack)
         speechEngine.setVoiceSpeaker(resolveAllowedSpeaker(effective.code, effectivePack))
         speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
+        speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
     }
 
     /**
@@ -271,9 +272,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     ""
                 }
                 val formatted = if (event.transactionType == TransactionType.DEBIT) {
-                    languageManager.formatDebitAnnouncement(event.amount, appLabel)
+                    languageManager.formatDebitAnnouncement(event.amount, appLabel, event.currency)
                 } else {
-                    languageManager.formatAnnouncement(event.amount, appLabel)
+                    languageManager.formatAnnouncement(event.amount, appLabel, event.currency)
                 }
                 Triple(activeLang, formatted, appLabel)
             }
@@ -480,9 +481,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     ""
                 }
                 val formatted = if (isDebit) {
-                    languageManager.formatDebitAnnouncement(payment.amount, app)
+                    languageManager.formatDebitAnnouncement(payment.amount, app, payment.resolvedCurrency())
                 } else {
-                    languageManager.formatAnnouncement(payment.amount, app)
+                    languageManager.formatAnnouncement(payment.amount, app, payment.resolvedCurrency())
                 }
                 Triple(activeLang, formatted, app)
             }
@@ -910,9 +911,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             }
             val formatted = when {
                 event.transactionType == com.pp.payspeak.model.TransactionType.DEBIT ->
-                    languageManager.formatDebitAnnouncement(event.amount, appLabel)
+                    languageManager.formatDebitAnnouncement(event.amount, appLabel, event.currency)
                 else ->
-                    languageManager.formatAnnouncement(event.amount, appLabel)
+                    languageManager.formatAnnouncement(event.amount, appLabel, event.currency)
             }
             Triple(activeLang, formatted, appLabel)
         }

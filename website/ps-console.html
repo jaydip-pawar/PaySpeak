@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaySpeak Operations Console</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ops-shell { max-width: 1260px; margin: 0 auto; padding: 24px 20px 64px; }
+    .login-stage {
+      min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 32px 28px; box-shadow: var(--shadow-lg);
+    }
+    .login-card h1 { font-size: 24px; margin: 14px 0 6px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .field-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .ops-input, .ops-select {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color 0.2s;
+    }
+    .ops-input:focus, .ops-select:focus { border-color: var(--blue); }
+    .eye-btn {
+      position: absolute; right: 10px; background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 16px; padding: 6px;
+    }
+    .err-banner {
+      margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      background: rgba(220, 38, 38, 0.12); color: #dc2626; display: none;
+    }
+    [data-theme="dark"] .err-banner { color: #fca5a5; }
+    .ops-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 22px;
+    }
+    .ops-title-group h1 { font-size: 26px; font-weight: 800; }
+    .ops-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .ops-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .range-pills {
+      display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .range-pill {
+      border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+    }
+    .range-pill.active { background: var(--blue); color: #fff; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kpi-label { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-chip {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--blue);
+    }
+    .kpi-chip.green { background: var(--green-soft); color: var(--green); }
+    .kpi-value { font-size: 30px; font-weight: 800; font-family: "Manrope", sans-serif; line-height: 1.1; }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px 22px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .panel-head h2 { font-size: 17px; font-weight: 800; }
+    .tab-bar {
+      display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--bg-soft);
+      border: 1px solid var(--border); border-radius: 14px; padding: 4px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
+      padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--card); color: var(--blue); box-shadow: var(--shadow-sm); }
+    .chart-box { position: relative; width: 100%; min-height: 250px; }
+    .chart-svg { width: 100%; height: 250px; display: block; overflow: visible; }
+    .chart-tooltip {
+      position: absolute; pointer-events: none; background: var(--text); color: var(--bg);
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.12s; white-space: nowrap; z-index: 20;
+    }
+    .breakdowns-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px;
+    }
+    .bd-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .bd-card h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 12px; }
+    .bd-row { margin-bottom: 10px; }
+    .bd-row:last-child { margin-bottom: 0; }
+    .bd-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .bd-track { height: 7px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+    .bd-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+    .bd-fill.green { background: var(--green); }
+    .table-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .table-tools .ops-input { max-width: 280px; padding: 9px 12px; }
+    .table-tools .ops-select { max-width: 220px; padding: 9px 12px; }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    table.ops-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.ops-table th {
+      text-align: left; padding: 11px 12px; background: var(--bg-soft); color: var(--muted);
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    table.ops-table td {
+      padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap;
+    }
+    table.ops-table tr:last-child td { border-bottom: none; }
+    table.ops-table tbody tr:hover { background: var(--bg-soft); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border);
+    }
+    .tag.pro { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+    .tag.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .tag.warn { background: rgba(234, 179, 8, 0.16); color: #a16207; border-color: transparent; }
+    [data-theme="dark"] .tag.warn { color: #fde047; }
+    .rep-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      background: var(--bg-soft);
+    }
+    .rep-pre {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; margin: 10px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .rep-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .rep-actions .ops-select, .rep-actions .ops-input { width: auto; min-width: 150px; padding: 7px 10px; font-size: 12.5px; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
+    .hidden { display: none !important; }
+    @media (max-width: 1080px) {
+      .kpi-grid, .breakdowns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .breakdowns-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner" style="max-width:1260px;">
+      <a class="brand" href="/" aria-label="PaySpeak">
+        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
+        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
+      </a>
+      <div class="nav-actions">
+        <span id="sessionBadge" class="tag ok hidden">Authenticated</span>
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Light / Dark">🌙</button>
+        <button id="btnLogout" class="btn btn-secondary btn-sm hidden" type="button">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secret Admin Login Stage -->
+  <main id="loginStage" class="login-stage">
+    <section class="login-card">
+      <div class="pill-badge" style="margin-bottom:4px;">
+        <span class="pill-dot"></span>
+        Restricted · Founder Console
+      </div>
+      <h1>Admin Sign In</h1>
+      <p>Authenticate against Cloudflare Edge to access live active users, ad impressions, area sales insights, OTA status, and feedback moderation.</p>
+      <form id="loginForm" autocomplete="off">
+        <label class="field-label" for="adminKeyInput">Admin Access Key</label>
+        <div class="input-wrap">
+          <input id="adminKeyInput" class="ops-input" type="password" placeholder="Enter Cloudflare Admin Key" required autocomplete="current-password" style="padding-right:42px;" />
+          <button id="btnToggleKey" class="eye-btn" type="button" aria-label="Show or hide key">👁️</button>
+        </div>
+        <button id="btnLoginSubmit" class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;">
+          Unlock Analytics Dashboard
+        </button>
+        <div id="loginError" class="err-banner"></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Authenticated Founder Analytics Dashboard -->
+  <main id="dashboardStage" class="ops-shell hidden">
+    <div class="ops-topbar">
+      <div class="ops-title-group">
+        <h1>PaySpeak Founder Analytics</h1>
+        <div id="dashSubtitle" class="ops-meta">Loading live Cloudflare D1 &amp; R2 telemetry…</div>
+      </div>
+      <div class="ops-controls">
+        <div class="range-pills" id="rangePills">
+          <button class="range-pill" data-days="1" type="button">Today</button>
+          <button class="range-pill" data-days="7" type="button">7D</button>
+          <button class="range-pill" data-days="14" type="button">14D</button>
+          <button class="range-pill active" data-days="30" type="button">30D</button>
+          <button class="range-pill" data-days="90" type="button">90D</button>
+        </div>
+        <button id="btnRefresh" class="btn btn-secondary btn-sm" type="button">↻ Refresh</button>
+        <button id="btnExportUsers" class="btn btn-secondary btn-sm" type="button">⬇ Users CSV</button>
+        <button id="btnExportAreas" class="btn btn-primary btn-sm" type="button">⬇ Areas CSV</button>
+      </div>
+    </div>
+
+    <div id="dashError" class="err-banner" style="margin-bottom:16px;"></div>
+
+    <!-- 8 Executive KPI Cards -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Interactive Daily Trend Chart -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="chartTitle">Daily Ad Impressions &amp; Rewards Trend</h2>
+          <div id="chartHint" class="ops-meta">Hover bars to inspect daily IST metrics</div>
+        </div>
+        <div class="tab-bar" id="chartMetricTabs">
+          <button class="tab-btn active" data-metric="impressions" type="button">Ad Impressions</button>
+          <button class="tab-btn" data-metric="dau" type="button">Active Users (DAU)</button>
+          <button class="tab-btn" data-metric="avg_per_user" type="button">Avg Imp / User</button>
+          <button class="tab-btn" data-metric="volume" type="button">Merchant ₹ Volume</button>
+        </div>
+      </div>
+      <div class="chart-box" id="chartBox">
+        <svg id="trendSvg" class="chart-svg" viewBox="0 0 1000 250" preserveAspectRatio="none"></svg>
+        <div id="chartTooltip" class="chart-tooltip"></div>
+      </div>
+    </section>
+
+    <!-- 4 Distribution Breakdowns -->
+    <section class="breakdowns-grid">
+      <div class="bd-card">
+        <h3>Ad Mediation Split</h3>
+        <div id="bdAdNetwork"></div>
+      </div>
+      <div class="bd-card">
+        <h3>Voice Languages</h3>
+        <div id="bdLanguage"></div>
+      </div>
+      <div class="bd-card">
+        <h3>Plan Tier &amp; Free Pass</h3>
+        <div id="bdPassTier"></div>
+      </div>
+      <div class="bd-card">
+        <h3>Channels &amp; App Versions</h3>
+        <div id="bdChannelVer"></div>
+      </div>
+    </section>
+
+    <!-- Detailed Operational Tabs -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="tab-bar" id="detailTabs">
+          <button class="tab-btn active" data-tab="users" type="button">Impressions by User</button>
+          <button class="tab-btn" data-tab="areas" type="button">Area Sales Insights</button>
+          <button class="tab-btn" data-tab="daily" type="button">Daily Log Table</button>
+          <button class="tab-btn" data-tab="ota" type="button">Pro Leases &amp; OTA</button>
+          <button class="tab-btn" data-tab="reports" type="button">Feedback Moderation</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Per-User Impressions & Activity -->
+      <div id="tab-users">
+        <div class="table-tools">
+          <input id="userSearch" class="ops-input" type="search" placeholder="Search user ID, city, pincode, lang…" />
+          <select id="userTierFilter" class="ops-select">
+            <option value="all">All Tiers (Free + Pro)</option>
+            <option value="free">Free Tier Only</option>
+            <option value="pro">Pro Tier Only</option>
+          </select>
+          <select id="userSort" class="ops-select">
+            <option value="total_impressions">Sort: Total Impressions</option>
+            <option value="avg_daily_impressions">Sort: Avg Daily Impressions</option>
+            <option value="today_impressions">Sort: Today Impressions</option>
+            <option value="active_days">Sort: Active Days</option>
+            <option value="credit_rupees">Sort: Merchant ₹ Volume</option>
+            <option value="last_updated_at">Sort: Last Active</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>Anon User</th>
+                <th>Area</th>
+                <th>Tier / Pass</th>
+                <th>Lang / Ver</th>
+                <th class="num">Active Days</th>
+                <th class="num">Today Imp</th>
+                <th class="num">Total Imp</th>
+                <th class="num">Avg Daily Imp</th>
+                <th class="num">Rewards</th>
+                <th class="num">Load Fails</th>
+                <th class="num">Payments</th>
+                <th class="num">₹ Volume</th>
+                <th>Last Seen</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Area-Wise Merchant Insights -->
+      <div id="tab-areas" class="hidden">
+        <div class="table-tools">
+          <input id="areaSearch" class="ops-input" type="search" placeholder="Search city, pincode, state…" />
+        </div>
+        <div class="table-scroll">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>Pincode</th>
+                <th>Region / State</th>
+                <th class="num">Active Users</th>
+                <th class="num">Reporting Shops</th>
+                <th class="num">Area Ad Imp</th>
+                <th class="num">Avg Daily Imp / User</th>
+                <th class="num">Avg ₹ / Day / Shop</th>
+                <th class="num">Avg Txns / Day / Shop</th>
+                <th class="num">Total ₹ Volume</th>
+              </tr>
+            </thead>
+            <tbody id="areasTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Day-by-Day Table -->
+      <div id="tab-daily" class="hidden">
+        <div class="table-scroll">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>Date (IST)</th>
+                <th class="num">DAU</th>
+                <th class="num">Free / Pro</th>
+                <th class="num">Total Ad Imp</th>
+                <th class="num">Rewards</th>
+                <th class="num">Load Fails</th>
+                <th class="num">Avg Imp / User</th>
+                <th class="num">App Opens</th>
+                <th class="num">Payments</th>
+                <th class="num">₹ Announced</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Pro Leases & Live OTA -->
+      <div id="tab-ota" class="hidden">
+        <h3 style="font-size:15px;margin-bottom:10px;">Active Pro Single-Device Leases (Last 30d)</h3>
+        <div class="table-scroll" style="margin-bottom:20px;">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>Anon User</th>
+                <th>Device Model</th>
+                <th>Plan ID</th>
+                <th>Token Prefix</th>
+                <th>Last Verified</th>
+              </tr>
+            </thead>
+            <tbody id="leasesTbody"></tbody>
+          </table>
+        </div>
+        <h3 style="font-size:15px;margin-bottom:10px;">Live R2 OTA Manifest</h3>
+        <div class="table-scroll">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>Artifact ID</th>
+                <th>Version</th>
+                <th class="num">Size</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody id="otaTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 5: Feedback Moderation -->
+      <div id="tab-reports" class="hidden">
+        <div id="reportsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="ps-console.js"></script>
+</body>
+</html>

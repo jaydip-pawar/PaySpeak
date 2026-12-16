@@ -87,7 +87,7 @@ class PaymentHistoryAdapter(
             tvMeta.text = "$appLabel · $timeLabel"
 
             val sign = if (isDebit) "-" else "+"
-            tvAmount.text = "$sign${CurrencyFormatter.formatRupees(payment.amount)}"
+            tvAmount.text = "$sign${CurrencyFormatter.formatMoney(payment.amount, payment.resolvedCurrency())}"
             tvAmount.setTextColor(
                 ContextCompat.getColor(ctx, if (isDebit) R.color.ps_debit_coral else R.color.ps_credit_green)
             )

@@ -535,6 +535,25 @@ def evaluate_all_ood(onnx_path: Path, vocab_path: Path, ood_dir: Path = OOD_DIR,
             "failures": d1_errs,
         }
 
+    # 16. Credit Card (Debit + Credit/Refund) & Multi-Currency (USD/EUR/GBP/AED/SGD/JPY) OOD Suite (v12!)
+    cc_rows = list(_iter_jsonl(ood_dir / "credit_card_multicurrency_ood.jsonl"))
+    if cc_rows:
+        cc_t = [r["text"] for r in cc_rows]
+        cc_e = [int(r["intent"]) if int(r["intent"]) in (0, 1) else -1 for r in cc_rows]
+        preds, confs = _predict_batch(sess, vocab, cc_t)
+        ok = sum(1 for p, e in zip(preds, cc_e) if (p == e if e >= 0 else p in (2, 3, 4)))
+        neg_tot = sum(1 for e in cc_e if e < 0)
+        neg_fp = sum(1 for p, e in zip(preds, cc_e) if e < 0 and p in (0, 1))
+        cc_errs = [(r.get("category", ""), e, INTENT_LABELS[p], round(c, 3), r["text"][:80]) for r, e, p, c in zip(cc_rows, cc_e, preds, confs) if not (p == e if e >= 0 else p in (2, 3, 4))]
+        results["credit_card_multicurrency_ood"] = {
+            "total": len(cc_t),
+            "correct": ok,
+            "accuracy_pct": round(100.0 * ok / len(cc_t), 2),
+            "neg_fp": neg_fp,
+            "neg_total": neg_tot,
+            "failures": cc_errs,
+        }
+
     if verbose:
         print(f"\n================ HELD-OUT OOD BENCHMARK REPORT ({onnx_path.name}) ================")
         for k, v in results.items():

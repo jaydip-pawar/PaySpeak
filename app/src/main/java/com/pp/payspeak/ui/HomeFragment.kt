@@ -44,6 +44,7 @@ import com.pp.payspeak.core.pass.PassSnapshot
 import com.pp.payspeak.core.pass.PassStatus
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.core.pass.RemainingTimeFormatter
+import com.pp.payspeak.core.pass.TopUpBlockReason
 import com.pp.payspeak.core.speech.ChimeSound
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncedPayment
@@ -124,6 +125,7 @@ class HomeFragment : Fragment() {
     private lateinit var tvPassActiveValidUntil: TextView
     private lateinit var llCompactAddMoreDays: View
     private lateinit var tvCompactTopUpTitle: TextView
+    private lateinit var tvCompactTopUpSub: TextView
     private lateinit var btnCompactWatchAd: MaterialButton
 
     private lateinit var llFreeAdTopUpBody: View
@@ -330,6 +332,7 @@ class HomeFragment : Fragment() {
         tvPassActiveValidUntil = v.findViewById(R.id.tvPassActiveValidUntil)
         llCompactAddMoreDays = v.findViewById(R.id.llCompactAddMoreDays)
         tvCompactTopUpTitle = v.findViewById(R.id.tvCompactTopUpTitle)
+        tvCompactTopUpSub = v.findViewById(R.id.tvCompactTopUpSub)
         btnCompactWatchAd = v.findViewById(R.id.btnCompactWatchAd)
 
         llFreeAdTopUpBody = v.findViewById(R.id.llFreeAdTopUpBody)
@@ -660,7 +663,10 @@ class HomeFragment : Fragment() {
                 latestPayment = payment
                 if (!isAdded) return@collectLatest
                 tvQuickRepeatLast.text = if (payment != null) {
-                    getString(R.string.home_quick_repeat_amount, CurrencyFormatter.formatRupees(payment.amount))
+                    getString(
+                        R.string.home_quick_repeat_amount,
+                        CurrencyFormatter.formatMoney(payment.amount, payment.resolvedCurrency())
+                    )
                 } else {
                     getString(R.string.home_quick_repeat_last)
                 }
@@ -772,17 +778,45 @@ class HomeFragment : Fragment() {
                 getString(R.string.pass_timer_runs_always)
             }
             val dots = snap.dotsCompleted
-            tvCompactTopUpTitle.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
-                getString(R.string.pass_compact_add_days_progress, dots)
-            } else {
-                getString(R.string.pass_compact_add_days)
-            }
-            if (!isAdRequestInFlight) {
-                btnCompactWatchAd.isEnabled = true
-                btnCompactWatchAd.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
-                    getString(R.string.pass_compact_btn_continue, dots)
-                } else {
-                    getString(R.string.pass_compact_btn_add)
+            when (snap.topUpBlockReason) {
+                TopUpBlockReason.MAX_BALANCE_REACHED -> {
+                    tvCompactTopUpTitle.text = getString(R.string.pass_cap_max_title)
+                    tvCompactTopUpSub.text = getString(R.string.pass_cap_max_sub)
+                    if (!isAdRequestInFlight) {
+                        btnCompactWatchAd.isEnabled = false
+                        btnCompactWatchAd.alpha = 0.55f
+                        btnCompactWatchAd.text = getString(R.string.pass_cap_max_btn)
+                    }
+                }
+                TopUpBlockReason.DAILY_LIMIT_REACHED -> {
+                    tvCompactTopUpTitle.text = getString(R.string.pass_cap_daily_title)
+                    tvCompactTopUpSub.text = getString(R.string.pass_cap_daily_sub, snap.maxDailyTopUpAds)
+                    if (!isAdRequestInFlight) {
+                        btnCompactWatchAd.isEnabled = false
+                        btnCompactWatchAd.alpha = 0.55f
+                        btnCompactWatchAd.text = getString(
+                            R.string.pass_cap_daily_btn,
+                            snap.dailyAdsWatchedToday,
+                            snap.maxDailyTopUpAds
+                        )
+                    }
+                }
+                TopUpBlockReason.NONE -> {
+                    tvCompactTopUpTitle.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
+                        getString(R.string.pass_compact_add_days_progress, dots)
+                    } else {
+                        getString(R.string.pass_compact_add_days)
+                    }
+                    tvCompactTopUpSub.text = getString(R.string.pass_unlimited_note)
+                    if (!isAdRequestInFlight) {
+                        btnCompactWatchAd.isEnabled = true
+                        btnCompactWatchAd.alpha = 1.0f
+                        btnCompactWatchAd.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
+                            getString(R.string.pass_compact_btn_continue, dots)
+                        } else {
+                            getString(R.string.pass_compact_btn_add)
+                        }
+                    }
                 }
             }
             return
@@ -859,22 +893,48 @@ class HomeFragment : Fragment() {
 
     private fun renderSingleAdCta(snap: PassSnapshot) {
         val daysGrant = snap.nextGrantDays
-        tvAdProgressHint.text = if (daysGrant == 7) {
-            getString(R.string.pass_first_hint_0)
-        } else {
-            getString(R.string.pass_repeat_hint_0)
-        }
-
-        if (!isAdRequestInFlight) {
-            btnWatchAdTopUp.isEnabled = true
-            btnWatchAdTopUp.text = if (daysGrant == 7) {
-                getString(R.string.pass_cta_watch_first)
-            } else {
-                getString(R.string.pass_cta_watch_repeat)
+        when (snap.topUpBlockReason) {
+            TopUpBlockReason.DAILY_LIMIT_REACHED -> {
+                tvAdProgressHint.text = getString(R.string.pass_cap_daily_sub, snap.maxDailyTopUpAds)
+                stopCtaHighlightPulse()
+                if (!isAdRequestInFlight) {
+                    btnWatchAdTopUp.isEnabled = false
+                    btnWatchAdTopUp.alpha = 0.55f
+                    btnWatchAdTopUp.text = getString(
+                        R.string.pass_cap_daily_btn,
+                        snap.dailyAdsWatchedToday,
+                        snap.maxDailyTopUpAds
+                    )
+                }
             }
-            startCtaHighlightPulse()
-        } else {
-            stopCtaHighlightPulse()
+            TopUpBlockReason.MAX_BALANCE_REACHED -> {
+                tvAdProgressHint.text = getString(R.string.pass_cap_max_sub)
+                stopCtaHighlightPulse()
+                if (!isAdRequestInFlight) {
+                    btnWatchAdTopUp.isEnabled = false
+                    btnWatchAdTopUp.alpha = 0.55f
+                    btnWatchAdTopUp.text = getString(R.string.pass_cap_max_btn)
+                }
+            }
+            TopUpBlockReason.NONE -> {
+                tvAdProgressHint.text = if (daysGrant == 7) {
+                    getString(R.string.pass_first_hint_0)
+                } else {
+                    getString(R.string.pass_repeat_hint_0)
+                }
+                if (!isAdRequestInFlight) {
+                    btnWatchAdTopUp.isEnabled = true
+                    btnWatchAdTopUp.alpha = 1.0f
+                    btnWatchAdTopUp.text = if (daysGrant == 7) {
+                        getString(R.string.pass_cta_watch_first)
+                    } else {
+                        getString(R.string.pass_cta_watch_repeat)
+                    }
+                    startCtaHighlightPulse()
+                } else {
+                    stopCtaHighlightPulse()
+                }
+            }
         }
     }
 
@@ -956,6 +1016,18 @@ class HomeFragment : Fragment() {
         if (isAdRequestInFlight || isRecordingReward) return
         val appCtx = act.applicationContext
         val preSnap = passManager.getSnapshot()
+        if (!preSnap.canWatchTopUpAd) {
+            val blockedMsg = when (preSnap.topUpBlockReason) {
+                TopUpBlockReason.MAX_BALANCE_REACHED -> getString(R.string.pass_cap_max_sub)
+                TopUpBlockReason.DAILY_LIMIT_REACHED -> getString(R.string.pass_cap_daily_sub, preSnap.maxDailyTopUpAds)
+                TopUpBlockReason.NONE -> ""
+            }
+            if (blockedMsg.isNotEmpty()) {
+                Toast.makeText(act, blockedMsg, Toast.LENGTH_LONG).show()
+            }
+            refreshPassUi()
+            return
+        }
         // Pre-synthesize the exact next reward congratulation while the 15-30s video ad plays,
         // so fluent voice feedback starts in 0ms the instant the ad finishes!
         announcer.preWarmNextAdDotProgress(
@@ -995,6 +1067,7 @@ class HomeFragment : Fragment() {
                         if (!isAdded || view == null) return@launch
                         TransitionManager.beginDelayedTransition(llHomeRoot)
                         refreshAll()
+                        scheduleNextCountdownTick(result.snapshot.remainingMs)
                         if (result.daysAdded > 0) {
                             fireworksOverlay.launchFireworks()
                             cardFreePassSection.animate()
