@@ -52,6 +52,15 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
             ?: downloadManager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
             ?: "rules_fallback"
 
+    /** Pre-warms the ONNX NER session and WordPiece vocab off the main thread at startup. */
+    fun warmUp() {
+        if (loadedModel != null) return
+        val model = getOrLoadModel() ?: return
+        // Prime ONNX Runtime memory arenas with a tiny 1-word dummy forward pass
+        runCatching { predict("Rs 10 received") }
+        DebugLogger.logParserDecision(TAG, true, "ner_warmed_ver_${model.version}")
+    }
+
     /** Hot-reloads the ONNX session atomically after an OTA model update finishes downloading. */
     fun reload() {
         val dir = downloadManager.getInstalledDir(ModelCatalog.NER_PAYMENT_ID)
@@ -133,6 +142,9 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
                 ?: ModelCatalog.nerModel().version
             val session = OrtSession.SessionOptions().use { opts ->
                 opts.setIntraOpNumThreads(2)
+                opts.setInterOpNumThreads(1)
+                opts.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL)
+                runCatching { opts.addConfigEntry("session.intra_op.allow_spinning", "0") }
                 opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
                 env.createSession(onnxFile.absolutePath, opts)
             }

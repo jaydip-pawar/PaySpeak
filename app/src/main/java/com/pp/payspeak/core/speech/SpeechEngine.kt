@@ -2,6 +2,7 @@ package com.pp.payspeak.core.speech
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
@@ -12,8 +13,12 @@ import android.util.Log
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.PreferenceManager
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
@@ -23,6 +28,100 @@ private const val SAME_PREVIEW_DEBOUNCE_MS = 3_000L
 private const val CALL_DEFER_POLL_MS = 2_500L
 private const val CALL_DEFER_TTL_MS = 3 * 60_000L
 private const val MAX_DEFERRED_CALL_TASKS = 5
+private const val VOLUME_RESTORE_DELAY_MS = 220L
+private const val STRANDED_VOLUME_MAX_AGE_MS = 10 * 60_000L
+
+data class VolumeBoostPlan(
+    val targetIndex: Int,
+    val shouldCallSetStreamVolume: Boolean,
+    val playbackGain: Float,
+    val enhancerGainMb: Int
+)
+
+/**
+ * Pure JVM-testable volume boost, headphone safety, DSP gain & restore policy.
+ *
+ * - Never auto-boosts system volume or attaches `LoudnessEnhancer` when personal headphones,
+ *   Bluetooth earbuds, USB headsets, or hearing aids are connected (hearing safety).
+ * - Never lowers a loud hardware volume on speaker — boosts UP to `max(current, desiredTarget)`.
+ * - Eliminates the DND/clamped double-attenuation bug (`playbackGain = 1.0f` whenever `actual <= desiredTarget`).
+ * - Scales speaker `LoudnessEnhancer` (+300 mB baseline up to +1500 mB) if MIUI/OS clamps `setStreamVolume`.
+ */
+object VolumeBoostPolicy {
+    fun computeInitialTarget(
+        currentVolume: Int,
+        maxVolume: Int,
+        configuredFraction: Float,
+        isHeadsetOrPersonalAudio: Boolean
+    ): Int {
+        val safeMax = maxVolume.coerceAtLeast(1)
+        val desired = (safeMax * configuredFraction.coerceIn(0.0f, 1.0f)).roundToInt().coerceIn(0, safeMax)
+        if (isHeadsetOrPersonalAudio) return currentVolume.coerceIn(0, safeMax)
+        if (desired == 0) return 0
+        return maxOf(currentVolume.coerceIn(0, safeMax), desired)
+    }
+
+    fun computePostApplyPlan(
+        desiredTarget: Int,
+        actualVolume: Int,
+        maxVolume: Int,
+        configuredFraction: Float,
+        isHeadsetOrPersonalAudio: Boolean,
+        isStreamMuted: Boolean
+    ): VolumeBoostPlan {
+        val safeMax = maxVolume.coerceAtLeast(1)
+        val safeActual = actualVolume.coerceIn(0, safeMax)
+        if (isHeadsetOrPersonalAudio) {
+            return VolumeBoostPlan(
+                targetIndex = safeActual,
+                shouldCallSetStreamVolume = false,
+                playbackGain = configuredFraction.coerceIn(0.15f, 1.0f),
+                enhancerGainMb = 0
+            )
+        }
+        if (desiredTarget <= 0) {
+            return VolumeBoostPlan(0, false, 0.0f, 0)
+        }
+        val desiredFromSlider = (safeMax * configuredFraction.coerceIn(0.0f, 1.0f))
+            .roundToInt()
+            .coerceIn(0, safeMax)
+        // Never double-attenuate when OS/MIUI clamped volume below slider target or muted!
+        // Only attenuate playbackGain downward when hardware volume is ALREADY louder than the user's slider.
+        val playbackGain = if (safeActual <= desiredFromSlider || isStreamMuted) {
+            1.0f
+        } else {
+            val actualFraction = (safeActual.toFloat() / safeMax.toFloat()).coerceAtLeast(0.05f)
+            (configuredFraction.coerceIn(0.0f, 1.0f) / actualFraction).coerceIn(0.15f, 1.0f)
+        }
+        val enhancerGainMb = when {
+            isStreamMuted -> 1_500
+            safeActual < desiredTarget -> {
+                val deficitFraction = (desiredTarget - safeActual).toFloat() / safeMax.toFloat()
+                (600 + (deficitFraction * 1_100f).roundToInt()).coerceIn(600, 1_500)
+            }
+            // Mild +300 mB soundbox presence boost on phone speaker when slider is >= 70% and not attenuated
+            configuredFraction >= 0.70f && safeActual <= desiredFromSlider -> 300
+            else -> 0
+        }
+        return VolumeBoostPlan(
+            targetIndex = desiredTarget,
+            shouldCallSetStreamVolume = true,
+            playbackGain = playbackGain,
+            enhancerGainMb = enhancerGainMb
+        )
+    }
+
+    fun shouldRestoreVolume(
+        currentVolume: Int,
+        savedOriginalVolume: Int,
+        savedAppliedTarget: Int
+    ): Boolean {
+        if (savedOriginalVolume < 0 || savedAppliedTarget < 0) return false
+        if (savedOriginalVolume == savedAppliedTarget) return false
+        // Only restore if the user did NOT manually press hardware volume buttons during playback!
+        return currentVolume == savedAppliedTarget
+    }
+}
 
 /**
  * Pure PaySpeak neural speech engine with unified single-stream soundbox chime + voice.
@@ -48,6 +147,10 @@ class SpeechEngine(private val context: Context) {
         val playChime: Boolean,
         val chimeOverride: ChimeSound? = null,
         val isPreview: Boolean = false,
+        val traceSource: String = "PREVIEW",
+        val traceExtractMs: Long = 0L,
+        val traceDedupMs: Long = 0L,
+        val traceDbAsync: Boolean = true,
         val createdAtMs: Long = System.currentTimeMillis(),
         val onComplete: (() -> Unit)? = null,
         val onResult: ((Boolean) -> Unit)? = null,
@@ -64,8 +167,9 @@ class SpeechEngine(private val context: Context) {
     private var callPollScheduled = false
     private var isSpeaking = false
     private var activeTask: SpeechTask? = null
-    private var previousMusicVolume: Int? = null
-    private var previousVolumeStream: Int? = null
+    private val prefs = PreferenceManager(context.applicationContext)
+    private var previousVolumeByStream = HashMap<Int, Pair<Int, Int>>() // stream -> (originalVol, appliedTarget)
+    private var pendingRestoreFuture: ScheduledFuture<*>? = null
     private var watchdogRunnable: Runnable? = null
 
     private val callEndPollRunnable = object : Runnable {
@@ -144,8 +248,69 @@ class SpeechEngine(private val context: Context) {
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
     private val neuralExecutor = Executors.newSingleThreadExecutor()
-    private val recoveryExecutor = Executors.newSingleThreadExecutor()
+    private val recoveryExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var isReleased = false
+
+    companion object {
+        fun isPersonalAudioConnected(audioManager: AudioManager): Boolean {
+            val outputs = runCatching {
+                audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            }.getOrNull() ?: return false
+            for (dev in outputs) {
+                val t = dev.type
+                if (t == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                    t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+                    t == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                    t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                    t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                ) {
+                    return true
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    t == AudioDeviceInfo.TYPE_HEARING_AID
+                ) {
+                    return true
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    t == AudioDeviceInfo.TYPE_BLE_HEADSET
+                ) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        /**
+         * Cold-start recovery for crash-safe volume boosting: if the OS/MIUI killed PaySpeak mid-speech
+         * while hardware volume was temporarily boosted, restore the merchant's original volume safely.
+         */
+        fun recoverStrandedVolume(context: Context) {
+            val appCtx = context.applicationContext
+            val prefs = PreferenceManager(appCtx)
+            val saved = prefs.getPendingVolumeRestore() ?: return
+            prefs.clearPendingVolumeRestore()
+            val ageMs = System.currentTimeMillis() - saved.timestampMs
+            if (ageMs < 0L || ageMs > STRANDED_VOLUME_MAX_AGE_MS) return
+            val am = runCatching { appCtx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }.getOrNull()
+                ?: return
+            if (isPersonalAudioConnected(am)) return
+            runCatching {
+                val cur = am.getStreamVolume(saved.stream)
+                if (VolumeBoostPolicy.shouldRestoreVolume(cur, saved.originalVolume, saved.targetVolume)) {
+                    am.setStreamVolume(saved.stream, saved.originalVolume, 0)
+                    DebugLogger.logVoiceVolume(
+                        event = "RECOVER_STRANDED",
+                        stream = if (saved.stream == AudioManager.STREAM_ALARM) "ALARM" else "MUSIC",
+                        before = cur,
+                        target = saved.originalVolume,
+                        after = am.getStreamVolume(saved.stream),
+                        enhancerMb = 0,
+                        focus = "NONE"
+                    )
+                }
+            }
+        }
+    }
 
     private val speechAudioAttributes: AudioAttributes by lazy {
         AudioAttributes.Builder()
@@ -183,6 +348,20 @@ class SpeechEngine(private val context: Context) {
 
     fun invalidateVoiceCache() {
         neuralVoiceEngine.invalidateLoadedVoice()
+    }
+
+    fun trimMemory() {
+        neuralVoiceEngine.trimMemory()
+    }
+
+    /** Clears pending automatic volume restore (e.g. after user taps 'Tap to Boost' manually). */
+    fun clearPendingVolumeRestore() {
+        synchronized(audioControlLock) {
+            pendingRestoreFuture?.cancel(false)
+            pendingRestoreFuture = null
+            previousVolumeByStream.clear()
+            prefs.clearPendingVolumeRestore()
+        }
     }
 
     fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean =
@@ -226,6 +405,10 @@ class SpeechEngine(private val context: Context) {
         playChime: Boolean = true,
         interruptPrevious: Boolean = false,
         isPreview: Boolean = false,
+        traceSource: String = if (isPreview) "PREVIEW" else "NOTIF",
+        traceExtractMs: Long = 0L,
+        traceDedupMs: Long = 0L,
+        traceDbAsync: Boolean = true,
         onResult: ((Boolean) -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
@@ -272,6 +455,10 @@ class SpeechEngine(private val context: Context) {
             soundStyle = soundStyle,
             playChime = playChime,
             isPreview = isPreview,
+            traceSource = traceSource,
+            traceExtractMs = traceExtractMs,
+            traceDedupMs = traceDedupMs,
+            traceDbAsync = traceDbAsync,
             onComplete = onComplete,
             onResult = onResult
         )
@@ -411,13 +598,18 @@ class SpeechEngine(private val context: Context) {
 
                     // AudioManager Binder IPC & WakeLock acquisition run under audioControlLock,
                     // NEVER under stateLock, and are fenced by audioSessionEpoch!
-                    val playbackGain = synchronized(audioControlLock) {
+                    // Acquire AudioFocus BEFORE calling setStreamVolume so MIUI/Android 12-16
+                    // allow background volume adjustments cleanly!
+                    val boostPlan = synchronized(audioControlLock) {
                         if (audioSessionEpoch.get() != sessionEpoch) return@execute
+                        pendingRestoreFuture?.cancel(false)
+                        pendingRestoreFuture = null
                         runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 4_000L) }
-                        val applied = applyConfiguredVolumeLocked()
-                        requestAudioFocusLocked()
-                        if (applied) 1.0f else volume.coerceIn(0.0f, 1.0f)
+                        val focusGranted = requestAudioFocusLocked()
+                        applyConfiguredVolumeLocked(focusGranted)
                     }
+                    val playbackGain = boostPlan.playbackGain
+                    val enhancerGainMb = boostPlan.enhancerGainMb
 
                     val effectiveChime = if (task.playChime) (task.chimeOverride ?: chimeSound) else ChimeSound.NONE
                     val playbackAttrs = currentAudioAttributes()
@@ -449,7 +641,12 @@ class SpeechEngine(private val context: Context) {
                                 chime = effectiveChime,
                                 utteranceId = task.id,
                                 preferredPackId = effectivePackId,
-                                soundStyle = task.soundStyle
+                                soundStyle = task.soundStyle,
+                                loudnessEnhancerGainMb = enhancerGainMb,
+                                traceSource = task.traceSource,
+                                traceExtractMs = task.traceExtractMs,
+                                traceDedupMs = task.traceDedupMs,
+                                traceDbAsync = task.traceDbAsync
                             )
                             if (!speechSucceeded) {
                                 DebugLogger.logSpeechEvent(task.id, "SYNTH_FAIL", "lang=$effectiveLang")
@@ -525,11 +722,27 @@ class SpeechEngine(private val context: Context) {
 
         if (shouldReleaseAudio) {
             synchronized(audioControlLock) {
-                // Epoch fence: if a newer payment already started a new session, NEVER drop its WakeLock/AudioFocus/Volume!
+                // Epoch fence: delay volume restore + focus release by 220ms on recoveryExecutor
+                // so the AudioFlinger/HAL mixer finishes draining the final syllable at boosted volume!
                 if (audioSessionEpoch.get() == sessionEpoch) {
-                    restoreVolumeLocked()
-                    abandonAudioFocusLocked()
-                    safeReleaseWakeLock()
+                    pendingRestoreFuture?.cancel(false)
+                    pendingRestoreFuture = runCatching {
+                        recoveryExecutor.schedule({
+                            synchronized(audioControlLock) {
+                                if (audioSessionEpoch.get() == sessionEpoch) {
+                                    restoreVolumeLocked()
+                                    abandonAudioFocusLocked()
+                                    safeReleaseWakeLock()
+                                    pendingRestoreFuture = null
+                                }
+                            }
+                        }, VOLUME_RESTORE_DELAY_MS, TimeUnit.MILLISECONDS)
+                    }.getOrNull()
+                    if (pendingRestoreFuture == null) {
+                        restoreVolumeLocked()
+                        abandonAudioFocusLocked()
+                        safeReleaseWakeLock()
+                    }
                 }
             }
         }
@@ -549,61 +762,147 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun applyConfiguredVolumeLocked(): Boolean {
+    private fun applyConfiguredVolumeLocked(focusGranted: Boolean): VolumeBoostPlan {
+        val stream = currentAudioStream()
+        val streamLabel = if (stream == AudioManager.STREAM_ALARM) "ALARM" else "MUSIC"
+        val focusLabel = if (focusGranted) "GRANTED" else "FAILED"
         return try {
-            val stream = currentAudioStream()
-            val max = audioManager.getStreamMaxVolume(stream)
+            val max = audioManager.getStreamMaxVolume(stream).coerceAtLeast(1)
             val current = audioManager.getStreamVolume(stream)
-            if (previousMusicVolume == null) {
-                previousMusicVolume = current
-                previousVolumeStream = stream
+            val personalAudio = isPersonalAudioConnected(audioManager)
+            if (personalAudio) {
+                val plan = VolumeBoostPolicy.computePostApplyPlan(
+                    desiredTarget = current,
+                    actualVolume = current,
+                    maxVolume = max,
+                    configuredFraction = volume,
+                    isHeadsetOrPersonalAudio = true,
+                    isStreamMuted = false
+                )
+                DebugLogger.logVoiceVolume(
+                    event = "SKIP_HEADSET",
+                    stream = streamLabel,
+                    before = current,
+                    target = current,
+                    after = current,
+                    enhancerMb = 0,
+                    focus = focusLabel
+                )
+                return plan
             }
-            val target = (max * volume.coerceIn(0.0f, 1.0f)).roundToInt().coerceIn(0, max)
-            if (target != current) {
-                audioManager.setStreamVolume(stream, target, 0)
+
+            val desiredTarget = VolumeBoostPolicy.computeInitialTarget(
+                currentVolume = current,
+                maxVolume = max,
+                configuredFraction = volume,
+                isHeadsetOrPersonalAudio = false
+            )
+            if (desiredTarget > current) {
+                val orig = previousVolumeByStream[stream]?.first ?: current
+                previousVolumeByStream[stream] = orig to desiredTarget
+                // Crash-safe persistence BEFORE calling setStreamVolume!
+                prefs.savePendingVolumeRestore(stream, orig, desiredTarget, System.currentTimeMillis())
+                try {
+                    audioManager.setStreamVolume(stream, desiredTarget, 0)
+                } catch (sec: SecurityException) {
+                    DebugLogger.logError(TAG, "DND/OS blocked setStreamVolume on $streamLabel", sec)
+                }
             }
-            val applied = audioManager.getStreamVolume(stream)
-            // If fixed-volume Bluetooth / DND ignored setStreamVolume, fall back to PCM volume scaling
-            applied == target || target == 0
+            val actual = audioManager.getStreamVolume(stream)
+            val muted = runCatching { audioManager.isStreamMute(stream) }.getOrDefault(false)
+            // Update applied target to actual applied level so restore respects manual user adjustments
+            previousVolumeByStream[stream]?.let { (orig, _) ->
+                if (actual != orig) {
+                    previousVolumeByStream[stream] = orig to actual
+                    prefs.savePendingVolumeRestore(stream, orig, actual, System.currentTimeMillis())
+                } else {
+                    previousVolumeByStream.remove(stream)
+                    prefs.clearPendingVolumeRestore()
+                }
+            }
+            val plan = VolumeBoostPolicy.computePostApplyPlan(
+                desiredTarget = desiredTarget,
+                actualVolume = actual,
+                maxVolume = max,
+                configuredFraction = volume,
+                isHeadsetOrPersonalAudio = false,
+                isStreamMuted = muted
+            )
+            DebugLogger.logVoiceVolume(
+                event = "BOOST",
+                stream = streamLabel,
+                before = current,
+                target = desiredTarget,
+                after = actual,
+                enhancerMb = plan.enhancerGainMb,
+                focus = focusLabel
+            )
+            plan
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error applying configured volume", e)
-            false
+            VolumeBoostPlan(
+                targetIndex = 0,
+                shouldCallSetStreamVolume = false,
+                playbackGain = 1.0f,
+                enhancerGainMb = 600
+            )
         }
     }
 
     private fun restoreVolumeLocked() {
         try {
-            val prevVol = previousMusicVolume
-            val prevStream = previousVolumeStream ?: AudioManager.STREAM_MUSIC
-            if (prevVol != null) {
-                audioManager.setStreamVolume(prevStream, prevVol, 0)
+            if (previousVolumeByStream.isEmpty()) return
+            if (isPersonalAudioConnected(audioManager)) {
+                return
+            }
+            for ((stream, pair) in previousVolumeByStream.entries) {
+                val (origVol, appliedTarget) = pair
+                val cur = runCatching { audioManager.getStreamVolume(stream) }.getOrDefault(-1)
+                if (VolumeBoostPolicy.shouldRestoreVolume(cur, origVol, appliedTarget)) {
+                    runCatching { audioManager.setStreamVolume(stream, origVol, 0) }
+                        .onFailure { DebugLogger.logError(TAG, "Error restoring volume stream=$stream", it) }
+                    DebugLogger.logVoiceVolume(
+                        event = "RESTORE",
+                        stream = if (stream == AudioManager.STREAM_ALARM) "ALARM" else "MUSIC",
+                        before = cur,
+                        target = origVol,
+                        after = runCatching { audioManager.getStreamVolume(stream) }.getOrDefault(origVol),
+                        enhancerMb = 0,
+                        focus = "ABANDON"
+                    )
+                }
             }
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error restoring volume", e)
         } finally {
-            previousMusicVolume = null
-            previousVolumeStream = null
+            previousVolumeByStream.clear()
+            prefs.clearPendingVolumeRestore()
         }
     }
 
-    private fun requestAudioFocusLocked() {
-        if (audioFocusRequest != null) return
-        try {
+    private fun requestAudioFocusLocked(): Boolean {
+        if (audioFocusRequest != null) return true
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                     .setAudioAttributes(currentAudioAttributes())
                     .setAcceptsDelayedFocusGain(false)
                     .build()
                 val result = audioManager.requestAudioFocus(focusRequest)
-                if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                val granted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                if (granted) {
                     audioFocusRequest = focusRequest
                 }
                 if (BuildConfig.DEBUG) {
-                    Log.d("PaySpeak", "[VoiceFocus] event=REQUEST result=${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED"}")
+                    Log.d("PaySpeak", "[VoiceFocus] event=REQUEST result=${if (granted) "GRANTED" else "FAILED"}")
                 }
+                granted
+            } else {
+                true
             }
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error requesting audio focus", e)
+            false
         }
     }
 
@@ -644,6 +943,8 @@ class SpeechEngine(private val context: Context) {
         chimePlayer.stop()
         neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
         synchronized(audioControlLock) {
+            pendingRestoreFuture?.cancel(false)
+            pendingRestoreFuture = null
             if (audioSessionEpoch.get() == stopEpoch) {
                 restoreVolumeLocked()
                 abandonAudioFocusLocked()

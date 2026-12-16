@@ -72,6 +72,12 @@
     <color name="ps_on_navy_secondary">#D2E3FC</color>
     <color name="ps_on_navy_muted">#9AA0A6</color>
     <color name="ps_on_navy_accent">#8AB4F8</color>
+
+    <!-- High-Contrast Emerald Reward CTA (WCAG AAA 7.56:1 on OLED Dark — distinct from Sky Blue & Amber/Gold) -->
+    <color name="ps_reward_cta_bg">#2ECC71</color>
+    <color name="ps_reward_cta_on">#062814</color>
+    <color name="ps_reward_cta_surface">#10261B</color>
+    <color name="ps_reward_cta_stroke">#246B43</color>
     <color name="ps_pro_gold_icon_bg">#298AB4F8</color>
     <color name="ps_pro_banner_cta_bg">#8AB4F8</color>
     <color name="ps_pro_banner_cta_text">#062E6F</color>

@@ -29,7 +29,6 @@ import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.utils.PreferenceManager
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -97,13 +96,12 @@ class ProPlanActivity : AppCompatActivity() {
             )
         }
         findViewById<TextView>(R.id.btnProRestore).setOnClickListener {
-            billingRepo.queryExistingPurchases { restored ->
+            billingRepo.queryExistingPurchases(trigger = "RESTORE") { restored ->
                 runOnUiThread {
-                    val active = restored || prefs.isProActive()
                     refreshProStatusUi()
                     Toast.makeText(
                         this,
-                        if (active) R.string.pro_restore_success else R.string.pro_restore_none,
+                        if (restored) R.string.pro_restore_success else R.string.pro_restore_none,
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -142,9 +140,9 @@ class ProPlanActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (prefs.isProActive()) {
-                if (BuildConfig.DEBUG) {
-                    // Allow instant debug deactivation to test Free/Pro transitions cleanly
-                    prefs.setProActive(false)
+                if (BuildConfig.DEBUG && prefs.isProDebugMock()) {
+                    // Instant debug-mock deactivation updates all reactive flows cleanly
+                    billingRepo.deactivateDebugMock()
                     PassExpiryNotificationHelper.refresh(this)
                     refreshProStatusUi()
                     Toast.makeText(this, R.string.pro_test_deactivated, Toast.LENGTH_SHORT).show()
@@ -171,6 +169,15 @@ class ProPlanActivity : AppCompatActivity() {
         refreshProStatusUi()
         observeBilling()
         billingRepo.connectAndQuery()
+        // Pre-synthesize the Pro activation confirmation phrase quietly so it plays with 0ms lag!
+        PaymentAnnouncerController.getInstance(this).preWarmProActivated()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Immediately sync with Google Play (0s throttle bypass) on return from Manage Subscriptions!
+        billingRepo.syncEntitlementSilently(force = true)
+        refreshProStatusUi()
     }
 
     private fun showDebugTestCheckoutSheet() {
@@ -237,16 +244,12 @@ class ProPlanActivity : AppCompatActivity() {
         }
         btnPay.setOnClickListener {
             btnPay.isEnabled = false
-            btnPay.text = getString(R.string.pro_test_checkout_processing)
-            lifecycleScope.launch {
-                delay(750L)
-                prefs.setProActive(true, selectedPlan)
-                PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
-                PaymentAnnouncerController.getInstance(this@ProPlanActivity).speakProActivated()
-                sheet.dismiss()
-                refreshProStatusUi()
-                Toast.makeText(this@ProPlanActivity, R.string.pro_status_active, Toast.LENGTH_LONG).show()
-            }
+            billingRepo.activateDebugMock(selectedPlan)
+            PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
+            PaymentAnnouncerController.getInstance(this@ProPlanActivity).speakProActivated()
+            sheet.dismiss()
+            refreshProStatusUi()
+            Toast.makeText(this@ProPlanActivity, R.string.pro_status_active, Toast.LENGTH_LONG).show()
         }
         root.addView(btnPay)
 
@@ -349,20 +352,25 @@ class ProPlanActivity : AppCompatActivity() {
     }
 
     private fun refreshProStatusUi() {
-        if (prefs.isProActive()) {
-            val planName = if (prefs.getProPlan() == BillingRepository.PLAN_MONTHLY) {
+        val ent = billingRepo.entitlement.value
+        if (ent.isPro) {
+            val planName = if (ent.planId == BillingRepository.PLAN_MONTHLY) {
                 getString(R.string.pro_plan_monthly)
             } else {
                 getString(R.string.pro_plan_yearly)
             }
             tvStatusBanner.visibility = View.VISIBLE
-            tvStatusBanner.text = "${getString(R.string.pro_status_active)} ($planName)"
-            if (BuildConfig.DEBUG) {
+            tvStatusBanner.text = if (ent.isCancelledButActive) {
+                "${getString(R.string.pro_status_cancelled_active)} ($planName)\n${getString(R.string.pro_status_cancelled_sub)}"
+            } else {
+                "${getString(R.string.pro_status_active)} ($planName)\n${getString(R.string.pro_status_renewing_sub)}"
+            }
+            if (BuildConfig.DEBUG && ent.isDebugMock) {
                 btnSubscribe.isEnabled = true
                 btnSubscribe.text = getString(R.string.pro_test_cancel_cta)
             } else {
                 btnSubscribe.isEnabled = true
-                btnSubscribe.text = getString(R.string.pass_pro_manage_cta)
+                btnSubscribe.text = getString(R.string.pro_manage_check_expiry_cta)
             }
         } else if (billingRepo.status.value == ProBillingStatus.USED_ON_OTHER_DEVICE) {
             val otherDevice = billingRepo.leaseConflictDevice.value.ifBlank {
@@ -372,6 +380,10 @@ class ProPlanActivity : AppCompatActivity() {
             tvStatusBanner.text = getString(R.string.pro_used_on_other_device_banner, otherDevice)
             btnSubscribe.isEnabled = true
             btnSubscribe.text = getString(R.string.pro_transfer_to_this_phone)
+        } else if (billingRepo.status.value == ProBillingStatus.PENDING_MANDATE) {
+            tvStatusBanner.visibility = View.VISIBLE
+            tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
+            btnSubscribe.isEnabled = false
         } else {
             tvStatusBanner.visibility = View.GONE
             btnSubscribe.isEnabled = true
@@ -380,6 +392,11 @@ class ProPlanActivity : AppCompatActivity() {
     }
 
     private fun observeBilling() {
+        lifecycleScope.launch {
+            billingRepo.entitlement.collectLatest {
+                refreshProStatusUi()
+            }
+        }
         lifecycleScope.launch {
             billingRepo.offers.collectLatest { offers ->
                 offers[BillingRepository.PLAN_MONTHLY]?.let { tvMonthlyPrice.text = it.formattedPrice }

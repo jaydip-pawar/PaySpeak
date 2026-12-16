@@ -28,7 +28,7 @@
     <string name="onboarding_trust_private" formatted="false">१००% खाजगी</string>
     <string name="onboarding_voice_help_step1">पेस्पीक मध्ये आपले स्वागत आहे. प्रत्येक यूपीआय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खाली पुढे जा दाबा.</string>
     <string name="onboarding_voice_help_step2">सर्व आवश्यक परवानग्या द्या. पेमेंट अलर्ट, ॲप सूचना, बॅकग्राउंड आणि बँक एस एम एस सुरू करा, म्हणजे स्क्रीन बंद असतानाही पेमेंट चुकणार नाही.</string>
-    <string name="onboarding_voice_help_step3">सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी हिरवे प्ले बटण दाबा आणि ऐकणे सुरू करा.</string>
+    <string name="onboarding_voice_help_step3">सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी निळे प्ले बटण दाबा आणि ऐकणे सुरू करा.</string>
     <string name="onboarding_voice_help_consent">तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा पेमेंट अलर्ट सुटला किंवा अस्पष्ट असेल, तर PaySpeak नाव, अचूक रक्कम, बॅलन्स, खाते क्रमांक आणि OTP काढून फक्त सुरक्षित नमुना शेअर करू शकतो. सुरू करण्यासाठी परवानगी द्या आणि पुढे जा दाबा, किंवा आत्ता नको निवडा.</string>
 
     <string name="onboard_perm_title">३० सेकंदांचा सोपा सेटअप</string>
@@ -43,7 +43,7 @@
     <string name="onboard_consent_point2_title">खाजगी माहिती तुमच्या फोनमध्येच</string>
     <string name="onboard_consent_point2_desc">नाव, अचूक रक्कम, बॅलन्स, खाते क्रमांक, फोन नंबर, OTP आणि UPI ID आधीच काढून टाकले जातात. WhatsApp चॅट कधीही शेअर होत नाही.</string>
     <string name="onboard_consent_point3_title">पूर्णपणे पर्यायी</string>
-    <string name="onboard_consent_point3_desc">तुम्ही हे Settings → Detection &amp; privacy मध्ये कधीही सुरू किंवा बंद करू शकता.</string>
+    <string name="onboard_consent_point3_desc">तुम्ही हे सेटिंग्ज → ओळख आणि गोपनीयता मध्ये कधीही सुरू किंवा बंद करू शकता.</string>
     <string name="onboard_consent_allow">परवानगी द्या व पुढे जा</string>
     <string name="onboard_consent_decline">आत्ता नको</string>
 
@@ -54,10 +54,10 @@
 
     <string name="setup_title">PaySpeak सेटअप</string>
     <string name="setup_description">खालील सर्व परवानग्या द्या जेणेकरून PaySpeak प्रत्येक UPI आणि बँक SMS पेमेंट अचूकपणे सांगू शकेल.</string>
-    <string name="setup_tip">तात्काळ आवाजासाठी नोटिफिकेशन सुरू करा आणि बँक SMS बॅकअप जोडा.</string>
+    <string name="setup_tip">तात्काळ आवाजासाठी नोटिफिकेशन सुरू करा आणि बँक ट्रान्सफर चुकू नये म्हणून बँक SMS अलर्ट सुरू ठेवा.</string>
     <string name="setup_notification_access_title">पेमेंट अलर्ट परवानगी</string>
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm आणि WhatsApp पेमेंट आपोआप ओळखते.</string>
-    <string name="setup_sms_title">बँक SMS बॅकअप</string>
+    <string name="setup_sms_title">बँक SMS पेमेंट अलर्ट</string>
     <string name="setup_sms_desc">ॲप अलर्ट न आल्यास फक्त येणारे बँक पेमेंट SMS तुमच्या फोनवरच वाचते. वैयक्तिक मेसेज आणि OTP दुर्लक्षित केले जातात व कधीही अपलोड होत नाहीत.</string>
     <string name="setup_background_title">बॅटरी: कोणतेही निर्बंध नाहीत</string>
     <string name="setup_background_desc">बॅटरी सेटिंग्जमध्ये \'No restrictions\' (कोणतेही बंधन नाही) निवडा म्हणजे स्क्रीन बंद असतानाही पेमेंट आवाज सुरू राहील.</string>
@@ -104,7 +104,7 @@
 
     <string name="home_perm_notif_access_title">पेमेंट अलर्ट बंद आहेत</string>
     <string name="home_perm_notif_access_desc">PhonePe, GPay, Paytm आणि WhatsApp पेमेंट ऐकण्यासाठी नोटिफिकेशन परवानगी द्या.</string>
-    <string name="home_perm_sms_title">बँक SMS बॅकअप बंद आहे</string>
+    <string name="home_perm_sms_title">बँक SMS अलर्ट बंद आहे</string>
     <string name="home_perm_sms_desc">काही बँका केवळ SMS पाठवतात.</string>
     <string name="home_perm_battery_title">बॅकग्राउंड मर्यादित आहे</string>
     <string name="home_perm_battery_desc">स्क्रीन बंद असताना आवाज थांबू शकतो.</string>
@@ -259,14 +259,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_per_year">/ वर्ष</string>
     <string name="pro_monthly_desc">सोयीस्कर मासिक प्लॅन</string>
     <string name="pro_yearly_desc">फक्त ₹42/महिना · ७ दिवस मोफत</string>
-    <string name="pro_save_badge">५८% बचत · सर्वोत्तम</string>
+    <string name="pro_save_badge" formatted="false">५८% बचत · सर्वोत्तम</string>
     <string name="pro_trust_strip">✓ ७ दिवस मोफत ट्रायल · कधीही १ टॅपमध्ये रद्द करा · UPI व Google Play</string>
     <string name="pro_cta_trial">७ दिवसांचा मोफत ट्रायल सुरू करा</string>
     <string name="pro_cta_monthly">₹99/महिना सबस्क्राइब करा</string>
     <string name="pro_billing_note_yearly">त्यानंतर ₹499/वर्ष. Google Play वरून कधीही रद्द करेपर्यंत दरवर्षी आपोआप नूतनीकरण. आज कोणतेही शुल्क नाही.</string>
     <string name="pro_billing_note_monthly">₹99/महिना शुल्क. Google Play वरून कधीही रद्द करेपर्यंत दरमहा आपोआप नूतनीकरण.</string>
     <string name="pro_status_active">PaySpeak Pro सक्रिय ✓</string>
-    <string name="pro_status_pending_upi">तुमच्या UPI ॲपमध्ये AutoPay मंजुरीची प्रतीक्षा आहे…</string>
+    <string name="pro_status_pending_upi">तुमच्या UPI ऑटो-पे मंजुरीची प्रतीक्षा आहे. UPI ॲपमध्ये मंजूर करताच Pro आपोआप सुरू होईल.</string>
     <string name="pro_restore_success">PaySpeak Pro सबस्क्रिप्शन पुन्हा सुरू झाले!</string>
     <string name="pro_restore_none">या Google खात्यावर सक्रिय प्लॅन आढळला नाही.</string>
     <string name="pro_play_store_unavailable">Play Store वर प्रकाशित होताच बिलिंग सुरू होईल.</string>
@@ -290,7 +290,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="faq_q5">मी मराठी, हिंदी किंवा इतर भाषा वापरू शकतो का?</string>
     <string name="faq_a5">होय! ॲप व आवाज दोन्ही ७ भारतीय भाषांमध्ये उपलब्ध आहेत.</string>
     <string name="faq_q6">PaySpeak Pro कसे रद्द करावे?</string>
-    <string name="faq_a6">Google Play Store → Payments &amp; subscriptions मध्ये जाऊन एका टॅपमध्ये कधीही रद्द करता येते.</string>
+    <string name="faq_a6">PaySpeak 1 लहान व्हिडिओ जाहिरातीसह 100% मोफत चालते. जाहिरातींशिवाय, मोठ्या दुकान आवाजासाठी आणि वार्षिक विश्लेषणासाठी Pro निवडा. Google Play → पेमेंट आणि सदस्यता मध्ये कधीही 1 टॅपमध्ये रद्द करा.</string>
 
 
     <string name="time_just_now">आत्ताच</string>
@@ -586,8 +586,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="voice_pack_sub_hd_mb">स्टुडिओ HD आवाज (~%1$d MB)</string>
     <string name="voice_pack_sub_male_mb">पुरुष स्टुडिओ HD आवाज (~%1$d MB)</string>
     <!-- Multi-Currency, DND Override, Pro Lease, Backup, Legal & Trained Apps -->
-    <string name="voice_dnd_override_title">Do Not Disturb मध्येही बोला</string>
-    <string name="voice_dnd_override_desc">फोन Do Not Disturb मोडमध्ये असतानाही अलार्म आवाजातून पेमेंटची घोषणा ऐकू येईल</string>
+    <string name="voice_dnd_override_title">डू नॉट डिस्टर्ब (DND) मध्येही बोला</string>
+    <string name="voice_dnd_override_desc">फोन डू नॉट डिस्टर्ब मोडमध्ये असतानाही अलार्म आवाजाने पेमेंट ऐकू येईल</string>
     <string name="pro_used_on_other_device_banner">Pro सध्या %1$s वर चालू आहे. एक Pro प्लॅन एकावेळी एकाच फोनवर चालतो.</string>
     <string name="pro_other_device_fallback">दुसऱ्या फोन</string>
     <string name="pro_transfer_to_this_phone">या फोनवर Pro सुरू करा</string>
@@ -606,7 +606,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="supported_apps_report_missed_cta">पेमेंट सुटले? रिपोर्ट करा</string>
     <string name="supported_apps_currencies_section">सपोर्टेड चलने (%1$d)</string>
     <string name="supported_apps_upi_section">प्रशिक्षित UPI आणि पेमेंट ॲप्स (%1$d)</string>
-    <string name="supported_apps_no_match">कोणतीही बँक किंवा ॲप सापडले नाही. तुम्ही Activity टॅबमधून सुटलेले पेमेंट रिपोर्ट करू शकता.</string>
+    <string name="supported_apps_no_match">कोणतीही बँक किंवा ॲप सापडले नाही. तुम्ही व्यवहार टॅबवरून सुटलेले पेमेंट कळवू शकता.</string>
     <string name="settings_supported_apps_title">सपोर्टेड बँका आणि UPI ॲप्स</string>
     <string name="settings_supported_apps_sub">50 बँका, 23 UPI ॲप्स आणि 9 चलने · इतर सुटू शकतात</string>
     <string name="settings_shop_area_title">दुकानाचे शहर आणि पिनकोड</string>
@@ -635,4 +635,12 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_trust_strip_no_trial">✓ लगेच सक्रिय · कधीही 1 टॅपमध्ये रद्द करा · UPI व Google Play</string>
     <string name="pro_cta_yearly_no_trial">वार्षिक प्लॅन सुरू करा · %1$s/वर्ष</string>
     <string name="pro_billing_note_yearly_no_trial">%1$s/वर्ष शुल्क. Google Play मध्ये रद्द न केल्यास आपोआप नूतनीकरण होईल.</string>
+    <string name="pro_status_cancelled_active">PaySpeak Pro रद्द (अजून सुरू आहे)</string>
+    <string name="pro_status_renewing_sub">Google Play वर आपोआप नूतनीकरण · तारीख पाहण्यासाठी खाली टॅप करा</string>
+    <string name="pro_status_cancelled_sub">ऑटो-रिन्यू बंद आहे · सध्याचा कालावधी संपेपर्यंत Pro सुरू राहील</string>
+    <string name="pro_manage_check_expiry_cta">Google Play वर समाप्ती / नूतनीकरण तारीख पहा</string>
+    <string name="force_update_title">अपडेट आवश्यक आहे</string>
+    <string name="force_update_body">पेमेंट अलर्ट अचूक आणि विश्वसनीय ठेवण्यासाठी PaySpeak ची नवीन आवृत्ती आवश्यक आहे. पुढे जाण्यासाठी Google Play वरून अपडेट करा.</string>
+    <string name="force_update_cta">आत्ता अपडेट करा</string>
+    <string name="force_update_exit">ॲप बंद करा</string>
 </resources>

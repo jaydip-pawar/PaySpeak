@@ -133,6 +133,21 @@
         <item name="elevation">0dp</item>
     </style>
 
+    <!-- High-Contrast Emerald Reward CTA Button (Stands out distinctly from Google Blue chrome & 7-Day badge) -->
+    <style name="Widget.PaySpeak.Button.RewardCta" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/btn_reward_cta_text_tint</item>
+        <item name="backgroundTint">@color/btn_reward_cta_bg_tint</item>
+        <item name="iconTint">@color/btn_reward_cta_text_tint</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="elevation">3dp</item>
+    </style>
+
     <style name="Widget.PaySpeak.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>

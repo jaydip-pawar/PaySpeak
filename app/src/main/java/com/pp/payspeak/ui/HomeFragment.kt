@@ -109,6 +109,12 @@ class HomeFragment : Fragment() {
     private lateinit var tvQuickRepeatLast: TextView
     private lateinit var btnQuickTodayTotal: View
     private var latestPayment: AnnouncedPayment? = null
+    private var volumeReceiverRegistered = false
+    private val volumeChangeReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (isAdded) refreshLowVolumeBanner()
+        }
+    }
 
     private lateinit var llHomeRoot: LinearLayout
     private lateinit var cardFreePassSection: MaterialCardView
@@ -230,6 +236,15 @@ class HomeFragment : Fragment() {
                 if (isAdded) refreshStatusAndServices()
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest { ent ->
+                if (!isAdded) return@collectLatest
+                if (!ent.isPro && RemoteConfigManager.current().rewardedAdsEnabled) {
+                    adManager.initializeAndPreload()
+                }
+                refreshAll()
+            }
+        }
         startPulseAnimation()
         if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) && RemoteConfigManager.current().rewardedAdsEnabled) {
             adManager.initializeAndPreload()
@@ -239,8 +254,7 @@ class HomeFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             passManager.syncServerTime()
             if (isAdded) {
-                refreshAll()
-                maybeSpeakLowTimeGreeting()
+                refreshPassUi()
             }
         }
 
@@ -263,6 +277,17 @@ class HomeFragment : Fragment() {
         maybeSpeakLowTimeGreeting()
         PassExpiryNotificationHelper.refresh(requireContext())
         scheduleNextCountdownTick(passManager.getSnapshot().remainingMs)
+        if (!volumeReceiverRegistered) {
+            runCatching {
+                ContextCompat.registerReceiver(
+                    requireContext(),
+                    volumeChangeReceiver,
+                    android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
+                    ContextCompat.RECEIVER_EXPORTED
+                )
+                volumeReceiverRegistered = true
+            }
+        }
     }
 
     private fun setAdRequestInFlight(inFlight: Boolean) {
@@ -271,6 +296,10 @@ class HomeFragment : Fragment() {
     }
 
     override fun onPause() {
+        if (volumeReceiverRegistered) {
+            runCatching { requireContext().unregisterReceiver(volumeChangeReceiver) }
+            volumeReceiverRegistered = false
+        }
         uiHandler.removeCallbacks(countdownTicker)
         stopPulseAnimation()
         stopCtaHighlightPulse()
@@ -367,18 +396,35 @@ class HomeFragment : Fragment() {
         chipLowVolumeWarn.applySpringPress(scaleDown = 0.98f)
         chipLowVolumeWarn.setOnClickListener {
             val ctx = requireContext()
+            val stream = if (prefs.isSpeakInDndEnabled()) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
+            announcer.clearPendingVolumeRestore()
+            var boosted = false
             runCatching {
                 val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                val maxVol = am.getStreamMaxVolume(stream).coerceAtLeast(1)
+                val beforeVol = am.getStreamVolume(stream)
                 val target = (maxVol * 0.85f).roundToInt().coerceIn(1, maxVol)
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                if (target > beforeVol) {
+                    am.setStreamVolume(stream, target, 0)
+                    val afterVol = am.getStreamVolume(stream)
+                    if (afterVol < target) {
+                        // Explicit foreground user tap: show system volume UI if OS safe-media clamp blocked it
+                        am.setStreamVolume(stream, target, AudioManager.FLAG_SHOW_UI)
+                    }
+                    boosted = am.getStreamVolume(stream) > beforeVol
+                } else {
+                    boosted = true
+                }
             }
             if (prefs.getVoiceVolume() < 85) {
                 prefs.setVoiceVolume(85)
+                boosted = true
             }
             announcer.previewChime(ChimeSound.BELL)
             refreshLowVolumeBanner()
-            Toast.makeText(ctx, R.string.home_volume_boosted_toast, Toast.LENGTH_SHORT).show()
+            if (boosted) {
+                Toast.makeText(ctx, R.string.home_volume_boosted_toast, Toast.LENGTH_SHORT).show()
+            }
         }
 
         btnQuickRepeatLast.applySpringPress(scaleDown = 0.96f)
@@ -676,10 +722,11 @@ class HomeFragment : Fragment() {
 
     private fun refreshLowVolumeBanner() {
         val ctx = context ?: return
+        val stream = if (prefs.isSpeakInDndEnabled()) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
         val am = runCatching { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }.getOrNull()
         val sysLow = if (am != null) {
-            val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-            val curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val maxVol = am.getStreamMaxVolume(stream).coerceAtLeast(1)
+            val curVol = am.getStreamVolume(stream)
             (curVol.toFloat() / maxVol.toFloat()) < 0.25f
         } else {
             false
@@ -722,6 +769,9 @@ class HomeFragment : Fragment() {
         val snap = passManager.getSnapshot()
         lastRenderedPassStatus = snap.status
 
+        val isDarkMode = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
         if (snap.status == PassStatus.PRO_ACTIVE) {
             stopCtaHighlightPulse()
             stylePassCardBorder(highlighted = false)
@@ -732,12 +782,21 @@ class HomeFragment : Fragment() {
             rowGoProPromo.visibility = View.GONE
             llProActiveBody.visibility = View.VISIBLE
 
+            val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
             llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_secondarySurface))
             flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondaryContainer))
             ivPassHeaderIcon.setImageResource(R.drawable.ic_crown_star)
             ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-            tvPassTimeRemaining.text = getString(R.string.pass_pro_home_title)
-            tvPassTimerNote.text = getString(R.string.pass_pro_home_sub)
+            tvPassTimeRemaining.text = if (ent.isCancelledButActive) {
+                getString(R.string.pro_status_cancelled_active)
+            } else {
+                getString(R.string.pass_pro_home_title)
+            }
+            tvPassTimerNote.text = if (ent.isCancelledButActive) {
+                getString(R.string.pro_status_cancelled_sub)
+            } else {
+                getString(R.string.pass_pro_home_sub)
+            }
             tvPassStatusBadge.text = getString(R.string.pass_badge_pro)
             tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
             tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondary))
@@ -746,6 +805,7 @@ class HomeFragment : Fragment() {
 
         rowGoProPromo.visibility = View.VISIBLE
         llProActiveBody.visibility = View.GONE
+        com.pp.payspeak.utils.DebugLogger.logHomeCtaRender(snap.status.name, "REWARD_CTA", isDarkMode)
 
         // Active Free Pass layout: show countdown hero & collapse activation CTA into compact small bar
         if (snap.status == PassStatus.ACTIVE) {
@@ -784,7 +844,7 @@ class HomeFragment : Fragment() {
                     tvCompactTopUpSub.text = getString(R.string.pass_cap_max_sub)
                     if (!isAdRequestInFlight) {
                         btnCompactWatchAd.isEnabled = false
-                        btnCompactWatchAd.alpha = 0.55f
+                        btnCompactWatchAd.alpha = 1.0f
                         btnCompactWatchAd.text = getString(R.string.pass_cap_max_btn)
                     }
                 }
@@ -793,7 +853,7 @@ class HomeFragment : Fragment() {
                     tvCompactTopUpSub.text = getString(R.string.pass_cap_daily_sub, snap.maxDailyTopUpAds)
                     if (!isAdRequestInFlight) {
                         btnCompactWatchAd.isEnabled = false
-                        btnCompactWatchAd.alpha = 0.55f
+                        btnCompactWatchAd.alpha = 1.0f
                         btnCompactWatchAd.text = getString(
                             R.string.pass_cap_daily_btn,
                             snap.dailyAdsWatchedToday,
@@ -899,7 +959,7 @@ class HomeFragment : Fragment() {
                 stopCtaHighlightPulse()
                 if (!isAdRequestInFlight) {
                     btnWatchAdTopUp.isEnabled = false
-                    btnWatchAdTopUp.alpha = 0.55f
+                    btnWatchAdTopUp.alpha = 1.0f
                     btnWatchAdTopUp.text = getString(
                         R.string.pass_cap_daily_btn,
                         snap.dailyAdsWatchedToday,
@@ -912,7 +972,7 @@ class HomeFragment : Fragment() {
                 stopCtaHighlightPulse()
                 if (!isAdRequestInFlight) {
                     btnWatchAdTopUp.isEnabled = false
-                    btnWatchAdTopUp.alpha = 0.55f
+                    btnWatchAdTopUp.alpha = 1.0f
                     btnWatchAdTopUp.text = getString(R.string.pass_cap_max_btn)
                 }
             }

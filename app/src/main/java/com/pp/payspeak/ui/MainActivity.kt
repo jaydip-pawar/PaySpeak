@@ -211,6 +211,15 @@ class MainActivity : AppCompatActivity() {
             PassTimeManager.getInstance(this@MainActivity).syncServerTime()
             PassExpiryNotificationHelper.refresh(this@MainActivity)
         }
+        lifecycleScope.launch {
+            BillingRepository.getInstance(this@MainActivity).entitlement.collect { ent ->
+                val hasPro = FeatureFlags.hasProAccess(preferenceManager) || ent.isPro
+                btnHeaderPro.visibility = if (hasPro) View.GONE else View.VISIBLE
+                if (!hasPro && RemoteConfigManager.current().rewardedAdsEnabled) {
+                    RewardedAdManager.getInstance(this@MainActivity).initializeAndPreload()
+                }
+            }
+        }
         appUpdateEngine.checkForUpdate(
             activity = this,
             launcher = appUpdateLauncher,

@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.Locale
@@ -51,6 +52,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                 com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
                 AppCatalogRegistry.ensureLoaded(applicationContext)
             }
+            runCatching { eventManager.hydrateFromDatabaseIfNeeded() }
+            runCatching { com.pp.payspeak.core.ml.OnnxPaymentNerEngine.getInstance(applicationContext).warmUp() }
         }
     }
 
@@ -61,6 +64,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         coroutineScope.launch(Dispatchers.IO) {
             runCatching {
                 AppCatalogRegistry.ensureLoaded(applicationContext)
+                eventManager.hydrateFromDatabaseIfNeeded()
+                com.pp.payspeak.core.ml.OnnxPaymentNerEngine.getInstance(applicationContext).warmUp()
                 ModelSyncWorker.schedulePeriodic(applicationContext)
                 ModelSyncWorker.enqueueThrottled(applicationContext)
             }
@@ -177,12 +182,14 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                         }
                         DebugLogger.logNotificationDetected(text.length, "DYNAMIC_UPI_OR_BANK")
                     }
+                    val tExtractStart = SystemClock.elapsedRealtime()
                     val outcome = extractionEngine.extractPaymentWithReason(
                         rawText = text,
                         source = PaymentSource.NOTIFICATION,
                         packageApp = appHint,
                         sourceIdentifier = packageName
                     )
+                    val extractMs = (SystemClock.elapsedRealtime() - tExtractStart).coerceAtLeast(0L)
                     val event = outcome.event
                     if (event != null) {
                         val adjusted = event.copy(
@@ -199,16 +206,20 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             adjusted.confidenceScore
                         )
                         val lang = preferenceManager.getLanguage().code
+                        val tDedupStart = SystemClock.elapsedRealtime()
                         val decision = eventManager.processPaymentEventWithDecision(adjusted, lang)
+                        val dedupMs = (SystemClock.elapsedRealtime() - tDedupStart).coerceAtLeast(0L)
                         val processed = decision.event
                         if (processed != null) {
                             // Cache authentic app icon on-device asynchronously (zero impact on speech latency)
                             AppIconCacheManager.captureFromNotificationAsync(applicationContext, packageName, notification)
                             if (decision.shouldSpeak) {
-                                // Speak directly & instantaneously (0ms delay) inside OS-bound NLS process
+                                // Speak directly & instantaneously (0ms DB wait) inside OS-bound NLS process
                                 announcerController.announcePayment(
                                     event = processed,
-                                    upgradedExistingSms = decision.upgradedExistingSms
+                                    upgradedExistingSms = decision.upgradedExistingSms,
+                                    extractMs = extractMs,
+                                    dedupMs = dedupMs
                                 )
                                 // Fire-and-forget zero-PII relay (skip if already relayed by SMS before upgrade)
                                 if (!decision.upgradedExistingSms) {

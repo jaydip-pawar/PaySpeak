@@ -38,6 +38,10 @@ class PreferenceManager(context: Context) {
         private const val KEY_QUIET_END_MIN = "quiet_end_min"
         private const val KEY_PRO_ACTIVE = "pro_active"
         private const val KEY_PRO_PLAN = "pro_plan"
+        private const val KEY_PRO_AUTO_RENEWING = "pro_auto_renewing"
+        private const val KEY_PRO_PURCHASE_TIME_MS = "pro_purchase_time_ms"
+        private const val KEY_PRO_EXPIRY_TIME_MS = "pro_expiry_time_ms"
+        private const val KEY_PRO_DEBUG_MOCK = "pro_debug_mock"
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
         private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
@@ -45,6 +49,11 @@ class PreferenceManager(context: Context) {
         private const val KEY_SHOP_PINCODE = "shop_pincode"
         private const val KEY_SHOP_CITY = "shop_city"
         private const val KEY_LAST_STATS_UPLOAD_DAY = "last_stats_upload_day"
+        private const val KEY_VOL_RESTORE_STREAM = "vol_restore_stream"
+        private const val KEY_VOL_RESTORE_ORIG = "vol_restore_orig"
+        private const val KEY_VOL_RESTORE_TARGET = "vol_restore_target"
+        private const val KEY_VOL_RESTORE_TS = "vol_restore_ts"
+        private const val KEY_OTA_LAST_STARTED_TYPE = "ota_last_started_type"
 
         /**
          * Google Play User Data policy requires explicit opt-in (never opt-out) before uploading
@@ -175,13 +184,69 @@ class PreferenceManager(context: Context) {
     }
 
     fun isProActive(): Boolean = prefs.getBoolean(KEY_PRO_ACTIVE, false)
-    fun setProActive(active: Boolean, planId: String = "") {
+    fun setProActive(
+        active: Boolean,
+        planId: String = "",
+        autoRenewing: Boolean = true,
+        purchaseTimeMs: Long = 0L,
+        expiryTimeMs: Long = 0L,
+        isDebugMock: Boolean = false
+    ) {
         prefs.edit()
             .putBoolean(KEY_PRO_ACTIVE, active)
             .putString(KEY_PRO_PLAN, if (active) planId else "")
+            .putBoolean(KEY_PRO_AUTO_RENEWING, if (active) autoRenewing else false)
+            .putLong(KEY_PRO_PURCHASE_TIME_MS, if (active) purchaseTimeMs else 0L)
+            .putLong(KEY_PRO_EXPIRY_TIME_MS, if (active) expiryTimeMs else 0L)
+            .putBoolean(KEY_PRO_DEBUG_MOCK, if (active) isDebugMock else false)
             .apply()
     }
     fun getProPlan(): String = prefs.getString(KEY_PRO_PLAN, "") ?: ""
+    fun isProAutoRenewing(): Boolean = prefs.getBoolean(KEY_PRO_AUTO_RENEWING, true)
+    fun getProPurchaseTimeMs(): Long = prefs.getLong(KEY_PRO_PURCHASE_TIME_MS, 0L)
+    fun getProExpiryTimeMs(): Long = prefs.getLong(KEY_PRO_EXPIRY_TIME_MS, 0L)
+    fun isProDebugMock(): Boolean = prefs.getBoolean(KEY_PRO_DEBUG_MOCK, false)
+
+    /** Crash-safe persisted volume restore snapshot so an OS kill mid-speech never strands high volume. */
+    fun savePendingVolumeRestore(stream: Int, originalVolume: Int, targetVolume: Int, timestampMs: Long) {
+        prefs.edit()
+            .putInt(KEY_VOL_RESTORE_STREAM, stream)
+            .putInt(KEY_VOL_RESTORE_ORIG, originalVolume)
+            .putInt(KEY_VOL_RESTORE_TARGET, targetVolume)
+            .putLong(KEY_VOL_RESTORE_TS, timestampMs)
+            .apply()
+    }
+
+    fun getPendingVolumeRestore(): VolumeRestoreRecord? {
+        val ts = prefs.getLong(KEY_VOL_RESTORE_TS, 0L)
+        if (ts <= 0L) return null
+        val stream = prefs.getInt(KEY_VOL_RESTORE_STREAM, -1)
+        val orig = prefs.getInt(KEY_VOL_RESTORE_ORIG, -1)
+        val target = prefs.getInt(KEY_VOL_RESTORE_TARGET, -1)
+        if (stream < 0 || orig < 0 || target < 0) return null
+        return VolumeRestoreRecord(stream, orig, target, ts)
+    }
+
+    fun clearPendingVolumeRestore() {
+        prefs.edit()
+            .remove(KEY_VOL_RESTORE_STREAM)
+            .remove(KEY_VOL_RESTORE_ORIG)
+            .remove(KEY_VOL_RESTORE_TARGET)
+            .remove(KEY_VOL_RESTORE_TS)
+            .apply()
+    }
+
+    fun getLastStartedUpdateType(): String = prefs.getString(KEY_OTA_LAST_STARTED_TYPE, "") ?: ""
+    fun setLastStartedUpdateType(type: String) {
+        prefs.edit().putString(KEY_OTA_LAST_STARTED_TYPE, type).apply()
+    }
+
+    data class VolumeRestoreRecord(
+        val stream: Int,
+        val originalVolume: Int,
+        val targetVolume: Int,
+        val timestampMs: Long
+    )
 
     /** Minimum payment amount (in whole rupees) to speak aloud; 0 = announce every payment. */
     fun getMinAnnouncementAmountRupees(): Int = prefs.getInt(KEY_MIN_ANNOUNCE_RUPEES, 0).coerceAtLeast(0)

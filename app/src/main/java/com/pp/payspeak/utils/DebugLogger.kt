@@ -167,6 +167,99 @@ object DebugLogger {
         }
     }
 
+    fun logHomeCtaRender(passStatus: String, ctaStyle: String, darkMode: Boolean) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[HomeCtaRender] state=$passStatus ctaStyle=$ctaStyle contrastMode=${if (darkMode) "DARK" else "LIGHT"}"
+            )
+        }
+    }
+
+    fun logVoiceVolume(
+        event: String,
+        stream: String,
+        before: Int,
+        target: Int,
+        after: Int,
+        enhancerMb: Int,
+        focus: String
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[VoiceVolume] event=$event stream=$stream before=$before target=$target after=$after enhancerMb=$enhancerMb focus=$focus"
+            )
+        }
+    }
+
+    fun logBillingSync(
+        trigger: String,
+        state: String,
+        isPro: Boolean,
+        autoRenew: Boolean,
+        revoked: Boolean
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[BillingSync] trigger=$trigger state=$state isPro=$isPro autoRenew=$autoRenew revoked=$revoked"
+            )
+        }
+    }
+
+    fun logLatencyTrace(
+        src: String,
+        extractMs: Long,
+        dedupMs: Long,
+        dbAsync: Boolean,
+        chimeStartMs: Long,
+        firstChunkMs: Long,
+        warm: Boolean
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[LatencyTrace] src=$src extractMs=$extractMs dedupMs=$dedupMs dbAsync=$dbAsync chimeStartMs=$chimeStartMs firstChunkMs=$firstChunkMs warm=$warm"
+            )
+        }
+    }
+
+    fun logDedupDecision(
+        clusterId: Long,
+        slot: String,
+        paise: Long,
+        dir: String,
+        npciUtrCount: Int,
+        pspRefCount: Int,
+        sameSbnKey: Boolean,
+        action: String,
+        reason: String
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[DedupDecision] clusterId=$clusterId slot=$slot paise=$paise dir=$dir npciUtrCount=$npciUtrCount pspRefCount=$pspRefCount sameSbnKey=$sameSbnKey action=$action reason=$reason"
+            )
+        }
+    }
+
+    fun logOtaUpdate(
+        minRemote: Int,
+        curVer: Int,
+        playAvail: Int,
+        mandatory: Boolean,
+        type: String,
+        result: String
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[OtaUpdate] minRemote=$minRemote curVer=$curVer playAvail=$playAvail mandatory=$mandatory type=$type result=$result"
+            )
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)

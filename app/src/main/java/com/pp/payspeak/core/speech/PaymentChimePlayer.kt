@@ -152,8 +152,12 @@ class PaymentChimePlayer {
     }
 
     companion object {
+        private val normalizedWaveCache = java.util.concurrent.ConcurrentHashMap<String, DoubleArray>()
+
         /**
          * Pure-Kotlin studio PCM-16 synthesizer (zero external audio files, JVM-testable).
+         * Caches the immutable normalized waveform per `(chime, sampleRateHz)` so repeated
+         * announcements scale to PCM-16 in <1ms with zero trig/exp recomputation.
          */
         fun synthesizePcm16(
             chime: ChimeSound,
@@ -162,6 +166,17 @@ class PaymentChimePlayer {
         ): ShortArray {
             if (chime == ChimeSound.NONE) return ShortArray(0)
             val gain = volume.coerceIn(0.05f, 1.0f) * 0.88
+            val cacheKey = "${chime.id}_$sampleRateHz"
+            val shaped = normalizedWaveCache.computeIfAbsent(cacheKey) {
+                synthesizeNormalizedDoubleWave(chime, sampleRateHz)
+            }
+            return ShortArray(shaped.size) { idx ->
+                val scaled = (shaped[idx] * gain).coerceIn(-0.98, 0.98)
+                (scaled * Short.MAX_VALUE).roundToInt().toShort()
+            }
+        }
+
+        private fun synthesizeNormalizedDoubleWave(chime: ChimeSound, sampleRateHz: Int): DoubleArray {
             val durationMs = when (chime) {
                 ChimeSound.BELL -> 520
                 ChimeSound.COIN -> 540
@@ -252,10 +267,8 @@ class PaymentChimePlayer {
             }
             val norm = if (peak > 1e-4) (0.92 / peak) else 1.0
             val denom = tanh(1.15)
-            return ShortArray(totalSamples) { idx ->
-                val shaped = tanh(out[idx] * norm * 1.15) / denom
-                val scaled = (shaped * gain).coerceIn(-0.98, 0.98)
-                (scaled * Short.MAX_VALUE).roundToInt().toShort()
+            return DoubleArray(totalSamples) { idx ->
+                tanh(out[idx] * norm * 1.15) / denom
             }
         }
 

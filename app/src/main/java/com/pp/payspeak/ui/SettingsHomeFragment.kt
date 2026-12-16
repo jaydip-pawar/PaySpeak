@@ -110,19 +110,37 @@ class SettingsHomeFragment : Fragment() {
                 if (isAdded) rebuildMenu()
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest {
+                if (isAdded) {
+                    refreshProBanner()
+                    rebuildMenu()
+                }
+            }
+        }
         view.findViewById<LinearLayout>(R.id.llSettingsRoot)?.staggerVisibleChildren(stepDelayMs = 40L)
     }
 
     override fun onResume() {
         super.onResume()
-        if (com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
-            tvProBannerTitle.text = getString(R.string.pro_status_active)
+        refreshProBanner()
+        rebuildMenu()
+    }
+
+    private fun refreshProBanner() {
+        val ctx = context ?: return
+        val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
+        if (com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) || ent.isPro) {
+            tvProBannerTitle.text = if (ent.isCancelledButActive) {
+                getString(R.string.pro_status_cancelled_active)
+            } else {
+                getString(R.string.pro_status_active)
+            }
             tvProBannerCta.text = getString(R.string.pack_btn_active)
         } else {
             tvProBannerTitle.text = getString(R.string.pro_title_short)
             tvProBannerCta.text = getString(R.string.settings_pro_upgrade_cta)
         }
-        rebuildMenu()
     }
 
     private fun rebuildMenu() {
@@ -403,7 +421,7 @@ class SettingsHomeFragment : Fragment() {
                     title = "Simulate Low Time (2 Hrs Left)",
                     subtitle = "Shows dismissible alert & Home voice reminder"
                 ) {
-                    prefs.setProActive(false)
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).deactivateDebugMock()
                     passMgr.debugSetPassState(remainingMs = 2L * 3_600_000L)
                     (activity as? MainActivity)?.apply {
                         pendingHomeGreetingForSession = true
@@ -419,7 +437,7 @@ class SettingsHomeFragment : Fragment() {
                     title = "Simulate Grace Period (0/2 Used)",
                     subtitle = "Next 2 payments announce full amount + expiry tail"
                 ) {
-                    prefs.setProActive(false)
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).deactivateDebugMock()
                     passMgr.debugSetPassState(remainingMs = -60_000L, graceUsed = 0)
                     (activity as? MainActivity)?.apply {
                         pendingHomeGreetingForSession = true
@@ -435,7 +453,7 @@ class SettingsHomeFragment : Fragment() {
                     title = "Simulate Expired (No-Amount Teaser)",
                     subtitle = "Incoming payment plays chime + recharge voice only"
                 ) {
-                    prefs.setProActive(false)
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).deactivateDebugMock()
                     passMgr.debugSetPassState(remainingMs = -60_000L, graceUsed = 2)
                     (activity as? MainActivity)?.apply {
                         pendingHomeGreetingForSession = true
@@ -451,7 +469,7 @@ class SettingsHomeFragment : Fragment() {
                     title = "Reset to Fresh User (0 Days · 7-Day Bonus)",
                     subtitle = "Re-test first-time 1-video = 7 Days Free flow"
                 ) {
-                    prefs.setProActive(false)
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).deactivateDebugMock()
                     passMgr.debugSetPassState(remainingMs = null, resetFirstBonus = true, graceUsed = 0)
                     (activity as? MainActivity)?.apply {
                         pendingHomeGreetingForSession = true

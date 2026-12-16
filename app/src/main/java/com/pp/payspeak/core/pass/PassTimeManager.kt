@@ -145,6 +145,7 @@ class PassTimeManager internal constructor(
         const val ADS_PER_TOPUP = 1
         const val MAX_GRACE_PAYMENTS = 2
         private const val CLOCK_SKEW_TOLERANCE_MS = 60_000L
+        private const val HIGH_WATER_FLUSH_INTERVAL_MS = 60_000L
 
         private const val K_ANCHOR_UTC = "anchor_utc_ms"
         private const val K_ANCHOR_ELAPSED = "anchor_elapsed_ms"
@@ -181,6 +182,7 @@ class PassTimeManager internal constructor(
     }
 
     private val lock = Any()
+    @Volatile private var inMemoryHighWaterMs: Long = 0L
 
     /**
      * Computes tamper-resistant current UTC millis independent of manual Android clock edits,
@@ -191,7 +193,8 @@ class PassTimeManager internal constructor(
         val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
-        val highWater = store.getLong(K_HIGH_WATERMARK, 0L)
+        val storedHighWater = store.getLong(K_HIGH_WATERMARK, 0L)
+        val highWater = max(storedHighWater, inMemoryHighWaterMs)
         val highWaterBoot = store.getInt(K_HIGH_WATER_BOOT, -1)
         val highWaterElapsed = store.getLong(K_HIGH_WATER_ELAPSED, 0L)
 
@@ -222,7 +225,15 @@ class PassTimeManager internal constructor(
         }
 
         val monotonicNow = max(highWater, computed)
-        if (monotonicNow > highWater || needReAnchorAfterReboot) {
+        inMemoryHighWaterMs = monotonicNow
+        // Throttle non-mutating read flushes to >= 60s on steady same-boot hot paths so speech
+        // announcements skip redundant SharedPreferences + HMAC-SHA256 disk I/O while always
+        // flushing immediately on cold start, boot change, or reboot re-anchor.
+        val mustFlushImmediately = needReAnchorAfterReboot ||
+            storedHighWater <= 0L ||
+            nowBoot != highWaterBoot ||
+            (monotonicNow - storedHighWater) >= HIGH_WATER_FLUSH_INTERVAL_MS
+        if (mustFlushImmediately && (monotonicNow > storedHighWater || needReAnchorAfterReboot)) {
             val newAnchorUtc = if (needReAnchorAfterReboot) monotonicNow else anchorUtc
             val newAnchorElapsed = if (needReAnchorAfterReboot) nowElapsed else anchorElapsed
             val newAnchorBoot = if (needReAnchorAfterReboot) nowBoot else anchorBoot
@@ -290,6 +301,7 @@ class PassTimeManager internal constructor(
 
         val nowElapsed = clock.elapsedRealtimeMs().coerceAtLeast(0L)
         val nowBoot = clock.bootCount()
+        inMemoryHighWaterMs = newHighWater
         store.putValues { m ->
             m[K_ANCHOR_UTC] = serverUtcMs
             m[K_ANCHOR_ELAPSED] = nowElapsed
@@ -461,15 +473,20 @@ class PassTimeManager internal constructor(
         val prevExpiryAnchored = store.getBoolean(K_EXPIRY_SERVER_ANCHORED, false)
         val expiryAnchored = if (daysAdded > 0) (serverUtcMs != null) else prevExpiryAnchored
         val highWater = max(store.getLong(K_HIGH_WATERMARK, 0L), now)
+        inMemoryHighWaterMs = highWater
         val anchorUtc = store.getLong(K_ANCHOR_UTC, now)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, clock.bootCount())
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, clock.elapsedRealtimeMs().coerceAtLeast(0L))
+        val nowBoot = clock.bootCount()
+        val nowElapsed = clock.elapsedRealtimeMs().coerceAtLeast(0L)
         store.putValues { m ->
             m[K_AD_DOTS] = storedDots
             m[K_EXPIRY_UTC] = expiry
             m[K_FIRST_BONUS] = updatedFirstBonus
             m[K_GRACE_USED] = graceUsed
             m[K_HIGH_WATERMARK] = highWater
+            m[K_HIGH_WATER_BOOT] = nowBoot
+            m[K_HIGH_WATER_ELAPSED] = nowElapsed
             m[K_EXPIRY_SERVER_ANCHORED] = expiryAnchored
             m[K_DAILY_AD_DAY] = todayBucket
             m[K_DAILY_AD_COUNT] = updatedDailyCount
@@ -504,6 +521,9 @@ class PassTimeManager internal constructor(
         val firstBonus = store.getBoolean(K_FIRST_BONUS, false)
         val dots = store.getInt(K_AD_DOTS, 0)
         val highWater = max(store.getLong(K_HIGH_WATERMARK, 0L), now)
+        inMemoryHighWaterMs = highWater
+        val nowBoot = clock.bootCount()
+        val nowElapsed = clock.elapsedRealtimeMs().coerceAtLeast(0L)
         val anchorUtc = store.getLong(K_ANCHOR_UTC, 0L)
         val anchorBoot = store.getInt(K_ANCHOR_BOOT, -1)
         val anchorElapsed = store.getLong(K_ANCHOR_ELAPSED, 0L)
@@ -512,6 +532,9 @@ class PassTimeManager internal constructor(
         val dailyCount = store.getInt(K_DAILY_AD_COUNT, 0)
         store.putValues { m ->
             m[K_GRACE_USED] = graceUsed
+            m[K_HIGH_WATERMARK] = highWater
+            m[K_HIGH_WATER_BOOT] = nowBoot
+            m[K_HIGH_WATER_ELAPSED] = nowElapsed
             m[K_HMAC] = computeHmac(
                 expiry = expiry,
                 firstBonus = firstBonus,

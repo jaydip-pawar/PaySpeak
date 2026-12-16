@@ -116,6 +116,8 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private val pauseFlags = ConcurrentHashMap<String, AtomicBoolean>()
     private val activeDownloads = ConcurrentHashMap<String, Boolean>()
     private val activeConnections = ConcurrentHashMap<String, HttpURLConnection>()
+    private val installedDirCache = ConcurrentHashMap<String, File>()
+    private val installedVersionCache = ConcurrentHashMap<String, String>()
 
     init {
         loadCachedManifestIntoMemory(BuildConfig.MODEL_CDN_BASE_URL)
@@ -167,16 +169,25 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     fun getInstalledVersion(artifactId: String): String? {
+        installedVersionCache[artifactId]?.let { return it }
         val targetDir = File(modelsRootDir, artifactId)
         val versionFile = File(targetDir, ".version")
-        return if (versionFile.isFile) {
+        val resolved = if (versionFile.isFile) {
             runCatching { versionFile.readText().trim().takeIf { it.isNotEmpty() } }.getOrNull()
         } else {
             null
         }
+        if (resolved != null) {
+            installedVersionCache[artifactId] = resolved
+        }
+        return resolved
     }
 
     fun getInstalledDir(artifactId: String): File? {
+        installedDirCache[artifactId]?.let { cached ->
+            if (cached.isDirectory) return cached
+            installedDirCache.remove(artifactId)
+        }
         val artifact = ModelCatalog.findById(artifactId) ?: return null
         val targetDir = File(modelsRootDir, artifact.id)
         val versionStamp = File(targetDir, ".version")
@@ -186,18 +197,27 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             runCatching { versionStamp.readText().trim() == artifact.version }.getOrDefault(false)
 
         if (hasAllRequiredFiles(targetDir, artifact.requiredFiles) && (bundledDir == null || versionMatches)) {
+            installedDirCache[artifactId] = targetDir
             return targetDir
         }
 
         if (bundledDir != null && extractBundledAssetsIfPresent(bundledDir, targetDir, artifact.requiredFiles, artifact.version)) {
+            installedDirCache[artifactId] = targetDir
+            installedVersionCache[artifactId] = artifact.version
             updateState(artifact.id, ModelInstallState.Ready(targetDir, isBundled = true, version = artifact.version))
             return targetDir
         }
 
         if (hasAllRequiredFiles(targetDir, artifact.requiredFiles)) {
+            installedDirCache[artifactId] = targetDir
             return targetDir
         }
         return null
+    }
+
+    private fun invalidateArtifactCache(artifactId: String) {
+        installedDirCache.remove(artifactId)
+        installedVersionCache.remove(artifactId)
     }
 
     fun isInstalled(artifactId: String): Boolean = getInstalledDir(artifactId) != null
@@ -353,16 +373,20 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
      *
      * Returns `true` when a fresh config file was saved (caller should reload `RemoteConfigManager`).
      */
-    suspend fun syncRemoteConfig(baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL): Boolean =
+    suspend fun syncRemoteConfig(
+        baseUrl: String = BuildConfig.MODEL_CDN_BASE_URL,
+        timeoutMs: Int = 8_000
+    ): Boolean =
         withContext(Dispatchers.IO) {
             runCatching {
                 val configUrl = "${baseUrl.trimEnd('/')}/remote_config.json"
                 val hasLocal = remoteConfigFile.isFile && remoteConfigFile.length() > 0L
                 val savedEtag = if (hasLocal) syncPrefs.getString("remote_config_etag", null) else null
+                val safeTimeout = timeoutMs.coerceIn(1_000, 15_000)
                 val conn = openWithRedirects(
                     startUrl = configUrl,
-                    connectTimeout = 8_000,
-                    readTimeout = 8_000,
+                    connectTimeout = safeTimeout,
+                    readTimeout = safeTimeout,
                     ifNoneMatch = savedEtag,
                     noCache = true
                 )
@@ -613,6 +637,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         if (staging.exists()) staging.deleteRecursively()
         cleanupStalePartFiles(artifactId, keepFile = null)
         val deleted = if (dir.exists()) dir.deleteRecursively() else true
+        invalidateArtifactCache(artifactId)
         updateState(artifactId, resolveInitialState(artifactId))
         deleted
     }
@@ -708,6 +733,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
         if (promoted) {
             if (backupDir.exists()) backupDir.deleteRecursively()
+            invalidateArtifactCache(finalDir.name)
         } else {
             if (finalDir.exists()) finalDir.deleteRecursively()
             if (movedToBackup && backupDir.exists()) {
@@ -821,6 +847,9 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     }
 
     private fun updateState(artifactId: String, state: ModelInstallState) {
+        if (state !is ModelInstallState.Ready) {
+            invalidateArtifactCache(artifactId)
+        }
         synchronized(statesMap) {
             statesMap.getOrPut(artifactId) { MutableStateFlow(state) }.value = state
         }

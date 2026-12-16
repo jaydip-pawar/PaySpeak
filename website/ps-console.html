@@ -368,6 +368,29 @@
 
       <!-- Tab 4: Pro Leases & Live OTA -->
       <div id="tab-ota" class="hidden">
+        <div class="rep-card" style="margin-bottom:20px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:15px;margin:0;">Force Update Policy (<code>remote_config.json</code>)</h3>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+                Control mandatory Google Play <b>IMMEDIATE</b> updates remotely. Any Play Store install with <code>versionCode &lt; min_supported_version_code</code> will show a non-dismissible update gate once Google Play has the newer version live.
+              </div>
+            </div>
+            <span class="tag warn" id="rcStatusBadge">Loading…</span>
+          </div>
+          <div class="rep-actions" style="margin-top:10px;">
+            <label style="font-size:12.5px;font-weight:700;">Min Supported Version Code:
+              <input id="rcMinVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;margin-left:6px;" />
+            </label>
+            <label style="font-size:12.5px;font-weight:700;">Recommended Version Code:
+              <input id="rcRecVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;margin-left:6px;" />
+            </label>
+            <button id="btnSaveRemoteConfig" class="btn btn-primary btn-sm" type="button">Save Force Update Policy</button>
+          </div>
+          <div id="rcFeedback" style="font-size:12px;color:var(--muted);margin-top:8px;">
+            ⚠️ Rollout safety: Only raise <b>Min Supported Version Code</b> AFTER the newer version is 100% live on Google Play.
+          </div>
+        </div>
         <h3 style="font-size:15px;margin-bottom:10px;">Active Pro Single-Device Leases (Last 30d)</h3>
         <div class="table-scroll" style="margin-bottom:20px;">
           <table class="ops-table">

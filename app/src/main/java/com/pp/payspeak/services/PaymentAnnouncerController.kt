@@ -79,21 +79,67 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
+    private val prefsDirty = java.util.concurrent.atomic.AtomicBoolean(true)
+    @Volatile private var fallbackToEnglishPending: Boolean = false
+
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines() }
+        prefsDirty.set(true)
+        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines(force = true) }
     }
 
     init {
-        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines() }
+        controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines(force = true) }
         rawPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
     }
 
     fun warmUp() {
         controllerScope.launch(Dispatchers.IO) {
-            syncPreferencesToEngines()
+            syncPreferencesToEngines(force = false)
             val activeLang = synchronized(langLock) { languageManager.getCurrentLanguage().code }
             val activePack = resolveAllowedPackId(activeLang)
             speechEngine.preloadVoice(activeLang, activePack)
+        }
+    }
+
+    fun trimMemory() {
+        speechEngine.trimMemory()
+    }
+
+    fun clearPendingVolumeRestore() {
+        speechEngine.clearPendingVolumeRestore()
+    }
+
+    /** Quietly pre-synthesizes a preview phrase so tapping Play speaks in <60ms. */
+    fun preWarmSamplePhrase(text: String, languageCode: String) {
+        if (text.isBlank()) return
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines(force = false)
+            val requestedPack = resolveAllowedPackId(languageCode)
+            if (!speechEngine.hasVoicePackFor(languageCode, requestedPack)) return@launch
+            speechEngine.preWarmPhrase(
+                text = text,
+                languageCode = languageCode,
+                speakerKey = resolveAllowedSpeaker(languageCode, requestedPack),
+                packId = requestedPack,
+                soundStyle = resolveAllowedSoundStyle()
+            )
+        }
+    }
+
+    /** Quietly pre-synthesizes the Pro activation voice confirmation when ProPlanActivity opens. */
+    fun preWarmProActivated() {
+        controllerScope.launch(Dispatchers.IO) {
+            syncPreferencesToEngines(force = false)
+            val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
+            val phrase = buildProActivatedPhrase(lang)
+            val effectivePack = resolveAllowedPackId(lang.code)
+            speechEngine.preWarmPhrase(
+                text = phrase,
+                languageCode = lang.code,
+                speakerKey = resolveAllowedSpeaker(lang.code, effectivePack),
+                packId = effectivePack,
+                soundStyle = resolveAllowedSoundStyle()
+            )
         }
     }
 
@@ -108,6 +154,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         speechEngine.hasVoicePackFor(languageCode, packId ?: resolveAllowedPackId(languageCode))
 
     fun invalidateVoiceCache() {
+        prefsDirty.set(true)
         speechEngine.invalidateVoiceCache()
     }
 
@@ -154,7 +201,16 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
-    private fun syncPreferencesToEngines() {
+    private fun syncPreferencesToEngines(force: Boolean = false) {
+        if (!force && !prefsDirty.get()) {
+            if (!fallbackToEnglishPending) return
+            val preferredNow = preferenceManager.getLanguage()
+            val preferredPackNow = resolveAllowedPackId(preferredNow.code)
+            if (!speechEngine.hasVoicePackFor(preferredNow.code, preferredPackNow)) {
+                return
+            }
+        }
+        prefsDirty.set(false)
         val preferred = preferenceManager.getLanguage()
         val preferredPack = resolveAllowedPackId(preferred.code)
         val effective = if (speechEngine.hasVoicePackFor(preferred.code, preferredPack)) {
@@ -162,6 +218,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         } else {
             Language.ENGLISH
         }
+        fallbackToEnglishPending = (effective != preferred)
         val effectivePack = resolveAllowedPackId(effective.code)
         synchronized(langLock) {
             languageManager.setLanguage(effective)
@@ -218,7 +275,12 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
      * waiting inside its 900ms grace window, cancels that SMS grace immediately) or after a short
      * 900ms grace window for fire-and-forget SMS calls.
      */
-    fun announcePayment(event: PaymentEvent, upgradedExistingSms: Boolean = false) {
+    fun announcePayment(
+        event: PaymentEvent,
+        upgradedExistingSms: Boolean = false,
+        extractMs: Long = 0L,
+        dedupMs: Long = 0L
+    ) {
         if (event.amount <= 0L) return
         com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
         val amountKey = event.amount to event.transactionType
@@ -228,7 +290,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 cancelPendingSmsGrace(amountKey)
             }
             controllerScope.launch(Dispatchers.IO) {
-                speakNow(event)
+                speakNow(event, extractMs = extractMs, dedupMs = dedupMs)
             }
             return
         }
@@ -241,7 +303,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 pendingSmsByKey.remove(amountKey) != null
             }
             if (stillPending) {
-                speakNow(event)
+                speakNow(event, extractMs = extractMs, dedupMs = dedupMs)
             }
         }
         synchronized(pendingLock) {
@@ -369,7 +431,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         eventId: String? = null,
         explicitUtrs: Set<String> = emptySet(),
         skipGrace: Boolean = false,
-        dedupRecordId: Long = 0L
+        dedupRecordId: Long = 0L,
+        extractMs: Long = 0L,
+        dedupMs: Long = 0L
     ) {
         if (event.amount <= 0L) return
         com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
@@ -409,6 +473,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             eventId = eventId,
             explicitUtrs = explicitUtrs,
             dedupRecordId = dedupRecordId,
+            extractMs = extractMs,
+            dedupMs = dedupMs,
             inFlightSignal = done
         ) {
             done.complete(true)
@@ -542,6 +608,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 playChime = playChime,
                 interruptPrevious = true,
                 isPreview = true,
+                traceSource = "PREVIEW",
                 onComplete = onComplete
             )
         }
@@ -762,25 +829,28 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 soundStyle = resolveAllowedSoundStyle(),
                 playChime = false,
                 interruptPrevious = true,
-                isPreview = true
+                isPreview = true,
+                traceSource = "GREETING"
             )
         }
+    }
+
+    private fun buildProActivatedPhrase(lang: Language): String = when (lang) {
+        Language.HINDI -> "बधाई हो! पेस्पीक प्रो शुरू हो गया है। अब बिना किसी विज्ञापन के सभी सुविधाएँ चालू हैं।"
+        Language.MARATHI -> "अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत."
+        Language.GUJARATI -> "અભિનંદન! પેસ્પીક પ્રો શરૂ થઈ ગયું છે. હવે કોઈ જાહેરાત વગર બધી સુવિધાઓ ચાલુ છે."
+        Language.BENGALI -> "অভিনন্দন! পেস্পিক প্রো চালু হয়েছে। এখন কোনো বিজ্ঞাপন ছাড়াই সব সুবিধা চালু।"
+        Language.KANNADA -> "ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಸಕ್ರಿಯವಾಗಿದೆ. ಈಗ ಯಾವುದೇ ಜಾಹೀರಾತು ಇಲ್ಲದೆ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು ಚಾಲನೆಯಲ್ಲಿವೆ."
+        Language.TELUGU -> "అభినందనలు! పేస్పీక్ ప్రో యాక్టివ్ అయింది. ఇప్పుడు ప్రకటనలు లేకుండా అన్ని ఫీచర్లు పని చేస్తాయి."
+        else -> "Congratulations! PaySpeak Pro is now active. Enjoy uninterrupted ad-free voice alerts!"
     }
 
     /** Speaks cheerful confirmation right after Pro subscription activates. */
     fun speakProActivated() {
         controllerScope.launch(Dispatchers.IO) {
-            syncPreferencesToEngines()
+            syncPreferencesToEngines(force = false)
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
-            val phrase = when (lang) {
-                Language.HINDI -> "बधाई हो! पेस्पीक प्रो शुरू हो गया है। अब बिना किसी विज्ञापन के सभी सुविधाएँ चालू हैं।"
-                Language.MARATHI -> "अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत."
-                Language.GUJARATI -> "અભિનંદન! પેસ્પીક પ્રો શરૂ થઈ ગયું છે. હવે કોઈ જાહેરાત વગર બધી સુવિધાઓ ચાલુ છે."
-                Language.BENGALI -> "অভিনন্দন! পেস্পিক প্রো চালু হয়েছে। এখন কোনো বিজ্ঞাপন ছাড়াই সব সুবিধা চালু।"
-                Language.KANNADA -> "ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಸಕ್ರಿಯವಾಗಿದೆ. ಈಗ ಯಾವುದೇ ಜಾಹೀರಾತು ಇಲ್ಲದೆ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು ಚಾಲನೆಯಲ್ಲಿವೆ."
-                Language.TELUGU -> "అభినందనలు! పేస్పీక్ ప్రో యాక్టివ్ అయింది. ఇప్పుడు ప్రకటనలు లేకుండా అన్ని ఫీచర్లు పని చేస్తాయి."
-                else -> "Congratulations! PaySpeak Pro is now active. Enjoy uninterrupted ad-free voice alerts!"
-            }
+            val phrase = buildProActivatedPhrase(lang)
             val effectivePack = resolveAllowedPackId(lang.code)
             speechEngine.announcePayment(
                 announcement = phrase,
@@ -790,7 +860,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 soundStyle = resolveAllowedSoundStyle(),
                 playChime = true,
                 interruptPrevious = true,
-                isPreview = true
+                isPreview = true,
+                traceSource = "PRO"
             )
         }
     }
@@ -803,6 +874,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         eventId: String? = null,
         explicitUtrs: Set<String> = emptySet(),
         dedupRecordId: Long = 0L,
+        extractMs: Long = 0L,
+        dedupMs: Long = 0L,
         inFlightSignal: CompletableDeferred<Boolean>? = null,
         onComplete: (() -> Unit)? = null
     ): Boolean {
@@ -961,6 +1034,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         DebugLogger.logLanguageSelection(langCode, announcement.length)
         DebugLogger.logSpeechStart(langCode, announcement.length)
 
+        val traceSrc = when {
+            isPreview -> "PREVIEW"
+            event.source == PaymentSource.SMS -> "SMS"
+            else -> "NOTIF"
+        }
         speechEngine.announcePayment(
             announcement = announcement,
             language = langCode,
@@ -970,6 +1048,10 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             playChime = true,
             interruptPrevious = interruptPrevious,
             isPreview = isPreview,
+            traceSource = traceSrc,
+            traceExtractMs = extractMs,
+            traceDedupMs = dedupMs,
+            traceDbAsync = true,
             onResult = { success ->
                 if (!success && !bypassDedup && event.source == PaymentSource.NOTIFICATION) {
                     // Notification voice synthesis failed — clear BOTH controller UTR cache AND

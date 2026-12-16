@@ -606,20 +606,23 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCompactWatchAd"
-                        style="@style/Widget.PaySpeak.Button.Tonal"
+                        style="@style/Widget.PaySpeak.Button.RewardCta"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:insetTop="4dp"
                         android:insetBottom="4dp"
                         android:minHeight="44dp"
                         android:minWidth="0dp"
-                        android:paddingHorizontal="12dp"
+                        android:paddingHorizontal="14dp"
                         android:text="@string/pass_compact_btn_add"
-                        android:textSize="12sp"
+                        android:textSize="12.5sp"
+                        app:cornerRadius="22dp"
+                        app:elevation="2dp"
                         app:icon="@drawable/ic_play_arrow"
                         app:iconGravity="textStart"
                         app:iconPadding="4dp"
-                        app:iconSize="15dp" />
+                        app:iconSize="16dp"
+                        app:iconTint="@color/btn_reward_cta_text_tint" />
                 </LinearLayout>
 
                 <!-- Single Highlighted Ad Activation Body (Shown when Pass Needs Activation, Low, Grace, or Expired) -->
@@ -706,10 +709,10 @@
                         android:textColor="@color/md_theme_onSurface"
                         android:textSize="13.5sp" />
 
-                    <!-- Single Prominent Highlighted CTA Button (Collapses to small compact row once activated) -->
+                    <!-- Single Prominent Highlighted Emerald Reward CTA Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnWatchAdTopUp"
-                        style="@style/Widget.PaySpeak.Button.Primary"
+                        style="@style/Widget.PaySpeak.Button.RewardCta"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
@@ -723,7 +726,7 @@
                         app:iconGravity="textStart"
                         app:iconPadding="8dp"
                         app:iconSize="22dp"
-                        app:iconTint="@color/btn_primary_text_tint" />
+                        app:iconTint="@color/btn_reward_cta_text_tint" />
 
                     <TextView
                         android:id="@+id/tvAdRepeatNote"

@@ -61,10 +61,10 @@
     <!-- Setup Screen (Reusable from Settings) -->
     <string name="setup_title">Set up PaySpeak</string>
     <string name="setup_description">Allow all permissions below so PaySpeak reliably announces every UPI and bank SMS payment.</string>
-    <string name="setup_tip">Start with notifications for instant voice alerts, and add SMS for extra backup.</string>
+    <string name="setup_tip">Start with notifications for instant voice alerts, and enable Bank SMS alerts so no bank transfer is missed.</string>
     <string name="setup_notification_access_title">Payment alerts access</string>
     <string name="setup_notification_access_desc">Detect payments from PhonePe, Google Pay, Paytm, and WhatsApp automatically.</string>
-    <string name="setup_sms_title">Bank SMS backup</string>
+    <string name="setup_sms_title">Bank SMS payment alerts</string>
     <string name="setup_sms_desc">Reads only incoming bank payment SMS on your phone when app alerts do not arrive. Personal messages and OTPs are ignored and never uploaded.</string>
     <string name="setup_background_title">Battery: No restrictions</string>
     <string name="setup_background_desc">Choose \'No restrictions\' (or Allow) so PaySpeak announces payments even when your screen is locked.</string>
@@ -114,7 +114,7 @@
     <!-- Home permission cards -->
     <string name="home_perm_notif_access_title">Payment alerts turned off</string>
     <string name="home_perm_notif_access_desc">Turn on notification access to announce payments from PhonePe, GPay, Paytm, and WhatsApp.</string>
-    <string name="home_perm_sms_title">Bank SMS backup off</string>
+    <string name="home_perm_sms_title">Bank SMS alerts off</string>
     <string name="home_perm_sms_desc">Some bank transfers only send SMS and not app alerts.</string>
     <string name="home_perm_battery_title">Background activity restricted</string>
     <string name="home_perm_battery_desc">Announcements may stop when your screen is locked.</string>
@@ -274,7 +274,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_per_year">/ year</string>
     <string name="pro_monthly_desc">Flexible monthly plan</string>
     <string name="pro_yearly_desc">Just ₹42/mo · 7 days free</string>
-    <string name="pro_save_badge">SAVE 58% · BEST VALUE</string>
+    <string name="pro_save_badge" formatted="false">SAVE 58% · BEST VALUE</string>
     <string name="pro_trust_strip">✓ 7-day free trial · Cancel anytime in 1 tap · UPI &amp; Google Play</string>
     <string name="pro_cta_trial">Start 7-Day Free Trial</string>
     <string name="pro_cta_monthly">Subscribe ₹99/month</string>
@@ -622,7 +622,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="supported_apps_report_missed_cta">Missed a Payment? Report It</string>
     <string name="supported_apps_currencies_section">Supported Currencies (%1$d)</string>
     <string name="supported_apps_upi_section">Trained UPI &amp; Payment Apps (%1$d)</string>
-    <string name="supported_apps_no_match">No matching bank or app found. You can still report a missed payment from the Activity tab.</string>
+    <string name="supported_apps_no_match">No matching bank or app found. You can still report a missed payment from the Transactions tab.</string>
     <string name="settings_supported_apps_title">Trained Banks &amp; UPI Apps</string>
     <string name="settings_supported_apps_sub">50 banks, 23 UPI apps &amp; 9 currencies · Others may fail</string>
     <string name="settings_shop_area_title">Shop City &amp; Pincode</string>
@@ -651,4 +651,12 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_trust_strip_no_trial">✓ Instant activation · Cancel anytime in 1 tap · UPI &amp; Google Play</string>
     <string name="pro_cta_yearly_no_trial">Continue with Yearly · %1$s/yr</string>
     <string name="pro_billing_note_yearly_no_trial">Billed %1$s/year. Auto-renews yearly unless cancelled anytime in Google Play.</string>
+    <string name="pro_status_cancelled_active">PaySpeak Pro Cancelled (Still Active)</string>
+    <string name="pro_status_renewing_sub">Auto-renews via Google Play · Tap below to see renewal date</string>
+    <string name="pro_status_cancelled_sub">Auto-renew is off · Pro remains active until your current billing period ends</string>
+    <string name="pro_manage_check_expiry_cta">Check Renewal / End Date in Google Play</string>
+    <string name="force_update_title">Update Required</string>
+    <string name="force_update_body">A newer version of PaySpeak is required to keep payment alerts accurate and reliable. Please update from Google Play to continue.</string>
+    <string name="force_update_cta">Update Now</string>
+    <string name="force_update_exit">Exit App</string>
 </resources>

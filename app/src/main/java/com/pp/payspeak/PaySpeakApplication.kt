@@ -1,21 +1,40 @@
 package com.pp.payspeak
 
 import android.app.Application
+import android.content.ComponentCallbacks2
+import com.pp.payspeak.core.deduplication.PaymentEventManager
+import com.pp.payspeak.core.ml.OnnxPaymentNerEngine
+import com.pp.payspeak.core.speech.SpeechEngine
+import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.services.ModelSyncWorker
+import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class PaySpeakApplication : Application() {
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onCreate() {
         super.onCreate()
         MotionExtensions.applySavedTheme(PreferenceManager(this))
-        // Preload OTA/bundled remote config & UPI/Bank apps catalog off the main thread.
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        // Preload OTA/bundled remote config, apps catalog, DB, ONNX NER, Neural Voice,
+        // cold-start dedup ring, and stranded volume recovery off the main thread!
+        appScope.launch {
+            runCatching { SpeechEngine.recoverStrandedVolume(applicationContext) }
             runCatching {
                 com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
                 com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(applicationContext)
             }
+            runCatching {
+                val db = PaySpeakDatabase.getInstance(applicationContext)
+                PaymentEventManager(db).hydrateFromDatabaseIfNeeded()
+            }
+            runCatching { OnnxPaymentNerEngine.getInstance(applicationContext).warmUp() }
+            runCatching { PaymentAnnouncerController.getInstance(applicationContext).warmUp() }
         }
         // Kick off OTA download of the Smart Payment Detector (ONNX NER) & active voice packs
         // as early as possible on launch, even before onboarding completes.
@@ -23,6 +42,13 @@ class PaySpeakApplication : Application() {
             ModelSyncWorker.enqueueImmediate(this)
             ModelSyncWorker.schedulePeriodic(this)
             com.pp.payspeak.services.MerchantStatsUploadWorker.schedule(this)
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+            runCatching { PaymentAnnouncerController.getInstance(applicationContext).trimMemory() }
         }
     }
 }

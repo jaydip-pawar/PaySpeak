@@ -27,11 +27,12 @@ class PaymentHistoryAdapter(
     private val bankSmsLabel: String,
     private val bankTransferLabel: String,
     private val timeLabels: RelativeTimeLabels = RelativeTimeLabels(),
+    private val appLanguage: Language = Language.ENGLISH,
     private val onRowClick: (AnnouncedPayment, String) -> Unit,
     private val onReportFalseClick: (AnnouncedPayment) -> Unit
 ) : ListAdapter<AnnouncedPayment, PaymentHistoryAdapter.PaymentViewHolder>(DIFF_CALLBACK) {
 
-    private val enLangManager = LanguageManager().apply { setLanguage(Language.ENGLISH) }
+    private val displayLangManager = LanguageManager().apply { setLanguage(appLanguage) }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PaymentViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -71,7 +72,7 @@ class PaymentHistoryAdapter(
                     fallbackBankLabel = bankSmsLabel
                 ).displayName
             } else {
-                enLangManager.getAppNameInCurrentLanguage(payment.appName)
+                displayLangManager.getAppNameInCurrentLanguage(payment.appName)
             }
             val senderLabel = payment.sender.takeIf { it.isNotBlank() && !it.equals("Unknown", true) }
                 ?: appLabel.ifBlank { bankTransferLabel }

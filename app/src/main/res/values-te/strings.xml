@@ -43,7 +43,7 @@
     <string name="onboard_consent_point2_title">వ్యక్తిగత వివరాలు మీ ఫోన్‌లోనే</string>
     <string name="onboard_consent_point2_desc">పేరు, కచ్చితమైన మొత్తం, బ్యాలెన్స్, ఖాతా నంబర్, ఫోన్ నంబర్, OTP మరియు UPI ID ముందే తొలగించబడతాయి. WhatsApp చాట్‌లు ఎప్పుడూ షేర్ కావు.</string>
     <string name="onboard_consent_point3_title">పూర్తిగా ఐచ్ఛికం</string>
-    <string name="onboard_consent_point3_desc">మీరు Settings → Detection &amp; privacy లో ఎప్పుడైనా ఆన్ లేదా ఆఫ్ చేయవచ్చు.</string>
+    <string name="onboard_consent_point3_desc">మీరు దీన్ని సెట్టింగ్‌లు → గుర్తింపు &amp; గోప్యత లో ఎప్పుడైనా ఆన్ లేదా ఆఫ్ చేయవచ్చు.</string>
     <string name="onboard_consent_allow">అనుమతించి కొనసాగండి</string>
     <string name="onboard_consent_decline">ఇప్పుడే వద్దు</string>
 
@@ -54,10 +54,10 @@
 
     <string name="setup_title">PaySpeak సెటప్</string>
     <string name="setup_description">PaySpeak ప్రతి UPI మరియు బ్యాంక్ SMS పేమెంట్‌ను సమయానికి చెప్పడానికి క్రింది అన్ని అనుమతులను ఇవ్వండి.</string>
-    <string name="setup_tip">తక్షణ వాయిస్ కోసం నోటిఫికేషన్ ఆన్ చేసి బ్యాంక్ SMS బ్యాకప్ జోడించండి.</string>
+    <string name="setup_tip">తక్షణ వాయిస్ కోసం నోటిఫికేషన్లు ఆన్ చేయండి మరియు ఏ బ్యాంక్ బదిలీ మిస్ కాకుండా బ్యాంక్ SMS అలర్ట్ ఆన్ చేయండి.</string>
     <string name="setup_notification_access_title">పేమెంట్ అలర్ట్ అనుమతి</string>
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm మరియు WhatsApp పేమెంట్లను ఆటోమేటిక్‌గా గుర్తిస్తుంది.</string>
-    <string name="setup_sms_title">బ్యాంక్ SMS బ్యాకప్</string>
+    <string name="setup_sms_title">బ్యాంక్ SMS పేమెంట్ అలర్ట్</string>
     <string name="setup_sms_desc">యాప్ అలర్ట్ రానప్పుడు వచ్చే బ్యాంక్ పేమెంట్ SMS మాత్రమే మీ ఫోన్‌లోనే చదువుతుంది. వ్యక్తిగత మెసేజ్‌లు మరియు OTPలు విస్మరించబడతాయి, ఎప్పుడూ అప్‌లోడ్ చేయబడవు.</string>
     <string name="setup_background_title">బ్యాటరీ: పరిమితులు లేవు</string>
     <string name="setup_background_desc">బ్యాటరీ సెట్టింగ్స్‌లో \'No restrictions\' (ఎలాంటి నియంత్రణ లేదు) ఎంచుకోండి, స్క్రీన్ ఆఫ్ ఉన్నా వాయిస్ అలర్ట్లు ఆగవు.</string>
@@ -104,7 +104,7 @@
 
     <string name="home_perm_notif_access_title">పేమెంట్ అలర్ట్లు ఆఫ్‌లో ఉన్నాయి</string>
     <string name="home_perm_notif_access_desc">PhonePe, GPay, Paytm &amp; WhatsApp పేమెంట్లు వినడానికి అనుమతి ఆన్ చేయండి.</string>
-    <string name="home_perm_sms_title">బ్యాంక్ SMS బ్యాకప్ ఆఫ్‌లో ఉంది</string>
+    <string name="home_perm_sms_title">బ్యాంక్ SMS అలర్ట్ ఆఫ్‌లో ఉంది</string>
     <string name="home_perm_sms_desc">కొన్ని బ్యాంకులు కేవలం SMS మాత్రమే పంపుతాయి.</string>
     <string name="home_perm_battery_title">బ్యాక్‌గ్రౌండ్ పరిమితం చేయబడింది</string>
     <string name="home_perm_battery_desc">స్క్రీన్ లాక్ ఉన్నప్పుడు వాయిస్ ఆగిపోవచ్చు.</string>
@@ -259,14 +259,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_per_year">/ సంవత్సరం</string>
     <string name="pro_monthly_desc">సౌకర్యవంతమైన నెలవారీ ప్లాన్</string>
     <string name="pro_yearly_desc">కేవలం ₹42/నెల · 7 రోజులు ఉచితం</string>
-    <string name="pro_save_badge">58% ఆదా · ఉత్తమం</string>
+    <string name="pro_save_badge" formatted="false">58% ఆదా · ఉత్తమం</string>
     <string name="pro_trust_strip">✓ 7 రోజుల ఉచిత ట్రయల్ · ఎప్పుడైనా రద్దు చేయండి · UPI &amp; Google Play</string>
     <string name="pro_cta_trial">7 రోజుల ఉచిత ట్రయల్ ప్రారంభించండి</string>
     <string name="pro_cta_monthly">₹99/నెల సబ్‌స్క్రైబ్ చేయండి</string>
     <string name="pro_billing_note_yearly">ఆ తర్వాత ₹499/సంవత్సరం. Google Play లో ఎప్పుడైనా రద్దు చేసే వరకు ప్రతి సంవత్సరం ఆటో-రెన్యూ అవుతుంది. ఈరోజు ఛార్జీ లేదు.</string>
     <string name="pro_billing_note_monthly">₹99/నెల. Google Play లో ఎప్పుడైనా రద్దు చేసే వరకు ప్రతి నెల ఆటో-రెన్యూ అవుతుంది.</string>
     <string name="pro_status_active">PaySpeak Pro యాక్టివ్ ✓</string>
-    <string name="pro_status_pending_upi">మీ UPI యాప్‌లో AutoPay ఆమోదం కోసం వేచి ఉంది…</string>
+    <string name="pro_status_pending_upi">మీ UPI ఆటో-పే ఆమోదం కోసం వేచి ఉంది. UPI యాప్‌లో ఆమోదించగానే Pro స్వయంచాలకంగా యాక్టివ్ అవుతుంది.</string>
     <string name="pro_restore_success">PaySpeak Pro పునరుద్ధరించబడింది!</string>
     <string name="pro_restore_none">ఈ Google ఖాతాలో యాక్టివ్ ప్లాన్ కనుగొనబడలేదు.</string>
     <string name="pro_play_store_unavailable">Play Store లో విడుదలైన తర్వాత బిల్లింగ్ అందుబాటులోకి వస్తుంది.</string>
@@ -290,7 +290,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="faq_q5">తెలుగు లేదా ఇతర భాషల్లో వాడవచ్చా?</string>
     <string name="faq_a5">అవును! యాప్ మరియు వాయిస్ రెండూ 7 భారతీయ భాషల్లో అందుబాటులో ఉన్నాయి.</string>
     <string name="faq_q6">PaySpeak Pro ఎలా రద్దు చేయాలి?</string>
-    <string name="faq_a6">Google Play Store → Payments &amp; subscriptions లో ఎప్పుడైనా 1 ట్యాప్‌లో రద్దు చేసుకోవచ్చు.</string>
+    <string name="faq_a6">PaySpeak 1 చిన్న వీడియో ప్రకటనతో 100% ఉచితంగా పనిచేస్తుంది. ప్రకటనలు లేకుండా, స్పష్టమైన షాప్ వాయిస్ మరియు వార్షిక విశ్లేషణ కోసం Pro ఎంచుకోండి. Google Play → చెల్లింపులు &amp; సబ్‌స్క్రిప్షన్‌లు లో ఎప్పుడైనా 1 ట్యాప్‌లో రద్దు చేయండి.</string>
 
 
     <string name="time_just_now">ఇప్పుడే</string>
@@ -586,8 +586,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="voice_pack_sub_hd_mb">స్టూడియో HD వాయిస్ (~%1$d MB)</string>
     <string name="voice_pack_sub_male_mb">పురుష స్టూడియో HD వాయిస్ (~%1$d MB)</string>
     <!-- Multi-Currency, DND Override, Pro Lease, Backup, Legal & Trained Apps -->
-    <string name="voice_dnd_override_title">Do Not Disturb లో కూడా మాట్లాడు</string>
-    <string name="voice_dnd_override_desc">ఫోన్ Do Not Disturb మోడ్‌లో ఉన్నా అలారం శబ్దంతో పేమెంట్ ప్రకటన వినిపిస్తుంది</string>
+    <string name="voice_dnd_override_title">డు నాట్ డిస్టర్బ్ (DND) లో కూడా చెప్పండి</string>
+    <string name="voice_dnd_override_desc">ఫోన్ డు నాట్ డిస్టర్బ్ మోడ్‌లో ఉన్నప్పుడు కూడా అలారం వాల్యూమ్‌తో పేమెంట్ వాయిస్ వినిపిస్తుంది</string>
     <string name="pro_used_on_other_device_banner">Pro ప్రస్తుతం %1$s లో యాక్టివ్‌గా ఉంది. ఒక Pro సబ్‌స్క్రిప్షన్ ఒకేసారి ఒక ఫోన్‌లో మాత్రమే పనిచేస్తుంది.</string>
     <string name="pro_other_device_fallback">మరొక ఫోన్</string>
     <string name="pro_transfer_to_this_phone">ఈ ఫోన్‌లో Pro ఉపయోగించండి</string>
@@ -606,7 +606,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="supported_apps_report_missed_cta">పేమెంట్ మిస్ అయిందా? రిపోర్ట్ చేయండి</string>
     <string name="supported_apps_currencies_section">మద్దతు ఉన్న కరెన్సీలు (%1$d)</string>
     <string name="supported_apps_upi_section">శిక్షణ పొందిన UPI &amp; పేమెంట్ యాప్‌లు (%1$d)</string>
-    <string name="supported_apps_no_match">బ్యాంకు లేదా యాప్ దొరకలేదు. Activity ట్యాబ్ నుండి మిస్ అయిన పేమెంట్ రిపోర్ట్ చేయవచ్చు.</string>
+    <string name="supported_apps_no_match">ఏ బ్యాంక్ లేదా యాప్ కనుగొనబడలేదు. మీరు లావాదేవీలు ట్యాబ్ నుండి మిస్ అయిన పేమెంట్‌ను రిపోర్ట్ చేయవచ్చు.</string>
     <string name="settings_supported_apps_title">మద్దతు ఉన్న బ్యాంకులు &amp; UPI యాప్‌లు</string>
     <string name="settings_supported_apps_sub">50 బ్యాంకులు, 23 UPI యాప్‌లు &amp; 9 కరెన్సీలు · ఇతరవి మిస్ కావచ్చు</string>
     <string name="settings_shop_area_title">షాప్ నగరం &amp; పిన్‌కోడ్</string>
@@ -635,4 +635,12 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_trust_strip_no_trial">✓ వెంటనే యాక్టివేట్ · ఎప్పుడైనా 1 ట్యాప్‌లో రద్దు · UPI &amp; Google Play</string>
     <string name="pro_cta_yearly_no_trial">వార్షిక ప్లాన్ తీసుకోండి · %1$s/సంవత్సరం</string>
     <string name="pro_billing_note_yearly_no_trial">సంవత్సరానికి %1$s బిల్ అవుతుంది. Google Play లో రద్దు చేయకపోతే ఆటో-రెన్యూ అవుతుంది.</string>
+    <string name="pro_status_cancelled_active">PaySpeak Pro రద్దయింది (ఇంకా యాక్టివ్)</string>
+    <string name="pro_status_renewing_sub">Google Play లో ఆటో-రెన్యూ అవుతుంది · తేదీ చూడటానికి కింద ట్యాప్ చేయండి</string>
+    <string name="pro_status_cancelled_sub">ఆటో-రెన్యూ ఆఫ్‌లో ఉంది · ప్రస్తుత గడువు ముగిసే వరకు Pro పనిచేస్తుంది</string>
+    <string name="pro_manage_check_expiry_cta">Google Play లో గడువు / రెన్యూవల్ తేదీ చూడండి</string>
+    <string name="force_update_title">అప్‌డేట్ అవసరం</string>
+    <string name="force_update_body">పేమెంట్ అలర్ట్‌లు ఖచ్చితంగా పనిచేయడానికి PaySpeak కొత్త వెర్షన్ అవసరం. కొనసాగడానికి Google Play నుండి అప్‌డేట్ చేయండి.</string>
+    <string name="force_update_cta">ఇప్పుడే అప్‌డేట్ చేయండి</string>
+    <string name="force_update_exit">యాప్ మూసివేయండి</string>
 </resources>

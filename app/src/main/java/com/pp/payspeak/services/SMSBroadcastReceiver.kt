@@ -69,12 +69,14 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                     }
 
                     try {
+                        val tExtractStart = SystemClock.elapsedRealtime()
                         val outcome = extractionEngine.extractPaymentWithReason(
                             rawText = messageBody,
                             source = PaymentSource.SMS,
                             sourceIdentifier = sender
                         )
-                        val event = outcome.event
+                        val extractMs = (SystemClock.elapsedRealtime() - tExtractStart).coerceAtLeast(0L)
+                        val event = outcome.event?.copy(appName = PaymentApp.BANK_SMS)
                         if (event != null) {
                             DebugLogger.logExtractionResult(
                                 event.amount,
@@ -82,10 +84,12 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                 event.success,
                                 event.confidenceScore
                             )
+                            val tDedupStart = SystemClock.elapsedRealtime()
                             val decision = eventManager.processPaymentEventWithDecision(event, currentLang)
+                            val dedupMs = (SystemClock.elapsedRealtime() - tDedupStart).coerceAtLeast(0L)
                             val processed = decision.event
                             if (processed != null && decision.shouldSpeak) {
-                                val smsEvent = processed.copy(appName = PaymentApp.BANK_SMS)
+                                val smsEvent = processed
                                 val dedupRecordId = decision.dedupRecordId
                                 // Fire-and-forget zero-PII relay to any linked Shop Worker phones
                                 com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(appContext, smsEvent)
@@ -123,7 +127,9 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                         eventId = eventId,
                                         explicitUtrs = utrs,
                                         skipGrace = false,
-                                        dedupRecordId = dedupRecordId
+                                        dedupRecordId = dedupRecordId,
+                                        extractMs = extractMs,
+                                        dedupMs = dedupMs
                                     )
                                 }
                                 val totalElapsed = SystemClock.elapsedRealtime() - receiveStartMs

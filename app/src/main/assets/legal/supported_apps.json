@@ -4,7 +4,7 @@
   "title": "Trained Banks, UPI Apps & Currencies",
   "effectiveDate": "December 16, 2026",
   "webUrl": "https://payspeak.in/supported-apps",
-  "disclaimer": "PaySpeak's smart payment detector is trained on the 23 UPI & payment apps, 50 banks & credit card issuers, and 9 currencies listed below. Other apps, smaller regional banks, or newly changed bank message templates may fail to detect or announce automatically. If a genuine payment is missed, tap 'Missed Payment?' in the Activity tab to report it so we can add support in our next automatic update.",
+  "disclaimer": "PaySpeak's smart payment detector is trained on the 23 UPI & payment apps, 50 banks & credit card issuers, and 9 currencies listed below. Other apps, smaller regional banks, or newly changed bank message templates may fail to detect or announce automatically. If a genuine payment is missed, tap 'Missed Payment?' in the Transactions tab to report it so we can add support in our next automatic update.",
   "currencies": [
     { "code": "INR", "symbol": "₹", "name": "Indian Rupee" },
     { "code": "USD", "symbol": "$", "name": "US Dollar" },

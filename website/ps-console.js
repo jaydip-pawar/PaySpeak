@@ -26,6 +26,7 @@
   let lastOverview = null;
   let lastHealth = null;
   let lastManifest = null;
+  let lastRemoteConfig = null;
   let lastReports = [];
 
   const LANG_NAMES = {
@@ -187,11 +188,12 @@
       refreshBtn.textContent = "Loading…";
     }
     try {
-      const [ovRes, repRes, healthRes, manRes] = await Promise.all([
+      const [ovRes, repRes, healthRes, manRes, rcRes] = await Promise.all([
         fetch(`${API_BASE}/admin/analytics/overview?days=${selectedDays}`, { headers: authHeaders() }),
         fetch(`${API_BASE}/admin/reports`, { headers: authHeaders() }),
         fetch(`${API_BASE}/health`),
         fetch(`${API_BASE}/models/manifest.json`),
+        fetch(`${API_BASE}/models/remote_config.json`, { cache: "no-store" }),
       ]);
       if (ovRes.status === 401 || repRes.status === 401) {
         clearSession();
@@ -206,6 +208,7 @@
       lastReports = repRes.ok ? (await repRes.json()).reports || [] : [];
       lastHealth = healthRes.ok ? await healthRes.json() : null;
       lastManifest = manRes.ok ? await manRes.json() : null;
+      lastRemoteConfig = rcRes.ok ? await rcRes.json() : null;
       renderAll();
     } catch {
       showDashError("Network error while fetching Cloudflare telemetry.");
@@ -617,6 +620,23 @@
             .join("")
         : `<tr><td colspan="4" class="empty-state">No OTA artifacts found.</td></tr>`;
     }
+
+    const minInp = document.getElementById("rcMinVersion");
+    const recInp = document.getElementById("rcRecVersion");
+    const badge = document.getElementById("rcStatusBadge");
+    if (lastRemoteConfig) {
+      const minV = Number.parseInt(String(lastRemoteConfig.min_supported_version_code || 1), 10) || 1;
+      const recV = Number.parseInt(String(lastRemoteConfig.recommended_version_code || minV), 10) || minV;
+      if (minInp) minInp.value = String(minV);
+      if (recInp) recInp.value = String(recV);
+      if (badge) {
+        badge.textContent = `v${lastRemoteConfig.version || 1} · min=${minV}`;
+        badge.className = minV > 1 ? "tag warn" : "tag ok";
+      }
+    } else if (badge) {
+      badge.textContent = "Not loaded";
+      badge.className = "tag";
+    }
   }
 
   function renderReports() {
@@ -763,6 +783,60 @@
   });
 
   document.getElementById("btnRefresh")?.addEventListener("click", () => loadAllData());
+  document.getElementById("btnSaveRemoteConfig")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btnSaveRemoteConfig");
+    const fb = document.getElementById("rcFeedback");
+    const minVal = Number.parseInt(document.getElementById("rcMinVersion")?.value || "", 10);
+    const recVal = Number.parseInt(document.getElementById("rcRecVersion")?.value || "", 10);
+    if (!Number.isInteger(minVal) || minVal < 1 || !Number.isInteger(recVal) || recVal < minVal) {
+      if (fb) fb.textContent = "Please enter valid integer version codes (min >= 1 and recommended >= min).";
+      return;
+    }
+    const okConfirm = window.confirm(
+      `Confirm updating remote_config.json:\nmin_supported_version_code = ${minVal}\nrecommended_version_code = ${recVal}\n\nMake sure versionCode ${minVal} is already 100% live on Google Play before enforcing a force update.`
+    );
+    if (!okConfirm) return;
+    btn.disabled = true;
+    if (fb) fb.textContent = "Fetching latest remote_config.json before merging…";
+    try {
+      const freshRes = await fetch(`${API_BASE}/models/remote_config.json`, { cache: "no-store" });
+      if (!freshRes.ok && freshRes.status !== 404) {
+        if (fb) fb.textContent = `Aborted: could not read current remote_config.json (HTTP ${freshRes.status}).`;
+        return;
+      }
+      const baseCfg = freshRes.ok
+        ? await freshRes.json()
+        : {
+            version: 1,
+            feature_flags: { worker_mode_enabled: true, onnx_ner_enabled: true, auto_telemetry_enabled: true, rewarded_ads_enabled: true },
+            parser_hotfix: { extra_blocked_packages: [], extra_allowed_packages: [], extra_non_payment_veto_phrases: [] },
+            announcement_banner: { id: "", title: "", message: "", action_url: "" },
+          };
+      const merged = {
+        ...baseCfg,
+        version: (Number.parseInt(String(baseCfg.version || 1), 10) || 1) + 1,
+        updated_at: new Date().toISOString(),
+        min_supported_version_code: minVal,
+        recommended_version_code: recVal,
+      };
+      const putRes = await fetch(`${API_BASE}/admin/ota/remote_config.json`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(merged, null, 2),
+      });
+      if (!putRes.ok) {
+        if (fb) fb.textContent = `Save failed (HTTP ${putRes.status}). Please re-authenticate and retry.`;
+        return;
+      }
+      lastRemoteConfig = merged;
+      renderOtaAndLeases();
+      if (fb) fb.textContent = `Saved! remote_config.json v${merged.version} live (min_supported_version_code=${minVal}).`;
+    } catch {
+      if (fb) fb.textContent = "Network error while saving remote_config.json.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
   document.getElementById("userSearch")?.addEventListener("input", () => renderUsersTable());
   document.getElementById("userTierFilter")?.addEventListener("change", () => renderUsersTable());
   document.getElementById("userSort")?.addEventListener("change", () => renderUsersTable());

@@ -99,6 +99,23 @@ class VoiceFragment : Fragment() {
         setupSoundStylePicker()
         setupVoiceControls(view)
         announcer.preloadVoice(savedLang.code, activePackIdFlow.value)
+        announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(savedLang), savedLang.code)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest {
+                if (!isAdded) return@collectLatest
+                val lang = prefs.getLanguage()
+                val proNow = FeatureFlags.hasProAccess(prefs)
+                val resolvedPack = ModelCatalog.resolveVoicePack(lang.code, prefs.getVoicePackId(lang.code), proNow)
+                activeLanguageFlow.value = lang
+                if (resolvedPack != null) {
+                    activePackIdFlow.value = resolvedPack.id
+                }
+                renderVoicePersonas(lang, activePackIdFlow.value)
+                setupSoundStylePicker()
+                updatePreviewText()
+            }
+        }
 
         view.findViewById<LinearLayout>(R.id.llVoiceRoot).staggerVisibleChildren(stepDelayMs = 45L)
     }
@@ -177,21 +194,36 @@ class VoiceFragment : Fragment() {
                     val artifact = ModelCatalog.findById(packId)
                         ?: ModelCatalog.voicePackForLanguage(lang.code)
                     announcer.preloadVoice(lang.code, artifact?.id)
+                    announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(lang), lang.code)
+                    val localizedActiveLabel = localizedActiveVoiceTitle(lang, artifact)
                     if (artifact != null && artifact.bundledAssetDir == null) {
                         downloadManager.stateFlowFor(artifact.id).collectLatest { st ->
                             tvActiveLanguage.text = when (st) {
                                 is ModelInstallState.Downloading ->
                                     getString(R.string.voice_downloading_inline, lang.displayName)
-                                else -> artifact.displayName
+                                else -> localizedActiveLabel
                             }
                             updatePreviewText()
                         }
                     } else {
-                        tvActiveLanguage.text = artifact?.displayName ?: lang.displayName
+                        tvActiveLanguage.text = localizedActiveLabel
                         updatePreviewText()
                     }
                 }
         }
+    }
+
+    private fun localizedActiveVoiceTitle(
+        lang: Language,
+        artifact: com.pp.payspeak.core.models.ModelArtifact?
+    ): String {
+        if (artifact == null) return lang.displayName
+        val variant = when {
+            artifact.id == ModelCatalog.VOICE_EN_INDIAN_ID -> getString(R.string.voice_pack_variant_indian_en)
+            artifact.id.endsWith("_male_v1") -> getString(R.string.voice_pack_variant_male_hd)
+            else -> null
+        }
+        return if (variant != null) "${lang.displayName} · $variant" else lang.displayName
     }
 
     private fun setupAnnounceModePills() {

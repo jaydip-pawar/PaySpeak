@@ -109,10 +109,12 @@ class ActivityFragment : Fragment() {
             TypeFilter.SENT to view.findViewById(R.id.pillFilterSent)
         )
 
+        val prefs = com.pp.payspeak.utils.PreferenceManager(ctx)
         adapter = PaymentHistoryAdapter(
             bankSmsLabel = getString(R.string.payment_bank_sms),
             bankTransferLabel = getString(R.string.payment_bank_transfer),
             timeLabels = AppLocaleHelper.relativeTimeLabels(ctx),
+            appLanguage = AppLocaleHelper.resolveAppLanguage(ctx, prefs),
             onRowClick = { payment, appLabel ->
                 TransactionDetailBottomSheet.show(ctx, viewLifecycleOwner.lifecycleScope, payment, appLabel)
             },
@@ -130,7 +132,6 @@ class ActivityFragment : Fragment() {
             }
         }
 
-        val prefs = com.pp.payspeak.utils.PreferenceManager(ctx)
         if (!com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs)) {
             selectedPeriod = AnalyticsPeriod.TODAY
         }
@@ -195,6 +196,18 @@ class ActivityFragment : Fragment() {
             dao.observeAllPayments().collectLatest { list ->
                 allPayments = list
                 renderPeriod(animateCharts = true)
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest { ent ->
+                if (!isAdded) return@collectLatest
+                val hasPro = com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) || ent.isPro
+                if (!hasPro && (selectedPeriod == AnalyticsPeriod.MONTH || selectedPeriod == AnalyticsPeriod.YEAR)) {
+                    selectedPeriod = AnalyticsPeriod.TODAY
+                    periodOffset = 0
+                }
+                updatePeriodTabStyles()
+                renderPeriod(animateCharts = false)
             }
         }
     }
