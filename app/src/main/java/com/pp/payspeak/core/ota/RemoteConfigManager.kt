@@ -10,6 +10,8 @@ data class RemoteConfigData(
     val version: Int = 1,
     val minSupportedVersionCode: Int = 1,
     val recommendedVersionCode: Int = 1,
+    val optionalUpdateAutoPrompt: Boolean = true,
+    val optionalUpdateCooldownHours: Int = 24,
     val workerModeEnabled: Boolean = true,
     val onnxNerEnabled: Boolean = true,
     val autoTelemetryEnabled: Boolean = true,
@@ -41,6 +43,10 @@ object RemoteConfigParser {
             val minSupported = ((root["min_supported_version_code"] as? Number)?.toInt() ?: 1).coerceAtLeast(1)
             val recommended = ((root["recommended_version_code"] as? Number)?.toInt() ?: minSupported)
                 .coerceAtLeast(minSupported)
+            val optionalAutoPrompt = (root["optional_update_auto_prompt"] as? Boolean) ?: true
+            val optionalCooldownHours = ((root["optional_update_cooldown_hours"] as? Number)?.toInt()
+                ?: AppUpdatePolicy.DEFAULT_OPTIONAL_COOLDOWN_HOURS)
+                .coerceIn(0, AppUpdatePolicy.MAX_OPTIONAL_COOLDOWN_HOURS)
 
             val flags = root["feature_flags"] as? Map<String, Any?> ?: emptyMap()
             val hotfix = root["parser_hotfix"] as? Map<String, Any?> ?: emptyMap()
@@ -64,6 +70,8 @@ object RemoteConfigParser {
                 version = version,
                 minSupportedVersionCode = minSupported,
                 recommendedVersionCode = recommended,
+                optionalUpdateAutoPrompt = optionalAutoPrompt,
+                optionalUpdateCooldownHours = optionalCooldownHours,
                 workerModeEnabled = (flags["worker_mode_enabled"] as? Boolean) ?: true,
                 onnxNerEnabled = (flags["onnx_ner_enabled"] as? Boolean) ?: true,
                 autoTelemetryEnabled = (flags["auto_telemetry_enabled"] as? Boolean) ?: true,

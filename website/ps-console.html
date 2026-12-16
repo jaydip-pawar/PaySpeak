@@ -371,24 +371,44 @@
         <div class="rep-card" style="margin-bottom:20px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
             <div>
-              <h3 style="font-size:15px;margin:0;">Force Update Policy (<code>remote_config.json</code>)</h3>
+              <h3 style="font-size:15px;margin:0;">App Update Mode Control (<code>remote_config.json</code>)</h3>
               <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
-                Control mandatory Google Play <b>IMMEDIATE</b> updates remotely. Any Play Store install with <code>versionCode &lt; min_supported_version_code</code> will show a non-dismissible update gate once Google Play has the newer version live.
+                Switch remotely between <b>Forced Update (Major / Blocking IMMEDIATE)</b> and <b>Normal Update (Optional FLEXIBLE or Silent)</b> without publishing a new build.
               </div>
             </div>
             <span class="tag warn" id="rcStatusBadge">Loading…</span>
           </div>
-          <div class="rep-actions" style="margin-top:10px;">
-            <label style="font-size:12.5px;font-weight:700;">Min Supported Version Code:
-              <input id="rcMinVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;margin-left:6px;" />
+
+          <div class="rep-actions" style="margin-top:10px;margin-bottom:10px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Mode Presets:</span>
+            <button id="btnPresetNormalGentle" class="btn btn-sm" type="button" style="background:var(--green-soft);color:var(--green);border:1px solid transparent;">Normal (Gentle Prompt)</button>
+            <button id="btnPresetNormalSilent" class="btn btn-sm" type="button" style="background:var(--card);color:var(--text);border:1px solid var(--border);">Normal (Silent / User's Wish)</button>
+            <button id="btnPresetForceMajor" class="btn btn-sm" type="button" style="background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid transparent;">Force Update (Major)</button>
+          </div>
+
+          <div class="rep-actions" style="margin-top:8px;gap:12px;">
+            <label style="font-size:12.5px;font-weight:700;">Force Below (Min Version Code):
+              <input id="rcMinVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
             </label>
             <label style="font-size:12.5px;font-weight:700;">Recommended Version Code:
-              <input id="rcRecVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;margin-left:6px;" />
+              <input id="rcRecVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
             </label>
-            <button id="btnSaveRemoteConfig" class="btn btn-primary btn-sm" type="button">Save Force Update Policy</button>
+            <label style="font-size:12.5px;font-weight:700;">Normal Update Prompt:
+              <select id="rcOptionalAutoPrompt" class="ops-select" style="width:auto;min-width:210px;margin-left:6px;">
+                <option value="true">Gentle dismissible popup (FLEXIBLE)</option>
+                <option value="false">Silent (Play Store / Settings only)</option>
+              </select>
+            </label>
+            <label style="font-size:12.5px;font-weight:700;">Dismiss Snooze (Hours):
+              <input id="rcOptionalCooldownHours" class="ops-input" type="number" min="0" max="720" step="1" value="24" style="width:86px;min-width:86px;margin-left:6px;" />
+            </label>
+            <button id="btnSaveRemoteConfig" class="btn btn-primary btn-sm" type="button">Save Update Policy</button>
           </div>
-          <div id="rcFeedback" style="font-size:12px;color:var(--muted);margin-top:8px;">
-            ⚠️ Rollout safety: Only raise <b>Min Supported Version Code</b> AFTER the newer version is 100% live on Google Play.
+
+          <div id="rcPolicyPreview" class="rep-pre" style="margin-top:10px;margin-bottom:8px;font-family:inherit;line-height:1.55;">Loading policy preview…</div>
+
+          <div id="rcFeedback" style="font-size:12px;color:var(--muted);margin-top:4px;">
+            ⚠️ Rollout safety: Only raise <b>Min Version Code</b> AFTER the target version is 100% live on Google Play. Settings → App Updates always lets users update manually regardless of snooze or silent mode.
           </div>
         </div>
         <h3 style="font-size:15px;margin-bottom:10px;">Active Pro Single-Device Leases (Last 30d)</h3>

@@ -65,6 +65,7 @@ class MainActivity : AppCompatActivity() {
     var suppressNextGreetingOnResume: Boolean = false
     private var notificationPromptedThisLaunch: Boolean = false
     private var postNotifPromptStartMs: Long = 0L
+    private var updateReadySnackbar: Snackbar? = null
 
     private val appUpdateLauncher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest> =
         registerForActivityResult(
@@ -84,13 +85,16 @@ class MainActivity : AppCompatActivity() {
 
         override fun onFlexibleReadyToRestart() {
             if (isFinishing || isDestroyed) return
+            if (updateReadySnackbar?.isShownOrQueued == true) return
             val rootView = findViewById<View>(R.id.main) ?: return
-            Snackbar.make(rootView, R.string.update_ready_restart_msg, Snackbar.LENGTH_INDEFINITE).apply {
+            updateReadySnackbar = Snackbar.make(rootView, R.string.update_ready_restart_msg, Snackbar.LENGTH_INDEFINITE).apply {
                 if (::bottomNav.isInitialized) setAnchorView(bottomNav)
                 setAction(R.string.update_restart_cta) {
+                    updateReadySnackbar = null
                     appUpdateEngine.completeFlexibleUpdate()
                 }
-            }.show()
+                show()
+            }
         }
 
         override fun onError(userInitiated: Boolean) {
@@ -376,6 +380,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        runCatching { updateReadySnackbar?.dismiss() }
+        updateReadySnackbar = null
         if (::appUpdateEngine.isInitialized) {
             appUpdateEngine.cleanup()
         }

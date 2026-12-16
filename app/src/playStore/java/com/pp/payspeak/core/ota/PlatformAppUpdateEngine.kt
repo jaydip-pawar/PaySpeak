@@ -37,17 +37,27 @@ private const val TAG = "PlayStoreUpdateEngine"
 private const val COLD_REMOTE_CONFIG_TIMEOUT_MS = 2_500
 
 /**
- * Official Google Play In-App Updates engine (`playStore` flavor only).
+ * Official Google Play In-App Updates dual-mode engine (`playStore` flavor only).
  *
- * - Refreshes Cloudflare `remote_config.json` (<= 2.5s socket timeout) BEFORE evaluating
- *   `min_supported_version_code` on cold launch so mandatory updates enforce immediately on launch #1.
- * - Persists `last_started_update_type` so `DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS` in `onResume()`
- *   never hijacks an optional FLEXIBLE download into a blocking IMMEDIATE screen (`expo/exact#638`).
- * - Never downgrades `mandatory == true` to cancellable `FLEXIBLE`: if the user cancels/fails
- *   IMMEDIATE (or Play disallows IMMEDIATE) while Play explicitly reports `UPDATE_AVAILABLE`, shows
- *   a non-dismissible blocking "Update Required" dialog with Play Store fallback (`split-trip#1988`).
- * - Strictly fails OPEN on `BuildConfig.DEBUG`, sideload (`ERROR_APP_NOT_OWNED`), transient Play
- *   errors, or `UPDATE_NOT_AVAILABLE` so Play rollout propagation lag can never lock out users!
+ * Supports BOTH update modes cleanly:
+ * 1. **Forced Update (Major / Blocking — `AppUpdateType.IMMEDIATE`):**
+ *    Triggered when `BuildConfig.VERSION_CODE < min_supported_version_code` (or Play `updatePriority >= 4`).
+ *    Non-dismissible full-screen update flow + blocking dialog fallback when Play confirms `UPDATE_AVAILABLE`.
+ *    Immediately overrides any prior optional snooze or silent mode.
+ * 2. **Normal Update (Optional / User's Wish — `AppUpdateType.FLEXIBLE`):**
+ *    Triggered when `BuildConfig.VERSION_CODE >= min_supported_version_code`:
+ *    - Gentle dismissible prompt (`optional_update_auto_prompt = true`) with per-version cooldown snooze
+ *      (`optional_update_cooldown_hours`, default 24h) whenever the user taps "No thanks" (`RESULT_CANCELED`).
+ *    - Silent / Manual-Only mode (`optional_update_auto_prompt = false` and `curVer >= recommendedVersionCode`):
+ *      zero cold-start popup; users update whenever they wish via Google Play or Settings -> App Updates.
+ *    - Manual Settings -> App Updates (`userInitiated = true`) ALWAYS bypasses snooze & silent mode.
+ *
+ * Safety invariants:
+ * - Persists `last_started_update_type` & `last_offered_ver` so `DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS`
+ *   in `onResume()` never hijacks a `FLEXIBLE` download into `IMMEDIATE` (`expo/exact#638`) and Activity
+ *   recreation mid-flow never loses attribution.
+ * - Strictly fails OPEN on `BuildConfig.DEBUG`, sideload (`ERROR_APP_NOT_OWNED`), transient Play errors,
+ *   or `UPDATE_NOT_AVAILABLE` so Play rollout propagation lag can never lock out users.
  */
 class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
 
@@ -62,11 +72,40 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
     private var listenerRegistered = false
     private var activeFlowMandatory = false
     private var activeFlowUserInitiated = false
+    private var activeFlowAvailableVersionCode = 0
     private var blockingDialog: AlertDialog? = null
 
     private val installStateListener = InstallStateUpdatedListener { state ->
-        if (state.installStatus() == InstallStatus.DOWNLOADED) {
-            activeCallbacks?.onFlexibleReadyToRestart()
+        when (state.installStatus()) {
+            InstallStatus.DOWNLOADED -> {
+                activeCallbacks?.onFlexibleReadyToRestart()
+            }
+            InstallStatus.INSTALLED -> {
+                prefs.clearOptionalUpdateSnooze()
+                prefs.setLastStartedUpdateType("")
+                unregisterFlexibleListener()
+            }
+            InstallStatus.CANCELED, InstallStatus.FAILED -> {
+                val rc = RemoteConfigManager.current()
+                DebugLogger.logOtaUpdate(
+                    minRemote = rc.minSupportedVersionCode,
+                    recRemote = rc.recommendedVersionCode,
+                    curVer = BuildConfig.VERSION_CODE,
+                    availVer = activeFlowAvailableVersionCode.takeIf { it > 0 } ?: prefs.getLastOfferedUpdateVersionCode(),
+                    playAvail = UpdateAvailability.UPDATE_AVAILABLE,
+                    mode = "OPTIONAL",
+                    mandatory = false,
+                    autoPrompt = rc.optionalUpdateAutoPrompt,
+                    cooldownHrs = rc.optionalUpdateCooldownHours,
+                    snoozed = false,
+                    userInit = activeFlowUserInitiated,
+                    type = "FLEXIBLE",
+                    result = if (state.installStatus() == InstallStatus.CANCELED) "CANCELED" else "FAILED"
+                )
+                prefs.setLastStartedUpdateType("")
+                unregisterFlexibleListener()
+            }
+            else -> Unit
         }
     }
 
@@ -83,9 +122,15 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             return
         }
 
+        // Clear stale snooze once the installed version has caught up to or passed the snoozed version.
+        val prevSnoozedVer = prefs.getSnoozedUpdateVersionCode()
+        if (prevSnoozedVer in 1..BuildConfig.VERSION_CODE) {
+            prefs.clearOptionalUpdateSnooze()
+        }
+
         checkJob = scope.launch {
             // Sync remote_config with bounded socket timeout off main thread BEFORE evaluating
-            // minSupportedVersionCode so cold starts enforce mandatory updates on launch #1.
+            // min_supported_version_code / optional policy so cold launches enforce immediately.
             withContext(Dispatchers.IO) {
                 RemoteConfigManager.ensureLoaded(appContext)
                 val timeout = if (userInitiated) 5_000 else COLD_REMOTE_CONFIG_TIMEOUT_MS
@@ -104,11 +149,14 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         userInitiated: Boolean,
         callbacks: AppUpdateCallbacks
     ) {
-        val minRemote = RemoteConfigManager.current().minSupportedVersionCode
+        val rc = RemoteConfigManager.current()
+        val minRemote = rc.minSupportedVersionCode
+        val recRemote = rc.recommendedVersionCode
         appUpdateManager.appUpdateInfo
             .addOnSuccessListener { info ->
                 if (!canShowUi(activity)) return@addOnSuccessListener
                 val avail = info.updateAvailability()
+                val availVer = info.availableVersionCode()
 
                 if (info.installStatus() == InstallStatus.DOWNLOADED) {
                     callbacks.onFlexibleReadyToRestart()
@@ -121,111 +169,182 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                     return@addOnSuccessListener
                 }
 
-                val mandatory = AppUpdatePolicy.isPlayUpdateMandatory(
+                val decision = AppUpdatePolicy.evaluatePlayUpdate(
+                    playUpdateAvailable = (avail == UpdateAvailability.UPDATE_AVAILABLE),
                     currentVersionCode = BuildConfig.VERSION_CODE,
+                    availableVersionCode = availVer,
                     minRemoteSupportedVersionCode = minRemote,
-                    playUpdatePriority = info.updatePriority()
+                    recommendedVersionCode = recRemote,
+                    optionalAutoPrompt = rc.optionalUpdateAutoPrompt,
+                    playUpdatePriority = info.updatePriority(),
+                    userInitiated = userInitiated,
+                    snoozedVersionCode = prefs.getSnoozedUpdateVersionCode(),
+                    snoozedUntilMs = prefs.getSnoozedUpdateUntilMs(),
+                    nowMs = System.currentTimeMillis()
                 )
 
-                // Rollout-safety fail-open gate: if Play does NOT explicitly report UPDATE_AVAILABLE,
-                // never show a blocking dialog (protects against Play rollout lag & non-Play builds).
-                if (avail != UpdateAvailability.UPDATE_AVAILABLE) {
-                    DebugLogger.logOtaUpdate(
-                        minRemote = minRemote,
-                        curVer = BuildConfig.VERSION_CODE,
-                        playAvail = avail,
-                        mandatory = mandatory,
-                        type = "NONE",
-                        result = "NONE"
-                    )
-                    callbacks.onUpToDate(userInitiated)
-                    return@addOnSuccessListener
-                }
-
-                if (mandatory) {
-                    activeFlowMandatory = true
-                    activeFlowUserInitiated = userInitiated
-                    if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) && launcher != null) {
-                        prefs.setLastStartedUpdateType("IMMEDIATE")
-                        val started = runCatching {
-                            appUpdateManager.startUpdateFlowForResult(
-                                info,
-                                launcher,
-                                AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-                            )
-                        }.onFailure { err ->
-                            DebugLogger.logError(TAG, "Failed to launch IMMEDIATE Play In-App Update", err)
-                        }.getOrDefault(false)
-
+                when (decision.action) {
+                    PlayUpdateAction.UP_TO_DATE -> {
+                        activeFlowMandatory = false
+                        dismissBlockingDialog()
                         DebugLogger.logOtaUpdate(
                             minRemote = minRemote,
+                            recRemote = recRemote,
                             curVer = BuildConfig.VERSION_CODE,
+                            availVer = availVer,
                             playAvail = avail,
-                            mandatory = true,
-                            type = "IMMEDIATE",
-                            result = if (started) "OK" else "FAILED"
+                            mode = decision.mode,
+                            mandatory = decision.mandatory,
+                            autoPrompt = rc.optionalUpdateAutoPrompt,
+                            cooldownHrs = rc.optionalUpdateCooldownHours,
+                            snoozed = false,
+                            userInit = userInitiated,
+                            type = "NONE",
+                            result = "NONE"
                         )
-                        if (!started) {
+                        callbacks.onUpToDate(userInitiated)
+                        return@addOnSuccessListener
+                    }
+
+                    PlayUpdateAction.SUPPRESSED_AUTO_PROMPT,
+                    PlayUpdateAction.SUPPRESSED_SNOOZED -> {
+                        activeFlowMandatory = false
+                        dismissBlockingDialog()
+                        DebugLogger.logOtaUpdate(
+                            minRemote = minRemote,
+                            recRemote = recRemote,
+                            curVer = BuildConfig.VERSION_CODE,
+                            availVer = availVer,
+                            playAvail = avail,
+                            mode = decision.mode,
+                            mandatory = false,
+                            autoPrompt = rc.optionalUpdateAutoPrompt,
+                            cooldownHrs = rc.optionalUpdateCooldownHours,
+                            snoozed = decision.snoozed,
+                            userInit = userInitiated,
+                            type = "NONE",
+                            result = "DEFERRED"
+                        )
+                        return@addOnSuccessListener
+                    }
+
+                    PlayUpdateAction.FORCED_IMMEDIATE -> {
+                        activeFlowMandatory = true
+                        activeFlowUserInitiated = userInitiated
+                        activeFlowAvailableVersionCode = availVer
+                        prefs.setLastOfferedUpdateVersionCode(availVer)
+                        if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) && launcher != null) {
+                            prefs.setLastStartedUpdateType("IMMEDIATE")
+                            val started = runCatching {
+                                appUpdateManager.startUpdateFlowForResult(
+                                    info,
+                                    launcher,
+                                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                                )
+                            }.onFailure { err ->
+                                DebugLogger.logError(TAG, "Failed to launch IMMEDIATE Play In-App Update", err)
+                            }.getOrDefault(false)
+
+                            DebugLogger.logOtaUpdate(
+                                minRemote = minRemote,
+                                recRemote = recRemote,
+                                curVer = BuildConfig.VERSION_CODE,
+                                availVer = availVer,
+                                playAvail = avail,
+                                mode = "FORCED",
+                                mandatory = true,
+                                autoPrompt = rc.optionalUpdateAutoPrompt,
+                                cooldownHrs = rc.optionalUpdateCooldownHours,
+                                snoozed = false,
+                                userInit = userInitiated,
+                                type = "IMMEDIATE",
+                                result = if (started) "OK" else "FAILED"
+                            )
+                            if (!started) {
+                                showMandatoryBlockingDialog(
+                                    activity = activity,
+                                    launcher = launcher,
+                                    callbacks = callbacks,
+                                    rc = rc,
+                                    availVer = availVer,
+                                    playAvail = avail,
+                                    userInitiated = userInitiated,
+                                    fallbackToStore = true
+                                )
+                            }
+                        } else {
+                            // Never downgrade a mandatory update to cancellable FLEXIBLE!
                             showMandatoryBlockingDialog(
                                 activity = activity,
                                 launcher = launcher,
                                 callbacks = callbacks,
-                                minRemote = minRemote,
+                                rc = rc,
+                                availVer = availVer,
                                 playAvail = avail,
+                                userInitiated = userInitiated,
                                 fallbackToStore = true
                             )
                         }
-                    } else {
-                        // Never downgrade a mandatory update to cancellable FLEXIBLE!
-                        showMandatoryBlockingDialog(
-                            activity = activity,
-                            launcher = launcher,
-                            callbacks = callbacks,
-                            minRemote = minRemote,
-                            playAvail = avail,
-                            fallbackToStore = true
-                        )
+                        return@addOnSuccessListener
                     }
-                    return@addOnSuccessListener
-                }
 
-                if (!info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) || launcher == null) {
-                    DebugLogger.logOtaUpdate(
-                        minRemote = minRemote,
-                        curVer = BuildConfig.VERSION_CODE,
-                        playAvail = avail,
-                        mandatory = false,
-                        type = "NONE",
-                        result = "NONE"
-                    )
-                    callbacks.onUpToDate(userInitiated)
-                    return@addOnSuccessListener
-                }
+                    PlayUpdateAction.OPTIONAL_FLEXIBLE -> {
+                        if (!info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) || launcher == null) {
+                            DebugLogger.logOtaUpdate(
+                                minRemote = minRemote,
+                                recRemote = recRemote,
+                                curVer = BuildConfig.VERSION_CODE,
+                                availVer = availVer,
+                                playAvail = avail,
+                                mode = "NONE",
+                                mandatory = false,
+                                autoPrompt = rc.optionalUpdateAutoPrompt,
+                                cooldownHrs = rc.optionalUpdateCooldownHours,
+                                snoozed = false,
+                                userInit = userInitiated,
+                                type = "NONE",
+                                result = "NONE"
+                            )
+                            callbacks.onUpToDate(userInitiated)
+                            return@addOnSuccessListener
+                        }
 
-                ensureFlexibleListenerRegistered()
-                activeFlowMandatory = false
-                activeFlowUserInitiated = userInitiated
-                prefs.setLastStartedUpdateType("FLEXIBLE")
-                val started = runCatching {
-                    appUpdateManager.startUpdateFlowForResult(
-                        info,
-                        launcher,
-                        AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
-                    )
-                }.onFailure { err ->
-                    DebugLogger.logError(TAG, "Failed to launch FLEXIBLE Play In-App Update", err)
-                }.getOrDefault(false)
+                        ensureFlexibleListenerRegistered()
+                        activeFlowMandatory = false
+                        activeFlowUserInitiated = userInitiated
+                        activeFlowAvailableVersionCode = availVer
+                        prefs.setLastStartedUpdateType("FLEXIBLE")
+                        prefs.setLastOfferedUpdateVersionCode(availVer)
+                        val started = runCatching {
+                            appUpdateManager.startUpdateFlowForResult(
+                                info,
+                                launcher,
+                                AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                            )
+                        }.onFailure { err ->
+                            DebugLogger.logError(TAG, "Failed to launch FLEXIBLE Play In-App Update", err)
+                        }.getOrDefault(false)
 
-                DebugLogger.logOtaUpdate(
-                    minRemote = minRemote,
-                    curVer = BuildConfig.VERSION_CODE,
-                    playAvail = avail,
-                    mandatory = false,
-                    type = "FLEXIBLE",
-                    result = if (started) "OK" else "FAILED"
-                )
-                if (!started) {
-                    callbacks.onError(userInitiated)
+                        DebugLogger.logOtaUpdate(
+                            minRemote = minRemote,
+                            recRemote = recRemote,
+                            curVer = BuildConfig.VERSION_CODE,
+                            availVer = availVer,
+                            playAvail = avail,
+                            mode = "OPTIONAL",
+                            mandatory = false,
+                            autoPrompt = rc.optionalUpdateAutoPrompt,
+                            cooldownHrs = rc.optionalUpdateCooldownHours,
+                            snoozed = false,
+                            userInit = userInitiated,
+                            type = "FLEXIBLE",
+                            result = if (started) "OK" else "FAILED"
+                        )
+                        if (!started) {
+                            unregisterFlexibleListener()
+                            callbacks.onError(userInitiated)
+                        }
+                    }
                 }
             }
             .addOnFailureListener { err ->
@@ -233,6 +352,7 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 val isNonPlayInstall = BuildConfig.DEBUG ||
                     errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED ||
                     errorCode == InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND
+                val mandatory = BuildConfig.VERSION_CODE < minRemote
                 DebugLogger.logParserDecision(
                     TAG,
                     accepted = false,
@@ -240,9 +360,16 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 )
                 DebugLogger.logOtaUpdate(
                     minRemote = minRemote,
+                    recRemote = recRemote,
                     curVer = BuildConfig.VERSION_CODE,
+                    availVer = 0,
                     playAvail = UpdateAvailability.UNKNOWN,
-                    mandatory = BuildConfig.VERSION_CODE < minRemote,
+                    mode = if (mandatory) "FORCED" else "NONE",
+                    mandatory = mandatory,
+                    autoPrompt = rc.optionalUpdateAutoPrompt,
+                    cooldownHrs = rc.optionalUpdateCooldownHours,
+                    snoozed = false,
+                    userInit = userInitiated,
                     type = "NONE",
                     result = "FAILED"
                 )
@@ -262,35 +389,83 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         launcher: ActivityResultLauncher<IntentSenderRequest>?,
         callbacks: AppUpdateCallbacks
     ) {
-        val minRemote = RemoteConfigManager.current().minSupportedVersionCode
+        val rc = RemoteConfigManager.current()
+        val minRemote = rc.minSupportedVersionCode
+        val recRemote = rc.recommendedVersionCode
+        val wasMandatory = activeFlowMandatory ||
+            prefs.getLastStartedUpdateType() == "IMMEDIATE" ||
+            AppUpdatePolicy.isPlayUpdateMandatory(BuildConfig.VERSION_CODE, minRemote, 0)
+        val offeredVer = activeFlowAvailableVersionCode.takeIf { it > 0 }
+            ?: prefs.getLastOfferedUpdateVersionCode()
+
         if (resultCode == Activity.RESULT_OK) {
             dismissBlockingDialog()
+            prefs.clearOptionalUpdateSnooze()
+            if (wasMandatory) {
+                activeFlowMandatory = false
+                prefs.setLastStartedUpdateType("")
+            }
             DebugLogger.logOtaUpdate(
                 minRemote = minRemote,
+                recRemote = recRemote,
                 curVer = BuildConfig.VERSION_CODE,
+                availVer = offeredVer,
                 playAvail = UpdateAvailability.UPDATE_AVAILABLE,
-                mandatory = activeFlowMandatory,
-                type = if (activeFlowMandatory) "IMMEDIATE" else "FLEXIBLE",
+                mode = if (wasMandatory) "FORCED" else "OPTIONAL",
+                mandatory = wasMandatory,
+                autoPrompt = rc.optionalUpdateAutoPrompt,
+                cooldownHrs = rc.optionalUpdateCooldownHours,
+                snoozed = false,
+                userInit = activeFlowUserInitiated,
+                type = if (wasMandatory) "IMMEDIATE" else "FLEXIBLE",
                 result = "OK"
             )
             return
         }
-        val resultTag = if (resultCode == Activity.RESULT_CANCELED) "CANCELED" else "FAILED"
+
+        val isCanceled = (resultCode == Activity.RESULT_CANCELED)
+        val resultTag = if (isCanceled) "CANCELED" else "FAILED"
+        var recordedSnooze = false
+
+        if (!wasMandatory && isCanceled) {
+            val nowMs = System.currentTimeMillis()
+            val snoozeUntil = AppUpdatePolicy.computeSnoozeUntilMs(nowMs, rc.optionalUpdateCooldownHours)
+            if (offeredVer > BuildConfig.VERSION_CODE && snoozeUntil > nowMs) {
+                prefs.recordOptionalUpdateSnooze(offeredVer, snoozeUntil)
+                recordedSnooze = true
+            }
+            prefs.setLastStartedUpdateType("")
+            unregisterFlexibleListener()
+        } else if (!wasMandatory) {
+            prefs.setLastStartedUpdateType("")
+            unregisterFlexibleListener()
+        }
+
         DebugLogger.logOtaUpdate(
             minRemote = minRemote,
+            recRemote = recRemote,
             curVer = BuildConfig.VERSION_CODE,
+            availVer = offeredVer,
             playAvail = UpdateAvailability.UPDATE_AVAILABLE,
-            mandatory = activeFlowMandatory,
-            type = if (activeFlowMandatory) "IMMEDIATE" else "FLEXIBLE",
+            mode = if (wasMandatory) "FORCED" else if (recordedSnooze) "SNOOZED" else "OPTIONAL",
+            mandatory = wasMandatory,
+            autoPrompt = rc.optionalUpdateAutoPrompt,
+            cooldownHrs = rc.optionalUpdateCooldownHours,
+            snoozed = recordedSnooze,
+            userInit = activeFlowUserInitiated,
+            type = if (wasMandatory) "IMMEDIATE" else "FLEXIBLE",
             result = resultTag
         )
-        if (activeFlowMandatory && canShowUi(activity)) {
+
+        if (wasMandatory && canShowUi(activity)) {
             showMandatoryBlockingDialog(
                 activity = activity,
                 launcher = launcher,
                 callbacks = callbacks,
-                minRemote = minRemote,
+                rc = rc,
+                availVer = offeredVer,
                 playAvail = UpdateAvailability.UPDATE_AVAILABLE,
+                userInitiated = activeFlowUserInitiated,
                 fallbackToStore = (resultCode == ActivityResult.RESULT_IN_APP_UPDATE_FAILED)
             )
             return
@@ -306,7 +481,8 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         callbacks: AppUpdateCallbacks
     ) {
         activeCallbacks = callbacks
-        val minRemote = RemoteConfigManager.current().minSupportedVersionCode
+        val rc = RemoteConfigManager.current()
+        val minRemote = rc.minSupportedVersionCode
         appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
             if (!canShowUi(activity)) return@addOnSuccessListener
             val status = info.installStatus()
@@ -319,6 +495,7 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 return@addOnSuccessListener
             }
             val avail = info.updateAvailability()
+            val availVer = info.availableVersionCode()
             val mandatory = activeFlowMandatory || AppUpdatePolicy.isPlayUpdateMandatory(
                 currentVersionCode = BuildConfig.VERSION_CODE,
                 minRemoteSupportedVersionCode = minRemote,
@@ -333,6 +510,9 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 launcher != null
             ) {
                 activeFlowMandatory = true
+                activeFlowAvailableVersionCode = availVer
+                prefs.setLastStartedUpdateType("IMMEDIATE")
+                prefs.setLastOfferedUpdateVersionCode(availVer)
                 val resumed = runCatching {
                     appUpdateManager.startUpdateFlowForResult(
                         info,
@@ -342,9 +522,16 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 }.getOrDefault(false)
                 DebugLogger.logOtaUpdate(
                     minRemote = minRemote,
+                    recRemote = rc.recommendedVersionCode,
                     curVer = BuildConfig.VERSION_CODE,
+                    availVer = availVer,
                     playAvail = avail,
+                    mode = "FORCED",
                     mandatory = true,
+                    autoPrompt = rc.optionalUpdateAutoPrompt,
+                    cooldownHrs = rc.optionalUpdateCooldownHours,
+                    snoozed = false,
+                    userInit = false,
                     type = "IMMEDIATE",
                     result = if (resumed) "OK" else "FAILED"
                 )
@@ -363,17 +550,26 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         activity: AppCompatActivity,
         launcher: ActivityResultLauncher<IntentSenderRequest>?,
         callbacks: AppUpdateCallbacks,
-        minRemote: Int,
+        rc: RemoteConfigData,
+        availVer: Int,
         playAvail: Int,
+        userInitiated: Boolean,
         fallbackToStore: Boolean = false
     ) {
         if (!canShowUi(activity) || BuildConfig.DEBUG) return
         if (blockingDialog?.isShowing == true) return
         DebugLogger.logOtaUpdate(
-            minRemote = minRemote,
+            minRemote = rc.minSupportedVersionCode,
+            recRemote = rc.recommendedVersionCode,
             curVer = BuildConfig.VERSION_CODE,
+            availVer = availVer,
             playAvail = playAvail,
+            mode = "FORCED",
             mandatory = true,
+            autoPrompt = rc.optionalUpdateAutoPrompt,
+            cooldownHrs = rc.optionalUpdateCooldownHours,
+            snoozed = false,
+            userInit = userInitiated,
             type = "BLOCK_DIALOG",
             result = "NONE"
         )
@@ -421,10 +617,7 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         dismissBlockingDialog()
         checkJob?.cancel()
         scope.cancel()
-        if (listenerRegistered) {
-            runCatching { appUpdateManager.unregisterListener(installStateListener) }
-            listenerRegistered = false
-        }
+        unregisterFlexibleListener()
         activeCallbacks = null
     }
 
@@ -432,6 +625,13 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         if (!listenerRegistered) {
             appUpdateManager.registerListener(installStateListener)
             listenerRegistered = true
+        }
+    }
+
+    private fun unregisterFlexibleListener() {
+        if (listenerRegistered) {
+            runCatching { appUpdateManager.unregisterListener(installStateListener) }
+            listenerRegistered = false
         }
     }
 

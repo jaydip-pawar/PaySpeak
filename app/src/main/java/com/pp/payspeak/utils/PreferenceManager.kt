@@ -56,6 +56,9 @@ class PreferenceManager(context: Context) {
         private const val KEY_VOL_RESTORE_TARGET = "vol_restore_target"
         private const val KEY_VOL_RESTORE_TS = "vol_restore_ts"
         private const val KEY_OTA_LAST_STARTED_TYPE = "ota_last_started_type"
+        private const val KEY_OTA_LAST_OFFERED_VER = "ota_last_offered_ver"
+        private const val KEY_OTA_SNOOZED_VER = "ota_snoozed_ver"
+        private const val KEY_OTA_SNOOZED_UNTIL_MS = "ota_snoozed_until_ms"
 
         /**
          * Google Play User Data policy requires explicit opt-in (never opt-out) before uploading
@@ -247,6 +250,26 @@ class PreferenceManager(context: Context) {
     fun getLastStartedUpdateType(): String = prefs.getString(KEY_OTA_LAST_STARTED_TYPE, "") ?: ""
     fun setLastStartedUpdateType(type: String) {
         prefs.edit().putString(KEY_OTA_LAST_STARTED_TYPE, type).apply()
+    }
+
+    fun getLastOfferedUpdateVersionCode(): Int = prefs.getInt(KEY_OTA_LAST_OFFERED_VER, 0)
+    fun setLastOfferedUpdateVersionCode(versionCode: Int) {
+        prefs.edit().putInt(KEY_OTA_LAST_OFFERED_VER, versionCode.coerceAtLeast(0)).apply()
+    }
+
+    fun getSnoozedUpdateVersionCode(): Int = prefs.getInt(KEY_OTA_SNOOZED_VER, 0)
+    fun getSnoozedUpdateUntilMs(): Long = prefs.getLong(KEY_OTA_SNOOZED_UNTIL_MS, 0L)
+    fun recordOptionalUpdateSnooze(versionCode: Int, untilMs: Long) {
+        prefs.edit()
+            .putInt(KEY_OTA_SNOOZED_VER, versionCode.coerceAtLeast(0))
+            .putLong(KEY_OTA_SNOOZED_UNTIL_MS, untilMs.coerceAtLeast(0L))
+            .apply()
+    }
+    fun clearOptionalUpdateSnooze() {
+        prefs.edit()
+            .remove(KEY_OTA_SNOOZED_VER)
+            .remove(KEY_OTA_SNOOZED_UNTIL_MS)
+            .apply()
     }
 
     data class VolumeRestoreRecord(

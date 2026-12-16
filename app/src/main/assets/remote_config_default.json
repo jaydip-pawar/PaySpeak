@@ -3,6 +3,8 @@
   "updated_at": "2026-12-13",
   "min_supported_version_code": 1,
   "recommended_version_code": 1,
+  "optional_update_auto_prompt": true,
+  "optional_update_cooldown_hours": 24,
   "feature_flags": {
     "worker_mode_enabled": true,
     "onnx_ner_enabled": true,

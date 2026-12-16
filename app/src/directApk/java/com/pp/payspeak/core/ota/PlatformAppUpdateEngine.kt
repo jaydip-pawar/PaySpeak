@@ -20,6 +20,7 @@ import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,6 +57,7 @@ private const val MAX_APK_SIZE_BYTES = 150L * 1024L * 1024L // 150 MB hard disk 
 class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
 
     private val appContext = context.applicationContext
+    private val prefs = PreferenceManager(appContext)
     private val otaPrefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -77,6 +79,10 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             return
         }
         pendingUserInitiated = userInitiated
+        val prevSnoozedVer = prefs.getSnoozedUpdateVersionCode()
+        if (prevSnoozedVer in 1..BuildConfig.VERSION_CODE) {
+            prefs.clearOptionalUpdateSnooze()
+        }
 
         checkJob = scope.launch {
             val effectiveUserInitiated = pendingUserInitiated
@@ -88,25 +94,80 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 } else {
                     RemoteConfigManager.ensureLoaded(appContext)
                 }
+                val rc = RemoteConfigManager.current()
                 val release = fetchReleaseManifest() ?: return@withContext null
                 AppUpdatePolicy.evaluateDirectRelease(
                     release = release,
                     currentVersionCode = BuildConfig.VERSION_CODE,
-                    minRemoteSupportedVersionCode = RemoteConfigManager.current().minSupportedVersionCode,
-                    allowCleartextDebug = BuildConfig.DEBUG
+                    minRemoteSupportedVersionCode = rc.minSupportedVersionCode,
+                    allowCleartextDebug = BuildConfig.DEBUG,
+                    recommendedVersionCode = rc.recommendedVersionCode,
+                    optionalAutoPrompt = rc.optionalUpdateAutoPrompt,
+                    userInitiated = effectiveUserInitiated || pendingUserInitiated,
+                    snoozedVersionCode = prefs.getSnoozedUpdateVersionCode(),
+                    snoozedUntilMs = prefs.getSnoozedUpdateUntilMs(),
+                    nowMs = System.currentTimeMillis()
                 )
             }
             val reportUserInitiated = effectiveUserInitiated || pendingUserInitiated
             pendingUserInitiated = false
             if (!canShowUi(activity)) return@launch
 
+            val rc = RemoteConfigManager.current()
             when (decision) {
                 null -> callbacks.onError(reportUserInitiated)
                 DirectUpdateDecision.UpToDate -> {
                     clearPendingInstallState()
+                    DebugLogger.logOtaUpdate(
+                        minRemote = rc.minSupportedVersionCode,
+                        recRemote = rc.recommendedVersionCode,
+                        curVer = BuildConfig.VERSION_CODE,
+                        availVer = 0,
+                        playAvail = 1,
+                        mode = "NONE",
+                        mandatory = false,
+                        autoPrompt = rc.optionalUpdateAutoPrompt,
+                        cooldownHrs = rc.optionalUpdateCooldownHours,
+                        snoozed = false,
+                        userInit = reportUserInitiated,
+                        type = "NONE",
+                        result = "NONE"
+                    )
                     callbacks.onUpToDate(reportUserInitiated)
                 }
+                is DirectUpdateDecision.Deferred -> {
+                    DebugLogger.logOtaUpdate(
+                        minRemote = rc.minSupportedVersionCode,
+                        recRemote = rc.recommendedVersionCode,
+                        curVer = BuildConfig.VERSION_CODE,
+                        availVer = decision.release.versionCode,
+                        playAvail = 2,
+                        mode = decision.reason,
+                        mandatory = false,
+                        autoPrompt = rc.optionalUpdateAutoPrompt,
+                        cooldownHrs = rc.optionalUpdateCooldownHours,
+                        snoozed = (decision.reason == "SNOOZED"),
+                        userInit = reportUserInitiated,
+                        type = "NONE",
+                        result = "DEFERRED"
+                    )
+                }
                 is DirectUpdateDecision.UpdateAvailable -> {
+                    DebugLogger.logOtaUpdate(
+                        minRemote = rc.minSupportedVersionCode,
+                        recRemote = rc.recommendedVersionCode,
+                        curVer = BuildConfig.VERSION_CODE,
+                        availVer = decision.release.versionCode,
+                        playAvail = 2,
+                        mode = if (decision.mandatory) "FORCED" else "OPTIONAL",
+                        mandatory = decision.mandatory,
+                        autoPrompt = rc.optionalUpdateAutoPrompt,
+                        cooldownHrs = rc.optionalUpdateCooldownHours,
+                        snoozed = false,
+                        userInit = reportUserInitiated,
+                        type = "DIRECT_DIALOG",
+                        result = "OK"
+                    )
                     showUpdateDialog(activity, decision.release, decision.mandatory, callbacks)
                 }
             }
@@ -209,11 +270,41 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             .setCancelable(!mandatory)
             .setPositiveButton(R.string.update_download_now) { _, _ ->
                 activeDialog = null
+                prefs.clearOptionalUpdateSnooze()
                 startDownloadAndInstall(activity, release, mandatory, callbacks)
             }
         if (!mandatory) {
+            val snoozeOptional = {
+                val rc = RemoteConfigManager.current()
+                val nowMs = System.currentTimeMillis()
+                val snoozeUntil = AppUpdatePolicy.computeSnoozeUntilMs(nowMs, rc.optionalUpdateCooldownHours)
+                val recorded = snoozeUntil > nowMs
+                if (recorded) {
+                    prefs.recordOptionalUpdateSnooze(release.versionCode, snoozeUntil)
+                }
+                DebugLogger.logOtaUpdate(
+                    minRemote = rc.minSupportedVersionCode,
+                    recRemote = rc.recommendedVersionCode,
+                    curVer = BuildConfig.VERSION_CODE,
+                    availVer = release.versionCode,
+                    playAvail = 2,
+                    mode = if (recorded) "SNOOZED" else "OPTIONAL",
+                    mandatory = false,
+                    autoPrompt = rc.optionalUpdateAutoPrompt,
+                    cooldownHrs = rc.optionalUpdateCooldownHours,
+                    snoozed = recorded,
+                    userInit = false,
+                    type = "DIRECT_DIALOG",
+                    result = "CANCELED"
+                )
+            }
             builder.setNegativeButton(R.string.update_later) { _, _ ->
                 activeDialog = null
+                snoozeOptional()
+            }
+            builder.setOnCancelListener {
+                activeDialog = null
+                snoozeOptional()
             }
         }
         runCatching {

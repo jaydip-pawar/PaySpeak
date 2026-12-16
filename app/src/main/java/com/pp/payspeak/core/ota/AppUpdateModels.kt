@@ -16,8 +16,27 @@ data class DirectApkRelease(
     val releaseNotes: String
 )
 
+enum class PlayUpdateAction {
+    UP_TO_DATE,
+    FORCED_IMMEDIATE,
+    OPTIONAL_FLEXIBLE,
+    SUPPRESSED_AUTO_PROMPT,
+    SUPPRESSED_SNOOZED
+}
+
+data class PlayUpdateDecision(
+    val action: PlayUpdateAction,
+    val mode: String,
+    val mandatory: Boolean,
+    val snoozed: Boolean
+)
+
 sealed class DirectUpdateDecision {
     data object UpToDate : DirectUpdateDecision()
+    data class Deferred(
+        val release: DirectApkRelease,
+        val reason: String
+    ) : DirectUpdateDecision()
     data class UpdateAvailable(
         val release: DirectApkRelease,
         val mandatory: Boolean
@@ -28,6 +47,9 @@ sealed class DirectUpdateDecision {
  * Pure JVM-testable policy for both Play Store In-App Updates and Direct-APK Cloudflare R2 updates.
  */
 object AppUpdatePolicy {
+    const val DEFAULT_OPTIONAL_COOLDOWN_HOURS = 24
+    const val MAX_OPTIONAL_COOLDOWN_HOURS = 720
+    private const val MS_PER_HOUR = 3_600_000L
     private val SHA256_HEX_RE = Regex("^[0-9a-fA-F]{64}$")
 
     fun isValidSha256(sha: String): Boolean = SHA256_HEX_RE.matches(sha.trim())
@@ -37,6 +59,105 @@ object AppUpdatePolicy {
         minRemoteSupportedVersionCode: Int,
         playUpdatePriority: Int
     ): Boolean = currentVersionCode < minRemoteSupportedVersionCode || playUpdatePriority >= 4
+
+    fun computeSnoozeUntilMs(nowMs: Long, cooldownHours: Int): Long {
+        val clampedHours = cooldownHours.coerceIn(0, MAX_OPTIONAL_COOLDOWN_HOURS)
+        if (clampedHours <= 0 || nowMs <= 0L) return 0L
+        return nowMs + clampedHours * MS_PER_HOUR
+    }
+
+    fun isOptionalSnoozed(
+        availableVersionCode: Int,
+        snoozedVersionCode: Int,
+        snoozedUntilMs: Long,
+        nowMs: Long
+    ): Boolean = availableVersionCode > 0 &&
+        snoozedVersionCode == availableVersionCode &&
+        snoozedUntilMs > nowMs
+
+    /**
+     * Evaluates Google Play In-App Update dual-mode policy:
+     * 1. Forced (Major): `currentVersionCode < minRemoteSupportedVersionCode` or `playUpdatePriority >= 4`
+     *    -> non-dismissible IMMEDIATE flow; always overrides optional snooze & auto-prompt settings.
+     * 2. Manual Settings check (`userInitiated = true`)
+     *    -> always launches optional FLEXIBLE flow when an update is available, bypassing snooze & silent mode.
+     * 3. Normal (Optional) automatic check:
+     *    - If `optionalAutoPrompt == false` AND `currentVersionCode >= recommendedVersionCode`, stays silent
+     *      so users can update whenever they wish via Google Play or Settings -> App Updates.
+     *    - Otherwise prompts gently via dismissible FLEXIBLE flow unless snoozed for this `availableVersionCode`.
+     */
+    fun evaluatePlayUpdate(
+        playUpdateAvailable: Boolean,
+        currentVersionCode: Int,
+        availableVersionCode: Int,
+        minRemoteSupportedVersionCode: Int,
+        recommendedVersionCode: Int = minRemoteSupportedVersionCode,
+        optionalAutoPrompt: Boolean = true,
+        playUpdatePriority: Int = 0,
+        userInitiated: Boolean = false,
+        snoozedVersionCode: Int = 0,
+        snoozedUntilMs: Long = 0L,
+        nowMs: Long = 0L
+    ): PlayUpdateDecision {
+        val mandatory = isPlayUpdateMandatory(
+            currentVersionCode = currentVersionCode,
+            minRemoteSupportedVersionCode = minRemoteSupportedVersionCode,
+            playUpdatePriority = playUpdatePriority
+        )
+        if (!playUpdateAvailable || (availableVersionCode > 0 && availableVersionCode <= currentVersionCode)) {
+            return PlayUpdateDecision(
+                action = PlayUpdateAction.UP_TO_DATE,
+                mode = "NONE",
+                mandatory = mandatory,
+                snoozed = false
+            )
+        }
+        if (mandatory) {
+            return PlayUpdateDecision(
+                action = PlayUpdateAction.FORCED_IMMEDIATE,
+                mode = "FORCED",
+                mandatory = true,
+                snoozed = false
+            )
+        }
+        if (userInitiated) {
+            return PlayUpdateDecision(
+                action = PlayUpdateAction.OPTIONAL_FLEXIBLE,
+                mode = "OPTIONAL",
+                mandatory = false,
+                snoozed = false
+            )
+        }
+        val autoEligible = optionalAutoPrompt || currentVersionCode < recommendedVersionCode
+        if (!autoEligible) {
+            return PlayUpdateDecision(
+                action = PlayUpdateAction.SUPPRESSED_AUTO_PROMPT,
+                mode = "SILENT",
+                mandatory = false,
+                snoozed = false
+            )
+        }
+        val snoozed = isOptionalSnoozed(
+            availableVersionCode = availableVersionCode,
+            snoozedVersionCode = snoozedVersionCode,
+            snoozedUntilMs = snoozedUntilMs,
+            nowMs = nowMs
+        )
+        if (snoozed) {
+            return PlayUpdateDecision(
+                action = PlayUpdateAction.SUPPRESSED_SNOOZED,
+                mode = "SNOOZED",
+                mandatory = false,
+                snoozed = true
+            )
+        }
+        return PlayUpdateDecision(
+            action = PlayUpdateAction.OPTIONAL_FLEXIBLE,
+            mode = "OPTIONAL",
+            mandatory = false,
+            snoozed = false
+        )
+    }
 
     fun parseDirectRelease(rawJson: String, apiBaseUrl: String): DirectApkRelease? {
         return runCatching {
@@ -65,7 +186,13 @@ object AppUpdatePolicy {
         release: DirectApkRelease,
         currentVersionCode: Int,
         minRemoteSupportedVersionCode: Int,
-        allowCleartextDebug: Boolean = false
+        allowCleartextDebug: Boolean = false,
+        recommendedVersionCode: Int = minRemoteSupportedVersionCode,
+        optionalAutoPrompt: Boolean = true,
+        userInitiated: Boolean = false,
+        snoozedVersionCode: Int = 0,
+        snoozedUntilMs: Long = 0L,
+        nowMs: Long = 0L
     ): DirectUpdateDecision {
         if (release.versionCode <= currentVersionCode) return DirectUpdateDecision.UpToDate
         val urlSafe = release.apkUrl.startsWith("https://") ||
@@ -75,9 +202,35 @@ object AppUpdatePolicy {
         if (!isValidSha256(release.sha256)) return DirectUpdateDecision.UpToDate
 
         val effectiveMin = maxOf(release.minRequiredVersionCode, minRemoteSupportedVersionCode)
+        val mandatory = currentVersionCode < effectiveMin
+        if (mandatory || userInitiated) {
+            return DirectUpdateDecision.UpdateAvailable(
+                release = release,
+                mandatory = mandatory
+            )
+        }
+        val autoEligible = optionalAutoPrompt || currentVersionCode < recommendedVersionCode
+        if (!autoEligible) {
+            return DirectUpdateDecision.Deferred(
+                release = release,
+                reason = "SILENT"
+            )
+        }
+        val snoozed = isOptionalSnoozed(
+            availableVersionCode = release.versionCode,
+            snoozedVersionCode = snoozedVersionCode,
+            snoozedUntilMs = snoozedUntilMs,
+            nowMs = nowMs
+        )
+        if (snoozed) {
+            return DirectUpdateDecision.Deferred(
+                release = release,
+                reason = "SNOOZED"
+            )
+        }
         return DirectUpdateDecision.UpdateAvailable(
             release = release,
-            mandatory = currentVersionCode < effectiveMin
+            mandatory = false
         )
     }
 

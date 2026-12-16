@@ -623,20 +623,60 @@
 
     const minInp = document.getElementById("rcMinVersion");
     const recInp = document.getElementById("rcRecVersion");
+    const autoSel = document.getElementById("rcOptionalAutoPrompt");
+    const coolInp = document.getElementById("rcOptionalCooldownHours");
     const badge = document.getElementById("rcStatusBadge");
     if (lastRemoteConfig) {
-      const minV = Number.parseInt(String(lastRemoteConfig.min_supported_version_code || 1), 10) || 1;
-      const recV = Number.parseInt(String(lastRemoteConfig.recommended_version_code || minV), 10) || minV;
+      const minV = Math.max(1, Number.parseInt(String(lastRemoteConfig.min_supported_version_code || 1), 10) || 1);
+      const recV = Math.max(minV, Number.parseInt(String(lastRemoteConfig.recommended_version_code || minV), 10) || minV);
+      const autoPrompt = lastRemoteConfig.optional_update_auto_prompt !== false;
+      const rawCool = lastRemoteConfig.optional_update_cooldown_hours;
+      const coolHrs = Number.isFinite(Number(rawCool)) ? Math.max(0, Math.min(720, Math.trunc(Number(rawCool)))) : 24;
       if (minInp) minInp.value = String(minV);
       if (recInp) recInp.value = String(recV);
+      if (autoSel) autoSel.value = autoPrompt ? "true" : "false";
+      if (coolInp) coolInp.value = String(coolHrs);
       if (badge) {
-        badge.textContent = `v${lastRemoteConfig.version || 1} · min=${minV}`;
+        const modeLabel = minV > 1 ? `Forced <v${minV}` : autoPrompt ? "Normal (Gentle)" : "Normal (Silent)";
+        badge.textContent = `v${lastRemoteConfig.version || 1} · ${modeLabel}`;
         badge.className = minV > 1 ? "tag warn" : "tag ok";
       }
+      renderUpdatePolicyPreview();
     } else if (badge) {
       badge.textContent = "Not loaded";
       badge.className = "tag";
     }
+  }
+
+  function renderUpdatePolicyPreview() {
+    const preview = document.getElementById("rcPolicyPreview");
+    if (!preview) return;
+    const minV = Number.parseInt(document.getElementById("rcMinVersion")?.value || "1", 10);
+    const recV = Number.parseInt(document.getElementById("rcRecVersion")?.value || "1", 10);
+    const autoPrompt = (document.getElementById("rcOptionalAutoPrompt")?.value || "true") === "true";
+    const coolHrs = Number.parseInt(document.getElementById("rcOptionalCooldownHours")?.value || "24", 10);
+    if (!Number.isInteger(minV) || minV < 1 || !Number.isInteger(recV) || recV < minV || !Number.isInteger(coolHrs) || coolHrs < 0 || coolHrs > 720) {
+      preview.textContent = "Enter valid values: Min >= 1, Recommended >= Min, Cooldown 0..720 hours.";
+      return;
+    }
+    const snoozeText = coolHrs === 0 ? "re-asks on next launch" : `snoozes for ${coolHrs}h if dismissed`;
+    const lines = [];
+    if (minV > 1) {
+      const range = minV === 2 ? "v1" : `v1..v${minV - 1}`;
+      lines.push(`🔴 Forced Update (Major): Installs on ${range} get a blocking IMMEDIATE update once Google Play has a newer build live (ignores snooze).`);
+    } else {
+      lines.push("🟢 No Forced Floor (min=1): No users are blocked on launch.");
+    }
+    if (recV > minV) {
+      const optRange = recV - 1 === minV ? `v${minV}` : `v${minV}..v${recV - 1}`;
+      lines.push(`🟡 Recommended Optional Nudge: Installs on ${optRange} get a dismissible FLEXIBLE prompt (${snoozeText}).`);
+    }
+    if (autoPrompt) {
+      lines.push(`🟢 Normal Updates (v${Math.max(minV, recV)}+): Newer Play releases show a dismissible FLEXIBLE prompt (${snoozeText}).`);
+    } else {
+      lines.push(`⚪ Silent Normal Updates (v${Math.max(minV, recV)}+): Zero auto-popup on launch — users update at their wish via Google Play or Settings → App Updates.`);
+    }
+    preview.textContent = lines.join("\n");
   }
 
   function renderReports() {
@@ -783,17 +823,95 @@
   });
 
   document.getElementById("btnRefresh")?.addEventListener("click", () => loadAllData());
+  ["rcMinVersion", "rcRecVersion", "rcOptionalAutoPrompt", "rcOptionalCooldownHours"].forEach((id) => {
+    const syncAndPreview = () => {
+      if (id === "rcMinVersion") {
+        const minInp = document.getElementById("rcMinVersion");
+        const recInp = document.getElementById("rcRecVersion");
+        const minV = Number.parseInt(minInp?.value || "", 10);
+        const recV = Number.parseInt(recInp?.value || "", 10);
+        if (Number.isInteger(minV) && minV >= 1 && recInp && (!Number.isInteger(recV) || recV < minV)) {
+          recInp.value = String(minV);
+        }
+      }
+      renderUpdatePolicyPreview();
+    };
+    document.getElementById(id)?.addEventListener("input", syncAndPreview);
+    document.getElementById(id)?.addEventListener("change", syncAndPreview);
+  });
+
+  document.getElementById("btnPresetNormalGentle")?.addEventListener("click", () => {
+    const minInp = document.getElementById("rcMinVersion");
+    const recInp = document.getElementById("rcRecVersion");
+    const autoSel = document.getElementById("rcOptionalAutoPrompt");
+    const coolInp = document.getElementById("rcOptionalCooldownHours");
+    if (minInp) minInp.value = "1";
+    if (recInp) recInp.value = "1";
+    if (autoSel) autoSel.value = "true";
+    if (coolInp && (!coolInp.value || Number(coolInp.value) === 0)) coolInp.value = "24";
+    renderUpdatePolicyPreview();
+  });
+
+  document.getElementById("btnPresetNormalSilent")?.addEventListener("click", () => {
+    const minInp = document.getElementById("rcMinVersion");
+    const recInp = document.getElementById("rcRecVersion");
+    const autoSel = document.getElementById("rcOptionalAutoPrompt");
+    if (minInp) minInp.value = "1";
+    if (recInp) recInp.value = "1";
+    if (autoSel) autoSel.value = "false";
+    renderUpdatePolicyPreview();
+  });
+
+  document.getElementById("btnPresetForceMajor")?.addEventListener("click", () => {
+    const minInp = document.getElementById("rcMinVersion");
+    const recInp = document.getElementById("rcRecVersion");
+    const curMin = Number.parseInt(minInp?.value || "1", 10) || 1;
+    const curRec = Number.parseInt(recInp?.value || "1", 10) || 1;
+    const suggested = Math.max(curMin, curRec, 2);
+    if (minInp) {
+      minInp.value = String(suggested);
+      minInp.focus();
+      minInp.select();
+    }
+    if (recInp && curRec < suggested) recInp.value = String(suggested);
+    renderUpdatePolicyPreview();
+  });
+
   document.getElementById("btnSaveRemoteConfig")?.addEventListener("click", async () => {
     const btn = document.getElementById("btnSaveRemoteConfig");
     const fb = document.getElementById("rcFeedback");
     const minVal = Number.parseInt(document.getElementById("rcMinVersion")?.value || "", 10);
     const recVal = Number.parseInt(document.getElementById("rcRecVersion")?.value || "", 10);
-    if (!Number.isInteger(minVal) || minVal < 1 || !Number.isInteger(recVal) || recVal < minVal) {
-      if (fb) fb.textContent = "Please enter valid integer version codes (min >= 1 and recommended >= min).";
+    const autoPrompt = (document.getElementById("rcOptionalAutoPrompt")?.value || "true") === "true";
+    const cooldownVal = Number.parseInt(document.getElementById("rcOptionalCooldownHours")?.value || "", 10);
+    if (
+      !Number.isInteger(minVal) ||
+      minVal < 1 ||
+      !Number.isInteger(recVal) ||
+      recVal < minVal ||
+      !Number.isInteger(cooldownVal) ||
+      cooldownVal < 0 ||
+      cooldownVal > 720
+    ) {
+      if (fb) fb.textContent = "Please enter valid values: Min >= 1, Recommended >= Min, and Cooldown 0..720 hours.";
       return;
     }
+    const modeSummary = minVal > 1
+      ? `FORCED update for versionCode < ${minVal} + ${autoPrompt ? `Gentle optional (${cooldownVal}h snooze)` : "Silent optional"} above`
+      : autoPrompt
+        ? `NORMAL update (Gentle dismissible popup, ${cooldownVal}h snooze)`
+        : "NORMAL update (Silent — Play Store / Settings only)";
+    const safetyNote = minVal > 1
+      ? `\n\n⚠️ ROLLOUT CHECK: Confirm versionCode ${minVal} is already 100% LIVE on Google Play before forcing older users!`
+      : "";
     const okConfirm = window.confirm(
-      `Confirm updating remote_config.json:\nmin_supported_version_code = ${minVal}\nrecommended_version_code = ${recVal}\n\nMake sure versionCode ${minVal} is already 100% live on Google Play before enforcing a force update.`
+      `Confirm updating remote_config.json:\n` +
+        `Mode: ${modeSummary}\n` +
+        `min_supported_version_code = ${minVal}\n` +
+        `recommended_version_code = ${recVal}\n` +
+        `optional_update_auto_prompt = ${autoPrompt}\n` +
+        `optional_update_cooldown_hours = ${cooldownVal}` +
+        safetyNote
     );
     if (!okConfirm) return;
     btn.disabled = true;
@@ -818,6 +936,8 @@
         updated_at: new Date().toISOString(),
         min_supported_version_code: minVal,
         recommended_version_code: recVal,
+        optional_update_auto_prompt: autoPrompt,
+        optional_update_cooldown_hours: cooldownVal,
       };
       const putRes = await fetch(`${API_BASE}/admin/ota/remote_config.json`, {
         method: "PUT",
@@ -830,7 +950,9 @@
       }
       lastRemoteConfig = merged;
       renderOtaAndLeases();
-      if (fb) fb.textContent = `Saved! remote_config.json v${merged.version} live (min_supported_version_code=${minVal}).`;
+      if (fb) {
+        fb.textContent = `Saved! remote_config.json v${merged.version} live (min=${minVal}, rec=${recVal}, autoPrompt=${autoPrompt}, cooldown=${cooldownVal}h).`;
+      }
     } catch {
       if (fb) fb.textContent = "Network error while saving remote_config.json.";
     } finally {

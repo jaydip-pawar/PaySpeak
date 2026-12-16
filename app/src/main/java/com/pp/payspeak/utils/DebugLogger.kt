@@ -301,12 +301,19 @@ object DebugLogger {
         playAvail: Int,
         mandatory: Boolean,
         type: String,
-        result: String
+        result: String,
+        recRemote: Int = minRemote,
+        availVer: Int = 0,
+        mode: String = if (mandatory) "FORCED" else "OPTIONAL",
+        autoPrompt: Boolean = true,
+        cooldownHrs: Int = 24,
+        snoozed: Boolean = false,
+        userInit: Boolean = false
     ) {
         if (debugEnabled) {
             Log.d(
                 TAG,
-                "[OtaUpdate] minRemote=$minRemote curVer=$curVer playAvail=$playAvail mandatory=$mandatory type=$type result=$result"
+                "[OtaUpdate] minRemote=$minRemote recRemote=$recRemote curVer=$curVer availVer=$availVer playAvail=$playAvail mode=$mode mandatory=$mandatory autoPrompt=$autoPrompt cooldownHrs=$cooldownHrs snoozed=$snoozed userInit=$userInit type=$type result=$result"
             )
         }
     }
