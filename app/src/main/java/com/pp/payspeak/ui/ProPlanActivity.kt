@@ -2,6 +2,8 @@ package com.pp.payspeak.ui
 
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageButton
@@ -25,9 +27,13 @@ import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.core.billing.BillingRepository
 import com.pp.payspeak.core.billing.ProBillingStatus
+import com.pp.payspeak.core.billing.ProExpiryFormatter
+import com.pp.payspeak.core.billing.ProExpiryVisualState
+import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -56,6 +62,16 @@ class ProPlanActivity : AppCompatActivity() {
     private lateinit var tvStatusBanner: TextView
 
     private var selectedPlan: String = BillingRepository.PLAN_YEARLY
+    private var isActivityResumed: Boolean = false
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private var proRecheckExpiryMs: Long = 0L
+    private var proRecheckAttempts: Int = 0
+    private val proRecheckBackoffMs = longArrayOf(0L, 15_000L, 30_000L, 60_000L)
+    private val proCountdownTicker = Runnable {
+        if (!isFinishing && !isDestroyed && isActivityResumed) {
+            refreshProStatusUi()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -175,9 +191,61 @@ class ProPlanActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        isActivityResumed = true
         // Immediately sync with Google Play (0s throttle bypass) on return from Manage Subscriptions!
         billingRepo.syncEntitlementSilently(force = true)
         refreshProStatusUi()
+    }
+
+    override fun onPause() {
+        isActivityResumed = false
+        uiHandler.removeCallbacksAndMessages(null)
+        proRecheckExpiryMs = 0L
+        proRecheckAttempts = 0
+        super.onPause()
+    }
+
+    private fun maybeTriggerProBoundaryRecheck(expiryTimeMs: Long) {
+        if (isFinishing || isDestroyed || !isActivityResumed || expiryTimeMs <= 0L) {
+            return
+        }
+        // Idempotent guard: only start one bounded backoff chain per (expiryTimeMs, resumed-session)
+        if (proRecheckExpiryMs == expiryTimeMs) return
+        proRecheckExpiryMs = expiryTimeMs
+        proRecheckAttempts = 1
+        DebugLogger.logProExpiryRecheck(
+            surface = "PRO_PLAN",
+            reason = "COUNTDOWN_ZERO",
+            attempt = 1,
+            backoffMs = 0L
+        )
+        billingRepo.syncEntitlementSilently(force = true)
+        scheduleFollowUpProRecheck(expiryTimeMs)
+    }
+
+    private fun scheduleFollowUpProRecheck(expiryTimeMs: Long) {
+        if (isFinishing || isDestroyed || !isActivityResumed) return
+        if (proRecheckExpiryMs != expiryTimeMs || proRecheckAttempts >= proRecheckBackoffMs.size) return
+        val nextAttemptIdx = proRecheckAttempts
+        val delayMs = proRecheckBackoffMs[nextAttemptIdx]
+        uiHandler.postDelayed({
+            if (isFinishing || isDestroyed || !isActivityResumed) return@postDelayed
+            val ent = billingRepo.entitlement.value
+            if (!ent.isPro || ent.expiryTimeMs != expiryTimeMs) return@postDelayed
+            val now = PassTimeManager.getInstance(this).getTrustedNowMs()
+            if (now < ent.expiryTimeMs) return@postDelayed
+            proRecheckAttempts = nextAttemptIdx + 1
+            DebugLogger.logProExpiryRecheck(
+                surface = "PRO_PLAN",
+                reason = "COUNTDOWN_ZERO",
+                attempt = proRecheckAttempts,
+                backoffMs = delayMs
+            )
+            billingRepo.syncEntitlementSilently(force = true)
+            if (proRecheckAttempts < proRecheckBackoffMs.size) {
+                scheduleFollowUpProRecheck(expiryTimeMs)
+            }
+        }, delayMs)
     }
 
     private fun showDebugTestCheckoutSheet() {
@@ -352,6 +420,7 @@ class ProPlanActivity : AppCompatActivity() {
     }
 
     private fun refreshProStatusUi() {
+        uiHandler.removeCallbacks(proCountdownTicker)
         val ent = billingRepo.entitlement.value
         if (ent.isPro) {
             val planName = if (ent.planId == BillingRepository.PLAN_MONTHLY) {
@@ -359,18 +428,48 @@ class ProPlanActivity : AppCompatActivity() {
             } else {
                 getString(R.string.pro_plan_yearly)
             }
-            tvStatusBanner.visibility = View.VISIBLE
-            tvStatusBanner.text = if (ent.isCancelledButActive) {
-                "${getString(R.string.pro_status_cancelled_active)} ($planName)\n${getString(R.string.pro_status_cancelled_sub)}"
-            } else {
-                "${getString(R.string.pro_status_active)} ($planName)\n${getString(R.string.pro_status_renewing_sub)}"
+            val trustedNow = PassTimeManager.getInstance(this).getTrustedNowMs()
+            val display = ProExpiryFormatter.formatDisplay(this, ent, trustedNow)
+            val statusTitle = when {
+                ent.isInGracePeriod -> getString(R.string.pro_status_grace_active)
+                ent.isCancelledButActive -> getString(R.string.pro_status_cancelled_active)
+                else -> getString(R.string.pro_status_active)
             }
+            tvStatusBanner.visibility = View.VISIBLE
+            tvStatusBanner.text = "$statusTitle ($planName)\n${display.primaryLine}"
+            val isWarningBanner = display.state == ProExpiryVisualState.CANCELLED ||
+                display.state == ProExpiryVisualState.GRACE ||
+                display.state == ProExpiryVisualState.CHECKING
+            tvStatusBanner.setBackgroundResource(if (isWarningBanner) R.drawable.bg_pill_amber else R.drawable.bg_pill_mint)
+            tvStatusBanner.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (isWarningBanner) R.color.ps_warn_amber else R.color.md_theme_onSecondaryContainer
+                )
+            )
             if (BuildConfig.DEBUG && ent.isDebugMock) {
                 btnSubscribe.isEnabled = true
                 btnSubscribe.text = getString(R.string.pro_test_cancel_cta)
+            } else if (ent.hasVerifiedExpiry) {
+                btnSubscribe.isEnabled = true
+                btnSubscribe.text = getString(R.string.pro_manage_cta)
             } else {
                 btnSubscribe.isEnabled = true
                 btnSubscribe.text = getString(R.string.pro_manage_check_expiry_cta)
+            }
+            if (isActivityResumed) {
+                DebugLogger.logProExpiryRender(
+                    surface = "PRO_PLAN",
+                    state = display.state.name,
+                    expiryMs = ent.expiryTimeMs,
+                    remMs = display.remainingMs,
+                    nextTickMs = display.nextTickMs
+                )
+                if (display.nextTickMs > 0L) {
+                    uiHandler.postDelayed(proCountdownTicker, display.nextTickMs)
+                } else if (display.state == ProExpiryVisualState.CHECKING) {
+                    maybeTriggerProBoundaryRecheck(ent.expiryTimeMs)
+                }
             }
         } else if (billingRepo.status.value == ProBillingStatus.USED_ON_OTHER_DEVICE) {
             val otherDevice = billingRepo.leaseConflictDevice.value.ifBlank {
@@ -393,7 +492,12 @@ class ProPlanActivity : AppCompatActivity() {
 
     private fun observeBilling() {
         lifecycleScope.launch {
-            billingRepo.entitlement.collectLatest {
+            billingRepo.entitlement.collectLatest { ent ->
+                if (ent.expiryTimeMs != proRecheckExpiryMs) {
+                    proRecheckExpiryMs = 0L
+                    proRecheckAttempts = 0
+                    uiHandler.removeCallbacksAndMessages(null)
+                }
                 refreshProStatusUi()
             }
         }
@@ -430,6 +534,8 @@ class ProPlanActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        isActivityResumed = false
+        uiHandler.removeCallbacksAndMessages(null)
         // Singleton BillingRepository stays alive across screens to keep Play Billing entitlement warm
         super.onDestroy()
     }

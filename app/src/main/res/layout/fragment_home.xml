@@ -749,6 +749,20 @@
                     android:visibility="gone">
 
                     <TextView
+                        android:id="@+id/tvHomeProExpiryPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/bg_pill_mint"
+                        android:fontFamily="@font/inter_semibold"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:textColor="@color/md_theme_onSecondaryContainer"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <TextView
                         android:id="@+id/tvHomeProSummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

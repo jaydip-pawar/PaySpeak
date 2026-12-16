@@ -198,12 +198,63 @@ object DebugLogger {
         state: String,
         isPro: Boolean,
         autoRenew: Boolean,
-        revoked: Boolean
+        revoked: Boolean,
+        plan: String = "none",
+        expiryMs: Long = 0L,
+        remMs: Long = 0L,
+        expirySrc: String = "NONE"
     ) {
         if (debugEnabled) {
             Log.d(
                 TAG,
-                "[BillingSync] trigger=$trigger state=$state isPro=$isPro autoRenew=$autoRenew revoked=$revoked"
+                "[BillingSync] trigger=$trigger state=$state isPro=$isPro autoRenew=$autoRenew revoked=$revoked plan=${plan.ifBlank { "none" }} expiryMs=$expiryMs remMs=$remMs expirySrc=$expirySrc"
+            )
+        }
+    }
+
+    fun logProLeaseSync(
+        action: String,
+        httpCode: Int,
+        status: String,
+        expiryMs: Long,
+        playState: String,
+        playVerify: String,
+        serverSkewMs: Long,
+        latencyMs: Long
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[ProLeaseSync] action=$action httpCode=$httpCode status=$status expiryMs=$expiryMs playState=${playState.ifBlank { "NONE" }} playVerify=${playVerify.ifBlank { "NONE" }} serverSkewMs=$serverSkewMs latencyMs=$latencyMs"
+            )
+        }
+    }
+
+    fun logProExpiryRender(
+        surface: String,
+        state: String,
+        expiryMs: Long,
+        remMs: Long,
+        nextTickMs: Long
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[ProExpiryRender] surface=$surface state=$state expiryMs=$expiryMs remMs=$remMs nextTickMs=$nextTickMs"
+            )
+        }
+    }
+
+    fun logProExpiryRecheck(
+        surface: String,
+        reason: String,
+        attempt: Int,
+        backoffMs: Long
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[ProExpiryRecheck] surface=$surface reason=$reason attempt=$attempt backoffMs=$backoffMs"
             )
         }
     }

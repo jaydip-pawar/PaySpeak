@@ -145,8 +145,18 @@ class HomeFragment : Fragment() {
     private lateinit var btnWatchAdTopUp: MaterialButton
 
     private lateinit var llProActiveBody: View
+    private lateinit var tvHomeProExpiryPill: TextView
     private lateinit var btnManageProHome: MaterialButton
     private lateinit var rowGoProPromo: View
+
+    private var proRecheckExpiryMs: Long = 0L
+    private var proRecheckAttempts: Int = 0
+    private val proRecheckBackoffMs = longArrayOf(0L, 15_000L, 30_000L, 60_000L)
+    private val proRecheckRunnable = Runnable {
+        if (!isAdded || !isResumed) return@Runnable
+        val ctx = context ?: return@Runnable
+        com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).syncEntitlementSilently(force = true)
+    }
 
     private var pulseAnimator: ObjectAnimator? = null
     private var pulseHaloAnimator: ObjectAnimator? = null
@@ -179,25 +189,81 @@ class HomeFragment : Fragment() {
     private val uiHandler = Handler(Looper.getMainLooper())
     private val countdownTicker = object : Runnable {
         override fun run() {
-            if (isAdded) {
-                val snap = passManager.getSnapshot()
-                val statusChanged = snap.status != lastRenderedPassStatus
-                if (statusChanged) {
-                    refreshAll()
-                } else {
-                    refreshPassUi()
-                }
-                if (statusChanged || snap.status == PassStatus.EXPIRING_SOON) {
-                    PassExpiryNotificationHelper.refresh(requireContext())
-                }
-                scheduleNextCountdownTick(snap.remainingMs)
+            if (!isAdded || !isResumed) return
+            val snap = passManager.getSnapshot()
+            val statusChanged = snap.status != lastRenderedPassStatus
+            if (statusChanged) {
+                refreshAll()
+            } else {
+                refreshPassUi()
             }
+            if (statusChanged || snap.status == PassStatus.EXPIRING_SOON) {
+                PassExpiryNotificationHelper.refresh(requireContext())
+            }
+            scheduleNextCountdownTick(snap.remainingMs)
         }
     }
 
     private fun scheduleNextCountdownTick(remainingMs: Long) {
         uiHandler.removeCallbacks(countdownTicker)
+        if (!isAdded || !isResumed) return
+        val ctx = context ?: return
+        val snap = passManager.getSnapshot()
+        if (snap.status == PassStatus.PRO_ACTIVE) {
+            val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
+            if (ent.expiryTimeMs > 0L) {
+                val proRem = (ent.expiryTimeMs - passManager.getTrustedNowMs()).coerceAtLeast(0L)
+                val nextDelay = com.pp.payspeak.core.billing.ProExpiryFormatter.nextProTickDelayMs(proRem)
+                if (nextDelay > 0L) {
+                    uiHandler.postDelayed(countdownTicker, nextDelay)
+                } else {
+                    maybeTriggerProBoundaryRecheck(ent.expiryTimeMs)
+                }
+            }
+            return
+        }
         uiHandler.postDelayed(countdownTicker, RemainingTimeFormatter.nextUpdateDelayMs(remainingMs))
+    }
+
+    private fun maybeTriggerProBoundaryRecheck(expiryTimeMs: Long) {
+        if (!isAdded || !isResumed || expiryTimeMs <= 0L) return
+        // Idempotent guard: only start one bounded backoff chain per (expiryTimeMs, resumed-session)
+        if (proRecheckExpiryMs == expiryTimeMs) return
+        proRecheckExpiryMs = expiryTimeMs
+        proRecheckAttempts = 1
+        com.pp.payspeak.utils.DebugLogger.logProExpiryRecheck(
+            surface = "HOME",
+            reason = "COUNTDOWN_ZERO",
+            attempt = 1,
+            backoffMs = 0L
+        )
+        proRecheckRunnable.run()
+        scheduleFollowUpProRecheck(expiryTimeMs)
+    }
+
+    private fun scheduleFollowUpProRecheck(expiryTimeMs: Long) {
+        if (!isAdded || !isResumed || proRecheckExpiryMs != expiryTimeMs) return
+        if (proRecheckAttempts >= proRecheckBackoffMs.size) return
+        val nextAttemptIdx = proRecheckAttempts
+        val delayMs = proRecheckBackoffMs[nextAttemptIdx]
+        uiHandler.postDelayed({
+            if (!isAdded || !isResumed) return@postDelayed
+            val ctx = context ?: return@postDelayed
+            val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
+            if (!ent.isPro || ent.expiryTimeMs != expiryTimeMs) return@postDelayed
+            if (passManager.getTrustedNowMs() < ent.expiryTimeMs) return@postDelayed
+            proRecheckAttempts = nextAttemptIdx + 1
+            com.pp.payspeak.utils.DebugLogger.logProExpiryRecheck(
+                surface = "HOME",
+                reason = "COUNTDOWN_ZERO",
+                attempt = proRecheckAttempts,
+                backoffMs = delayMs
+            )
+            com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).syncEntitlementSilently(force = true)
+            if (proRecheckAttempts < proRecheckBackoffMs.size) {
+                scheduleFollowUpProRecheck(expiryTimeMs)
+            }
+        }, delayMs)
     }
 
     private val smsPermissionLauncher = registerForActivityResult(
@@ -239,10 +305,18 @@ class HomeFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest { ent ->
                 if (!isAdded) return@collectLatest
+                if (ent.expiryTimeMs != proRecheckExpiryMs) {
+                    proRecheckExpiryMs = 0L
+                    proRecheckAttempts = 0
+                    uiHandler.removeCallbacksAndMessages(null)
+                }
                 if (!ent.isPro && RemoteConfigManager.current().rewardedAdsEnabled) {
                     adManager.initializeAndPreload()
                 }
                 refreshAll()
+                if (isResumed) {
+                    scheduleNextCountdownTick(passManager.getSnapshot().remainingMs)
+                }
             }
         }
         startPulseAnimation()
@@ -300,7 +374,9 @@ class HomeFragment : Fragment() {
             runCatching { requireContext().unregisterReceiver(volumeChangeReceiver) }
             volumeReceiverRegistered = false
         }
-        uiHandler.removeCallbacks(countdownTicker)
+        uiHandler.removeCallbacksAndMessages(null)
+        proRecheckExpiryMs = 0L
+        proRecheckAttempts = 0
         stopPulseAnimation()
         stopCtaHighlightPulse()
         super.onPause()
@@ -310,7 +386,9 @@ class HomeFragment : Fragment() {
         pendingAdCancel?.invoke()
         pendingAdCancel = null
         setAdRequestInFlight(false)
-        uiHandler.removeCallbacks(countdownTicker)
+        uiHandler.removeCallbacksAndMessages(null)
+        proRecheckExpiryMs = 0L
+        proRecheckAttempts = 0
         stopPulseAnimation()
         stopCtaHighlightPulse()
         if (::fireworksOverlay.isInitialized) {
@@ -375,6 +453,7 @@ class HomeFragment : Fragment() {
         btnWatchAdTopUp = v.findViewById(R.id.btnWatchAdTopUp)
 
         llProActiveBody = v.findViewById(R.id.llProActiveBody)
+        tvHomeProExpiryPill = v.findViewById(R.id.tvHomeProExpiryPill)
         btnManageProHome = v.findViewById(R.id.btnManageProHome)
         rowGoProPromo = v.findViewById(R.id.rowGoProPromo)
     }
@@ -783,23 +862,59 @@ class HomeFragment : Fragment() {
             llProActiveBody.visibility = View.VISIBLE
 
             val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
+            val trustedNow = passManager.getTrustedNowMs()
+            val display = com.pp.payspeak.core.billing.ProExpiryFormatter.formatDisplay(ctx, ent, trustedNow)
+            val planName = if (ent.planId == com.pp.payspeak.core.billing.BillingRepository.PLAN_MONTHLY) {
+                getString(R.string.pro_plan_monthly)
+            } else {
+                getString(R.string.pro_plan_yearly)
+            }
             llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_secondarySurface))
             flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondaryContainer))
             ivPassHeaderIcon.setImageResource(R.drawable.ic_crown_star)
             ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-            tvPassTimeRemaining.text = if (ent.isCancelledButActive) {
-                getString(R.string.pro_status_cancelled_active)
-            } else {
-                getString(R.string.pass_pro_home_title)
+            tvPassTimeRemaining.text = when {
+                ent.isInGracePeriod -> getString(R.string.pro_status_grace_active)
+                ent.isCancelledButActive -> getString(R.string.pro_status_cancelled_active)
+                else -> getString(R.string.pass_pro_home_title)
             }
-            tvPassTimerNote.text = if (ent.isCancelledButActive) {
-                getString(R.string.pro_status_cancelled_sub)
+            tvPassTimerNote.text = if (ent.expiryTimeMs > 0L) {
+                "$planName · ${display.primaryLine}"
             } else {
-                getString(R.string.pass_pro_home_sub)
+                display.primaryLine
+            }
+            val pill = display.pillLine
+            if (!pill.isNullOrBlank()) {
+                tvHomeProExpiryPill.visibility = View.VISIBLE
+                tvHomeProExpiryPill.text = pill
+                val isWarning = display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CANCELLED ||
+                    display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.GRACE ||
+                    display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CHECKING
+                tvHomeProExpiryPill.setBackgroundResource(if (isWarning) R.drawable.bg_pill_amber else R.drawable.bg_pill_mint)
+                tvHomeProExpiryPill.setTextColor(
+                    ContextCompat.getColor(
+                        ctx,
+                        if (isWarning) R.color.ps_warn_amber else R.color.md_theme_onSecondaryContainer
+                    )
+                )
+            } else {
+                tvHomeProExpiryPill.visibility = View.GONE
             }
             tvPassStatusBadge.text = getString(R.string.pass_badge_pro)
             tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
             tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondary))
+            if (isResumed) {
+                com.pp.payspeak.utils.DebugLogger.logProExpiryRender(
+                    surface = "HOME",
+                    state = display.state.name,
+                    expiryMs = ent.expiryTimeMs,
+                    remMs = display.remainingMs,
+                    nextTickMs = display.nextTickMs
+                )
+                if (display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CHECKING) {
+                    maybeTriggerProBoundaryRecheck(ent.expiryTimeMs)
+                }
+            }
             return
         }
 

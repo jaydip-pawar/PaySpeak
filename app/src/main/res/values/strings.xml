@@ -659,4 +659,21 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="force_update_body">A newer version of PaySpeak is required to keep payment alerts accurate and reliable. Please update from Google Play to continue.</string>
     <string name="force_update_cta">Update Now</string>
     <string name="force_update_exit">Exit App</string>
+
+    <!-- Pro Subscription Expiry Date & Countdown -->
+    <string name="pro_status_grace_active">PaySpeak Pro Active (Payment Issue)</string>
+    <string name="pro_grace_fallback_sub">Payment issue · Please update your payment method in Google Play</string>
+    <string name="pro_renews_on_fmt">Renews on %1$s</string>
+    <string name="pro_ends_on_fmt">Ends on %1$s</string>
+    <string name="pro_grace_until_fmt">Payment issue · Access until %1$s</string>
+    <string name="pro_renews_in_fmt">Renews in %1$s (%2$s)</string>
+    <string name="pro_ends_in_fmt">Ends in %1$s (%2$s)</string>
+    <string name="pro_grace_in_fmt">Payment issue · Ends in %1$s (%2$s)</string>
+    <string name="pro_checking_renewal">Checking subscription status…</string>
+    <string name="pro_expiry_pill_renews_fmt">Valid until %1$s</string>
+    <string name="pro_expiry_pill_ends_fmt">Ends on %1$s</string>
+    <string name="pro_manage_cta">Manage Subscription in Google Play</string>
+    <string name="settings_pro_active_fallback_sub">Zero ads · Auto-renews via Google Play</string>
+    <string name="pro_short_min_sec_fmt">%1$dm %2$ds</string>
+    <string name="pro_short_sec_fmt">%1$ds</string>
 </resources>

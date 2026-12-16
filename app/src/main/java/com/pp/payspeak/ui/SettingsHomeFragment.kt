@@ -63,6 +63,7 @@ class SettingsHomeFragment : Fragment() {
     private lateinit var prefs: PreferenceManager
     private lateinit var llMenuContainer: LinearLayout
     private lateinit var tvProBannerTitle: TextView
+    private lateinit var tvProBannerSubtitle: TextView
     private lateinit var tvProBannerCta: TextView
 
     private var savedPaymentsCount: Int = 0
@@ -92,6 +93,7 @@ class SettingsHomeFragment : Fragment() {
 
         llMenuContainer = view.findViewById(R.id.llSettingsMenuContainer)
         tvProBannerTitle = view.findViewById(R.id.tvProBannerTitle)
+        tvProBannerSubtitle = view.findViewById(R.id.tvProBannerSubtitle)
         tvProBannerCta = view.findViewById(R.id.tvProBannerCta)
 
         val proBanner = view.findViewById<View>(R.id.cardSettingsProBanner)
@@ -131,14 +133,37 @@ class SettingsHomeFragment : Fragment() {
         val ctx = context ?: return
         val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
         if (com.pp.payspeak.utils.FeatureFlags.hasProAccess(prefs) || ent.isPro) {
-            tvProBannerTitle.text = if (ent.isCancelledButActive) {
-                getString(R.string.pro_status_cancelled_active)
+            val trustedNow = com.pp.payspeak.core.pass.PassTimeManager.getInstance(ctx).getTrustedNowMs()
+            val display = com.pp.payspeak.core.billing.ProExpiryFormatter.formatDisplay(ctx, ent, trustedNow)
+            val planName = if (ent.planId == com.pp.payspeak.core.billing.BillingRepository.PLAN_MONTHLY) {
+                getString(R.string.pro_plan_monthly)
             } else {
-                getString(R.string.pro_status_active)
+                getString(R.string.pro_plan_yearly)
+            }
+            tvProBannerTitle.text = when {
+                ent.isInGracePeriod -> getString(R.string.pro_status_grace_active)
+                ent.isCancelledButActive -> getString(R.string.pro_status_cancelled_active)
+                else -> getString(R.string.pro_status_active)
+            }
+            tvProBannerSubtitle.text = when {
+                ent.expiryTimeMs > 0L -> "$planName · ${display.primaryLine}"
+                ent.isInGracePeriod -> getString(R.string.pro_grace_fallback_sub)
+                ent.isCancelledButActive -> getString(R.string.pro_status_cancelled_sub)
+                else -> getString(R.string.settings_pro_active_fallback_sub)
             }
             tvProBannerCta.text = getString(R.string.pack_btn_active)
+            if (isResumed) {
+                com.pp.payspeak.utils.DebugLogger.logProExpiryRender(
+                    surface = "SETTINGS",
+                    state = display.state.name,
+                    expiryMs = ent.expiryTimeMs,
+                    remMs = display.remainingMs,
+                    nextTickMs = 0L
+                )
+            }
         } else {
             tvProBannerTitle.text = getString(R.string.pro_title_short)
+            tvProBannerSubtitle.text = getString(R.string.settings_pro_banner_sub)
             tvProBannerCta.text = getString(R.string.settings_pro_upgrade_cta)
         }
     }
@@ -462,6 +487,54 @@ class SettingsHomeFragment : Fragment() {
                     com.pp.payspeak.services.PassExpiryNotificationHelper.refresh(ctx, force = true)
                     refreshMenu.invoke()
                     Toast.makeText(ctx, "Pass set to Expired (No-Amount Teaser)", Toast.LENGTH_SHORT).show()
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_crown_star,
+                    title = "Simulate Pro (2m Renewing)",
+                    subtitle = "Test live Pro expiry countdown across Home, Pro & Settings"
+                ) {
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).activateDebugMock(
+                        planId = com.pp.payspeak.core.billing.BillingRepository.PLAN_MONTHLY,
+                        customDurationMs = 120_000L,
+                        autoRenewing = true,
+                        subscriptionState = "SUBSCRIPTION_STATE_ACTIVE"
+                    )
+                    refreshProBanner()
+                    refreshMenu.invoke()
+                    Toast.makeText(ctx, "Simulated Pro Active (2m renewing)", Toast.LENGTH_SHORT).show()
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_crown_star,
+                    title = "Simulate Pro (2m Cancelled)",
+                    subtitle = "Test cancelled-still-active expiry warning & countdown"
+                ) {
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).activateDebugMock(
+                        planId = com.pp.payspeak.core.billing.BillingRepository.PLAN_MONTHLY,
+                        customDurationMs = 120_000L,
+                        autoRenewing = false,
+                        subscriptionState = "SUBSCRIPTION_STATE_CANCELED"
+                    )
+                    refreshProBanner()
+                    refreshMenu.invoke()
+                    Toast.makeText(ctx, "Simulated Pro Cancelled (2m remaining)", Toast.LENGTH_SHORT).show()
+                }
+                addMenuRow(
+                    qaCard,
+                    iconRes = R.drawable.ic_crown_star,
+                    title = "Simulate Pro (10s Expiring)",
+                    subtitle = "Test countdown-zero boundary auto-recheck & backoff"
+                ) {
+                    com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).activateDebugMock(
+                        planId = com.pp.payspeak.core.billing.BillingRepository.PLAN_MONTHLY,
+                        customDurationMs = 10_000L,
+                        autoRenewing = false,
+                        subscriptionState = "SUBSCRIPTION_STATE_CANCELED"
+                    )
+                    refreshProBanner()
+                    refreshMenu.invoke()
+                    Toast.makeText(ctx, "Simulated Pro Expiring in 10s", Toast.LENGTH_SHORT).show()
                 }
                 addMenuRow(
                     qaCard,

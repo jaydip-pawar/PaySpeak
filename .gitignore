@@ -36,6 +36,9 @@ keystore.properties
 *.jks
 *.keystore
 cloudflare-worker/.env*
+.dev.vars
+cloudflare-worker/.dev.vars
+*service-account*.json
 .wrangler/
 
 

@@ -41,6 +41,8 @@ class PreferenceManager(context: Context) {
         private const val KEY_PRO_AUTO_RENEWING = "pro_auto_renewing"
         private const val KEY_PRO_PURCHASE_TIME_MS = "pro_purchase_time_ms"
         private const val KEY_PRO_EXPIRY_TIME_MS = "pro_expiry_time_ms"
+        private const val KEY_PRO_SUBSCRIPTION_STATE = "pro_subscription_state"
+        private const val KEY_PRO_EXPIRY_SOURCE = "pro_expiry_source"
         private const val KEY_PRO_DEBUG_MOCK = "pro_debug_mock"
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
@@ -190,7 +192,9 @@ class PreferenceManager(context: Context) {
         autoRenewing: Boolean = true,
         purchaseTimeMs: Long = 0L,
         expiryTimeMs: Long = 0L,
-        isDebugMock: Boolean = false
+        isDebugMock: Boolean = false,
+        subscriptionState: String = "",
+        expirySource: String = "NONE"
     ) {
         prefs.edit()
             .putBoolean(KEY_PRO_ACTIVE, active)
@@ -198,6 +202,8 @@ class PreferenceManager(context: Context) {
             .putBoolean(KEY_PRO_AUTO_RENEWING, if (active) autoRenewing else false)
             .putLong(KEY_PRO_PURCHASE_TIME_MS, if (active) purchaseTimeMs else 0L)
             .putLong(KEY_PRO_EXPIRY_TIME_MS, if (active) expiryTimeMs else 0L)
+            .putString(KEY_PRO_SUBSCRIPTION_STATE, if (active) subscriptionState else "")
+            .putString(KEY_PRO_EXPIRY_SOURCE, if (active) expirySource else "NONE")
             .putBoolean(KEY_PRO_DEBUG_MOCK, if (active) isDebugMock else false)
             .apply()
     }
@@ -205,6 +211,8 @@ class PreferenceManager(context: Context) {
     fun isProAutoRenewing(): Boolean = prefs.getBoolean(KEY_PRO_AUTO_RENEWING, true)
     fun getProPurchaseTimeMs(): Long = prefs.getLong(KEY_PRO_PURCHASE_TIME_MS, 0L)
     fun getProExpiryTimeMs(): Long = prefs.getLong(KEY_PRO_EXPIRY_TIME_MS, 0L)
+    fun getProSubscriptionState(): String = prefs.getString(KEY_PRO_SUBSCRIPTION_STATE, "") ?: ""
+    fun getProExpirySource(): String = prefs.getString(KEY_PRO_EXPIRY_SOURCE, "NONE") ?: "NONE"
     fun isProDebugMock(): Boolean = prefs.getBoolean(KEY_PRO_DEBUG_MOCK, false)
 
     /** Crash-safe persisted volume restore snapshot so an OS kill mid-speech never strands high volume. */

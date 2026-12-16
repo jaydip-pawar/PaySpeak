@@ -643,4 +643,21 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="force_update_body">ಪಾವತಿ ಅಲರ್ಟ್‌ಗಳು ನಿಖರವಾಗಿರಲು PaySpeak ನ ಹೊಸ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ. ಮುಂದುವರಿಯಲು Google Play ನಿಂದ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.</string>
     <string name="force_update_cta">ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ</string>
     <string name="force_update_exit">ಆ್ಯಪ್ ಮುಚ್ಚಿ</string>
+
+    <!-- Pro Subscription Expiry Date & Countdown -->
+    <string name="pro_status_grace_active">PaySpeak Pro ಸಕ್ರಿಯ (ಪಾವತಿ ಸಮಸ್ಯೆ)</string>
+    <string name="pro_grace_fallback_sub">ಪಾವತಿ ಸಮಸ್ಯೆ · ದಯವಿಟ್ಟು Google Play ನಲ್ಲಿ ನಿಮ್ಮ ಪಾವತಿ ವಿಧಾನವನ್ನು ನವೀಕರಿಸಿ</string>
+    <string name="pro_renews_on_fmt">%1$s ರಂದು ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ</string>
+    <string name="pro_ends_on_fmt">%1$s ರಂದು ಮುಕ್ತಾಯಗೊಳ್ಳುತ್ತದೆ</string>
+    <string name="pro_grace_until_fmt">ಪಾವತಿ ಸಮಸ್ಯೆ · %1$s ವರೆಗೆ ಸಕ್ರಿಯ</string>
+    <string name="pro_renews_in_fmt">%1$s ನಲ್ಲಿ ನವೀಕರಣ (%2$s)</string>
+    <string name="pro_ends_in_fmt">%1$s ನಲ್ಲಿ ಮುಕ್ತಾಯ (%2$s)</string>
+    <string name="pro_grace_in_fmt">ಪಾವತಿ ಸಮಸ್ಯೆ · %1$s ನಲ್ಲಿ ಮುಕ್ತಾಯ (%2$s)</string>
+    <string name="pro_checking_renewal">ಸದಸ್ಯತ್ವ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="pro_expiry_pill_renews_fmt">%1$s ವರೆಗೆ ಮಾನ್ಯ</string>
+    <string name="pro_expiry_pill_ends_fmt">%1$s ರಂದು ಮುಕ್ತಾಯ</string>
+    <string name="pro_manage_cta">Google Play ನಲ್ಲಿ ಸದಸ್ಯತ್ವ ನಿರ್ವಹಿಸಿ</string>
+    <string name="settings_pro_active_fallback_sub">ಜಾಹೀರಾತು ರಹಿತ · Google Play ಮೂಲಕ ಸ್ವಯಂ-ನವೀಕರಣ</string>
+    <string name="pro_short_min_sec_fmt">%1$d ನಿ %2$d ಸೆ</string>
+    <string name="pro_short_sec_fmt">%1$d ಸೆ</string>
 </resources>

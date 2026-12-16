@@ -40,6 +40,13 @@ const ALLOWED_ADMIN_ORIGINS = new Set(["https://payspeak.in", "https://www.paysp
 const VALID_SHOP_ID_RE = /^shop_[0-9a-f]{20}$/;
 const PAIR_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const PRO_LEASE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const PLAY_PACKAGE_NAME = "com.pp.payspeak";
+const PLAY_SUB_PRODUCT_ID = "payspeak_pro";
+const PLAY_PURCHASE_TOKEN_RE = /^[A-Za-z0-9._~:+=-]{16,512}$/;
+const PLAY_CACHE_ACTIVE_TTL_MS = 5 * 60 * 1000; // 5 minutes for healthy production ACTIVE
+const PLAY_CACHE_VOLATILE_TTL_MS = 25 * 1000; // 25s for test / grace / canceled / <1h / on-hold / paused
+const PLAY_FORCE_COOLDOWN_MS = 12 * 1000; // 12s anti-hammer cooldown (never clips 15s client backoff)
+const PLAY_OAUTH_MARGIN_MS = 120 * 1000; // refresh OAuth2 access token 2 min before expiry
 const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 const IST_OFFSET_MS = 330 * 60 * 1000; // UTC+05:30
 const MAX_SHOP_EVENTS = 200;
@@ -50,6 +57,9 @@ let rateLimitTableReady = false;
 let proLeaseTableReady = false;
 let merchantStatsTableReady = false;
 let appAnalyticsTableReady = false;
+// Isolate-local plain-primitive caches ONLY (never store cross-request in-flight I/O Promises!)
+let cachedPlaySigningKey = null; // { keyId: string, cryptoKey: CryptoKey }
+let cachedPlayOAuth = null; // { keyId: string, accessToken: string, expiresAtMs: number }
 
 async function ensureRateLimitTable(env) {
   if (rateLimitTableReady || !env.FEEDBACK_DB) return;
@@ -1190,6 +1200,222 @@ async function handleShopRoute(request, env, url, path) {
   return Response.json({ error: "Not found" }, { status: 404 });
 }
 
+function base64UrlEncodeBytes(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlEncodeJson(obj) {
+  return base64UrlEncodeBytes(new TextEncoder().encode(JSON.stringify(obj)));
+}
+
+function pemToPkcs8Der(pem) {
+  const clean = String(pem || "")
+    .replace(/\\n/g, "\n")
+    .replace(/-----BEGIN [A-Z0-9 ]+-----/g, "")
+    .replace(/-----END [A-Z0-9 ]+-----/g, "")
+    .replace(/[\r\n\s]+/g, "");
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out.buffer;
+}
+
+async function getPlayAccessToken(env, forceRefresh = false) {
+  const rawSecret = String(env?.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || "").trim();
+  if (!rawSecret) {
+    return { ok: false, status: "NOT_CONFIGURED", token: null, keyId: "" };
+  }
+  let sa;
+  try {
+    sa = JSON.parse(rawSecret);
+  } catch {
+    return { ok: false, status: "CONFIG_ERROR", token: null, keyId: "" };
+  }
+  const clientEmail = String(sa?.client_email || "").trim();
+  const privateKey = String(sa?.private_key || "").trim();
+  const tokenUri = String(sa?.token_uri || "https://oauth2.googleapis.com/token").trim();
+  const keyId = String(sa?.private_key_id || clientEmail || "default").trim();
+  if (!clientEmail || !privateKey || !tokenUri.startsWith("https://")) {
+    return { ok: false, status: "CONFIG_ERROR", token: null, keyId };
+  }
+
+  const nowBefore = Date.now();
+  if (
+    !forceRefresh &&
+    cachedPlayOAuth &&
+    cachedPlayOAuth.keyId === keyId &&
+    nowBefore < cachedPlayOAuth.expiresAtMs - PLAY_OAUTH_MARGIN_MS
+  ) {
+    return { ok: true, status: "OK", token: cachedPlayOAuth.accessToken, keyId };
+  }
+
+  try {
+    let cryptoKey;
+    if (cachedPlaySigningKey && cachedPlaySigningKey.keyId === keyId) {
+      cryptoKey = cachedPlaySigningKey.cryptoKey;
+    } else {
+      const der = pemToPkcs8Der(privateKey);
+      cryptoKey = await crypto.subtle.importKey(
+        "pkcs8",
+        der,
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      cachedPlaySigningKey = { keyId, cryptoKey };
+    }
+
+    const iat = Math.floor(Date.now() / 1000);
+    const exp = iat + 3540; // <= iat + 3600 per RFC 7523 / Google OAuth2
+    const header = base64UrlEncodeJson({ alg: "RS256", typ: "JWT" });
+    const claims = base64UrlEncodeJson({
+      iss: clientEmail,
+      scope: "https://www.googleapis.com/auth/androidpublisher",
+      aud: tokenUri,
+      iat,
+      exp,
+    });
+    const unsigned = `${header}.${claims}`;
+    const sigBuf = await crypto.subtle.sign(
+      "RSASSA-PKCS1-v1_5",
+      cryptoKey,
+      new TextEncoder().encode(unsigned)
+    );
+    const assertion = `${unsigned}.${base64UrlEncodeBytes(new Uint8Array(sigBuf))}`;
+
+    const formBody =
+      "grant_type=" +
+      encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") +
+      "&assertion=" +
+      encodeURIComponent(assertion);
+
+    const resp = await fetch(tokenUri, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: formBody,
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!resp.ok) {
+      const code = resp.status;
+      return { ok: false, status: code >= 500 ? "HTTP_5XX" : `HTTP_${code}`, token: null, keyId };
+    }
+    let data;
+    try {
+      data = await resp.json();
+    } catch {
+      return { ok: false, status: "BAD_JSON", token: null, keyId };
+    }
+    const accessToken = String(data?.access_token || "").trim();
+    const expiresInSec = Number(data?.expires_in || 3600);
+    if (!accessToken) {
+      return { ok: false, status: "BAD_JSON", token: null, keyId };
+    }
+    // Read Date.now() AFTER I/O completes (Cloudflare Workers Spectre clock semantics)
+    const nowAfter = Date.now();
+    cachedPlayOAuth = {
+      keyId,
+      accessToken,
+      expiresAtMs: nowAfter + Math.max(60, Math.min(3600, expiresInSec)) * 1000,
+    };
+    return { ok: true, status: "OK", token: accessToken, keyId };
+  } catch (err) {
+    const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
+    return { ok: false, status: timedOut ? "TIMEOUT" : "NETWORK_ERROR", token: null, keyId };
+  }
+}
+
+async function verifyPlaySubscriptionV2(env, purchaseToken) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const auth = await getPlayAccessToken(env, attempt === 1);
+    if (!auth.ok || !auth.token) {
+      return { verified: false, verifyStatus: auth.status };
+    }
+    const url =
+      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/` +
+      `${PLAY_PACKAGE_NAME}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`;
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${auth.token}`,
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(4000),
+      });
+    } catch (err) {
+      const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
+      return { verified: false, verifyStatus: timedOut ? "TIMEOUT" : "NETWORK_ERROR" };
+    }
+
+    if (resp.status === 401 && attempt === 0) {
+      // Evict stale isolate OAuth token and retry once cleanly
+      cachedPlayOAuth = null;
+      continue;
+    }
+    if (resp.status === 410) {
+      // Terminal: subscription expired > 60 days or token purged by Google Play
+      return {
+        verified: true,
+        verifyStatus: "HTTP_410",
+        expiryTimeMs: 0,
+        autoRenewing: false,
+        subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+        basePlanId: "",
+        isTestPurchase: false,
+      };
+    }
+    if (!resp.ok) {
+      const st = resp.status >= 500 ? "HTTP_5XX" : `HTTP_${resp.status}`;
+      return { verified: false, verifyStatus: st };
+    }
+
+    let data;
+    try {
+      data = await resp.json();
+    } catch {
+      return { verified: false, verifyStatus: "BAD_JSON" };
+    }
+
+    const subscriptionState = String(data?.subscriptionState || "SUBSCRIPTION_STATE_UNSPECIFIED").trim();
+    const items = Array.isArray(data?.lineItems) ? data.lineItems : [];
+    const matchedItems = items.filter((it) => String(it?.productId || "") === PLAY_SUB_PRODUCT_ID);
+    if (matchedItems.length === 0) {
+      return { verified: false, verifyStatus: "BAD_JSON" };
+    }
+    let bestItem = matchedItems[0];
+    let bestExpiryMs = 0;
+    for (const it of matchedItems) {
+      const parsed = it?.expiryTime ? Date.parse(String(it.expiryTime)) : NaN;
+      const ms = Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+      if (ms >= bestExpiryMs) {
+        bestExpiryMs = ms;
+        bestItem = it;
+      }
+    }
+    const autoRenewing = Boolean(bestItem?.autoRenewingPlan?.autoRenewEnabled);
+    const rawBasePlan = String(bestItem?.offerDetails?.basePlanId || "").trim().slice(0, 24);
+    const isTestPurchase = data?.testPurchase != null;
+
+    return {
+      verified: true,
+      verifyStatus: "LIVE",
+      expiryTimeMs: bestExpiryMs,
+      autoRenewing,
+      subscriptionState,
+      basePlanId: rawBasePlan,
+      isTestPurchase,
+    };
+  }
+  return { verified: false, verifyStatus: "HTTP_401" };
+}
+
 async function ensureProLeaseTable(env) {
   if (proLeaseTableReady || !env.FEEDBACK_DB) return;
   await env.FEEDBACK_DB.prepare(
@@ -1198,9 +1424,35 @@ async function ensureProLeaseTable(env) {
       install_id TEXT NOT NULL,
       device_hint TEXT NOT NULL DEFAULT '',
       plan_id TEXT NOT NULL DEFAULT '',
-      updated_at INTEGER NOT NULL
+      updated_at INTEGER NOT NULL,
+      expiry_time_ms INTEGER NOT NULL DEFAULT 0,
+      auto_renewing INTEGER NOT NULL DEFAULT 1,
+      subscription_state TEXT NOT NULL DEFAULT '',
+      is_test_purchase INTEGER NOT NULL DEFAULT 0,
+      verified_at INTEGER NOT NULL DEFAULT 0
     )`
   ).run();
+
+  const pragma = await env.FEEDBACK_DB.prepare("PRAGMA table_info('pro_device_leases')").all();
+  const existingCols = new Set((pragma?.results || []).map((r) => String(r?.name || "").toLowerCase()));
+  const migrations = [
+    ["expiry_time_ms", "ALTER TABLE pro_device_leases ADD COLUMN expiry_time_ms INTEGER NOT NULL DEFAULT 0"],
+    ["auto_renewing", "ALTER TABLE pro_device_leases ADD COLUMN auto_renewing INTEGER NOT NULL DEFAULT 1"],
+    ["subscription_state", "ALTER TABLE pro_device_leases ADD COLUMN subscription_state TEXT NOT NULL DEFAULT ''"],
+    ["is_test_purchase", "ALTER TABLE pro_device_leases ADD COLUMN is_test_purchase INTEGER NOT NULL DEFAULT 0"],
+    ["verified_at", "ALTER TABLE pro_device_leases ADD COLUMN verified_at INTEGER NOT NULL DEFAULT 0"],
+  ];
+  for (const [col, sql] of migrations) {
+    if (existingCols.has(col)) continue;
+    try {
+      await env.FEEDBACK_DB.prepare(sql).run();
+    } catch (err) {
+      const msg = String(err?.message || "").toLowerCase();
+      if (!msg.includes("duplicate column")) {
+        throw err;
+      }
+    }
+  }
   proLeaseTableReady = true;
 }
 
@@ -1274,15 +1526,31 @@ async function handleProLeasePost(request, env) {
   const tokenHash = String(body?.token_hash || "").trim().toLowerCase();
   const installId = String(body?.install_id || "").trim().slice(0, 64);
   const deviceHint = String(body?.device_hint || "").trim().slice(0, 48);
-  const planId = String(body?.plan_id || "").trim().slice(0, 24);
+  const clientPlanId = String(body?.plan_id || "").trim().slice(0, 24);
   const action = String(body?.action || "check").trim().toLowerCase();
+  const forceRefresh = Boolean(body?.force_refresh);
+  const rawPurchaseToken = typeof body?.purchase_token === "string" ? body.purchase_token.trim() : "";
+
   if (!/^[0-9a-f]{32,128}$/.test(tokenHash) || installId.length < 8) {
     return Response.json({ error: "Invalid token_hash or install_id" }, { status: 400 });
   }
+  if (rawPurchaseToken) {
+    if (!PLAY_PURCHASE_TOKEN_RE.test(rawPurchaseToken) || rawPurchaseToken.includes("..")) {
+      return Response.json({ error: "Invalid purchase_token format" }, { status: 400 });
+    }
+    const computedHash = await sha256Hex(rawPurchaseToken);
+    const hashMatches = await timingSafeEqualsHex(computedHash, tokenHash);
+    if (!hashMatches) {
+      return Response.json({ error: "Token hash mismatch" }, { status: 400 });
+    }
+  }
+
   await ensureProLeaseTable(env);
   const now = Date.now();
   const existing = await env.FEEDBACK_DB.prepare(
-    "SELECT install_id, device_hint, updated_at FROM pro_device_leases WHERE token_hash = ?"
+    `SELECT install_id, device_hint, plan_id, updated_at,
+            expiry_time_ms, auto_renewing, subscription_state, is_test_purchase, verified_at
+     FROM pro_device_leases WHERE token_hash = ?`
   )
     .bind(tokenHash)
     .first();
@@ -1293,21 +1561,113 @@ async function handleProLeasePost(request, env) {
       ok: true,
       status: "LEASE_CONFLICT",
       active_device_hint: existing.device_hint || "Another phone",
+      server_time_ms: Date.now(),
     });
   }
 
+  const existingVerifiedAt = Number(existing?.verified_at || 0);
+  const existingExpiryMs = Number(existing?.expiry_time_ms || 0);
+  const existingState = String(existing?.subscription_state || "");
+  const existingIsTest = Number(existing?.is_test_purchase || 0) === 1;
+  const existingAutoRenew = Number(existing?.auto_renewing ?? 1) === 1;
+  const existingPlanId = String(existing?.plan_id || "");
+
+  let playVerified = existingVerifiedAt > 0;
+  let playVerifyStatus = existingVerifiedAt > 0 ? "CACHED" : "NOT_CONFIGURED";
+  let expiryTimeMs = existingVerifiedAt > 0 ? existingExpiryMs : 0;
+  let autoRenewing = existingVerifiedAt > 0 ? existingAutoRenew : null;
+  let subscriptionState = existingVerifiedAt > 0 ? existingState : "";
+  let basePlanId = existingPlanId || clientPlanId;
+  let isTestPurchase = existingIsTest;
+  let newVerifiedAt = 0; // 0 tells ON CONFLICT DO UPDATE to preserve existing verified columns
+
+  if (rawPurchaseToken) {
+    const isTerminalGone = existingVerifiedAt > 0 && existingState === "SUBSCRIPTION_STATE_EXPIRED" && existingExpiryMs === 0;
+    const isVolatile =
+      existingIsTest ||
+      existingState === "SUBSCRIPTION_STATE_IN_GRACE_PERIOD" ||
+      existingState === "SUBSCRIPTION_STATE_CANCELED" ||
+      existingState === "SUBSCRIPTION_STATE_PENDING" ||
+      existingState === "SUBSCRIPTION_STATE_ON_HOLD" ||
+      existingState === "SUBSCRIPTION_STATE_PAUSED" ||
+      (existingExpiryMs > 0 && existingExpiryMs - now < 60 * 60 * 1000);
+    const cacheTtlMs = isVolatile ? PLAY_CACHE_VOLATILE_TTL_MS : PLAY_CACHE_ACTIVE_TTL_MS;
+    const cacheExpired = existingVerifiedAt === 0 || now - existingVerifiedAt >= cacheTtlMs;
+    const nearOrPastExpiry = existingExpiryMs > 0 && now >= existingExpiryMs - 15 * 1000;
+    const withinCooldown = existingVerifiedAt > 0 && now - existingVerifiedAt < PLAY_FORCE_COOLDOWN_MS;
+    const wantsLive = !isTerminalGone && (forceRefresh || action === "claim" || cacheExpired || nearOrPastExpiry);
+
+    if (wantsLive && !withinCooldown) {
+      const verify = await verifyPlaySubscriptionV2(env, rawPurchaseToken);
+      if (verify.verified) {
+        newVerifiedAt = Date.now();
+        playVerified = true;
+        playVerifyStatus = verify.verifyStatus; // "LIVE" or "HTTP_410"
+        expiryTimeMs = verify.expiryTimeMs;
+        autoRenewing = verify.autoRenewing;
+        subscriptionState = verify.subscriptionState;
+        if (verify.basePlanId) basePlanId = verify.basePlanId;
+        isTestPurchase = verify.isTestPurchase;
+      } else {
+        // Fail open cleanly: keep any previously cached verified expiry; never expose SQL DEFAULT 1 if unverified
+        playVerifyStatus = verify.verifyStatus;
+        playVerified = existingVerifiedAt > 0;
+      }
+    } else if (isTerminalGone) {
+      playVerified = true;
+      playVerifyStatus = "HTTP_410";
+      expiryTimeMs = 0;
+      autoRenewing = false;
+      subscriptionState = "SUBSCRIPTION_STATE_EXPIRED";
+    }
+  } else if (!existingVerifiedAt) {
+    playVerifyStatus = env?.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON ? "NO_TOKEN" : "NOT_CONFIGURED";
+  }
+
   const transferred = Boolean(existing && existing.install_id !== installId);
+  const nowWrite = Date.now();
   await env.FEEDBACK_DB.prepare(
-    `INSERT OR REPLACE INTO pro_device_leases (token_hash, install_id, device_hint, plan_id, updated_at)
-     VALUES (?, ?, ?, ?, ?)`
+    `INSERT INTO pro_device_leases (
+       token_hash, install_id, device_hint, plan_id, updated_at,
+       expiry_time_ms, auto_renewing, subscription_state, is_test_purchase, verified_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(token_hash) DO UPDATE SET
+       install_id = excluded.install_id,
+       device_hint = excluded.device_hint,
+       plan_id = CASE WHEN excluded.plan_id != '' THEN excluded.plan_id ELSE pro_device_leases.plan_id END,
+       updated_at = excluded.updated_at,
+       expiry_time_ms = CASE WHEN excluded.verified_at > 0 THEN excluded.expiry_time_ms ELSE pro_device_leases.expiry_time_ms END,
+       auto_renewing = CASE WHEN excluded.verified_at > 0 THEN excluded.auto_renewing ELSE pro_device_leases.auto_renewing END,
+       subscription_state = CASE WHEN excluded.verified_at > 0 THEN excluded.subscription_state ELSE pro_device_leases.subscription_state END,
+       is_test_purchase = CASE WHEN excluded.verified_at > 0 THEN excluded.is_test_purchase ELSE pro_device_leases.is_test_purchase END,
+       verified_at = CASE WHEN excluded.verified_at > 0 THEN excluded.verified_at ELSE pro_device_leases.verified_at END`
   )
-    .bind(tokenHash, installId, deviceHint, planId, now)
+    .bind(
+      tokenHash,
+      installId,
+      deviceHint,
+      basePlanId || clientPlanId,
+      nowWrite,
+      newVerifiedAt > 0 ? expiryTimeMs : 0,
+      newVerifiedAt > 0 ? (autoRenewing ? 1 : 0) : 1,
+      newVerifiedAt > 0 ? subscriptionState : "",
+      newVerifiedAt > 0 ? (isTestPurchase ? 1 : 0) : 0,
+      newVerifiedAt
+    )
     .run();
 
   return Response.json({
     ok: true,
     status: "LEASE_ACTIVE",
     transferred,
+    play_verified: playVerified,
+    play_verify_status: playVerifyStatus,
+    expiry_time_ms: expiryTimeMs,
+    auto_renewing: autoRenewing,
+    subscription_state: subscriptionState,
+    base_plan_id: basePlanId || clientPlanId,
+    is_test_purchase: isTestPurchase,
+    server_time_ms: Date.now(),
   });
 }
 
@@ -2296,6 +2656,7 @@ export default {
             app_release_live: Boolean(appReleaseHead),
             legal_docs_live: Boolean(legalTermsHead),
             shop_relay_enabled: Boolean(env.SHOP_CHANNEL_DO),
+            play_billing_verify_configured: Boolean(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON),
             pending_reports: Number(pendingRow?.cnt || 0),
           })
         );

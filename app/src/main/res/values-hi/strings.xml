@@ -643,4 +643,21 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="force_update_body">पेमेंट अलर्ट को सटीक और भरोसेमंद बनाए रखने के लिए PaySpeak का नया वर्ज़न ज़रूरी है। जारी रखने के लिए Google Play से अपडेट करें।</string>
     <string name="force_update_cta">अभी अपडेट करें</string>
     <string name="force_update_exit">ऐप बंद करें</string>
+
+    <!-- Pro Subscription Expiry Date & Countdown -->
+    <string name="pro_status_grace_active">PaySpeak Pro सक्रिय (पेमेंट समस्या)</string>
+    <string name="pro_grace_fallback_sub">पेमेंट समस्या · कृपया Google Play में अपना पेमेंट तरीका अपडेट करें</string>
+    <string name="pro_renews_on_fmt">%1$s को रिन्यू होगा</string>
+    <string name="pro_ends_on_fmt">%1$s को समाप्त होगा</string>
+    <string name="pro_grace_until_fmt">पेमेंट समस्या · %1$s तक सक्रिय</string>
+    <string name="pro_renews_in_fmt">%1$s में रिन्यू होगा (%2$s)</string>
+    <string name="pro_ends_in_fmt">%1$s में समाप्त होगा (%2$s)</string>
+    <string name="pro_grace_in_fmt">पेमेंट समस्या · %1$s में समाप्त (%2$s)</string>
+    <string name="pro_checking_renewal">सब्सक्रिप्शन स्थिति जांची जा रही है…</string>
+    <string name="pro_expiry_pill_renews_fmt">%1$s तक मान्य</string>
+    <string name="pro_expiry_pill_ends_fmt">%1$s को समाप्त</string>
+    <string name="pro_manage_cta">Google Play में सब्सक्रिप्शन प्रबंधित करें</string>
+    <string name="settings_pro_active_fallback_sub">बिना विज्ञापन · Google Play से स्वतः रिन्यू</string>
+    <string name="pro_short_min_sec_fmt">%1$d मि %2$d से</string>
+    <string name="pro_short_sec_fmt">%1$d से</string>
 </resources>
