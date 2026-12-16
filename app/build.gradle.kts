@@ -21,8 +21,8 @@ android {
         applicationId = "com.pp.payspeak"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val customApiUrl = (project.findProperty("PAYSPEAK_API_URL") as String?)?.trim()?.trimEnd('/')
@@ -48,6 +48,14 @@ android {
 
     androidResources {
         localeFilters += listOf("en", "hi", "mr", "gu", "bn", "kn", "te")
+    }
+
+    bundle {
+        language {
+            // Keep all 7 tiny UI strings.xml (~120 KB total) inside the base APK on Google Play
+            // so PaySpeak's in-app language switcher works instantaneously & offline on any phone.
+            enableSplit = false
+        }
     }
 
     buildFeatures {

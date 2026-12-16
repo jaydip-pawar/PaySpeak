@@ -520,7 +520,7 @@
                         android:layout_width="@dimen/icon_size_medium"
                         android:layout_height="@dimen/icon_size_medium"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_bolt"
+                        android:src="@drawable/ic_verified_user"
                         app:tint="@color/md_theme_secondary"
                         android:contentDescription="@null" />
                 </FrameLayout>

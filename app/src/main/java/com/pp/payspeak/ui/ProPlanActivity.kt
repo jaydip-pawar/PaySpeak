@@ -50,6 +50,8 @@ class ProPlanActivity : AppCompatActivity() {
     private lateinit var ivYearlyCheck: ImageView
     private lateinit var tvMonthlyPrice: TextView
     private lateinit var tvYearlyPrice: TextView
+    private lateinit var tvYearlyDesc: TextView
+    private lateinit var tvProTrustStrip: TextView
     private lateinit var btnSubscribe: MaterialButton
     private lateinit var tvBillingNote: TextView
     private lateinit var tvStatusBanner: TextView
@@ -81,6 +83,8 @@ class ProPlanActivity : AppCompatActivity() {
         ivYearlyCheck = findViewById(R.id.ivYearlyCheck)
         tvMonthlyPrice = findViewById(R.id.tvMonthlyPrice)
         tvYearlyPrice = findViewById(R.id.tvYearlyPrice)
+        tvYearlyDesc = findViewById(R.id.tvYearlyDesc)
+        tvProTrustStrip = findViewById(R.id.tvProTrustStrip)
         btnSubscribe = findViewById(R.id.btnProSubscribe)
         tvBillingNote = findViewById(R.id.tvProBillingNote)
         tvStatusBanner = findViewById(R.id.tvProStatusBanner)
@@ -317,12 +321,31 @@ class ProPlanActivity : AppCompatActivity() {
         cardMonthly.setCardBackgroundColor(if (!isYearly) tintBg else whiteBg)
         ivMonthlyCheck.visibility = if (!isYearly) View.VISIBLE else View.INVISIBLE
 
-        if (!prefs.isProActive()) {
-            btnSubscribe.text = getString(if (isYearly) R.string.pro_cta_trial else R.string.pro_cta_monthly)
-        }
-        tvBillingNote.text = getString(
-            if (isYearly) R.string.pro_billing_note_yearly else R.string.pro_billing_note_monthly
+        val yearlyOffer = billingRepo.offers.value[BillingRepository.PLAN_YEARLY]
+        val yearlyHasTrial = yearlyOffer?.hasFreeTrial == true
+        val yearlyPriceText = yearlyOffer?.formattedPrice ?: BillingRepository.FALLBACK_PRICE_YEARLY
+
+        // Dynamically reflect real Google Play trial eligibility so returning subscribers never see
+        // "Start 7-Day Free Trial / No charge today" when Play will charge immediately.
+        tvYearlyDesc.text = getString(
+            if (yearlyHasTrial) R.string.pro_yearly_desc else R.string.pro_yearly_desc_no_trial
         )
+        val showTrialOnSelected = isYearly && yearlyHasTrial
+        tvProTrustStrip.text = getString(
+            if (showTrialOnSelected) R.string.pro_trust_strip else R.string.pro_trust_strip_no_trial
+        )
+        if (!prefs.isProActive()) {
+            btnSubscribe.text = when {
+                isYearly && yearlyHasTrial -> getString(R.string.pro_cta_trial)
+                isYearly -> getString(R.string.pro_cta_yearly_no_trial, yearlyPriceText)
+                else -> getString(R.string.pro_cta_monthly)
+            }
+        }
+        tvBillingNote.text = when {
+            isYearly && yearlyHasTrial -> getString(R.string.pro_billing_note_yearly)
+            isYearly -> getString(R.string.pro_billing_note_yearly_no_trial, yearlyPriceText)
+            else -> getString(R.string.pro_billing_note_monthly)
+        }
     }
 
     private fun refreshProStatusUi() {
@@ -361,6 +384,7 @@ class ProPlanActivity : AppCompatActivity() {
             billingRepo.offers.collectLatest { offers ->
                 offers[BillingRepository.PLAN_MONTHLY]?.let { tvMonthlyPrice.text = it.formattedPrice }
                 offers[BillingRepository.PLAN_YEARLY]?.let { tvYearlyPrice.text = it.formattedPrice }
+                updatePlanSelectionUi()
             }
         }
         lifecycleScope.launch {

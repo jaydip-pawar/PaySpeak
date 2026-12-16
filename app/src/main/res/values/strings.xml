@@ -66,10 +66,10 @@
     <string name="setup_notification_access_desc">Detect payments from PhonePe, Google Pay, Paytm, and WhatsApp automatically.</string>
     <string name="setup_sms_title">Bank SMS backup</string>
     <string name="setup_sms_desc">Reads only incoming bank payment SMS on your phone when app alerts do not arrive. Personal messages and OTPs are ignored and never uploaded.</string>
-    <string name="setup_background_title">Keep active in background</string>
+    <string name="setup_background_title">Battery: No restrictions</string>
     <string name="setup_background_desc">Choose \'No restrictions\' (or Allow) so PaySpeak announces payments even when your screen is locked.</string>
-    <string name="setup_autostart_title">Keep app always active</string>
-    <string name="setup_autostart_desc">Your phone may pause PaySpeak after clearing recent apps. Allow autostart so payments are never missed.</string>
+    <string name="setup_autostart_title">Allow AutoStart after restart</string>
+    <string name="setup_autostart_desc">On Xiaomi, POCO, Oppo &amp; Vivo phones, turn ON AutoStart so PaySpeak keeps running after clearing recent apps or restarting.</string>
     <string name="setup_autostart_btn">Open settings</string>
     <string name="setup_badge_required">Required</string>
     <string name="setup_btn_allow">Allow Now</string>
@@ -204,7 +204,7 @@
     <string name="report_missed_submitted_toast">Thanks! Missed payment reported to improve detection.</string>
 
     <!-- Production Settings Menu -->
-    <string name="settings_pro_banner_sub">7-day free trial · ₹99/mo or ₹499/yr</string>
+    <string name="settings_pro_banner_sub" formatted="false">100% Ad-free · ₹99/mo or ₹499/yr</string>
     <string name="settings_pro_upgrade_cta">Upgrade</string>
     <string name="settings_group_preferences">Preferences</string>
     <string name="settings_group_protection">Protection &amp; reliability</string>
@@ -647,4 +647,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cap_daily_title">Daily video limit reached</string>
     <string name="pass_cap_daily_sub">You added %1$d free days today — come back tomorrow, or go Pro.</string>
     <string name="pass_cap_daily_btn">%1$d/%2$d Today</string>
+    <string name="pro_yearly_desc_no_trial" formatted="false">Just ₹42/mo · Save 58%</string>
+    <string name="pro_trust_strip_no_trial">✓ Instant activation · Cancel anytime in 1 tap · UPI &amp; Google Play</string>
+    <string name="pro_cta_yearly_no_trial">Continue with Yearly · %1$s/yr</string>
+    <string name="pro_billing_note_yearly_no_trial">Billed %1$s/year. Auto-renews yearly unless cancelled anytime in Google Play.</string>
 </resources>

@@ -59,10 +59,10 @@
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm आणि WhatsApp पेमेंट आपोआप ओळखते.</string>
     <string name="setup_sms_title">बँक SMS बॅकअप</string>
     <string name="setup_sms_desc">ॲप अलर्ट न आल्यास फक्त येणारे बँक पेमेंट SMS तुमच्या फोनवरच वाचते. वैयक्तिक मेसेज आणि OTP दुर्लक्षित केले जातात व कधीही अपलोड होत नाहीत.</string>
-    <string name="setup_background_title">बॅकग्राउंडमध्ये सुरू ठेवा</string>
+    <string name="setup_background_title">बॅटरी: कोणतेही निर्बंध नाहीत</string>
     <string name="setup_background_desc">बॅटरी सेटिंग्जमध्ये \'No restrictions\' (कोणतेही बंधन नाही) निवडा म्हणजे स्क्रीन बंद असतानाही पेमेंट आवाज सुरू राहील.</string>
-    <string name="setup_autostart_title">ॲप नेहमी सक्रिय ठेवा</string>
-    <string name="setup_autostart_desc">रीसेंट ॲप्स साफ केल्यानंतरही PaySpeak सुरू राहण्यासाठी ऑटोस्टार्ट द्या.</string>
+    <string name="setup_autostart_title">ऑटो-स्टार्ट सुरू ठेवा</string>
+    <string name="setup_autostart_desc">Xiaomi, POCO, Oppo आणि Vivo फोनवर AutoStart सुरू करा जेणेकरून रीसेंट ॲप्स हटवल्यावर किंवा रीस्टार्टनंतरही PaySpeak सुरू राहील.</string>
     <string name="setup_autostart_btn">सेटिंग्ज उघडा</string>
     <string name="setup_badge_required">आवश्यक</string>
     <string name="setup_btn_allow">परवानगी द्या</string>
@@ -190,7 +190,7 @@
     <string name="report_missed_empty_toast">कृपया आधी संदेश टाका.</string>
     <string name="report_missed_submitted_toast">धन्यवाद! अचूकता सुधारण्यासाठी रिपोर्ट पाठवला.</string>
 
-    <string name="settings_pro_banner_sub">७ दिवस मोफत · ₹99/महिना किंवा ₹499/वर्ष</string>
+    <string name="settings_pro_banner_sub" formatted="false">100% जाहिरात-मुक्त · ₹99/महिना किंवा ₹499/वर्ष</string>
     <string name="settings_pro_upgrade_cta">अपग्रेड</string>
     <string name="settings_group_preferences">प्राधान्ये</string>
     <string name="settings_group_protection">संरक्षण व विश्वासार्हता</string>
@@ -631,4 +631,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cap_daily_title">आजच्या व्हिडिओची मर्यादा पूर्ण</string>
     <string name="pass_cap_daily_sub">तुम्ही आज %1$d मोफत दिवस जोडले — उद्या पुन्हा या किंवा Pro निवडा.</string>
     <string name="pass_cap_daily_btn">%1$d/%2$d आज</string>
+    <string name="pro_yearly_desc_no_trial" formatted="false">फक्त ₹42/महिना · 58% बचत</string>
+    <string name="pro_trust_strip_no_trial">✓ लगेच सक्रिय · कधीही 1 टॅपमध्ये रद्द करा · UPI व Google Play</string>
+    <string name="pro_cta_yearly_no_trial">वार्षिक प्लॅन सुरू करा · %1$s/वर्ष</string>
+    <string name="pro_billing_note_yearly_no_trial">%1$s/वर्ष शुल्क. Google Play मध्ये रद्द न केल्यास आपोआप नूतनीकरण होईल.</string>
 </resources>

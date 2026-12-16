@@ -69,6 +69,9 @@ class OnboardingActivity : AppCompatActivity() {
         setContentView(R.layout.activity_onboarding)
 
         prefs = PreferenceManager(this)
+        if (prefs.isLanguageSelected()) {
+            com.pp.payspeak.ui.components.MotionExtensions.applyAppLocale(prefs.getAppLanguage().code)
+        }
         // Pre-warm the selected neural voice pack immediately AND warm it again the instant a
         // background download finishes so "Listen" & permission guides respond right away.
         PaymentAnnouncerController.getInstance(this).warmUp()

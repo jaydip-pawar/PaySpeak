@@ -59,10 +59,10 @@
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm ಮತ್ತು WhatsApp ಪೇಮೆಂಟ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಗುರುತಿಸುತ್ತದೆ.</string>
     <string name="setup_sms_title">ಬ್ಯಾಂಕ್ SMS ಬ್ಯಾಕಪ್</string>
     <string name="setup_sms_desc">ಆ್ಯಪ್ ಅಲರ್ಟ್ ಬರದಿದ್ದಾಗ ಬರುವ ಬ್ಯಾಂಕ್ ಪಾವತಿ SMS ಮಾತ್ರ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲೇ ಓದುತ್ತದೆ. ವೈಯಕ್ತಿಕ ಸಂದೇಶಗಳು ಮತ್ತು OTP ಗಳನ್ನು ನಿರ್ಲಕ್ಷಿಸಲಾಗುತ್ತದೆ ಹಾಗೂ ಎಂದಿಗೂ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.</string>
-    <string name="setup_background_title">ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್‌ನಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿರಿಸಿ</string>
+    <string name="setup_background_title">ಬ್ಯಾಟರಿ: ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ</string>
     <string name="setup_background_desc">ಬ್ಯಾಟರಿ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ \'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ) ಆಯ್ಕೆಮಾಡಿ, ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದಾಗಲೂ ಧ್ವನಿ ನಿಲ್ಲುವುದಿಲ್ಲ.</string>
-    <string name="setup_autostart_title">ಆ್ಯಪ್ ಯಾವಾಗಲೂ ಸಕ್ರಿಯವಾಗಿರಲಿ</string>
-    <string name="setup_autostart_desc">ಫೋನ್ ರೀಸ್ಟಾರ್ಟ್ ನಂತರವೂ PaySpeak ಕೆಲಸ ಮಾಡಲು ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ.</string>
+    <string name="setup_autostart_title">ಆಟೋ-ಸ್ಟಾರ್ಟ್ ಅನುಮತಿಸಿ</string>
+    <string name="setup_autostart_desc">Xiaomi, POCO, Oppo ಮತ್ತು Vivo ಫೋನ್‌ಗಳಲ್ಲಿ AutoStart ಆನ್ ಮಾಡಿ ಇದರಿಂದ ರೀಸೆಂಟ್ ಆ್ಯಪ್‌ಗಳನ್ನು ತೆಗೆದರೂ ಅಥವಾ ರೀಸ್ಟಾರ್ಟ್ ಆದರೂ PaySpeak ಚಾಲನೆಯಲ್ಲಿರುತ್ತದೆ.</string>
     <string name="setup_autostart_btn">ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ</string>
     <string name="setup_badge_required">ಅಗತ್ಯ</string>
     <string name="setup_btn_allow">ಅನುಮತಿ ನೀಡಿ</string>
@@ -190,7 +190,7 @@
     <string name="report_missed_empty_toast">ದಯವಿಟ್ಟು ಮೊದಲು ಸಂದೇಶ ನಮೂದಿಸಿ.</string>
     <string name="report_missed_submitted_toast">ಧನ್ಯವಾದಗಳು! ಗುರುತಿಸುವಿಕೆ ಸುಧಾರಿಸಲು ವರದಿ ಕಳುಹಿಸಲಾಗಿದೆ.</string>
 
-    <string name="settings_pro_banner_sub">7 ದಿನ ಉಚಿತ · ₹99/ತಿಂಗಳು ಅಥವಾ ₹499/ವರ್ಷ</string>
+    <string name="settings_pro_banner_sub" formatted="false">100% ಜಾಹೀರಾತು-ರಹಿತ · ₹99/ತಿಂಗಳು ಅಥವಾ ₹499/ವರ್ಷ</string>
     <string name="settings_pro_upgrade_cta">ಅಪ್‌ಗ್ರೇಡ್</string>
     <string name="settings_group_preferences">ಆದ್ಯತೆಗಳು</string>
     <string name="settings_group_protection">ರಕ್ಷಣೆ ಮತ್ತು ವಿಶ್ವಾಸಾರ್ಹತೆ</string>
@@ -631,4 +631,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cap_daily_title">ಇಂದಿನ ವೀಡಿಯೊ ಮಿತಿ ಪೂರ್ಣ</string>
     <string name="pass_cap_daily_sub">ನೀವು ಇಂದು %1$d ಉಚಿತ ದಿನ ಸೇರಿಸಿದ್ದೀರಿ — ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ ಅಥವಾ Pro ಪಡೆಯಿರಿ.</string>
     <string name="pass_cap_daily_btn">%1$d/%2$d ಇಂದು</string>
+    <string name="pro_yearly_desc_no_trial" formatted="false">ಕೇವಲ ₹42/ತಿಂಗಳು · 58% ಉಳಿತಾಯ</string>
+    <string name="pro_trust_strip_no_trial">✓ ತಕ್ಷಣ ಸಕ್ರಿಯ · ಯಾವಾಗ ಬೇಕಾದರೂ 1 ಟ್ಯಾಪ್‌ನಲ್ಲಿ ರದ್ದು · UPI ಮತ್ತು Google Play</string>
+    <string name="pro_cta_yearly_no_trial">ವಾರ್ಷಿಕ ಯೋಜನೆ ಪಡೆಯಿರಿ · %1$s/ವರ್ಷ</string>
+    <string name="pro_billing_note_yearly_no_trial">%1$s/ವರ್ಷ ಶುಲ್ಕ. Google Play ನಲ್ಲಿ ರದ್ದು ಮಾಡದಿದ್ದರೆ ಪ್ರತಿ ವರ್ಷ ಸ್ವಯಂ ನವೀಕರಣವಾಗುತ್ತದೆ.</string>
 </resources>

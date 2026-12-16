@@ -286,6 +286,7 @@
                                 android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
 
                             <TextView
+                                android:id="@+id/tvYearlyDesc"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
@@ -349,6 +350,7 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <TextView
+            android:id="@+id/tvProTrustStrip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"

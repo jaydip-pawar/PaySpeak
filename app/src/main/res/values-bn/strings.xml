@@ -59,10 +59,10 @@
     <string name="setup_notification_access_desc">PhonePe, Google Pay, Paytm ও WhatsApp পেমেন্ট স্বয়ংক্রিয়ভাবে শনাক্ত করে।</string>
     <string name="setup_sms_title">ব্যাংক SMS ব্যাকআপ</string>
     <string name="setup_sms_desc">অ্যাপ অ্যালার্ট না এলে শুধুমাত্র ইনকামিং ব্যাংক পেমেন্ট SMS আপনার ফোনেই পড়ে। ব্যক্তিগত মেসেজ ও OTP উপেক্ষা করা হয় এবং কখনো আপলোড হয় না।</string>
-    <string name="setup_background_title">ব্যাকগ্রাউন্ডে সচল রাখুন</string>
+    <string name="setup_background_title">ব্যাটারি: কোনো সীমাবদ্ধতা নেই</string>
     <string name="setup_background_desc">ব্যাটারি সেটিংসে \'No restrictions\' (কোনো বাধা নেই) বেছে নিন যাতে স্ক্রিন বন্ধ থাকলেও পেমেন্ট ঘোষণা চালু থাকে।</string>
-    <string name="setup_autostart_title">অ্যাপ সর্বদা সক্রিয় রাখুন</string>
-    <string name="setup_autostart_desc">ফোন রিস্টার্টের পরেও PaySpeak সচল রাখতে অটোস্টার্ট চালু করুন।</string>
+    <string name="setup_autostart_title">অটো-স্টার্ট চালু রাখুন</string>
+    <string name="setup_autostart_desc">Xiaomi, POCO, Oppo ও Vivo ফোনে AutoStart চালু করুন যাতে রিসেন্ট অ্যাপ সরালে বা রিস্টার্ট করলেও PaySpeak সচল থাকে।</string>
     <string name="setup_autostart_btn">সেটিংস খুলুন</string>
     <string name="setup_badge_required">প্রয়োজনীয়</string>
     <string name="setup_btn_allow">অনুমতি দিন</string>
@@ -190,7 +190,7 @@
     <string name="report_missed_empty_toast">অনুগ্রহ করে আগে বার্তা লিখুন।</string>
     <string name="report_missed_submitted_toast">ধন্যবাদ! সঠিকতা বাড়াতে রিপোর্ট পাঠানো হয়েছে।</string>
 
-    <string name="settings_pro_banner_sub">৭ দিন ফ্রি · ₹99/মাস বা ₹499/বছর</string>
+    <string name="settings_pro_banner_sub" formatted="false">100% বিজ্ঞাপন-মুক্ত · ₹99/মাস বা ₹499/বছর</string>
     <string name="settings_pro_upgrade_cta">আপগ্রেড</string>
     <string name="settings_group_preferences">পছন্দ</string>
     <string name="settings_group_protection">সুরক্ষা ও নির্ভরযোগ্যতা</string>
@@ -631,4 +631,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cap_daily_title">আজকের ভিডিও সীমা পূর্ণ</string>
     <string name="pass_cap_daily_sub">আপনি আজ %1$dটি ফ্রি দিন যোগ করেছেন — আগামীকাল আবার আসুন বা Pro নিন।</string>
     <string name="pass_cap_daily_btn">%1$d/%2$d আজ</string>
+    <string name="pro_yearly_desc_no_trial" formatted="false">মাত্র ₹42/মাস · 58% সাশ্রয়</string>
+    <string name="pro_trust_strip_no_trial">✓ সাথে সাথেই সক্রিয় · 1 ট্যাপে যেকোনো সময় বাতিল · UPI ও Google Play</string>
+    <string name="pro_cta_yearly_no_trial">বার্ষিক প্ল্যান নিন · %1$s/বছর</string>
+    <string name="pro_billing_note_yearly_no_trial">%1$s/বছর চার্জ। Google Play-তে বাতিল না করলে প্রতি বছর স্বয়ংক্রিয়ভাবে নবায়ন হবে।</string>
 </resources>

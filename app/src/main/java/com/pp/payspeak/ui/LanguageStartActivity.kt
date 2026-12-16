@@ -85,9 +85,12 @@ class LanguageStartActivity : AppCompatActivity() {
 
         buildLanguageGrid()
         updateSelectionUi()
-        llLanguageGrid.staggerVisibleChildren(stepDelayMs = 35L)
+        if (savedInstanceState == null) {
+            llLanguageGrid.staggerVisibleChildren(stepDelayMs = 35L)
+        }
 
         btnLangContinue.setOnClickListener {
+            btnLangContinue.isEnabled = false
             prefs.setAppLanguage(selectedLanguage)
             prefs.setLanguageSelected(true)
             prefs.setLanguage(selectedLanguage)
@@ -101,17 +104,23 @@ class LanguageStartActivity : AppCompatActivity() {
                 com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
             }
 
-            // Switch App UI Locale cleanly before launching Onboarding
+            // Switch App UI Locale cleanly before launching Onboarding (wait briefly if locale just changed
+            // so Android 13+ async LocaleManager commits before the next Activity inflates).
+            val localeAlreadyApplied = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+                .toLanguageTags().equals(selectedLanguage.code, ignoreCase = true)
             MotionExtensions.applyAppLocale(selectedLanguage.code)
 
             val nextIntent = when {
                 !prefs.isOnboardingCompleted() -> Intent(this, OnboardingActivity::class.java)
                 else -> Intent(this, MainActivity::class.java)
             }
-            window.decorView.post {
-                startActivity(nextIntent)
-                finish()
-            }
+            val delayMs = if (localeAlreadyApplied) 0L else 160L
+            window.decorView.postDelayed({
+                if (!isFinishing && !isDestroyed) {
+                    startActivity(nextIntent)
+                    finish()
+                }
+            }, delayMs)
         }
 
         findViewById<View>(R.id.btnJoinAsWorkerStart).apply {
@@ -120,13 +129,18 @@ class LanguageStartActivity : AppCompatActivity() {
                 prefs.setAppLanguage(selectedLanguage)
                 prefs.setLanguageSelected(true)
                 prefs.setLanguage(selectedLanguage)
+                val localeAlreadyApplied = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+                    .toLanguageTags().equals(selectedLanguage.code, ignoreCase = true)
                 MotionExtensions.applyAppLocale(selectedLanguage.code)
-                window.decorView.post {
-                    startActivity(Intent(this@LanguageStartActivity, ShopTeamActivity::class.java).apply {
-                        putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
-                        putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
-                    })
-                }
+                val delayMs = if (localeAlreadyApplied) 0L else 160L
+                window.decorView.postDelayed({
+                    if (!isFinishing && !isDestroyed) {
+                        startActivity(Intent(this@LanguageStartActivity, ShopTeamActivity::class.java).apply {
+                            putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
+                            putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
+                        })
+                    }
+                }, delayMs)
             }
         }
     }
@@ -254,8 +268,13 @@ class LanguageStartActivity : AppCompatActivity() {
         card.addView(container)
         card.applySpringPress()
         card.setOnClickListener {
-            selectedLanguage = lang
-            updateSelectionUi()
+            if (selectedLanguage != lang) {
+                selectedLanguage = lang
+                prefs.setAppLanguage(lang)
+                updateSelectionUi()
+                // Apply per-app locale immediately on tap so UI translates live and Continue has zero race
+                MotionExtensions.applyAppLocale(lang.code)
+            }
         }
 
         cardRefs[lang] = CardHolder(card, badge, check)

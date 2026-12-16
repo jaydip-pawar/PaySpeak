@@ -367,7 +367,7 @@
                             android:layout_height="22dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_bolt"
+                            android:src="@drawable/ic_verified_user"
                             app:tint="@color/md_theme_secondary" />
                     </FrameLayout>
 
