@@ -5,13 +5,18 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 LIVE_DIR="$ROOT_DIR/backend/releases/live"
 API_URL="${PAYSPEAK_CF_URL:-https://payspeak-api.payspeak-in.workers.dev}"
 
-if [ -z "${PAYSPEAK_CF_ADMIN_KEY:-}" ] && [ -f "$ROOT_DIR/cloudflare-worker/.env.cloudflare" ]; then
-  # shellcheck disable=SC1091
-  source "$ROOT_DIR/cloudflare-worker/.env.cloudflare"
+if [ -z "${PAYSPEAK_CF_ADMIN_KEY:-}" ]; then
+  if [ -f "$ROOT_DIR/private/.env.cloudflare" ]; then
+    # shellcheck disable=SC1091
+    source "$ROOT_DIR/private/.env.cloudflare"
+  elif [ -f "$ROOT_DIR/cloudflare-worker/.env.cloudflare" ]; then
+    # shellcheck disable=SC1091
+    source "$ROOT_DIR/cloudflare-worker/.env.cloudflare"
+  fi
 fi
 
 if [ -z "${PAYSPEAK_CF_ADMIN_KEY:-}" ]; then
-  echo "ERROR: Set PAYSPEAK_CF_ADMIN_KEY or create cloudflare-worker/.env.cloudflare" >&2
+  echo "ERROR: Set PAYSPEAK_CF_ADMIN_KEY or create private/.env.cloudflare" >&2
   exit 1
 fi
 

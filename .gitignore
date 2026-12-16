@@ -41,5 +41,5 @@ cloudflare-worker/.dev.vars
 *service-account*.json
 .wrangler/
 
-
+private/
 

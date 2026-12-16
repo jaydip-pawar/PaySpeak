@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -6,11 +7,22 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
-val keystorePropsFile = rootProject.file("keystore.properties")
+val keystorePropsFile = listOf(
+    rootProject.file("private/keystore.properties"),
+    rootProject.file("keystore.properties")
+).firstOrNull { it.isFile } ?: rootProject.file("private/keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.isFile) {
         keystorePropsFile.inputStream().use { load(it) }
     }
+}
+fun resolveKeystoreFile(rawPath: String?): File? {
+    val cleaned = rawPath?.trim().orEmpty()
+    if (cleaned.isEmpty()) return null
+    val fromRoot = rootProject.file(cleaned)
+    if (fromRoot.isFile) return fromRoot
+    val relativeToProps = File(keystorePropsFile.parentFile, cleaned)
+    return if (relativeToProps.isFile) relativeToProps else fromRoot
 }
 
 android {
@@ -68,9 +80,9 @@ android {
 
     signingConfigs {
         create("release") {
-            val storePath = keystoreProps.getProperty("storeFile")
-            if (!storePath.isNullOrBlank()) {
-                storeFile = rootProject.file(storePath)
+            val resolvedStore = resolveKeystoreFile(keystoreProps.getProperty("storeFile"))
+            if (resolvedStore != null) {
+                storeFile = resolvedStore
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
@@ -171,9 +183,9 @@ tasks.register("verifyPlayStoreReleaseConfig") {
             return@doLast
         }
         val errors = mutableListOf<String>()
-        val storePath = keystoreProps.getProperty("storeFile")?.trim().orEmpty()
-        if (storePath.isEmpty() || !rootProject.file(storePath).isFile) {
-            errors += "Missing release upload keystore (keystore.properties -> storeFile)."
+        val resolvedStore = resolveKeystoreFile(keystoreProps.getProperty("storeFile"))
+        if (resolvedStore == null || !resolvedStore.isFile) {
+            errors += "Missing release upload keystore (private/keystore.properties -> storeFile)."
         }
         val admobApp = (project.findProperty("PAYSPEAK_ADMOB_APP_ID") as String?)?.trim().orEmpty()
         val admobRewarded = (project.findProperty("PAYSPEAK_ADMOB_REWARDED_ID") as String?)?.trim().orEmpty()
