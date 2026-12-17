@@ -52,6 +52,9 @@ class PaymentAnnouncementWorker(
         private const val KEY_SKIP_GRACE = "skip_grace"
         private const val KEY_DEDUP_RECORD_ID = "dedup_record_id"
         private const val KEY_CURRENCY = "currency"
+        private const val KEY_PIPELINE_START_ELAPSED = "pipeline_start_elapsed"
+        private const val KEY_EXTRACT_MS = "extract_ms"
+        private const val KEY_DEDUP_MS = "dedup_ms"
 
         fun enqueue(
             context: Context,
@@ -59,7 +62,10 @@ class PaymentAnnouncementWorker(
             eventId: String? = null,
             utrs: Set<String> = emptySet(),
             skipGrace: Boolean = false,
-            dedupRecordId: Long = 0L
+            dedupRecordId: Long = 0L,
+            extractMs: Long = 0L,
+            dedupMs: Long = 0L,
+            pipelineStartElapsedMs: Long = -1L
         ): Operation {
             val data = Data.Builder()
                 .putLong(KEY_AMOUNT, event.amount)
@@ -74,6 +80,9 @@ class PaymentAnnouncementWorker(
                 .putBoolean(KEY_SKIP_GRACE, skipGrace)
                 .putLong(KEY_DEDUP_RECORD_ID, dedupRecordId)
                 .putString(KEY_CURRENCY, event.currency)
+                .putLong(KEY_EXTRACT_MS, extractMs)
+                .putLong(KEY_DEDUP_MS, dedupMs)
+                .putLong(KEY_PIPELINE_START_ELAPSED, pipelineStartElapsedMs)
                 .build()
 
             val builder = OneTimeWorkRequestBuilder<PaymentAnnouncementWorker>()
@@ -133,6 +142,9 @@ class PaymentAnnouncementWorker(
         val eventId = inputData.getString(KEY_EVENT_ID)?.takeIf { it.isNotBlank() }
         val skipGrace = inputData.getBoolean(KEY_SKIP_GRACE, false)
         val dedupRecordId = inputData.getLong(KEY_DEDUP_RECORD_ID, 0L)
+        val extractMs = inputData.getLong(KEY_EXTRACT_MS, 0L)
+        val dedupMs = inputData.getLong(KEY_DEDUP_MS, 0L)
+        val pipelineStartElapsedMs = inputData.getLong(KEY_PIPELINE_START_ELAPSED, -1L)
         val currency = com.pp.payspeak.core.language.CurrencyFormatter.normalizeCurrency(
             inputData.getString(KEY_CURRENCY)
         )
@@ -171,7 +183,10 @@ class PaymentAnnouncementWorker(
                     eventId = eventId,
                     explicitUtrs = utrs,
                     skipGrace = skipGrace,
-                    dedupRecordId = dedupRecordId
+                    dedupRecordId = dedupRecordId,
+                    extractMs = extractMs,
+                    dedupMs = dedupMs,
+                    pipelineStartElapsedMs = pipelineStartElapsedMs
                 )
             } ?: "TIMEOUT"
             DebugLogger.logWorkerState(logId, outcome, (System.currentTimeMillis() - timestamp).coerceAtLeast(0L))

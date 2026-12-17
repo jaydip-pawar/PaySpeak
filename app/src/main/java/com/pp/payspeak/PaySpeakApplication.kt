@@ -22,7 +22,7 @@ class PaySpeakApplication : Application() {
         super.onCreate()
         MotionExtensions.applySavedTheme(PreferenceManager(this))
         // Preload OTA/bundled remote config, apps catalog, DB, ONNX NER, Neural Voice,
-        // cold-start dedup ring, and stranded volume recovery off the main thread!
+        // cold-start dedup ring, and stranded volume recovery in parallel off the main thread!
         appScope.launch {
             runCatching { SpeechEngine.recoverStrandedVolume(applicationContext) }
             runCatching {
@@ -33,7 +33,11 @@ class PaySpeakApplication : Application() {
                 val db = PaySpeakDatabase.getInstance(applicationContext)
                 PaymentEventManager(db).hydrateFromDatabaseIfNeeded()
             }
+        }
+        appScope.launch {
             runCatching { OnnxPaymentNerEngine.getInstance(applicationContext).warmUp() }
+        }
+        appScope.launch {
             runCatching { PaymentAnnouncerController.getInstance(applicationContext).warmUp() }
         }
         // Kick off OTA download of the Smart Payment Detector (ONNX NER) & active voice packs

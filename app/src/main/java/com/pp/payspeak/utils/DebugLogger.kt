@@ -259,6 +259,24 @@ object DebugLogger {
         }
     }
 
+    fun logVoiceBankEvent(
+        action: String,
+        lang: String,
+        packId: String,
+        clipsMissing: Int = 0,
+        clipsHit: Int = 0,
+        stitchMs: Long = 0L,
+        detail: String = ""
+    ) {
+        if (debugEnabled) {
+            val extra = if (detail.isNotEmpty()) " $detail" else ""
+            Log.d(
+                TAG,
+                "[VoiceBank] action=$action lang=$lang pack=$packId hit=$clipsHit miss=$clipsMissing stitchMs=$stitchMs$extra"
+            )
+        }
+    }
+
     fun logLatencyTrace(
         src: String,
         extractMs: Long,
@@ -266,12 +284,26 @@ object DebugLogger {
         dbAsync: Boolean,
         chimeStartMs: Long,
         firstChunkMs: Long,
-        warm: Boolean
+        warm: Boolean,
+        graceMs: Long = 0L,
+        queueWaitMs: Long = 0L,
+        focusVolMs: Long = 0L,
+        voiceLoadMs: Long = 0L,
+        synthWaitMs: Long = 0L,
+        chimeToVoiceGapMs: Long = 0L,
+        inferMs: Long = 0L,
+        playMs: Long = 0L,
+        e2eChimeMs: Long = -1L,
+        e2eVoiceMs: Long = -1L,
+        cacheMode: String = "LIVE_ONNX"
     ) {
         if (debugEnabled) {
             Log.d(
                 TAG,
-                "[LatencyTrace] src=$src extractMs=$extractMs dedupMs=$dedupMs dbAsync=$dbAsync chimeStartMs=$chimeStartMs firstChunkMs=$firstChunkMs warm=$warm"
+                "[LatencyTrace] src=$src cacheMode=$cacheMode extractMs=$extractMs dedupMs=$dedupMs graceMs=$graceMs queueWaitMs=$queueWaitMs " +
+                    "focusVolMs=$focusVolMs voiceLoadMs=$voiceLoadMs synthWaitMs=$synthWaitMs chimeStartMs=$chimeStartMs " +
+                    "firstChunkMs=$firstChunkMs chimeToVoiceGapMs=$chimeToVoiceGapMs inferMs=$inferMs playMs=$playMs " +
+                    "e2eChimeMs=$e2eChimeMs e2eVoiceMs=$e2eVoiceMs dbAsync=$dbAsync warm=$warm"
             )
         }
     }

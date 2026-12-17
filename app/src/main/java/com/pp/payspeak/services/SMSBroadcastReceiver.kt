@@ -36,7 +36,16 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         val receiveStartMs = SystemClock.elapsedRealtime()
         val appContext = context.applicationContext
         val pendingResult = goAsync()
+        val groupedMessages = extractConcatenatedSmsMessages(intent)
+        processGroupedMessages(appContext, groupedMessages, receiveStartMs, pendingResult)
+    }
 
+    internal fun processGroupedMessages(
+        appContext: Context,
+        groupedMessages: List<Pair<String, String>>,
+        receiveStartMs: Long,
+        pendingResult: PendingResult?
+    ) {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val extractionEngine = PaymentExtractionEngine(appContext)
@@ -46,7 +55,6 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                 val capturedDao = db.capturedMessageDao()
                 val currentLang = PreferenceManager(appContext).getLanguage().code
                 val controller = PaymentAnnouncerController.getInstance(appContext)
-                val groupedMessages = extractConcatenatedSmsMessages(intent)
 
                 for ((sender, messageBody) in groupedMessages) {
                     val senderShape = SmsSenderTrustGate.senderShape(sender)
@@ -109,10 +117,23 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                     controller.isReadyForFastSmsSpeech()
 
                                 if (!canSpeakInline) {
+                                    // Start cold voice preloading immediately so it overlaps with
+                                    // Expedited WorkManager startup + grace wait instead of waiting sequentially!
+                                    controller.warmUp()
                                     // Cold ONNX voice load, active call, or low broadcast budget:
                                     // enqueue Expedited WorkManager AND await SQLite/JobScheduler commit
                                     // BEFORE pendingResult.finish() so Android 14-16 cannot freeze EnqueueRunnable!
-                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = false, dedupRecordId = dedupRecordId)
+                                    enqueueWorkerAndAwaitCommit(
+                                        appContext,
+                                        smsEvent,
+                                        eventId,
+                                        utrs,
+                                        skipGrace = false,
+                                        dedupRecordId = dedupRecordId,
+                                        extractMs = extractMs,
+                                        dedupMs = dedupMs,
+                                        pipelineStartElapsedMs = receiveStartMs
+                                    )
                                     DebugLogger.logSmsHandoff(eventId, "cold_or_deferred_handoff_to_worker", elapsedSoFar)
                                     collectSuccessAutoTelemetry(autoTelemetry, smsEvent, outcome)
                                     continue
@@ -129,14 +150,25 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                         skipGrace = false,
                                         dedupRecordId = dedupRecordId,
                                         extractMs = extractMs,
-                                        dedupMs = dedupMs
+                                        dedupMs = dedupMs,
+                                        pipelineStartElapsedMs = receiveStartMs
                                     )
                                 }
                                 val totalElapsed = SystemClock.elapsedRealtime() - receiveStartMs
                                 if (controller.hasCompletedAnnouncement(eventId)) {
                                     DebugLogger.logSmsHandoff(eventId, "fast_completed", totalElapsed)
                                 } else {
-                                    enqueueWorkerAndAwaitCommit(appContext, smsEvent, eventId, utrs, skipGrace = true, dedupRecordId = dedupRecordId)
+                                    enqueueWorkerAndAwaitCommit(
+                                        appContext,
+                                        smsEvent,
+                                        eventId,
+                                        utrs,
+                                        skipGrace = true,
+                                        dedupRecordId = dedupRecordId,
+                                        extractMs = extractMs,
+                                        dedupMs = dedupMs,
+                                        pipelineStartElapsedMs = receiveStartMs
+                                    )
                                     DebugLogger.logSmsHandoff(eventId, "budget_timeout_handoff_to_worker", totalElapsed)
                                 }
                                 collectSuccessAutoTelemetry(autoTelemetry, smsEvent, outcome)
@@ -169,7 +201,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                     }
                 }
             } finally {
-                pendingResult.finish()
+                pendingResult?.finish()
             }
         }
     }
@@ -197,7 +229,10 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         eventId: String,
         utrs: Set<String>,
         skipGrace: Boolean,
-        dedupRecordId: Long = 0L
+        dedupRecordId: Long = 0L,
+        extractMs: Long = 0L,
+        dedupMs: Long = 0L,
+        pipelineStartElapsedMs: Long = -1L
     ) {
         val op = PaymentAnnouncementWorker.enqueue(
             context = context,
@@ -205,7 +240,10 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
             eventId = eventId,
             utrs = utrs,
             skipGrace = skipGrace,
-            dedupRecordId = dedupRecordId
+            dedupRecordId = dedupRecordId,
+            extractMs = extractMs,
+            dedupMs = dedupMs,
+            pipelineStartElapsedMs = pipelineStartElapsedMs
         )
         withTimeoutOrNull(WORK_ENQUEUE_AWAIT_MS) {
             withContext(Dispatchers.IO) {

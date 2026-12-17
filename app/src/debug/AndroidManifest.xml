@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:networkSecurityConfig="@xml/network_security_config" />
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <receiver
+            android:name="com.pp.payspeak.debug.DebugPipelineTestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.pp.payspeak.debug.PREP_DEVICE" />
+                <action android:name="com.pp.payspeak.debug.POST_TEST_NOTIF" />
+                <action android:name="com.pp.payspeak.debug.TEST_SMS_PIPELINE" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

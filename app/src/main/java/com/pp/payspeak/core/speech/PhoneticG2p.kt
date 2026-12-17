@@ -779,6 +779,9 @@ object PhoneticG2p {
         return out.replace(Regex("""\s+"""), " ").trim()
     }
 
+    internal fun numberToWordsForLanguage(n: Long, languageCode: String): String =
+        numberToIndicWords(n, languageCode.lowercase())
+
     private fun numberToIndicWords(n: Long, lang: String): String = when (lang) {
         "hi" -> numberToHindiWords(n)
         "mr" -> numberToMarathiWords(n)

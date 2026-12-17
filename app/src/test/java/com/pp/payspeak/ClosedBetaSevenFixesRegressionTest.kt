@@ -579,6 +579,77 @@ class ClosedBetaSevenFixesRegressionTest {
         )
     }
 
+    @Test
+    fun superMoneyFormatAndCausalTimestampSeparateSmsFromNewerRepeatPayment() = runBlocking {
+        // 1. Verify exact SuperMoney notification parses cleanly via deterministic parser
+        val superMoneyText =
+            "₹1.00 received from MAYUR BHAGWAN PAWAR\nDeposited in your GS co-op bank on 17 December at 07:48 PM. Tap to view details"
+        val parsed = com.pp.payspeak.core.parser.CommonPaymentParser().parse(superMoneyText, PaymentSource.NOTIFICATION)
+        assertNotNull("SuperMoney notification must parse", parsed)
+        assertEquals(100L, parsed!!.amount)
+        assertEquals(com.pp.payspeak.model.TransactionType.CREDIT, parsed.transactionType)
+        assertEquals("MAYUR BHAGWAN PAWAR", parsed.sender)
+
+        // 2. Verify causal clock-time guard: ₹1 Bank SMS at 19:46:01 followed 122s later by ₹1 SuperMoney
+        // notification stamped "at 07:48 PM" MUST open a new payment cluster and speak!
+        val calSms = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.DECEMBER, 17, 19, 46, 1)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        var nowMs = calSms.timeInMillis
+        val mgr = PaymentEventManager(database = null, clock = { nowMs })
+
+        val sms1946 = PaymentEvent(
+            amount = 100L,
+            sender = "UNKNOWN",
+            appName = PaymentApp.BANK_SMS,
+            success = true,
+            source = PaymentSource.SMS,
+            confidenceScore = 0.95f,
+            rawText = "Dear Customer, Rs.1.00 credited to your A/c XX4331 via UPI on 17-Dec-26. Ref No 635291048101.",
+            timestamp = nowMs
+        )
+        assertTrue(mgr.processPaymentEventWithDecision(sms1946).shouldSpeak)
+
+        nowMs += 122_000L // 19:48:03
+        val superMoney1948 = PaymentEvent(
+            amount = 100L,
+            sender = "MAYUR BHAGWAN PAWAR",
+            appName = PaymentApp.SUPER_MONEY,
+            success = true,
+            source = PaymentSource.NOTIFICATION,
+            confidenceScore = 0.98f,
+            rawText = superMoneyText,
+            sourcePackage = "money.super.payments",
+            notificationKey = "0|money.super.payments|0|FCM-Notification:209297333|10315",
+            notificationWhen = nowMs,
+            timestamp = nowMs
+        )
+        val decision = mgr.processPaymentEventWithDecision(superMoney1948)
+        assertTrue("19:48:03 SuperMoney repeat ₹1 payment MUST speak separately!", decision.shouldSpeak)
+        assertFalse(decision.upgradedExistingSms)
+
+        // 3. Same-minute delayed notification (35s after SMS) still upgrades silently without double-speech
+        nowMs += 600_000L // jump 10 min ahead (19:58:03)
+        val sms1958 = sms1946.copy(
+            rawText = "Dear Customer, Rs.2.00 credited to your A/c XX4331 via UPI on 17-Dec-26. Ref No 635291048102.",
+            amount = 200L,
+            timestamp = nowMs
+        )
+        assertTrue(mgr.processPaymentEventWithDecision(sms1958).shouldSpeak)
+        nowMs += 35_000L // 19:58:38
+        val notif1958 = superMoney1948.copy(
+            amount = 200L,
+            rawText = "₹2.00 received from MAYUR BHAGWAN PAWAR\nDeposited in your GS co-op bank on 17 December at 07:58 PM.",
+            notificationKey = "0|money.super.payments|0|FCM-Notification:209297334|10315",
+            notificationWhen = nowMs,
+            timestamp = nowMs
+        )
+        val upgradeDecision = mgr.processPaymentEventWithDecision(notif1958)
+        assertFalse("Delayed notification for same 19:58 ₹2 payment must upgrade silently", upgradeDecision.shouldSpeak)
+        assertTrue(upgradeDecision.upgradedExistingSms)
+    }
+
     // ── BUG 7: Force Update Policy ──
 
     @Test

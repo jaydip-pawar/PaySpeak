@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
@@ -151,6 +152,8 @@ class SpeechEngine(private val context: Context) {
         val traceExtractMs: Long = 0L,
         val traceDedupMs: Long = 0L,
         val traceDbAsync: Boolean = true,
+        val traceGraceMs: Long = 0L,
+        val tracePipelineStartElapsedMs: Long = -1L,
         val createdAtMs: Long = System.currentTimeMillis(),
         val onComplete: (() -> Unit)? = null,
         val onResult: ((Boolean) -> Unit)? = null,
@@ -372,8 +375,35 @@ class SpeechEngine(private val context: Context) {
 
     fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
         if (!isReleased) {
-            neuralVoiceEngine.preloadVoice(languageCode, preferredPackId)
+            neuralVoiceEngine.preloadVoice(
+                languageCode = languageCode,
+                preferredPackId = preferredPackId,
+                speakerKey = activeSpeakerKey,
+                soundStyle = activeSoundStyle,
+                speed = speechRate
+            )
         }
+    }
+
+    fun prebakeVoiceBankBlocking(
+        languageCode: String,
+        preferredPackId: String? = activePackId,
+        speakerKey: String? = activeSpeakerKey,
+        soundStyle: VoiceSoundStyle = activeSoundStyle,
+        speed: Float = speechRate,
+        essentialOnly: Boolean = true,
+        respectLiveYield: Boolean = true
+    ): Pair<Int, Int> {
+        if (isReleased) return 0 to 0
+        return neuralVoiceEngine.prebakeVoiceBankBlocking(
+            languageCode = languageCode,
+            preferredPackId = preferredPackId,
+            speakerKey = speakerKey,
+            soundStyle = soundStyle,
+            speed = speed,
+            essentialOnly = essentialOnly,
+            respectLiveYield = respectLiveYield
+        )
     }
 
     fun preWarmPhrase(
@@ -409,6 +439,8 @@ class SpeechEngine(private val context: Context) {
         traceExtractMs: Long = 0L,
         traceDedupMs: Long = 0L,
         traceDbAsync: Boolean = true,
+        traceGraceMs: Long = 0L,
+        tracePipelineStartElapsedMs: Long = -1L,
         onResult: ((Boolean) -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
@@ -459,6 +491,8 @@ class SpeechEngine(private val context: Context) {
             traceExtractMs = traceExtractMs,
             traceDedupMs = traceDedupMs,
             traceDbAsync = traceDbAsync,
+            traceGraceMs = traceGraceMs,
+            tracePipelineStartElapsedMs = tracePipelineStartElapsedMs,
             onComplete = onComplete,
             onResult = onResult
         )
@@ -595,11 +629,13 @@ class SpeechEngine(private val context: Context) {
                         }
                     }
                     if (!stillActive) return@execute
+                    val queueWaitMs = (System.currentTimeMillis() - task.createdAtMs).coerceAtLeast(0L)
 
                     // AudioManager Binder IPC & WakeLock acquisition run under audioControlLock,
                     // NEVER under stateLock, and are fenced by audioSessionEpoch!
                     // Acquire AudioFocus BEFORE calling setStreamVolume so MIUI/Android 12-16
                     // allow background volume adjustments cleanly!
+                    val tFocusVolStart = SystemClock.elapsedRealtime()
                     val boostPlan = synchronized(audioControlLock) {
                         if (audioSessionEpoch.get() != sessionEpoch) return@execute
                         pendingRestoreFuture?.cancel(false)
@@ -608,6 +644,7 @@ class SpeechEngine(private val context: Context) {
                         val focusGranted = requestAudioFocusLocked()
                         applyConfiguredVolumeLocked(focusGranted)
                     }
+                    val focusVolMs = (SystemClock.elapsedRealtime() - tFocusVolStart).coerceAtLeast(0L)
                     val playbackGain = boostPlan.playbackGain
                     val enhancerGainMb = boostPlan.enhancerGainMb
 
@@ -646,7 +683,11 @@ class SpeechEngine(private val context: Context) {
                                 traceSource = task.traceSource,
                                 traceExtractMs = task.traceExtractMs,
                                 traceDedupMs = task.traceDedupMs,
-                                traceDbAsync = task.traceDbAsync
+                                traceDbAsync = task.traceDbAsync,
+                                traceGraceMs = task.traceGraceMs,
+                                traceQueueWaitMs = queueWaitMs,
+                                traceFocusVolMs = focusVolMs,
+                                tracePipelineStartElapsedMs = task.tracePipelineStartElapsedMs
                             )
                             if (!speechSucceeded) {
                                 DebugLogger.logSpeechEvent(task.id, "SYNTH_FAIL", "lang=$effectiveLang")

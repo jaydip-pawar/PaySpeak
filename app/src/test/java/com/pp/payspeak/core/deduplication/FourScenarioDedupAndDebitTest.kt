@@ -363,4 +363,111 @@ class FourScenarioDedupAndDebitTest {
             )
         )
     }
+
+    @Test
+    fun `Zero-Miss - Informative VPA stem SMS vs distinct named Notification at 8s speaks BOTH`() = runBlocking {
+        val sms = ev(
+            amount = 5000L,
+            sender = "rahul@ybl",
+            app = PaymentApp.BANK_SMS,
+            source = PaymentSource.SMS,
+            rawText = "A/c XX4331 credited for INR 50.00 by rahul@ybl. Avl Bal INR 1050.00 -PNB"
+        )
+        val d1 = manager.processPaymentEventWithDecision(sms)
+        assertTrue(d1.shouldSpeak)
+        PaymentEventManager.markSmsSpeechStarted(d1.dedupRecordId)
+
+        fakeNow += 8_000L
+        val notif = ev(
+            amount = 5000L,
+            sender = "Suresh Patel",
+            app = PaymentApp.SUPER_MONEY,
+            source = PaymentSource.NOTIFICATION,
+            rawText = "₹50.00 received from Suresh Patel"
+        )
+        val d2 = manager.processPaymentEventWithDecision(notif)
+        assertNotNull("Distinct payer Suresh Patel must NOT be swallowed by rahul@ybl SMS!", d2.event)
+        assertTrue("Second distinct ₹50 customer payment MUST speak!", d2.shouldSpeak)
+    }
+
+    @Test
+    fun `Zero-Miss - Uncorroborated anonymous Bank SMS followed by named Notification after 25s speaks BOTH`() = runBlocking {
+        val sms = ev(
+            amount = 5000L,
+            sender = "UPI",
+            app = PaymentApp.BANK_SMS,
+            source = PaymentSource.SMS,
+            rawText = "A/c XX4331 credited for Rs. 50.00 via UPI"
+        )
+        val d1 = manager.processPaymentEventWithDecision(sms)
+        assertTrue(d1.shouldSpeak)
+        PaymentEventManager.markSmsSpeechStarted(d1.dedupRecordId)
+
+        fakeNow += 25_000L
+        val notif = ev(
+            amount = 5000L,
+            sender = "Rohan Kumar",
+            app = PaymentApp.PHONEPE,
+            source = PaymentSource.NOTIFICATION,
+            rawText = "Received ₹50 from Rohan Kumar"
+        )
+        val d2 = manager.processPaymentEventWithDecision(notif)
+        assertNotNull("Named notification >15s after anonymous Bank SMS must NOT be swallowed!", d2.event)
+        assertTrue(d2.shouldSpeak)
+    }
+
+    @Test
+    fun `Zero-Miss - Disjoint Avl Bal, disjoint same-namespace PSP refs, and 24h causal clock speak BOTH`() = runBlocking {
+        // 1. Disjoint ending balances 5s apart
+        val bal1 = ev(
+            amount = 5000L,
+            sender = "UPI",
+            app = PaymentApp.BANK_SMS,
+            source = PaymentSource.SMS,
+            rawText = "A/c XX4331 credited Rs 50.00. Avl Bal INR 5050.00"
+        )
+        val bal2 = ev(
+            amount = 5000L,
+            sender = "UPI",
+            app = PaymentApp.HDFC_BANK,
+            source = PaymentSource.NOTIFICATION,
+            rawText = "HDFC Bank: ₹50.00 credited. Avl Bal INR 5100.00"
+        )
+        assertTrue(manager.processPaymentEventWithDecision(bal1).shouldSpeak)
+        fakeNow += 5_000L
+        assertTrue("Disjoint closing balances must never merge!", manager.processPaymentEventWithDecision(bal2).shouldSpeak)
+
+        // 2. Disjoint same-namespace PSP refs (SM...)
+        fakeNow += 600_000L
+        val sm1 = ev(
+            amount = 5000L,
+            sender = "UPI",
+            app = PaymentApp.SUPER_MONEY,
+            source = PaymentSource.NOTIFICATION,
+            rawText = "Received ₹50 Ref SM261217000001"
+        )
+        val sm2 = ev(
+            amount = 5000L,
+            sender = "UPI",
+            app = PaymentApp.SUPER_MONEY,
+            source = PaymentSource.NOTIFICATION,
+            rawText = "Received ₹50 Ref SM261217000002"
+        )
+        assertTrue(manager.processPaymentEventWithDecision(sm1).shouldSpeak)
+        fakeNow += 10_000L
+        assertTrue("Disjoint same-namespace SM... refs must speak both!", manager.processPaymentEventWithDecision(sm2).shouldSpeak)
+
+        // 3. 24-hour clock without seconds ("at 19:48") causal veto after 19:46 SMS
+        val smsCal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 19)
+            set(java.util.Calendar.MINUTE, 46)
+            set(java.util.Calendar.SECOND, 0)
+        }
+        assertTrue(
+            PaymentEventManager.isCausallyNewerThanSms(
+                "₹1.00 received. Deposited in bank on 17 December at 19:48.",
+                smsCal.timeInMillis
+            )
+        )
+    }
 }

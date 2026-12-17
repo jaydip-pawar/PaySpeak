@@ -15,6 +15,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
+import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -66,6 +67,9 @@ private data class RecentEvent(
     val pspRefs: MutableSet<String>,
     val timestamp: Long,
     val currency: String = "INR",
+    val balancePaise: Long? = null,
+    val pspNamespaces: Set<String> = emptySet(),
+    val informativeStems: Set<String> = emptySet(),
     var isPendingSmsGrace: Boolean = false,
     var supersededByNotification: Boolean = false
 )
@@ -78,7 +82,8 @@ private data class SuppressedSmsShadow(
     val npciUtrs: Set<String>,
     val pspRefs: Set<String>,
     val timestamp: Long,
-    val currency: String = "INR"
+    val currency: String = "INR",
+    val balancePaise: Long? = null
 )
 
 class PaymentEventManager(
@@ -90,9 +95,12 @@ class PaymentEventManager(
     private val sameSbnKeyUpdateWindowMs = 10 * 60_000L // same Android sbn.key in-place update guard (e.g. cashback text edit)
     private val carrierSmsDupWindowMs = 5 * 60_000L     // telecom carrier SMS retry suppression (5 min)
     private val utrDupWindowMs = 15 * 60_000L           // exact 12-digit NPCI UTR deduplication across ANY source (15 min)
-    private val notifFirstSmsWindowMs = 180_000L        // UPI/Bank Notif first -> delayed Bank SMS 1-to-1 window (3 min)
-    private val smsFirstNotifWindowMs = 180_000L        // Bank SMS first -> delayed Notification 1-to-1 window (3 min)
-    private val dualNotifClusterWindowMs = 45_000L      // UPI_APP notif <-> BANK_APP notif cross-app burst window (45s)
+    private val notifFirstSmsWindowMs = 180_000L        // corroborated Notif first -> delayed Bank SMS window (3 min)
+    private val uncorroboratedNotifToSmsWindowMs = 60_000L // uncorroborated Notif -> anonymous Bank SMS cap (60s)
+    private val smsFirstNotifWindowMs = 95_000L         // corroborated Bank SMS first -> Notification window (95s)
+    private val uncorroboratedSmsToNotifWindowMs = 15_000L // uncorroborated anonymous SMS -> Notification cap (15s)
+    private val dualNotifClusterWindowMs = 45_000L      // corroborated UPI_APP <-> BANK_APP window (45s)
+    private val uncorroboratedDualNotifWindowMs = 15_000L // uncorroborated UPI_APP <-> anonymous BANK_APP cap (15s)
 
     companion object {
         const val SMS_GRACE_WINDOW_MS = 900L
@@ -149,6 +157,90 @@ class PaymentEventManager(
         private val BODY_NORM_STRIP_RE = Regex("""[\s\u00A0\u200B-\u200F\uFEFF]+""")
         private val VPA_HANDLE_RE = Regex("""\b([a-z0-9._-]{2,32})@[a-z0-9.-]{2,20}\b""", RegexOption.IGNORE_CASE)
         private val NON_ALPHA_SPACE_RE = Regex("""[^a-z\s]""")
+        private val EMBEDDED_12H_TIME_RE = Regex("""\b(?:at\s+)?(0?[1-9]|1[0-2]):([0-5]\d)(?::[0-5]\d)?\s*([AP]M)\b""", RegexOption.IGNORE_CASE)
+        // 24h clock time: match optional seconds only after explicit `at ` anchor (avoids matching Ref numbers), or full HH:MM:SS anywhere
+        private val EMBEDDED_24H_TIME_RE = Regex("""(?:\bat\s+([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\b|\b([01]?\d|2[0-3]):([0-5]\d):[0-5]\d\b)""", RegexOption.IGNORE_CASE)
+        private val ENDING_BALANCE_RE = Regex(
+            """\b(?:avl\.?\s*bal(?:ance)?|avail\.?\s*bal(?:ance)?|new\s*bal(?:ance)?|closing\s*bal(?:ance)?|bal(?:ance)?)\s*(?:is|:|-)?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d{1,2})?)""",
+            RegexOption.IGNORE_CASE
+        )
+        private val PSP_PREFIX_RE = Regex("""^([A-Z]{2,6})\d""")
+        private val VPA_NON_ALPHA_RE = Regex("""[^a-z]""")
+
+        internal fun extractEndingBalancePaise(text: String): Long? {
+            if (text.isBlank()) return null
+            val m = ENDING_BALANCE_RE.findAll(text).lastOrNull() ?: return null
+            val cleanNum = m.groupValues[1].replace(",", "").trim()
+            val asDouble = cleanNum.toDoubleOrNull() ?: return null
+            if (!asDouble.isFinite() || asDouble < 0.0 || asDouble > 1_000_000_000.0) return null
+            return kotlin.math.round(asDouble * 100.0).toLong()
+        }
+
+        internal fun hasDisjointBalances(balA: Long?, balB: Long?): Boolean =
+            balA != null && balB != null && abs(balA - balB) > 100L
+
+        internal fun extractPspNamespaces(pspRefs: Set<String>): Set<String> =
+            pspRefs.mapNotNull { ref ->
+                if (ref.length < 10) null else PSP_PREFIX_RE.find(ref)?.groupValues?.getOrNull(1)
+            }.toSet()
+
+        internal fun extractInformativeIdentityStems(sender: String, rawText: String): Set<String> {
+            val stems = LinkedHashSet<String>()
+            extractCleanNameWords(sender).filter { it.length >= 3 }.forEach { stems.add(it) }
+            val vpaSender = VPA_HANDLE_RE.find(sender)?.groupValues?.getOrNull(1)
+            val vpaText = VPA_HANDLE_RE.findAll(rawText).map { it.groupValues[1] }.toList()
+            for (rawLocal in listOfNotNull(vpaSender) + vpaText) {
+                val alphaOnly = VPA_NON_ALPHA_RE.replace(rawLocal.lowercase(Locale.US), "")
+                if (alphaOnly.length >= 4 && alphaOnly !in NOISE_SENDER_TOKENS) {
+                    stems.add(alphaOnly)
+                }
+            }
+            return stems
+        }
+
+        /**
+         * Extracts an explicit transaction clock time (minute of day 0..1439) from notification copy
+         * such as SuperMoney's `"on 17 December at 07:48 PM"` or `"at 19:48"`. Returns null when absent.
+         */
+        internal fun extractEmbeddedClockMinuteOfDay(text: String): Int? {
+            EMBEDDED_12H_TIME_RE.find(text)?.let { m ->
+                val rawH = m.groupValues[1].toIntOrNull() ?: return null
+                val min = m.groupValues[2].toIntOrNull() ?: return null
+                val ampm = m.groupValues[3].uppercase(Locale.US)
+                val h24 = when {
+                    ampm == "AM" && rawH == 12 -> 0
+                    ampm == "PM" && rawH != 12 -> rawH + 12
+                    else -> rawH
+                }
+                return h24 * 60 + min
+            }
+            EMBEDDED_24H_TIME_RE.find(text)?.let { m ->
+                val h24 = (m.groupValues[1].ifEmpty { m.groupValues[3] }).toIntOrNull() ?: return null
+                val min = (m.groupValues[2].ifEmpty { m.groupValues[4] }).toIntOrNull() ?: return null
+                return h24 * 60 + min
+            }
+            return null
+        }
+
+        /**
+         * Causal time-order veto: a delayed notification for an earlier SMS cannot legitimately carry
+         * a transaction timestamp strictly >= 2 minutes AFTER the SMS already arrived on the phone.
+         */
+        internal fun isCausallyNewerThanSms(notifRawText: String, smsReceivedTimestampMs: Long): Boolean {
+            val notifMin = extractEmbeddedClockMinuteOfDay(notifRawText) ?: return false
+            val cal = Calendar.getInstance().apply { timeInMillis = smsReceivedTimestampMs }
+            val smsMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            val forwardDiffMin = (notifMin - smsMin + 1440) % 1440
+            return forwardDiffMin in 2..720
+        }
+
+        internal fun hasSameMinuteEmbeddedClock(notifRawText: String, smsReceivedTimestampMs: Long): Boolean {
+            val notifMin = extractEmbeddedClockMinuteOfDay(notifRawText) ?: return false
+            val cal = Calendar.getInstance().apply { timeInMillis = smsReceivedTimestampMs }
+            val smsMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            val forwardDiffMin = (notifMin - smsMin + 1440) % 1440
+            return forwardDiffMin == 0 || forwardDiffMin == 1
+        }
 
         private val EXPLICIT_BANK_APPS = setOf(
             PaymentApp.SBI_PAY,
@@ -433,6 +525,9 @@ class PaymentEventManager(
                         pspRefs = refs.pspRefs.toMutableSet(),
                         timestamp = row.timestamp,
                         currency = row.resolvedCurrency(),
+                        balancePaise = extractEndingBalancePaise(row.rawText),
+                        pspNamespaces = extractPspNamespaces(refs.pspRefs),
+                        informativeStems = extractInformativeIdentityStems(row.sender, row.rawText),
                         isPendingSmsGrace = false,
                         supersededByNotification = false
                     )
@@ -478,6 +573,9 @@ class PaymentEventManager(
         val refs = extractRefsStatic(event.rawText)
         val npciUtrs = refs.npciUtrs
         val pspRefs = refs.pspRefs
+        val incomingBalance = extractEndingBalancePaise(event.rawText)
+        val incomingPspNamespaces = extractPspNamespaces(pspRefs)
+        val incomingInformativeStems = extractInformativeIdentityStems(event.sender, event.rawText)
 
         val decision: DeduplicationDecision = synchronized(lock) {
             prune(now)
@@ -487,6 +585,7 @@ class PaymentEventManager(
                 val dupActiveSms = recent.firstOrNull {
                     it.source == PaymentSource.SMS &&
                         (it.rawHash == rawHash || it.normalizedBodyHash == normalizedBodyHash) &&
+                        !hasDisjointBalances(it.balancePaise, incomingBalance) &&
                         (now - it.timestamp) <= carrierSmsDupWindowMs
                 }
                 val dupShadowSms = suppressedSmsShadows.firstOrNull {
@@ -567,6 +666,7 @@ class PaymentEventManager(
                     prev.amount == event.amount &&
                         prev.transactionType == event.transactionType &&
                         prev.currency == event.currency &&
+                        !hasDisjointBalances(prev.balancePaise, incomingBalance) &&
                         (now - prev.timestamp) <= utrDupWindowMs &&
                         (sharedNpci || sharedPsp)
                 }
@@ -590,6 +690,7 @@ class PaymentEventManager(
                     prev.amount == event.amount &&
                         prev.transactionType == event.transactionType &&
                         prev.currency == event.currency &&
+                        !hasDisjointBalances(prev.balancePaise, incomingBalance) &&
                         (now - prev.timestamp) <= utrDupWindowMs &&
                         (sharedNpci || sharedPsp)
                 }
@@ -609,7 +710,7 @@ class PaymentEventManager(
                         )
                     }
                     if (utrMatch.source == PaymentSource.NOTIFICATION && event.source == PaymentSource.SMS) {
-                        recordSuppressedSmsShadow(event, rawHash, normalizedBodyHash, npciUtrs, pspRefs, now)
+                        recordSuppressedSmsShadow(event, rawHash, normalizedBodyHash, npciUtrs, pspRefs, incomingBalance, now)
                         DebugLogger.logDuplicateDetected(event.amount, "exact_utr_sms_after_notif")
                         logDecision(utrMatch.clusterId, slot, event, npciUtrs, pspRefs, false, "SUPPRESS_DUP", "exact_utr_sms_after_notif")
                         return@synchronized DeduplicationDecision(
@@ -633,6 +734,9 @@ class PaymentEventManager(
                             normalizedBodyHash = normalizedBodyHash,
                             npciUtrs = npciUtrs,
                             pspRefs = pspRefs,
+                            incomingBalance = incomingBalance,
+                            incomingPspNamespaces = incomingPspNamespaces,
+                            incomingStems = incomingInformativeStems,
                             now = now,
                             matchTag = "utr"
                         )
@@ -649,6 +753,10 @@ class PaymentEventManager(
                     senderVpaHandle = senderVpaHandle,
                     senderHuman = senderHuman,
                     npciUtrs = npciUtrs,
+                    pspRefs = pspRefs,
+                    incomingBalance = incomingBalance,
+                    incomingPspNamespaces = incomingPspNamespaces,
+                    incomingStems = incomingInformativeStems,
                     now = now
                 )
                 if (crossMatch != null) {
@@ -656,9 +764,9 @@ class PaymentEventManager(
                     crossMatch.npciUtrs.addAll(npciUtrs)
                     crossMatch.pspRefs.addAll(pspRefs)
 
-                    // Case 3A: Notification first -> trailing Bank SMS (up to 180s)
+                    // Case 3A: Notification first -> trailing Bank SMS
                     if (crossMatch.source == PaymentSource.NOTIFICATION && event.source == PaymentSource.SMS) {
-                        recordSuppressedSmsShadow(event, rawHash, normalizedBodyHash, npciUtrs, pspRefs, now)
+                        recordSuppressedSmsShadow(event, rawHash, normalizedBodyHash, npciUtrs, pspRefs, incomingBalance, now)
                         DebugLogger.logDuplicateDetected(event.amount, "paired_sms_after_notification")
                         logDecision(crossMatch.clusterId, slot, event, npciUtrs, pspRefs, false, "SUPPRESS_DUP", "paired_sms_after_notification")
                         return@synchronized DeduplicationDecision(
@@ -698,6 +806,9 @@ class PaymentEventManager(
                             normalizedBodyHash = normalizedBodyHash,
                             npciUtrs = npciUtrs,
                             pspRefs = pspRefs,
+                            incomingBalance = incomingBalance,
+                            incomingPspNamespaces = incomingPspNamespaces,
+                            incomingStems = incomingInformativeStems,
                             now = now,
                             matchTag = "cross_pair"
                         )
@@ -731,6 +842,9 @@ class PaymentEventManager(
                     pspRefs = pspRefs.toMutableSet(),
                     timestamp = now,
                     currency = event.currency,
+                    balancePaise = incomingBalance,
+                    pspNamespaces = incomingPspNamespaces,
+                    informativeStems = incomingInformativeStems,
                     isPendingSmsGrace = event.source == PaymentSource.SMS,
                     supersededByNotification = false
                 )
@@ -774,6 +888,9 @@ class PaymentEventManager(
         normalizedBodyHash: String,
         npciUtrs: Set<String>,
         pspRefs: Set<String>,
+        incomingBalance: Long?,
+        incomingPspNamespaces: Set<String>,
+        incomingStems: Set<String>,
         now: Long,
         matchTag: String
     ): DeduplicationDecision {
@@ -813,6 +930,9 @@ class PaymentEventManager(
                 pspRefs = combinedPsp,
                 timestamp = now,
                 currency = notifEvent.currency,
+                balancePaise = incomingBalance ?: smsPrev.balancePaise,
+                pspNamespaces = smsPrev.pspNamespaces + incomingPspNamespaces,
+                informativeStems = smsPrev.informativeStems + incomingStems,
                 isPendingSmsGrace = false,
                 supersededByNotification = false
             )
@@ -846,6 +966,10 @@ class PaymentEventManager(
         senderVpaHandle: String,
         senderHuman: Boolean,
         npciUtrs: Set<String>,
+        pspRefs: Set<String>,
+        incomingBalance: Long?,
+        incomingPspNamespaces: Set<String>,
+        incomingStems: Set<String>,
         now: Long
     ): RecentEvent? {
         var best: RecentEvent? = null
@@ -858,47 +982,92 @@ class PaymentEventManager(
             if (prev.transactionType != incoming.transactionType) continue
             if (prev.currency != incoming.currency) continue
 
-            val windowMs = when {
-                prev.source == PaymentSource.NOTIFICATION && incoming.source == PaymentSource.SMS ->
-                    notifFirstSmsWindowMs
-                prev.source == PaymentSource.SMS && incoming.source == PaymentSource.NOTIFICATION ->
-                    smsFirstNotifWindowMs
-                prev.source == PaymentSource.NOTIFICATION && incoming.source == PaymentSource.NOTIFICATION ->
-                    dualNotifClusterWindowMs
-                else -> continue
-            }
-            val delta = now - prev.timestamp
-            if (delta < 0L || delta > windowMs) continue
-
-            // ONLY disjoint 12-digit NPCI UTRs prove two distinct payments!
-            // A PSP order ref (`SM...` / `T...`) on one side vs a 12-digit NPCI UTR on the other NEVER vetoes!
-            if (npciUtrs.isNotEmpty() && prev.npciUtrs.isNotEmpty() && prev.npciUtrs.intersect(npciUtrs).isEmpty()) {
+            // Veto 1: Disjoint 12-digit NPCI UTRs prove two distinct payments.
+            val sharedNpci = npciUtrs.isNotEmpty() && prev.npciUtrs.intersect(npciUtrs).isNotEmpty()
+            if (npciUtrs.isNotEmpty() && prev.npciUtrs.isNotEmpty() && !sharedNpci) {
                 continue
             }
 
-            val similarity = computeSenderSimilarity(
+            // Veto 2: Disjoint same-namespace PSP refs (e.g., SM26...001 vs SM26...002 or same-app order IDs).
+            val sharedPsp = pspRefs.isNotEmpty() && prev.pspRefs.intersect(pspRefs).isNotEmpty()
+            val sharedNamespace = (incomingPspNamespaces.isNotEmpty() && prev.pspNamespaces.intersect(incomingPspNamespaces).isNotEmpty()) ||
+                (prev.pspRefs.isNotEmpty() && pspRefs.isNotEmpty() && prev.app == incoming.appName && prev.app != PaymentApp.UNKNOWN)
+            if (sharedNamespace && !sharedPsp) {
+                continue
+            }
+
+            // Veto 3: Disjoint ending balance proves two separate bank transactions.
+            if (hasDisjointBalances(prev.balancePaise, incomingBalance)) {
+                continue
+            }
+
+            // Veto 4: Causal clock-order guard (`at 07:48 PM` / `at 19:48` strictly after earlier SMS).
+            if (prev.source == PaymentSource.SMS &&
+                incoming.source == PaymentSource.NOTIFICATION &&
+                isCausallyNewerThanSms(incoming.rawText, prev.timestamp)
+            ) {
+                continue
+            }
+
+            val baseSimilarity = computeSenderSimilarity(
                 senderRawA = prev.senderRaw,
                 vpaHandleA = prev.senderVpaHandle,
                 senderRawB = senderRaw,
                 vpaHandleB = senderVpaHandle
             )
+            val stemCrossSim = bestCrossStemSimilarity(prev.informativeStems, incomingStems)
+            val similarity = maxOf(baseSimilarity, stemCrossSim)
 
-            // Zero-kirana-false-positive guard: when BOTH sides carry high-confidence human names
-            // (e.g., "Rahul Sharma" vs "Priya Verma") with negligible overlap (< 0.30, ignoring
-            // incidental 3-letter Indian surname suffixes like "-rma"), NEVER merge at ANY delta (even 5s!).
-            // When either side lacks a high-confidence human name (VPA / Unknown / bank label / truncated),
-            // gracefully fall back to 1-to-1 channel-slot pairing!
-            if (senderHuman && prev.senderIsHighConfidenceHuman && similarity < 0.30) {
+            // Veto 5: Informative identity conflict (handles BOTH 2-word names AND informative VPA stems
+            // such as `rahul@ybl` vs `Suresh Patel`, while leaving numeric VPAs/anonymous SMS unaffected).
+            val bothHaveIdentity = (prev.senderIsHighConfidenceHuman || prev.informativeStems.isNotEmpty()) &&
+                (senderHuman || incomingStems.isNotEmpty())
+            val strictThreshold = if (senderHuman && prev.senderIsHighConfidenceHuman) 0.30 else 0.25
+            if (bothHaveIdentity && similarity < strictThreshold) {
                 continue
             }
 
-            // Cross-app dual notifications (UPI_APP <-> BANK_APP) without a shared UTR only pair
-            // within 45s (already checked above); prefer matching sender/VPA and closest timestamp.
+            // Veto 6: Adaptive corroboration window — protects drivers from losing genuine back-to-back payments
+            // after an anonymous Bank SMS while preserving corroborated pairing (matching VPA/name/UTR/clock).
+            val sameClockMin = prev.source == PaymentSource.SMS &&
+                incoming.source == PaymentSource.NOTIFICATION &&
+                hasSameMinuteEmbeddedClock(incoming.rawText, prev.timestamp)
+            val isCorroborated = sharedNpci || sharedPsp || similarity >= 0.30 || sameClockMin
+            val delta = now - prev.timestamp
+            val windowMs = when {
+                prev.source == PaymentSource.NOTIFICATION && incoming.source == PaymentSource.SMS ->
+                    if (isCorroborated) notifFirstSmsWindowMs else uncorroboratedNotifToSmsWindowMs
+                prev.source == PaymentSource.SMS && incoming.source == PaymentSource.NOTIFICATION -> {
+                    val inGrace = prev.isPendingSmsGrace && delta <= 3_000L
+                    if (inGrace || isCorroborated) smsFirstNotifWindowMs else uncorroboratedSmsToNotifWindowMs
+                }
+                prev.source == PaymentSource.NOTIFICATION && incoming.source == PaymentSource.NOTIFICATION ->
+                    if (isCorroborated) dualNotifClusterWindowMs else uncorroboratedDualNotifWindowMs
+                else -> continue
+            }
+            if (delta < 0L || delta > windowMs) continue
+
             val timeScore = 1.0 - (delta.toDouble() / windowMs.toDouble())
             val score = timeScore + (similarity * 1.5)
             if (score > bestScore) {
                 bestScore = score
                 best = prev
+            }
+        }
+        return best
+    }
+
+    private fun bestCrossStemSimilarity(stemsA: Set<String>, stemsB: Set<String>): Double {
+        if (stemsA.isEmpty() || stemsB.isEmpty()) return 0.0
+        var best = 0.0
+        for (a in stemsA) {
+            for (b in stemsB) {
+                if (a == b) return 1.0
+                if (a.length >= 4 && b.length >= 4 && (a in b || b in a)) {
+                    best = maxOf(best, 0.78)
+                } else {
+                    best = maxOf(best, slidingTrigramDice(a, b))
+                }
             }
         }
         return best
@@ -910,6 +1079,7 @@ class PaymentEventManager(
         normalizedBodyHash: String,
         npciUtrs: Set<String>,
         pspRefs: Set<String>,
+        balancePaise: Long?,
         now: Long
     ) {
         suppressedSmsShadows.addFirst(
@@ -921,7 +1091,8 @@ class PaymentEventManager(
                 npciUtrs = npciUtrs,
                 pspRefs = pspRefs,
                 timestamp = now,
-                currency = event.currency
+                currency = event.currency,
+                balancePaise = balancePaise
             )
         )
         while (suppressedSmsShadows.size > 64) {

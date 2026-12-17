@@ -365,9 +365,39 @@ class LanguageManager {
     fun formatDebitSmsAnnouncement(amountPaise: Long, currency: String = "INR"): String =
         formatter.formatDebitSmsAnnouncement(amountPaise, currency)
 
-    fun getAppNameInCurrentLanguage(appName: String): String {
+    fun getAppNameInCurrentLanguage(appName: String): String =
+        getAppNameForLanguage(appName, currentLanguage)
+
+    fun getAppNameForLanguage(appName: String, language: Language): String {
         val upper = appName.trim().uppercase(Locale.US)
         if (upper == "BANK_SMS" || upper == "UNKNOWN" || upper.isBlank()) return ""
+        return appLabelForKeyAndLanguage(upper, language)
+    }
+
+    internal fun getKnownAppKeys(): Set<String> = KNOWN_APP_KEYS
+
+    companion object {
+        private val KNOWN_APP_KEYS = setOf(
+            "PAYTM", "PAYTM_BUSINESS", "GOOGLE_PAY", "GOOGLE_PAY_BUSINESS",
+            "PHONEPE", "PHONEPE_BUSINESS", "BHARATPE", "BHIM", "SUPER_MONEY",
+            "CRED", "AMAZON_PAY", "JUPITER", "FI_MONEY", "KIWI", "SLICE",
+            "TATA_NEU", "MOBIKWIK", "AIRTEL_THANKS", "WHATSAPP", "FAMPAY",
+            "NAVI", "SBI_PAY", "HDFC_BANK", "ICICI_IMOBILE", "AXIS_PAY", "KOTAK_BANK"
+        )
+
+        fun allCanonicalAppLabelsForLanguage(language: Language): List<String> =
+            KNOWN_APP_KEYS.mapNotNull { key -> appLabelForKeyAndLanguage(key, language).ifBlank { null } }
+                .distinct()
+
+        fun canonicalAppKeysOrderedForBaking(): List<String> = listOf(
+            "PHONEPE", "GOOGLE_PAY", "PAYTM", "SUPER_MONEY", "BHARATPE", "BHIM",
+            "PHONEPE_BUSINESS", "GOOGLE_PAY_BUSINESS", "PAYTM_BUSINESS", "AMAZON_PAY",
+            "WHATSAPP", "NAVI", "CRED", "HDFC_BANK", "SBI_PAY", "ICICI_IMOBILE",
+            "AXIS_PAY", "KOTAK_BANK", "MOBIKWIK", "AIRTEL_THANKS", "FAMPAY",
+            "JUPITER", "FI_MONEY", "KIWI", "SLICE", "TATA_NEU"
+        )
+
+        fun appLabelForKeyAndLanguage(upperKey: String, language: Language): String {
         val mapEn = mapOf(
             "PAYTM" to "Paytm",
             "PAYTM_BUSINESS" to "Paytm for Business",
@@ -537,17 +567,16 @@ class LanguageManager {
             "KOTAK_BANK" to "కోటక్ బ్యాంక్"
         )
 
-        return when (currentLanguage) {
-            Language.ENGLISH -> mapEn[upper] ?: ""
-            Language.HINDI, Language.MARATHI -> mapDevanagari[upper] ?: mapEn[upper] ?: ""
-            Language.GUJARATI -> mapGu[upper] ?: mapEn[upper] ?: ""
-            Language.BENGALI -> mapBn[upper] ?: mapEn[upper] ?: ""
-            Language.KANNADA -> mapKn[upper] ?: mapEn[upper] ?: ""
-            Language.TELUGU -> mapTe[upper] ?: mapEn[upper] ?: ""
+        return when (language) {
+            Language.ENGLISH -> mapEn[upperKey] ?: ""
+            Language.HINDI, Language.MARATHI -> mapDevanagari[upperKey] ?: mapEn[upperKey] ?: ""
+            Language.GUJARATI -> mapGu[upperKey] ?: mapEn[upperKey] ?: ""
+            Language.BENGALI -> mapBn[upperKey] ?: mapEn[upperKey] ?: ""
+            Language.KANNADA -> mapKn[upperKey] ?: mapEn[upperKey] ?: ""
+            Language.TELUGU -> mapTe[upperKey] ?: mapEn[upperKey] ?: ""
         }
-    }
+        }
 
-    companion object {
         fun detectSystemLanguage(): Language {
             return when (Locale.getDefault().language) {
                 "hi" -> Language.HINDI

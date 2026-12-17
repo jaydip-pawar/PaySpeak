@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.Locale
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.core.feedback.AutoTelemetryCollector
@@ -82,10 +83,25 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
         try {
+            val tPipelineStart = SystemClock.elapsedRealtime()
             val safeSbn = sbn ?: return
             val packageName = safeSbn.packageName ?: return
-            val mappedHint = PackageAppMapper.mapPackage(packageName)
-            val needsDynamicCheck = mappedHint == PaymentApp.UNKNOWN
+            val isDebugSelfTest = BuildConfig.DEBUG && (
+                (packageName == applicationContext.packageName &&
+                    safeSbn.notification?.channelId == "debug_test_payment_channel") ||
+                    (packageName == "com.android.shell" &&
+                        safeSbn.tag?.startsWith("debug_ps_") == true)
+                )
+            val mappedHint = if (isDebugSelfTest) {
+                if (safeSbn.tag?.contains("supermoney", ignoreCase = true) == true) {
+                    PaymentApp.SUPER_MONEY
+                } else {
+                    PaymentApp.PHONEPE
+                }
+            } else {
+                PackageAppMapper.mapPackage(packageName)
+            }
+            val needsDynamicCheck = !isDebugSelfTest && mappedHint == PaymentApp.UNKNOWN
             if (needsDynamicCheck && AppCatalogRegistry.isBlockedNonPaymentPackage(packageName)) return
             val appHint = if (needsDynamicCheck) PaymentApp.BANK_SMS else mappedHint
 
@@ -219,7 +235,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                                     event = processed,
                                     upgradedExistingSms = decision.upgradedExistingSms,
                                     extractMs = extractMs,
-                                    dedupMs = dedupMs
+                                    dedupMs = dedupMs,
+                                    pipelineStartElapsedMs = tPipelineStart
                                 )
                                 // Fire-and-forget zero-PII relay (skip if already relayed by SMS before upgrade)
                                 if (!decision.upgradedExistingSms) {
