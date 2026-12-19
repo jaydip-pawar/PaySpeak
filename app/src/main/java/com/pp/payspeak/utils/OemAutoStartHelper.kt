@@ -123,10 +123,6 @@ object OemAutoStartHelper {
                 OemIntentSpec(
                     packageName = "com.coloros.oppoguardelf",
                     className = "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"
-                ),
-                OemIntentSpec(
-                    packageName = "com.coloros.safecenter",
-                    className = "com.coloros.safecenter.permission.startup.StartupAppListActivity"
                 )
             ) + directRequest
             "samsung" -> directRequest + listOf(
@@ -196,9 +192,12 @@ object OemAutoStartHelper {
         val pm = context.packageManager
         for ((index, spec) in specs.withIndex()) {
             val intent = spec.toIntent(addNewTask = context !is android.app.Activity)
-            if (!intent.resolves(pm)) continue
-            val ok = runCatching { context.startActivity(intent) }.isSuccess
-            if (ok) {
+            // Only pre-check package-visibility/exported on explicit OEM components.
+            // Never skip standard AOSP Settings intents behind queryIntentActivities() on API 30-37!
+            val isExplicitComponent = intent.component != null
+            if (isExplicitComponent && !intent.resolves(pm)) continue
+            val result = runCatching { context.startActivity(intent) }
+            if (result.isSuccess) {
                 val isFallback = index >= specs.size - 1
                 DebugLogger.logOemSettingsNav(
                     target = "BATTERY",
@@ -206,6 +205,25 @@ object OemAutoStartHelper {
                     resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
                     outcome = if (isFallback) "FALLBACK_APP_INFO" else "OPENED"
                 )
+                return true
+            }
+            DebugLogger.logOemSettingsNav(
+                target = "BATTERY",
+                manufacturer = mfr,
+                resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
+                outcome = "TRY_FAIL_${result.exceptionOrNull()?.javaClass?.simpleName ?: "ERR"}"
+            )
+        }
+        // Final unconditional safety net: App Details -> Settings root
+        val finalFallbacks = listOf(
+            appInfoIntent(context),
+            Intent(Settings.ACTION_SETTINGS).apply {
+                if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        )
+        for (fallback in finalFallbacks) {
+            if (runCatching { context.startActivity(fallback) }.isSuccess) {
+                DebugLogger.logOemSettingsNav("BATTERY", mfr, fallback.action ?: "FALLBACK", "FALLBACK_FINAL")
                 return true
             }
         }
@@ -240,7 +258,7 @@ object OemAutoStartHelper {
         val pm = context.packageManager
         val all = candidates(context) + appInfoIntent(context)
         for ((index, intent) in all.withIndex()) {
-            if (!intent.resolves(pm)) continue
+            if (intent.component != null && !intent.resolves(pm)) continue
             if (runCatching { context.startActivity(intent) }.isSuccess) {
                 val isFallback = index >= all.size - 1
                 DebugLogger.logOemSettingsNav(
@@ -258,19 +276,22 @@ object OemAutoStartHelper {
 
     // ── Private ───────────────────────────────────────────────────────────
 
-    private fun OemIntentSpec.toIntent(addNewTask: Boolean): Intent = Intent().apply {
-        if (!action.isNullOrBlank()) this.action = action
-        if (!packageName.isNullOrBlank() && !className.isNullOrBlank()) {
-            component = ComponentName(packageName, className)
-        }
-        if (!dataUri.isNullOrBlank()) {
-            data = Uri.parse(dataUri)
-        }
-        for ((k, v) in stringExtras) {
-            putExtra(k, v)
-        }
-        if (addNewTask) {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun OemIntentSpec.toIntent(addNewTask: Boolean): Intent {
+        val spec = this
+        return Intent().apply {
+            if (!spec.action.isNullOrBlank()) action = spec.action
+            if (!spec.packageName.isNullOrBlank() && !spec.className.isNullOrBlank()) {
+                component = ComponentName(spec.packageName, spec.className)
+            }
+            if (!spec.dataUri.isNullOrBlank()) {
+                data = Uri.parse(spec.dataUri)
+            }
+            for ((k, v) in spec.stringExtras) {
+                putExtra(k, v)
+            }
+            if (addNewTask) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         }
     }
 
