@@ -94,6 +94,7 @@ object VoiceLanguagesBottomSheet {
         activeLanguageFlow: MutableStateFlow<Language>,
         availabilityFlow: StateFlow<Map<Language, TtsVoiceAvailability>>,
         waitingDownloadLangsFlow: StateFlow<Set<Language>> = MutableStateFlow(emptySet()),
+        failedDownloadLangsFlow: StateFlow<Set<Language>> = MutableStateFlow(emptySet()),
         isCheckingFlow: StateFlow<Boolean> = MutableStateFlow(false),
         onRefreshRequested: () -> Unit = {},
         onDownloadRequested: (Language) -> Unit,
@@ -251,14 +252,20 @@ object VoiceLanguagesBottomSheet {
                 combine(
                     availabilityFlow,
                     activeLanguageFlow,
-                    waitingDownloadLangsFlow
-                ) { availMap, activeLang, waiting ->
-                    Triple(
+                    waitingDownloadLangsFlow,
+                    failedDownloadLangsFlow
+                ) { availMap, activeLang, waiting, failed ->
+                    listOf(
                         availMap[lang] ?: TtsVoiceAvailability.UNKNOWN,
                         activeLang == lang,
-                        lang in waiting
+                        lang in waiting,
+                        lang in failed
                     )
-                }.collectLatest { (state, isActive, isWaiting) ->
+                }.collectLatest { tuple ->
+                    val state = tuple[0] as TtsVoiceAvailability
+                    val isActive = tuple[1] as Boolean
+                    val isWaiting = tuple[2] as Boolean
+                    val isFailed = tuple[3] as Boolean
                     circularProgress.visibility = View.INVISIBLE
                     tvSubtitle.setCompoundDrawablesRelative(null, null, null, null)
                     btnActivate.icon = null
@@ -277,14 +284,10 @@ object VoiceLanguagesBottomSheet {
                         circularProgress.visibility = View.VISIBLE
                         circularProgress.isIndeterminate = true
                         btnDownload.setImageResource(R.drawable.ic_download)
-                        val dlCd = context.getString(R.string.pack_btn_download)
-                        btnDownload.contentDescription = dlCd
-                        flDownload.contentDescription = dlCd
-                        btnDownload.isEnabled = true
-                        flDownload.isEnabled = true
-                        val dlClick = View.OnClickListener { onDownloadRequested(lang) }
-                        btnDownload.setOnClickListener(dlClick)
-                        flDownload.setOnClickListener(dlClick)
+                        btnDownload.isEnabled = false
+                        flDownload.isEnabled = false
+                        btnDownload.setOnClickListener(null)
+                        flDownload.setOnClickListener(null)
                         return@collectLatest
                     }
 
@@ -323,73 +326,23 @@ object VoiceLanguagesBottomSheet {
                                 }
                             }
                         }
-                        TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY -> {
-                            tvSubtitle.text = context.getString(R.string.sys_voice_status_online_download)
-                            tvSubtitle.setTextColor(warnAmber)
-                            flDownload.visibility = View.VISIBLE
-                            btnDownload.setImageResource(R.drawable.ic_download)
-                            btnDownload.imageTintList = ColorStateList.valueOf(warnAmber)
-                            btnDownload.backgroundTintList = ColorStateList.valueOf(warnAmberBg)
-                            val dlCd = context.getString(R.string.pack_btn_download)
-                            btnDownload.contentDescription = dlCd
-                            flDownload.contentDescription = dlCd
-                            btnDownload.isEnabled = true
-                            flDownload.isEnabled = true
-                            val dlClick = View.OnClickListener { onDownloadRequested(lang) }
-                            btnDownload.setOnClickListener(dlClick)
-                            flDownload.setOnClickListener(dlClick)
-
-                            btnActivate.visibility = View.VISIBLE
-                            (btnActivate.layoutParams as? LinearLayout.LayoutParams)?.marginStart = (6 * dp).toInt()
-                            if (isActive) {
-                                card.strokeColor = warnAmber
-                                card.strokeWidth = (1.25f * dp).toInt()
-                                card.setCardBackgroundColor(defaultCardBg)
-                                btnActivate.text = context.getString(R.string.pack_btn_active)
-                                btnActivate.backgroundTintList = ColorStateList.valueOf(activeColor)
-                                btnActivate.setTextColor(onActiveColor)
-                                btnActivate.isEnabled = false
-                                btnActivate.setOnClickListener(null)
-                            } else {
-                                card.strokeWidth = 0
-                                card.setCardBackgroundColor(defaultCardBg)
-                                btnActivate.text = context.getString(R.string.pack_btn_activate)
-                                btnActivate.backgroundTintList = ColorStateList.valueOf(inactiveBg)
-                                btnActivate.setTextColor(inactiveText)
-                                btnActivate.isEnabled = true
-                                btnActivate.setOnClickListener {
-                                    prefs.setLanguage(lang)
-                                    activeLanguageFlow.value = lang
-                                    onLanguageActivated(lang)
-                                }
-                            }
-                        }
                         TtsVoiceAvailability.UNKNOWN -> {
                             card.strokeWidth = 0
                             card.setCardBackgroundColor(defaultCardBg)
                             tvSubtitle.text = context.getString(R.string.sys_voice_status_checking_inline)
                             tvSubtitle.setTextColor(mutedText)
-                            if (isActive) {
-                                flDownload.visibility = View.GONE
-                                btnActivate.visibility = View.VISIBLE
-                                btnActivate.text = context.getString(R.string.pack_btn_active)
-                                btnActivate.backgroundTintList = ColorStateList.valueOf(activeColor)
-                                btnActivate.setTextColor(onActiveColor)
-                                btnActivate.isEnabled = false
-                                btnActivate.setOnClickListener(null)
-                            } else {
-                                flDownload.visibility = View.VISIBLE
-                                btnActivate.visibility = View.GONE
-                                circularProgress.visibility = View.VISIBLE
-                                circularProgress.isIndeterminate = true
-                                btnDownload.setImageResource(R.drawable.ic_download)
-                                btnDownload.isEnabled = true
-                                flDownload.isEnabled = true
-                                val dlClick = View.OnClickListener { onDownloadRequested(lang) }
-                                btnDownload.setOnClickListener(dlClick)
-                                flDownload.setOnClickListener(dlClick)
-                            }
+                            flDownload.visibility = View.VISIBLE
+                            btnActivate.visibility = View.GONE
+                            circularProgress.visibility = View.VISIBLE
+                            circularProgress.isIndeterminate = true
+                            btnDownload.setImageResource(R.drawable.ic_download)
+                            btnDownload.isEnabled = false
+                            flDownload.isEnabled = false
+                            btnDownload.setOnClickListener(null)
+                            flDownload.setOnClickListener(null)
                         }
+                        // For ALL un-downloaded states (including AVAILABLE_NETWORK_ONLY), show ONLY the Download button!
+                        TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY,
                         TtsVoiceAvailability.MISSING_DATA,
                         TtsVoiceAvailability.NOT_SUPPORTED,
                         TtsVoiceAvailability.ENGINE_MISSING -> {
@@ -397,14 +350,16 @@ object VoiceLanguagesBottomSheet {
                             card.strokeWidth = if (state == TtsVoiceAvailability.NOT_SUPPORTED) 0 else (1 * dp).toInt()
                             card.setCardBackgroundColor(defaultCardBg)
                             tvSubtitle.text = context.getString(
-                                when (state) {
-                                    TtsVoiceAvailability.MISSING_DATA -> R.string.sys_voice_status_not_downloaded
-                                    TtsVoiceAvailability.NOT_SUPPORTED -> R.string.sys_voice_unavailable
+                                when {
+                                    isFailed -> R.string.sys_voice_download_retry_hint
+                                    state == TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY -> R.string.sys_voice_status_online_download
+                                    state == TtsVoiceAvailability.MISSING_DATA -> R.string.sys_voice_status_not_downloaded
+                                    state == TtsVoiceAvailability.NOT_SUPPORTED -> R.string.sys_voice_unavailable
                                     else -> R.string.sys_voice_engine_missing
                                 }
                             )
                             tvSubtitle.setTextColor(
-                                if (state == TtsVoiceAvailability.NOT_SUPPORTED) mutedText else warnAmber
+                                if (state == TtsVoiceAvailability.NOT_SUPPORTED && !isFailed) mutedText else warnAmber
                             )
                             flDownload.visibility = View.GONE
                             btnActivate.visibility = View.VISIBLE

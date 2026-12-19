@@ -218,6 +218,20 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun listInstalledSystemVoices(languageCode: String) =
         speechEngine.listInstalledSystemVoices(languageCode)
 
+    fun requestSingleLanguageDownload(
+        language: Language,
+        onResult: (com.pp.payspeak.core.speech.SingleLangDownloadTrigger) -> Unit = {}
+    ) {
+        if (!FeatureFlags.USE_SYSTEM_TTS) {
+            onResult(com.pp.payspeak.core.speech.SingleLangDownloadTrigger.UNSUPPORTED)
+            return
+        }
+        controllerScope.launch(Dispatchers.IO) {
+            val result = speechEngine.requestSingleLanguageDownload(language.code)
+            onResult(result)
+        }
+    }
+
     fun invalidateVoiceCache() {
         prefsDirty.set(true)
         speechEngine.invalidateVoiceCache()

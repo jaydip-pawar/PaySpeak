@@ -36,6 +36,14 @@ private const val SYNTH_FILE_TIMEOUT_MS = 6_000L
 private const val ENH_CHUNK_BYTES = 4096
 private const val TEMP_TTL_MS = 5 * 60_000L
 
+enum class SingleLangDownloadTrigger {
+    TRIGGERED,
+    ALREADY_INSTALLED,
+    ENGINE_MISSING,
+    UNSUPPORTED,
+    BUSY
+}
+
 /**
  * Thread-safe Android System `TextToSpeech` engine wrapper for API 26–36.
  *
@@ -123,12 +131,14 @@ class SystemTtsVoiceEngine(
         override fun onError(utteranceId: String?, errorCode: Int) {
             if (utteranceId == null) return
             inFlightSuccess[utteranceId] = false
-            DebugLogger.logSystemTts(
-                event = "UTTERANCE_ERROR",
-                enginePkg = activeEnginePkg ?: "UNKNOWN",
-                lang = lastLangCode ?: "unknown",
-                detail = "code=$errorCode"
-            )
+            if (!utteranceId.startsWith("payspeak_dl_probe_")) {
+                DebugLogger.logSystemTts(
+                    event = "UTTERANCE_ERROR",
+                    enginePkg = activeEnginePkg ?: "UNKNOWN",
+                    lang = lastLangCode ?: "unknown",
+                    detail = "code=$errorCode"
+                )
+            }
             inFlightLatches.remove(utteranceId)?.countDown()
         }
 
@@ -186,6 +196,86 @@ class SystemTtsVoiceEngine(
         val tts = ensureInitializedBlocking() ?: return false
         refreshAvailabilitySnapshotLocked(tts)
         return true
+    }
+
+    /**
+     * Triggers an in-app background download for **only** the single requested [languageCode]
+     * using `setVoice(stubVoice)` (plus a 1-space silent `synthesizeToFile` probe) without
+     * opening Android Settings or `ACTION_INSTALL_TTS_DATA`.
+     * Must run off the Main Thread.
+     */
+    fun requestSingleLanguageDownload(languageCode: String): SingleLangDownloadTrigger {
+        if (released) return SingleLangDownloadTrigger.ENGINE_MISSING
+        check(Looper.myLooper() != Looper.getMainLooper()) {
+            "requestSingleLanguageDownload must run off the main thread"
+        }
+        val lang = Language.entries.firstOrNull { it.code.equals(languageCode, ignoreCase = true) }
+            ?: return SingleLangDownloadTrigger.UNSUPPORTED
+        val tts = ensureInitializedBlocking() ?: return SingleLangDownloadTrigger.ENGINE_MISSING
+        val allVoices = runCatching { tts.voices }.getOrNull().orEmpty()
+        val matching = allVoices.filter {
+            SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
+        }
+        if (matching.any { it.isInstalledOffline() }) {
+            refreshAvailabilitySnapshotLocked(tts)
+            return SingleLangDownloadTrigger.ALREADY_INSTALLED
+        }
+        val targetStub = matching
+            .filter { it.isNotInstalledOfflineStub() }
+            .sortedWith(
+                compareByDescending<Voice> { it.locale?.country.equals("IN", ignoreCase = true) }
+                    .thenByDescending { it.quality }
+                    .thenBy { it.name }
+            )
+            .firstOrNull()
+        val targetLocale = targetStub?.locale ?: resolveBestLocale(tts, lang, allVoices)
+        val probeFile = File(ttsCacheDir, "dl_probe_${lang.code}_${System.nanoTime()}.wav")
+        val probeKey = "payspeak_dl_probe_${lang.code}_${System.nanoTime()}"
+        val probeLatch = CountDownLatch(1)
+        val triggerResult = synchronized(ttsControlLock) {
+            if (currentSpeakingId.get() > 0L) {
+                return@synchronized SingleLangDownloadTrigger.BUSY
+            }
+            // Invalidate cached active voice so the next real announcement re-applies its own installed voice.
+            lastVoiceName = null
+            lastLangCode = null
+            val selectRc = if (targetStub != null) {
+                runCatching { tts.setVoice(targetStub) }.getOrDefault(TextToSpeech.ERROR)
+            } else {
+                runCatching { tts.setLanguage(targetLocale) }.getOrDefault(TextToSpeech.ERROR)
+            }
+            inFlightLatches[probeKey] = probeLatch
+            inFlightSuccess[probeKey] = false
+            val synthRc = runCatching {
+                tts.synthesizeToFile(" ", Bundle(), probeFile, probeKey)
+            }.getOrDefault(TextToSpeech.ERROR)
+            if (synthRc != TextToSpeech.SUCCESS) {
+                inFlightLatches.remove(probeKey)
+                inFlightSuccess.remove(probeKey)
+            }
+            DebugLogger.logSystemTts(
+                event = "SINGLE_DL_TRIGGER",
+                enginePkg = activeEnginePkg ?: "UNKNOWN",
+                lang = lang.code,
+                detail = "stub=${targetStub != null} setRc=$selectRc synthRc=$synthRc"
+            )
+            if (selectRc == TextToSpeech.ERROR && synthRc != TextToSpeech.SUCCESS) {
+                SingleLangDownloadTrigger.UNSUPPORTED
+            } else {
+                SingleLangDownloadTrigger.TRIGGERED
+            }
+        }
+        if (triggerResult == SingleLangDownloadTrigger.TRIGGERED) {
+            runCatching { probeLatch.await(1_500L, TimeUnit.MILLISECONDS) }
+            inFlightLatches.remove(probeKey)
+            inFlightSuccess.remove(probeKey)
+            inFlightFirstStartMs.remove(probeKey)
+            runCatching { probeFile.delete() }
+            refreshAvailabilitySnapshotLocked(tts)
+        } else {
+            runCatching { probeFile.delete() }
+        }
+        return triggerResult
     }
 
     /** Returns live voice readiness for [languageCode]. Returns `true` when usable (or English fallback exists). */

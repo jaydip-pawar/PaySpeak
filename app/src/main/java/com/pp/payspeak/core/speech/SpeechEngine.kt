@@ -410,6 +410,13 @@ class SpeechEngine(private val context: Context) {
     fun listInstalledSystemVoices(languageCode: String): List<SystemVoiceOption> =
         if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.listInstalledVoices(languageCode) else emptyList()
 
+    fun requestSingleLanguageDownload(languageCode: String): SingleLangDownloadTrigger =
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.requestSingleLanguageDownload(languageCode)
+        } else {
+            SingleLangDownloadTrigger.UNSUPPORTED
+        }
+
     /** Clears pending automatic volume restore (e.g. after user taps 'Tap to Boost' manually). */
     fun clearPendingVolumeRestore() {
         synchronized(audioControlLock) {

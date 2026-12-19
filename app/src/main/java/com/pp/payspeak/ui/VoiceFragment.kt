@@ -26,9 +26,9 @@ import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.core.speech.ChimeSound
+import com.pp.payspeak.core.speech.SingleLangDownloadTrigger
 import com.pp.payspeak.core.speech.SystemTtsSupport
 import com.pp.payspeak.core.speech.SystemVoiceOption
-import com.pp.payspeak.core.speech.TtsInstallLaunchOutcome
 import com.pp.payspeak.core.speech.TtsVoiceAvailability
 import com.pp.payspeak.core.speech.VoiceSoundStyle
 import com.pp.payspeak.model.AnnouncementMode
@@ -77,6 +77,7 @@ class VoiceFragment : Fragment() {
     private var lastTtsCheckElapsedMs = 0L
     private var renderedVoiceKey: String? = null
     private val waitingDownloadLangsFlow = MutableStateFlow<Set<Language>>(emptySet())
+    private val failedDownloadLangsFlow = MutableStateFlow<Set<Language>>(emptySet())
     private val isCheckingVoicesFlow = MutableStateFlow(false)
     private var downloadPollJob: kotlinx.coroutines.Job? = null
 
@@ -226,13 +227,21 @@ class VoiceFragment : Fragment() {
         downloadPollJob?.cancel()
         if (waitingDownloadLangsFlow.value.isEmpty()) return
         downloadPollJob = viewLifecycleOwner.lifecycleScope.launch {
-            val delaysMs = longArrayOf(4_000L, 6_000L, 8_000L)
-            for (waitMs in delaysMs) {
-                kotlinx.coroutines.delay(waitMs)
-                if (!isAdded || waitingDownloadLangsFlow.value.isEmpty()) break
+            // Keep checking live engine voice status every 2.5s (up to ~90s) while user stays on screen!
+            for (attempt in 1..36) {
+                kotlinx.coroutines.delay(2_500L)
+                val pending = waitingDownloadLangsFlow.value
+                if (!isAdded || pending.isEmpty()) break
                 announcer.refreshSystemTtsAvailability()
+                // Retry trigger gently every 6th poll (~15s) in case the engine was busy or deferred
+                if (attempt % 6 == 0) {
+                    pending.forEach { lang -> announcer.requestSingleLanguageDownload(lang) }
+                }
             }
-            // Stop spinning after bounded polling so the user can either see Downloaded or tap Download / Check again
+            val stillPending = waitingDownloadLangsFlow.value
+            if (stillPending.isNotEmpty()) {
+                failedDownloadLangsFlow.value = failedDownloadLangsFlow.value + stillPending
+            }
             waitingDownloadLangsFlow.value = emptySet()
             isCheckingVoicesFlow.value = false
         }
@@ -340,13 +349,14 @@ class VoiceFragment : Fragment() {
         card.setOnClickListener {
             val ctx = requireContext()
             if (FeatureFlags.USE_SYSTEM_TTS) {
-                launchSystemTtsCheckIfAvailable()
+                announcer.refreshSystemTtsAvailability()
                 VoiceLanguagesBottomSheet.showSystemVoices(
                     context = ctx,
                     scope = viewLifecycleOwner.lifecycleScope,
                     activeLanguageFlow = activeLanguageFlow,
                     availabilityFlow = announcer.systemTtsAvailabilityFlow(),
                     waitingDownloadLangsFlow = waitingDownloadLangsFlow,
+                    failedDownloadLangsFlow = failedDownloadLangsFlow,
                     isCheckingFlow = isCheckingVoicesFlow,
                     onRefreshRequested = {
                         isCheckingVoicesFlow.value = true
@@ -358,13 +368,33 @@ class VoiceFragment : Fragment() {
                         }
                     },
                     onDownloadRequested = { requestedLang ->
+                        // Download ONLY this single selected language in-app — do NOT navigate to Settings!
+                        failedDownloadLangsFlow.value = failedDownloadLangsFlow.value - requestedLang
                         waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value + requestedLang
-                        pendingCheckAfterInstall = true
-                        val outcome = SystemTtsSupport.launchInstallData(ctx, announcer.getSystemTtsEnginePackage())
-                        if (outcome == TtsInstallLaunchOutcome.FAILED) {
-                            waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value - requestedLang
-                            pendingCheckAfterInstall = false
-                            Toast.makeText(ctx, R.string.sys_voice_install_error_friendly, Toast.LENGTH_LONG).show()
+                        startBoundedPostDownloadPolling()
+                        announcer.requestSingleLanguageDownload(requestedLang) { trigger ->
+                            activity?.runOnUiThread {
+                                if (!isAdded) return@runOnUiThread
+                                when (trigger) {
+                                    SingleLangDownloadTrigger.ALREADY_INSTALLED -> {
+                                        waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value - requestedLang
+                                        failedDownloadLangsFlow.value = failedDownloadLangsFlow.value - requestedLang
+                                        Toast.makeText(
+                                            ctx,
+                                            getString(R.string.sys_voice_downloaded_toast, requestedLang.displayName),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    SingleLangDownloadTrigger.ENGINE_MISSING,
+                                    SingleLangDownloadTrigger.UNSUPPORTED -> {
+                                        waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value - requestedLang
+                                        failedDownloadLangsFlow.value = failedDownloadLangsFlow.value + requestedLang
+                                        Toast.makeText(ctx, R.string.sys_voice_download_retry_hint, Toast.LENGTH_LONG).show()
+                                    }
+                                    SingleLangDownloadTrigger.TRIGGERED,
+                                    SingleLangDownloadTrigger.BUSY -> Unit
+                                }
+                            }
                         }
                     },
                     onLanguageActivated = { lang ->
