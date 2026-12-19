@@ -167,6 +167,43 @@ object SystemTtsSupport {
         return matching.maxByOrNull(::score)
     }
 
+    /** Ensures backup retry voices strictly match [effectiveLang] so Indic text is never sent to English. */
+    fun isSameLanguageBackup(effectiveLang: Language, candidateLocaleTag: String?): Boolean =
+        matchesLanguageTag(candidateLocaleTag, effectiveLang)
+
+    /**
+     * Pure JVM-testable guard preventing overlapping `ACTION_CHECK_TTS_DATA` launches and
+     * `onResume -> CheckVoiceData -> onResume` infinite loops while guaranteeing a single
+     * refresh after returning from `ACTION_INSTALL_TTS_DATA`.
+     */
+    object TtsCheckGuard {
+        const val DEFAULT_CHECK_COOLDOWN_MS = 10_000L
+
+        fun hasAllLanguagesReady(availability: Map<Language, TtsVoiceAvailability>): Boolean =
+            Language.entries.all { lang ->
+                val state = availability[lang]
+                state == TtsVoiceAvailability.INSTALLED_OFFLINE ||
+                    state == TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY
+            }
+
+        fun shouldLaunchCheck(
+            allLanguagesReady: Boolean,
+            pendingAfterInstall: Boolean,
+            isCheckInFlight: Boolean,
+            elapsedMs: Long,
+            lastCheckElapsedMs: Long,
+            cooldownMs: Long = DEFAULT_CHECK_COOLDOWN_MS
+        ): Boolean {
+            if (isCheckInFlight) return false
+            if (pendingAfterInstall) return true
+            if (allLanguagesReady) return false
+            if (lastCheckElapsedMs > 0L && (elapsedMs - lastCheckElapsedMs) in 0L until cooldownMs) {
+                return false
+            }
+            return true
+        }
+    }
+
     /** Builds a Locale for [lang] preferring `bcp47Tag` (`hi-IN`, `mr-IN`, `en-IN`, ...). */
     fun preferredLocale(lang: Language): Locale = Locale.forLanguageTag(lang.bcp47Tag)
 

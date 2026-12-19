@@ -686,4 +686,5 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_speaker_label">Voice %1$d</string>
     <string name="sys_voice_install_error_friendly">Could not open voice download right now. Please open Voice Settings on your phone.</string>
     <string name="sys_voice_using_english_fallback">Using English until %1$s voice is downloaded</string>
+    <string name="voice_preview_paused_in_call">Voice preview is paused during a call</string>
 </resources>

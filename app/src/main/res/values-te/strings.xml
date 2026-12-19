@@ -670,4 +670,5 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_speaker_label">వాయిస్ %1$d</string>
     <string name="sys_voice_install_error_friendly">ప్రస్తుతం వాయిస్ డౌన్‌లోడ్ తెరవలేకపోయాము. దయచేసి ఫోన్ వాయిస్ సెట్టింగ్స్ తెరవండి.</string>
     <string name="sys_voice_using_english_fallback">%1$s వాయిస్ డౌన్‌లోడ్ అయ్యే వరకు ఇంగ్లీష్ ఉపయోగించబడుతుంది</string>
+    <string name="voice_preview_paused_in_call">కాల్ సమయంలో వాయిస్ నమూనా తాత్కాలికంగా ఆపబడింది</string>
 </resources>

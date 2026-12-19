@@ -161,6 +161,7 @@ class SpeechEngine(private val context: Context) {
         val createdAtMs: Long = System.currentTimeMillis(),
         val onComplete: (() -> Unit)? = null,
         val onResult: ((Boolean) -> Unit)? = null,
+        val onDeferredInCall: (() -> Unit)? = null,
         val extraCompletions: MutableList<Pair<((Boolean) -> Unit)?, (() -> Unit)?>> = mutableListOf()
     )
 
@@ -262,6 +263,7 @@ class SpeechEngine(private val context: Context) {
     private val emptyAvailabilityFlow = MutableStateFlow(
         Language.entries.associateWith { TtsVoiceAvailability.UNKNOWN }
     )
+    private val emptyVoicesByLangFlow = MutableStateFlow<Map<Language, List<SystemVoiceOption>>>(emptyMap())
     private val neuralExecutor = Executors.newSingleThreadExecutor()
     private val recoveryExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var isReleased = false
@@ -380,6 +382,9 @@ class SpeechEngine(private val context: Context) {
     fun systemTtsAvailabilityFlow(): StateFlow<Map<Language, TtsVoiceAvailability>> =
         if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.availabilityFlow else emptyAvailabilityFlow
 
+    fun systemVoicesByLangFlow(): StateFlow<Map<Language, List<SystemVoiceOption>>> =
+        if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.voicesByLangFlow else emptyVoicesByLangFlow
+
     fun getSystemTtsEnginePackage(): String? =
         if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.getActiveEnginePackage() else null
 
@@ -492,6 +497,7 @@ class SpeechEngine(private val context: Context) {
         traceGraceMs: Long = 0L,
         tracePipelineStartElapsedMs: Long = -1L,
         onResult: ((Boolean) -> Unit)? = null,
+        onDeferredInCall: (() -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
         if (isReleased) {
@@ -544,7 +550,8 @@ class SpeechEngine(private val context: Context) {
             traceGraceMs = traceGraceMs,
             tracePipelineStartElapsedMs = tracePipelineStartElapsedMs,
             onComplete = onComplete,
-            onResult = onResult
+            onResult = onResult,
+            onDeferredInCall = onDeferredInCall
         )
         enqueueAndDispatch(task)
     }
@@ -596,10 +603,11 @@ class SpeechEngine(private val context: Context) {
         }
 
         if (previewToStopId != null) {
-            chimePlayer.stop()
             if (FeatureFlags.USE_SYSTEM_TTS) {
+                // Non-blocking: stops chime, AudioTrack, and TTS off the Main Thread under utterance fencing
                 systemTtsEngine.stopPlayback(upToUtteranceId = previewToStopId)
             } else {
+                chimePlayer.stop()
                 neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
             }
             if (BuildConfig.DEBUG) {
@@ -618,6 +626,8 @@ class SpeechEngine(private val context: Context) {
         if (isInActiveCall()) {
             DebugLogger.logSpeechEvent(task.id, "DEFERRED_IN_CALL", "preview=${task.isPreview}")
             if (task.isPreview) {
+                runCatching { task.onDeferredInCall?.invoke() }
+                    .onFailure { DebugLogger.logError(TAG, "Error in onDeferredInCall callback", it) }
                 notifyTaskFinished(task, false)
                 return
             }
@@ -707,7 +717,7 @@ class SpeechEngine(private val context: Context) {
 
                     if (task.text.isBlank()) {
                         if (effectiveChime != ChimeSound.NONE) {
-                            chimePlayer.play(effectiveChime, playbackGain, playbackAttrs)
+                            chimePlayer.play(effectiveChime, playbackGain, playbackAttrs, utteranceId = task.id)
                         }
                         speechSucceeded = true
                     } else if (FeatureFlags.USE_SYSTEM_TTS) {

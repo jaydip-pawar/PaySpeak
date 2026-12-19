@@ -191,6 +191,17 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     fun systemTtsAvailabilityFlow() = speechEngine.systemTtsAvailabilityFlow()
 
+    fun systemVoicesByLangFlow() = speechEngine.systemVoicesByLangFlow()
+
+    fun isInActiveCall(): Boolean = speechEngine.isInActiveCall()
+
+    fun refreshSystemTtsAvailability() {
+        if (!FeatureFlags.USE_SYSTEM_TTS) return
+        controllerScope.launch(Dispatchers.IO) {
+            speechEngine.preloadVoice(synchronized(langLock) { languageManager.getCurrentLanguage().code }, null)
+        }
+    }
+
     fun getSystemTtsEnginePackage(): String? = speechEngine.getSystemTtsEnginePackage()
 
     fun applyCheckTtsDataResult(
@@ -674,6 +685,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         languageCode: String,
         englishFallbackText: String? = null,
         playChime: Boolean = true,
+        onDeferredInCall: (() -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
         controllerScope.launch(Dispatchers.IO) {
@@ -702,6 +714,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 interruptPrevious = true,
                 isPreview = true,
                 traceSource = "PREVIEW",
+                onDeferredInCall = onDeferredInCall,
                 onComplete = onComplete
             )
         }

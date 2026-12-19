@@ -670,4 +670,5 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_speaker_label">आवाज %1$d</string>
     <string name="sys_voice_install_error_friendly">सध्या आवाज डाउनलोड उघडता आले नाही. कृपया फोनच्या आवाज सेटिंग्ज उघडा.</string>
     <string name="sys_voice_using_english_fallback">%1$s आवाज डाउनलोड होईपर्यंत इंग्रजी वापरले जात आहे</string>
+    <string name="voice_preview_paused_in_call">कॉल सुरू असताना आवाजाची चाचणी थांबवली आहे</string>
 </resources>

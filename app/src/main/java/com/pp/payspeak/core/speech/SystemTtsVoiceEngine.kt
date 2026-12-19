@@ -19,8 +19,8 @@ import java.io.File
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -57,7 +57,11 @@ class SystemTtsVoiceEngine(
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
     private val initLock = Any()
+    private val ttsControlLock = Any()
     private val engineGeneration = AtomicLong(0L)
+    private val stopExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "PaySpeak-TtsStop").apply { isDaemon = true }
+    }
 
     @Volatile private var ttsInstance: TextToSpeech? = null
     @Volatile private var initialized = false
@@ -68,9 +72,10 @@ class SystemTtsVoiceEngine(
     @Volatile private var lastLangCode: String? = null
     @Volatile private var released = false
     private val stopCutoffId = AtomicLong(0L)
-    private val enhancedCancelFlag = AtomicBoolean(false)
+    private val currentSpeakingId = AtomicLong(0L)
     private val trackLock = Any()
     @Volatile private var activeEnhancedTrack: AudioTrack? = null
+    @Volatile private var activeEnhancedTrackUttId: Long = 0L
     private val ttsCacheDir: File by lazy {
         File(appContext.cacheDir, "tts_enh").apply {
             runCatching { mkdirs() }
@@ -78,6 +83,7 @@ class SystemTtsVoiceEngine(
     }
 
     private val inFlightLatches = ConcurrentHashMap<String, CountDownLatch>()
+    private val inFlightNumericIds = ConcurrentHashMap<String, Long>()
     private val inFlightSuccess = ConcurrentHashMap<String, Boolean>()
     private val inFlightFirstStartMs = ConcurrentHashMap<String, Long>()
     private val lastCheckDataResults = ConcurrentHashMap<Language, TtsVoiceAvailability>()
@@ -88,6 +94,9 @@ class SystemTtsVoiceEngine(
         Language.entries.associateWith { TtsVoiceAvailability.UNKNOWN }
     )
     val availabilityFlow: StateFlow<Map<Language, TtsVoiceAvailability>> = _availabilityFlow.asStateFlow()
+
+    private val _voicesByLangFlow = MutableStateFlow<Map<Language, List<SystemVoiceOption>>>(emptyMap())
+    val voicesByLangFlow: StateFlow<Map<Language, List<SystemVoiceOption>>> = _voicesByLangFlow.asStateFlow()
 
     private val _activeEngineFlow = MutableStateFlow<String?>(null)
     val activeEngineFlow: StateFlow<String?> = _activeEngineFlow.asStateFlow()
@@ -203,33 +212,11 @@ class SystemTtsVoiceEngine(
             avail == TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY
     }
 
-    /** Returns local/offline installed system voices for [languageCode] (for optional speaker picker). */
+    /** Returns cached offline installed system voices for [languageCode] in O(1) (zero Main-Thread Binder IPC). */
     fun listInstalledVoices(languageCode: String): List<SystemVoiceOption> {
-        val tts = ttsInstance ?: return emptyList()
-        if (!isInitialized()) return emptyList()
         val lang = Language.entries.firstOrNull { it.code.equals(languageCode, ignoreCase = true) }
             ?: return emptyList()
-        val voices = runCatching { tts.voices }.getOrNull().orEmpty()
-        return voices
-            .filter { v ->
-                val localeTag = v.locale?.toLanguageTag().orEmpty()
-                SystemTtsSupport.matchesLanguageTag(localeTag, lang) && !v.isNetworkConnectionRequired
-            }
-            .sortedWith(
-                compareByDescending<Voice> {
-                    it.locale?.country.equals("IN", ignoreCase = true)
-                }.thenByDescending { it.quality }
-                    .thenBy { it.name }
-            )
-            .map { v ->
-                SystemVoiceOption(
-                    name = v.name,
-                    localeTag = v.locale?.toLanguageTag().orEmpty(),
-                    isNetworkRequired = v.isNetworkConnectionRequired,
-                    quality = v.quality
-                )
-            }
-            .distinctBy { it.name }
+        return _voicesByLangFlow.value[lang].orEmpty()
     }
 
     fun synthesizeAndPlay(
@@ -253,14 +240,13 @@ class SystemTtsVoiceEngine(
     ): Boolean {
         if (released || text.isBlank()) return false
         if (utteranceId <= stopCutoffId.get()) return false
-        enhancedCancelFlag.set(false)
 
         val tCallStart = SystemClock.elapsedRealtime()
         val tts = ensureInitializedBlocking()
         val initMs = (SystemClock.elapsedRealtime() - tCallStart).coerceAtLeast(0L)
         if (tts == null || utteranceId <= stopCutoffId.get()) {
-            if (chime != ChimeSound.NONE) {
-                chimePlayer.play(chime, volume, audioAttributes)
+            if (chime != ChimeSound.NONE && utteranceId > stopCutoffId.get()) {
+                chimePlayer.play(chime, volume, audioAttributes, utteranceId = utteranceId)
             }
             DebugLogger.logSystemTts(
                 event = "ENGINE_UNAVAILABLE",
@@ -341,13 +327,18 @@ class SystemTtsVoiceEngine(
                 tracePipelineStartElapsedMs = tracePipelineStartElapsedMs
             )
             // If a Google/OEM voice pack fails init mid-session (e.g. -4 ERROR_SERVICE on a broken
-            // regional superpack such as en-in-x-multi), quarantine the entire failing voice locale
-            // and retry immediately with a working backup locale/voice (e.g. en-US / en-GB)!
+            // regional superpack such as en-in-x-multi), quarantine the failing voice locale and
+            // retry ONLY with a backup voice of the SAME language (never send Indic text to English!).
             if (enhancedOk == null && utteranceId > stopCutoffId.get() && !released) {
                 if (!usedVoiceName.isNullOrBlank()) brokenVoiceNames.add(usedVoiceName)
                 if (!usedLocaleTag.isNullOrBlank()) brokenLocaleTags.add(usedLocaleTag)
                 val backupVoice = selectBestVoice(tts, effectiveLang, null, excludeLocaleTag = usedLocaleTag)
-                    ?: selectBestVoice(tts, Language.ENGLISH, null, excludeLocaleTag = usedLocaleTag)
+                    ?.takeIf { candidate ->
+                        SystemTtsSupport.isSameLanguageBackup(
+                            effectiveLang = effectiveLang,
+                            candidateLocaleTag = candidate.locale?.toLanguageTag()
+                        )
+                    }
                 if (backupVoice != null && backupVoice.name != usedVoiceName) {
                     val rc = runCatching { tts.setVoice(backupVoice) }.getOrDefault(TextToSpeech.ERROR)
                     if (rc == TextToSpeech.SUCCESS) {
@@ -469,38 +460,50 @@ class SystemTtsVoiceEngine(
         val synthLatch = CountDownLatch(1)
         inFlightSuccess[synthKey] = false
         inFlightFirstStartMs.remove(synthKey)
+        inFlightNumericIds[synthKey] = utteranceId
         inFlightLatches[synthKey] = synthLatch
 
         val tSynthReq = SystemClock.elapsedRealtime()
         val synthParams = Bundle()
-        val enqueueStatus = runCatching {
-            tts.synthesizeToFile(text, synthParams, outFile, synthKey)
-        }.getOrDefault(TextToSpeech.ERROR)
+        val enqueueStatus = synchronized(ttsControlLock) {
+            if (utteranceId <= stopCutoffId.get() || released) {
+                TextToSpeech.STOPPED
+            } else {
+                currentSpeakingId.set(utteranceId)
+                runCatching {
+                    tts.synthesizeToFile(text, synthParams, outFile, synthKey)
+                }.getOrDefault(TextToSpeech.ERROR)
+            }
+        }
 
         var chimeStartMs = -1L
         var e2eChimeMs = -1L
         var chimeEndMs = tSynthReq
-        if (chime != ChimeSound.NONE) {
+        if (chime != ChimeSound.NONE && utteranceId > stopCutoffId.get() && !released) {
             chimeStartMs = (SystemClock.elapsedRealtime() - tCallStart).coerceAtLeast(0L)
             if (tracePipelineStartElapsedMs >= 0L) {
                 e2eChimeMs = (SystemClock.elapsedRealtime() - tracePipelineStartElapsedMs).coerceAtLeast(0L)
             }
-            chimePlayer.play(chime, volume, audioAttributes)
+            chimePlayer.play(chime, volume, audioAttributes, utteranceId = utteranceId)
             chimeEndMs = SystemClock.elapsedRealtime()
         }
 
         if (utteranceId <= stopCutoffId.get() || released) {
             inFlightLatches.remove(synthKey)
+            inFlightNumericIds.remove(synthKey)
             inFlightSuccess.remove(synthKey)
             inFlightFirstStartMs.remove(synthKey)
+            currentSpeakingId.compareAndSet(utteranceId, 0L)
             runCatching { outFile.delete() }
             return false
         }
 
         if (enqueueStatus != TextToSpeech.SUCCESS) {
             inFlightLatches.remove(synthKey)
+            inFlightNumericIds.remove(synthKey)
             inFlightSuccess.remove(synthKey)
             inFlightFirstStartMs.remove(synthKey)
+            currentSpeakingId.compareAndSet(utteranceId, 0L)
             runCatching { outFile.delete() }
             DebugLogger.logSystemTts(
                 event = "SYNTH_FILE_REJECTED",
@@ -519,7 +522,9 @@ class SystemTtsVoiceEngine(
         }
         val synthOk = synthDone && (inFlightSuccess.remove(synthKey) == true)
         inFlightLatches.remove(synthKey)
+        inFlightNumericIds.remove(synthKey)
         inFlightFirstStartMs.remove(synthKey)
+        currentSpeakingId.compareAndSet(utteranceId, 0L)
         val synthWaitMs = (SystemClock.elapsedRealtime() - chimeEndMs).coerceAtLeast(0L)
         val totalSynthMs = (SystemClock.elapsedRealtime() - tSynthReq).coerceAtLeast(0L)
 
@@ -625,11 +630,12 @@ class SystemTtsVoiceEngine(
         }
 
         synchronized(trackLock) {
-            if (enhancedCancelFlag.get() || utteranceId <= stopCutoffId.get() || released) {
+            if (utteranceId <= stopCutoffId.get() || released) {
                 runCatching { track.release() }
                 return false
             }
             activeEnhancedTrack = track
+            activeEnhancedTrackUttId = utteranceId
         }
 
         val prevPrio = Process.getThreadPriority(Process.myTid())
@@ -648,42 +654,45 @@ class SystemTtsVoiceEngine(
                 track.play()
                 val endOffset = wav.pcmOffset + wav.pcmLength
                 var pos = wav.pcmOffset
-                while (pos < endOffset && !enhancedCancelFlag.get() && utteranceId > stopCutoffId.get() && !released) {
+                while (pos < endOffset && utteranceId > stopCutoffId.get() && !released) {
                     val toWrite = min(ENH_CHUNK_BYTES, endOffset - pos)
                     val w = track.write(wavBytes, pos, toWrite, AudioTrack.WRITE_BLOCKING)
                     if (w <= 0) break
                     pos += w
                     wroteBytes += w
                 }
-                if (!enhancedCancelFlag.get() && utteranceId > stopCutoffId.get() && !released && wroteBytes > 0) {
+                if (utteranceId > stopCutoffId.get() && !released && wroteBytes > 0) {
                     runCatching { track.stop() }
                     val frameSize = wav.channelCount * 2
                     val expectedFrames = wroteBytes / frameSize
                     val expectedMs = (wroteBytes.toLong() * 1000L) / bytesPerSec.coerceAtLeast(1L)
                     val deadline = SystemClock.elapsedRealtime() + expectedMs + 500L
-                    while (!enhancedCancelFlag.get() && utteranceId > stopCutoffId.get() && SystemClock.elapsedRealtime() < deadline) {
+                    while (utteranceId > stopCutoffId.get() && SystemClock.elapsedRealtime() < deadline) {
                         val head = runCatching { track.playbackHeadPosition }.getOrDefault(expectedFrames)
                         if (head >= expectedFrames - (wav.sampleRateHz / 40)) break
                         try { Thread.sleep(20L) } catch (_: InterruptedException) { break }
                     }
                 }
             }
-            return wroteBytes > 0 && !enhancedCancelFlag.get() && utteranceId > stopCutoffId.get()
+            return wroteBytes > 0 && utteranceId > stopCutoffId.get()
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error playing enhanced TTS WAV", e)
             return false
         } finally {
             runCatching { Process.setThreadPriority(prevPrio) }
             synchronized(trackLock) {
-                if (activeEnhancedTrack === track) activeEnhancedTrack = null
-            }
-            runCatching {
-                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                    track.pause()
-                    track.flush()
+                if (activeEnhancedTrack === track) {
+                    activeEnhancedTrack = null
+                    activeEnhancedTrackUttId = 0L
                 }
-                track.stop()
-                track.release()
+                runCatching {
+                    if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                        track.pause()
+                        track.flush()
+                    }
+                    track.stop()
+                    track.release()
+                }
             }
         }
     }
@@ -716,7 +725,7 @@ class SystemTtsVoiceEngine(
             if (tracePipelineStartElapsedMs >= 0L) {
                 e2eChimeMs = (SystemClock.elapsedRealtime() - tracePipelineStartElapsedMs).coerceAtLeast(0L)
             }
-            chimePlayer.play(chime, volume, audioAttributes)
+            chimePlayer.play(chime, volume, audioAttributes, utteranceId = utteranceId)
         }
         if (utteranceId <= stopCutoffId.get() || released) return false
 
@@ -724,20 +733,30 @@ class SystemTtsVoiceEngine(
         val doneLatch = CountDownLatch(1)
         inFlightSuccess[uttKey] = false
         inFlightFirstStartMs.remove(uttKey)
+        inFlightNumericIds[uttKey] = utteranceId
         inFlightLatches[uttKey] = doneLatch
 
         val params = Bundle().apply {
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.coerceIn(0.0f, 1.0f))
         }
         val tSpeakReq = SystemClock.elapsedRealtime()
-        val enqueueStatus = runCatching {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, uttKey)
-        }.getOrDefault(TextToSpeech.ERROR)
+        val enqueueStatus = synchronized(ttsControlLock) {
+            if (utteranceId <= stopCutoffId.get() || released) {
+                TextToSpeech.STOPPED
+            } else {
+                currentSpeakingId.set(utteranceId)
+                runCatching {
+                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, uttKey)
+                }.getOrDefault(TextToSpeech.ERROR)
+            }
+        }
 
         if (enqueueStatus != TextToSpeech.SUCCESS) {
             inFlightLatches.remove(uttKey)
+            inFlightNumericIds.remove(uttKey)
             inFlightSuccess.remove(uttKey)
             inFlightFirstStartMs.remove(uttKey)
+            currentSpeakingId.compareAndSet(utteranceId, 0L)
             DebugLogger.logSystemTts(
                 event = "SPEAK_ERROR",
                 enginePkg = activeEnginePkg ?: "UNKNOWN",
@@ -755,6 +774,8 @@ class SystemTtsVoiceEngine(
         }
         val ok = finished && (inFlightSuccess.remove(uttKey) == true)
         inFlightLatches.remove(uttKey)
+        inFlightNumericIds.remove(uttKey)
+        currentSpeakingId.compareAndSet(utteranceId, 0L)
         val startElapsed = inFlightFirstStartMs.remove(uttKey) ?: tSpeakReq
 
         val firstChunkMs = (startElapsed - tCallStart).coerceAtLeast(0L)
@@ -803,25 +824,56 @@ class SystemTtsVoiceEngine(
         }
     }
 
+    /**
+     * Non-blocking, utterance-fenced stop: safe to call on the Main Thread during `onPause()` /
+     * `onDestroyView()`. A delayed stop task for an older preview can NEVER interrupt a newer
+     * payment or preview utterance.
+     */
     fun stopPlayback(upToUtteranceId: Long = Long.MAX_VALUE) {
         stopCutoffId.updateAndGet { prev -> maxOf(prev, upToUtteranceId) }
-        enhancedCancelFlag.set(true)
-        chimePlayer.stop()
-        val track = synchronized(trackLock) { activeEnhancedTrack }
-        if (track != null) {
-            runCatching {
-                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.pause()
-                track.flush()
-                track.stop()
+        chimePlayer.markStoppedUpTo(upToUtteranceId)
+        for ((key, latch) in inFlightLatches.entries) {
+            val numericId = inFlightNumericIds[key]
+            if (upToUtteranceId == Long.MAX_VALUE || (numericId != null && numericId <= upToUtteranceId)) {
+                inFlightLatches.remove(key)
+                inFlightNumericIds.remove(key)
+                inFlightSuccess.remove(key)
+                inFlightFirstStartMs.remove(key)
+                latch.countDown()
             }
         }
-        runCatching { ttsInstance?.stop() }
-        for ((_, latch) in inFlightLatches.entries) {
-            latch.countDown()
+        val targetTrack = synchronized(trackLock) {
+            activeEnhancedTrack?.takeIf {
+                upToUtteranceId == Long.MAX_VALUE || activeEnhancedTrackUttId in 1L..upToUtteranceId
+            }
         }
-        inFlightLatches.clear()
-        inFlightSuccess.clear()
-        inFlightFirstStartMs.clear()
+        val stopAction = Runnable {
+            chimePlayer.stop(upToUtteranceId)
+            if (targetTrack != null) {
+                synchronized(trackLock) {
+                    if (activeEnhancedTrack === targetTrack) {
+                        runCatching {
+                            if (targetTrack.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                                targetTrack.pause()
+                                targetTrack.flush()
+                            }
+                            targetTrack.stop()
+                        }
+                    }
+                }
+            }
+            synchronized(ttsControlLock) {
+                val curId = currentSpeakingId.get()
+                if (upToUtteranceId == Long.MAX_VALUE || (curId in 1L..upToUtteranceId && stopCutoffId.get() >= curId)) {
+                    runCatching { ttsInstance?.stop() }
+                }
+            }
+        }
+        if (stopExecutor.isShutdown) {
+            stopAction.run()
+        } else {
+            runCatching { stopExecutor.execute(stopAction) }
+        }
     }
 
     fun invalidateVoiceCache() {
@@ -838,6 +890,10 @@ class SystemTtsVoiceEngine(
     fun release() {
         released = true
         stopPlayback(Long.MAX_VALUE)
+        runCatching {
+            stopExecutor.shutdown()
+            stopExecutor.awaitTermination(250L, TimeUnit.MILLISECONDS)
+        }
         val existing: TextToSpeech?
         synchronized(initLock) {
             engineGeneration.incrementAndGet()
@@ -846,7 +902,9 @@ class SystemTtsVoiceEngine(
             initialized = false
         }
         if (existing != null) {
-            runCatching { existing.shutdown() }
+            synchronized(ttsControlLock) {
+                runCatching { existing.shutdown() }
+            }
         }
     }
 
@@ -1002,11 +1060,39 @@ class SystemTtsVoiceEngine(
         }.getOrNull()
 
     private fun refreshAvailabilitySnapshotLocked(tts: TextToSpeech?) {
-        val snapshot = if (tts == null) {
-            Language.entries.associateWith { TtsVoiceAvailability.ENGINE_MISSING }
-        } else {
-            Language.entries.associateWith { lang -> evaluateLanguageAvailability(tts, lang) }
+        if (tts == null) {
+            _voicesByLangFlow.value = emptyMap()
+            _availabilityFlow.value = Language.entries.associateWith { TtsVoiceAvailability.ENGINE_MISSING }
+            return
         }
+        // Query tts.voices ONCE per snapshot (instead of 7x3 Binder IPC calls)
+        val allVoices = runCatching { tts.voices }.getOrNull().orEmpty()
+        val snapshot = Language.entries.associateWith { lang ->
+            evaluateLanguageAvailability(tts, lang, allVoices)
+        }
+        val voicesMap = Language.entries.associateWith { lang ->
+            allVoices
+                .filter { v ->
+                    val localeTag = v.locale?.toLanguageTag().orEmpty()
+                    SystemTtsSupport.matchesLanguageTag(localeTag, lang) && !v.isNetworkConnectionRequired
+                }
+                .sortedWith(
+                    compareByDescending<Voice> {
+                        it.locale?.country.equals("IN", ignoreCase = true)
+                    }.thenByDescending { it.quality }
+                        .thenBy { it.name }
+                )
+                .map { v ->
+                    SystemVoiceOption(
+                        name = v.name,
+                        localeTag = v.locale?.toLanguageTag().orEmpty(),
+                        isNetworkRequired = v.isNetworkConnectionRequired,
+                        quality = v.quality
+                    )
+                }
+                .distinctBy { it.name }
+        }
+        _voicesByLangFlow.value = voicesMap
         _availabilityFlow.value = snapshot
     }
 
@@ -1016,14 +1102,18 @@ class SystemTtsVoiceEngine(
         _availabilityFlow.value = cur
     }
 
-    private fun evaluateLanguageAvailability(tts: TextToSpeech, lang: Language): TtsVoiceAvailability {
-        val voices = runCatching { tts.voices }.getOrNull().orEmpty()
+    private fun evaluateLanguageAvailability(
+        tts: TextToSpeech,
+        lang: Language,
+        cachedVoices: Collection<Voice>? = null
+    ): TtsVoiceAvailability {
+        val voices = cachedVoices ?: runCatching { tts.voices }.getOrNull().orEmpty()
         val matchingVoices = voices.filter {
             SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
         }
         val hasOffline = matchingVoices.any { !it.isNetworkConnectionRequired }
         val hasNetwork = matchingVoices.any { it.isNetworkConnectionRequired }
-        val liveCode = runCatching { tts.isLanguageAvailable(resolveBestLocale(tts, lang)) }
+        val liveCode = runCatching { tts.isLanguageAvailable(resolveBestLocale(tts, lang, voices)) }
             .getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
         val checkState = lastCheckDataResults[lang] ?: TtsVoiceAvailability.UNKNOWN
         return SystemTtsSupport.mergeAvailability(
@@ -1040,9 +1130,13 @@ class SystemTtsVoiceEngine(
         return code >= TextToSpeech.LANG_AVAILABLE
     }
 
-    private fun resolveBestLocale(tts: TextToSpeech, lang: Language): Locale {
-        val tags = runCatching { tts.voices }.getOrNull().orEmpty()
-            .mapNotNull { it.locale?.toLanguageTag() }
+    private fun resolveBestLocale(
+        tts: TextToSpeech,
+        lang: Language,
+        cachedVoices: Collection<Voice>? = null
+    ): Locale {
+        val voices = cachedVoices ?: runCatching { tts.voices }.getOrNull().orEmpty()
+        val tags = voices.mapNotNull { it.locale?.toLanguageTag() }
         val bestTag = SystemTtsSupport.selectPreferredLocaleTag(tags, lang)
         return if (!bestTag.isNullOrBlank()) {
             Locale.forLanguageTag(bestTag)

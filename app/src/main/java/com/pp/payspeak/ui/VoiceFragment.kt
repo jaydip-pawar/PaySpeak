@@ -3,6 +3,7 @@ package com.pp.payspeak.ui
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
@@ -26,6 +27,7 @@ import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.core.speech.ChimeSound
 import com.pp.payspeak.core.speech.SystemTtsSupport
+import com.pp.payspeak.core.speech.SystemVoiceOption
 import com.pp.payspeak.core.speech.TtsInstallLaunchOutcome
 import com.pp.payspeak.core.speech.TtsVoiceAvailability
 import com.pp.payspeak.core.speech.VoiceSoundStyle
@@ -68,11 +70,20 @@ class VoiceFragment : Fragment() {
     private lateinit var chipGroupSoundStyle: ChipGroup
     private lateinit var announcePills: Map<AnnouncementMode, TextView>
     private val previewToken = java.util.concurrent.atomic.AtomicLong(0L)
-    private var checkDataRequestedOnce = false
+    private var pendingCheckAfterInstall = false
+    private var isCheckInFlight = false
+    private var lastTtsCheckElapsedMs = 0L
+    private var renderedVoiceKey: String? = null
+
+    private companion object {
+        const val KEY_PENDING_CHECK_AFTER_INSTALL = "pending_check_after_install"
+        const val KEY_LAST_TTS_CHECK_ELAPSED_MS = "last_tts_check_elapsed_ms"
+    }
 
     private val checkTtsDataLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        isCheckInFlight = false
         if (!isAdded) return@registerForActivityResult
         val data = result.data
         val avail = runCatching {
@@ -88,11 +99,21 @@ class VoiceFragment : Fragment() {
         )
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PENDING_CHECK_AFTER_INSTALL, pendingCheckAfterInstall)
+        outState.putLong(KEY_LAST_TTS_CHECK_ELAPSED_MS, lastTtsCheckElapsedMs)
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_voice, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (savedInstanceState != null) {
+            pendingCheckAfterInstall = savedInstanceState.getBoolean(KEY_PENDING_CHECK_AFTER_INSTALL, false)
+            lastTtsCheckElapsedMs = savedInstanceState.getLong(KEY_LAST_TTS_CHECK_ELAPSED_MS, 0L)
+        }
         val ctx = requireContext()
         prefs = PreferenceManager(ctx)
         downloadManager = ModelDownloadManager.getInstance(ctx)
@@ -160,12 +181,13 @@ class VoiceFragment : Fragment() {
         activeLanguageFlow.value = lang
         if (FeatureFlags.USE_SYSTEM_TTS) {
             llSoundStyleSection.visibility = View.GONE
-            // Re-run ACTION_CHECK_TTS_DATA only after returning from a voice download/settings screen
-            if (checkDataRequestedOnce) {
-                checkDataRequestedOnce = false
-                launchSystemTtsCheckIfAvailable()
+            // Refresh strictly after returning from ACTION_INSTALL_TTS_DATA — never loop onResume -> CheckVoiceData!
+            if (pendingCheckAfterInstall) {
+                launchSystemTtsCheckIfAvailable(forceAfterInstall = true)
+            } else {
+                announcer.refreshSystemTtsAvailability()
             }
-            renderSystemVoiceOptions(lang)
+            renderSystemVoiceOptions(lang, announcer.systemVoicesByLangFlow().value[lang].orEmpty())
         } else {
             val isPro = FeatureFlags.hasProAccess(prefs)
             val resolvedPack = ModelCatalog.resolveVoicePack(lang.code, prefs.getVoicePackId(lang.code), isPro)
@@ -179,13 +201,37 @@ class VoiceFragment : Fragment() {
         updatePreviewText()
     }
 
-    private fun launchSystemTtsCheckIfAvailable() {
+    private fun launchSystemTtsCheckIfAvailable(forceAfterInstall: Boolean = false) {
         if (!isAdded) return
         val ctx = context ?: return
+        val availMap = announcer.systemTtsAvailabilityFlow().value
+        val nowElapsed = SystemClock.elapsedRealtime()
+        val shouldLaunch = SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+            allLanguagesReady = SystemTtsSupport.TtsCheckGuard.hasAllLanguagesReady(availMap),
+            pendingAfterInstall = forceAfterInstall || pendingCheckAfterInstall,
+            isCheckInFlight = isCheckInFlight,
+            elapsedMs = nowElapsed,
+            lastCheckElapsedMs = lastTtsCheckElapsedMs
+        )
+        if (!shouldLaunch) return
         val checkIntent = SystemTtsSupport.createCheckDataIntent(ctx, announcer.getSystemTtsEnginePackage())
-            ?: return
-        checkDataRequestedOnce = true
-        runCatching { checkTtsDataLauncher.launch(checkIntent) }
+            ?: run {
+                pendingCheckAfterInstall = false
+                return
+            }
+        pendingCheckAfterInstall = false
+        isCheckInFlight = true
+        lastTtsCheckElapsedMs = nowElapsed
+        runCatching {
+            checkTtsDataLauncher.launch(checkIntent)
+        }.onFailure {
+            isCheckInFlight = false
+        }
+    }
+
+    private fun showInCallPreviewToast() {
+        val ctx = context ?: return
+        Toast.makeText(ctx, R.string.voice_preview_paused_in_call, Toast.LENGTH_SHORT).show()
     }
 
     override fun onPause() {
@@ -195,6 +241,7 @@ class VoiceFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        renderedVoiceKey = null
         announcer.stopPreviews()
         wavePreview.setIdle()
         super.onDestroyView()
@@ -207,19 +254,32 @@ class VoiceFragment : Fragment() {
         btnPlay.applySpringPress(scaleDown = 0.92f)
 
         val triggerPlay = {
-            val lang = activeLanguageFlow.value
-            val sampleText = buildCurrentSamplePhrase(lang)
-            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
-            val tok = previewToken.incrementAndGet()
-            wavePreview.startAnimating(intense = true)
-            announcer.speakPreview(
-                text = sampleText,
-                languageCode = lang.code,
-                englishFallbackText = enFallback,
-                playChime = true
-            ) {
-                activity?.runOnUiThread {
-                    if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+            if (announcer.isInActiveCall()) {
+                wavePreview.setIdle()
+                showInCallPreviewToast()
+            } else {
+                val lang = activeLanguageFlow.value
+                val sampleText = buildCurrentSamplePhrase(lang)
+                val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+                val tok = previewToken.incrementAndGet()
+                wavePreview.startAnimating(intense = true)
+                announcer.speakPreview(
+                    text = sampleText,
+                    languageCode = lang.code,
+                    englishFallbackText = enFallback,
+                    playChime = true,
+                    onDeferredInCall = {
+                        activity?.runOnUiThread {
+                            if (isAdded && previewToken.get() == tok) {
+                                wavePreview.setIdle()
+                                showInCallPreviewToast()
+                            }
+                        }
+                    }
+                ) {
+                    activity?.runOnUiThread {
+                        if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                    }
                 }
             }
         }
@@ -240,15 +300,16 @@ class VoiceFragment : Fragment() {
                     activeLanguageFlow = activeLanguageFlow,
                     availabilityFlow = announcer.systemTtsAvailabilityFlow(),
                     onDownloadRequested = {
-                        checkDataRequestedOnce = true
+                        pendingCheckAfterInstall = true
                         val outcome = SystemTtsSupport.launchInstallData(ctx, announcer.getSystemTtsEnginePackage())
                         if (outcome == TtsInstallLaunchOutcome.FAILED) {
+                            pendingCheckAfterInstall = false
                             Toast.makeText(ctx, R.string.sys_voice_install_error_friendly, Toast.LENGTH_LONG).show()
                         }
                     },
                     onLanguageActivated = { lang ->
                         announcer.preloadVoice(lang.code, null)
-                        renderSystemVoiceOptions(lang)
+                        renderSystemVoiceOptions(lang, announcer.systemVoicesByLangFlow().value[lang].orEmpty())
                         updatePreviewText()
                     }
                 )
@@ -280,7 +341,6 @@ class VoiceFragment : Fragment() {
                             }
                         else -> lang.displayName
                     }
-                    renderSystemVoiceOptions(lang)
                     updatePreviewText()
                 }
             } else {
@@ -379,7 +439,13 @@ class VoiceFragment : Fragment() {
 
     private fun setupVoicePersonaObserver() {
         if (FeatureFlags.USE_SYSTEM_TTS) {
-            renderSystemVoiceOptions(activeLanguageFlow.value)
+            viewLifecycleOwner.lifecycleScope.launch {
+                combine(activeLanguageFlow, announcer.systemVoicesByLangFlow()) { lang, voicesMap ->
+                    lang to voicesMap[lang].orEmpty()
+                }.collectLatest { (lang, options) ->
+                    renderSystemVoiceOptions(lang, options)
+                }
+            }
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
@@ -390,22 +456,27 @@ class VoiceFragment : Fragment() {
         }
     }
 
-    private fun renderSystemVoiceOptions(lang: Language) {
+    private fun renderSystemVoiceOptions(lang: Language, options: List<SystemVoiceOption>) {
         if (!isAdded) return
         val ctx = requireContext()
-        val options = announcer.listInstalledSystemVoices(lang.code)
         if (options.size <= 1) {
+            renderedVoiceKey = null
             llVoicePersonaSection.visibility = View.GONE
             return
         }
+        val visibleOptions = options.take(6)
+        val savedName = prefs.getSystemTtsVoiceName(lang.code)
+        val selectedName = options.firstOrNull { it.name == savedName }?.name ?: options.first().name
+        val newKey = "${lang.code}|$selectedName|${visibleOptions.joinToString(",") { it.name }}"
+        if (renderedVoiceKey == newKey && llVoicePersonaSection.visibility == View.VISIBLE) {
+            return
+        }
+        renderedVoiceKey = newKey
         llVoicePersonaSection.visibility = View.VISIBLE
         chipGroupPersona.setOnCheckedStateChangeListener(null)
         chipGroupPersona.removeAllViews()
 
-        val savedName = prefs.getSystemTtsVoiceName(lang.code)
-        val selectedName = options.firstOrNull { it.name == savedName }?.name ?: options.first().name
         var checkedChipId = View.NO_ID
-        val visibleOptions = options.take(6)
         visibleOptions.forEachIndexed { idx, opt ->
             val chip = createPillChip(
                 ctx = ctx,
@@ -421,6 +492,12 @@ class VoiceFragment : Fragment() {
             val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
             val voiceName = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
             prefs.setSystemTtsVoiceName(lang.code, voiceName)
+            renderedVoiceKey = "${lang.code}|$voiceName|${visibleOptions.joinToString(",") { it.name }}"
+            if (announcer.isInActiveCall()) {
+                wavePreview.setIdle()
+                showInCallPreviewToast()
+                return@setOnCheckedStateChangeListener
+            }
             val tok = previewToken.incrementAndGet()
             val sampleText = buildCurrentSamplePhrase(lang)
             val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
@@ -429,7 +506,15 @@ class VoiceFragment : Fragment() {
                 text = sampleText,
                 languageCode = lang.code,
                 englishFallbackText = enFallback,
-                playChime = false
+                playChime = false,
+                onDeferredInCall = {
+                    activity?.runOnUiThread {
+                        if (isAdded && previewToken.get() == tok) {
+                            wavePreview.setIdle()
+                            showInCallPreviewToast()
+                        }
+                    }
+                }
             ) {
                 activity?.runOnUiThread {
                     if (isAdded && previewToken.get() == tok) wavePreview.setIdle()

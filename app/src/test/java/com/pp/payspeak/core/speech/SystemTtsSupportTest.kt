@@ -127,4 +127,92 @@ class SystemTtsSupportTest {
             SystemTtsSupport.selectPreferredLocaleTag(listOf("en-US", "en-GB"), Language.ENGLISH)
         )
     }
+
+    @Test
+    fun `TtsCheckGuard prevents onResume loop, blocks overlaps, respects cooldown, and refreshes after install`() {
+        // Complete live snapshot without install return never triggers CheckVoiceData flicker
+        assertFalse(
+            SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+                allLanguagesReady = true,
+                pendingAfterInstall = false,
+                isCheckInFlight = false,
+                elapsedMs = 20_000L,
+                lastCheckElapsedMs = 0L
+            )
+        )
+        // Missing language triggers check once on first open
+        assertTrue(
+            SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+                allLanguagesReady = false,
+                pendingAfterInstall = false,
+                isCheckInFlight = false,
+                elapsedMs = 1_000L,
+                lastCheckElapsedMs = 0L
+            )
+        )
+        // Rapid onResume within cooldown MUST NOT re-launch (prevents OnePlus infinite loop)
+        assertFalse(
+            SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+                allLanguagesReady = false,
+                pendingAfterInstall = false,
+                isCheckInFlight = false,
+                elapsedMs = 1_200L,
+                lastCheckElapsedMs = 1_000L
+            )
+        )
+        // In-flight check blocks even post-install launch until callback finishes
+        assertFalse(
+            SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+                allLanguagesReady = false,
+                pendingAfterInstall = true,
+                isCheckInFlight = true,
+                elapsedMs = 50_000L,
+                lastCheckElapsedMs = 1_000L
+            )
+        )
+        // Post-install return always refreshes once, even if all languages previously looked ready or within cooldown
+        assertTrue(
+            SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+                allLanguagesReady = true,
+                pendingAfterInstall = true,
+                isCheckInFlight = false,
+                elapsedMs = 1_500L,
+                lastCheckElapsedMs = 1_000L
+            )
+        )
+        // After cooldown expires, a manual sheet re-open may re-check incomplete availability
+        assertTrue(
+            SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
+                allLanguagesReady = false,
+                pendingAfterInstall = false,
+                isCheckInFlight = false,
+                elapsedMs = 11_000L,
+                lastCheckElapsedMs = 1_000L
+            )
+        )
+        // hasAllLanguagesReady rejects UNKNOWN and MISSING_DATA
+        val allReady = Language.entries.associateWith { TtsVoiceAvailability.INSTALLED_OFFLINE }
+        assertTrue(SystemTtsSupport.TtsCheckGuard.hasAllLanguagesReady(allReady))
+        assertFalse(
+            SystemTtsSupport.TtsCheckGuard.hasAllLanguagesReady(
+                allReady + (Language.MARATHI to TtsVoiceAvailability.UNKNOWN)
+            )
+        )
+        assertFalse(
+            SystemTtsSupport.TtsCheckGuard.hasAllLanguagesReady(
+                allReady + (Language.HINDI to TtsVoiceAvailability.MISSING_DATA)
+            )
+        )
+    }
+
+    @Test
+    fun `isSameLanguageBackup prevents cross-language Marathi to English retry`() {
+        assertTrue(SystemTtsSupport.isSameLanguageBackup(Language.MARATHI, "mr-IN"))
+        assertTrue(SystemTtsSupport.isSameLanguageBackup(Language.MARATHI, "mar_IND"))
+        assertFalse(SystemTtsSupport.isSameLanguageBackup(Language.MARATHI, "en-AU"))
+        assertFalse(SystemTtsSupport.isSameLanguageBackup(Language.MARATHI, "en-US"))
+        assertFalse(SystemTtsSupport.isSameLanguageBackup(Language.HINDI, "en-IN"))
+        assertFalse(SystemTtsSupport.isSameLanguageBackup(Language.ENGLISH, null))
+        assertTrue(SystemTtsSupport.isSameLanguageBackup(Language.ENGLISH, "en-GB"))
+    }
 }
