@@ -126,6 +126,14 @@ object VolumeBoostPolicy {
         // Only restore if the user did NOT manually press hardware volume buttons during playback!
         return currentVolume == savedAppliedTarget
     }
+
+    /** Safe in-call playback plan: never boosts system volume or attaches DSP loudness gain. */
+    fun computeInCallPlan(configuredFraction: Float): VolumeBoostPlan = VolumeBoostPlan(
+        targetIndex = 0,
+        shouldCallSetStreamVolume = false,
+        playbackGain = configuredFraction.coerceIn(0.15f, 1.0f),
+        enhancerGainMb = 0
+    )
 }
 
 /**
@@ -253,6 +261,7 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var activePackId: String? = null
     @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     @Volatile private var speakInDnd: Boolean = false
+    @Volatile private var speakDuringCalls: Boolean = false
     private val neuralVoiceEngine: OnnxNeuralVoiceEngine by lazy {
         OnnxNeuralVoiceEngine(context.applicationContext)
     }
@@ -621,9 +630,10 @@ class SpeechEngine(private val context: Context) {
     }
 
     private fun enqueueAndDispatch(task: SpeechTask) {
-        // Smart Phone-Call Protection: never speak over a merchant's active phone/WhatsApp call!
-        // Skip greetings/previews during calls; defer real payments until the call finishes (up to 3 min).
-        if (isInActiveCall()) {
+        // Smart Phone-Call Protection: by default never speak over a merchant's active phone/WhatsApp call!
+        // Skip greetings/previews during calls and defer real payments until the call finishes (up to 3 min).
+        // When the user opts into "Speak during calls", proceed without boosting volume or grabbing focus.
+        if (isInActiveCall() && !speakDuringCalls) {
             DebugLogger.logSpeechEvent(task.id, "DEFERRED_IN_CALL", "preview=${task.isPreview}")
             if (task.isPreview) {
                 runCatching { task.onDeferredInCall?.invoke() }
@@ -705,8 +715,13 @@ class SpeechEngine(private val context: Context) {
                         pendingRestoreFuture?.cancel(false)
                         pendingRestoreFuture = null
                         runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 4_000L) }
-                        val focusGranted = requestAudioFocusLocked()
-                        applyConfiguredVolumeLocked(focusGranted)
+                        if (isInActiveCall()) {
+                            DebugLogger.logSpeechEvent(task.id, "SPEAK_IN_CALL", "preview=${task.isPreview}")
+                            applyInCallVolumeLocked()
+                        } else {
+                            val focusGranted = requestAudioFocusLocked()
+                            applyConfiguredVolumeLocked(focusGranted)
+                        }
                     }
                     val focusVolMs = (SystemClock.elapsedRealtime() - tFocusVolStart).coerceAtLeast(0L)
                     val playbackGain = boostPlan.playbackGain
@@ -892,6 +907,23 @@ class SpeechEngine(private val context: Context) {
                 wakeLock?.release()
             }
         }
+    }
+
+    private fun applyInCallVolumeLocked(): VolumeBoostPlan {
+        val stream = currentAudioStream()
+        val streamLabel = if (stream == AudioManager.STREAM_ALARM) "ALARM" else "MUSIC"
+        val current = runCatching { audioManager.getStreamVolume(stream) }.getOrDefault(0)
+        val plan = VolumeBoostPolicy.computeInCallPlan(volume)
+        DebugLogger.logVoiceVolume(
+            event = "IN_CALL_SOFT",
+            stream = streamLabel,
+            before = current,
+            target = current,
+            after = current,
+            enhancerMb = 0,
+            focus = "SKIPPED_CALL"
+        )
+        return plan
     }
 
     private fun applyConfiguredVolumeLocked(focusGranted: Boolean): VolumeBoostPlan {
@@ -1116,4 +1148,5 @@ class SpeechEngine(private val context: Context) {
     fun setVoicePackId(packId: String?) { activePackId = packId?.takeIf { it.isNotBlank() } }
     fun setVoiceSoundStyle(style: VoiceSoundStyle) { activeSoundStyle = style }
     fun setSpeakInDndEnabled(enabled: Boolean) { speakInDnd = enabled }
+    fun setSpeakDuringCallsEnabled(enabled: Boolean) { speakDuringCalls = enabled }
 }

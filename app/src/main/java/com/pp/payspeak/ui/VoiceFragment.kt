@@ -254,7 +254,7 @@ class VoiceFragment : Fragment() {
         btnPlay.applySpringPress(scaleDown = 0.92f)
 
         val triggerPlay = {
-            if (announcer.isInActiveCall()) {
+            if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
                 wavePreview.setIdle()
                 showInCallPreviewToast()
             } else {
@@ -493,7 +493,7 @@ class VoiceFragment : Fragment() {
             val voiceName = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
             prefs.setSystemTtsVoiceName(lang.code, voiceName)
             renderedVoiceKey = "${lang.code}|$voiceName|${visibleOptions.joinToString(",") { it.name }}"
-            if (announcer.isInActiveCall()) {
+            if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
                 wavePreview.setIdle()
                 showInCallPreviewToast()
                 return@setOnCheckedStateChangeListener
@@ -737,6 +737,12 @@ class VoiceFragment : Fragment() {
         switchDnd.isChecked = prefs.isSpeakInDndEnabled()
         switchDnd.setOnCheckedChangeListener { _, isChecked ->
             prefs.setSpeakInDndEnabled(isChecked)
+        }
+
+        val switchDuringCalls = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchSpeakDuringCalls)
+        switchDuringCalls.isChecked = prefs.isSpeakDuringCallsEnabled()
+        switchDuringCalls.setOnCheckedChangeListener { _, isChecked ->
+            prefs.setSpeakDuringCallsEnabled(isChecked)
         }
     }
 

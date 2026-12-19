@@ -49,6 +49,7 @@ class PreferenceManager(context: Context) {
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
         private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
         private const val KEY_SPEAK_IN_DND = "speak_in_dnd"
+        private const val KEY_SPEAK_DURING_CALLS = "speak_during_calls"
         private const val KEY_SHOP_PINCODE = "shop_pincode"
         private const val KEY_SHOP_CITY = "shop_city"
         private const val KEY_LAST_STATS_UPLOAD_DAY = "last_stats_upload_day"
@@ -312,6 +313,12 @@ class PreferenceManager(context: Context) {
     fun isSpeakInDndEnabled(): Boolean = prefs.getBoolean(KEY_SPEAK_IN_DND, false)
     fun setSpeakInDndEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_SPEAK_IN_DND, enabled).apply()
+    }
+
+    /** Optional in-call alerts (default OFF): plays at current volume without boost or audio-focus ducking. */
+    fun isSpeakDuringCallsEnabled(): Boolean = prefs.getBoolean(KEY_SPEAK_DURING_CALLS, false)
+    fun setSpeakDuringCallsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SPEAK_DURING_CALLS, enabled).apply()
     }
 
     /** Optional zero-GPS shop pincode & city for aggregated local business insights (never PII). */

@@ -671,4 +671,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_install_error_friendly">ಈಗ ಧ್ವನಿ ಡೌನ್‌ಲೋಡ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಫೋನ್ ಧ್ವನಿ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ.</string>
     <string name="sys_voice_using_english_fallback">%1$s ಧ್ವನಿ ಡೌನ್‌ಲೋಡ್ ಆಗುವವರೆಗೆ ಇಂಗ್ಲಿಷ್ ಬಳಸಲಾಗುತ್ತಿದೆ</string>
     <string name="voice_preview_paused_in_call">ಕರೆ ಸಮಯದಲ್ಲಿ ಧ್ವನಿ ಪರೀಕ್ಷೆಯನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
+    <string name="voice_call_speak_title">ಕರೆ ಸಮಯದಲ್ಲಿ ಮಾತನಾಡಿ</string>
+    <string name="voice_call_speak_desc">ಧ್ವನಿ ಹೆಚ್ಚಿಸದೆ ಈಗಿನ ವಾಲ್ಯೂಮ್‌ನಲ್ಲಿ ಮೆಲ್ಲಗೆ ಹೇಳುತ್ತದೆ. ಕೆಲವು ಫೋನ್ ಅಥವಾ ಕರೆ ಆ್ಯಪ್‌ಗಳು ಕರೆ ಮುಗಿಯುವವರೆಗೆ ಇದನ್ನು ನಿಶ್ಯಬ್ದವಾಗಿರಿಸಬಹುದು.</string>
 </resources>

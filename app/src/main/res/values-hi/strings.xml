@@ -671,4 +671,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_install_error_friendly">अभी आवाज़ डाउनलोड नहीं खुल पाया। कृपया फ़ोन की आवाज़ सेटिंग्स खोलें।</string>
     <string name="sys_voice_using_english_fallback">%1$s आवाज़ डाउनलोड होने तक अंग्रेज़ी का उपयोग हो रहा है</string>
     <string name="voice_preview_paused_in_call">कॉल के दौरान आवाज़ का नमूना रोका गया है</string>
+    <string name="voice_call_speak_title">कॉल के दौरान बोलें</string>
+    <string name="voice_call_speak_desc">आवाज़ बढ़ाए बिना मौजूदा वॉल्यूम पर धीरे से बोलता है। कुछ फ़ोन या कॉल ऐप कॉल खत्म होने तक इसे शांत रख सकते हैं।</string>
 </resources>

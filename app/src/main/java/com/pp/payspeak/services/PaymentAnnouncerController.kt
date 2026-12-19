@@ -299,6 +299,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         speechEngine.setVoiceSpeaker(resolveAllowedSpeaker(effective.code, effectivePack))
         speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
         speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
+        speechEngine.setSpeakDuringCallsEnabled(preferenceManager.isSpeakDuringCallsEnabled())
     }
 
     /**

@@ -687,4 +687,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_install_error_friendly">Could not open voice download right now. Please open Voice Settings on your phone.</string>
     <string name="sys_voice_using_english_fallback">Using English until %1$s voice is downloaded</string>
     <string name="voice_preview_paused_in_call">Voice preview is paused during a call</string>
+    <string name="voice_call_speak_title">Speak during calls</string>
+    <string name="voice_call_speak_desc">Plays softly at your current volume without boosting. Some phones or call apps may still keep alerts quiet until the call ends.</string>
 </resources>

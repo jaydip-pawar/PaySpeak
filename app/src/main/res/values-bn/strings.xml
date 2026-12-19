@@ -671,4 +671,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="sys_voice_install_error_friendly">এখন কণ্ঠস্বর ডাউনলোড খোলা যাচ্ছে না। অনুগ্রহ করে ফোনের ভয়েস সেটিংস খুলুন।</string>
     <string name="sys_voice_using_english_fallback">%1$s কণ্ঠস্বর ডাউনলোড না হওয়া পর্যন্ত ইংরেজি ব্যবহার হচ্ছে</string>
     <string name="voice_preview_paused_in_call">কল চলাকালীন কণ্ঠস্বরের নমুনা থামানো হয়েছে</string>
+    <string name="voice_call_speak_title">কল চলাকালীন বলুন</string>
+    <string name="voice_call_speak_desc">ভলিউম না বাড়িয়ে বর্তমান ভলিউমেই আস্তে বলে। কিছু ফোন বা কল অ্যাপ কল শেষ না হওয়া পর্যন্ত এটি শান্ত রাখতে পারে।</string>
 </resources>

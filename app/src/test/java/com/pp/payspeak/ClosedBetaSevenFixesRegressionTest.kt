@@ -214,6 +214,17 @@ class ClosedBetaSevenFixesRegressionTest {
         // Restore policy: restores if untouched, skips if user manually pressed hardware volume keys!
         assertTrue(VolumeBoostPolicy.shouldRestoreVolume(currentVolume = 13, savedOriginalVolume = 2, savedAppliedTarget = 13))
         assertFalse(VolumeBoostPolicy.shouldRestoreVolume(currentVolume = 9, savedOriginalVolume = 2, savedAppliedTarget = 13))
+
+        // In-call soft playback plan: never boosts system volume or engages DSP loudness enhancer!
+        val inCallHigh = VolumeBoostPolicy.computeInCallPlan(configuredFraction = 0.95f)
+        assertFalse(inCallHigh.shouldCallSetStreamVolume)
+        assertEquals(0, inCallHigh.enhancerGainMb)
+        assertEquals(0.95f, inCallHigh.playbackGain, 0.001f)
+
+        val inCallLow = VolumeBoostPolicy.computeInCallPlan(configuredFraction = 0.0f)
+        assertFalse(inCallLow.shouldCallSetStreamVolume)
+        assertEquals(0, inCallLow.enhancerGainMb)
+        assertEquals(0.15f, inCallLow.playbackGain, 0.001f)
     }
 
     // ── BUG 4: Pro Subscription Cancel/Expiry Visibility & Immediate Downgrade + PassTimeManager HMAC ──
