@@ -60,6 +60,9 @@ android {
 
     androidResources {
         localeFilters += listOf("en", "hi", "mr", "gu", "bn", "kn", "te")
+        // Exclude unused bundled ONNX TTS voice model while FeatureFlags.USE_SYSTEM_TTS = true
+        // (-19.4 MB compressed / -23.9 MB uncompressed per user phone). Files remain on disk for JVM tests.
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:voice_en_in_v1"
     }
 
     bundle {
