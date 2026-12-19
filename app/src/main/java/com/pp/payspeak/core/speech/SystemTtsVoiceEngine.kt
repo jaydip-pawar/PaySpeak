@@ -1059,6 +1059,14 @@ class SystemTtsVoiceEngine(
             )?.takeIf { it.isNotBlank() }
         }.getOrNull()
 
+    private fun Voice.isInstalledOffline(): Boolean =
+        !isNetworkConnectionRequired &&
+            features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true
+
+    private fun Voice.isNotInstalledOfflineStub(): Boolean =
+        !isNetworkConnectionRequired &&
+            features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true
+
     private fun refreshAvailabilitySnapshotLocked(tts: TextToSpeech?) {
         if (tts == null) {
             _voicesByLangFlow.value = emptyMap()
@@ -1074,7 +1082,7 @@ class SystemTtsVoiceEngine(
             allVoices
                 .filter { v ->
                     val localeTag = v.locale?.toLanguageTag().orEmpty()
-                    SystemTtsSupport.matchesLanguageTag(localeTag, lang) && !v.isNetworkConnectionRequired
+                    SystemTtsSupport.matchesLanguageTag(localeTag, lang) && v.isInstalledOffline()
                 }
                 .sortedWith(
                     compareByDescending<Voice> {
@@ -1092,6 +1100,20 @@ class SystemTtsVoiceEngine(
                 }
                 .distinctBy { it.name }
         }
+        val summary = Language.entries.joinToString(",") { lang ->
+            val matching = allVoices.filter {
+                SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
+            }
+            val inst = matching.count { it.isInstalledOffline() }
+            val stubs = matching.count { it.isNotInstalledOfflineStub() }
+            "${lang.code}=$inst/$stubs"
+        }
+        DebugLogger.logSystemTts(
+            event = "AVAIL_SNAPSHOT",
+            enginePkg = activeEnginePkg ?: "UNKNOWN",
+            lang = "all",
+            detail = "ready=${snapshot.values.count { it == TtsVoiceAvailability.INSTALLED_OFFLINE }} $summary"
+        )
         _voicesByLangFlow.value = voicesMap
         _availabilityFlow.value = snapshot
     }
@@ -1111,7 +1133,8 @@ class SystemTtsVoiceEngine(
         val matchingVoices = voices.filter {
             SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
         }
-        val hasOffline = matchingVoices.any { !it.isNetworkConnectionRequired }
+        val hasOffline = matchingVoices.any { it.isInstalledOffline() }
+        val hasOnlyNotInstalled = !hasOffline && matchingVoices.any { it.isNotInstalledOfflineStub() }
         val hasNetwork = matchingVoices.any { it.isNetworkConnectionRequired }
         val liveCode = runCatching { tts.isLanguageAvailable(resolveBestLocale(tts, lang, voices)) }
             .getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
@@ -1120,7 +1143,8 @@ class SystemTtsVoiceEngine(
             checkDataState = checkState,
             liveEngineCode = liveCode,
             hasOfflineVoice = hasOffline,
-            hasNetworkVoice = hasNetwork
+            hasNetworkVoice = hasNetwork,
+            hasOnlyNotInstalledOfflineVoices = hasOnlyNotInstalled
         )
     }
 
@@ -1161,13 +1185,14 @@ class SystemTtsVoiceEngine(
         }
         if (matching.isEmpty()) return null
         if (!preferredVoiceName.isNullOrBlank()) {
-            matching.firstOrNull { it.name == preferredVoiceName && !it.isNetworkConnectionRequired }
+            matching.firstOrNull { it.name == preferredVoiceName && it.isInstalledOffline() }
                 ?.let { return it }
         }
-        // Prefer local offline Indian-accent voice with highest quality (instant, zero network lag)
+        // Prefer genuinely installed local offline Indian-accent voice (instant, zero network lag)
         return matching
             .sortedWith(
-                compareByDescending<Voice> { !it.isNetworkConnectionRequired }
+                compareByDescending<Voice> { it.isInstalledOffline() }
+                    .thenByDescending { !it.isNetworkConnectionRequired }
                     .thenByDescending { it.locale?.country.equals("IN", ignoreCase = true) }
                     .thenByDescending { it.quality }
             )

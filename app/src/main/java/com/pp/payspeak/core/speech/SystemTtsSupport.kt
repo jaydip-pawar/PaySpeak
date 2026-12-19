@@ -107,9 +107,12 @@ object SystemTtsSupport {
         checkDataState: TtsVoiceAvailability,
         liveEngineCode: Int,
         hasOfflineVoice: Boolean,
-        hasNetworkVoice: Boolean
+        hasNetworkVoice: Boolean,
+        hasOnlyNotInstalledOfflineVoices: Boolean = false
     ): TtsVoiceAvailability = when {
         hasOfflineVoice -> TtsVoiceAvailability.INSTALLED_OFFLINE
+        hasOnlyNotInstalledOfflineVoices && checkDataState != TtsVoiceAvailability.INSTALLED_OFFLINE ->
+            if (hasNetworkVoice) TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY else TtsVoiceAvailability.MISSING_DATA
         liveEngineCode >= TextToSpeech.LANG_AVAILABLE -> TtsVoiceAvailability.INSTALLED_OFFLINE
         checkDataState == TtsVoiceAvailability.INSTALLED_OFFLINE -> TtsVoiceAvailability.INSTALLED_OFFLINE
         hasNetworkVoice -> TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY

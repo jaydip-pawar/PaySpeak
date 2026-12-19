@@ -673,4 +673,17 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="voice_preview_paused_in_call">కాల్ సమయంలో వాయిస్ నమూనా తాత్కాలికంగా ఆపబడింది</string>
     <string name="voice_call_speak_title">కాల్ సమయంలో చెప్పండి</string>
     <string name="voice_call_speak_desc">వాల్యూమ్ పెంచకుండా ప్రస్తుత వాల్యూమ్‌లో నెమ్మదిగా చెబుతుంది. కొన్ని ఫోన్లు లేదా కాల్ యాప్‌లు కాల్ ముగిసే వరకు దీనిని నిశ్శబ్దంగా ఉంచవచ్చు.</string>
+    <string name="sys_voice_downloaded_count">%2$d లో %1$d ఈ ఫోన్‌లో డౌన్‌లోడ్ అయ్యాయి</string>
+    <string name="sys_voice_check_again">మళ్లీ తనిఖీ చేయండి</string>
+    <string name="sys_voice_waiting_download">ఫోన్ సెట్టింగ్స్‌లో డౌన్‌లోడ్ అవుతోంది…</string>
+    <string name="sys_voice_status_downloaded">ఈ ఫోన్‌లో డౌన్‌లోడ్ అయింది</string>
+    <string name="sys_voice_status_online_download">ఆన్‌లైన్ మాత్రమే · ఆఫ్‌లైన్ కోసం డౌన్‌లోడ్ చేయండి</string>
+    <string name="sys_voice_status_not_downloaded">ఇంకా డౌన్‌లోడ్ కాలేదు</string>
+    <string name="sys_voice_status_not_downloaded_en_fallback">ఇంకా డౌన్‌లోడ్ కాలేదు · ప్రస్తుతానికి ఇంగ్లీష్ ఉపయోగించబడుతుంది</string>
+    <string name="sys_voice_status_waiting_inline">డౌన్‌లోడ్ అవుతోంది… తనిఖీకి ట్యాప్ చేయండి</string>
+    <string name="sys_voice_status_online_inline">ఇంటర్నెట్ అవసరం · డౌన్‌లోడ్ చేయడానికి ట్యాప్ చేయండి</string>
+    <string name="sys_voice_status_checking_inline">డౌన్‌లోడ్ అయిందో లేదో తనిఖీ చేస్తోంది…</string>
+    <string name="sys_voice_action_download_short">డౌన్‌లోడ్ ›</string>
+    <string name="sys_voice_action_check_short">తనిఖీ ›</string>
+    <string name="sys_voice_downloaded_toast">%1$s వాయిస్ డౌన్‌లోడ్ అయి సిద్ధంగా ఉంది</string>
 </resources>

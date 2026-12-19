@@ -673,4 +673,17 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="voice_preview_paused_in_call">કૉલ દરમિયાન અવાજનો નમૂનો થોભાવવામાં આવ્યો છે</string>
     <string name="voice_call_speak_title">કૉલ દરમિયાન બોલો</string>
     <string name="voice_call_speak_desc">અવાજ વધાર્યા વગર હાલના વોલ્યુમ પર ધીમે બોલે છે. કેટલાક ફોન કે કૉલ એપ કૉલ પૂરો થાય ત્યાં સુધી તેને શાંત રાખી શકે છે.</string>
+    <string name="sys_voice_downloaded_count">%2$d માંથી %1$d આ ફોન પર ડાઉનલોડ છે</string>
+    <string name="sys_voice_check_again">ફરી તપાસો</string>
+    <string name="sys_voice_waiting_download">ફોન સેટિંગ્સમાં ડાઉનલોડ થઈ રહ્યું છે…</string>
+    <string name="sys_voice_status_downloaded">આ ફોન પર ડાઉનલોડ છે</string>
+    <string name="sys_voice_status_online_download">ફક્ત ઓનલાઇન · ઓફલાઇન માટે ડાઉનલોડ કરો</string>
+    <string name="sys_voice_status_not_downloaded">હજુ ડાઉનલોડ નથી</string>
+    <string name="sys_voice_status_not_downloaded_en_fallback">હજુ ડાઉનલોડ નથી · હાલ અંગ્રેજી વપરાશે</string>
+    <string name="sys_voice_status_waiting_inline">ડાઉનલોડ થઈ રહ્યું છે… તપાસવા ટેપ કરો</string>
+    <string name="sys_voice_status_online_inline">ઇન્ટરનેટ જરૂરી · ડાઉનલોડ કરવા ટેપ કરો</string>
+    <string name="sys_voice_status_checking_inline">ડાઉનલોડ છે કે નહીં તે તપાસી રહ્યું છે…</string>
+    <string name="sys_voice_action_download_short">ડાઉનલોડ ›</string>
+    <string name="sys_voice_action_check_short">તપાસો ›</string>
+    <string name="sys_voice_downloaded_toast">%1$s અવાજ ડાઉનલોડ થઈ ગયો છે અને તૈયાર છે</string>
 </resources>

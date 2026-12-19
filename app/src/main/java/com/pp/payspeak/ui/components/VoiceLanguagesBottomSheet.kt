@@ -93,6 +93,9 @@ object VoiceLanguagesBottomSheet {
         scope: LifecycleCoroutineScope,
         activeLanguageFlow: MutableStateFlow<Language>,
         availabilityFlow: StateFlow<Map<Language, TtsVoiceAvailability>>,
+        waitingDownloadLangsFlow: StateFlow<Set<Language>> = MutableStateFlow(emptySet()),
+        isCheckingFlow: StateFlow<Boolean> = MutableStateFlow(false),
+        onRefreshRequested: () -> Unit = {},
         onDownloadRequested: (Language) -> Unit,
         onLanguageActivated: (Language) -> Unit
     ) {
@@ -135,8 +138,41 @@ object VoiceLanguagesBottomSheet {
             text = context.getString(R.string.sys_voice_sheet_subtitle)
             textSize = 13f
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
-            setPadding(0, 0, 0, (14 * dp).toInt())
+            setPadding(0, 0, 0, (10 * dp).toInt())
         })
+
+        // Summary + Check again bar so merchants immediately see how many voices are downloaded
+        val statusBar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (12 * dp).toInt() }
+        }
+        val tvSummary = TextView(context).apply {
+            textSize = 12f
+            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setPadding(0, 0, (8 * dp).toInt(), 0)
+        }
+        val btnCheckAgain = TextView(context).apply {
+            text = context.getString(R.string.sys_voice_check_again)
+            textSize = 12f
+            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
+            setBackgroundResource(R.drawable.bg_pill_mint)
+            gravity = Gravity.CENTER
+            minHeight = (34 * dp).toInt()
+            setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
+            isClickable = true
+            isFocusable = true
+            applySpringPress()
+            setOnClickListener { onRefreshRequested() }
+        }
+        statusBar.addView(tvSummary)
+        statusBar.addView(btnCheckAgain)
+        outer.addView(statusBar)
 
         val scroll = NestedScrollView(context).apply {
             isVerticalScrollBarEnabled = false
@@ -157,6 +193,43 @@ object VoiceLanguagesBottomSheet {
         val inactiveBg = ContextCompat.getColor(context, R.color.md_theme_surfaceContainerHigh)
         val inactiveText = ContextCompat.getColor(context, R.color.md_theme_onSurface)
         val defaultCardBg = ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLow)
+        val readyGreen = ContextCompat.getColor(context, R.color.ps_credit_green)
+        val warnAmber = ContextCompat.getColor(context, R.color.ps_warn_amber)
+        val warnAmberBg = ContextCompat.getColor(context, R.color.ps_warn_amber_bg)
+        val mutedText = ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
+        val checkIconSize = (13 * dp).toInt()
+        val statusIconPad = (4 * dp).toInt()
+
+        jobs.add(
+            scope.launch {
+                combine(availabilityFlow, waitingDownloadLangsFlow, isCheckingFlow) { availMap, waiting, checking ->
+                    Triple(availMap, waiting, checking)
+                }.collectLatest { (availMap, waiting, checking) ->
+                    val downloadedCount = Language.entries.count { availMap[it] == TtsVoiceAvailability.INSTALLED_OFFLINE }
+                    val total = Language.entries.size
+                    when {
+                        checking -> {
+                            tvSummary.text = context.getString(R.string.sys_voice_status_checking_inline)
+                            tvSummary.setTextColor(activeColor)
+                        }
+                        waiting.isNotEmpty() -> {
+                            tvSummary.text = context.getString(R.string.sys_voice_waiting_download)
+                            tvSummary.setTextColor(activeColor)
+                        }
+                        downloadedCount == total -> {
+                            tvSummary.text = context.getString(R.string.sys_voice_downloaded_count, downloadedCount, total)
+                            tvSummary.setTextColor(readyGreen)
+                        }
+                        else -> {
+                            tvSummary.text = context.getString(R.string.sys_voice_downloaded_count, downloadedCount, total)
+                            tvSummary.setTextColor(warnAmber)
+                        }
+                    }
+                    btnCheckAgain.isEnabled = !checking
+                    btnCheckAgain.alpha = if (checking) 0.55f else 1.0f
+                }
+            }
+        )
 
         for (lang in Language.entries) {
             val row = inflater.inflate(R.layout.item_model_pack_card, listContainer, false)
@@ -170,24 +243,61 @@ object VoiceLanguagesBottomSheet {
 
             tvTitle.text = nativeLanguageHeaders[lang] ?: lang.displayName
             tvSubtitle.visibility = View.VISIBLE
+            tvSubtitle.compoundDrawablePadding = statusIconPad
             btnActivate.applySpringPress()
             btnDownload.applySpringPress()
 
             val job = scope.launch {
-                combine(availabilityFlow, activeLanguageFlow) { availMap, activeLang ->
-                    (availMap[lang] ?: TtsVoiceAvailability.UNKNOWN) to (activeLang == lang)
-                }.collectLatest { (state, isActive) ->
+                combine(
+                    availabilityFlow,
+                    activeLanguageFlow,
+                    waitingDownloadLangsFlow
+                ) { availMap, activeLang, waiting ->
+                    Triple(
+                        availMap[lang] ?: TtsVoiceAvailability.UNKNOWN,
+                        activeLang == lang,
+                        lang in waiting
+                    )
+                }.collectLatest { (state, isActive, isWaiting) ->
                     circularProgress.visibility = View.INVISIBLE
+                    tvSubtitle.setCompoundDrawablesRelative(null, null, null, null)
+                    btnActivate.icon = null
+                    btnDownload.imageTintList = ColorStateList.valueOf(activeColor)
+                    btnDownload.backgroundTintList = null
+                    (btnActivate.layoutParams as? LinearLayout.LayoutParams)?.marginStart = 0
+
+                    if (isWaiting && state != TtsVoiceAvailability.INSTALLED_OFFLINE) {
+                        card.strokeColor = activeColor
+                        card.strokeWidth = (1 * dp).toInt()
+                        card.setCardBackgroundColor(defaultCardBg)
+                        tvSubtitle.text = context.getString(R.string.sys_voice_waiting_download)
+                        tvSubtitle.setTextColor(activeColor)
+                        btnActivate.visibility = View.GONE
+                        flDownload.visibility = View.VISIBLE
+                        circularProgress.visibility = View.VISIBLE
+                        circularProgress.isIndeterminate = true
+                        btnDownload.setImageResource(R.drawable.ic_download)
+                        val dlCd = context.getString(R.string.pack_btn_download)
+                        btnDownload.contentDescription = dlCd
+                        flDownload.contentDescription = dlCd
+                        btnDownload.isEnabled = true
+                        flDownload.isEnabled = true
+                        val dlClick = View.OnClickListener { onDownloadRequested(lang) }
+                        btnDownload.setOnClickListener(dlClick)
+                        flDownload.setOnClickListener(dlClick)
+                        return@collectLatest
+                    }
+
                     when (state) {
-                        TtsVoiceAvailability.INSTALLED_OFFLINE,
-                        TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY -> {
-                            tvSubtitle.text = context.getString(
-                                if (state == TtsVoiceAvailability.INSTALLED_OFFLINE) {
-                                    R.string.sys_voice_ready
-                                } else {
-                                    R.string.sys_voice_online_only
+                        TtsVoiceAvailability.INSTALLED_OFFLINE -> {
+                            val checkDrawable = ContextCompat.getDrawable(context, R.drawable.ic_check_circle)
+                                ?.mutate()?.apply {
+                                    setTint(readyGreen)
+                                    setBounds(0, 0, checkIconSize, checkIconSize)
                                 }
-                            )
+                            tvSubtitle.setCompoundDrawablesRelative(checkDrawable, null, null, null)
+                            tvSubtitle.text = context.getString(R.string.sys_voice_status_downloaded)
+                            tvSubtitle.setTextColor(readyGreen)
                             flDownload.visibility = View.GONE
                             btnActivate.visibility = View.VISIBLE
                             if (isActive) {
@@ -213,10 +323,52 @@ object VoiceLanguagesBottomSheet {
                                 }
                             }
                         }
+                        TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY -> {
+                            tvSubtitle.text = context.getString(R.string.sys_voice_status_online_download)
+                            tvSubtitle.setTextColor(warnAmber)
+                            flDownload.visibility = View.VISIBLE
+                            btnDownload.setImageResource(R.drawable.ic_download)
+                            btnDownload.imageTintList = ColorStateList.valueOf(warnAmber)
+                            btnDownload.backgroundTintList = ColorStateList.valueOf(warnAmberBg)
+                            val dlCd = context.getString(R.string.pack_btn_download)
+                            btnDownload.contentDescription = dlCd
+                            flDownload.contentDescription = dlCd
+                            btnDownload.isEnabled = true
+                            flDownload.isEnabled = true
+                            val dlClick = View.OnClickListener { onDownloadRequested(lang) }
+                            btnDownload.setOnClickListener(dlClick)
+                            flDownload.setOnClickListener(dlClick)
+
+                            btnActivate.visibility = View.VISIBLE
+                            (btnActivate.layoutParams as? LinearLayout.LayoutParams)?.marginStart = (6 * dp).toInt()
+                            if (isActive) {
+                                card.strokeColor = warnAmber
+                                card.strokeWidth = (1.25f * dp).toInt()
+                                card.setCardBackgroundColor(defaultCardBg)
+                                btnActivate.text = context.getString(R.string.pack_btn_active)
+                                btnActivate.backgroundTintList = ColorStateList.valueOf(activeColor)
+                                btnActivate.setTextColor(onActiveColor)
+                                btnActivate.isEnabled = false
+                                btnActivate.setOnClickListener(null)
+                            } else {
+                                card.strokeWidth = 0
+                                card.setCardBackgroundColor(defaultCardBg)
+                                btnActivate.text = context.getString(R.string.pack_btn_activate)
+                                btnActivate.backgroundTintList = ColorStateList.valueOf(inactiveBg)
+                                btnActivate.setTextColor(inactiveText)
+                                btnActivate.isEnabled = true
+                                btnActivate.setOnClickListener {
+                                    prefs.setLanguage(lang)
+                                    activeLanguageFlow.value = lang
+                                    onLanguageActivated(lang)
+                                }
+                            }
+                        }
                         TtsVoiceAvailability.UNKNOWN -> {
                             card.strokeWidth = 0
                             card.setCardBackgroundColor(defaultCardBg)
-                            tvSubtitle.text = context.getString(R.string.sys_voice_checking)
+                            tvSubtitle.text = context.getString(R.string.sys_voice_status_checking_inline)
+                            tvSubtitle.setTextColor(mutedText)
                             if (isActive) {
                                 flDownload.visibility = View.GONE
                                 btnActivate.visibility = View.VISIBLE
@@ -241,26 +393,30 @@ object VoiceLanguagesBottomSheet {
                         TtsVoiceAvailability.MISSING_DATA,
                         TtsVoiceAvailability.NOT_SUPPORTED,
                         TtsVoiceAvailability.ENGINE_MISSING -> {
-                            card.strokeWidth = 0
+                            card.strokeColor = warnAmber
+                            card.strokeWidth = if (state == TtsVoiceAvailability.NOT_SUPPORTED) 0 else (1 * dp).toInt()
                             card.setCardBackgroundColor(defaultCardBg)
                             tvSubtitle.text = context.getString(
                                 when (state) {
-                                    TtsVoiceAvailability.MISSING_DATA -> R.string.sys_voice_missing
+                                    TtsVoiceAvailability.MISSING_DATA -> R.string.sys_voice_status_not_downloaded
                                     TtsVoiceAvailability.NOT_SUPPORTED -> R.string.sys_voice_unavailable
                                     else -> R.string.sys_voice_engine_missing
                                 }
                             )
-                            btnActivate.visibility = View.GONE
-                            flDownload.visibility = View.VISIBLE
-                            btnDownload.setImageResource(R.drawable.ic_download)
-                            val cd = context.getString(R.string.pack_btn_download)
-                            btnDownload.contentDescription = cd
-                            flDownload.contentDescription = cd
-                            btnDownload.isEnabled = true
-                            flDownload.isEnabled = true
-                            val dlClick = View.OnClickListener { onDownloadRequested(lang) }
-                            btnDownload.setOnClickListener(dlClick)
-                            flDownload.setOnClickListener(dlClick)
+                            tvSubtitle.setTextColor(
+                                if (state == TtsVoiceAvailability.NOT_SUPPORTED) mutedText else warnAmber
+                            )
+                            flDownload.visibility = View.GONE
+                            btnActivate.visibility = View.VISIBLE
+                            btnActivate.text = context.getString(R.string.pack_btn_download)
+                            btnActivate.icon = ContextCompat.getDrawable(context, R.drawable.ic_download)
+                            btnActivate.iconSize = (16 * dp).toInt()
+                            btnActivate.iconPadding = (4 * dp).toInt()
+                            btnActivate.iconTint = ColorStateList.valueOf(warnAmber)
+                            btnActivate.backgroundTintList = ColorStateList.valueOf(warnAmberBg)
+                            btnActivate.setTextColor(warnAmber)
+                            btnActivate.isEnabled = true
+                            btnActivate.setOnClickListener { onDownloadRequested(lang) }
                         }
                     }
                 }

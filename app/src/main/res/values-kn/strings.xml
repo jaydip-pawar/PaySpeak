@@ -673,4 +673,17 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="voice_preview_paused_in_call">ಕರೆ ಸಮಯದಲ್ಲಿ ಧ್ವನಿ ಪರೀಕ್ಷೆಯನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="voice_call_speak_title">ಕರೆ ಸಮಯದಲ್ಲಿ ಮಾತನಾಡಿ</string>
     <string name="voice_call_speak_desc">ಧ್ವನಿ ಹೆಚ್ಚಿಸದೆ ಈಗಿನ ವಾಲ್ಯೂಮ್‌ನಲ್ಲಿ ಮೆಲ್ಲಗೆ ಹೇಳುತ್ತದೆ. ಕೆಲವು ಫೋನ್ ಅಥವಾ ಕರೆ ಆ್ಯಪ್‌ಗಳು ಕರೆ ಮುಗಿಯುವವರೆಗೆ ಇದನ್ನು ನಿಶ್ಯಬ್ದವಾಗಿರಿಸಬಹುದು.</string>
+    <string name="sys_voice_downloaded_count">%2$d ರಲ್ಲಿ %1$d ಈ ಫೋನ್‌ನಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿವೆ</string>
+    <string name="sys_voice_check_again">ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="sys_voice_waiting_download">ಫೋನ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
+    <string name="sys_voice_status_downloaded">ಈ ಫೋನ್‌ನಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ</string>
+    <string name="sys_voice_status_online_download">ಆನ್‌ಲೈನ್ ಮಾತ್ರ · ಆಫ್‌ಲೈನ್‌ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="sys_voice_status_not_downloaded">ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ</string>
+    <string name="sys_voice_status_not_downloaded_en_fallback">ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ · ಸದ್ಯಕ್ಕೆ ಇಂಗ್ಲಿಷ್ ಬಳಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="sys_voice_status_waiting_inline">ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ… ಪರಿಶೀಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="sys_voice_status_online_inline">ಇಂಟರ್ನೆಟ್ ಬೇಕು · ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="sys_voice_status_checking_inline">ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸುತ್ತಿದೆ…</string>
+    <string name="sys_voice_action_download_short">ಡೌನ್‌ಲೋಡ್ ›</string>
+    <string name="sys_voice_action_check_short">ಪರಿಶೀಲಿಸಿ ›</string>
+    <string name="sys_voice_downloaded_toast">%1$s ಧ್ವನಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿದ್ದು ಸಿದ್ಧವಾಗಿದೆ</string>
 </resources>

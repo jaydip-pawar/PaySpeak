@@ -82,6 +82,27 @@ class SystemTtsSupportTest {
                 hasNetworkVoice = false
             )
         )
+        // Google TTS stub voices with KEY_FEATURE_NOT_INSTALLED must NOT show "Downloaded"
+        assertEquals(
+            TtsVoiceAvailability.MISSING_DATA,
+            SystemTtsSupport.mergeAvailability(
+                checkDataState = TtsVoiceAvailability.UNKNOWN,
+                liveEngineCode = TextToSpeech.LANG_AVAILABLE,
+                hasOfflineVoice = false,
+                hasNetworkVoice = false,
+                hasOnlyNotInstalledOfflineVoices = true
+            )
+        )
+        assertEquals(
+            TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY,
+            SystemTtsSupport.mergeAvailability(
+                checkDataState = TtsVoiceAvailability.UNKNOWN,
+                liveEngineCode = TextToSpeech.LANG_AVAILABLE,
+                hasOfflineVoice = false,
+                hasNetworkVoice = true,
+                hasOnlyNotInstalledOfflineVoices = true
+            )
+        )
     }
 
     @Test
