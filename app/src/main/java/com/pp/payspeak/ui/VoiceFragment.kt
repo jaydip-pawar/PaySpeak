@@ -407,19 +407,11 @@ class VoiceFragment : Fragment() {
         var checkedChipId = View.NO_ID
         val visibleOptions = options.take(6)
         visibleOptions.forEachIndexed { idx, opt ->
-            val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                id = View.generateViewId()
-                text = getString(R.string.sys_voice_speaker_label, idx + 1)
-                textSize = 12f
-                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipStrokeWidth = 0f
-                chipCornerRadius = 999f * resources.displayMetrics.density
-                chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
-                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
-                tag = opt.name
-            }
+            val chip = createPillChip(
+                ctx = ctx,
+                label = getString(R.string.sys_voice_speaker_label, idx + 1),
+                tagValue = opt.name
+            )
             chipGroupPersona.addView(chip)
             if (opt.name == selectedName) checkedChipId = chip.id
         }
@@ -477,19 +469,7 @@ class VoiceFragment : Fragment() {
                 else -> persona.displayName
             }
             val label = if (persona.isPro && !isPro) "$baseLabel · $proTag" else baseLabel
-            val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                id = View.generateViewId()
-                text = label
-                textSize = 12f
-                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipStrokeWidth = 0f
-                chipCornerRadius = 999f * resources.displayMetrics.density
-                chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
-                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
-                tag = persona.key
-            }
+            val chip = createPillChip(ctx = ctx, label = label, tagValue = persona.key)
             chipGroupPersona.addView(chip)
             if (persona.key.equals(effectivePersona.key, ignoreCase = true)) {
                 checkedChipId = chip.id
@@ -540,6 +520,24 @@ class VoiceFragment : Fragment() {
         }
     }
 
+    private fun createPillChip(ctx: android.content.Context, label: String, tagValue: String): Chip =
+        Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
+            id = View.generateViewId()
+            text = label
+            textSize = 12f
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
+            isCheckable = true
+            isCheckedIconVisible = false
+            chipStrokeWidth = 0f
+            shapeAppearanceModel = shapeAppearanceModel
+                .toBuilder()
+                .setAllCornerSizes(999f * resources.displayMetrics.density)
+                .build()
+            chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
+            setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
+            tag = tagValue
+        }
+
     private fun setupSoundStylePicker() {
         if (!isAdded) return
         if (FeatureFlags.USE_SYSTEM_TTS) {
@@ -565,19 +563,7 @@ class VoiceFragment : Fragment() {
                 VoiceSoundStyle.BROADCAST -> getString(R.string.voice_sound_style_broadcast)
             }
             val label = if (style.isPro && !isPro) "$baseLabel · $proTag" else baseLabel
-            val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                id = View.generateViewId()
-                text = label
-                textSize = 12f
-                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipStrokeWidth = 0f
-                chipCornerRadius = 999f * resources.displayMetrics.density
-                chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
-                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
-                tag = style.id
-            }
+            val chip = createPillChip(ctx = ctx, label = label, tagValue = style.id)
             chipGroupSoundStyle.addView(chip)
             if (style == effectiveStyle) {
                 checkedChipId = chip.id

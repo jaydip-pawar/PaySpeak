@@ -364,6 +364,21 @@ object DebugLogger {
         }
     }
 
+    fun logVoiceEnhancer(
+        mode: String,
+        sessionId: Int,
+        loudnessOk: Boolean,
+        limiterOk: Boolean,
+        gainMb: Int
+    ) {
+        if (debugEnabled) {
+            Log.d(
+                TAG,
+                "[VoiceEnhancer] mode=$mode session=$sessionId loudnessOk=$loudnessOk limiterOk=$limiterOk gainMb=$gainMb"
+            )
+        }
+    }
+
     fun logOemSettingsNav(
         target: String,
         manufacturer: String,

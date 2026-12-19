@@ -103,7 +103,8 @@ object VolumeBoostPolicy {
                 val deficitFraction = (desiredTarget - safeActual).toFloat() / safeMax.toFloat()
                 (600 + (deficitFraction * 1_100f).roundToInt()).coerceIn(600, 1_500)
             }
-            // Mild +300 mB soundbox presence boost on phone speaker when slider is >= 70% and not attenuated
+            // Soundbox speaker presence boost (protected by DynamicsProcessing limiter at -1 dB):
+            configuredFraction >= 0.85f && safeActual <= desiredFromSlider -> 600
             configuredFraction >= 0.70f && safeActual <= desiredFromSlider -> 300
             else -> 0
         }
@@ -719,6 +720,7 @@ class SpeechEngine(private val context: Context) {
                             preferredVoiceName = task.speakerKey,
                             chime = effectiveChime,
                             utteranceId = task.id,
+                            enhancerGainMb = enhancerGainMb,
                             traceSource = task.traceSource,
                             traceExtractMs = task.traceExtractMs,
                             traceDedupMs = task.traceDedupMs,
