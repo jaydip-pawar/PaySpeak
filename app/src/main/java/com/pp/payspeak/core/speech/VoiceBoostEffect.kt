@@ -42,7 +42,13 @@ class VoiceBoostEffect private constructor(
             modeLabel: String,
             channelCount: Int = 1
         ): VoiceBoostEffect {
-            val clampedMb = WavPcmParser.clampGainMb(gainMb)
+            // API 26-27 lacks DynamicsProcessing limiter; cap gain at +6 dB to protect phone speakers.
+            val rawClampedMb = WavPcmParser.clampGainMb(gainMb)
+            val clampedMb = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                minOf(rawClampedMb, 600)
+            } else {
+                rawClampedMb
+            }
             if (clampedMb <= 0 || sessionId <= 0) {
                 return VoiceBoostEffect("NONE", sessionId, null, null, false, false, 0)
             }
@@ -55,6 +61,8 @@ class VoiceBoostEffect private constructor(
                 le.enabled = true
                 loudness = le
                 loudnessOk = true
+            }.onFailure { err ->
+                DebugLogger.logError("VoiceBoostEffect", "LoudnessEnhancer unavailable (${err.javaClass.simpleName})", err)
             }
 
             var dynamics: DynamicsProcessing? = null
@@ -87,6 +95,8 @@ class VoiceBoostEffect private constructor(
                     dp.enabled = true
                     dynamics = dp
                     limiterOk = true
+                }.onFailure { err ->
+                    DebugLogger.logError("VoiceBoostEffect", "DynamicsProcessing unavailable (${err.javaClass.simpleName})", err)
                 }
             }
 

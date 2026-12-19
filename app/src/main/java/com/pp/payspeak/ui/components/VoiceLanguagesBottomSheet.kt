@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
@@ -91,13 +92,14 @@ object VoiceLanguagesBottomSheet {
     fun showSystemVoices(
         context: Context,
         scope: LifecycleCoroutineScope,
+        lifecycleOwner: LifecycleOwner? = findLifecycleOwner(context),
         activeLanguageFlow: MutableStateFlow<Language>,
         availabilityFlow: StateFlow<Map<Language, TtsVoiceAvailability>>,
         waitingDownloadLangsFlow: StateFlow<Set<Language>> = MutableStateFlow(emptySet()),
         failedDownloadLangsFlow: StateFlow<Set<Language>> = MutableStateFlow(emptySet()),
         isCheckingFlow: StateFlow<Boolean> = MutableStateFlow(false),
-        onRefreshRequested: () -> Unit = {},
         onDownloadRequested: (Language) -> Unit,
+        onOpenVoiceSettingsFallback: (() -> Unit)? = null,
         onLanguageActivated: (Language) -> Unit
     ) {
         val hostActivity = findActivity(context)
@@ -142,38 +144,16 @@ object VoiceLanguagesBottomSheet {
             setPadding(0, 0, 0, (10 * dp).toInt())
         })
 
-        // Summary + Check again bar so merchants immediately see how many voices are downloaded
-        val statusBar = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        // Live auto-check status bar (zero manual "Check again" button required)
+        val tvSummary = TextView(context).apply {
+            textSize = 12f
+            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = (12 * dp).toInt() }
         }
-        val tvSummary = TextView(context).apply {
-            textSize = 12f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            setPadding(0, 0, (8 * dp).toInt(), 0)
-        }
-        val btnCheckAgain = TextView(context).apply {
-            text = context.getString(R.string.sys_voice_check_again)
-            textSize = 12f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
-            setBackgroundResource(R.drawable.bg_pill_mint)
-            gravity = Gravity.CENTER
-            minHeight = (34 * dp).toInt()
-            setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
-            isClickable = true
-            isFocusable = true
-            applySpringPress()
-            setOnClickListener { onRefreshRequested() }
-        }
-        statusBar.addView(tvSummary)
-        statusBar.addView(btnCheckAgain)
-        outer.addView(statusBar)
+        outer.addView(tvSummary)
 
         val scroll = NestedScrollView(context).apply {
             isVerticalScrollBarEnabled = false
@@ -226,8 +206,6 @@ object VoiceLanguagesBottomSheet {
                             tvSummary.setTextColor(warnAmber)
                         }
                     }
-                    btnCheckAgain.isEnabled = !checking
-                    btnCheckAgain.alpha = if (checking) 0.55f else 1.0f
                 }
             }
         )
@@ -241,6 +219,22 @@ object VoiceLanguagesBottomSheet {
             val circularProgress = row.findViewById<CircularProgressIndicator>(R.id.progressPackCircular)
             val btnDownload = row.findViewById<ImageButton>(R.id.btnPackDownloadPause)
             val btnActivate = row.findViewById<MaterialButton>(R.id.btnPackActivate)
+
+            val btnSettingsFallback = TextView(context).apply {
+                text = context.getString(R.string.sys_voice_open_settings_fallback)
+                textSize = 11.5f
+                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                setTextColor(activeColor)
+                setPadding(0, (4 * dp).toInt(), (8 * dp).toInt(), (2 * dp).toInt())
+                visibility = View.GONE
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    dialog.dismiss()
+                    onOpenVoiceSettingsFallback?.invoke()
+                }
+            }
+            (tvSubtitle.parent as? LinearLayout)?.addView(btnSettingsFallback)
 
             tvTitle.text = nativeLanguageHeaders[lang] ?: lang.displayName
             tvSubtitle.visibility = View.VISIBLE
@@ -268,6 +262,7 @@ object VoiceLanguagesBottomSheet {
                     val isFailed = tuple[3] as Boolean
                     circularProgress.visibility = View.INVISIBLE
                     tvSubtitle.setCompoundDrawablesRelative(null, null, null, null)
+                    btnSettingsFallback.visibility = View.GONE
                     btnActivate.icon = null
                     btnDownload.imageTintList = ColorStateList.valueOf(activeColor)
                     btnDownload.backgroundTintList = null
@@ -352,12 +347,18 @@ object VoiceLanguagesBottomSheet {
                             tvSubtitle.text = context.getString(
                                 when {
                                     isFailed -> R.string.sys_voice_download_retry_hint
-                                    state == TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY -> R.string.sys_voice_status_online_download
-                                    state == TtsVoiceAvailability.MISSING_DATA -> R.string.sys_voice_status_not_downloaded
+                                    state == TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY ||
+                                        state == TtsVoiceAvailability.MISSING_DATA -> R.string.sys_voice_status_not_downloaded
                                     state == TtsVoiceAvailability.NOT_SUPPORTED -> R.string.sys_voice_unavailable
                                     else -> R.string.sys_voice_engine_missing
                                 }
                             )
+                            val showSettingsFallback = onOpenVoiceSettingsFallback != null && (
+                                isFailed ||
+                                    state == TtsVoiceAvailability.ENGINE_MISSING ||
+                                    state == TtsVoiceAvailability.NOT_SUPPORTED
+                                )
+                            btnSettingsFallback.visibility = if (showSettingsFallback) View.VISIBLE else View.GONE
                             tvSubtitle.setTextColor(
                                 if (state == TtsVoiceAvailability.NOT_SUPPORTED && !isFailed) mutedText else warnAmber
                             )
@@ -380,7 +381,6 @@ object VoiceLanguagesBottomSheet {
             listContainer.addView(row)
         }
 
-        val lifecycleOwner = findLifecycleOwner(context)
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_DESTROY && dialog.isShowing) {
                 runCatching { dialog.dismiss() }

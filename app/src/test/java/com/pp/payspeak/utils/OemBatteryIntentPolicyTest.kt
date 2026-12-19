@@ -79,4 +79,55 @@ class OemBatteryIntentPolicyTest {
         assertFalse(playSpecs.any { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS })
         assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, playSpecs.first().action)
     }
+
+    @Test
+    fun `oem battery intents precede REQUEST_IGNORE even on directApk and vivo excludes autostart`() {
+        for (mfr in listOf("Xiaomi", "samsung", "OnePlus", "OPPO", "vivo", "Honor")) {
+            val directSpecs = OemAutoStartHelper.batteryIntentSpecs(
+                manufacturer = mfr,
+                packageName = "com.pp.payspeak",
+                appLabel = "PaySpeak",
+                isPlayStoreFlavor = false
+            )
+            assertTrue(
+                "OEM battery intent must come before REQUEST_IGNORE on $mfr",
+                directSpecs.first().packageName != null &&
+                    directSpecs.first().action != Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+            )
+            assertTrue(
+                "directApk must still include REQUEST_IGNORE fallback for $mfr",
+                directSpecs.any { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS }
+            )
+        }
+        val vivoBattery = OemAutoStartHelper.batteryIntentSpecs("vivo", "com.pp.payspeak", "PaySpeak", true)
+        assertFalse(
+            "Vivo battery list must not contain autostart BgStartUpManager",
+            vivoBattery.any { it.className?.contains("BgStartUpManager") == true }
+        )
+    }
+
+    @Test
+    fun `samsung omits duplicate autostart spec while modern OEMs expose distinct autostart managers`() {
+        assertTrue(OemAutoStartHelper.autostartIntentSpecs("samsung", "com.pp.payspeak").isEmpty())
+        assertTrue(
+            OemAutoStartHelper.autostartIntentSpecs("OnePlus", "com.pp.payspeak")
+                .any { it.packageName == "com.oplus.safecenter" }
+        )
+        assertTrue(
+            OemAutoStartHelper.autostartIntentSpecs("OPPO", "com.pp.payspeak")
+                .any { it.className == "com.oplus.safecenter.startupapp.StartupAppListActivity" }
+        )
+        assertTrue(
+            OemAutoStartHelper.autostartIntentSpecs("Honor", "com.pp.payspeak")
+                .any { it.packageName == "com.hihonor.systemmanager" }
+        )
+        assertTrue(
+            OemAutoStartHelper.autostartIntentSpecs("Tecno", "com.pp.payspeak")
+                .any { it.packageName == "com.transsion.phonemaster" }
+        )
+        assertTrue(
+            OemAutoStartHelper.autostartIntentSpecs("ASUS", "com.pp.payspeak")
+                .any { it.packageName == "com.asus.mobilemanager" }
+        )
+    }
 }

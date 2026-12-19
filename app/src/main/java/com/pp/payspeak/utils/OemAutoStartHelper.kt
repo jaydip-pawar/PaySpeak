@@ -19,10 +19,16 @@ data class OemIntentSpec(
     val stringExtras: Map<String, String> = emptyMap()
 )
 
+enum class OemLaunchResult {
+    OPENED_OEM,
+    FALLBACK_APP_INFO,
+    FAILED
+}
+
 /**
  * Detects OEM devices that aggressively kill background services (MIUI/HyperOS, Samsung One UI,
- * Huawei/Honor, Oppo/ColorOS, Vivo/iQOO, OnePlus/OxygenOS, Realme) and provides exact direct
- * deep links to their Battery ("No restrictions" / "Unrestricted") and Autostart screens.
+ * Huawei/Honor, Oppo/ColorOS, Vivo/iQOO, OnePlus/OxygenOS, Realme, Transsion, ASUS) and provides
+ * exact direct deep links to their Battery ("No restrictions" / "Unrestricted") and Autostart screens.
  *
  * Play Store policy note: `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is strictly included only
  * on `directApk` builds (`!isPlayStoreFlavor`). `playStore` builds use direct OEM settings screens
@@ -37,7 +43,9 @@ object OemAutoStartHelper {
         "oppo",
         "vivo", "iqoo",
         "oneplus",
-        "realme"
+        "realme",
+        "tecno", "infinix", "itel",
+        "asus"
     )
 
     /**
@@ -125,7 +133,7 @@ object OemAutoStartHelper {
                     className = "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"
                 )
             ) + directRequest
-            "samsung" -> directRequest + listOf(
+            "samsung" -> listOf(
                 OemIntentSpec(
                     packageName = "com.samsung.android.lool",
                     className = "com.samsung.android.sm.battery.ui.BatteryActivity"
@@ -134,26 +142,31 @@ object OemAutoStartHelper {
                     packageName = "com.samsung.android.sm",
                     className = "com.samsung.android.sm.ui.battery.BatteryActivity"
                 )
-            )
+            ) + directRequest
             "vivo", "iqoo" -> listOf(
                 OemIntentSpec(
                     packageName = "com.iqoo.secure",
                     className = "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"
                 ),
                 OemIntentSpec(
-                    packageName = "com.iqoo.secure",
-                    className = "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"
-                ),
-                OemIntentSpec(
-                    packageName = "com.vivo.permissionmanager",
-                    className = "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
-                ),
-                OemIntentSpec(
                     packageName = "com.vivo.abe",
                     className = "com.vivo.applicationbehaviorengineer.ui.ExcessivePowerManagerActivity"
                 )
             ) + directRequest
-            "huawei", "honor" -> listOf(
+            "huawei" -> listOf(
+                OemIntentSpec(
+                    packageName = "com.huawei.systemmanager",
+                    className = "com.huawei.systemmanager.optimize.process.ProtectActivity"
+                ),
+                OemIntentSpec(
+                    action = "huawei.intent.action.HSM_BOOTAPP_MANAGER"
+                )
+            ) + directRequest
+            "honor" -> listOf(
+                OemIntentSpec(
+                    packageName = "com.hihonor.systemmanager",
+                    className = "com.hihonor.systemmanager.optimize.process.ProtectActivity"
+                ),
                 OemIntentSpec(
                     packageName = "com.huawei.systemmanager",
                     className = "com.huawei.systemmanager.optimize.process.ProtectActivity"
@@ -202,7 +215,8 @@ object OemAutoStartHelper {
                 DebugLogger.logOemSettingsNav(
                     target = "BATTERY",
                     manufacturer = mfr,
-                    resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
+                    resolvedPkg = intent.component?.let { "${it.packageName}/${it.className}" }
+                        ?: intent.action ?: "UNKNOWN",
                     outcome = if (isFallback) "FALLBACK_APP_INFO" else "OPENED"
                 )
                 return true
@@ -210,7 +224,8 @@ object OemAutoStartHelper {
             DebugLogger.logOemSettingsNav(
                 target = "BATTERY",
                 manufacturer = mfr,
-                resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
+                resolvedPkg = intent.component?.let { "${it.packageName}/${it.className}" }
+                    ?: intent.action ?: "UNKNOWN",
                 outcome = "TRY_FAIL_${result.exceptionOrNull()?.javaClass?.simpleName ?: "ERR"}"
             )
         }
@@ -252,26 +267,38 @@ object OemAutoStartHelper {
     /**
      * Safely launches OEM autostart settings, iterating through every resolvable OEM candidate
      * before falling back to App Details if OEM activities throw SecurityException or are missing.
+     *
+     * Callers MUST only mark `pendingOemAck = true` when this returns [OemLaunchResult.OPENED_OEM].
      */
-    fun launchAutoStartSafely(context: Context): Boolean {
+    fun launchAutoStartSafely(context: Context): OemLaunchResult {
         val mfr = Build.MANUFACTURER.lowercase()
         val pm = context.packageManager
-        val all = candidates(context) + appInfoIntent(context)
+        val oemCandidates = candidates(context)
+        val all = oemCandidates + appInfoIntent(context)
         for ((index, intent) in all.withIndex()) {
             if (intent.component != null && !intent.resolves(pm)) continue
-            if (runCatching { context.startActivity(intent) }.isSuccess) {
-                val isFallback = index >= all.size - 1
+            val attempt = runCatching { context.startActivity(intent) }
+            val resolvedLabel = intent.component?.let { "${it.packageName}/${it.className}" }
+                ?: intent.action ?: "UNKNOWN"
+            if (attempt.isSuccess) {
+                val isFallback = index >= oemCandidates.size
                 DebugLogger.logOemSettingsNav(
                     target = "AUTOSTART",
                     manufacturer = mfr,
-                    resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
+                    resolvedPkg = resolvedLabel,
                     outcome = if (isFallback) "FALLBACK_APP_INFO" else "OPENED"
                 )
-                return true
+                return if (isFallback) OemLaunchResult.FALLBACK_APP_INFO else OemLaunchResult.OPENED_OEM
             }
+            DebugLogger.logOemSettingsNav(
+                target = "AUTOSTART",
+                manufacturer = mfr,
+                resolvedPkg = resolvedLabel,
+                outcome = "TRY_FAIL_${attempt.exceptionOrNull()?.javaClass?.simpleName ?: "ERR"}"
+            )
         }
         DebugLogger.logOemSettingsNav("AUTOSTART", mfr, "NONE", "FAILED")
-        return false
+        return OemLaunchResult.FAILED
     }
 
     // ── Private ───────────────────────────────────────────────────────────
@@ -284,7 +311,11 @@ object OemAutoStartHelper {
                 component = ComponentName(spec.packageName, spec.className)
             }
             if (!spec.dataUri.isNullOrBlank()) {
-                data = Uri.parse(spec.dataUri)
+                data = if (spec.dataUri.startsWith("package:")) {
+                    Uri.fromParts("package", spec.dataUri.removePrefix("package:"), null)
+                } else {
+                    Uri.parse(spec.dataUri)
+                }
             }
             for ((k, v) in spec.stringExtras) {
                 putExtra(k, v)
@@ -293,6 +324,103 @@ object OemAutoStartHelper {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         }
+    }
+
+    /**
+     * Pure JVM-testable autostart screen specs for [manufacturer].
+     * Returns empty for Samsung so PaySpeak never shows 2 duplicate cards opening the same BatteryActivity.
+     */
+    internal fun autostartIntentSpecs(
+        manufacturer: String,
+        packageName: String
+    ): List<OemIntentSpec> = when (manufacturer.lowercase()) {
+        "xiaomi", "redmi", "poco" -> listOf(
+            OemIntentSpec(
+                action = "miui.intent.action.APP_PERM_EDITOR",
+                packageName = "com.miui.securitycenter",
+                className = "com.miui.permcenter.autostart.AutoStartManagementActivity",
+                stringExtras = mapOf("extra_pkgname" to packageName)
+            ),
+            OemIntentSpec(
+                action = "miui.intent.action.APP_PERM_EDITOR",
+                packageName = "com.miui.securitycenter",
+                className = "com.miui.permcenter.permissions.PermissionsEditorActivity",
+                stringExtras = mapOf("extra_pkgname" to packageName)
+            )
+        )
+        "huawei" -> listOf(
+            OemIntentSpec(action = "huawei.intent.action.HSM_BOOTAPP_MANAGER")
+        )
+        "honor" -> listOf(
+            OemIntentSpec(
+                packageName = "com.hihonor.systemmanager",
+                className = "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"
+            ),
+            OemIntentSpec(action = "huawei.intent.action.HSM_BOOTAPP_MANAGER")
+        )
+        "oppo", "realme" -> listOf(
+            OemIntentSpec(
+                packageName = "com.oplus.safecenter",
+                className = "com.oplus.safecenter.startupapp.StartupAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.oplus.safecenter",
+                className = "com.oplus.safecenter.permission.startup.StartupAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.coloros.safecenter",
+                className = "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.oppo.safe",
+                className = "com.oppo.safe.permission.startup.StartupAppListActivity"
+            )
+        )
+        "vivo", "iqoo" -> listOf(
+            OemIntentSpec(
+                packageName = "com.iqoo.secure",
+                className = "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"
+            ),
+            OemIntentSpec(
+                packageName = "com.vivo.permissionmanager",
+                className = "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
+            )
+        )
+        "oneplus" -> listOf(
+            OemIntentSpec(
+                packageName = "com.oneplus.security",
+                className = "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.oplus.safecenter",
+                className = "com.oplus.safecenter.startupapp.StartupAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.oplus.safecenter",
+                className = "com.oplus.safecenter.permission.startup.StartupAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.coloros.safecenter",
+                className = "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+            ),
+            OemIntentSpec(
+                packageName = "com.oppo.safe",
+                className = "com.oppo.safe.permission.startup.StartupAppListActivity"
+            )
+        )
+        "tecno", "infinix", "itel" -> listOf(
+            OemIntentSpec(
+                packageName = "com.transsion.phonemaster",
+                className = "com.cyin.himgr.autostart.AutoStartActivity"
+            )
+        )
+        "asus" -> listOf(
+            OemIntentSpec(
+                packageName = "com.asus.mobilemanager",
+                className = "com.asus.mobilemanager.autostart.AutoStartActivity"
+            )
+        )
+        else -> emptyList()
     }
 
     private fun hasNativeAutoStartScreen(context: Context): Boolean =
@@ -314,90 +442,11 @@ object OemAutoStartHelper {
         }
 
     /** OEM-specific autostart candidate intents for this manufacturer (no fallback included). */
-    private fun candidates(context: Context): List<Intent> =
-        when (Build.MANUFACTURER.lowercase()) {
-            "xiaomi", "redmi", "poco" -> listOf(
-                Intent("miui.intent.action.APP_PERM_EDITOR").apply {
-                    setClassName(
-                        "com.miui.securitycenter",
-                        "com.miui.permcenter.autostart.AutoStartManagementActivity"
-                    )
-                    putExtra("extra_pkgname", context.packageName)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                },
-                Intent("miui.intent.action.APP_PERM_EDITOR").apply {
-                    setClassName(
-                        "com.miui.securitycenter",
-                        "com.miui.permcenter.permissions.PermissionsEditorActivity"
-                    )
-                    putExtra("extra_pkgname", context.packageName)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            "samsung" -> listOf(
-                Intent().apply {
-                    component = ComponentName(
-                        "com.samsung.android.lool",
-                        "com.samsung.android.sm.battery.ui.BatteryActivity"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                },
-                Intent().apply {
-                    component = ComponentName(
-                        "com.samsung.android.sm",
-                        "com.samsung.android.sm.ui.battery.BatteryActivity"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            "huawei", "honor" -> listOf(
-                Intent("huawei.intent.action.HSM_BOOTAPP_MANAGER").apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            "oppo", "realme" -> listOf(
-                Intent().apply {
-                    component = ComponentName(
-                        "com.coloros.safecenter",
-                        "com.coloros.safecenter.permission.startup.StartupAppListActivity"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                },
-                Intent().apply {
-                    component = ComponentName(
-                        "com.oppo.safe",
-                        "com.oppo.safe.permission.startup.StartupAppListActivity"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            "vivo", "iqoo" -> listOf(
-                Intent().apply {
-                    component = ComponentName(
-                        "com.iqoo.secure",
-                        "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                },
-                Intent().apply {
-                    component = ComponentName(
-                        "com.vivo.permissionmanager",
-                        "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            "oneplus" -> listOf(
-                Intent().apply {
-                    component = ComponentName(
-                        "com.oneplus.security",
-                        "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"
-                    )
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            else -> emptyList()
-        }
+    private fun candidates(context: Context): List<Intent> {
+        val addNewTask = context !is android.app.Activity
+        return autostartIntentSpecs(Build.MANUFACTURER, context.packageName)
+            .map { it.toIntent(addNewTask = addNewTask) }
+    }
 
     private fun isAcknowledged(context: Context): Boolean =
         prefs(context).getBoolean(KEY_OEM_AUTOSTART_ACK, false)
@@ -416,8 +465,21 @@ object OemAutoStartHelper {
             String::class.java
         )
         val result = method.invoke(ops, 10008, Process.myUid(), context.packageName) as Int
-        result == AppOpsManager.MODE_ALLOWED
-    } catch (_: Exception) {
+        val allowed = result == AppOpsManager.MODE_ALLOWED
+        DebugLogger.logOemSettingsNav(
+            target = "MIUI_OP_10008",
+            manufacturer = Build.MANUFACTURER.lowercase(),
+            resolvedPkg = context.packageName,
+            outcome = if (allowed) "ALLOWED" else "DENIED_MODE_$result"
+        )
+        allowed
+    } catch (e: Exception) {
+        DebugLogger.logOemSettingsNav(
+            target = "MIUI_OP_10008",
+            manufacturer = Build.MANUFACTURER.lowercase(),
+            resolvedPkg = context.packageName,
+            outcome = "BLOCKED_${e.javaClass.simpleName}"
+        )
         null
     }
 

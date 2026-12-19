@@ -225,6 +225,38 @@ class ClosedBetaSevenFixesRegressionTest {
         assertFalse(inCallLow.shouldCallSetStreamVolume)
         assertEquals(0, inCallLow.enhancerGainMb)
         assertEquals(0.15f, inCallLow.playbackGain, 0.001f)
+
+        // Muted OS stream cannot be unmuted by DSP LoudnessEnhancer -> skip enhancer (0 mB)
+        val mutedPlan = VolumeBoostPolicy.computePostApplyPlan(
+            desiredTarget = 13,
+            actualVolume = 0,
+            maxVolume = 15,
+            configuredFraction = 0.85f,
+            isHeadsetOrPersonalAudio = false,
+            isStreamMuted = true
+        )
+        assertEquals(0, mutedPlan.enhancerGainMb)
+
+        // Extra volume boost toggle OFF -> hardware volume still targeted, DSP enhancer disabled (0 mB)
+        val boostOffPlan = VolumeBoostPolicy.computePostApplyPlan(
+            desiredTarget = 13,
+            actualVolume = 13,
+            maxVolume = 15,
+            configuredFraction = 0.85f,
+            isHeadsetOrPersonalAudio = false,
+            isStreamMuted = false,
+            dspBoostEnabled = false
+        )
+        assertTrue(boostOffPlan.shouldCallSetStreamVolume)
+        assertEquals(0, boostOffPlan.enhancerGainMb)
+
+        // Extra volume boost toggle ON -> +600 mB at >=85%, +300 mB at >=70%, 0 mB when desiredTarget <= 0
+        val highBoostOn = VolumeBoostPolicy.computePostApplyPlan(13, 13, 15, 0.85f, false, false, dspBoostEnabled = true)
+        assertEquals(600, highBoostOn.enhancerGainMb)
+        val midBoostOn = VolumeBoostPolicy.computePostApplyPlan(11, 11, 15, 0.70f, false, false, dspBoostEnabled = true)
+        assertEquals(300, midBoostOn.enhancerGainMb)
+        val zeroTarget = VolumeBoostPolicy.computePostApplyPlan(0, 0, 15, 0.0f, false, false, dspBoostEnabled = true)
+        assertEquals(0, zeroTarget.enhancerGainMb)
     }
 
     // ── BUG 4: Pro Subscription Cancel/Expiry Visibility & Immediate Downgrade + PassTimeManager HMAC ──

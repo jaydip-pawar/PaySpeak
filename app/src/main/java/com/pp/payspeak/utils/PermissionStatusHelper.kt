@@ -1,6 +1,7 @@
 package com.pp.payspeak.utils
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -46,6 +47,17 @@ object PermissionStatusHelper {
         val pm = context.getSystemService(PowerManager::class.java)
         return pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
     }
+
+    /**
+     * Separate API 28+ check for Android's "Restricted" app battery mode.
+     * Kept distinct from [isBatteryOptimizationDisabled] (which strictly tracks Doze exemption).
+     */
+    fun isBackgroundRestricted(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted == true
+        } else {
+            false
+        }
 
     fun isOemAutoStartGranted(context: Context): Boolean =
         OemAutoStartHelper.isGranted(context)

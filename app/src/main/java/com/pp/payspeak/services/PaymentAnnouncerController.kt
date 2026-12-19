@@ -195,10 +195,14 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     fun isInActiveCall(): Boolean = speechEngine.isInActiveCall()
 
-    fun refreshSystemTtsAvailability() {
-        if (!FeatureFlags.USE_SYSTEM_TTS) return
+    fun refreshSystemTtsAvailability(onComplete: (() -> Unit)? = null) {
+        if (!FeatureFlags.USE_SYSTEM_TTS) {
+            onComplete?.invoke()
+            return
+        }
         controllerScope.launch(Dispatchers.IO) {
-            speechEngine.preloadVoice(synchronized(langLock) { languageManager.getCurrentLanguage().code }, null)
+            speechEngine.refreshSystemTtsAvailabilityBlocking()
+            onComplete?.invoke()
         }
     }
 
@@ -314,6 +318,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
         speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
         speechEngine.setSpeakDuringCallsEnabled(preferenceManager.isSpeakDuringCallsEnabled())
+        speechEngine.setVolumeBoostEnabled(preferenceManager.isVolumeBoostEnabled())
     }
 
     /**

@@ -205,7 +205,7 @@ class OnboardingPermissionsFragment : Fragment() {
                 context = ctx,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
                 onOpenSettings = {
-                    if (OemAutoStartHelper.launchAutoStartSafely(ctx)) {
+                    if (OemAutoStartHelper.launchAutoStartSafely(ctx) == com.pp.payspeak.utils.OemLaunchResult.OPENED_OEM) {
                         pendingOemAck = true
                     }
                 }

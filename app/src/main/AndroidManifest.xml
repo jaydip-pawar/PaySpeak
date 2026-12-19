@@ -24,6 +24,7 @@
         <package android:name="com.samsung.android.lool" />
         <package android:name="com.samsung.android.sm" />
         <package android:name="com.oplus.battery" />
+        <package android:name="com.oplus.safecenter" />
         <package android:name="com.coloros.oppoguardelf" />
         <package android:name="com.coloros.safecenter" />
         <package android:name="com.oppo.safe" />
@@ -32,6 +33,9 @@
         <package android:name="com.vivo.abe" />
         <package android:name="com.oneplus.security" />
         <package android:name="com.huawei.systemmanager" />
+        <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.transsion.phonemaster" />
+        <package android:name="com.asus.mobilemanager" />
         <package android:name="com.phonepe.app" />
         <package android:name="com.phonepe.app.business" />
         <package android:name="com.google.android.apps.nbu.paisa.user" />
@@ -115,6 +119,15 @@
         </intent>
         <intent>
             <action android:name="android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.android.settings.TTS_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.TTS_SETTINGS" />
         </intent>
     </queries>
 

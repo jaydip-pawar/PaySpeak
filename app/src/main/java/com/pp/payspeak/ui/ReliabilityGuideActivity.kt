@@ -1,10 +1,8 @@
 package com.pp.payspeak.ui
 
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.Gravity
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -20,7 +18,9 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
+import com.pp.payspeak.utils.OemLaunchResult
 
 /**
  * Manufacturer-aware Phone Reliability Guide (Xiaomi/Redmi, Vivo, Oppo/Realme, Samsung)
@@ -29,6 +29,11 @@ import com.pp.payspeak.utils.OemAutoStartHelper
 class ReliabilityGuideActivity : AppCompatActivity() {
 
     private var pendingOemAck = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("pending_oem_ack", pendingOemAck)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -41,6 +46,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        pendingOemAck = savedInstanceState?.getBoolean("pending_oem_ack", false) ?: false
         val dp = resources.displayMetrics.density
         val brand = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
 
@@ -135,7 +141,10 @@ class ReliabilityGuideActivity : AppCompatActivity() {
             getString(R.string.reliability_step1_desc),
             getString(R.string.setup_autostart_btn)
         ) {
-            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            PermissionGuideBottomSheet.openSettingsFor(
+                this,
+                PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
+            )
         }
 
         addStepCard(
@@ -152,7 +161,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
                 getString(R.string.reliability_step3_desc),
                 getString(R.string.setup_autostart_btn)
             ) {
-                if (OemAutoStartHelper.launchAutoStartSafely(this)) {
+                if (OemAutoStartHelper.launchAutoStartSafely(this) == OemLaunchResult.OPENED_OEM) {
                     pendingOemAck = true
                 }
             }

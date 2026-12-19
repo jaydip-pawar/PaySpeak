@@ -36,8 +36,10 @@ import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
+import com.pp.payspeak.services.NotificationListenerServiceImpl
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PreferenceManager
@@ -180,36 +182,72 @@ object PermissionGuideBottomSheet {
 
     /** Opens the exact respective Android system Settings page for [type], with App Info fallback. */
     fun openSettingsFor(context: Context, type: BlockedPermissionType) {
-        if (type == BlockedPermissionType.AUTOSTART_RELIABILITY) {
-            OemAutoStartHelper.launchAutoStartSafely(context)
-            return
-        }
-        val pkg = context.packageName
-        val primaryIntent = when (type) {
-            BlockedPermissionType.POST_NOTIFICATIONS -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
-                    }
-                } else {
-                    appDetailsIntent(pkg)
+        val mfr = Build.MANUFACTURER.lowercase()
+        val addNewTask = context !is Activity
+        when (type) {
+            BlockedPermissionType.AUTOSTART_RELIABILITY -> {
+                if (OemAutoStartHelper.launchAutoStartSafely(context) == com.pp.payspeak.utils.OemLaunchResult.FAILED) {
+                    Toast.makeText(context, R.string.perm_guide_open_settings_error, Toast.LENGTH_LONG).show()
                 }
-            }
-            BlockedPermissionType.SMS_BACKUP -> appDetailsIntent(pkg)
-            BlockedPermissionType.PAYMENT_ALERT_ACCESS ->
-                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            // Direct OEM battery "No restrictions" screen (PowerKeeper / Oplus / OneUI / Vivo / AOSP fallback)
-            BlockedPermissionType.BATTERY_RELIABILITY -> {
-                OemAutoStartHelper.launchBatteryUnrestrictedSettings(context)
                 return
             }
-            BlockedPermissionType.AUTOSTART_RELIABILITY -> appDetailsIntent(pkg)
+            BlockedPermissionType.BATTERY_RELIABILITY -> {
+                if (!OemAutoStartHelper.launchBatteryUnrestrictedSettings(context)) {
+                    Toast.makeText(context, R.string.perm_guide_open_settings_error, Toast.LENGTH_LONG).show()
+                }
+                return
+            }
+            else -> Unit
         }
-
-        val launched = runCatching { context.startActivity(primaryIntent) }.isSuccess
-        if (!launched) {
-            runCatching { context.startActivity(appDetailsIntent(pkg)) }
+        val pkg = context.packageName
+        val candidates = when (type) {
+            BlockedPermissionType.POST_NOTIFICATIONS -> buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    add(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+                    })
+                }
+                add(appDetailsIntent(pkg))
+            }
+            BlockedPermissionType.SMS_BACKUP -> listOf(appDetailsIntent(pkg))
+            BlockedPermissionType.PAYMENT_ALERT_ACCESS -> buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val component = android.content.ComponentName(context, NotificationListenerServiceImpl::class.java)
+                    add(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
+                    })
+                }
+                add(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                add(appDetailsIntent(pkg))
+            }
+            else -> listOf(appDetailsIntent(pkg))
         }
+        for ((index, intent) in candidates.withIndex()) {
+            if (addNewTask) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val attempt = runCatching { context.startActivity(intent) }
+            val actionLabel = intent.action ?: "UNKNOWN"
+            if (attempt.isSuccess) {
+                DebugLogger.logOemSettingsNav(
+                    target = type.name,
+                    manufacturer = mfr,
+                    resolvedPkg = actionLabel,
+                    outcome = if (index == candidates.lastIndex && actionLabel == Settings.ACTION_APPLICATION_DETAILS_SETTINGS) {
+                        "FALLBACK_APP_INFO"
+                    } else {
+                        "OPENED"
+                    }
+                )
+                return
+            }
+            DebugLogger.logOemSettingsNav(
+                target = type.name,
+                manufacturer = mfr,
+                resolvedPkg = actionLabel,
+                outcome = "TRY_FAIL_${attempt.exceptionOrNull()?.javaClass?.simpleName ?: "ERR"}"
+            )
+        }
+        DebugLogger.logOemSettingsNav(type.name, mfr, "NONE", "FAILED")
+        Toast.makeText(context, R.string.perm_guide_open_settings_error, Toast.LENGTH_LONG).show()
     }
 
     private fun findActivity(context: Context): Activity? {

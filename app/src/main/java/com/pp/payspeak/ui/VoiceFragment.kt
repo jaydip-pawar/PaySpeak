@@ -3,15 +3,12 @@ package com.pp.payspeak.ui
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
-import android.os.SystemClock
-import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -37,6 +34,7 @@ import com.pp.payspeak.ui.components.AcousticWaveView
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.ui.components.VoiceLanguagesBottomSheet
+import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,53 +65,33 @@ class VoiceFragment : Fragment() {
     private lateinit var tvActiveVoiceStatus: TextView
     private lateinit var tvChangeVoiceLangBtn: TextView
     private lateinit var llVoicePersonaSection: LinearLayout
+    private lateinit var tvVoicePersonaTitle: TextView
     private lateinit var chipGroupPersona: ChipGroup
     private lateinit var llSoundStyleSection: LinearLayout
     private lateinit var chipGroupSoundStyle: ChipGroup
     private lateinit var announcePills: Map<AnnouncementMode, TextView>
     private val previewToken = java.util.concurrent.atomic.AtomicLong(0L)
-    private var pendingCheckAfterInstall = false
-    private var isCheckInFlight = false
-    private var lastTtsCheckElapsedMs = 0L
     private var renderedVoiceKey: String? = null
     private val waitingDownloadLangsFlow = MutableStateFlow<Set<Language>>(emptySet())
     private val failedDownloadLangsFlow = MutableStateFlow<Set<Language>>(emptySet())
     private val isCheckingVoicesFlow = MutableStateFlow(false)
+    private val toastedReadyLangs = mutableSetOf<Language>()
     private var downloadPollJob: kotlinx.coroutines.Job? = null
 
     private companion object {
-        const val KEY_PENDING_CHECK_AFTER_INSTALL = "pending_check_after_install"
-        const val KEY_LAST_TTS_CHECK_ELAPSED_MS = "last_tts_check_elapsed_ms"
         const val KEY_WAITING_DOWNLOAD_LANGS = "waiting_download_langs"
-    }
-
-    private val checkTtsDataLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        isCheckInFlight = false
-        isCheckingVoicesFlow.value = false
-        if (!isAdded) return@registerForActivityResult
-        val data = result.data
-        val avail = runCatching {
-            data?.getStringArrayListExtra(TextToSpeech.Engine.EXTRA_AVAILABLE_VOICES)
-        }.getOrNull()
-        val unavail = runCatching {
-            data?.getStringArrayListExtra(TextToSpeech.Engine.EXTRA_UNAVAILABLE_VOICES)
-        }.getOrNull()
-        announcer.applyCheckTtsDataResult(
-            resultCode = result.resultCode,
-            availableVoices = avail,
-            unavailableVoices = unavail
-        )
+        const val KEY_FAILED_DOWNLOAD_LANGS = "failed_download_langs"
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_PENDING_CHECK_AFTER_INSTALL, pendingCheckAfterInstall)
-        outState.putLong(KEY_LAST_TTS_CHECK_ELAPSED_MS, lastTtsCheckElapsedMs)
         outState.putStringArrayList(
             KEY_WAITING_DOWNLOAD_LANGS,
             ArrayList(waitingDownloadLangsFlow.value.map { it.code })
+        )
+        outState.putStringArrayList(
+            KEY_FAILED_DOWNLOAD_LANGS,
+            ArrayList(failedDownloadLangsFlow.value.map { it.code })
         )
     }
 
@@ -123,10 +101,12 @@ class VoiceFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (savedInstanceState != null) {
-            pendingCheckAfterInstall = savedInstanceState.getBoolean(KEY_PENDING_CHECK_AFTER_INSTALL, false)
-            lastTtsCheckElapsedMs = savedInstanceState.getLong(KEY_LAST_TTS_CHECK_ELAPSED_MS, 0L)
             val savedWaiting = savedInstanceState.getStringArrayList(KEY_WAITING_DOWNLOAD_LANGS).orEmpty()
             waitingDownloadLangsFlow.value = savedWaiting.mapNotNull { code ->
+                Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+            }.toSet()
+            val savedFailed = savedInstanceState.getStringArrayList(KEY_FAILED_DOWNLOAD_LANGS).orEmpty()
+            failedDownloadLangsFlow.value = savedFailed.mapNotNull { code ->
                 Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
             }.toSet()
         }
@@ -147,6 +127,7 @@ class VoiceFragment : Fragment() {
         tvActiveVoiceStatus = view.findViewById(R.id.tvActiveVoiceStatus)
         tvChangeVoiceLangBtn = view.findViewById(R.id.tvChangeVoiceLangBtn)
         llVoicePersonaSection = view.findViewById(R.id.llVoicePersonaSection)
+        tvVoicePersonaTitle = view.findViewById(R.id.tvVoicePersonaTitle)
         chipGroupPersona = view.findViewById(R.id.chipGroupPersona)
         llSoundStyleSection = view.findViewById(R.id.llSoundStyleSection)
         chipGroupSoundStyle = view.findViewById(R.id.chipGroupSoundStyle)
@@ -166,7 +147,7 @@ class VoiceFragment : Fragment() {
         setupVoiceControls(view)
         if (FeatureFlags.USE_SYSTEM_TTS) {
             llSoundStyleSection.visibility = View.GONE
-            announcer.warmUp()
+            triggerAutoAvailabilityRefresh()
         } else {
             announcer.preloadVoice(savedLang.code, activePackIdFlow.value)
             announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(savedLang), savedLang.code)
@@ -199,15 +180,9 @@ class VoiceFragment : Fragment() {
         activeLanguageFlow.value = lang
         if (FeatureFlags.USE_SYSTEM_TTS) {
             llSoundStyleSection.visibility = View.GONE
-            // Refresh strictly after returning from ACTION_INSTALL_TTS_DATA — never loop onResume -> CheckVoiceData!
-            if (pendingCheckAfterInstall) {
-                launchSystemTtsCheckIfAvailable(forceAfterInstall = true)
+            triggerAutoAvailabilityRefresh()
+            if (waitingDownloadLangsFlow.value.isNotEmpty()) {
                 startBoundedPostDownloadPolling()
-            } else {
-                announcer.refreshSystemTtsAvailability()
-                if (waitingDownloadLangsFlow.value.isNotEmpty()) {
-                    startBoundedPostDownloadPolling()
-                }
             }
             renderSystemVoiceOptions(lang, announcer.systemVoicesByLangFlow().value[lang].orEmpty())
         } else {
@@ -223,61 +198,82 @@ class VoiceFragment : Fragment() {
         updatePreviewText()
     }
 
-    private fun startBoundedPostDownloadPolling() {
-        downloadPollJob?.cancel()
-        if (waitingDownloadLangsFlow.value.isEmpty()) return
-        downloadPollJob = viewLifecycleOwner.lifecycleScope.launch {
-            // Keep checking live engine voice status every 2.5s (up to ~90s) while user stays on screen!
-            for (attempt in 1..36) {
-                kotlinx.coroutines.delay(2_500L)
-                val pending = waitingDownloadLangsFlow.value
-                if (!isAdded || pending.isEmpty()) break
-                announcer.refreshSystemTtsAvailability()
-                // Retry trigger gently every 6th poll (~15s) in case the engine was busy or deferred
-                if (attempt % 6 == 0) {
-                    pending.forEach { lang -> announcer.requestSingleLanguageDownload(lang) }
+    private fun triggerAutoAvailabilityRefresh() {
+        if (!isAdded) return
+        isCheckingVoicesFlow.value = true
+        announcer.refreshSystemTtsAvailability {
+            activity?.runOnUiThread {
+                if (isAdded && view != null) {
+                    isCheckingVoicesFlow.value = false
                 }
             }
-            val stillPending = waitingDownloadLangsFlow.value
-            if (stillPending.isNotEmpty()) {
-                failedDownloadLangsFlow.value = failedDownloadLangsFlow.value + stillPending
-            }
-            waitingDownloadLangsFlow.value = emptySet()
-            isCheckingVoicesFlow.value = false
         }
     }
 
-    private fun launchSystemTtsCheckIfAvailable(
-        forceAfterInstall: Boolean = false,
-        userInitiatedRefresh: Boolean = false
-    ) {
-        if (!isAdded) return
-        val ctx = context ?: return
-        val availMap = announcer.systemTtsAvailabilityFlow().value
-        val nowElapsed = SystemClock.elapsedRealtime()
-        val shouldLaunch = SystemTtsSupport.TtsCheckGuard.shouldLaunchCheck(
-            allLanguagesReady = SystemTtsSupport.TtsCheckGuard.hasAllLanguagesReady(availMap),
-            pendingAfterInstall = forceAfterInstall || userInitiatedRefresh || pendingCheckAfterInstall,
-            isCheckInFlight = isCheckInFlight,
-            elapsedMs = nowElapsed,
-            lastCheckElapsedMs = lastTtsCheckElapsedMs
+    private fun startBoundedPostDownloadPolling() {
+        val prev = downloadPollJob
+        if (prev != null && prev.isActive) {
+            DebugLogger.logSystemTts("DL_POLL_CANCEL", announcer.getSystemTtsEnginePackage() ?: "UNKNOWN", "all", detail = "reason=restart")
+            prev.cancel()
+        }
+        val initialPending = waitingDownloadLangsFlow.value
+        if (initialPending.isEmpty()) return
+        val enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN"
+        DebugLogger.logSystemTts(
+            event = "DL_POLL_START",
+            enginePkg = enginePkg,
+            lang = initialPending.joinToString(",") { it.code },
+            detail = "count=${initialPending.size}"
         )
-        if (!shouldLaunch) return
-        val checkIntent = SystemTtsSupport.createCheckDataIntent(ctx, announcer.getSystemTtsEnginePackage())
-            ?: run {
-                pendingCheckAfterInstall = false
+        downloadPollJob = viewLifecycleOwner.lifecycleScope.launch {
+            var gentleRetried = false
+            // Gentle bounded polling while resumed: 2.5s x 16 (40s), then 5s x 20 (100s) => ~2m20s
+            try {
+                for (attempt in 1..36) {
+                    val delayMs = if (attempt <= 16) 2_500L else 5_000L
+                    kotlinx.coroutines.delay(delayMs)
+                    val pending = waitingDownloadLangsFlow.value
+                    if (!isAdded || view == null || pending.isEmpty()) {
+                        if (pending.isEmpty()) {
+                            DebugLogger.logSystemTts("DL_COMPLETE", announcer.getSystemTtsEnginePackage() ?: "UNKNOWN", "all", detail = "attempt=$attempt")
+                        }
+                        return@launch
+                    }
+                    announcer.refreshSystemTtsAvailability()
+                    // Single gentle retry around ~20s if still waiting
+                    if (!gentleRetried && attempt == 8) {
+                        gentleRetried = true
+                        DebugLogger.logSystemTts(
+                            event = "DL_POLL_RETRY",
+                            enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+                            lang = pending.joinToString(",") { it.code },
+                            detail = "attempt=$attempt"
+                        )
+                        pending.forEach { lang -> announcer.requestSingleLanguageDownload(lang) }
+                    }
+                }
+                val stillPending = waitingDownloadLangsFlow.value
+                if (stillPending.isNotEmpty()) {
+                    DebugLogger.logSystemTts(
+                        event = "DL_TIMEOUT",
+                        enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+                        lang = stillPending.joinToString(",") { it.code },
+                        detail = "count=${stillPending.size}"
+                    )
+                    failedDownloadLangsFlow.value = failedDownloadLangsFlow.value + stillPending
+                }
+                waitingDownloadLangsFlow.value = emptySet()
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                DebugLogger.logSystemTts(
+                    event = "DL_POLL_CANCEL",
+                    enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+                    lang = waitingDownloadLangsFlow.value.joinToString(",") { it.code },
+                    detail = "reason=lifecycle"
+                )
+                throw ce
+            } finally {
                 isCheckingVoicesFlow.value = false
-                return
             }
-        pendingCheckAfterInstall = false
-        isCheckInFlight = true
-        isCheckingVoicesFlow.value = true
-        lastTtsCheckElapsedMs = nowElapsed
-        runCatching {
-            checkTtsDataLauncher.launch(checkIntent)
-        }.onFailure {
-            isCheckInFlight = false
-            isCheckingVoicesFlow.value = false
         }
     }
 
@@ -349,52 +345,62 @@ class VoiceFragment : Fragment() {
         card.setOnClickListener {
             val ctx = requireContext()
             if (FeatureFlags.USE_SYSTEM_TTS) {
-                announcer.refreshSystemTtsAvailability()
+                triggerAutoAvailabilityRefresh()
                 VoiceLanguagesBottomSheet.showSystemVoices(
                     context = ctx,
                     scope = viewLifecycleOwner.lifecycleScope,
+                    lifecycleOwner = viewLifecycleOwner,
                     activeLanguageFlow = activeLanguageFlow,
                     availabilityFlow = announcer.systemTtsAvailabilityFlow(),
                     waitingDownloadLangsFlow = waitingDownloadLangsFlow,
                     failedDownloadLangsFlow = failedDownloadLangsFlow,
                     isCheckingFlow = isCheckingVoicesFlow,
-                    onRefreshRequested = {
-                        isCheckingVoicesFlow.value = true
-                        announcer.refreshSystemTtsAvailability()
-                        launchSystemTtsCheckIfAvailable(userInitiatedRefresh = true)
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            kotlinx.coroutines.delay(2_500L)
-                            if (!isCheckInFlight) isCheckingVoicesFlow.value = false
-                        }
-                    },
                     onDownloadRequested = { requestedLang ->
                         // Download ONLY this single selected language in-app — do NOT navigate to Settings!
+                        toastedReadyLangs.remove(requestedLang)
                         failedDownloadLangsFlow.value = failedDownloadLangsFlow.value - requestedLang
                         waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value + requestedLang
                         startBoundedPostDownloadPolling()
                         announcer.requestSingleLanguageDownload(requestedLang) { trigger ->
+                            DebugLogger.logSystemTts(
+                                event = "SINGLE_DL_OUTCOME",
+                                enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+                                lang = requestedLang.code,
+                                detail = "trigger=${trigger.name}"
+                            )
                             activity?.runOnUiThread {
-                                if (!isAdded) return@runOnUiThread
+                                if (!isAdded || this@VoiceFragment.view == null) return@runOnUiThread
                                 when (trigger) {
                                     SingleLangDownloadTrigger.ALREADY_INSTALLED -> {
                                         waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value - requestedLang
                                         failedDownloadLangsFlow.value = failedDownloadLangsFlow.value - requestedLang
-                                        Toast.makeText(
-                                            ctx,
-                                            getString(R.string.sys_voice_downloaded_toast, requestedLang.displayName),
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                        if (toastedReadyLangs.add(requestedLang)) {
+                                            Toast.makeText(
+                                                requireContext(),
+                                                getString(R.string.sys_voice_downloaded_toast, requestedLang.displayName),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
                                     }
                                     SingleLangDownloadTrigger.ENGINE_MISSING,
                                     SingleLangDownloadTrigger.UNSUPPORTED -> {
                                         waitingDownloadLangsFlow.value = waitingDownloadLangsFlow.value - requestedLang
                                         failedDownloadLangsFlow.value = failedDownloadLangsFlow.value + requestedLang
-                                        Toast.makeText(ctx, R.string.sys_voice_download_retry_hint, Toast.LENGTH_LONG).show()
+                                        Toast.makeText(requireContext(), R.string.sys_voice_download_retry_hint, Toast.LENGTH_LONG).show()
                                     }
-                                    SingleLangDownloadTrigger.TRIGGERED,
-                                    SingleLangDownloadTrigger.BUSY -> Unit
+                                    SingleLangDownloadTrigger.BUSY -> {
+                                        // One gentle retry happens on polling loop once active playback finishes
+                                    }
+                                    SingleLangDownloadTrigger.TRIGGERED -> Unit
                                 }
                             }
+                        }
+                    },
+                    onOpenVoiceSettingsFallback = {
+                        val safeCtx = context ?: return@showSystemVoices
+                        val outcome = SystemTtsSupport.launchInstallData(safeCtx, announcer.getSystemTtsEnginePackage())
+                        if (outcome == com.pp.payspeak.core.speech.TtsInstallLaunchOutcome.FAILED && isAdded) {
+                            Toast.makeText(safeCtx, R.string.sys_voice_install_error_friendly, Toast.LENGTH_LONG).show()
                         }
                     },
                     onLanguageActivated = { lang ->
@@ -422,15 +428,24 @@ class VoiceFragment : Fragment() {
                     announcer.systemTtsAvailabilityFlow(),
                     waitingDownloadLangsFlow
                 ) { lang, availMap, waiting ->
-                    // Clear waiting badge and toast once a downloaded voice is confirmed offline-ready
+                    // Clear waiting badge and toast once per language when confirmed offline-ready
                     val newlyReady = waiting.filter { availMap[it] == TtsVoiceAvailability.INSTALLED_OFFLINE }
                     if (newlyReady.isNotEmpty()) {
-                        waitingDownloadLangsFlow.value = waiting - newlyReady.toSet()
-                        if (isAdded) {
-                            val firstReady = newlyReady.first()
+                        val remaining = waiting - newlyReady.toSet()
+                        waitingDownloadLangsFlow.value = remaining
+                        if (remaining.isEmpty()) {
+                            DebugLogger.logSystemTts(
+                                event = "DL_COMPLETE",
+                                enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+                                lang = newlyReady.joinToString(",") { it.code },
+                                detail = "source=observer"
+                            )
+                        }
+                        val toToast = newlyReady.filter { toastedReadyLangs.add(it) }
+                        if (toToast.isNotEmpty() && isAdded && this@VoiceFragment.view != null) {
                             Toast.makeText(
                                 requireContext(),
-                                getString(R.string.sys_voice_downloaded_toast, firstReady.displayName),
+                                getString(R.string.sys_voice_downloaded_toast, toToast.first().displayName),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -605,27 +620,45 @@ class VoiceFragment : Fragment() {
     }
 
     private fun renderSystemVoiceOptions(lang: Language, options: List<SystemVoiceOption>) {
-        if (!isAdded) return
+        if (!isAdded || view == null) return
         val ctx = requireContext()
-        if (options.size <= 1) {
+        val distinctOptions = options.distinctBy { it.name }
+        if (distinctOptions.size <= 1) {
             renderedVoiceKey = null
             llVoicePersonaSection.visibility = View.GONE
+            DebugLogger.logSystemTts(
+                event = "VOICE_OPTIONS",
+                enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+                lang = lang.code,
+                detail = "count=${distinctOptions.size} hidden=true reconciled=false"
+            )
             return
         }
-        val visibleOptions = options.take(6)
         val savedName = prefs.getSystemTtsVoiceName(lang.code)
-        val selectedName = options.firstOrNull { it.name == savedName }?.name ?: options.first().name
-        val newKey = "${lang.code}|$selectedName|${visibleOptions.joinToString(",") { it.name }}"
+        val matchedSaved = distinctOptions.firstOrNull { it.name == savedName }
+        val selectedName = matchedSaved?.name ?: distinctOptions.first().name
+        val reconciled = savedName != null && matchedSaved == null
+        if (reconciled) {
+            prefs.setSystemTtsVoiceName(lang.code, selectedName)
+        }
+        val newKey = "${lang.code}|$selectedName|${distinctOptions.joinToString(",") { it.name }}"
         if (renderedVoiceKey == newKey && llVoicePersonaSection.visibility == View.VISIBLE) {
             return
         }
         renderedVoiceKey = newKey
         llVoicePersonaSection.visibility = View.VISIBLE
+        tvVoicePersonaTitle.text = getString(R.string.voice_persona_title_count, distinctOptions.size)
+        DebugLogger.logSystemTts(
+            event = "VOICE_OPTIONS",
+            enginePkg = announcer.getSystemTtsEnginePackage() ?: "UNKNOWN",
+            lang = lang.code,
+            detail = "count=${distinctOptions.size} hidden=false reconciled=$reconciled"
+        )
         chipGroupPersona.setOnCheckedStateChangeListener(null)
         chipGroupPersona.removeAllViews()
 
         var checkedChipId = View.NO_ID
-        visibleOptions.forEachIndexed { idx, opt ->
+        distinctOptions.forEachIndexed { idx, opt ->
             val chip = createPillChip(
                 ctx = ctx,
                 label = getString(R.string.sys_voice_speaker_label, idx + 1),
@@ -640,7 +673,7 @@ class VoiceFragment : Fragment() {
             val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
             val voiceName = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
             prefs.setSystemTtsVoiceName(lang.code, voiceName)
-            renderedVoiceKey = "${lang.code}|$voiceName|${visibleOptions.joinToString(",") { it.name }}"
+            renderedVoiceKey = "${lang.code}|$voiceName|${distinctOptions.joinToString(",") { it.name }}"
             if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
                 wavePreview.setIdle()
                 showInCallPreviewToast()
@@ -891,6 +924,12 @@ class VoiceFragment : Fragment() {
         switchDuringCalls.isChecked = prefs.isSpeakDuringCallsEnabled()
         switchDuringCalls.setOnCheckedChangeListener { _, isChecked ->
             prefs.setSpeakDuringCallsEnabled(isChecked)
+        }
+
+        val switchVolumeBoost = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchVolumeBoost)
+        switchVolumeBoost.isChecked = prefs.isVolumeBoostEnabled()
+        switchVolumeBoost.setOnCheckedChangeListener { _, isChecked ->
+            prefs.setVolumeBoostEnabled(isChecked)
         }
     }
 

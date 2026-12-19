@@ -42,6 +42,13 @@ class SystemTtsSupportTest {
         assertEquals(TtsVoiceAvailability.MISSING_DATA, result[Language.BENGALI])
         assertEquals(TtsVoiceAvailability.NOT_SUPPORTED, result[Language.KANNADA])
         assertEquals(TtsVoiceAvailability.NOT_SUPPORTED, result[Language.TELUGU])
+
+        val failResult = SystemTtsSupport.parseCheckTtsDataResult(
+            resultCode = TextToSpeech.Engine.CHECK_VOICE_DATA_FAIL,
+            availableVoices = null,
+            unavailableVoices = null
+        )
+        assertTrue(failResult.values.all { it == TtsVoiceAvailability.MISSING_DATA })
     }
 
     @Test

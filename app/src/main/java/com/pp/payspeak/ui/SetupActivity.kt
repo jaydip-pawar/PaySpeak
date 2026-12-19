@@ -424,7 +424,7 @@ class SetupActivity : AppCompatActivity() {
                 context = this,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
                 onOpenSettings = {
-                    if (OemAutoStartHelper.launchAutoStartSafely(this)) {
+                    if (OemAutoStartHelper.launchAutoStartSafely(this) == com.pp.payspeak.utils.OemLaunchResult.OPENED_OEM) {
                         pendingOemAck = true
                     }
                 }

@@ -35,6 +35,7 @@ private const val SPEAK_TIMEOUT_MS = 22_000L
 private const val SYNTH_FILE_TIMEOUT_MS = 6_000L
 private const val ENH_CHUNK_BYTES = 4096
 private const val TEMP_TTL_MS = 5 * 60_000L
+private const val BROKEN_VOICE_TTL_MS = 5 * 60_000L
 
 enum class SingleLangDownloadTrigger {
     TRIGGERED,
@@ -95,8 +96,8 @@ class SystemTtsVoiceEngine(
     private val inFlightSuccess = ConcurrentHashMap<String, Boolean>()
     private val inFlightFirstStartMs = ConcurrentHashMap<String, Long>()
     private val lastCheckDataResults = ConcurrentHashMap<Language, TtsVoiceAvailability>()
-    private val brokenVoiceNames = ConcurrentHashMap.newKeySet<String>()
-    private val brokenLocaleTags = ConcurrentHashMap.newKeySet<String>()
+    private val brokenVoiceExpiryMs = ConcurrentHashMap<String, Long>()
+    private val brokenLocaleExpiryMs = ConcurrentHashMap<String, Long>()
 
     private val _availabilityFlow = MutableStateFlow(
         Language.entries.associateWith { TtsVoiceAvailability.UNKNOWN }
@@ -131,14 +132,13 @@ class SystemTtsVoiceEngine(
         override fun onError(utteranceId: String?, errorCode: Int) {
             if (utteranceId == null) return
             inFlightSuccess[utteranceId] = false
-            if (!utteranceId.startsWith("payspeak_dl_probe_")) {
-                DebugLogger.logSystemTts(
-                    event = "UTTERANCE_ERROR",
-                    enginePkg = activeEnginePkg ?: "UNKNOWN",
-                    lang = lastLangCode ?: "unknown",
-                    detail = "code=$errorCode"
-                )
-            }
+            val event = if (utteranceId.startsWith("payspeak_dl_probe_")) "PROBE_ERROR" else "UTTERANCE_ERROR"
+            DebugLogger.logSystemTts(
+                event = event,
+                enginePkg = activeEnginePkg ?: "UNKNOWN",
+                lang = lastLangCode ?: "unknown",
+                detail = "code=$errorCode"
+            )
             inFlightLatches.remove(utteranceId)?.countDown()
         }
 
@@ -163,8 +163,8 @@ class SystemTtsVoiceEngine(
         unavailableVoices: List<String>?
     ) {
         // Clear quarantined voices/locales after user checks or downloads fresh voice data
-        brokenVoiceNames.clear()
-        brokenLocaleTags.clear()
+        brokenVoiceExpiryMs.clear()
+        brokenLocaleExpiryMs.clear()
         val parsed = SystemTtsSupport.parseCheckTtsDataResult(
             resultCode = resultCode,
             availableVoices = availableVoices,
@@ -191,7 +191,10 @@ class SystemTtsVoiceEngine(
     }
 
     /** Ensures TTS is bound off the main thread and refreshes availability across all 7 languages. */
-    fun warmUpBlocking(): Boolean {
+    fun warmUpBlocking(): Boolean = refreshAvailabilityBlocking()
+
+    /** Binds TTS if needed and refreshes voice availability across all 7 languages. */
+    fun refreshAvailabilityBlocking(): Boolean {
         if (released) return false
         val tts = ensureInitializedBlocking() ?: return false
         refreshAvailabilitySnapshotLocked(tts)
@@ -216,7 +219,8 @@ class SystemTtsVoiceEngine(
         val matching = allVoices.filter {
             SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
         }
-        if (matching.any { it.isInstalledOffline() }) {
+        if (matching.any { it.isInstalledOffline(tts) }) {
+            brokenVoiceExpiryMs.keys.removeIf { name -> matching.any { it.name == name } }
             refreshAvailabilitySnapshotLocked(tts)
             return SingleLangDownloadTrigger.ALREADY_INSTALLED
         }
@@ -232,10 +236,12 @@ class SystemTtsVoiceEngine(
         val probeFile = File(ttsCacheDir, "dl_probe_${lang.code}_${System.nanoTime()}.wav")
         val probeKey = "payspeak_dl_probe_${lang.code}_${System.nanoTime()}"
         val probeLatch = CountDownLatch(1)
-        val triggerResult = synchronized(ttsControlLock) {
-            if (currentSpeakingId.get() > 0L) {
-                return@synchronized SingleLangDownloadTrigger.BUSY
-            }
+        // Reserve idle slot atomically (-1L) without holding ttsControlLock across setVoice/setLanguage IPC.
+        if (!currentSpeakingId.compareAndSet(0L, -1L)) {
+            runCatching { probeFile.delete() }
+            return SingleLangDownloadTrigger.BUSY
+        }
+        val triggerResult = try {
             // Invalidate cached active voice so the next real announcement re-applies its own installed voice.
             lastVoiceName = null
             lastLangCode = null
@@ -244,14 +250,21 @@ class SystemTtsVoiceEngine(
             } else {
                 runCatching { tts.setLanguage(targetLocale) }.getOrDefault(TextToSpeech.ERROR)
             }
-            inFlightLatches[probeKey] = probeLatch
-            inFlightSuccess[probeKey] = false
-            val synthRc = runCatching {
-                tts.synthesizeToFile(" ", Bundle(), probeFile, probeKey)
-            }.getOrDefault(TextToSpeech.ERROR)
-            if (synthRc != TextToSpeech.SUCCESS) {
-                inFlightLatches.remove(probeKey)
-                inFlightSuccess.remove(probeKey)
+            val synthRc = synchronized(ttsControlLock) {
+                if (released || currentSpeakingId.get() != -1L) {
+                    TextToSpeech.STOPPED
+                } else {
+                    inFlightLatches[probeKey] = probeLatch
+                    inFlightSuccess[probeKey] = false
+                    runCatching {
+                        tts.synthesizeToFile(" ", Bundle(), probeFile, probeKey)
+                    }.getOrDefault(TextToSpeech.ERROR).also { rc ->
+                        if (rc != TextToSpeech.SUCCESS) {
+                            inFlightLatches.remove(probeKey)
+                            inFlightSuccess.remove(probeKey)
+                        }
+                    }
+                }
             }
             DebugLogger.logSystemTts(
                 event = "SINGLE_DL_TRIGGER",
@@ -259,18 +272,26 @@ class SystemTtsVoiceEngine(
                 lang = lang.code,
                 detail = "stub=${targetStub != null} setRc=$selectRc synthRc=$synthRc"
             )
-            if (selectRc == TextToSpeech.ERROR && synthRc != TextToSpeech.SUCCESS) {
-                SingleLangDownloadTrigger.UNSUPPORTED
-            } else {
-                SingleLangDownloadTrigger.TRIGGERED
+            when {
+                synthRc == TextToSpeech.STOPPED -> SingleLangDownloadTrigger.BUSY
+                selectRc == TextToSpeech.ERROR && synthRc != TextToSpeech.SUCCESS -> SingleLangDownloadTrigger.UNSUPPORTED
+                else -> SingleLangDownloadTrigger.TRIGGERED
             }
+        } finally {
+            currentSpeakingId.compareAndSet(-1L, 0L)
         }
         if (triggerResult == SingleLangDownloadTrigger.TRIGGERED) {
-            runCatching { probeLatch.await(1_500L, TimeUnit.MILLISECONDS) }
+            val awaited = runCatching { probeLatch.await(1_500L, TimeUnit.MILLISECONDS) }.getOrDefault(false)
+            val probeOk = inFlightSuccess.remove(probeKey) == true
             inFlightLatches.remove(probeKey)
-            inFlightSuccess.remove(probeKey)
             inFlightFirstStartMs.remove(probeKey)
             runCatching { probeFile.delete() }
+            DebugLogger.logSystemTts(
+                event = "SINGLE_DL_PROBE_DONE",
+                enginePkg = activeEnginePkg ?: "UNKNOWN",
+                lang = lang.code,
+                detail = "awaited=$awaited ok=$probeOk"
+            )
             refreshAvailabilitySnapshotLocked(tts)
         } else {
             runCatching { probeFile.delete() }
@@ -379,6 +400,17 @@ class SystemTtsVoiceEngine(
                 if (rc == TextToSpeech.SUCCESS) {
                     lastVoiceName = effectiveVoice.name
                     lastLangCode = effectiveLang.code
+                } else {
+                    val fallbackLocale = resolveBestLocale(tts, effectiveLang)
+                    runCatching { tts.setLanguage(fallbackLocale) }
+                    lastVoiceName = null
+                    lastLangCode = effectiveLang.code
+                    DebugLogger.logSystemTts(
+                        event = "SET_VOICE_FALLBACK",
+                        enginePkg = activeEnginePkg ?: "UNKNOWN",
+                        lang = effectiveLang.code,
+                        detail = "rc=$rc fallbackLocale=${fallbackLocale.toLanguageTag()}"
+                    )
                 }
             }
         } else {
@@ -417,18 +449,30 @@ class SystemTtsVoiceEngine(
                 tracePipelineStartElapsedMs = tracePipelineStartElapsedMs
             )
             // If a Google/OEM voice pack fails init mid-session (e.g. -4 ERROR_SERVICE on a broken
-            // regional superpack such as en-in-x-multi), quarantine the failing voice locale and
-            // retry ONLY with a backup voice of the SAME language (never send Indic text to English!).
+            // regional superpack such as en-in), quarantine BOTH the failing voice name and regional
+            // locale tag for 5 minutes (TTL, never permanent!) and retry with a SAME-language backup
+            // locale (e.g., en-gb / en-us — never send Indic text to English!).
             if (enhancedOk == null && utteranceId > stopCutoffId.get() && !released) {
-                if (!usedVoiceName.isNullOrBlank()) brokenVoiceNames.add(usedVoiceName)
-                if (!usedLocaleTag.isNullOrBlank()) brokenLocaleTags.add(usedLocaleTag)
-                val backupVoice = selectBestVoice(tts, effectiveLang, null, excludeLocaleTag = usedLocaleTag)
-                    ?.takeIf { candidate ->
-                        SystemTtsSupport.isSameLanguageBackup(
-                            effectiveLang = effectiveLang,
-                            candidateLocaleTag = candidate.locale?.toLanguageTag()
-                        )
-                    }
+                val backupVoiceBeforeFail = lastVoiceName
+                val expiresAt = SystemClock.elapsedRealtime() + BROKEN_VOICE_TTL_MS
+                if (!usedVoiceName.isNullOrBlank()) {
+                    brokenVoiceExpiryMs[usedVoiceName] = expiresAt
+                }
+                if (!usedLocaleTag.isNullOrBlank()) {
+                    brokenLocaleExpiryMs[usedLocaleTag] = expiresAt
+                }
+                val backupVoice = selectBestVoice(
+                    tts,
+                    effectiveLang,
+                    null,
+                    excludeVoiceName = usedVoiceName,
+                    excludeLocaleTag = usedLocaleTag
+                )?.takeIf { candidate ->
+                    SystemTtsSupport.isSameLanguageBackup(
+                        effectiveLang = effectiveLang,
+                        candidateLocaleTag = candidate.locale?.toLanguageTag()
+                    )
+                }
                 if (backupVoice != null && backupVoice.name != usedVoiceName) {
                     val rc = runCatching { tts.setVoice(backupVoice) }.getOrDefault(TextToSpeech.ERROR)
                     if (rc == TextToSpeech.SUCCESS) {
@@ -462,6 +506,25 @@ class SystemTtsVoiceEngine(
                             traceFocusVolMs = traceFocusVolMs,
                             tracePipelineStartElapsedMs = tracePipelineStartElapsedMs
                         )
+                        if (enhancedOk == null) {
+                            val backupExpiresAt = SystemClock.elapsedRealtime() + BROKEN_VOICE_TTL_MS
+                            brokenVoiceExpiryMs[backupVoice.name] = backupExpiresAt
+                            backupVoice.locale?.toLanguageTag()?.lowercase(Locale.ROOT)?.let { tag ->
+                                brokenLocaleExpiryMs[tag] = backupExpiresAt
+                            }
+                        }
+                    }
+                }
+                if (enhancedOk == null && (usedVoiceName != null || backupVoiceBeforeFail != null)) {
+                    val resetVoice = selectBestVoice(tts, effectiveLang, null, excludeVoiceName = usedVoiceName, excludeLocaleTag = usedLocaleTag)
+                    if (resetVoice != null && runCatching { tts.setVoice(resetVoice) }.getOrDefault(TextToSpeech.ERROR) == TextToSpeech.SUCCESS) {
+                        lastVoiceName = resetVoice.name
+                        lastLangCode = resetVoice.locale?.language ?: effectiveLang.code
+                    } else {
+                        val resetLocale = resolveBestLocale(tts, effectiveLang)
+                        runCatching { tts.setLanguage(resetLocale) }
+                        lastVoiceName = null
+                        lastLangCode = effectiveLang.code
                     }
                 }
             }
@@ -1029,13 +1092,20 @@ class SystemTtsVoiceEngine(
                     state == TtsVoiceAvailability.INSTALLED_OFFLINE ||
                         state == TtsVoiceAvailability.AVAILABLE_NETWORK_ONLY
                 }
+                val resolvedEnginePkg = pkg ?: defaultPkg
+                DebugLogger.logSystemTts(
+                    event = "ENGINE_PROBE",
+                    enginePkg = resolvedEnginePkg ?: "DEFAULT",
+                    lang = "all",
+                    detail = "hasPaySpeakLang=$hasAnyPaySpeakLang"
+                )
                 if (hasAnyPaySpeakLang) {
                     firstUsable?.first?.let { old -> runCatching { old.shutdown() } }
-                    activateBoundEngine(bound, pkg ?: bound.defaultEngine)
+                    activateBoundEngine(bound, resolvedEnginePkg)
                     return bound
                 }
                 if (firstUsable == null) {
-                    firstUsable = bound to (pkg ?: bound.defaultEngine)
+                    firstUsable = bound to resolvedEnginePkg
                 } else {
                     runCatching { bound.shutdown() }
                 }
@@ -1149,9 +1219,17 @@ class SystemTtsVoiceEngine(
             )?.takeIf { it.isNotBlank() }
         }.getOrNull()
 
-    private fun Voice.isInstalledOffline(): Boolean =
-        !isNetworkConnectionRequired &&
-            features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true
+    private fun Voice.isInstalledOffline(tts: TextToSpeech? = null): Boolean {
+        if (isNetworkConnectionRequired) return false
+        val feats = features
+        if (feats != null) {
+            return !feats.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }
+        val loc = locale ?: return false
+        return tts != null &&
+            runCatching { tts.isLanguageAvailable(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED) >=
+                TextToSpeech.LANG_AVAILABLE
+    }
 
     private fun Voice.isNotInstalledOfflineStub(): Boolean =
         !isNetworkConnectionRequired &&
@@ -1172,7 +1250,7 @@ class SystemTtsVoiceEngine(
             allVoices
                 .filter { v ->
                     val localeTag = v.locale?.toLanguageTag().orEmpty()
-                    SystemTtsSupport.matchesLanguageTag(localeTag, lang) && v.isInstalledOffline()
+                    SystemTtsSupport.matchesLanguageTag(localeTag, lang) && v.isInstalledOffline(tts)
                 }
                 .sortedWith(
                     compareByDescending<Voice> {
@@ -1190,11 +1268,12 @@ class SystemTtsVoiceEngine(
                 }
                 .distinctBy { it.name }
         }
+        val netCount = allVoices.count { it.isNetworkConnectionRequired }
         val summary = Language.entries.joinToString(",") { lang ->
             val matching = allVoices.filter {
                 SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
             }
-            val inst = matching.count { it.isInstalledOffline() }
+            val inst = matching.count { it.isInstalledOffline(tts) }
             val stubs = matching.count { it.isNotInstalledOfflineStub() }
             "${lang.code}=$inst/$stubs"
         }
@@ -1202,7 +1281,7 @@ class SystemTtsVoiceEngine(
             event = "AVAIL_SNAPSHOT",
             enginePkg = activeEnginePkg ?: "UNKNOWN",
             lang = "all",
-            detail = "ready=${snapshot.values.count { it == TtsVoiceAvailability.INSTALLED_OFFLINE }} $summary"
+            detail = "total=${allVoices.size} net=$netCount ready=${snapshot.values.count { it == TtsVoiceAvailability.INSTALLED_OFFLINE }} $summary"
         )
         _voicesByLangFlow.value = voicesMap
         _availabilityFlow.value = snapshot
@@ -1223,7 +1302,7 @@ class SystemTtsVoiceEngine(
         val matchingVoices = voices.filter {
             SystemTtsSupport.matchesLanguageTag(it.locale?.toLanguageTag(), lang)
         }
-        val hasOffline = matchingVoices.any { it.isInstalledOffline() }
+        val hasOffline = matchingVoices.any { it.isInstalledOffline(tts) }
         val hasOnlyNotInstalled = !hasOffline && matchingVoices.any { it.isNotInstalledOfflineStub() }
         val hasNetwork = matchingVoices.any { it.isNetworkConnectionRequired }
         val liveCode = runCatching { tts.isLanguageAvailable(resolveBestLocale(tts, lang, voices)) }
@@ -1252,36 +1331,50 @@ class SystemTtsVoiceEngine(
         val voices = cachedVoices ?: runCatching { tts.voices }.getOrNull().orEmpty()
         val tags = voices.mapNotNull { it.locale?.toLanguageTag() }
         val bestTag = SystemTtsSupport.selectPreferredLocaleTag(tags, lang)
-        return if (!bestTag.isNullOrBlank()) {
+        val primary = if (!bestTag.isNullOrBlank()) {
             Locale.forLanguageTag(bestTag)
         } else {
             SystemTtsSupport.preferredLocale(lang)
         }
+        val primaryCode = runCatching { tts.isLanguageAvailable(primary) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        if (primaryCode != TextToSpeech.LANG_NOT_SUPPORTED) {
+            return primary
+        }
+        // Fallback to bare ISO-639-1 Locale for Samsung SMT / older OEM engines rejecting xx-IN tags.
+        val bare = Locale.forLanguageTag(lang.code)
+        val bareCode = runCatching { tts.isLanguageAvailable(bare) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        return if (bareCode != TextToSpeech.LANG_NOT_SUPPORTED) bare else primary
     }
 
     private fun selectBestVoice(
         tts: TextToSpeech,
         lang: Language,
         preferredVoiceName: String?,
+        excludeVoiceName: String? = null,
         excludeLocaleTag: String? = null
     ): Voice? {
+        val nowMs = SystemClock.elapsedRealtime()
+        brokenVoiceExpiryMs.entries.removeIf { it.value <= nowMs }
+        brokenLocaleExpiryMs.entries.removeIf { it.value <= nowMs }
         val voices = runCatching { tts.voices }.getOrNull().orEmpty()
         val matching = voices.filter {
             val tag = it.locale?.toLanguageTag()?.lowercase(Locale.ROOT).orEmpty()
             SystemTtsSupport.matchesLanguageTag(tag, lang) &&
-                it.name !in brokenVoiceNames &&
-                tag !in brokenLocaleTags &&
+                !it.isNotInstalledOfflineStub() &&
+                !brokenVoiceExpiryMs.containsKey(it.name) &&
+                !brokenLocaleExpiryMs.containsKey(tag) &&
+                (excludeVoiceName == null || it.name != excludeVoiceName) &&
                 (excludeLocaleTag == null || tag != excludeLocaleTag.lowercase(Locale.ROOT))
         }
         if (matching.isEmpty()) return null
         if (!preferredVoiceName.isNullOrBlank()) {
-            matching.firstOrNull { it.name == preferredVoiceName && it.isInstalledOffline() }
+            matching.firstOrNull { it.name == preferredVoiceName && it.isInstalledOffline(tts) }
                 ?.let { return it }
         }
         // Prefer genuinely installed local offline Indian-accent voice (instant, zero network lag)
         return matching
             .sortedWith(
-                compareByDescending<Voice> { it.isInstalledOffline() }
+                compareByDescending<Voice> { it.isInstalledOffline(tts) }
                     .thenByDescending { !it.isNetworkConnectionRequired }
                     .thenByDescending { it.locale?.country.equals("IN", ignoreCase = true) }
                     .thenByDescending { it.quality }

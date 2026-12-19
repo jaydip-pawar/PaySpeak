@@ -71,7 +71,8 @@ object VolumeBoostPolicy {
         maxVolume: Int,
         configuredFraction: Float,
         isHeadsetOrPersonalAudio: Boolean,
-        isStreamMuted: Boolean
+        isStreamMuted: Boolean,
+        dspBoostEnabled: Boolean = true
     ): VolumeBoostPlan {
         val safeMax = maxVolume.coerceAtLeast(1)
         val safeActual = actualVolume.coerceIn(0, safeMax)
@@ -98,7 +99,9 @@ object VolumeBoostPolicy {
             (configuredFraction.coerceIn(0.0f, 1.0f) / actualFraction).coerceIn(0.15f, 1.0f)
         }
         val enhancerGainMb = when {
-            isStreamMuted -> 1_500
+            !dspBoostEnabled -> 0
+            // DSP LoudnessEnhancer cannot unmute an OS-muted stream; avoid wasting synthesizeToFile latency.
+            isStreamMuted -> 0
             safeActual < desiredTarget -> {
                 val deficitFraction = (desiredTarget - safeActual).toFloat() / safeMax.toFloat()
                 (600 + (deficitFraction * 1_100f).roundToInt()).coerceIn(600, 1_500)
@@ -262,6 +265,7 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     @Volatile private var speakInDnd: Boolean = false
     @Volatile private var speakDuringCalls: Boolean = false
+    @Volatile private var volumeBoostEnabled: Boolean = true
     private val neuralVoiceEngine: OnnxNeuralVoiceEngine by lazy {
         OnnxNeuralVoiceEngine(context.applicationContext)
     }
@@ -439,6 +443,13 @@ class SpeechEngine(private val context: Context) {
             !isReleased && systemTtsEngine.isInitialized()
         } else {
             !isReleased && neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
+        }
+
+    fun refreshSystemTtsAvailabilityBlocking(): Boolean =
+        if (FeatureFlags.USE_SYSTEM_TTS && !isReleased) {
+            systemTtsEngine.refreshAvailabilityBlocking()
+        } else {
+            false
         }
 
     fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
@@ -997,7 +1008,8 @@ class SpeechEngine(private val context: Context) {
                 maxVolume = max,
                 configuredFraction = volume,
                 isHeadsetOrPersonalAudio = false,
-                isStreamMuted = muted
+                isStreamMuted = muted,
+                dspBoostEnabled = volumeBoostEnabled
             )
             DebugLogger.logVoiceVolume(
                 event = "BOOST",
@@ -1014,16 +1026,18 @@ class SpeechEngine(private val context: Context) {
             VolumeBoostPlan(
                 targetIndex = 0,
                 shouldCallSetStreamVolume = false,
-                playbackGain = 1.0f,
-                enhancerGainMb = 600
+                playbackGain = volume.coerceIn(0.15f, 1.0f),
+                enhancerGainMb = 0
             )
         }
     }
 
     private fun restoreVolumeLocked() {
+        var skippedForHeadset = false
         try {
             if (previousVolumeByStream.isEmpty()) return
             if (isPersonalAudioConnected(audioManager)) {
+                skippedForHeadset = true
                 return
             }
             for ((stream, pair) in previousVolumeByStream.entries) {
@@ -1046,8 +1060,11 @@ class SpeechEngine(private val context: Context) {
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error restoring volume", e)
         } finally {
-            previousVolumeByStream.clear()
-            prefs.clearPendingVolumeRestore()
+            // Do not wipe saved restore state when headset was plugged mid-speech; restore safely later.
+            if (!skippedForHeadset) {
+                previousVolumeByStream.clear()
+                prefs.clearPendingVolumeRestore()
+            }
         }
     }
 
@@ -1156,4 +1173,5 @@ class SpeechEngine(private val context: Context) {
     fun setVoiceSoundStyle(style: VoiceSoundStyle) { activeSoundStyle = style }
     fun setSpeakInDndEnabled(enabled: Boolean) { speakInDnd = enabled }
     fun setSpeakDuringCallsEnabled(enabled: Boolean) { speakDuringCalls = enabled }
+    fun setVolumeBoostEnabled(enabled: Boolean) { volumeBoostEnabled = enabled }
 }
