@@ -17,6 +17,7 @@ import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.AcousticWaveView
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -50,15 +51,17 @@ class OnboardingReadyFragment : Fragment() {
         val btnPlay = view.findViewById<MaterialButton>(R.id.btnReadyPlayTest)
         btnPlay.applySpringPress(scaleDown = 0.92f)
 
-        val pack = ModelCatalog.voicePackForLanguage(lang.code)
-        if (pack != null && lang != Language.ENGLISH) {
-            viewLifecycleOwner.lifecycleScope.launch {
-                dm.stateFlowFor(pack.id).collectLatest { st ->
-                    if (!isAdded) return@collectLatest
-                    tvQuote.text = when (st) {
-                        is ModelInstallState.Downloading, is ModelInstallState.Verifying ->
-                            getString(R.string.voice_downloading_inline, lang.displayName)
-                        else -> "“$sampleText”"
+        if (!FeatureFlags.USE_SYSTEM_TTS) {
+            val pack = ModelCatalog.voicePackForLanguage(lang.code)
+            if (pack != null && lang != Language.ENGLISH) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    dm.stateFlowFor(pack.id).collectLatest { st ->
+                        if (!isAdded) return@collectLatest
+                        tvQuote.text = when (st) {
+                            is ModelInstallState.Downloading, is ModelInstallState.Verifying ->
+                                getString(R.string.voice_downloading_inline, lang.displayName)
+                            else -> "“$sampleText”"
+                        }
                     }
                 }
             }

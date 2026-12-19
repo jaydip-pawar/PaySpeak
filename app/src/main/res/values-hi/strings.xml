@@ -660,4 +660,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_pro_active_fallback_sub">बिना विज्ञापन · Google Play से स्वतः रिन्यू</string>
     <string name="pro_short_min_sec_fmt">%1$d मि %2$d से</string>
     <string name="pro_short_sec_fmt">%1$d से</string>
+    <string name="sys_voice_sheet_subtitle">देखें कौन सी फ़ोन आवाज़ें तैयार हैं या नई भाषा डाउनलोड करें</string>
+    <string name="sys_voice_ready">इस फ़ोन पर तैयार</string>
+    <string name="sys_voice_online_only">डाउनलोड होने तक इंटरनेट ज़रूरी</string>
+    <string name="sys_voice_missing">अभी डाउनलोड नहीं हुई — इंस्टॉल करने के लिए टैप करें</string>
+    <string name="sys_voice_unavailable">आपकी मौजूदा फ़ोन आवाज़ में उपलब्ध नहीं</string>
+    <string name="sys_voice_engine_missing">फ़ोन आवाज़ सेट नहीं है — इंस्टॉल करने के लिए टैप करें</string>
+    <string name="sys_voice_checking">आवाज़ की उपलब्धता जांची जा रही है…</string>
+    <string name="sys_voice_speaker_label">आवाज़ %1$d</string>
+    <string name="sys_voice_install_error_friendly">अभी आवाज़ डाउनलोड नहीं खुल पाया। कृपया फ़ोन की आवाज़ सेटिंग्स खोलें।</string>
+    <string name="sys_voice_using_english_fallback">%1$s आवाज़ डाउनलोड होने तक अंग्रेज़ी का उपयोग हो रहा है</string>
 </resources>

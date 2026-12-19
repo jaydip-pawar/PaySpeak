@@ -67,11 +67,11 @@ class MultiCurrencyAndCreditCardTest {
     fun `LanguageManager speaks multi-currency credit and debit phrases cleanly across all 7 languages`() {
         val mgr = LanguageManager()
         mgr.setLanguage(Language.ENGLISH)
-        assertEquals("You have received 25 dollars", mgr.formatAnnouncement(2_500L, "", "USD"))
-        assertEquals("25 dollars and 50 cents debited", mgr.formatDebitAnnouncement(2_550L, "", "USD"))
-        assertEquals("You have received 1 euro and 1 cent", mgr.formatAnnouncement(101L, "", "EUR"))
-        assertEquals("15 pounds and 50 pence debited", mgr.formatDebitAnnouncement(1_550L, "", "GBP"))
-        assertEquals("5000 yen debited", mgr.formatDebitAnnouncement(500_000L, "", "JPY"))
+        assertEquals("25 dollars credited to your account", mgr.formatAnnouncement(2_500L, "", "USD"))
+        assertEquals("25 dollars and 50 cents debited from your account", mgr.formatDebitAnnouncement(2_550L, "", "USD"))
+        assertEquals("1 euro and 1 cent credited to your account", mgr.formatAnnouncement(101L, "", "EUR"))
+        assertEquals("15 pounds and 50 pence debited from your account", mgr.formatDebitAnnouncement(1_550L, "", "GBP"))
+        assertEquals("5000 yen debited from your account", mgr.formatDebitAnnouncement(500_000L, "", "JPY"))
 
         for (lang in Language.entries) {
             mgr.setLanguage(lang)

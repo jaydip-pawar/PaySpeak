@@ -62,50 +62,52 @@ class ModelSyncWorker(
             DebugLogger.logServiceStart("ModelSyncWorker:UPDATED_${manager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)}")
         }
 
-        // 4. Ensure user's active voice pack (including non-bundled Pro packs) is installed & up-to-date
-        val preferredLang = prefs.getLanguage()
-        val activePack = ModelCatalog.resolveVoicePack(
-            languageCode = preferredLang.code,
-            preferredPackId = prefs.getVoicePackId(preferredLang.code),
-            isProUser = isPro
-        )
+        // 4–5. Neural voice pack OTA downloads are paused when System TTS is active
         var anyVoiceUpdated = false
         var activeVoiceReady = true
-        if (activePack != null && activePack.bundledAssetDir == null) {
-            val packChanged = manager.syncOtaModel(
-                artifactId = activePack.id,
-                skipManifestRefresh = true
+        if (!FeatureFlags.USE_SYSTEM_TTS) {
+            val preferredLang = prefs.getLanguage()
+            val activePack = ModelCatalog.resolveVoicePack(
+                languageCode = preferredLang.code,
+                preferredPackId = prefs.getVoicePackId(preferredLang.code),
+                isProUser = isPro
             )
-            if (packChanged) {
-                anyVoiceUpdated = true
-                DebugLogger.logServiceStart("ModelSyncWorker:VOICE_SYNCED_${activePack.id}")
+            if (activePack != null && activePack.bundledAssetDir == null) {
+                val packChanged = manager.syncOtaModel(
+                    artifactId = activePack.id,
+                    skipManifestRefresh = true
+                )
+                if (packChanged) {
+                    anyVoiceUpdated = true
+                    DebugLogger.logServiceStart("ModelSyncWorker:VOICE_SYNCED_${activePack.id}")
+                }
+                activeVoiceReady = manager.isInstalled(activePack.id)
             }
-            activeVoiceReady = manager.isInstalled(activePack.id)
-        }
 
-        // 5. Silently upgrade ANY other previously-downloaded OTA voice pack if remote manifest
-        //    has a newer version or hotfix SHA-256 (even without an APK update!).
-        for (pack in ModelCatalog.allVoicePacks()) {
-            if (pack.bundledAssetDir != null || pack.id == activePack?.id) continue
-            val installedVer = manager.getInstalledVersion(pack.id) ?: continue
-            val installedSha = manager.getInstalledSha256(pack.id)
-            val remote = manager.getRemoteManifestEntry(pack.id)
-            val targetVer = remote?.version?.takeIf { it.isNotBlank() } ?: pack.version
-            val targetSha = remote?.sha256?.takeIf { it.isNotBlank() } ?: pack.sha256
-            val minAppCode = remote?.minAppVersionCode ?: 1
+            // Silently upgrade ANY other previously-downloaded OTA voice pack if remote manifest
+            // has a newer version or hotfix SHA-256 (even without an APK update!).
+            for (pack in ModelCatalog.allVoicePacks()) {
+                if (pack.bundledAssetDir != null || pack.id == activePack?.id) continue
+                val installedVer = manager.getInstalledVersion(pack.id) ?: continue
+                val installedSha = manager.getInstalledSha256(pack.id)
+                val remote = manager.getRemoteManifestEntry(pack.id)
+                val targetVer = remote?.version?.takeIf { it.isNotBlank() } ?: pack.version
+                val targetSha = remote?.sha256?.takeIf { it.isNotBlank() } ?: pack.sha256
+                val minAppCode = remote?.minAppVersionCode ?: 1
 
-            val needsUpgrade = ModelSyncPolicy.needsUpgrade(
-                isInstalled = true,
-                installedVersion = installedVer,
-                installedSha256 = installedSha,
-                targetVersion = targetVer,
-                targetSha256 = targetSha,
-                minAppVersionCode = minAppCode,
-                currentAppVersionCode = BuildConfig.VERSION_CODE
-            )
-            if (needsUpgrade && manager.syncOtaModel(pack.id, skipManifestRefresh = true)) {
-                anyVoiceUpdated = true
-                DebugLogger.logServiceStart("ModelSyncWorker:VOICE_UPGRADED_${pack.id}_$targetVer")
+                val needsUpgrade = ModelSyncPolicy.needsUpgrade(
+                    isInstalled = true,
+                    installedVersion = installedVer,
+                    installedSha256 = installedSha,
+                    targetVersion = targetVer,
+                    targetSha256 = targetSha,
+                    minAppVersionCode = minAppCode,
+                    currentAppVersionCode = BuildConfig.VERSION_CODE
+                )
+                if (needsUpgrade && manager.syncOtaModel(pack.id, skipManifestRefresh = true)) {
+                    anyVoiceUpdated = true
+                    DebugLogger.logServiceStart("ModelSyncWorker:VOICE_UPGRADED_${pack.id}_$targetVer")
+                }
             }
         }
 

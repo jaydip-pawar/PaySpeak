@@ -8,50 +8,53 @@ import org.junit.Test
 class LanguageManagerTest {
 
     @Test
-    fun `formats English credit and debit announcements cleanly without blank app or sender names`() {
+    fun `formats English constant credit and debit account announcements cleanly`() {
         val mgr = LanguageManager()
         mgr.setLanguage(Language.ENGLISH)
 
         assertEquals(
-            "You have received 500 rupees on PhonePe",
+            "500 rupees credited to your account",
             mgr.formatAnnouncement(50000L, "PhonePe")
         )
         assertEquals(
-            "You have received 1 rupee and 50 paise on Google Pay",
+            "1 rupee and 50 paise credited to your account",
             mgr.formatAnnouncement(150L, "Google Pay")
         )
         assertEquals(
-            "You have received 50 paise",
+            "50 paise credited to your account",
             mgr.formatAnnouncement(50L, "")
         )
         assertEquals(
-            "You have received 250 rupees",
+            "250 rupees credited to your account",
             mgr.formatSmsAnnouncement(25000L)
         )
         assertEquals(
-            "500 rupees debited on PhonePe",
+            "500 rupees debited from your account",
             mgr.formatDebitAnnouncement(50000L, "PhonePe")
         )
         assertEquals(
-            "250 rupees debited",
+            "250 rupees debited from your account",
             mgr.formatDebitSmsAnnouncement(25000L)
+        )
+        assertEquals(
+            "10 dollars credited to your account",
+            mgr.formatAnnouncement(1000L, "Wise", "USD")
         )
     }
 
     @Test
-    fun `never speaks dangling prepositions, blank names, raw enums, or package identifiers`() {
+    fun `never speaks app names, blank names, raw enums, or package identifiers`() {
         val mgr = LanguageManager()
-        val junkAppInputs = listOf("", "   ", "UNKNOWN", "BANK_SMS", "Bank SMS", "null", "NONE", "com.foo.bar", "UNMAPPED_BANK_APP")
+        val appInputs = listOf("", "   ", "UNKNOWN", "BANK_SMS", "Bank SMS", "null", "NONE", "com.foo.bar", "UNMAPPED_BANK_APP", "PhonePe")
 
         for (lang in Language.entries) {
             mgr.setLanguage(lang)
-            for (junk in junkAppInputs) {
-                assertEquals("Unmapped/blank $junk must resolve to empty in ${lang.code}", "", mgr.getAppNameInCurrentLanguage(junk))
-                val credit = mgr.formatAnnouncement(5000L, junk)
-                val debit = mgr.formatDebitAnnouncement(5000L, junk)
-                assertEquals("Credit with $junk must match clean SMS format in ${lang.code}", mgr.formatSmsAnnouncement(5000L), credit)
-                assertEquals("Debit with $junk must match clean SMS debit format in ${lang.code}", mgr.formatDebitSmsAnnouncement(5000L), debit)
-                assertFalse("Must never contain raw token $junk in '$credit'", junk.isNotBlank() && credit.contains(junk, ignoreCase = true))
+            for (input in appInputs) {
+                val credit = mgr.formatAnnouncement(5000L, input)
+                val debit = mgr.formatDebitAnnouncement(5000L, input)
+                assertEquals("Credit must be constant regardless of app in ${lang.code}", mgr.formatSmsAnnouncement(5000L), credit)
+                assertEquals("Debit must be constant regardless of app in ${lang.code}", mgr.formatDebitSmsAnnouncement(5000L), debit)
+                assertFalse("Must never contain app token $input in '$credit'", input.isNotBlank() && credit.contains(input, ignoreCase = true))
                 assertFalse("Must never contain dangling 'from' in '$credit'", credit.contains("from ", ignoreCase = true))
                 assertFalse("Must never end with dangling 'on' in '$credit'", credit.trim().endsWith(" on", ignoreCase = true))
             }
@@ -59,46 +62,51 @@ class LanguageManagerTest {
     }
 
     @Test
-    fun `formats natural announcements across all 7 Indian languages with and without app name`() {
+    fun `formats constant account credit announcements across all 7 Indian languages`() {
         val mgr = LanguageManager()
 
         mgr.setLanguage(Language.HINDI)
-        assertEquals("पेटीएम पर 200 रुपये प्राप्त हुए", mgr.formatAnnouncement(20000L, mgr.getAppNameInCurrentLanguage("PAYTM")))
-        assertEquals("आपको 100 रुपये प्राप्त हुए", mgr.formatSmsAnnouncement(10000L))
-        assertEquals("आपको 50 पैसे प्राप्त हुए", mgr.formatSmsAnnouncement(50L))
+        assertEquals("200 रुपये आपके खाते में जमा हुए", mgr.formatAnnouncement(20000L, "PAYTM"))
+        assertEquals("100 रुपये आपके खाते में जमा हुए", mgr.formatSmsAnnouncement(10000L))
+        assertEquals("50 पैसे आपके खाते में जमा हुए", mgr.formatSmsAnnouncement(50L))
 
         mgr.setLanguage(Language.MARATHI)
-        assertEquals("फोन पे वर 500 रुपये मिळाले", mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE")))
-        assertEquals("तुम्हाला 500 रुपये मिळाले", mgr.formatSmsAnnouncement(50000L))
+        assertEquals("500 रुपये आपल्या खात्यात जमा झाले", mgr.formatAnnouncement(50000L, "PHONEPE"))
+        assertEquals("500 रुपये आपल्या खात्यात जमा झाले", mgr.formatSmsAnnouncement(50000L))
 
         mgr.setLanguage(Language.GUJARATI)
-        assertEquals("તમને 500 રૂપિયા મળ્યા", mgr.formatSmsAnnouncement(50000L))
-        assertEquals("ફોન પે પર 500 રૂપિયા મળ્યા", mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE")))
+        assertEquals("500 રૂપિયા તમારા ખાતામાં જમા થયા", mgr.formatSmsAnnouncement(50000L))
+        assertEquals("500 રૂપિયા તમારા ખાતામાં જમા થયા", mgr.formatAnnouncement(50000L, "PHONEPE"))
 
         mgr.setLanguage(Language.BENGALI)
-        assertEquals("আপনি 500 টাকা পেয়েছেন", mgr.formatSmsAnnouncement(50000L))
-        assertEquals("ফোন পে এ 500 টাকা পেয়েছেন", mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE")))
+        assertEquals("500 টাকা আপনার অ্যাকাউন্টে জমা হয়েছে", mgr.formatSmsAnnouncement(50000L))
+        assertEquals("500 টাকা আপনার অ্যাকাউন্টে জমা হয়েছে", mgr.formatAnnouncement(50000L, "PHONEPE"))
 
         mgr.setLanguage(Language.KANNADA)
-        assertEquals("ನಿಮಗೆ 500 ರೂಪಾಯಿ ಬಂದಿದೆ", mgr.formatSmsAnnouncement(50000L))
-        assertEquals("ಫೋನ್ ಪೇ ನಲ್ಲಿ 500 ರೂಪಾಯಿ ಬಂದಿದೆ", mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE")))
+        assertEquals("500 ರೂಪಾಯಿ ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ", mgr.formatSmsAnnouncement(50000L))
+        assertEquals("500 ರೂಪಾಯಿ ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ", mgr.formatAnnouncement(50000L, "PHONEPE"))
 
         mgr.setLanguage(Language.TELUGU)
-        assertEquals("మీకు 500 రూపాయలు వచ్చాయి", mgr.formatSmsAnnouncement(50000L))
-        assertEquals("ఫోన్ పే లో 500 రూపాయలు వచ్చాయి", mgr.formatAnnouncement(50000L, mgr.getAppNameInCurrentLanguage("PHONEPE")))
+        assertEquals("500 రూపాయలు మీ ఖాతాలో జమ అయ్యాయి", mgr.formatSmsAnnouncement(50000L))
+        assertEquals("500 రూపాయలు మీ ఖాతాలో జమ అయ్యాయి", mgr.formatAnnouncement(50000L, "PHONEPE"))
     }
 
     @Test
-    fun `formats debited announcements across all 7 Indian languages without payee name`() {
+    fun `formats constant account debit announcements across all 7 Indian languages`() {
+        val expected = mapOf(
+            Language.ENGLISH to "500 rupees debited from your account",
+            Language.HINDI to "500 रुपये आपके खाते से डेबिट हुए",
+            Language.MARATHI to "500 रुपये आपल्या खात्यातून डेबिट झाले",
+            Language.GUJARATI to "500 રૂપિયા તમારા ખાતામાંથી ડેબિટ થયા",
+            Language.BENGALI to "500 টাকা আপনার অ্যাকাউন্ট থেকে ডেবিট হয়েছে",
+            Language.KANNADA to "500 ರೂಪಾಯಿ ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ",
+            Language.TELUGU to "500 రూపాయలు మీ ఖాతా నుండి డెబిట్ అయ్యాయి"
+        )
         val mgr = LanguageManager()
-
-        for (lang in Language.entries) {
+        for ((lang, expectedDebit) in expected) {
             mgr.setLanguage(lang)
-            val app = mgr.getAppNameInCurrentLanguage("PHONEPE")
-            val notifDebit = mgr.formatDebitAnnouncement(50000L, app)
-            assertTrue("Missing amount or app in ${lang.code}: $notifDebit", notifDebit.contains("500") && notifDebit.contains(app))
-            val smsDebit = mgr.formatDebitSmsAnnouncement(10000L)
-            assertTrue("Missing amount in SMS debit for ${lang.code}: $smsDebit", smsDebit.contains("100"))
+            assertEquals("Debit mismatch for ${lang.code}", expectedDebit, mgr.formatDebitAnnouncement(50000L, "PHONEPE"))
+            assertTrue("SMS debit missing amount for ${lang.code}", mgr.formatDebitSmsAnnouncement(10000L).contains("100"))
         }
     }
 }

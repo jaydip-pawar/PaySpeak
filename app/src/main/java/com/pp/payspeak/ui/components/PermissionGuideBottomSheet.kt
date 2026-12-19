@@ -38,6 +38,7 @@ import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.Locale
@@ -197,8 +198,11 @@ object PermissionGuideBottomSheet {
             BlockedPermissionType.SMS_BACKUP -> appDetailsIntent(pkg)
             BlockedPermissionType.PAYMENT_ALERT_ACCESS ->
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            // BATTERY_RELIABILITY sheet instructs "Open App Settings -> Battery -> Unrestricted"
-            BlockedPermissionType.BATTERY_RELIABILITY -> appDetailsIntent(pkg)
+            // Direct OEM battery "No restrictions" screen (PowerKeeper / Oplus / OneUI / Vivo / AOSP fallback)
+            BlockedPermissionType.BATTERY_RELIABILITY -> {
+                OemAutoStartHelper.launchBatteryUnrestrictedSettings(context)
+                return
+            }
             BlockedPermissionType.AUTOSTART_RELIABILITY -> appDetailsIntent(pkg)
         }
 
@@ -273,15 +277,17 @@ object PermissionGuideBottomSheet {
         }
 
         val speakGuide = {
-            val pack = ModelCatalog.voicePackForLanguage(voiceLangCode)
-            if (pack != null && selectedLang != Language.ENGLISH) {
-                val st = ModelDownloadManager.getInstance(context).stateFlowFor(pack.id).value
-                if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.voice_downloading_inline, selectedLang.displayName),
-                        Toast.LENGTH_SHORT
-                    ).show()
+            if (!FeatureFlags.USE_SYSTEM_TTS) {
+                val pack = ModelCatalog.voicePackForLanguage(voiceLangCode)
+                if (pack != null && selectedLang != Language.ENGLISH) {
+                    val st = ModelDownloadManager.getInstance(context).stateFlowFor(pack.id).value
+                    if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.voice_downloading_inline, selectedLang.displayName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
             val token = speakSeq.incrementAndGet()

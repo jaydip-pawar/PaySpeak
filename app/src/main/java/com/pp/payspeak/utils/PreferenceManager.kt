@@ -29,6 +29,7 @@ class PreferenceManager(context: Context) {
         private const val KEY_CHIME_SOUND = "chime_sound"
         private const val KEY_SPEAKER_PREFIX = "voice_speaker_"
         private const val KEY_VOICE_PACK_PREFIX = "voice_pack_"
+        private const val KEY_SYSTEM_TTS_VOICE_PREFIX = "system_tts_voice_"
         private const val KEY_VOICE_SOUND_STYLE = "voice_sound_style"
         private const val KEY_PERM_RATIONALE_PREFIX = "perm_rationale_"
         private const val KEY_PERM_BLOCKED_PREFIX = "perm_blocked_"
@@ -137,6 +138,16 @@ class PreferenceManager(context: Context) {
 
     fun setVoicePackId(languageCode: String, packId: String) {
         prefs.edit().putString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(), packId).apply()
+    }
+
+    fun getSystemTtsVoiceName(languageCode: String): String? =
+        prefs.getString(KEY_SYSTEM_TTS_VOICE_PREFIX + languageCode.lowercase(), null)?.takeIf { it.isNotBlank() }
+
+    fun setSystemTtsVoiceName(languageCode: String, voiceName: String?) {
+        val editor = prefs.edit()
+        val key = KEY_SYSTEM_TTS_VOICE_PREFIX + languageCode.lowercase()
+        if (voiceName.isNullOrBlank()) editor.remove(key) else editor.putString(key, voiceName)
+        editor.apply()
     }
 
     fun getVoiceSoundStyle(): com.pp.payspeak.core.speech.VoiceSoundStyle =

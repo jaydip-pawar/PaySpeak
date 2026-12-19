@@ -660,4 +660,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_pro_active_fallback_sub">বিজ্ঞাপনমুক্ত · Google Play-এর মাধ্যমে অটো-রিনিউ</string>
     <string name="pro_short_min_sec_fmt">%1$d মি %2$d সে</string>
     <string name="pro_short_sec_fmt">%1$d সে</string>
+    <string name="sys_voice_sheet_subtitle">কোন ফোনের কণ্ঠস্বর প্রস্তুত দেখুন বা নতুন ভাষা ডাউনলোড করুন</string>
+    <string name="sys_voice_ready">এই ফোনে প্রস্তুত</string>
+    <string name="sys_voice_online_only">ডাউনলোড না হওয়া পর্যন্ত ইন্টারনেট প্রয়োজন</string>
+    <string name="sys_voice_missing">এখনও ডাউনলোড হয়নি — ইনস্টল করতে ট্যাপ করুন</string>
+    <string name="sys_voice_unavailable">আপনার বর্তমান ফোনের কণ্ঠস্বরে নেই</string>
+    <string name="sys_voice_engine_missing">ফোনের কণ্ঠস্বর সেট করা নেই — ইনস্টল করতে ট্যাপ করুন</string>
+    <string name="sys_voice_checking">কণ্ঠস্বর যাচাই করা হচ্ছে…</string>
+    <string name="sys_voice_speaker_label">কণ্ঠস্বর %1$d</string>
+    <string name="sys_voice_install_error_friendly">এখন কণ্ঠস্বর ডাউনলোড খোলা যাচ্ছে না। অনুগ্রহ করে ফোনের ভয়েস সেটিংস খুলুন।</string>
+    <string name="sys_voice_using_english_fallback">%1$s কণ্ঠস্বর ডাউনলোড না হওয়া পর্যন্ত ইংরেজি ব্যবহার হচ্ছে</string>
 </resources>

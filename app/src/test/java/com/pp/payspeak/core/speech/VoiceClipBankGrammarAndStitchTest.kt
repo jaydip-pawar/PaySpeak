@@ -54,11 +54,9 @@ class VoiceClipBankGrammarAndStitchTest {
             for ((paise, appKey) in testCases) {
                 val appLabel = if (appKey.isEmpty()) "" else lm.getAppNameInCurrentLanguage(appKey)
                 for (isDebit in listOf(false, true)) {
-                    val phrase = if (isDebit) {
-                        lm.formatDebitAnnouncement(paise, appLabel, "INR")
-                    } else {
-                        lm.formatAnnouncement(paise, appLabel, "INR")
-                    }
+                    val major = paise / 100L
+                    val minor = paise % 100L
+                    val phrase = formatLegacyNeuralPhrase(lang, major, minor, appLabel, isDebit)
                     val parsed = VoiceClipBank.parseAnnouncement(phrase, lang.code)
                     assertNotNull("Failed to parse lang=${lang.code} debit=$isDebit phrase='$phrase'", parsed)
                     assertEquals(lang, parsed!!.language)
@@ -121,5 +119,87 @@ class VoiceClipBankGrammarAndStitchTest {
         val stitched = VoiceClipBank.stitchClips(listOf(t1, t2), intArrayOf(0, 0), sr, targetRms = 0.18f)
         assertTrue(stitched.isNotEmpty())
         assertTrue(stitched.all { it.isFinite() && abs(it) <= 0.961f })
+    }
+
+    /** Explicit dormant neural phrase builder so disabled VoiceClipBank grammar tests stay verified. */
+    private fun formatLegacyNeuralPhrase(
+        lang: Language,
+        major: Long,
+        minor: Long,
+        appLabel: String,
+        isDebit: Boolean
+    ): String {
+        val enAmt = when {
+            major == 0L -> "$minor paise"
+            minor == 0L -> "$major ${if (major == 1L) "rupee" else "rupees"}"
+            else -> "$major ${if (major == 1L) "rupee" else "rupees"} and $minor paise"
+        }
+        fun indicAmt(majorW: String, minorW: String) = when {
+            major == 0L -> "$minor $minorW"
+            minor == 0L -> "$major $majorW"
+            else -> "$major $majorW $minor $minorW"
+        }
+        return when (lang) {
+            Language.ENGLISH -> when {
+                isDebit && appLabel.isNotEmpty() -> "$enAmt debited on $appLabel"
+                isDebit -> "$enAmt debited"
+                appLabel.isNotEmpty() -> "You have received $enAmt on $appLabel"
+                else -> "You have received $enAmt"
+            }
+            Language.HINDI -> {
+                val a = indicAmt("रुपये", "पैसे")
+                when {
+                    isDebit && appLabel.isNotEmpty() -> "$appLabel पर $a डेबिट हुए"
+                    isDebit -> "$a डेबिट हुए"
+                    appLabel.isNotEmpty() -> "$appLabel पर $a प्राप्त हुए"
+                    else -> "आपको $a प्राप्त हुए"
+                }
+            }
+            Language.MARATHI -> {
+                val a = indicAmt("रुपये", "पैसे")
+                when {
+                    isDebit && appLabel.isNotEmpty() -> "$appLabel वर $a डेबिट झाले"
+                    isDebit -> "$a डेबिट झाले"
+                    appLabel.isNotEmpty() -> "$appLabel वर $a मिळाले"
+                    else -> "तुम्हाला $a मिळाले"
+                }
+            }
+            Language.GUJARATI -> {
+                val a = indicAmt("રૂપિયા", "પૈસા")
+                when {
+                    isDebit && appLabel.isNotEmpty() -> "$appLabel પર $a ડેબિટ થયા"
+                    isDebit -> "$a ડેબિટ થયા"
+                    appLabel.isNotEmpty() -> "$appLabel પર $a મળ્યા"
+                    else -> "તમને $a મળ્યા"
+                }
+            }
+            Language.BENGALI -> {
+                val a = indicAmt("টাকা", "পয়সা")
+                when {
+                    isDebit && appLabel.isNotEmpty() -> "$appLabel এ $a ডেবিট হয়েছে"
+                    isDebit -> "$a ডেবিট হয়েছে"
+                    appLabel.isNotEmpty() -> "$appLabel এ $a পেয়েছেন"
+                    else -> "আপনি $a পেয়েছেন"
+                }
+            }
+            Language.KANNADA -> {
+                val a = indicAmt("ರೂಪಾಯಿ", "ಪೈಸೆ")
+                when {
+                    isDebit && appLabel.isNotEmpty() -> "$appLabel ನಲ್ಲಿ $a ಡೆಬಿಟ್ ಆಗಿದೆ"
+                    isDebit -> "$a ಡೆಬಿಟ್ ಆಗಿದೆ"
+                    appLabel.isNotEmpty() -> "$appLabel ನಲ್ಲಿ $a ಬಂದಿದೆ"
+                    else -> "ನಿಮಗೆ $a ಬಂದಿದೆ"
+                }
+            }
+            Language.TELUGU -> {
+                val a = indicAmt("రూపాయలు", "పైసలు")
+                when {
+                    isDebit && appLabel.isNotEmpty() -> "$appLabel లో $a డెబిట్ అయ్యాయి"
+                    isDebit -> "$a డెబిట్ అయ్యాయి"
+                    appLabel.isNotEmpty() -> "$appLabel లో $a వచ్చాయి"
+                    else -> "మీకు $a వచ్చాయి"
+                }
+            }
+        }
     }
 }

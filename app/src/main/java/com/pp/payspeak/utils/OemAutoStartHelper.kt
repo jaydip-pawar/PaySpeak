@@ -9,16 +9,24 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import com.pp.payspeak.BuildConfig
+
+data class OemIntentSpec(
+    val action: String? = null,
+    val packageName: String? = null,
+    val className: String? = null,
+    val dataUri: String? = null,
+    val stringExtras: Map<String, String> = emptyMap()
+)
 
 /**
- * Detects OEM devices that aggressively kill background services (MIUI, Samsung, Huawei,
- * Oppo, Vivo, OnePlus, Realme) and provides deep links to their autostart/whitelist settings.
+ * Detects OEM devices that aggressively kill background services (MIUI/HyperOS, Samsung One UI,
+ * Huawei/Honor, Oppo/ColorOS, Vivo/iQOO, OnePlus/OxygenOS, Realme) and provides exact direct
+ * deep links to their Battery ("No restrictions" / "Unrestricted") and Autostart screens.
  *
- * Feasibility note: This card should only be shown on devices where OEM restrictions actually
- * exist AND the OEM settings screen is resolvable. Modern OnePlus (OxygenOS 12+) devices have
- * merged with ColorOS and no longer expose a chain-launch manager — on those devices the
- * manufacturer string is still "OnePlus" but no native intent resolves, so [isRequired] returns
- * false and the UI card is never shown.
+ * Play Store policy note: `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is strictly included only
+ * on `directApk` builds (`!isPlayStoreFlavor`). `playStore` builds use direct OEM settings screens
+ * and standard `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` requiring zero restricted permissions.
  */
 object OemAutoStartHelper {
 
@@ -27,7 +35,7 @@ object OemAutoStartHelper {
         "samsung",
         "huawei", "honor",
         "oppo",
-        "vivo",
+        "vivo", "iqoo",
         "oneplus",
         "realme"
     )
@@ -35,9 +43,6 @@ object OemAutoStartHelper {
     /**
      * Returns true only on OEM devices that (a) have proprietary autostart restrictions AND
      * (b) actually expose a resolvable native settings screen on this specific device/ROM.
-     *
-     * The context is required to probe intent resolution — without it we can't distinguish
-     * an old OnePlus with a chain-launch manager from a modern one that removed it.
      */
     fun isRequired(context: Context): Boolean =
         Build.MANUFACTURER.lowercase() in RESTRICTED_MANUFACTURERS &&
@@ -69,6 +74,146 @@ object OemAutoStartHelper {
         (miuiOpAllowed == true) || acknowledged
 
     /**
+     * Pure JVM-testable ordered battery-unrestricted deep-link specs for [manufacturer].
+     * Always ends with AOSP `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` and
+     * `ACTION_APPLICATION_DETAILS_SETTINGS` fallbacks.
+     */
+    internal fun batteryIntentSpecs(
+        manufacturer: String,
+        packageName: String,
+        appLabel: String,
+        isPlayStoreFlavor: Boolean
+    ): List<OemIntentSpec> {
+        val mfr = manufacturer.lowercase()
+        val directRequest = if (!isPlayStoreFlavor) {
+            listOf(
+                OemIntentSpec(
+                    action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    dataUri = "package:$packageName"
+                )
+            )
+        } else {
+            emptyList()
+        }
+        val oemSpecific = when (mfr) {
+            "xiaomi", "redmi", "poco" -> listOf(
+                // Opens directly to the "No restrictions" radio screen on MIUI & HyperOS!
+                OemIntentSpec(
+                    packageName = "com.miui.powerkeeper",
+                    className = "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
+                    stringExtras = mapOf(
+                        "package_name" to packageName,
+                        "package_label" to appLabel
+                    )
+                ),
+                OemIntentSpec(
+                    packageName = "com.miui.powerkeeper",
+                    className = "com.miui.powerkeeper.ui.HiddenAppsContainerManagementActivity"
+                )
+            ) + directRequest
+            "oppo", "realme", "oneplus" -> listOf(
+                OemIntentSpec(
+                    packageName = "com.oplus.battery",
+                    className = "com.oplus.powermanager.fuelgaue.PowerUsageModelActivity"
+                ),
+                OemIntentSpec(
+                    packageName = "com.oplus.battery",
+                    className = "com.oplus.powermanager.fuelgaue.PowerConsumptionActivity"
+                ),
+                OemIntentSpec(
+                    packageName = "com.coloros.oppoguardelf",
+                    className = "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"
+                ),
+                OemIntentSpec(
+                    packageName = "com.coloros.safecenter",
+                    className = "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+                )
+            ) + directRequest
+            "samsung" -> directRequest + listOf(
+                OemIntentSpec(
+                    packageName = "com.samsung.android.lool",
+                    className = "com.samsung.android.sm.battery.ui.BatteryActivity"
+                ),
+                OemIntentSpec(
+                    packageName = "com.samsung.android.sm",
+                    className = "com.samsung.android.sm.ui.battery.BatteryActivity"
+                )
+            )
+            "vivo", "iqoo" -> listOf(
+                OemIntentSpec(
+                    packageName = "com.iqoo.secure",
+                    className = "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"
+                ),
+                OemIntentSpec(
+                    packageName = "com.iqoo.secure",
+                    className = "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"
+                ),
+                OemIntentSpec(
+                    packageName = "com.vivo.permissionmanager",
+                    className = "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
+                ),
+                OemIntentSpec(
+                    packageName = "com.vivo.abe",
+                    className = "com.vivo.applicationbehaviorengineer.ui.ExcessivePowerManagerActivity"
+                )
+            ) + directRequest
+            "huawei", "honor" -> listOf(
+                OemIntentSpec(
+                    packageName = "com.huawei.systemmanager",
+                    className = "com.huawei.systemmanager.optimize.process.ProtectActivity"
+                ),
+                OemIntentSpec(
+                    action = "huawei.intent.action.HSM_BOOTAPP_MANAGER"
+                )
+            ) + directRequest
+            else -> directRequest
+        }
+        return oemSpecific + listOf(
+            OemIntentSpec(action = Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            OemIntentSpec(
+                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                dataUri = "package:$packageName"
+            )
+        )
+    }
+
+    /**
+     * Opens the most direct battery "No restrictions" / "Unrestricted" screen available on this
+     * device, safely cascading through every resolvable candidate and catching SecurityException /
+     * ActivityNotFoundException on locked-down OEM activities (MIUI/HyperOS, ColorOS, OneUI, Vivo).
+     */
+    fun launchBatteryUnrestrictedSettings(context: Context): Boolean {
+        val mfr = Build.MANUFACTURER.lowercase()
+        val appLabel = runCatching {
+            context.applicationInfo.loadLabel(context.packageManager).toString()
+        }.getOrDefault("PaySpeak")
+        val specs = batteryIntentSpecs(
+            manufacturer = mfr,
+            packageName = context.packageName,
+            appLabel = appLabel,
+            isPlayStoreFlavor = BuildConfig.IS_PLAY_STORE_FLAVOR
+        )
+        val pm = context.packageManager
+        for ((index, spec) in specs.withIndex()) {
+            val intent = spec.toIntent(addNewTask = context !is android.app.Activity)
+            if (!intent.resolves(pm)) continue
+            val ok = runCatching { context.startActivity(intent) }.isSuccess
+            if (ok) {
+                val isFallback = index >= specs.size - 1
+                DebugLogger.logOemSettingsNav(
+                    target = "BATTERY",
+                    manufacturer = mfr,
+                    resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
+                    outcome = if (isFallback) "FALLBACK_APP_INFO" else "OPENED"
+                )
+                return true
+            }
+        }
+        DebugLogger.logOemSettingsNav("BATTERY", mfr, "NONE", "FAILED")
+        return false
+    }
+
+    /**
      * Call this after the user returns from the OEM settings for non-MIUI devices,
      * since there is no programmatic way to confirm the grant on Samsung/Huawei/etc.
      */
@@ -79,7 +224,6 @@ object OemAutoStartHelper {
     /**
      * Returns the best resolvable intent to open OEM-specific autostart/whitelist settings.
      * Tries manufacturer-specific deep links first, falls back to app details settings.
-     * The fallback always resolves so this never returns null.
      */
     fun getAutoStartIntent(context: Context): Intent {
         val fallback = appInfoIntent(context)
@@ -88,37 +232,67 @@ object OemAutoStartHelper {
     }
 
     /**
-     * Safely launches OEM autostart settings, falling back to App Details if the OEM activity
-     * throws SecurityException (e.g. non-exported activity on HyperOS/ColorOS/OneUI).
-     * Returns `true` only if an Activity was actually launched.
+     * Safely launches OEM autostart settings, iterating through every resolvable OEM candidate
+     * before falling back to App Details if OEM activities throw SecurityException or are missing.
      */
     fun launchAutoStartSafely(context: Context): Boolean {
-        val primary = getAutoStartIntent(context)
-        if (runCatching { context.startActivity(primary) }.isSuccess) return true
-        return runCatching { context.startActivity(appInfoIntent(context)) }.isSuccess
+        val mfr = Build.MANUFACTURER.lowercase()
+        val pm = context.packageManager
+        val all = candidates(context) + appInfoIntent(context)
+        for ((index, intent) in all.withIndex()) {
+            if (!intent.resolves(pm)) continue
+            if (runCatching { context.startActivity(intent) }.isSuccess) {
+                val isFallback = index >= all.size - 1
+                DebugLogger.logOemSettingsNav(
+                    target = "AUTOSTART",
+                    manufacturer = mfr,
+                    resolvedPkg = intent.component?.packageName ?: intent.action ?: "UNKNOWN",
+                    outcome = if (isFallback) "FALLBACK_APP_INFO" else "OPENED"
+                )
+                return true
+            }
+        }
+        DebugLogger.logOemSettingsNav("AUTOSTART", mfr, "NONE", "FAILED")
+        return false
     }
 
     // ── Private ───────────────────────────────────────────────────────────
 
-    /**
-     * Returns true only if at least one OEM-specific (non-fallback) intent resolves on this
-     * device. This excludes modern OnePlus / any OEM that removed their settings screen.
-     */
+    private fun OemIntentSpec.toIntent(addNewTask: Boolean): Intent = Intent().apply {
+        if (!action.isNullOrBlank()) this.action = action
+        if (!packageName.isNullOrBlank() && !className.isNullOrBlank()) {
+            component = ComponentName(packageName, className)
+        }
+        if (!dataUri.isNullOrBlank()) {
+            data = Uri.parse(dataUri)
+        }
+        for ((k, v) in stringExtras) {
+            putExtra(k, v)
+        }
+        if (addNewTask) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
     private fun hasNativeAutoStartScreen(context: Context): Boolean =
         candidates(context).any { it.resolves(context.packageManager) }
 
     private fun Intent.resolves(pm: PackageManager): Boolean =
         component?.let { comp ->
             runCatching { pm.getActivityInfo(comp, 0).exported }.getOrDefault(false)
-        } ?: (action != null && pm.queryIntentActivities(this, 0).any { it.activityInfo?.exported != false })
+        } ?: (action != null && runCatching {
+            pm.queryIntentActivities(this, 0).any { it.activityInfo?.exported != false }
+        }.getOrDefault(false))
 
     private fun appInfoIntent(context: Context) =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.fromParts("package", context.packageName, null)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (context !is android.app.Activity) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         }
 
-    /** OEM-specific candidate intents for this manufacturer (no fallback included). */
+    /** OEM-specific autostart candidate intents for this manufacturer (no fallback included). */
     private fun candidates(context: Context): List<Intent> =
         when (Build.MANUFACTURER.lowercase()) {
             "xiaomi", "redmi", "poco" -> listOf(
@@ -176,7 +350,14 @@ object OemAutoStartHelper {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             )
-            "vivo" -> listOf(
+            "vivo", "iqoo" -> listOf(
+                Intent().apply {
+                    component = ComponentName(
+                        "com.iqoo.secure",
+                        "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"
+                    )
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
                 Intent().apply {
                     component = ComponentName(
                         "com.vivo.permissionmanager",

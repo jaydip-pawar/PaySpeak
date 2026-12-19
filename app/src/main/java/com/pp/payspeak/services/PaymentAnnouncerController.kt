@@ -88,7 +88,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         prefsDirty.set(true)
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines(force = true)
-            if (key == "language" || key?.startsWith("voice_pack_") == true) {
+            if (key == "language" || key?.startsWith("voice_pack_") == true || key?.startsWith("system_tts_voice_") == true) {
                 val activeLang = synchronized(langLock) { languageManager.getCurrentLanguage().code }
                 val activePack = resolveAllowedPackId(activeLang)
                 speechEngine.preloadVoice(activeLang, activePack)
@@ -189,6 +189,24 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun hasVoicePackFor(languageCode: String, packId: String? = null): Boolean =
         speechEngine.hasVoicePackFor(languageCode, packId ?: resolveAllowedPackId(languageCode))
 
+    fun systemTtsAvailabilityFlow() = speechEngine.systemTtsAvailabilityFlow()
+
+    fun getSystemTtsEnginePackage(): String? = speechEngine.getSystemTtsEnginePackage()
+
+    fun applyCheckTtsDataResult(
+        resultCode: Int,
+        availableVoices: List<String>?,
+        unavailableVoices: List<String>?
+    ) {
+        controllerScope.launch(Dispatchers.IO) {
+            speechEngine.applyCheckTtsDataResult(resultCode, availableVoices, unavailableVoices)
+            syncPreferencesToEngines(force = true)
+        }
+    }
+
+    fun listInstalledSystemVoices(languageCode: String) =
+        speechEngine.listInstalledSystemVoices(languageCode)
+
     fun invalidateVoiceCache() {
         prefsDirty.set(true)
         speechEngine.invalidateVoiceCache()
@@ -199,6 +217,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun resolveAllowedPackId(languageCode: String): String? {
+        if (FeatureFlags.USE_SYSTEM_TTS) return null
         val isPro = FeatureFlags.hasProAccess(preferenceManager)
         val desired = ModelCatalog.resolveVoicePack(
             languageCode = languageCode,
@@ -213,6 +232,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun resolveAllowedSpeaker(languageCode: String, packId: String?): String? {
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            return preferenceManager.getSystemTtsVoiceName(languageCode)
+        }
         val isPro = FeatureFlags.hasProAccess(preferenceManager)
         val pack = packId?.let { ModelCatalog.findById(it) } ?: ModelCatalog.voicePackForLanguage(languageCode)
         val saved = if (pack != null) {

@@ -676,4 +676,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_pro_active_fallback_sub">Zero ads · Auto-renews via Google Play</string>
     <string name="pro_short_min_sec_fmt">%1$dm %2$ds</string>
     <string name="pro_short_sec_fmt">%1$ds</string>
+    <string name="sys_voice_sheet_subtitle">Check which phone voices are ready or download a new language</string>
+    <string name="sys_voice_ready">Ready on this phone</string>
+    <string name="sys_voice_online_only">Needs internet until downloaded</string>
+    <string name="sys_voice_missing">Not downloaded yet — tap to install</string>
+    <string name="sys_voice_unavailable">Not available with your current phone voice</string>
+    <string name="sys_voice_engine_missing">Phone voice not set up — tap to install</string>
+    <string name="sys_voice_checking">Checking voice availability…</string>
+    <string name="sys_voice_speaker_label">Voice %1$d</string>
+    <string name="sys_voice_install_error_friendly">Could not open voice download right now. Please open Voice Settings on your phone.</string>
+    <string name="sys_voice_using_english_fallback">Using English until %1$s voice is downloaded</string>
 </resources>

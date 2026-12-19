@@ -14,7 +14,10 @@ import android.util.Log
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -248,8 +251,16 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var activePackId: String? = null
     @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     @Volatile private var speakInDnd: Boolean = false
-    private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
+    private val neuralVoiceEngine: OnnxNeuralVoiceEngine by lazy {
+        OnnxNeuralVoiceEngine(context.applicationContext)
+    }
     private val chimePlayer = PaymentChimePlayer()
+    private val systemTtsEngine: SystemTtsVoiceEngine by lazy {
+        SystemTtsVoiceEngine(context.applicationContext, chimePlayer)
+    }
+    private val emptyAvailabilityFlow = MutableStateFlow(
+        Language.entries.associateWith { TtsVoiceAvailability.UNKNOWN }
+    )
     private val neuralExecutor = Executors.newSingleThreadExecutor()
     private val recoveryExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var isReleased = false
@@ -347,15 +358,42 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun isPackInstalled(packId: String): Boolean =
-        neuralVoiceEngine.isPackInstalled(packId)
+        if (FeatureFlags.USE_SYSTEM_TTS) false else neuralVoiceEngine.isPackInstalled(packId)
 
     fun invalidateVoiceCache() {
-        neuralVoiceEngine.invalidateLoadedVoice()
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.invalidateVoiceCache()
+        } else {
+            neuralVoiceEngine.invalidateLoadedVoice()
+        }
     }
 
     fun trimMemory() {
-        neuralVoiceEngine.trimMemory()
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.trimMemory()
+        } else {
+            neuralVoiceEngine.trimMemory()
+        }
     }
+
+    fun systemTtsAvailabilityFlow(): StateFlow<Map<Language, TtsVoiceAvailability>> =
+        if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.availabilityFlow else emptyAvailabilityFlow
+
+    fun getSystemTtsEnginePackage(): String? =
+        if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.getActiveEnginePackage() else null
+
+    fun applyCheckTtsDataResult(
+        resultCode: Int,
+        availableVoices: List<String>?,
+        unavailableVoices: List<String>?
+    ) {
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.applyCheckTtsDataResult(resultCode, availableVoices, unavailableVoices)
+        }
+    }
+
+    fun listInstalledSystemVoices(languageCode: String): List<SystemVoiceOption> =
+        if (FeatureFlags.USE_SYSTEM_TTS) systemTtsEngine.listInstalledVoices(languageCode) else emptyList()
 
     /** Clears pending automatic volume restore (e.g. after user taps 'Tap to Boost' manually). */
     fun clearPendingVolumeRestore() {
@@ -368,13 +406,24 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean =
-        neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.hasVoiceFor(languageCode)
+        } else {
+            neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
+        }
 
     fun isVoiceLoaded(languageCode: String, preferredPackId: String? = activePackId): Boolean =
-        !isReleased && neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            !isReleased && systemTtsEngine.isInitialized()
+        } else {
+            !isReleased && neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
+        }
 
     fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
-        if (!isReleased) {
+        if (isReleased) return
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.warmUpBlocking()
+        } else {
             neuralVoiceEngine.preloadVoice(
                 languageCode = languageCode,
                 preferredPackId = preferredPackId,
@@ -394,7 +443,7 @@ class SpeechEngine(private val context: Context) {
         essentialOnly: Boolean = true,
         respectLiveYield: Boolean = true
     ): Pair<Int, Int> {
-        if (isReleased) return 0 to 0
+        if (isReleased || FeatureFlags.USE_SYSTEM_TTS) return 0 to 0
         return neuralVoiceEngine.prebakeVoiceBankBlocking(
             languageCode = languageCode,
             preferredPackId = preferredPackId,
@@ -413,7 +462,7 @@ class SpeechEngine(private val context: Context) {
         packId: String? = activePackId,
         soundStyle: VoiceSoundStyle = activeSoundStyle
     ) {
-        if (isReleased || text.isBlank()) return
+        if (isReleased || text.isBlank() || FeatureFlags.USE_SYSTEM_TTS) return
         val idle = synchronized(stateLock) { !isSpeaking && speechQueue.isEmpty() }
         if (!idle) return
         neuralVoiceEngine.preSynthesizeToCache(
@@ -547,7 +596,11 @@ class SpeechEngine(private val context: Context) {
 
         if (previewToStopId != null) {
             chimePlayer.stop()
-            neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
+            if (FeatureFlags.USE_SYSTEM_TTS) {
+                systemTtsEngine.stopPlayback(upToUtteranceId = previewToStopId)
+            } else {
+                neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
+            }
             if (BuildConfig.DEBUG) {
                 Log.d("PaySpeak", "[VoicePreempt] prevUttId=$previewToStopId reason=$reason cancelLatencyMs=${System.currentTimeMillis() - t0}")
             }
@@ -656,6 +709,28 @@ class SpeechEngine(private val context: Context) {
                             chimePlayer.play(effectiveChime, playbackGain, playbackAttrs)
                         }
                         speechSucceeded = true
+                    } else if (FeatureFlags.USE_SYSTEM_TTS) {
+                        speechSucceeded = systemTtsEngine.synthesizeAndPlay(
+                            text = task.text,
+                            languageCode = task.language,
+                            speed = speechRate,
+                            volume = playbackGain,
+                            audioAttributes = playbackAttrs,
+                            preferredVoiceName = task.speakerKey,
+                            chime = effectiveChime,
+                            utteranceId = task.id,
+                            traceSource = task.traceSource,
+                            traceExtractMs = task.traceExtractMs,
+                            traceDedupMs = task.traceDedupMs,
+                            traceDbAsync = task.traceDbAsync,
+                            traceGraceMs = task.traceGraceMs,
+                            traceQueueWaitMs = queueWaitMs,
+                            traceFocusVolMs = focusVolMs,
+                            tracePipelineStartElapsedMs = task.tracePipelineStartElapsedMs
+                        )
+                        if (!speechSucceeded) {
+                            DebugLogger.logSpeechEvent(task.id, "SYSTEM_TTS_FAIL", "lang=${task.language}")
+                        }
                     } else {
                         val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language, task.packId)
                         val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
@@ -720,7 +795,11 @@ class SpeechEngine(private val context: Context) {
                     recoveryExecutor.execute {
                         DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
                         chimePlayer.stop()
-                        neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
+                        if (FeatureFlags.USE_SYSTEM_TTS) {
+                            systemTtsEngine.stopPlayback(upToUtteranceId = taskId)
+                        } else {
+                            neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
+                        }
                         completeTask(expectedUtteranceId, sessionEpoch, false)
                     }
                 }
@@ -982,7 +1061,11 @@ class SpeechEngine(private val context: Context) {
             activeSessionEpoch = stopEpoch
         }
         chimePlayer.stop()
-        neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.stopPlayback(upToUtteranceId = cutoffId)
+        } else {
+            neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
+        }
         synchronized(audioControlLock) {
             pendingRestoreFuture?.cancel(false)
             pendingRestoreFuture = null
@@ -1000,12 +1083,20 @@ class SpeechEngine(private val context: Context) {
     fun release() {
         isReleased = true
         stop()
-        neuralVoiceEngine.release()
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            systemTtsEngine.release()
+        } else {
+            neuralVoiceEngine.release()
+        }
         runCatching { neuralExecutor.shutdownNow() }
         runCatching { recoveryExecutor.shutdownNow() }
     }
 
-    fun isReady(): Boolean = !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
+    fun isReady(): Boolean = if (FeatureFlags.USE_SYSTEM_TTS) {
+        !isReleased && systemTtsEngine.isInitialized()
+    } else {
+        !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
+    }
     fun setSpeechRate(rate: Float) { speechRate = rate.coerceIn(0.5f, 2.0f) }
     fun setVolume(v: Float) { volume = v.coerceIn(0.0f, 1.0f) }
     fun setChimeSound(chime: ChimeSound) { chimeSound = chime }

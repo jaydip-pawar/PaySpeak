@@ -660,4 +660,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_pro_active_fallback_sub">जाहिरातमुक्त · Google Play द्वारे स्वयं-रिन्यू</string>
     <string name="pro_short_min_sec_fmt">%1$d मि %2$d से</string>
     <string name="pro_short_sec_fmt">%1$d से</string>
+    <string name="sys_voice_sheet_subtitle">कोणते फोन आवाज तयार आहेत ते पहा किंवा नवीन भाषा डाउनलोड करा</string>
+    <string name="sys_voice_ready">या फोनवर तयार</string>
+    <string name="sys_voice_online_only">डाउनलोड होईपर्यंत इंटरनेट आवश्यक</string>
+    <string name="sys_voice_missing">अजून डाउनलोड नाही — इंस्टॉल करण्यासाठी टॅप करा</string>
+    <string name="sys_voice_unavailable">सध्याच्या फोन आवाजात उपलब्ध नाही</string>
+    <string name="sys_voice_engine_missing">फोन आवाज सेट नाही — इंस्टॉल करण्यासाठी टॅप करा</string>
+    <string name="sys_voice_checking">आवाजाची उपलब्धता तपासत आहे…</string>
+    <string name="sys_voice_speaker_label">आवाज %1$d</string>
+    <string name="sys_voice_install_error_friendly">सध्या आवाज डाउनलोड उघडता आले नाही. कृपया फोनच्या आवाज सेटिंग्ज उघडा.</string>
+    <string name="sys_voice_using_english_fallback">%1$s आवाज डाउनलोड होईपर्यंत इंग्रजी वापरले जात आहे</string>
 </resources>

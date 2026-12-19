@@ -15,15 +15,23 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
 
-    <!-- Android 11+ package visibility for OemAutoStartHelper & real payment app icons -->
+    <!-- Android 11+ package visibility for System TTS, OemAutoStartHelper & real payment app icons -->
     <queries>
+        <package android:name="com.google.android.tts" />
+        <package android:name="com.samsung.SMT" />
         <package android:name="com.miui.securitycenter" />
+        <package android:name="com.miui.powerkeeper" />
         <package android:name="com.samsung.android.lool" />
         <package android:name="com.samsung.android.sm" />
+        <package android:name="com.oplus.battery" />
+        <package android:name="com.coloros.oppoguardelf" />
         <package android:name="com.coloros.safecenter" />
         <package android:name="com.oppo.safe" />
+        <package android:name="com.iqoo.secure" />
         <package android:name="com.vivo.permissionmanager" />
+        <package android:name="com.vivo.abe" />
         <package android:name="com.oneplus.security" />
+        <package android:name="com.huawei.systemmanager" />
         <package android:name="com.phonepe.app" />
         <package android:name="com.phonepe.app.business" />
         <package android:name="com.google.android.apps.nbu.paisa.user" />
@@ -82,6 +90,15 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="upi" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.tts.engine.CHECK_TTS_DATA" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
         </intent>
         <intent>
             <action android:name="huawei.intent.action.HSM_BOOTAPP_MANAGER" />

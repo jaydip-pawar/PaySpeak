@@ -573,21 +573,7 @@ class HomeFragment : Fragment() {
                     context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
                     onOpenSettings = {
-                        val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
-                            runCatching {
-                                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                    data = Uri.parse("package:${ctx.packageName}")
-                                })
-                            }.isSuccess
-                        } else {
-                            false
-                        }
-                        if (!launchedDirect) {
-                            PermissionGuideBottomSheet.openSettingsFor(
-                                ctx,
-                                PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-                            )
-                        }
+                        OemAutoStartHelper.launchBatteryUnrestrictedSettings(ctx)
                     }
                 )
             } else if (OemAutoStartHelper.isRequired(ctx) && !OemAutoStartHelper.isGranted(ctx)) {

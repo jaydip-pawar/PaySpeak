@@ -350,6 +350,31 @@ object DebugLogger {
         }
     }
 
+    fun logSystemTts(
+        event: String,
+        enginePkg: String,
+        lang: String,
+        avail: String = "",
+        detail: String = ""
+    ) {
+        if (debugEnabled) {
+            val availPart = if (avail.isNotEmpty()) " avail=$avail" else ""
+            val detailPart = if (detail.isNotEmpty()) " $detail" else ""
+            Log.d(TAG, "[SystemTTS] event=$event engine=$enginePkg lang=$lang$availPart$detailPart")
+        }
+    }
+
+    fun logOemSettingsNav(
+        target: String,
+        manufacturer: String,
+        resolvedPkg: String,
+        outcome: String
+    ) {
+        if (debugEnabled) {
+            Log.d(TAG, "[OemSettings] target=$target mfr=$manufacturer pkg=$resolvedPkg outcome=$outcome")
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)

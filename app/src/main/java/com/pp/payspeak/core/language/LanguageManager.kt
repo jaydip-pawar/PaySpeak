@@ -177,12 +177,7 @@ class EnglishFormatter : TextFormatter {
             SpokenCurrencyCatalog.unitsFor(Language.ENGLISH, currency),
             conjunction = "and"
         )
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "You have received $amountText on $appLabel"
-        } else {
-            "You have received $amountText"
-        }
+        return "$amountText credited to your account"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
@@ -191,144 +186,79 @@ class EnglishFormatter : TextFormatter {
             SpokenCurrencyCatalog.unitsFor(Language.ENGLISH, currency),
             conjunction = "and"
         )
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$amountText debited on $appLabel"
-        } else {
-            "$amountText debited"
-        }
+        return "$amountText debited from your account"
     }
 }
 
 class HindiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.HINDI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel पर $amountText प्राप्त हुए"
-        } else {
-            "आपको $amountText प्राप्त हुए"
-        }
+        return "$amountText आपके खाते में जमा हुए"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.HINDI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel पर $amountText डेबिट हुए"
-        } else {
-            "$amountText डेबिट हुए"
-        }
+        return "$amountText आपके खाते से डेबिट हुए"
     }
 }
 
 class MarathiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.MARATHI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel वर $amountText मिळाले"
-        } else {
-            "तुम्हाला $amountText मिळाले"
-        }
+        return "$amountText आपल्या खात्यात जमा झाले"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.MARATHI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel वर $amountText डेबिट झाले"
-        } else {
-            "$amountText डेबिट झाले"
-        }
+        return "$amountText आपल्या खात्यातून डेबिट झाले"
     }
 }
 
 class GujaratiFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.GUJARATI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel પર $amountText મળ્યા"
-        } else {
-            "તમને $amountText મળ્યા"
-        }
+        return "$amountText તમારા ખાતામાં જમા થયા"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.GUJARATI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel પર $amountText ડેબિટ થયા"
-        } else {
-            "$amountText ડેબિટ થયા"
-        }
+        return "$amountText તમારા ખાતામાંથી ડેબિટ થયા"
     }
 }
 
 class BengaliFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.BENGALI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel এ $amountText পেয়েছেন"
-        } else {
-            "আপনি $amountText পেয়েছেন"
-        }
+        return "$amountText আপনার অ্যাকাউন্টে জমা হয়েছে"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.BENGALI, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel এ $amountText ডেবিট হয়েছে"
-        } else {
-            "$amountText ডেবিট হয়েছে"
-        }
+        return "$amountText আপনার অ্যাকাউন্ট থেকে ডেবিট হয়েছে"
     }
 }
 
 class KannadaFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.KANNADA, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel ನಲ್ಲಿ $amountText ಬಂದಿದೆ"
-        } else {
-            "ನಿಮಗೆ $amountText ಬಂದಿದೆ"
-        }
+        return "$amountText ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.KANNADA, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel ನಲ್ಲಿ $amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
-        } else {
-            "$amountText ಡೆಬಿಟ್ ಆಗಿದೆ"
-        }
+        return "$amountText ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ"
     }
 }
 
 class TeluguFormatter : TextFormatter {
     override fun formatPaymentAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.TELUGU, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel లో $amountText వచ్చాయి"
-        } else {
-            "మీకు $amountText వచ్చాయి"
-        }
+        return "$amountText మీ ఖాతాలో జమ అయ్యాయి"
     }
 
     override fun formatDebitAnnouncement(amountPaise: Long, appName: String, currency: String): String {
         val amountText = formatSpokenAmount(amountPaise, SpokenCurrencyCatalog.unitsFor(Language.TELUGU, currency))
-        val appLabel = sanitizeSpokenAppName(appName)
-        return if (appLabel.isNotEmpty()) {
-            "$appLabel లో $amountText డెబిట్ అయ్యాయి"
-        } else {
-            "$amountText డెబిట్ అయ్యాయి"
-        }
+        return "$amountText మీ ఖాతా నుండి డెబిట్ అయ్యాయి"
     }
 }
 

@@ -28,6 +28,7 @@ import com.pp.payspeak.ui.onboarding.OnboardingAccuracyConsentFragment
 import com.pp.payspeak.ui.onboarding.OnboardingPermissionsFragment
 import com.pp.payspeak.ui.onboarding.OnboardingReadyFragment
 import com.pp.payspeak.ui.onboarding.OnboardingVideoFragment
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.Dispatchers
@@ -64,28 +65,29 @@ class OnboardingActivity : AppCompatActivity() {
     private val listenSpeakSeq = AtomicInteger(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_onboarding)
-
         prefs = PreferenceManager(this)
         if (prefs.isLanguageSelected()) {
             com.pp.payspeak.ui.components.MotionExtensions.applyAppLocale(prefs.getAppLanguage().code)
         }
-        // Pre-warm the selected neural voice pack immediately AND warm it again the instant a
-        // background download finishes so "Listen" & permission guides respond right away.
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_onboarding)
+
+        // Pre-warm System TTS (or neural voice pack when neural mode is enabled).
         PaymentAnnouncerController.getInstance(this).warmUp()
-        val selectedLang = prefs.getLanguage()
-        val regionalPack = ModelCatalog.voicePackForLanguage(selectedLang.code)
-        if (regionalPack != null && selectedLang != Language.ENGLISH) {
-            lifecycleScope.launch {
-                ModelDownloadManager.getInstance(this@OnboardingActivity)
-                    .stateFlowFor(regionalPack.id)
-                    .collectLatest { st ->
-                        if (st is ModelInstallState.Ready) {
-                            PaymentAnnouncerController.getInstance(this@OnboardingActivity).warmUp()
+        if (!FeatureFlags.USE_SYSTEM_TTS) {
+            val selectedLang = prefs.getLanguage()
+            val regionalPack = ModelCatalog.voicePackForLanguage(selectedLang.code)
+            if (regionalPack != null && selectedLang != Language.ENGLISH) {
+                lifecycleScope.launch {
+                    ModelDownloadManager.getInstance(this@OnboardingActivity)
+                        .stateFlowFor(regionalPack.id)
+                        .collectLatest { st ->
+                            if (st is ModelInstallState.Ready) {
+                                PaymentAnnouncerController.getInstance(this@OnboardingActivity).warmUp()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -285,15 +287,17 @@ class OnboardingActivity : AppCompatActivity() {
         }
         val selectedLang = prefs.getLanguage()
         val langCode = selectedLang.code
-        val pack = ModelCatalog.voicePackForLanguage(langCode)
-        if (pack != null && selectedLang != Language.ENGLISH) {
-            val st = ModelDownloadManager.getInstance(this).stateFlowFor(pack.id).value
-            if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
-                Toast.makeText(
-                    this,
-                    getString(R.string.voice_downloading_inline, selectedLang.displayName),
-                    Toast.LENGTH_SHORT
-                ).show()
+        if (!FeatureFlags.USE_SYSTEM_TTS) {
+            val pack = ModelCatalog.voicePackForLanguage(langCode)
+            if (pack != null && selectedLang != Language.ENGLISH) {
+                val st = ModelDownloadManager.getInstance(this).stateFlowFor(pack.id).value
+                if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.voice_downloading_inline, selectedLang.displayName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
         val text = PermissionGuideBottomSheet.getStringInLanguage(this, resId, langCode)

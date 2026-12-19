@@ -3,11 +3,14 @@ package com.pp.payspeak.ui
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +25,9 @@ import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.core.speech.ChimeSound
+import com.pp.payspeak.core.speech.SystemTtsSupport
+import com.pp.payspeak.core.speech.TtsInstallLaunchOutcome
+import com.pp.payspeak.core.speech.TtsVoiceAvailability
 import com.pp.payspeak.core.speech.VoiceSoundStyle
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.services.PaymentAnnouncerController
@@ -58,9 +64,29 @@ class VoiceFragment : Fragment() {
     private lateinit var tvActiveLanguage: TextView
     private lateinit var llVoicePersonaSection: LinearLayout
     private lateinit var chipGroupPersona: ChipGroup
+    private lateinit var llSoundStyleSection: LinearLayout
     private lateinit var chipGroupSoundStyle: ChipGroup
     private lateinit var announcePills: Map<AnnouncementMode, TextView>
     private val previewToken = java.util.concurrent.atomic.AtomicLong(0L)
+    private var checkDataRequestedOnce = false
+
+    private val checkTtsDataLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (!isAdded) return@registerForActivityResult
+        val data = result.data
+        val avail = runCatching {
+            data?.getStringArrayListExtra(TextToSpeech.Engine.EXTRA_AVAILABLE_VOICES)
+        }.getOrNull()
+        val unavail = runCatching {
+            data?.getStringArrayListExtra(TextToSpeech.Engine.EXTRA_UNAVAILABLE_VOICES)
+        }.getOrNull()
+        announcer.applyCheckTtsDataResult(
+            resultCode = result.resultCode,
+            availableVoices = avail,
+            unavailableVoices = unavail
+        )
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_voice, container, false)
@@ -83,6 +109,7 @@ class VoiceFragment : Fragment() {
         tvActiveLanguage = view.findViewById(R.id.tvActiveVoiceLanguage)
         llVoicePersonaSection = view.findViewById(R.id.llVoicePersonaSection)
         chipGroupPersona = view.findViewById(R.id.chipGroupPersona)
+        llSoundStyleSection = view.findViewById(R.id.llSoundStyleSection)
         chipGroupSoundStyle = view.findViewById(R.id.chipGroupSoundStyle)
 
         announcePills = mapOf(
@@ -98,21 +125,28 @@ class VoiceFragment : Fragment() {
         setupVoicePersonaObserver()
         setupSoundStylePicker()
         setupVoiceControls(view)
-        announcer.preloadVoice(savedLang.code, activePackIdFlow.value)
-        announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(savedLang), savedLang.code)
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            llSoundStyleSection.visibility = View.GONE
+            announcer.warmUp()
+        } else {
+            announcer.preloadVoice(savedLang.code, activePackIdFlow.value)
+            announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(savedLang), savedLang.code)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest {
                 if (!isAdded) return@collectLatest
                 val lang = prefs.getLanguage()
-                val proNow = FeatureFlags.hasProAccess(prefs)
-                val resolvedPack = ModelCatalog.resolveVoicePack(lang.code, prefs.getVoicePackId(lang.code), proNow)
                 activeLanguageFlow.value = lang
-                if (resolvedPack != null) {
-                    activePackIdFlow.value = resolvedPack.id
+                if (!FeatureFlags.USE_SYSTEM_TTS) {
+                    val proNow = FeatureFlags.hasProAccess(prefs)
+                    val resolvedPack = ModelCatalog.resolveVoicePack(lang.code, prefs.getVoicePackId(lang.code), proNow)
+                    if (resolvedPack != null) {
+                        activePackIdFlow.value = resolvedPack.id
+                    }
+                    renderVoicePersonas(lang, activePackIdFlow.value)
+                    setupSoundStylePicker()
                 }
-                renderVoicePersonas(lang, activePackIdFlow.value)
-                setupSoundStylePicker()
                 updatePreviewText()
             }
         }
@@ -123,16 +157,35 @@ class VoiceFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         val lang = prefs.getLanguage()
-        val isPro = FeatureFlags.hasProAccess(prefs)
-        val resolvedPack = ModelCatalog.resolveVoicePack(lang.code, prefs.getVoicePackId(lang.code), isPro)
         activeLanguageFlow.value = lang
-        if (resolvedPack != null) {
-            activePackIdFlow.value = resolvedPack.id
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            llSoundStyleSection.visibility = View.GONE
+            // Re-run ACTION_CHECK_TTS_DATA only after returning from a voice download/settings screen
+            if (checkDataRequestedOnce) {
+                checkDataRequestedOnce = false
+                launchSystemTtsCheckIfAvailable()
+            }
+            renderSystemVoiceOptions(lang)
+        } else {
+            val isPro = FeatureFlags.hasProAccess(prefs)
+            val resolvedPack = ModelCatalog.resolveVoicePack(lang.code, prefs.getVoicePackId(lang.code), isPro)
+            if (resolvedPack != null) {
+                activePackIdFlow.value = resolvedPack.id
+            }
+            renderVoicePersonas(lang, activePackIdFlow.value)
+            setupSoundStylePicker()
         }
         updateAnnounceModeUi()
-        renderVoicePersonas(lang, activePackIdFlow.value)
-        setupSoundStylePicker()
         updatePreviewText()
+    }
+
+    private fun launchSystemTtsCheckIfAvailable() {
+        if (!isAdded) return
+        val ctx = context ?: return
+        val checkIntent = SystemTtsSupport.createCheckDataIntent(ctx, announcer.getSystemTtsEnginePackage())
+            ?: return
+        checkDataRequestedOnce = true
+        runCatching { checkTtsDataLauncher.launch(checkIntent) }
     }
 
     override fun onPause() {
@@ -178,38 +231,81 @@ class VoiceFragment : Fragment() {
         val card = view.findViewById<View>(R.id.cardVoiceLanguageSelector)
         card.applySpringPress(scaleDown = 0.985f)
         card.setOnClickListener {
-            VoiceLanguagesBottomSheet.show(
-                context = requireContext(),
-                scope = viewLifecycleOwner.lifecycleScope,
-                activeLanguageFlow = activeLanguageFlow,
-                activePackIdFlow = activePackIdFlow
-            ) { _, _ ->
-                updatePreviewText()
+            val ctx = requireContext()
+            if (FeatureFlags.USE_SYSTEM_TTS) {
+                launchSystemTtsCheckIfAvailable()
+                VoiceLanguagesBottomSheet.showSystemVoices(
+                    context = ctx,
+                    scope = viewLifecycleOwner.lifecycleScope,
+                    activeLanguageFlow = activeLanguageFlow,
+                    availabilityFlow = announcer.systemTtsAvailabilityFlow(),
+                    onDownloadRequested = {
+                        checkDataRequestedOnce = true
+                        val outcome = SystemTtsSupport.launchInstallData(ctx, announcer.getSystemTtsEnginePackage())
+                        if (outcome == TtsInstallLaunchOutcome.FAILED) {
+                            Toast.makeText(ctx, R.string.sys_voice_install_error_friendly, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    onLanguageActivated = { lang ->
+                        announcer.preloadVoice(lang.code, null)
+                        renderSystemVoiceOptions(lang)
+                        updatePreviewText()
+                    }
+                )
+            } else {
+                VoiceLanguagesBottomSheet.show(
+                    context = ctx,
+                    scope = viewLifecycleOwner.lifecycleScope,
+                    activeLanguageFlow = activeLanguageFlow,
+                    activePackIdFlow = activePackIdFlow
+                ) { _, _ ->
+                    updatePreviewText()
+                }
             }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            combine(activeLanguageFlow, activePackIdFlow) { lang, packId -> lang to packId }
-                .collectLatest { (lang, packId) ->
-                    val artifact = ModelCatalog.findById(packId)
-                        ?: ModelCatalog.voicePackForLanguage(lang.code)
-                    announcer.preloadVoice(lang.code, artifact?.id)
-                    announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(lang), lang.code)
-                    val localizedActiveLabel = localizedActiveVoiceTitle(lang, artifact)
-                    if (artifact != null && artifact.bundledAssetDir == null) {
-                        downloadManager.stateFlowFor(artifact.id).collectLatest { st ->
-                            tvActiveLanguage.text = when (st) {
-                                is ModelInstallState.Downloading ->
-                                    getString(R.string.voice_downloading_inline, lang.displayName)
-                                else -> localizedActiveLabel
+            if (FeatureFlags.USE_SYSTEM_TTS) {
+                combine(activeLanguageFlow, announcer.systemTtsAvailabilityFlow()) { lang, availMap ->
+                    lang to (availMap[lang] ?: TtsVoiceAvailability.UNKNOWN)
+                }.collectLatest { (lang, avail) ->
+                    tvActiveLanguage.text = when (avail) {
+                        TtsVoiceAvailability.MISSING_DATA,
+                        TtsVoiceAvailability.NOT_SUPPORTED,
+                        TtsVoiceAvailability.ENGINE_MISSING ->
+                            if (lang != Language.ENGLISH) {
+                                "${lang.displayName} · ${getString(R.string.sys_voice_using_english_fallback, lang.displayName)}"
+                            } else {
+                                lang.displayName
                             }
+                        else -> lang.displayName
+                    }
+                    renderSystemVoiceOptions(lang)
+                    updatePreviewText()
+                }
+            } else {
+                combine(activeLanguageFlow, activePackIdFlow) { lang, packId -> lang to packId }
+                    .collectLatest { (lang, packId) ->
+                        val artifact = ModelCatalog.findById(packId)
+                            ?: ModelCatalog.voicePackForLanguage(lang.code)
+                        announcer.preloadVoice(lang.code, artifact?.id)
+                        announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(lang), lang.code)
+                        val localizedActiveLabel = localizedActiveVoiceTitle(lang, artifact)
+                        if (artifact != null && artifact.bundledAssetDir == null) {
+                            downloadManager.stateFlowFor(artifact.id).collectLatest { st ->
+                                tvActiveLanguage.text = when (st) {
+                                    is ModelInstallState.Downloading ->
+                                        getString(R.string.voice_downloading_inline, lang.displayName)
+                                    else -> localizedActiveLabel
+                                }
+                                updatePreviewText()
+                            }
+                        } else {
+                            tvActiveLanguage.text = localizedActiveLabel
                             updatePreviewText()
                         }
-                    } else {
-                        tvActiveLanguage.text = localizedActiveLabel
-                        updatePreviewText()
                     }
-                }
+            }
         }
     }
 
@@ -282,11 +378,71 @@ class VoiceFragment : Fragment() {
     }
 
     private fun setupVoicePersonaObserver() {
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            renderSystemVoiceOptions(activeLanguageFlow.value)
+            return
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             combine(activeLanguageFlow, activePackIdFlow) { lang, packId -> lang to packId }
                 .collectLatest { (lang, packId) ->
                     renderVoicePersonas(lang, packId)
                 }
+        }
+    }
+
+    private fun renderSystemVoiceOptions(lang: Language) {
+        if (!isAdded) return
+        val ctx = requireContext()
+        val options = announcer.listInstalledSystemVoices(lang.code)
+        if (options.size <= 1) {
+            llVoicePersonaSection.visibility = View.GONE
+            return
+        }
+        llVoicePersonaSection.visibility = View.VISIBLE
+        chipGroupPersona.setOnCheckedStateChangeListener(null)
+        chipGroupPersona.removeAllViews()
+
+        val savedName = prefs.getSystemTtsVoiceName(lang.code)
+        val selectedName = options.firstOrNull { it.name == savedName }?.name ?: options.first().name
+        var checkedChipId = View.NO_ID
+        val visibleOptions = options.take(6)
+        visibleOptions.forEachIndexed { idx, opt ->
+            val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
+                id = View.generateViewId()
+                text = getString(R.string.sys_voice_speaker_label, idx + 1)
+                textSize = 12f
+                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
+                isCheckable = true
+                isCheckedIconVisible = false
+                chipStrokeWidth = 0f
+                chipCornerRadius = 999f * resources.displayMetrics.density
+                chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
+                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
+                tag = opt.name
+            }
+            chipGroupPersona.addView(chip)
+            if (opt.name == selectedName) checkedChipId = chip.id
+        }
+        if (checkedChipId != View.NO_ID) chipGroupPersona.check(checkedChipId)
+
+        chipGroupPersona.setOnCheckedStateChangeListener { g, checkedIds ->
+            val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val voiceName = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
+            prefs.setSystemTtsVoiceName(lang.code, voiceName)
+            val tok = previewToken.incrementAndGet()
+            val sampleText = buildCurrentSamplePhrase(lang)
+            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+            activity?.runOnUiThread { if (isAdded && previewToken.get() == tok) wavePreview.startAnimating(intense = true) }
+            announcer.speakPreview(
+                text = sampleText,
+                languageCode = lang.code,
+                englishFallbackText = enFallback,
+                playChime = false
+            ) {
+                activity?.runOnUiThread {
+                    if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                }
+            }
         }
     }
 
@@ -386,6 +542,11 @@ class VoiceFragment : Fragment() {
 
     private fun setupSoundStylePicker() {
         if (!isAdded) return
+        if (FeatureFlags.USE_SYSTEM_TTS) {
+            llSoundStyleSection.visibility = View.GONE
+            return
+        }
+        llSoundStyleSection.visibility = View.VISIBLE
         val ctx = requireContext()
         val isPro = FeatureFlags.hasProAccess(prefs)
         val savedStyle = prefs.getVoiceSoundStyle()

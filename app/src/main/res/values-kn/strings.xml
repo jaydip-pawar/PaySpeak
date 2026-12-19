@@ -660,4 +660,14 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_pro_active_fallback_sub">ಜಾಹೀರಾತು ರಹಿತ · Google Play ಮೂಲಕ ಸ್ವಯಂ-ನವೀಕರಣ</string>
     <string name="pro_short_min_sec_fmt">%1$d ನಿ %2$d ಸೆ</string>
     <string name="pro_short_sec_fmt">%1$d ಸೆ</string>
+    <string name="sys_voice_sheet_subtitle">ಯಾವ ಫೋನ್ ಧ್ವನಿಗಳು ಸಿದ್ಧವಾಗಿವೆ ಎಂದು ನೋಡಿ ಅಥವಾ ಹೊಸ ಭಾಷೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="sys_voice_ready">ಈ ಫೋನ್‌ನಲ್ಲಿ ಸಿದ್ಧವಾಗಿದೆ</string>
+    <string name="sys_voice_online_only">ಡೌನ್‌ಲೋಡ್ ಆಗುವವರೆಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು</string>
+    <string name="sys_voice_missing">ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ — ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="sys_voice_unavailable">ಪ್ರಸ್ತುತ ಫೋನ್ ಧ್ವನಿಯಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ</string>
+    <string name="sys_voice_engine_missing">ಫೋನ್ ಧ್ವನಿ ಸೆಟ್ ಆಗಿಲ್ಲ — ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="sys_voice_checking">ಧ್ವನಿ ಲಭ್ಯತೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="sys_voice_speaker_label">ಧ್ವನಿ %1$d</string>
+    <string name="sys_voice_install_error_friendly">ಈಗ ಧ್ವನಿ ಡೌನ್‌ಲೋಡ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಫೋನ್ ಧ್ವನಿ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ.</string>
+    <string name="sys_voice_using_english_fallback">%1$s ಧ್ವನಿ ಡೌನ್‌ಲೋಡ್ ಆಗುವವರೆಗೆ ಇಂಗ್ಲಿಷ್ ಬಳಸಲಾಗುತ್ತಿದೆ</string>
 </resources>

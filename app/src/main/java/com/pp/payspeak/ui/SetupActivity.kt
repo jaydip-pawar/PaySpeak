@@ -415,21 +415,7 @@ class SetupActivity : AppCompatActivity() {
                 context = this,
                 type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
                 onOpenSettings = {
-                    val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
-                        runCatching {
-                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                data = android.net.Uri.parse("package:$packageName")
-                            })
-                        }.isSuccess
-                    } else {
-                        false
-                    }
-                    if (!launchedDirect) {
-                        PermissionGuideBottomSheet.openSettingsFor(
-                            this,
-                            PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-                        )
-                    }
+                    OemAutoStartHelper.launchBatteryUnrestrictedSettings(this)
                 }
             )
         }
