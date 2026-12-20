@@ -6,6 +6,7 @@ import android.media.AudioTrack
 import android.os.Process
 import com.pp.payspeak.utils.DebugLogger
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -45,17 +46,28 @@ class PaymentChimePlayer {
 
     private val trackLock = Any()
     @Volatile private var activeTrack: AudioTrack? = null
+    @Volatile private var activeUtteranceId: Long = 0L
+    private val stopCutoffId = AtomicLong(0L)
     private val cancelled = AtomicBoolean(false)
 
-    fun play(chime: ChimeSound, volume: Float, audioAttributes: AudioAttributes) {
+    fun play(
+        chime: ChimeSound,
+        volume: Float,
+        audioAttributes: AudioAttributes,
+        utteranceId: Long = 0L
+    ) {
         if (chime == ChimeSound.NONE) return
-        cancelled.set(false)
+        if (utteranceId > 0L && utteranceId <= stopCutoffId.get()) return
+        if (utteranceId == 0L) cancelled.set(false)
+        val isAborted = {
+            if (utteranceId > 0L) utteranceId <= stopCutoffId.get() else cancelled.get()
+        }
         val chimePcm = synthesizePcm16(chime, DEFAULT_SAMPLE_RATE, volume)
-        if (chimePcm.isEmpty()) return
+        if (chimePcm.isEmpty() || isAborted()) return
 
-        // Add 35ms lead pad + 110ms tail drain so Bluetooth/phone speakers never clip onset or tail
-        val lead = ShortArray((DEFAULT_SAMPLE_RATE * 35) / 1000)
-        val tail = ShortArray((DEFAULT_SAMPLE_RATE * 110) / 1000)
+        // Add 8ms lead pad + 45ms tail drain so onset stays crisp without adding latency
+        val lead = ShortArray((DEFAULT_SAMPLE_RATE * 8) / 1000)
+        val tail = ShortArray((DEFAULT_SAMPLE_RATE * 45) / 1000)
         val full = ShortArray(lead.size + chimePcm.size + tail.size)
         System.arraycopy(chimePcm, 0, full, lead.size, chimePcm.size)
 
@@ -67,7 +79,7 @@ class PaymentChimePlayer {
         if (minBuf <= 0) return
 
         val track = try {
-            AudioTrack.Builder()
+            val builder = AudioTrack.Builder()
                 .setAudioAttributes(audioAttributes)
                 .setAudioFormat(
                     AudioFormat.Builder()
@@ -78,7 +90,10 @@ class PaymentChimePlayer {
                 )
                 .setBufferSizeInBytes(max(minBuf * 2, CHIME_CHUNK_SHORTS * 4))
                 .setTransferMode(AudioTrack.MODE_STREAM)
-                .build()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                builder.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+            }
+            builder.build()
         } catch (e: Exception) {
             DebugLogger.logError(TAG, "Error creating chime AudioTrack", e)
             return
@@ -90,11 +105,12 @@ class PaymentChimePlayer {
         }
 
         synchronized(trackLock) {
-            if (cancelled.get()) {
+            if (isAborted()) {
                 runCatching { track.release() }
                 return
             }
             activeTrack = track
+            activeUtteranceId = utteranceId
         }
 
         val prevPrio = Process.getThreadPriority(Process.myTid())
@@ -104,18 +120,18 @@ class PaymentChimePlayer {
             runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
             track.play()
             var offset = 0
-            while (offset < full.size && !cancelled.get()) {
+            while (offset < full.size && !isAborted()) {
                 val n = min(CHIME_CHUNK_SHORTS, full.size - offset)
                 val w = track.write(full, offset, n, AudioTrack.WRITE_BLOCKING)
                 if (w <= 0) break
                 offset += w
                 writtenTotal += w
             }
-            if (!cancelled.get() && writtenTotal > 0) {
+            if (!isAborted() && writtenTotal > 0) {
                 runCatching { track.stop() }
                 val expectedMs = (writtenTotal.toLong() * 1000L) / DEFAULT_SAMPLE_RATE
                 val deadline = t0 + expectedMs + 450L
-                while (!cancelled.get() && System.currentTimeMillis() < deadline) {
+                while (!isAborted() && System.currentTimeMillis() < deadline) {
                     val head = runCatching { track.playbackHeadPosition }.getOrDefault(writtenTotal)
                     if (head >= writtenTotal - (DEFAULT_SAMPLE_RATE / 40)) break
                     try { Thread.sleep(20L) } catch (_: InterruptedException) { break }
@@ -126,7 +142,10 @@ class PaymentChimePlayer {
         } finally {
             runCatching { Process.setThreadPriority(prevPrio) }
             synchronized(trackLock) {
-                if (activeTrack === track) activeTrack = null
+                if (activeTrack === track) {
+                    activeTrack = null
+                    activeUtteranceId = 0L
+                }
             }
             runCatching {
                 if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
@@ -139,9 +158,35 @@ class PaymentChimePlayer {
         }
     }
 
-    fun stop() {
-        cancelled.set(true)
-        val t = synchronized(trackLock) { activeTrack }
+    /** Pre-computes and caches the normalized chime waveform so the first payment plays instantly. */
+    fun preWarm(chime: ChimeSound) {
+        if (chime == ChimeSound.NONE) return
+        val cacheKey = "${chime.id}_$DEFAULT_SAMPLE_RATE"
+        normalizedWaveCache.computeIfAbsent(cacheKey) {
+            synthesizeNormalizedDoubleWave(chime, DEFAULT_SAMPLE_RATE)
+        }
+    }
+
+    /** Marks chimes up to [upToUtteranceId] as cancelled in O(1) without blocking Binder IPC. */
+    fun markStoppedUpTo(upToUtteranceId: Long) {
+        stopCutoffId.updateAndGet { prev -> maxOf(prev, upToUtteranceId) }
+        if (upToUtteranceId == Long.MAX_VALUE) {
+            cancelled.set(true)
+        }
+    }
+
+    /** Stops the currently active chime AudioTrack if its utteranceId is `<= upToUtteranceId`. */
+    fun stop(upToUtteranceId: Long = Long.MAX_VALUE) {
+        markStoppedUpTo(upToUtteranceId)
+        val t = synchronized(trackLock) {
+            val cur = activeTrack
+            val curId = activeUtteranceId
+            if (cur != null && (upToUtteranceId == Long.MAX_VALUE || curId in 1L..upToUtteranceId)) {
+                cur
+            } else {
+                null
+            }
+        }
         if (t != null) {
             runCatching {
                 if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.pause()

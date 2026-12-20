@@ -1,0 +1,2881 @@
+clip_id,role,text,intonation,tier,chars
+F1f,final_end,एक रुपये,final,1,8
+F1c,final_cont,एक रुपये,continuing,1,8
+F2f,final_end,दोन रुपये,final,1,9
+F2c,final_cont,दोन रुपये,continuing,1,9
+F3f,final_end,तीन रुपये,final,1,9
+F3c,final_cont,तीन रुपये,continuing,1,9
+F4f,final_end,चार रुपये,final,1,9
+F4c,final_cont,चार रुपये,continuing,1,9
+F5f,final_end,पाच रुपये,final,1,9
+F5c,final_cont,पाच रुपये,continuing,1,9
+F6f,final_end,सहा रुपये,final,1,9
+F6c,final_cont,सहा रुपये,continuing,1,9
+F7f,final_end,सात रुपये,final,1,9
+F7c,final_cont,सात रुपये,continuing,1,9
+F8f,final_end,आठ रुपये,final,1,8
+F8c,final_cont,आठ रुपये,continuing,1,8
+F9f,final_end,नऊ रुपये,final,1,8
+F9c,final_cont,नऊ रुपये,continuing,1,8
+F10f,final_end,दहा रुपये,final,1,9
+F10c,final_cont,दहा रुपये,continuing,1,9
+F11f,final_end,अकरा रुपये,final,1,10
+F11c,final_cont,अकरा रुपये,continuing,1,10
+F12f,final_end,बारा रुपये,final,1,10
+F12c,final_cont,बारा रुपये,continuing,1,10
+F13f,final_end,तेरा रुपये,final,1,10
+F13c,final_cont,तेरा रुपये,continuing,1,10
+F14f,final_end,चौदा रुपये,final,1,10
+F14c,final_cont,चौदा रुपये,continuing,1,10
+F15f,final_end,पंधरा रुपये,final,1,11
+F15c,final_cont,पंधरा रुपये,continuing,1,11
+F16f,final_end,सोळा रुपये,final,1,10
+F16c,final_cont,सोळा रुपये,continuing,1,10
+F17f,final_end,सतरा रुपये,final,1,10
+F17c,final_cont,सतरा रुपये,continuing,1,10
+F18f,final_end,अठरा रुपये,final,1,10
+F18c,final_cont,अठरा रुपये,continuing,1,10
+F19f,final_end,एकोणीस रुपये,final,1,12
+F19c,final_cont,एकोणीस रुपये,continuing,1,12
+F20f,final_end,वीस रुपये,final,1,9
+F20c,final_cont,वीस रुपये,continuing,1,9
+F21f,final_end,एकवीस रुपये,final,1,11
+F21c,final_cont,एकवीस रुपये,continuing,1,11
+F22f,final_end,बावीस रुपये,final,1,11
+F22c,final_cont,बावीस रुपये,continuing,1,11
+F23f,final_end,तेवीस रुपये,final,1,11
+F23c,final_cont,तेवीस रुपये,continuing,1,11
+F24f,final_end,चोवीस रुपये,final,1,11
+F24c,final_cont,चोवीस रुपये,continuing,1,11
+F25f,final_end,पंचवीस रुपये,final,1,12
+F25c,final_cont,पंचवीस रुपये,continuing,1,12
+F26f,final_end,सव्वीस रुपये,final,1,12
+F26c,final_cont,सव्वीस रुपये,continuing,1,12
+F27f,final_end,सत्तावीस रुपये,final,1,14
+F27c,final_cont,सत्तावीस रुपये,continuing,1,14
+F28f,final_end,अठ्ठावीस रुपये,final,1,14
+F28c,final_cont,अठ्ठावीस रुपये,continuing,1,14
+F29f,final_end,एकोणतीस रुपये,final,1,13
+F29c,final_cont,एकोणतीस रुपये,continuing,1,13
+F30f,final_end,तीस रुपये,final,1,9
+F30c,final_cont,तीस रुपये,continuing,1,9
+F31f,final_end,एकतीस रुपये,final,1,11
+F31c,final_cont,एकतीस रुपये,continuing,1,11
+F32f,final_end,बत्तीस रुपये,final,1,12
+F32c,final_cont,बत्तीस रुपये,continuing,1,12
+F33f,final_end,तेहतीस रुपये,final,1,12
+F33c,final_cont,तेहतीस रुपये,continuing,1,12
+F34f,final_end,चौतीस रुपये,final,1,11
+F34c,final_cont,चौतीस रुपये,continuing,1,11
+F35f,final_end,पस्तीस रुपये,final,1,12
+F35c,final_cont,पस्तीस रुपये,continuing,1,12
+F36f,final_end,छत्तीस रुपये,final,1,12
+F36c,final_cont,छत्तीस रुपये,continuing,1,12
+F37f,final_end,सदतीस रुपये,final,1,11
+F37c,final_cont,सदतीस रुपये,continuing,1,11
+F38f,final_end,अडतीस रुपये,final,1,11
+F38c,final_cont,अडतीस रुपये,continuing,1,11
+F39f,final_end,एकोणचाळीस रुपये,final,1,15
+F39c,final_cont,एकोणचाळीस रुपये,continuing,1,15
+F40f,final_end,चाळीस रुपये,final,1,11
+F40c,final_cont,चाळीस रुपये,continuing,1,11
+F41f,final_end,एक्केचाळीस रुपये,final,1,16
+F41c,final_cont,एक्केचाळीस रुपये,continuing,1,16
+F42f,final_end,बेचाळीस रुपये,final,1,13
+F42c,final_cont,बेचाळीस रुपये,continuing,1,13
+F43f,final_end,त्रेचाळीस रुपये,final,1,15
+F43c,final_cont,त्रेचाळीस रुपये,continuing,1,15
+F44f,final_end,चव्वेचाळीस रुपये,final,1,16
+F44c,final_cont,चव्वेचाळीस रुपये,continuing,1,16
+F45f,final_end,पंचेचाळीस रुपये,final,1,15
+F45c,final_cont,पंचेचाळीस रुपये,continuing,1,15
+F46f,final_end,सेहेचाळीस रुपये,final,1,15
+F46c,final_cont,सेहेचाळीस रुपये,continuing,1,15
+F47f,final_end,सत्तेचाळीस रुपये,final,1,16
+F47c,final_cont,सत्तेचाळीस रुपये,continuing,1,16
+F48f,final_end,अठ्ठेचाळीस रुपये,final,1,16
+F48c,final_cont,अठ्ठेचाळीस रुपये,continuing,1,16
+F49f,final_end,एकोणपन्नास रुपये,final,1,16
+F49c,final_cont,एकोणपन्नास रुपये,continuing,1,16
+F50f,final_end,पन्नास रुपये,final,1,12
+F50c,final_cont,पन्नास रुपये,continuing,1,12
+F51f,final_end,एकावन्न रुपये,final,1,13
+F51c,final_cont,एकावन्न रुपये,continuing,1,13
+F52f,final_end,बावन्न रुपये,final,1,12
+F52c,final_cont,बावन्न रुपये,continuing,1,12
+F53f,final_end,त्रेपन्न रुपये,final,1,14
+F53c,final_cont,त्रेपन्न रुपये,continuing,1,14
+F54f,final_end,चौपन्न रुपये,final,1,12
+F54c,final_cont,चौपन्न रुपये,continuing,1,12
+F55f,final_end,पंचावन्न रुपये,final,1,14
+F55c,final_cont,पंचावन्न रुपये,continuing,1,14
+F56f,final_end,छप्पन्न रुपये,final,1,13
+F56c,final_cont,छप्पन्न रुपये,continuing,1,13
+F57f,final_end,सत्तावन्न रुपये,final,1,15
+F57c,final_cont,सत्तावन्न रुपये,continuing,1,15
+F58f,final_end,अठ्ठावन्न रुपये,final,1,15
+F58c,final_cont,अठ्ठावन्न रुपये,continuing,1,15
+F59f,final_end,एकोणसाठ रुपये,final,1,13
+F59c,final_cont,एकोणसाठ रुपये,continuing,1,13
+F60f,final_end,साठ रुपये,final,1,9
+F60c,final_cont,साठ रुपये,continuing,1,9
+F61f,final_end,एकसष्ट रुपये,final,1,12
+F61c,final_cont,एकसष्ट रुपये,continuing,1,12
+F62f,final_end,बासष्ट रुपये,final,1,12
+F62c,final_cont,बासष्ट रुपये,continuing,1,12
+F63f,final_end,त्रेसष्ट रुपये,final,1,14
+F63c,final_cont,त्रेसष्ट रुपये,continuing,1,14
+F64f,final_end,चौसष्ट रुपये,final,1,12
+F64c,final_cont,चौसष्ट रुपये,continuing,1,12
+F65f,final_end,पासष्ट रुपये,final,1,12
+F65c,final_cont,पासष्ट रुपये,continuing,1,12
+F66f,final_end,सहासष्ट रुपये,final,1,13
+F66c,final_cont,सहासष्ट रुपये,continuing,1,13
+F67f,final_end,सदुसष्ट रुपये,final,1,13
+F67c,final_cont,सदुसष्ट रुपये,continuing,1,13
+F68f,final_end,अडुसष्ट रुपये,final,1,13
+F68c,final_cont,अडुसष्ट रुपये,continuing,1,13
+F69f,final_end,एकोणसत्तर रुपये,final,1,15
+F69c,final_cont,एकोणसत्तर रुपये,continuing,1,15
+F70f,final_end,सत्तर रुपये,final,1,11
+F70c,final_cont,सत्तर रुपये,continuing,1,11
+F71f,final_end,एकाहत्तर रुपये,final,1,14
+F71c,final_cont,एकाहत्तर रुपये,continuing,1,14
+F72f,final_end,बाहत्तर रुपये,final,1,13
+F72c,final_cont,बाहत्तर रुपये,continuing,1,13
+F73f,final_end,त्र्याहत्तर रुपये,final,1,17
+F73c,final_cont,त्र्याहत्तर रुपये,continuing,1,17
+F74f,final_end,चौऱ्याहत्तर रुपये,final,1,17
+F74c,final_cont,चौऱ्याहत्तर रुपये,continuing,1,17
+F75f,final_end,पंचाहत्तर रुपये,final,1,15
+F75c,final_cont,पंचाहत्तर रुपये,continuing,1,15
+F76f,final_end,शाहत्तर रुपये,final,1,13
+F76c,final_cont,शाहत्तर रुपये,continuing,1,13
+F77f,final_end,सत्त्याहत्तर रुपये,final,1,18
+F77c,final_cont,सत्त्याहत्तर रुपये,continuing,1,18
+F78f,final_end,अठ्ठ्याहत्तर रुपये,final,1,18
+F78c,final_cont,अठ्ठ्याहत्तर रुपये,continuing,1,18
+F79f,final_end,एकोणऐंशी रुपये,final,1,14
+F79c,final_cont,एकोणऐंशी रुपये,continuing,1,14
+F80f,final_end,ऐंशी रुपये,final,1,10
+F80c,final_cont,ऐंशी रुपये,continuing,1,10
+F81f,final_end,एक्याऐंशी रुपये,final,1,15
+F81c,final_cont,एक्याऐंशी रुपये,continuing,1,15
+F82f,final_end,ब्याऐंशी रुपये,final,1,14
+F82c,final_cont,ब्याऐंशी रुपये,continuing,1,14
+F83f,final_end,त्र्याऐंशी रुपये,final,1,16
+F83c,final_cont,त्र्याऐंशी रुपये,continuing,1,16
+F84f,final_end,चौऱ्याऐंशी रुपये,final,1,16
+F84c,final_cont,चौऱ्याऐंशी रुपये,continuing,1,16
+F85f,final_end,पंचाऐंशी रुपये,final,1,14
+F85c,final_cont,पंचाऐंशी रुपये,continuing,1,14
+F86f,final_end,शहाऐंशी रुपये,final,1,13
+F86c,final_cont,शहाऐंशी रुपये,continuing,1,13
+F87f,final_end,सत्त्याऐंशी रुपये,final,1,17
+F87c,final_cont,सत्त्याऐंशी रुपये,continuing,1,17
+F88f,final_end,अठ्ठ्याऐंशी रुपये,final,1,17
+F88c,final_cont,अठ्ठ्याऐंशी रुपये,continuing,1,17
+F89f,final_end,एकोणनव्वद रुपये,final,1,15
+F89c,final_cont,एकोणनव्वद रुपये,continuing,1,15
+F90f,final_end,नव्वद रुपये,final,1,11
+F90c,final_cont,नव्वद रुपये,continuing,1,11
+F91f,final_end,एक्याण्णव रुपये,final,1,15
+F91c,final_cont,एक्याण्णव रुपये,continuing,1,15
+F92f,final_end,ब्याण्णव रुपये,final,1,14
+F92c,final_cont,ब्याण्णव रुपये,continuing,1,14
+F93f,final_end,त्र्याण्णव रुपये,final,1,16
+F93c,final_cont,त्र्याण्णव रुपये,continuing,1,16
+F94f,final_end,चौऱ्याण्णव रुपये,final,1,16
+F94c,final_cont,चौऱ्याण्णव रुपये,continuing,1,16
+F95f,final_end,पंचाण्णव रुपये,final,1,14
+F95c,final_cont,पंचाण्णव रुपये,continuing,1,14
+F96f,final_end,शहाण्णव रुपये,final,1,13
+F96c,final_cont,शहाण्णव रुपये,continuing,1,13
+F97f,final_end,सत्त्याण्णव रुपये,final,1,17
+F97c,final_cont,सत्त्याण्णव रुपये,continuing,1,17
+F98f,final_end,अठ्ठ्याण्णव रुपये,final,1,17
+F98c,final_cont,अठ्ठ्याण्णव रुपये,continuing,1,17
+F99f,final_end,नव्याण्णव रुपये,final,1,15
+F99c,final_cont,नव्याण्णव रुपये,continuing,1,15
+F100f,final_end,शंभर रुपये,final,1,10
+F100c,final_cont,शंभर रुपये,continuing,1,10
+F101f,final_end,एकशे एक रुपये,final,1,13
+F101c,final_cont,एकशे एक रुपये,continuing,1,13
+F102f,final_end,एकशे दोन रुपये,final,1,14
+F102c,final_cont,एकशे दोन रुपये,continuing,1,14
+F103f,final_end,एकशे तीन रुपये,final,1,14
+F103c,final_cont,एकशे तीन रुपये,continuing,1,14
+F104f,final_end,एकशे चार रुपये,final,1,14
+F104c,final_cont,एकशे चार रुपये,continuing,1,14
+F105f,final_end,एकशे पाच रुपये,final,1,14
+F105c,final_cont,एकशे पाच रुपये,continuing,1,14
+F106f,final_end,एकशे सहा रुपये,final,1,14
+F106c,final_cont,एकशे सहा रुपये,continuing,1,14
+F107f,final_end,एकशे सात रुपये,final,1,14
+F107c,final_cont,एकशे सात रुपये,continuing,1,14
+F108f,final_end,एकशे आठ रुपये,final,1,13
+F108c,final_cont,एकशे आठ रुपये,continuing,1,13
+F109f,final_end,एकशे नऊ रुपये,final,1,13
+F109c,final_cont,एकशे नऊ रुपये,continuing,1,13
+F110f,final_end,एकशे दहा रुपये,final,1,14
+F110c,final_cont,एकशे दहा रुपये,continuing,1,14
+F111f,final_end,एकशे अकरा रुपये,final,1,15
+F111c,final_cont,एकशे अकरा रुपये,continuing,1,15
+F112f,final_end,एकशे बारा रुपये,final,1,15
+F112c,final_cont,एकशे बारा रुपये,continuing,1,15
+F113f,final_end,एकशे तेरा रुपये,final,1,15
+F113c,final_cont,एकशे तेरा रुपये,continuing,1,15
+F114f,final_end,एकशे चौदा रुपये,final,1,15
+F114c,final_cont,एकशे चौदा रुपये,continuing,1,15
+F115f,final_end,एकशे पंधरा रुपये,final,1,16
+F115c,final_cont,एकशे पंधरा रुपये,continuing,1,16
+F116f,final_end,एकशे सोळा रुपये,final,1,15
+F116c,final_cont,एकशे सोळा रुपये,continuing,1,15
+F117f,final_end,एकशे सतरा रुपये,final,1,15
+F117c,final_cont,एकशे सतरा रुपये,continuing,1,15
+F118f,final_end,एकशे अठरा रुपये,final,1,15
+F118c,final_cont,एकशे अठरा रुपये,continuing,1,15
+F119f,final_end,एकशे एकोणीस रुपये,final,1,17
+F119c,final_cont,एकशे एकोणीस रुपये,continuing,1,17
+F120f,final_end,एकशे वीस रुपये,final,1,14
+F120c,final_cont,एकशे वीस रुपये,continuing,1,14
+F121f,final_end,एकशे एकवीस रुपये,final,1,16
+F121c,final_cont,एकशे एकवीस रुपये,continuing,1,16
+F122f,final_end,एकशे बावीस रुपये,final,1,16
+F122c,final_cont,एकशे बावीस रुपये,continuing,1,16
+F123f,final_end,एकशे तेवीस रुपये,final,1,16
+F123c,final_cont,एकशे तेवीस रुपये,continuing,1,16
+F124f,final_end,एकशे चोवीस रुपये,final,1,16
+F124c,final_cont,एकशे चोवीस रुपये,continuing,1,16
+F125f,final_end,एकशे पंचवीस रुपये,final,1,17
+F125c,final_cont,एकशे पंचवीस रुपये,continuing,1,17
+F126f,final_end,एकशे सव्वीस रुपये,final,1,17
+F126c,final_cont,एकशे सव्वीस रुपये,continuing,1,17
+F127f,final_end,एकशे सत्तावीस रुपये,final,1,19
+F127c,final_cont,एकशे सत्तावीस रुपये,continuing,1,19
+F128f,final_end,एकशे अठ्ठावीस रुपये,final,1,19
+F128c,final_cont,एकशे अठ्ठावीस रुपये,continuing,1,19
+F129f,final_end,एकशे एकोणतीस रुपये,final,1,18
+F129c,final_cont,एकशे एकोणतीस रुपये,continuing,1,18
+F130f,final_end,एकशे तीस रुपये,final,1,14
+F130c,final_cont,एकशे तीस रुपये,continuing,1,14
+F131f,final_end,एकशे एकतीस रुपये,final,1,16
+F131c,final_cont,एकशे एकतीस रुपये,continuing,1,16
+F132f,final_end,एकशे बत्तीस रुपये,final,1,17
+F132c,final_cont,एकशे बत्तीस रुपये,continuing,1,17
+F133f,final_end,एकशे तेहतीस रुपये,final,1,17
+F133c,final_cont,एकशे तेहतीस रुपये,continuing,1,17
+F134f,final_end,एकशे चौतीस रुपये,final,1,16
+F134c,final_cont,एकशे चौतीस रुपये,continuing,1,16
+F135f,final_end,एकशे पस्तीस रुपये,final,1,17
+F135c,final_cont,एकशे पस्तीस रुपये,continuing,1,17
+F136f,final_end,एकशे छत्तीस रुपये,final,1,17
+F136c,final_cont,एकशे छत्तीस रुपये,continuing,1,17
+F137f,final_end,एकशे सदतीस रुपये,final,1,16
+F137c,final_cont,एकशे सदतीस रुपये,continuing,1,16
+F138f,final_end,एकशे अडतीस रुपये,final,1,16
+F138c,final_cont,एकशे अडतीस रुपये,continuing,1,16
+F139f,final_end,एकशे एकोणचाळीस रुपये,final,1,20
+F139c,final_cont,एकशे एकोणचाळीस रुपये,continuing,1,20
+F140f,final_end,एकशे चाळीस रुपये,final,1,16
+F140c,final_cont,एकशे चाळीस रुपये,continuing,1,16
+F141f,final_end,एकशे एक्केचाळीस रुपये,final,1,21
+F141c,final_cont,एकशे एक्केचाळीस रुपये,continuing,1,21
+F142f,final_end,एकशे बेचाळीस रुपये,final,1,18
+F142c,final_cont,एकशे बेचाळीस रुपये,continuing,1,18
+F143f,final_end,एकशे त्रेचाळीस रुपये,final,1,20
+F143c,final_cont,एकशे त्रेचाळीस रुपये,continuing,1,20
+F144f,final_end,एकशे चव्वेचाळीस रुपये,final,1,21
+F144c,final_cont,एकशे चव्वेचाळीस रुपये,continuing,1,21
+F145f,final_end,एकशे पंचेचाळीस रुपये,final,1,20
+F145c,final_cont,एकशे पंचेचाळीस रुपये,continuing,1,20
+F146f,final_end,एकशे सेहेचाळीस रुपये,final,1,20
+F146c,final_cont,एकशे सेहेचाळीस रुपये,continuing,1,20
+F147f,final_end,एकशे सत्तेचाळीस रुपये,final,1,21
+F147c,final_cont,एकशे सत्तेचाळीस रुपये,continuing,1,21
+F148f,final_end,एकशे अठ्ठेचाळीस रुपये,final,1,21
+F148c,final_cont,एकशे अठ्ठेचाळीस रुपये,continuing,1,21
+F149f,final_end,एकशे एकोणपन्नास रुपये,final,1,21
+F149c,final_cont,एकशे एकोणपन्नास रुपये,continuing,1,21
+F150f,final_end,एकशे पन्नास रुपये,final,1,17
+F150c,final_cont,एकशे पन्नास रुपये,continuing,1,17
+F151f,final_end,एकशे एकावन्न रुपये,final,1,18
+F151c,final_cont,एकशे एकावन्न रुपये,continuing,1,18
+F152f,final_end,एकशे बावन्न रुपये,final,1,17
+F152c,final_cont,एकशे बावन्न रुपये,continuing,1,17
+F153f,final_end,एकशे त्रेपन्न रुपये,final,1,19
+F153c,final_cont,एकशे त्रेपन्न रुपये,continuing,1,19
+F154f,final_end,एकशे चौपन्न रुपये,final,1,17
+F154c,final_cont,एकशे चौपन्न रुपये,continuing,1,17
+F155f,final_end,एकशे पंचावन्न रुपये,final,1,19
+F155c,final_cont,एकशे पंचावन्न रुपये,continuing,1,19
+F156f,final_end,एकशे छप्पन्न रुपये,final,1,18
+F156c,final_cont,एकशे छप्पन्न रुपये,continuing,1,18
+F157f,final_end,एकशे सत्तावन्न रुपये,final,1,20
+F157c,final_cont,एकशे सत्तावन्न रुपये,continuing,1,20
+F158f,final_end,एकशे अठ्ठावन्न रुपये,final,1,20
+F158c,final_cont,एकशे अठ्ठावन्न रुपये,continuing,1,20
+F159f,final_end,एकशे एकोणसाठ रुपये,final,1,18
+F159c,final_cont,एकशे एकोणसाठ रुपये,continuing,1,18
+F160f,final_end,एकशे साठ रुपये,final,1,14
+F160c,final_cont,एकशे साठ रुपये,continuing,1,14
+F161f,final_end,एकशे एकसष्ट रुपये,final,1,17
+F161c,final_cont,एकशे एकसष्ट रुपये,continuing,1,17
+F162f,final_end,एकशे बासष्ट रुपये,final,1,17
+F162c,final_cont,एकशे बासष्ट रुपये,continuing,1,17
+F163f,final_end,एकशे त्रेसष्ट रुपये,final,1,19
+F163c,final_cont,एकशे त्रेसष्ट रुपये,continuing,1,19
+F164f,final_end,एकशे चौसष्ट रुपये,final,1,17
+F164c,final_cont,एकशे चौसष्ट रुपये,continuing,1,17
+F165f,final_end,एकशे पासष्ट रुपये,final,1,17
+F165c,final_cont,एकशे पासष्ट रुपये,continuing,1,17
+F166f,final_end,एकशे सहासष्ट रुपये,final,1,18
+F166c,final_cont,एकशे सहासष्ट रुपये,continuing,1,18
+F167f,final_end,एकशे सदुसष्ट रुपये,final,1,18
+F167c,final_cont,एकशे सदुसष्ट रुपये,continuing,1,18
+F168f,final_end,एकशे अडुसष्ट रुपये,final,1,18
+F168c,final_cont,एकशे अडुसष्ट रुपये,continuing,1,18
+F169f,final_end,एकशे एकोणसत्तर रुपये,final,1,20
+F169c,final_cont,एकशे एकोणसत्तर रुपये,continuing,1,20
+F170f,final_end,एकशे सत्तर रुपये,final,1,16
+F170c,final_cont,एकशे सत्तर रुपये,continuing,1,16
+F171f,final_end,एकशे एकाहत्तर रुपये,final,1,19
+F171c,final_cont,एकशे एकाहत्तर रुपये,continuing,1,19
+F172f,final_end,एकशे बाहत्तर रुपये,final,1,18
+F172c,final_cont,एकशे बाहत्तर रुपये,continuing,1,18
+F173f,final_end,एकशे त्र्याहत्तर रुपये,final,1,22
+F173c,final_cont,एकशे त्र्याहत्तर रुपये,continuing,1,22
+F174f,final_end,एकशे चौऱ्याहत्तर रुपये,final,1,22
+F174c,final_cont,एकशे चौऱ्याहत्तर रुपये,continuing,1,22
+F175f,final_end,एकशे पंचाहत्तर रुपये,final,1,20
+F175c,final_cont,एकशे पंचाहत्तर रुपये,continuing,1,20
+F176f,final_end,एकशे शाहत्तर रुपये,final,1,18
+F176c,final_cont,एकशे शाहत्तर रुपये,continuing,1,18
+F177f,final_end,एकशे सत्त्याहत्तर रुपये,final,1,23
+F177c,final_cont,एकशे सत्त्याहत्तर रुपये,continuing,1,23
+F178f,final_end,एकशे अठ्ठ्याहत्तर रुपये,final,1,23
+F178c,final_cont,एकशे अठ्ठ्याहत्तर रुपये,continuing,1,23
+F179f,final_end,एकशे एकोणऐंशी रुपये,final,1,19
+F179c,final_cont,एकशे एकोणऐंशी रुपये,continuing,1,19
+F180f,final_end,एकशे ऐंशी रुपये,final,1,15
+F180c,final_cont,एकशे ऐंशी रुपये,continuing,1,15
+F181f,final_end,एकशे एक्याऐंशी रुपये,final,1,20
+F181c,final_cont,एकशे एक्याऐंशी रुपये,continuing,1,20
+F182f,final_end,एकशे ब्याऐंशी रुपये,final,1,19
+F182c,final_cont,एकशे ब्याऐंशी रुपये,continuing,1,19
+F183f,final_end,एकशे त्र्याऐंशी रुपये,final,1,21
+F183c,final_cont,एकशे त्र्याऐंशी रुपये,continuing,1,21
+F184f,final_end,एकशे चौऱ्याऐंशी रुपये,final,1,21
+F184c,final_cont,एकशे चौऱ्याऐंशी रुपये,continuing,1,21
+F185f,final_end,एकशे पंचाऐंशी रुपये,final,1,19
+F185c,final_cont,एकशे पंचाऐंशी रुपये,continuing,1,19
+F186f,final_end,एकशे शहाऐंशी रुपये,final,1,18
+F186c,final_cont,एकशे शहाऐंशी रुपये,continuing,1,18
+F187f,final_end,एकशे सत्त्याऐंशी रुपये,final,1,22
+F187c,final_cont,एकशे सत्त्याऐंशी रुपये,continuing,1,22
+F188f,final_end,एकशे अठ्ठ्याऐंशी रुपये,final,1,22
+F188c,final_cont,एकशे अठ्ठ्याऐंशी रुपये,continuing,1,22
+F189f,final_end,एकशे एकोणनव्वद रुपये,final,1,20
+F189c,final_cont,एकशे एकोणनव्वद रुपये,continuing,1,20
+F190f,final_end,एकशे नव्वद रुपये,final,1,16
+F190c,final_cont,एकशे नव्वद रुपये,continuing,1,16
+F191f,final_end,एकशे एक्याण्णव रुपये,final,1,20
+F191c,final_cont,एकशे एक्याण्णव रुपये,continuing,1,20
+F192f,final_end,एकशे ब्याण्णव रुपये,final,1,19
+F192c,final_cont,एकशे ब्याण्णव रुपये,continuing,1,19
+F193f,final_end,एकशे त्र्याण्णव रुपये,final,1,21
+F193c,final_cont,एकशे त्र्याण्णव रुपये,continuing,1,21
+F194f,final_end,एकशे चौऱ्याण्णव रुपये,final,1,21
+F194c,final_cont,एकशे चौऱ्याण्णव रुपये,continuing,1,21
+F195f,final_end,एकशे पंचाण्णव रुपये,final,1,19
+F195c,final_cont,एकशे पंचाण्णव रुपये,continuing,1,19
+F196f,final_end,एकशे शहाण्णव रुपये,final,1,18
+F196c,final_cont,एकशे शहाण्णव रुपये,continuing,1,18
+F197f,final_end,एकशे सत्त्याण्णव रुपये,final,1,22
+F197c,final_cont,एकशे सत्त्याण्णव रुपये,continuing,1,22
+F198f,final_end,एकशे अठ्ठ्याण्णव रुपये,final,1,22
+F198c,final_cont,एकशे अठ्ठ्याण्णव रुपये,continuing,1,22
+F199f,final_end,एकशे नव्याण्णव रुपये,final,1,20
+F199c,final_cont,एकशे नव्याण्णव रुपये,continuing,1,20
+F200f,final_end,दोनशे रुपये,final,1,11
+F200c,final_cont,दोनशे रुपये,continuing,1,11
+F201f,final_end,दोनशे एक रुपये,final,1,14
+F201c,final_cont,दोनशे एक रुपये,continuing,1,14
+F202f,final_end,दोनशे दोन रुपये,final,1,15
+F202c,final_cont,दोनशे दोन रुपये,continuing,1,15
+F203f,final_end,दोनशे तीन रुपये,final,1,15
+F203c,final_cont,दोनशे तीन रुपये,continuing,1,15
+F204f,final_end,दोनशे चार रुपये,final,1,15
+F204c,final_cont,दोनशे चार रुपये,continuing,1,15
+F205f,final_end,दोनशे पाच रुपये,final,1,15
+F205c,final_cont,दोनशे पाच रुपये,continuing,1,15
+F206f,final_end,दोनशे सहा रुपये,final,1,15
+F206c,final_cont,दोनशे सहा रुपये,continuing,1,15
+F207f,final_end,दोनशे सात रुपये,final,1,15
+F207c,final_cont,दोनशे सात रुपये,continuing,1,15
+F208f,final_end,दोनशे आठ रुपये,final,1,14
+F208c,final_cont,दोनशे आठ रुपये,continuing,1,14
+F209f,final_end,दोनशे नऊ रुपये,final,1,14
+F209c,final_cont,दोनशे नऊ रुपये,continuing,1,14
+F210f,final_end,दोनशे दहा रुपये,final,1,15
+F210c,final_cont,दोनशे दहा रुपये,continuing,1,15
+F211f,final_end,दोनशे अकरा रुपये,final,1,16
+F211c,final_cont,दोनशे अकरा रुपये,continuing,1,16
+F212f,final_end,दोनशे बारा रुपये,final,1,16
+F212c,final_cont,दोनशे बारा रुपये,continuing,1,16
+F213f,final_end,दोनशे तेरा रुपये,final,1,16
+F213c,final_cont,दोनशे तेरा रुपये,continuing,1,16
+F214f,final_end,दोनशे चौदा रुपये,final,1,16
+F214c,final_cont,दोनशे चौदा रुपये,continuing,1,16
+F215f,final_end,दोनशे पंधरा रुपये,final,1,17
+F215c,final_cont,दोनशे पंधरा रुपये,continuing,1,17
+F216f,final_end,दोनशे सोळा रुपये,final,1,16
+F216c,final_cont,दोनशे सोळा रुपये,continuing,1,16
+F217f,final_end,दोनशे सतरा रुपये,final,1,16
+F217c,final_cont,दोनशे सतरा रुपये,continuing,1,16
+F218f,final_end,दोनशे अठरा रुपये,final,1,16
+F218c,final_cont,दोनशे अठरा रुपये,continuing,1,16
+F219f,final_end,दोनशे एकोणीस रुपये,final,1,18
+F219c,final_cont,दोनशे एकोणीस रुपये,continuing,1,18
+F220f,final_end,दोनशे वीस रुपये,final,1,15
+F220c,final_cont,दोनशे वीस रुपये,continuing,1,15
+F221f,final_end,दोनशे एकवीस रुपये,final,1,17
+F221c,final_cont,दोनशे एकवीस रुपये,continuing,1,17
+F222f,final_end,दोनशे बावीस रुपये,final,1,17
+F222c,final_cont,दोनशे बावीस रुपये,continuing,1,17
+F223f,final_end,दोनशे तेवीस रुपये,final,1,17
+F223c,final_cont,दोनशे तेवीस रुपये,continuing,1,17
+F224f,final_end,दोनशे चोवीस रुपये,final,1,17
+F224c,final_cont,दोनशे चोवीस रुपये,continuing,1,17
+F225f,final_end,दोनशे पंचवीस रुपये,final,1,18
+F225c,final_cont,दोनशे पंचवीस रुपये,continuing,1,18
+F226f,final_end,दोनशे सव्वीस रुपये,final,1,18
+F226c,final_cont,दोनशे सव्वीस रुपये,continuing,1,18
+F227f,final_end,दोनशे सत्तावीस रुपये,final,1,20
+F227c,final_cont,दोनशे सत्तावीस रुपये,continuing,1,20
+F228f,final_end,दोनशे अठ्ठावीस रुपये,final,1,20
+F228c,final_cont,दोनशे अठ्ठावीस रुपये,continuing,1,20
+F229f,final_end,दोनशे एकोणतीस रुपये,final,1,19
+F229c,final_cont,दोनशे एकोणतीस रुपये,continuing,1,19
+F230f,final_end,दोनशे तीस रुपये,final,1,15
+F230c,final_cont,दोनशे तीस रुपये,continuing,1,15
+F231f,final_end,दोनशे एकतीस रुपये,final,1,17
+F231c,final_cont,दोनशे एकतीस रुपये,continuing,1,17
+F232f,final_end,दोनशे बत्तीस रुपये,final,1,18
+F232c,final_cont,दोनशे बत्तीस रुपये,continuing,1,18
+F233f,final_end,दोनशे तेहतीस रुपये,final,1,18
+F233c,final_cont,दोनशे तेहतीस रुपये,continuing,1,18
+F234f,final_end,दोनशे चौतीस रुपये,final,1,17
+F234c,final_cont,दोनशे चौतीस रुपये,continuing,1,17
+F235f,final_end,दोनशे पस्तीस रुपये,final,1,18
+F235c,final_cont,दोनशे पस्तीस रुपये,continuing,1,18
+F236f,final_end,दोनशे छत्तीस रुपये,final,1,18
+F236c,final_cont,दोनशे छत्तीस रुपये,continuing,1,18
+F237f,final_end,दोनशे सदतीस रुपये,final,1,17
+F237c,final_cont,दोनशे सदतीस रुपये,continuing,1,17
+F238f,final_end,दोनशे अडतीस रुपये,final,1,17
+F238c,final_cont,दोनशे अडतीस रुपये,continuing,1,17
+F239f,final_end,दोनशे एकोणचाळीस रुपये,final,1,21
+F239c,final_cont,दोनशे एकोणचाळीस रुपये,continuing,1,21
+F240f,final_end,दोनशे चाळीस रुपये,final,1,17
+F240c,final_cont,दोनशे चाळीस रुपये,continuing,1,17
+F241f,final_end,दोनशे एक्केचाळीस रुपये,final,1,22
+F241c,final_cont,दोनशे एक्केचाळीस रुपये,continuing,1,22
+F242f,final_end,दोनशे बेचाळीस रुपये,final,1,19
+F242c,final_cont,दोनशे बेचाळीस रुपये,continuing,1,19
+F243f,final_end,दोनशे त्रेचाळीस रुपये,final,1,21
+F243c,final_cont,दोनशे त्रेचाळीस रुपये,continuing,1,21
+F244f,final_end,दोनशे चव्वेचाळीस रुपये,final,1,22
+F244c,final_cont,दोनशे चव्वेचाळीस रुपये,continuing,1,22
+F245f,final_end,दोनशे पंचेचाळीस रुपये,final,1,21
+F245c,final_cont,दोनशे पंचेचाळीस रुपये,continuing,1,21
+F246f,final_end,दोनशे सेहेचाळीस रुपये,final,1,21
+F246c,final_cont,दोनशे सेहेचाळीस रुपये,continuing,1,21
+F247f,final_end,दोनशे सत्तेचाळीस रुपये,final,1,22
+F247c,final_cont,दोनशे सत्तेचाळीस रुपये,continuing,1,22
+F248f,final_end,दोनशे अठ्ठेचाळीस रुपये,final,1,22
+F248c,final_cont,दोनशे अठ्ठेचाळीस रुपये,continuing,1,22
+F249f,final_end,दोनशे एकोणपन्नास रुपये,final,1,22
+F249c,final_cont,दोनशे एकोणपन्नास रुपये,continuing,1,22
+F250f,final_end,दोनशे पन्नास रुपये,final,1,18
+F250c,final_cont,दोनशे पन्नास रुपये,continuing,1,18
+F251f,final_end,दोनशे एकावन्न रुपये,final,1,19
+F251c,final_cont,दोनशे एकावन्न रुपये,continuing,1,19
+F252f,final_end,दोनशे बावन्न रुपये,final,1,18
+F252c,final_cont,दोनशे बावन्न रुपये,continuing,1,18
+F253f,final_end,दोनशे त्रेपन्न रुपये,final,1,20
+F253c,final_cont,दोनशे त्रेपन्न रुपये,continuing,1,20
+F254f,final_end,दोनशे चौपन्न रुपये,final,1,18
+F254c,final_cont,दोनशे चौपन्न रुपये,continuing,1,18
+F255f,final_end,दोनशे पंचावन्न रुपये,final,1,20
+F255c,final_cont,दोनशे पंचावन्न रुपये,continuing,1,20
+F256f,final_end,दोनशे छप्पन्न रुपये,final,1,19
+F256c,final_cont,दोनशे छप्पन्न रुपये,continuing,1,19
+F257f,final_end,दोनशे सत्तावन्न रुपये,final,1,21
+F257c,final_cont,दोनशे सत्तावन्न रुपये,continuing,1,21
+F258f,final_end,दोनशे अठ्ठावन्न रुपये,final,1,21
+F258c,final_cont,दोनशे अठ्ठावन्न रुपये,continuing,1,21
+F259f,final_end,दोनशे एकोणसाठ रुपये,final,1,19
+F259c,final_cont,दोनशे एकोणसाठ रुपये,continuing,1,19
+F260f,final_end,दोनशे साठ रुपये,final,1,15
+F260c,final_cont,दोनशे साठ रुपये,continuing,1,15
+F261f,final_end,दोनशे एकसष्ट रुपये,final,1,18
+F261c,final_cont,दोनशे एकसष्ट रुपये,continuing,1,18
+F262f,final_end,दोनशे बासष्ट रुपये,final,1,18
+F262c,final_cont,दोनशे बासष्ट रुपये,continuing,1,18
+F263f,final_end,दोनशे त्रेसष्ट रुपये,final,1,20
+F263c,final_cont,दोनशे त्रेसष्ट रुपये,continuing,1,20
+F264f,final_end,दोनशे चौसष्ट रुपये,final,1,18
+F264c,final_cont,दोनशे चौसष्ट रुपये,continuing,1,18
+F265f,final_end,दोनशे पासष्ट रुपये,final,1,18
+F265c,final_cont,दोनशे पासष्ट रुपये,continuing,1,18
+F266f,final_end,दोनशे सहासष्ट रुपये,final,1,19
+F266c,final_cont,दोनशे सहासष्ट रुपये,continuing,1,19
+F267f,final_end,दोनशे सदुसष्ट रुपये,final,1,19
+F267c,final_cont,दोनशे सदुसष्ट रुपये,continuing,1,19
+F268f,final_end,दोनशे अडुसष्ट रुपये,final,1,19
+F268c,final_cont,दोनशे अडुसष्ट रुपये,continuing,1,19
+F269f,final_end,दोनशे एकोणसत्तर रुपये,final,1,21
+F269c,final_cont,दोनशे एकोणसत्तर रुपये,continuing,1,21
+F270f,final_end,दोनशे सत्तर रुपये,final,1,17
+F270c,final_cont,दोनशे सत्तर रुपये,continuing,1,17
+F271f,final_end,दोनशे एकाहत्तर रुपये,final,1,20
+F271c,final_cont,दोनशे एकाहत्तर रुपये,continuing,1,20
+F272f,final_end,दोनशे बाहत्तर रुपये,final,1,19
+F272c,final_cont,दोनशे बाहत्तर रुपये,continuing,1,19
+F273f,final_end,दोनशे त्र्याहत्तर रुपये,final,1,23
+F273c,final_cont,दोनशे त्र्याहत्तर रुपये,continuing,1,23
+F274f,final_end,दोनशे चौऱ्याहत्तर रुपये,final,1,23
+F274c,final_cont,दोनशे चौऱ्याहत्तर रुपये,continuing,1,23
+F275f,final_end,दोनशे पंचाहत्तर रुपये,final,1,21
+F275c,final_cont,दोनशे पंचाहत्तर रुपये,continuing,1,21
+F276f,final_end,दोनशे शाहत्तर रुपये,final,1,19
+F276c,final_cont,दोनशे शाहत्तर रुपये,continuing,1,19
+F277f,final_end,दोनशे सत्त्याहत्तर रुपये,final,1,24
+F277c,final_cont,दोनशे सत्त्याहत्तर रुपये,continuing,1,24
+F278f,final_end,दोनशे अठ्ठ्याहत्तर रुपये,final,1,24
+F278c,final_cont,दोनशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F279f,final_end,दोनशे एकोणऐंशी रुपये,final,1,20
+F279c,final_cont,दोनशे एकोणऐंशी रुपये,continuing,1,20
+F280f,final_end,दोनशे ऐंशी रुपये,final,1,16
+F280c,final_cont,दोनशे ऐंशी रुपये,continuing,1,16
+F281f,final_end,दोनशे एक्याऐंशी रुपये,final,1,21
+F281c,final_cont,दोनशे एक्याऐंशी रुपये,continuing,1,21
+F282f,final_end,दोनशे ब्याऐंशी रुपये,final,1,20
+F282c,final_cont,दोनशे ब्याऐंशी रुपये,continuing,1,20
+F283f,final_end,दोनशे त्र्याऐंशी रुपये,final,1,22
+F283c,final_cont,दोनशे त्र्याऐंशी रुपये,continuing,1,22
+F284f,final_end,दोनशे चौऱ्याऐंशी रुपये,final,1,22
+F284c,final_cont,दोनशे चौऱ्याऐंशी रुपये,continuing,1,22
+F285f,final_end,दोनशे पंचाऐंशी रुपये,final,1,20
+F285c,final_cont,दोनशे पंचाऐंशी रुपये,continuing,1,20
+F286f,final_end,दोनशे शहाऐंशी रुपये,final,1,19
+F286c,final_cont,दोनशे शहाऐंशी रुपये,continuing,1,19
+F287f,final_end,दोनशे सत्त्याऐंशी रुपये,final,1,23
+F287c,final_cont,दोनशे सत्त्याऐंशी रुपये,continuing,1,23
+F288f,final_end,दोनशे अठ्ठ्याऐंशी रुपये,final,1,23
+F288c,final_cont,दोनशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F289f,final_end,दोनशे एकोणनव्वद रुपये,final,1,21
+F289c,final_cont,दोनशे एकोणनव्वद रुपये,continuing,1,21
+F290f,final_end,दोनशे नव्वद रुपये,final,1,17
+F290c,final_cont,दोनशे नव्वद रुपये,continuing,1,17
+F291f,final_end,दोनशे एक्याण्णव रुपये,final,1,21
+F291c,final_cont,दोनशे एक्याण्णव रुपये,continuing,1,21
+F292f,final_end,दोनशे ब्याण्णव रुपये,final,1,20
+F292c,final_cont,दोनशे ब्याण्णव रुपये,continuing,1,20
+F293f,final_end,दोनशे त्र्याण्णव रुपये,final,1,22
+F293c,final_cont,दोनशे त्र्याण्णव रुपये,continuing,1,22
+F294f,final_end,दोनशे चौऱ्याण्णव रुपये,final,1,22
+F294c,final_cont,दोनशे चौऱ्याण्णव रुपये,continuing,1,22
+F295f,final_end,दोनशे पंचाण्णव रुपये,final,1,20
+F295c,final_cont,दोनशे पंचाण्णव रुपये,continuing,1,20
+F296f,final_end,दोनशे शहाण्णव रुपये,final,1,19
+F296c,final_cont,दोनशे शहाण्णव रुपये,continuing,1,19
+F297f,final_end,दोनशे सत्त्याण्णव रुपये,final,1,23
+F297c,final_cont,दोनशे सत्त्याण्णव रुपये,continuing,1,23
+F298f,final_end,दोनशे अठ्ठ्याण्णव रुपये,final,1,23
+F298c,final_cont,दोनशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F299f,final_end,दोनशे नव्याण्णव रुपये,final,1,21
+F299c,final_cont,दोनशे नव्याण्णव रुपये,continuing,1,21
+F300f,final_end,तीनशे रुपये,final,1,11
+F300c,final_cont,तीनशे रुपये,continuing,1,11
+F301f,final_end,तीनशे एक रुपये,final,1,14
+F301c,final_cont,तीनशे एक रुपये,continuing,1,14
+F302f,final_end,तीनशे दोन रुपये,final,1,15
+F302c,final_cont,तीनशे दोन रुपये,continuing,1,15
+F303f,final_end,तीनशे तीन रुपये,final,1,15
+F303c,final_cont,तीनशे तीन रुपये,continuing,1,15
+F304f,final_end,तीनशे चार रुपये,final,1,15
+F304c,final_cont,तीनशे चार रुपये,continuing,1,15
+F305f,final_end,तीनशे पाच रुपये,final,1,15
+F305c,final_cont,तीनशे पाच रुपये,continuing,1,15
+F306f,final_end,तीनशे सहा रुपये,final,1,15
+F306c,final_cont,तीनशे सहा रुपये,continuing,1,15
+F307f,final_end,तीनशे सात रुपये,final,1,15
+F307c,final_cont,तीनशे सात रुपये,continuing,1,15
+F308f,final_end,तीनशे आठ रुपये,final,1,14
+F308c,final_cont,तीनशे आठ रुपये,continuing,1,14
+F309f,final_end,तीनशे नऊ रुपये,final,1,14
+F309c,final_cont,तीनशे नऊ रुपये,continuing,1,14
+F310f,final_end,तीनशे दहा रुपये,final,1,15
+F310c,final_cont,तीनशे दहा रुपये,continuing,1,15
+F311f,final_end,तीनशे अकरा रुपये,final,1,16
+F311c,final_cont,तीनशे अकरा रुपये,continuing,1,16
+F312f,final_end,तीनशे बारा रुपये,final,1,16
+F312c,final_cont,तीनशे बारा रुपये,continuing,1,16
+F313f,final_end,तीनशे तेरा रुपये,final,1,16
+F313c,final_cont,तीनशे तेरा रुपये,continuing,1,16
+F314f,final_end,तीनशे चौदा रुपये,final,1,16
+F314c,final_cont,तीनशे चौदा रुपये,continuing,1,16
+F315f,final_end,तीनशे पंधरा रुपये,final,1,17
+F315c,final_cont,तीनशे पंधरा रुपये,continuing,1,17
+F316f,final_end,तीनशे सोळा रुपये,final,1,16
+F316c,final_cont,तीनशे सोळा रुपये,continuing,1,16
+F317f,final_end,तीनशे सतरा रुपये,final,1,16
+F317c,final_cont,तीनशे सतरा रुपये,continuing,1,16
+F318f,final_end,तीनशे अठरा रुपये,final,1,16
+F318c,final_cont,तीनशे अठरा रुपये,continuing,1,16
+F319f,final_end,तीनशे एकोणीस रुपये,final,1,18
+F319c,final_cont,तीनशे एकोणीस रुपये,continuing,1,18
+F320f,final_end,तीनशे वीस रुपये,final,1,15
+F320c,final_cont,तीनशे वीस रुपये,continuing,1,15
+F321f,final_end,तीनशे एकवीस रुपये,final,1,17
+F321c,final_cont,तीनशे एकवीस रुपये,continuing,1,17
+F322f,final_end,तीनशे बावीस रुपये,final,1,17
+F322c,final_cont,तीनशे बावीस रुपये,continuing,1,17
+F323f,final_end,तीनशे तेवीस रुपये,final,1,17
+F323c,final_cont,तीनशे तेवीस रुपये,continuing,1,17
+F324f,final_end,तीनशे चोवीस रुपये,final,1,17
+F324c,final_cont,तीनशे चोवीस रुपये,continuing,1,17
+F325f,final_end,तीनशे पंचवीस रुपये,final,1,18
+F325c,final_cont,तीनशे पंचवीस रुपये,continuing,1,18
+F326f,final_end,तीनशे सव्वीस रुपये,final,1,18
+F326c,final_cont,तीनशे सव्वीस रुपये,continuing,1,18
+F327f,final_end,तीनशे सत्तावीस रुपये,final,1,20
+F327c,final_cont,तीनशे सत्तावीस रुपये,continuing,1,20
+F328f,final_end,तीनशे अठ्ठावीस रुपये,final,1,20
+F328c,final_cont,तीनशे अठ्ठावीस रुपये,continuing,1,20
+F329f,final_end,तीनशे एकोणतीस रुपये,final,1,19
+F329c,final_cont,तीनशे एकोणतीस रुपये,continuing,1,19
+F330f,final_end,तीनशे तीस रुपये,final,1,15
+F330c,final_cont,तीनशे तीस रुपये,continuing,1,15
+F331f,final_end,तीनशे एकतीस रुपये,final,1,17
+F331c,final_cont,तीनशे एकतीस रुपये,continuing,1,17
+F332f,final_end,तीनशे बत्तीस रुपये,final,1,18
+F332c,final_cont,तीनशे बत्तीस रुपये,continuing,1,18
+F333f,final_end,तीनशे तेहतीस रुपये,final,1,18
+F333c,final_cont,तीनशे तेहतीस रुपये,continuing,1,18
+F334f,final_end,तीनशे चौतीस रुपये,final,1,17
+F334c,final_cont,तीनशे चौतीस रुपये,continuing,1,17
+F335f,final_end,तीनशे पस्तीस रुपये,final,1,18
+F335c,final_cont,तीनशे पस्तीस रुपये,continuing,1,18
+F336f,final_end,तीनशे छत्तीस रुपये,final,1,18
+F336c,final_cont,तीनशे छत्तीस रुपये,continuing,1,18
+F337f,final_end,तीनशे सदतीस रुपये,final,1,17
+F337c,final_cont,तीनशे सदतीस रुपये,continuing,1,17
+F338f,final_end,तीनशे अडतीस रुपये,final,1,17
+F338c,final_cont,तीनशे अडतीस रुपये,continuing,1,17
+F339f,final_end,तीनशे एकोणचाळीस रुपये,final,1,21
+F339c,final_cont,तीनशे एकोणचाळीस रुपये,continuing,1,21
+F340f,final_end,तीनशे चाळीस रुपये,final,1,17
+F340c,final_cont,तीनशे चाळीस रुपये,continuing,1,17
+F341f,final_end,तीनशे एक्केचाळीस रुपये,final,1,22
+F341c,final_cont,तीनशे एक्केचाळीस रुपये,continuing,1,22
+F342f,final_end,तीनशे बेचाळीस रुपये,final,1,19
+F342c,final_cont,तीनशे बेचाळीस रुपये,continuing,1,19
+F343f,final_end,तीनशे त्रेचाळीस रुपये,final,1,21
+F343c,final_cont,तीनशे त्रेचाळीस रुपये,continuing,1,21
+F344f,final_end,तीनशे चव्वेचाळीस रुपये,final,1,22
+F344c,final_cont,तीनशे चव्वेचाळीस रुपये,continuing,1,22
+F345f,final_end,तीनशे पंचेचाळीस रुपये,final,1,21
+F345c,final_cont,तीनशे पंचेचाळीस रुपये,continuing,1,21
+F346f,final_end,तीनशे सेहेचाळीस रुपये,final,1,21
+F346c,final_cont,तीनशे सेहेचाळीस रुपये,continuing,1,21
+F347f,final_end,तीनशे सत्तेचाळीस रुपये,final,1,22
+F347c,final_cont,तीनशे सत्तेचाळीस रुपये,continuing,1,22
+F348f,final_end,तीनशे अठ्ठेचाळीस रुपये,final,1,22
+F348c,final_cont,तीनशे अठ्ठेचाळीस रुपये,continuing,1,22
+F349f,final_end,तीनशे एकोणपन्नास रुपये,final,1,22
+F349c,final_cont,तीनशे एकोणपन्नास रुपये,continuing,1,22
+F350f,final_end,तीनशे पन्नास रुपये,final,1,18
+F350c,final_cont,तीनशे पन्नास रुपये,continuing,1,18
+F351f,final_end,तीनशे एकावन्न रुपये,final,1,19
+F351c,final_cont,तीनशे एकावन्न रुपये,continuing,1,19
+F352f,final_end,तीनशे बावन्न रुपये,final,1,18
+F352c,final_cont,तीनशे बावन्न रुपये,continuing,1,18
+F353f,final_end,तीनशे त्रेपन्न रुपये,final,1,20
+F353c,final_cont,तीनशे त्रेपन्न रुपये,continuing,1,20
+F354f,final_end,तीनशे चौपन्न रुपये,final,1,18
+F354c,final_cont,तीनशे चौपन्न रुपये,continuing,1,18
+F355f,final_end,तीनशे पंचावन्न रुपये,final,1,20
+F355c,final_cont,तीनशे पंचावन्न रुपये,continuing,1,20
+F356f,final_end,तीनशे छप्पन्न रुपये,final,1,19
+F356c,final_cont,तीनशे छप्पन्न रुपये,continuing,1,19
+F357f,final_end,तीनशे सत्तावन्न रुपये,final,1,21
+F357c,final_cont,तीनशे सत्तावन्न रुपये,continuing,1,21
+F358f,final_end,तीनशे अठ्ठावन्न रुपये,final,1,21
+F358c,final_cont,तीनशे अठ्ठावन्न रुपये,continuing,1,21
+F359f,final_end,तीनशे एकोणसाठ रुपये,final,1,19
+F359c,final_cont,तीनशे एकोणसाठ रुपये,continuing,1,19
+F360f,final_end,तीनशे साठ रुपये,final,1,15
+F360c,final_cont,तीनशे साठ रुपये,continuing,1,15
+F361f,final_end,तीनशे एकसष्ट रुपये,final,1,18
+F361c,final_cont,तीनशे एकसष्ट रुपये,continuing,1,18
+F362f,final_end,तीनशे बासष्ट रुपये,final,1,18
+F362c,final_cont,तीनशे बासष्ट रुपये,continuing,1,18
+F363f,final_end,तीनशे त्रेसष्ट रुपये,final,1,20
+F363c,final_cont,तीनशे त्रेसष्ट रुपये,continuing,1,20
+F364f,final_end,तीनशे चौसष्ट रुपये,final,1,18
+F364c,final_cont,तीनशे चौसष्ट रुपये,continuing,1,18
+F365f,final_end,तीनशे पासष्ट रुपये,final,1,18
+F365c,final_cont,तीनशे पासष्ट रुपये,continuing,1,18
+F366f,final_end,तीनशे सहासष्ट रुपये,final,1,19
+F366c,final_cont,तीनशे सहासष्ट रुपये,continuing,1,19
+F367f,final_end,तीनशे सदुसष्ट रुपये,final,1,19
+F367c,final_cont,तीनशे सदुसष्ट रुपये,continuing,1,19
+F368f,final_end,तीनशे अडुसष्ट रुपये,final,1,19
+F368c,final_cont,तीनशे अडुसष्ट रुपये,continuing,1,19
+F369f,final_end,तीनशे एकोणसत्तर रुपये,final,1,21
+F369c,final_cont,तीनशे एकोणसत्तर रुपये,continuing,1,21
+F370f,final_end,तीनशे सत्तर रुपये,final,1,17
+F370c,final_cont,तीनशे सत्तर रुपये,continuing,1,17
+F371f,final_end,तीनशे एकाहत्तर रुपये,final,1,20
+F371c,final_cont,तीनशे एकाहत्तर रुपये,continuing,1,20
+F372f,final_end,तीनशे बाहत्तर रुपये,final,1,19
+F372c,final_cont,तीनशे बाहत्तर रुपये,continuing,1,19
+F373f,final_end,तीनशे त्र्याहत्तर रुपये,final,1,23
+F373c,final_cont,तीनशे त्र्याहत्तर रुपये,continuing,1,23
+F374f,final_end,तीनशे चौऱ्याहत्तर रुपये,final,1,23
+F374c,final_cont,तीनशे चौऱ्याहत्तर रुपये,continuing,1,23
+F375f,final_end,तीनशे पंचाहत्तर रुपये,final,1,21
+F375c,final_cont,तीनशे पंचाहत्तर रुपये,continuing,1,21
+F376f,final_end,तीनशे शाहत्तर रुपये,final,1,19
+F376c,final_cont,तीनशे शाहत्तर रुपये,continuing,1,19
+F377f,final_end,तीनशे सत्त्याहत्तर रुपये,final,1,24
+F377c,final_cont,तीनशे सत्त्याहत्तर रुपये,continuing,1,24
+F378f,final_end,तीनशे अठ्ठ्याहत्तर रुपये,final,1,24
+F378c,final_cont,तीनशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F379f,final_end,तीनशे एकोणऐंशी रुपये,final,1,20
+F379c,final_cont,तीनशे एकोणऐंशी रुपये,continuing,1,20
+F380f,final_end,तीनशे ऐंशी रुपये,final,1,16
+F380c,final_cont,तीनशे ऐंशी रुपये,continuing,1,16
+F381f,final_end,तीनशे एक्याऐंशी रुपये,final,1,21
+F381c,final_cont,तीनशे एक्याऐंशी रुपये,continuing,1,21
+F382f,final_end,तीनशे ब्याऐंशी रुपये,final,1,20
+F382c,final_cont,तीनशे ब्याऐंशी रुपये,continuing,1,20
+F383f,final_end,तीनशे त्र्याऐंशी रुपये,final,1,22
+F383c,final_cont,तीनशे त्र्याऐंशी रुपये,continuing,1,22
+F384f,final_end,तीनशे चौऱ्याऐंशी रुपये,final,1,22
+F384c,final_cont,तीनशे चौऱ्याऐंशी रुपये,continuing,1,22
+F385f,final_end,तीनशे पंचाऐंशी रुपये,final,1,20
+F385c,final_cont,तीनशे पंचाऐंशी रुपये,continuing,1,20
+F386f,final_end,तीनशे शहाऐंशी रुपये,final,1,19
+F386c,final_cont,तीनशे शहाऐंशी रुपये,continuing,1,19
+F387f,final_end,तीनशे सत्त्याऐंशी रुपये,final,1,23
+F387c,final_cont,तीनशे सत्त्याऐंशी रुपये,continuing,1,23
+F388f,final_end,तीनशे अठ्ठ्याऐंशी रुपये,final,1,23
+F388c,final_cont,तीनशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F389f,final_end,तीनशे एकोणनव्वद रुपये,final,1,21
+F389c,final_cont,तीनशे एकोणनव्वद रुपये,continuing,1,21
+F390f,final_end,तीनशे नव्वद रुपये,final,1,17
+F390c,final_cont,तीनशे नव्वद रुपये,continuing,1,17
+F391f,final_end,तीनशे एक्याण्णव रुपये,final,1,21
+F391c,final_cont,तीनशे एक्याण्णव रुपये,continuing,1,21
+F392f,final_end,तीनशे ब्याण्णव रुपये,final,1,20
+F392c,final_cont,तीनशे ब्याण्णव रुपये,continuing,1,20
+F393f,final_end,तीनशे त्र्याण्णव रुपये,final,1,22
+F393c,final_cont,तीनशे त्र्याण्णव रुपये,continuing,1,22
+F394f,final_end,तीनशे चौऱ्याण्णव रुपये,final,1,22
+F394c,final_cont,तीनशे चौऱ्याण्णव रुपये,continuing,1,22
+F395f,final_end,तीनशे पंचाण्णव रुपये,final,1,20
+F395c,final_cont,तीनशे पंचाण्णव रुपये,continuing,1,20
+F396f,final_end,तीनशे शहाण्णव रुपये,final,1,19
+F396c,final_cont,तीनशे शहाण्णव रुपये,continuing,1,19
+F397f,final_end,तीनशे सत्त्याण्णव रुपये,final,1,23
+F397c,final_cont,तीनशे सत्त्याण्णव रुपये,continuing,1,23
+F398f,final_end,तीनशे अठ्ठ्याण्णव रुपये,final,1,23
+F398c,final_cont,तीनशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F399f,final_end,तीनशे नव्याण्णव रुपये,final,1,21
+F399c,final_cont,तीनशे नव्याण्णव रुपये,continuing,1,21
+F400f,final_end,चारशे रुपये,final,1,11
+F400c,final_cont,चारशे रुपये,continuing,1,11
+F401f,final_end,चारशे एक रुपये,final,1,14
+F401c,final_cont,चारशे एक रुपये,continuing,1,14
+F402f,final_end,चारशे दोन रुपये,final,1,15
+F402c,final_cont,चारशे दोन रुपये,continuing,1,15
+F403f,final_end,चारशे तीन रुपये,final,1,15
+F403c,final_cont,चारशे तीन रुपये,continuing,1,15
+F404f,final_end,चारशे चार रुपये,final,1,15
+F404c,final_cont,चारशे चार रुपये,continuing,1,15
+F405f,final_end,चारशे पाच रुपये,final,1,15
+F405c,final_cont,चारशे पाच रुपये,continuing,1,15
+F406f,final_end,चारशे सहा रुपये,final,1,15
+F406c,final_cont,चारशे सहा रुपये,continuing,1,15
+F407f,final_end,चारशे सात रुपये,final,1,15
+F407c,final_cont,चारशे सात रुपये,continuing,1,15
+F408f,final_end,चारशे आठ रुपये,final,1,14
+F408c,final_cont,चारशे आठ रुपये,continuing,1,14
+F409f,final_end,चारशे नऊ रुपये,final,1,14
+F409c,final_cont,चारशे नऊ रुपये,continuing,1,14
+F410f,final_end,चारशे दहा रुपये,final,1,15
+F410c,final_cont,चारशे दहा रुपये,continuing,1,15
+F411f,final_end,चारशे अकरा रुपये,final,1,16
+F411c,final_cont,चारशे अकरा रुपये,continuing,1,16
+F412f,final_end,चारशे बारा रुपये,final,1,16
+F412c,final_cont,चारशे बारा रुपये,continuing,1,16
+F413f,final_end,चारशे तेरा रुपये,final,1,16
+F413c,final_cont,चारशे तेरा रुपये,continuing,1,16
+F414f,final_end,चारशे चौदा रुपये,final,1,16
+F414c,final_cont,चारशे चौदा रुपये,continuing,1,16
+F415f,final_end,चारशे पंधरा रुपये,final,1,17
+F415c,final_cont,चारशे पंधरा रुपये,continuing,1,17
+F416f,final_end,चारशे सोळा रुपये,final,1,16
+F416c,final_cont,चारशे सोळा रुपये,continuing,1,16
+F417f,final_end,चारशे सतरा रुपये,final,1,16
+F417c,final_cont,चारशे सतरा रुपये,continuing,1,16
+F418f,final_end,चारशे अठरा रुपये,final,1,16
+F418c,final_cont,चारशे अठरा रुपये,continuing,1,16
+F419f,final_end,चारशे एकोणीस रुपये,final,1,18
+F419c,final_cont,चारशे एकोणीस रुपये,continuing,1,18
+F420f,final_end,चारशे वीस रुपये,final,1,15
+F420c,final_cont,चारशे वीस रुपये,continuing,1,15
+F421f,final_end,चारशे एकवीस रुपये,final,1,17
+F421c,final_cont,चारशे एकवीस रुपये,continuing,1,17
+F422f,final_end,चारशे बावीस रुपये,final,1,17
+F422c,final_cont,चारशे बावीस रुपये,continuing,1,17
+F423f,final_end,चारशे तेवीस रुपये,final,1,17
+F423c,final_cont,चारशे तेवीस रुपये,continuing,1,17
+F424f,final_end,चारशे चोवीस रुपये,final,1,17
+F424c,final_cont,चारशे चोवीस रुपये,continuing,1,17
+F425f,final_end,चारशे पंचवीस रुपये,final,1,18
+F425c,final_cont,चारशे पंचवीस रुपये,continuing,1,18
+F426f,final_end,चारशे सव्वीस रुपये,final,1,18
+F426c,final_cont,चारशे सव्वीस रुपये,continuing,1,18
+F427f,final_end,चारशे सत्तावीस रुपये,final,1,20
+F427c,final_cont,चारशे सत्तावीस रुपये,continuing,1,20
+F428f,final_end,चारशे अठ्ठावीस रुपये,final,1,20
+F428c,final_cont,चारशे अठ्ठावीस रुपये,continuing,1,20
+F429f,final_end,चारशे एकोणतीस रुपये,final,1,19
+F429c,final_cont,चारशे एकोणतीस रुपये,continuing,1,19
+F430f,final_end,चारशे तीस रुपये,final,1,15
+F430c,final_cont,चारशे तीस रुपये,continuing,1,15
+F431f,final_end,चारशे एकतीस रुपये,final,1,17
+F431c,final_cont,चारशे एकतीस रुपये,continuing,1,17
+F432f,final_end,चारशे बत्तीस रुपये,final,1,18
+F432c,final_cont,चारशे बत्तीस रुपये,continuing,1,18
+F433f,final_end,चारशे तेहतीस रुपये,final,1,18
+F433c,final_cont,चारशे तेहतीस रुपये,continuing,1,18
+F434f,final_end,चारशे चौतीस रुपये,final,1,17
+F434c,final_cont,चारशे चौतीस रुपये,continuing,1,17
+F435f,final_end,चारशे पस्तीस रुपये,final,1,18
+F435c,final_cont,चारशे पस्तीस रुपये,continuing,1,18
+F436f,final_end,चारशे छत्तीस रुपये,final,1,18
+F436c,final_cont,चारशे छत्तीस रुपये,continuing,1,18
+F437f,final_end,चारशे सदतीस रुपये,final,1,17
+F437c,final_cont,चारशे सदतीस रुपये,continuing,1,17
+F438f,final_end,चारशे अडतीस रुपये,final,1,17
+F438c,final_cont,चारशे अडतीस रुपये,continuing,1,17
+F439f,final_end,चारशे एकोणचाळीस रुपये,final,1,21
+F439c,final_cont,चारशे एकोणचाळीस रुपये,continuing,1,21
+F440f,final_end,चारशे चाळीस रुपये,final,1,17
+F440c,final_cont,चारशे चाळीस रुपये,continuing,1,17
+F441f,final_end,चारशे एक्केचाळीस रुपये,final,1,22
+F441c,final_cont,चारशे एक्केचाळीस रुपये,continuing,1,22
+F442f,final_end,चारशे बेचाळीस रुपये,final,1,19
+F442c,final_cont,चारशे बेचाळीस रुपये,continuing,1,19
+F443f,final_end,चारशे त्रेचाळीस रुपये,final,1,21
+F443c,final_cont,चारशे त्रेचाळीस रुपये,continuing,1,21
+F444f,final_end,चारशे चव्वेचाळीस रुपये,final,1,22
+F444c,final_cont,चारशे चव्वेचाळीस रुपये,continuing,1,22
+F445f,final_end,चारशे पंचेचाळीस रुपये,final,1,21
+F445c,final_cont,चारशे पंचेचाळीस रुपये,continuing,1,21
+F446f,final_end,चारशे सेहेचाळीस रुपये,final,1,21
+F446c,final_cont,चारशे सेहेचाळीस रुपये,continuing,1,21
+F447f,final_end,चारशे सत्तेचाळीस रुपये,final,1,22
+F447c,final_cont,चारशे सत्तेचाळीस रुपये,continuing,1,22
+F448f,final_end,चारशे अठ्ठेचाळीस रुपये,final,1,22
+F448c,final_cont,चारशे अठ्ठेचाळीस रुपये,continuing,1,22
+F449f,final_end,चारशे एकोणपन्नास रुपये,final,1,22
+F449c,final_cont,चारशे एकोणपन्नास रुपये,continuing,1,22
+F450f,final_end,चारशे पन्नास रुपये,final,1,18
+F450c,final_cont,चारशे पन्नास रुपये,continuing,1,18
+F451f,final_end,चारशे एकावन्न रुपये,final,1,19
+F451c,final_cont,चारशे एकावन्न रुपये,continuing,1,19
+F452f,final_end,चारशे बावन्न रुपये,final,1,18
+F452c,final_cont,चारशे बावन्न रुपये,continuing,1,18
+F453f,final_end,चारशे त्रेपन्न रुपये,final,1,20
+F453c,final_cont,चारशे त्रेपन्न रुपये,continuing,1,20
+F454f,final_end,चारशे चौपन्न रुपये,final,1,18
+F454c,final_cont,चारशे चौपन्न रुपये,continuing,1,18
+F455f,final_end,चारशे पंचावन्न रुपये,final,1,20
+F455c,final_cont,चारशे पंचावन्न रुपये,continuing,1,20
+F456f,final_end,चारशे छप्पन्न रुपये,final,1,19
+F456c,final_cont,चारशे छप्पन्न रुपये,continuing,1,19
+F457f,final_end,चारशे सत्तावन्न रुपये,final,1,21
+F457c,final_cont,चारशे सत्तावन्न रुपये,continuing,1,21
+F458f,final_end,चारशे अठ्ठावन्न रुपये,final,1,21
+F458c,final_cont,चारशे अठ्ठावन्न रुपये,continuing,1,21
+F459f,final_end,चारशे एकोणसाठ रुपये,final,1,19
+F459c,final_cont,चारशे एकोणसाठ रुपये,continuing,1,19
+F460f,final_end,चारशे साठ रुपये,final,1,15
+F460c,final_cont,चारशे साठ रुपये,continuing,1,15
+F461f,final_end,चारशे एकसष्ट रुपये,final,1,18
+F461c,final_cont,चारशे एकसष्ट रुपये,continuing,1,18
+F462f,final_end,चारशे बासष्ट रुपये,final,1,18
+F462c,final_cont,चारशे बासष्ट रुपये,continuing,1,18
+F463f,final_end,चारशे त्रेसष्ट रुपये,final,1,20
+F463c,final_cont,चारशे त्रेसष्ट रुपये,continuing,1,20
+F464f,final_end,चारशे चौसष्ट रुपये,final,1,18
+F464c,final_cont,चारशे चौसष्ट रुपये,continuing,1,18
+F465f,final_end,चारशे पासष्ट रुपये,final,1,18
+F465c,final_cont,चारशे पासष्ट रुपये,continuing,1,18
+F466f,final_end,चारशे सहासष्ट रुपये,final,1,19
+F466c,final_cont,चारशे सहासष्ट रुपये,continuing,1,19
+F467f,final_end,चारशे सदुसष्ट रुपये,final,1,19
+F467c,final_cont,चारशे सदुसष्ट रुपये,continuing,1,19
+F468f,final_end,चारशे अडुसष्ट रुपये,final,1,19
+F468c,final_cont,चारशे अडुसष्ट रुपये,continuing,1,19
+F469f,final_end,चारशे एकोणसत्तर रुपये,final,1,21
+F469c,final_cont,चारशे एकोणसत्तर रुपये,continuing,1,21
+F470f,final_end,चारशे सत्तर रुपये,final,1,17
+F470c,final_cont,चारशे सत्तर रुपये,continuing,1,17
+F471f,final_end,चारशे एकाहत्तर रुपये,final,1,20
+F471c,final_cont,चारशे एकाहत्तर रुपये,continuing,1,20
+F472f,final_end,चारशे बाहत्तर रुपये,final,1,19
+F472c,final_cont,चारशे बाहत्तर रुपये,continuing,1,19
+F473f,final_end,चारशे त्र्याहत्तर रुपये,final,1,23
+F473c,final_cont,चारशे त्र्याहत्तर रुपये,continuing,1,23
+F474f,final_end,चारशे चौऱ्याहत्तर रुपये,final,1,23
+F474c,final_cont,चारशे चौऱ्याहत्तर रुपये,continuing,1,23
+F475f,final_end,चारशे पंचाहत्तर रुपये,final,1,21
+F475c,final_cont,चारशे पंचाहत्तर रुपये,continuing,1,21
+F476f,final_end,चारशे शाहत्तर रुपये,final,1,19
+F476c,final_cont,चारशे शाहत्तर रुपये,continuing,1,19
+F477f,final_end,चारशे सत्त्याहत्तर रुपये,final,1,24
+F477c,final_cont,चारशे सत्त्याहत्तर रुपये,continuing,1,24
+F478f,final_end,चारशे अठ्ठ्याहत्तर रुपये,final,1,24
+F478c,final_cont,चारशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F479f,final_end,चारशे एकोणऐंशी रुपये,final,1,20
+F479c,final_cont,चारशे एकोणऐंशी रुपये,continuing,1,20
+F480f,final_end,चारशे ऐंशी रुपये,final,1,16
+F480c,final_cont,चारशे ऐंशी रुपये,continuing,1,16
+F481f,final_end,चारशे एक्याऐंशी रुपये,final,1,21
+F481c,final_cont,चारशे एक्याऐंशी रुपये,continuing,1,21
+F482f,final_end,चारशे ब्याऐंशी रुपये,final,1,20
+F482c,final_cont,चारशे ब्याऐंशी रुपये,continuing,1,20
+F483f,final_end,चारशे त्र्याऐंशी रुपये,final,1,22
+F483c,final_cont,चारशे त्र्याऐंशी रुपये,continuing,1,22
+F484f,final_end,चारशे चौऱ्याऐंशी रुपये,final,1,22
+F484c,final_cont,चारशे चौऱ्याऐंशी रुपये,continuing,1,22
+F485f,final_end,चारशे पंचाऐंशी रुपये,final,1,20
+F485c,final_cont,चारशे पंचाऐंशी रुपये,continuing,1,20
+F486f,final_end,चारशे शहाऐंशी रुपये,final,1,19
+F486c,final_cont,चारशे शहाऐंशी रुपये,continuing,1,19
+F487f,final_end,चारशे सत्त्याऐंशी रुपये,final,1,23
+F487c,final_cont,चारशे सत्त्याऐंशी रुपये,continuing,1,23
+F488f,final_end,चारशे अठ्ठ्याऐंशी रुपये,final,1,23
+F488c,final_cont,चारशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F489f,final_end,चारशे एकोणनव्वद रुपये,final,1,21
+F489c,final_cont,चारशे एकोणनव्वद रुपये,continuing,1,21
+F490f,final_end,चारशे नव्वद रुपये,final,1,17
+F490c,final_cont,चारशे नव्वद रुपये,continuing,1,17
+F491f,final_end,चारशे एक्याण्णव रुपये,final,1,21
+F491c,final_cont,चारशे एक्याण्णव रुपये,continuing,1,21
+F492f,final_end,चारशे ब्याण्णव रुपये,final,1,20
+F492c,final_cont,चारशे ब्याण्णव रुपये,continuing,1,20
+F493f,final_end,चारशे त्र्याण्णव रुपये,final,1,22
+F493c,final_cont,चारशे त्र्याण्णव रुपये,continuing,1,22
+F494f,final_end,चारशे चौऱ्याण्णव रुपये,final,1,22
+F494c,final_cont,चारशे चौऱ्याण्णव रुपये,continuing,1,22
+F495f,final_end,चारशे पंचाण्णव रुपये,final,1,20
+F495c,final_cont,चारशे पंचाण्णव रुपये,continuing,1,20
+F496f,final_end,चारशे शहाण्णव रुपये,final,1,19
+F496c,final_cont,चारशे शहाण्णव रुपये,continuing,1,19
+F497f,final_end,चारशे सत्त्याण्णव रुपये,final,1,23
+F497c,final_cont,चारशे सत्त्याण्णव रुपये,continuing,1,23
+F498f,final_end,चारशे अठ्ठ्याण्णव रुपये,final,1,23
+F498c,final_cont,चारशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F499f,final_end,चारशे नव्याण्णव रुपये,final,1,21
+F499c,final_cont,चारशे नव्याण्णव रुपये,continuing,1,21
+F500f,final_end,पाचशे रुपये,final,1,11
+F500c,final_cont,पाचशे रुपये,continuing,1,11
+F501f,final_end,पाचशे एक रुपये,final,1,14
+F501c,final_cont,पाचशे एक रुपये,continuing,1,14
+F502f,final_end,पाचशे दोन रुपये,final,1,15
+F502c,final_cont,पाचशे दोन रुपये,continuing,1,15
+F503f,final_end,पाचशे तीन रुपये,final,1,15
+F503c,final_cont,पाचशे तीन रुपये,continuing,1,15
+F504f,final_end,पाचशे चार रुपये,final,1,15
+F504c,final_cont,पाचशे चार रुपये,continuing,1,15
+F505f,final_end,पाचशे पाच रुपये,final,1,15
+F505c,final_cont,पाचशे पाच रुपये,continuing,1,15
+F506f,final_end,पाचशे सहा रुपये,final,1,15
+F506c,final_cont,पाचशे सहा रुपये,continuing,1,15
+F507f,final_end,पाचशे सात रुपये,final,1,15
+F507c,final_cont,पाचशे सात रुपये,continuing,1,15
+F508f,final_end,पाचशे आठ रुपये,final,1,14
+F508c,final_cont,पाचशे आठ रुपये,continuing,1,14
+F509f,final_end,पाचशे नऊ रुपये,final,1,14
+F509c,final_cont,पाचशे नऊ रुपये,continuing,1,14
+F510f,final_end,पाचशे दहा रुपये,final,1,15
+F510c,final_cont,पाचशे दहा रुपये,continuing,1,15
+F511f,final_end,पाचशे अकरा रुपये,final,1,16
+F511c,final_cont,पाचशे अकरा रुपये,continuing,1,16
+F512f,final_end,पाचशे बारा रुपये,final,1,16
+F512c,final_cont,पाचशे बारा रुपये,continuing,1,16
+F513f,final_end,पाचशे तेरा रुपये,final,1,16
+F513c,final_cont,पाचशे तेरा रुपये,continuing,1,16
+F514f,final_end,पाचशे चौदा रुपये,final,1,16
+F514c,final_cont,पाचशे चौदा रुपये,continuing,1,16
+F515f,final_end,पाचशे पंधरा रुपये,final,1,17
+F515c,final_cont,पाचशे पंधरा रुपये,continuing,1,17
+F516f,final_end,पाचशे सोळा रुपये,final,1,16
+F516c,final_cont,पाचशे सोळा रुपये,continuing,1,16
+F517f,final_end,पाचशे सतरा रुपये,final,1,16
+F517c,final_cont,पाचशे सतरा रुपये,continuing,1,16
+F518f,final_end,पाचशे अठरा रुपये,final,1,16
+F518c,final_cont,पाचशे अठरा रुपये,continuing,1,16
+F519f,final_end,पाचशे एकोणीस रुपये,final,1,18
+F519c,final_cont,पाचशे एकोणीस रुपये,continuing,1,18
+F520f,final_end,पाचशे वीस रुपये,final,1,15
+F520c,final_cont,पाचशे वीस रुपये,continuing,1,15
+F521f,final_end,पाचशे एकवीस रुपये,final,1,17
+F521c,final_cont,पाचशे एकवीस रुपये,continuing,1,17
+F522f,final_end,पाचशे बावीस रुपये,final,1,17
+F522c,final_cont,पाचशे बावीस रुपये,continuing,1,17
+F523f,final_end,पाचशे तेवीस रुपये,final,1,17
+F523c,final_cont,पाचशे तेवीस रुपये,continuing,1,17
+F524f,final_end,पाचशे चोवीस रुपये,final,1,17
+F524c,final_cont,पाचशे चोवीस रुपये,continuing,1,17
+F525f,final_end,पाचशे पंचवीस रुपये,final,1,18
+F525c,final_cont,पाचशे पंचवीस रुपये,continuing,1,18
+F526f,final_end,पाचशे सव्वीस रुपये,final,1,18
+F526c,final_cont,पाचशे सव्वीस रुपये,continuing,1,18
+F527f,final_end,पाचशे सत्तावीस रुपये,final,1,20
+F527c,final_cont,पाचशे सत्तावीस रुपये,continuing,1,20
+F528f,final_end,पाचशे अठ्ठावीस रुपये,final,1,20
+F528c,final_cont,पाचशे अठ्ठावीस रुपये,continuing,1,20
+F529f,final_end,पाचशे एकोणतीस रुपये,final,1,19
+F529c,final_cont,पाचशे एकोणतीस रुपये,continuing,1,19
+F530f,final_end,पाचशे तीस रुपये,final,1,15
+F530c,final_cont,पाचशे तीस रुपये,continuing,1,15
+F531f,final_end,पाचशे एकतीस रुपये,final,1,17
+F531c,final_cont,पाचशे एकतीस रुपये,continuing,1,17
+F532f,final_end,पाचशे बत्तीस रुपये,final,1,18
+F532c,final_cont,पाचशे बत्तीस रुपये,continuing,1,18
+F533f,final_end,पाचशे तेहतीस रुपये,final,1,18
+F533c,final_cont,पाचशे तेहतीस रुपये,continuing,1,18
+F534f,final_end,पाचशे चौतीस रुपये,final,1,17
+F534c,final_cont,पाचशे चौतीस रुपये,continuing,1,17
+F535f,final_end,पाचशे पस्तीस रुपये,final,1,18
+F535c,final_cont,पाचशे पस्तीस रुपये,continuing,1,18
+F536f,final_end,पाचशे छत्तीस रुपये,final,1,18
+F536c,final_cont,पाचशे छत्तीस रुपये,continuing,1,18
+F537f,final_end,पाचशे सदतीस रुपये,final,1,17
+F537c,final_cont,पाचशे सदतीस रुपये,continuing,1,17
+F538f,final_end,पाचशे अडतीस रुपये,final,1,17
+F538c,final_cont,पाचशे अडतीस रुपये,continuing,1,17
+F539f,final_end,पाचशे एकोणचाळीस रुपये,final,1,21
+F539c,final_cont,पाचशे एकोणचाळीस रुपये,continuing,1,21
+F540f,final_end,पाचशे चाळीस रुपये,final,1,17
+F540c,final_cont,पाचशे चाळीस रुपये,continuing,1,17
+F541f,final_end,पाचशे एक्केचाळीस रुपये,final,1,22
+F541c,final_cont,पाचशे एक्केचाळीस रुपये,continuing,1,22
+F542f,final_end,पाचशे बेचाळीस रुपये,final,1,19
+F542c,final_cont,पाचशे बेचाळीस रुपये,continuing,1,19
+F543f,final_end,पाचशे त्रेचाळीस रुपये,final,1,21
+F543c,final_cont,पाचशे त्रेचाळीस रुपये,continuing,1,21
+F544f,final_end,पाचशे चव्वेचाळीस रुपये,final,1,22
+F544c,final_cont,पाचशे चव्वेचाळीस रुपये,continuing,1,22
+F545f,final_end,पाचशे पंचेचाळीस रुपये,final,1,21
+F545c,final_cont,पाचशे पंचेचाळीस रुपये,continuing,1,21
+F546f,final_end,पाचशे सेहेचाळीस रुपये,final,1,21
+F546c,final_cont,पाचशे सेहेचाळीस रुपये,continuing,1,21
+F547f,final_end,पाचशे सत्तेचाळीस रुपये,final,1,22
+F547c,final_cont,पाचशे सत्तेचाळीस रुपये,continuing,1,22
+F548f,final_end,पाचशे अठ्ठेचाळीस रुपये,final,1,22
+F548c,final_cont,पाचशे अठ्ठेचाळीस रुपये,continuing,1,22
+F549f,final_end,पाचशे एकोणपन्नास रुपये,final,1,22
+F549c,final_cont,पाचशे एकोणपन्नास रुपये,continuing,1,22
+F550f,final_end,पाचशे पन्नास रुपये,final,1,18
+F550c,final_cont,पाचशे पन्नास रुपये,continuing,1,18
+F551f,final_end,पाचशे एकावन्न रुपये,final,1,19
+F551c,final_cont,पाचशे एकावन्न रुपये,continuing,1,19
+F552f,final_end,पाचशे बावन्न रुपये,final,1,18
+F552c,final_cont,पाचशे बावन्न रुपये,continuing,1,18
+F553f,final_end,पाचशे त्रेपन्न रुपये,final,1,20
+F553c,final_cont,पाचशे त्रेपन्न रुपये,continuing,1,20
+F554f,final_end,पाचशे चौपन्न रुपये,final,1,18
+F554c,final_cont,पाचशे चौपन्न रुपये,continuing,1,18
+F555f,final_end,पाचशे पंचावन्न रुपये,final,1,20
+F555c,final_cont,पाचशे पंचावन्न रुपये,continuing,1,20
+F556f,final_end,पाचशे छप्पन्न रुपये,final,1,19
+F556c,final_cont,पाचशे छप्पन्न रुपये,continuing,1,19
+F557f,final_end,पाचशे सत्तावन्न रुपये,final,1,21
+F557c,final_cont,पाचशे सत्तावन्न रुपये,continuing,1,21
+F558f,final_end,पाचशे अठ्ठावन्न रुपये,final,1,21
+F558c,final_cont,पाचशे अठ्ठावन्न रुपये,continuing,1,21
+F559f,final_end,पाचशे एकोणसाठ रुपये,final,1,19
+F559c,final_cont,पाचशे एकोणसाठ रुपये,continuing,1,19
+F560f,final_end,पाचशे साठ रुपये,final,1,15
+F560c,final_cont,पाचशे साठ रुपये,continuing,1,15
+F561f,final_end,पाचशे एकसष्ट रुपये,final,1,18
+F561c,final_cont,पाचशे एकसष्ट रुपये,continuing,1,18
+F562f,final_end,पाचशे बासष्ट रुपये,final,1,18
+F562c,final_cont,पाचशे बासष्ट रुपये,continuing,1,18
+F563f,final_end,पाचशे त्रेसष्ट रुपये,final,1,20
+F563c,final_cont,पाचशे त्रेसष्ट रुपये,continuing,1,20
+F564f,final_end,पाचशे चौसष्ट रुपये,final,1,18
+F564c,final_cont,पाचशे चौसष्ट रुपये,continuing,1,18
+F565f,final_end,पाचशे पासष्ट रुपये,final,1,18
+F565c,final_cont,पाचशे पासष्ट रुपये,continuing,1,18
+F566f,final_end,पाचशे सहासष्ट रुपये,final,1,19
+F566c,final_cont,पाचशे सहासष्ट रुपये,continuing,1,19
+F567f,final_end,पाचशे सदुसष्ट रुपये,final,1,19
+F567c,final_cont,पाचशे सदुसष्ट रुपये,continuing,1,19
+F568f,final_end,पाचशे अडुसष्ट रुपये,final,1,19
+F568c,final_cont,पाचशे अडुसष्ट रुपये,continuing,1,19
+F569f,final_end,पाचशे एकोणसत्तर रुपये,final,1,21
+F569c,final_cont,पाचशे एकोणसत्तर रुपये,continuing,1,21
+F570f,final_end,पाचशे सत्तर रुपये,final,1,17
+F570c,final_cont,पाचशे सत्तर रुपये,continuing,1,17
+F571f,final_end,पाचशे एकाहत्तर रुपये,final,1,20
+F571c,final_cont,पाचशे एकाहत्तर रुपये,continuing,1,20
+F572f,final_end,पाचशे बाहत्तर रुपये,final,1,19
+F572c,final_cont,पाचशे बाहत्तर रुपये,continuing,1,19
+F573f,final_end,पाचशे त्र्याहत्तर रुपये,final,1,23
+F573c,final_cont,पाचशे त्र्याहत्तर रुपये,continuing,1,23
+F574f,final_end,पाचशे चौऱ्याहत्तर रुपये,final,1,23
+F574c,final_cont,पाचशे चौऱ्याहत्तर रुपये,continuing,1,23
+F575f,final_end,पाचशे पंचाहत्तर रुपये,final,1,21
+F575c,final_cont,पाचशे पंचाहत्तर रुपये,continuing,1,21
+F576f,final_end,पाचशे शाहत्तर रुपये,final,1,19
+F576c,final_cont,पाचशे शाहत्तर रुपये,continuing,1,19
+F577f,final_end,पाचशे सत्त्याहत्तर रुपये,final,1,24
+F577c,final_cont,पाचशे सत्त्याहत्तर रुपये,continuing,1,24
+F578f,final_end,पाचशे अठ्ठ्याहत्तर रुपये,final,1,24
+F578c,final_cont,पाचशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F579f,final_end,पाचशे एकोणऐंशी रुपये,final,1,20
+F579c,final_cont,पाचशे एकोणऐंशी रुपये,continuing,1,20
+F580f,final_end,पाचशे ऐंशी रुपये,final,1,16
+F580c,final_cont,पाचशे ऐंशी रुपये,continuing,1,16
+F581f,final_end,पाचशे एक्याऐंशी रुपये,final,1,21
+F581c,final_cont,पाचशे एक्याऐंशी रुपये,continuing,1,21
+F582f,final_end,पाचशे ब्याऐंशी रुपये,final,1,20
+F582c,final_cont,पाचशे ब्याऐंशी रुपये,continuing,1,20
+F583f,final_end,पाचशे त्र्याऐंशी रुपये,final,1,22
+F583c,final_cont,पाचशे त्र्याऐंशी रुपये,continuing,1,22
+F584f,final_end,पाचशे चौऱ्याऐंशी रुपये,final,1,22
+F584c,final_cont,पाचशे चौऱ्याऐंशी रुपये,continuing,1,22
+F585f,final_end,पाचशे पंचाऐंशी रुपये,final,1,20
+F585c,final_cont,पाचशे पंचाऐंशी रुपये,continuing,1,20
+F586f,final_end,पाचशे शहाऐंशी रुपये,final,1,19
+F586c,final_cont,पाचशे शहाऐंशी रुपये,continuing,1,19
+F587f,final_end,पाचशे सत्त्याऐंशी रुपये,final,1,23
+F587c,final_cont,पाचशे सत्त्याऐंशी रुपये,continuing,1,23
+F588f,final_end,पाचशे अठ्ठ्याऐंशी रुपये,final,1,23
+F588c,final_cont,पाचशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F589f,final_end,पाचशे एकोणनव्वद रुपये,final,1,21
+F589c,final_cont,पाचशे एकोणनव्वद रुपये,continuing,1,21
+F590f,final_end,पाचशे नव्वद रुपये,final,1,17
+F590c,final_cont,पाचशे नव्वद रुपये,continuing,1,17
+F591f,final_end,पाचशे एक्याण्णव रुपये,final,1,21
+F591c,final_cont,पाचशे एक्याण्णव रुपये,continuing,1,21
+F592f,final_end,पाचशे ब्याण्णव रुपये,final,1,20
+F592c,final_cont,पाचशे ब्याण्णव रुपये,continuing,1,20
+F593f,final_end,पाचशे त्र्याण्णव रुपये,final,1,22
+F593c,final_cont,पाचशे त्र्याण्णव रुपये,continuing,1,22
+F594f,final_end,पाचशे चौऱ्याण्णव रुपये,final,1,22
+F594c,final_cont,पाचशे चौऱ्याण्णव रुपये,continuing,1,22
+F595f,final_end,पाचशे पंचाण्णव रुपये,final,1,20
+F595c,final_cont,पाचशे पंचाण्णव रुपये,continuing,1,20
+F596f,final_end,पाचशे शहाण्णव रुपये,final,1,19
+F596c,final_cont,पाचशे शहाण्णव रुपये,continuing,1,19
+F597f,final_end,पाचशे सत्त्याण्णव रुपये,final,1,23
+F597c,final_cont,पाचशे सत्त्याण्णव रुपये,continuing,1,23
+F598f,final_end,पाचशे अठ्ठ्याण्णव रुपये,final,1,23
+F598c,final_cont,पाचशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F599f,final_end,पाचशे नव्याण्णव रुपये,final,1,21
+F599c,final_cont,पाचशे नव्याण्णव रुपये,continuing,1,21
+F600f,final_end,सहाशे रुपये,final,1,11
+F600c,final_cont,सहाशे रुपये,continuing,1,11
+F601f,final_end,सहाशे एक रुपये,final,1,14
+F601c,final_cont,सहाशे एक रुपये,continuing,1,14
+F602f,final_end,सहाशे दोन रुपये,final,1,15
+F602c,final_cont,सहाशे दोन रुपये,continuing,1,15
+F603f,final_end,सहाशे तीन रुपये,final,1,15
+F603c,final_cont,सहाशे तीन रुपये,continuing,1,15
+F604f,final_end,सहाशे चार रुपये,final,1,15
+F604c,final_cont,सहाशे चार रुपये,continuing,1,15
+F605f,final_end,सहाशे पाच रुपये,final,1,15
+F605c,final_cont,सहाशे पाच रुपये,continuing,1,15
+F606f,final_end,सहाशे सहा रुपये,final,1,15
+F606c,final_cont,सहाशे सहा रुपये,continuing,1,15
+F607f,final_end,सहाशे सात रुपये,final,1,15
+F607c,final_cont,सहाशे सात रुपये,continuing,1,15
+F608f,final_end,सहाशे आठ रुपये,final,1,14
+F608c,final_cont,सहाशे आठ रुपये,continuing,1,14
+F609f,final_end,सहाशे नऊ रुपये,final,1,14
+F609c,final_cont,सहाशे नऊ रुपये,continuing,1,14
+F610f,final_end,सहाशे दहा रुपये,final,1,15
+F610c,final_cont,सहाशे दहा रुपये,continuing,1,15
+F611f,final_end,सहाशे अकरा रुपये,final,1,16
+F611c,final_cont,सहाशे अकरा रुपये,continuing,1,16
+F612f,final_end,सहाशे बारा रुपये,final,1,16
+F612c,final_cont,सहाशे बारा रुपये,continuing,1,16
+F613f,final_end,सहाशे तेरा रुपये,final,1,16
+F613c,final_cont,सहाशे तेरा रुपये,continuing,1,16
+F614f,final_end,सहाशे चौदा रुपये,final,1,16
+F614c,final_cont,सहाशे चौदा रुपये,continuing,1,16
+F615f,final_end,सहाशे पंधरा रुपये,final,1,17
+F615c,final_cont,सहाशे पंधरा रुपये,continuing,1,17
+F616f,final_end,सहाशे सोळा रुपये,final,1,16
+F616c,final_cont,सहाशे सोळा रुपये,continuing,1,16
+F617f,final_end,सहाशे सतरा रुपये,final,1,16
+F617c,final_cont,सहाशे सतरा रुपये,continuing,1,16
+F618f,final_end,सहाशे अठरा रुपये,final,1,16
+F618c,final_cont,सहाशे अठरा रुपये,continuing,1,16
+F619f,final_end,सहाशे एकोणीस रुपये,final,1,18
+F619c,final_cont,सहाशे एकोणीस रुपये,continuing,1,18
+F620f,final_end,सहाशे वीस रुपये,final,1,15
+F620c,final_cont,सहाशे वीस रुपये,continuing,1,15
+F621f,final_end,सहाशे एकवीस रुपये,final,1,17
+F621c,final_cont,सहाशे एकवीस रुपये,continuing,1,17
+F622f,final_end,सहाशे बावीस रुपये,final,1,17
+F622c,final_cont,सहाशे बावीस रुपये,continuing,1,17
+F623f,final_end,सहाशे तेवीस रुपये,final,1,17
+F623c,final_cont,सहाशे तेवीस रुपये,continuing,1,17
+F624f,final_end,सहाशे चोवीस रुपये,final,1,17
+F624c,final_cont,सहाशे चोवीस रुपये,continuing,1,17
+F625f,final_end,सहाशे पंचवीस रुपये,final,1,18
+F625c,final_cont,सहाशे पंचवीस रुपये,continuing,1,18
+F626f,final_end,सहाशे सव्वीस रुपये,final,1,18
+F626c,final_cont,सहाशे सव्वीस रुपये,continuing,1,18
+F627f,final_end,सहाशे सत्तावीस रुपये,final,1,20
+F627c,final_cont,सहाशे सत्तावीस रुपये,continuing,1,20
+F628f,final_end,सहाशे अठ्ठावीस रुपये,final,1,20
+F628c,final_cont,सहाशे अठ्ठावीस रुपये,continuing,1,20
+F629f,final_end,सहाशे एकोणतीस रुपये,final,1,19
+F629c,final_cont,सहाशे एकोणतीस रुपये,continuing,1,19
+F630f,final_end,सहाशे तीस रुपये,final,1,15
+F630c,final_cont,सहाशे तीस रुपये,continuing,1,15
+F631f,final_end,सहाशे एकतीस रुपये,final,1,17
+F631c,final_cont,सहाशे एकतीस रुपये,continuing,1,17
+F632f,final_end,सहाशे बत्तीस रुपये,final,1,18
+F632c,final_cont,सहाशे बत्तीस रुपये,continuing,1,18
+F633f,final_end,सहाशे तेहतीस रुपये,final,1,18
+F633c,final_cont,सहाशे तेहतीस रुपये,continuing,1,18
+F634f,final_end,सहाशे चौतीस रुपये,final,1,17
+F634c,final_cont,सहाशे चौतीस रुपये,continuing,1,17
+F635f,final_end,सहाशे पस्तीस रुपये,final,1,18
+F635c,final_cont,सहाशे पस्तीस रुपये,continuing,1,18
+F636f,final_end,सहाशे छत्तीस रुपये,final,1,18
+F636c,final_cont,सहाशे छत्तीस रुपये,continuing,1,18
+F637f,final_end,सहाशे सदतीस रुपये,final,1,17
+F637c,final_cont,सहाशे सदतीस रुपये,continuing,1,17
+F638f,final_end,सहाशे अडतीस रुपये,final,1,17
+F638c,final_cont,सहाशे अडतीस रुपये,continuing,1,17
+F639f,final_end,सहाशे एकोणचाळीस रुपये,final,1,21
+F639c,final_cont,सहाशे एकोणचाळीस रुपये,continuing,1,21
+F640f,final_end,सहाशे चाळीस रुपये,final,1,17
+F640c,final_cont,सहाशे चाळीस रुपये,continuing,1,17
+F641f,final_end,सहाशे एक्केचाळीस रुपये,final,1,22
+F641c,final_cont,सहाशे एक्केचाळीस रुपये,continuing,1,22
+F642f,final_end,सहाशे बेचाळीस रुपये,final,1,19
+F642c,final_cont,सहाशे बेचाळीस रुपये,continuing,1,19
+F643f,final_end,सहाशे त्रेचाळीस रुपये,final,1,21
+F643c,final_cont,सहाशे त्रेचाळीस रुपये,continuing,1,21
+F644f,final_end,सहाशे चव्वेचाळीस रुपये,final,1,22
+F644c,final_cont,सहाशे चव्वेचाळीस रुपये,continuing,1,22
+F645f,final_end,सहाशे पंचेचाळीस रुपये,final,1,21
+F645c,final_cont,सहाशे पंचेचाळीस रुपये,continuing,1,21
+F646f,final_end,सहाशे सेहेचाळीस रुपये,final,1,21
+F646c,final_cont,सहाशे सेहेचाळीस रुपये,continuing,1,21
+F647f,final_end,सहाशे सत्तेचाळीस रुपये,final,1,22
+F647c,final_cont,सहाशे सत्तेचाळीस रुपये,continuing,1,22
+F648f,final_end,सहाशे अठ्ठेचाळीस रुपये,final,1,22
+F648c,final_cont,सहाशे अठ्ठेचाळीस रुपये,continuing,1,22
+F649f,final_end,सहाशे एकोणपन्नास रुपये,final,1,22
+F649c,final_cont,सहाशे एकोणपन्नास रुपये,continuing,1,22
+F650f,final_end,सहाशे पन्नास रुपये,final,1,18
+F650c,final_cont,सहाशे पन्नास रुपये,continuing,1,18
+F651f,final_end,सहाशे एकावन्न रुपये,final,1,19
+F651c,final_cont,सहाशे एकावन्न रुपये,continuing,1,19
+F652f,final_end,सहाशे बावन्न रुपये,final,1,18
+F652c,final_cont,सहाशे बावन्न रुपये,continuing,1,18
+F653f,final_end,सहाशे त्रेपन्न रुपये,final,1,20
+F653c,final_cont,सहाशे त्रेपन्न रुपये,continuing,1,20
+F654f,final_end,सहाशे चौपन्न रुपये,final,1,18
+F654c,final_cont,सहाशे चौपन्न रुपये,continuing,1,18
+F655f,final_end,सहाशे पंचावन्न रुपये,final,1,20
+F655c,final_cont,सहाशे पंचावन्न रुपये,continuing,1,20
+F656f,final_end,सहाशे छप्पन्न रुपये,final,1,19
+F656c,final_cont,सहाशे छप्पन्न रुपये,continuing,1,19
+F657f,final_end,सहाशे सत्तावन्न रुपये,final,1,21
+F657c,final_cont,सहाशे सत्तावन्न रुपये,continuing,1,21
+F658f,final_end,सहाशे अठ्ठावन्न रुपये,final,1,21
+F658c,final_cont,सहाशे अठ्ठावन्न रुपये,continuing,1,21
+F659f,final_end,सहाशे एकोणसाठ रुपये,final,1,19
+F659c,final_cont,सहाशे एकोणसाठ रुपये,continuing,1,19
+F660f,final_end,सहाशे साठ रुपये,final,1,15
+F660c,final_cont,सहाशे साठ रुपये,continuing,1,15
+F661f,final_end,सहाशे एकसष्ट रुपये,final,1,18
+F661c,final_cont,सहाशे एकसष्ट रुपये,continuing,1,18
+F662f,final_end,सहाशे बासष्ट रुपये,final,1,18
+F662c,final_cont,सहाशे बासष्ट रुपये,continuing,1,18
+F663f,final_end,सहाशे त्रेसष्ट रुपये,final,1,20
+F663c,final_cont,सहाशे त्रेसष्ट रुपये,continuing,1,20
+F664f,final_end,सहाशे चौसष्ट रुपये,final,1,18
+F664c,final_cont,सहाशे चौसष्ट रुपये,continuing,1,18
+F665f,final_end,सहाशे पासष्ट रुपये,final,1,18
+F665c,final_cont,सहाशे पासष्ट रुपये,continuing,1,18
+F666f,final_end,सहाशे सहासष्ट रुपये,final,1,19
+F666c,final_cont,सहाशे सहासष्ट रुपये,continuing,1,19
+F667f,final_end,सहाशे सदुसष्ट रुपये,final,1,19
+F667c,final_cont,सहाशे सदुसष्ट रुपये,continuing,1,19
+F668f,final_end,सहाशे अडुसष्ट रुपये,final,1,19
+F668c,final_cont,सहाशे अडुसष्ट रुपये,continuing,1,19
+F669f,final_end,सहाशे एकोणसत्तर रुपये,final,1,21
+F669c,final_cont,सहाशे एकोणसत्तर रुपये,continuing,1,21
+F670f,final_end,सहाशे सत्तर रुपये,final,1,17
+F670c,final_cont,सहाशे सत्तर रुपये,continuing,1,17
+F671f,final_end,सहाशे एकाहत्तर रुपये,final,1,20
+F671c,final_cont,सहाशे एकाहत्तर रुपये,continuing,1,20
+F672f,final_end,सहाशे बाहत्तर रुपये,final,1,19
+F672c,final_cont,सहाशे बाहत्तर रुपये,continuing,1,19
+F673f,final_end,सहाशे त्र्याहत्तर रुपये,final,1,23
+F673c,final_cont,सहाशे त्र्याहत्तर रुपये,continuing,1,23
+F674f,final_end,सहाशे चौऱ्याहत्तर रुपये,final,1,23
+F674c,final_cont,सहाशे चौऱ्याहत्तर रुपये,continuing,1,23
+F675f,final_end,सहाशे पंचाहत्तर रुपये,final,1,21
+F675c,final_cont,सहाशे पंचाहत्तर रुपये,continuing,1,21
+F676f,final_end,सहाशे शाहत्तर रुपये,final,1,19
+F676c,final_cont,सहाशे शाहत्तर रुपये,continuing,1,19
+F677f,final_end,सहाशे सत्त्याहत्तर रुपये,final,1,24
+F677c,final_cont,सहाशे सत्त्याहत्तर रुपये,continuing,1,24
+F678f,final_end,सहाशे अठ्ठ्याहत्तर रुपये,final,1,24
+F678c,final_cont,सहाशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F679f,final_end,सहाशे एकोणऐंशी रुपये,final,1,20
+F679c,final_cont,सहाशे एकोणऐंशी रुपये,continuing,1,20
+F680f,final_end,सहाशे ऐंशी रुपये,final,1,16
+F680c,final_cont,सहाशे ऐंशी रुपये,continuing,1,16
+F681f,final_end,सहाशे एक्याऐंशी रुपये,final,1,21
+F681c,final_cont,सहाशे एक्याऐंशी रुपये,continuing,1,21
+F682f,final_end,सहाशे ब्याऐंशी रुपये,final,1,20
+F682c,final_cont,सहाशे ब्याऐंशी रुपये,continuing,1,20
+F683f,final_end,सहाशे त्र्याऐंशी रुपये,final,1,22
+F683c,final_cont,सहाशे त्र्याऐंशी रुपये,continuing,1,22
+F684f,final_end,सहाशे चौऱ्याऐंशी रुपये,final,1,22
+F684c,final_cont,सहाशे चौऱ्याऐंशी रुपये,continuing,1,22
+F685f,final_end,सहाशे पंचाऐंशी रुपये,final,1,20
+F685c,final_cont,सहाशे पंचाऐंशी रुपये,continuing,1,20
+F686f,final_end,सहाशे शहाऐंशी रुपये,final,1,19
+F686c,final_cont,सहाशे शहाऐंशी रुपये,continuing,1,19
+F687f,final_end,सहाशे सत्त्याऐंशी रुपये,final,1,23
+F687c,final_cont,सहाशे सत्त्याऐंशी रुपये,continuing,1,23
+F688f,final_end,सहाशे अठ्ठ्याऐंशी रुपये,final,1,23
+F688c,final_cont,सहाशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F689f,final_end,सहाशे एकोणनव्वद रुपये,final,1,21
+F689c,final_cont,सहाशे एकोणनव्वद रुपये,continuing,1,21
+F690f,final_end,सहाशे नव्वद रुपये,final,1,17
+F690c,final_cont,सहाशे नव्वद रुपये,continuing,1,17
+F691f,final_end,सहाशे एक्याण्णव रुपये,final,1,21
+F691c,final_cont,सहाशे एक्याण्णव रुपये,continuing,1,21
+F692f,final_end,सहाशे ब्याण्णव रुपये,final,1,20
+F692c,final_cont,सहाशे ब्याण्णव रुपये,continuing,1,20
+F693f,final_end,सहाशे त्र्याण्णव रुपये,final,1,22
+F693c,final_cont,सहाशे त्र्याण्णव रुपये,continuing,1,22
+F694f,final_end,सहाशे चौऱ्याण्णव रुपये,final,1,22
+F694c,final_cont,सहाशे चौऱ्याण्णव रुपये,continuing,1,22
+F695f,final_end,सहाशे पंचाण्णव रुपये,final,1,20
+F695c,final_cont,सहाशे पंचाण्णव रुपये,continuing,1,20
+F696f,final_end,सहाशे शहाण्णव रुपये,final,1,19
+F696c,final_cont,सहाशे शहाण्णव रुपये,continuing,1,19
+F697f,final_end,सहाशे सत्त्याण्णव रुपये,final,1,23
+F697c,final_cont,सहाशे सत्त्याण्णव रुपये,continuing,1,23
+F698f,final_end,सहाशे अठ्ठ्याण्णव रुपये,final,1,23
+F698c,final_cont,सहाशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F699f,final_end,सहाशे नव्याण्णव रुपये,final,1,21
+F699c,final_cont,सहाशे नव्याण्णव रुपये,continuing,1,21
+F700f,final_end,सातशे रुपये,final,1,11
+F700c,final_cont,सातशे रुपये,continuing,1,11
+F701f,final_end,सातशे एक रुपये,final,1,14
+F701c,final_cont,सातशे एक रुपये,continuing,1,14
+F702f,final_end,सातशे दोन रुपये,final,1,15
+F702c,final_cont,सातशे दोन रुपये,continuing,1,15
+F703f,final_end,सातशे तीन रुपये,final,1,15
+F703c,final_cont,सातशे तीन रुपये,continuing,1,15
+F704f,final_end,सातशे चार रुपये,final,1,15
+F704c,final_cont,सातशे चार रुपये,continuing,1,15
+F705f,final_end,सातशे पाच रुपये,final,1,15
+F705c,final_cont,सातशे पाच रुपये,continuing,1,15
+F706f,final_end,सातशे सहा रुपये,final,1,15
+F706c,final_cont,सातशे सहा रुपये,continuing,1,15
+F707f,final_end,सातशे सात रुपये,final,1,15
+F707c,final_cont,सातशे सात रुपये,continuing,1,15
+F708f,final_end,सातशे आठ रुपये,final,1,14
+F708c,final_cont,सातशे आठ रुपये,continuing,1,14
+F709f,final_end,सातशे नऊ रुपये,final,1,14
+F709c,final_cont,सातशे नऊ रुपये,continuing,1,14
+F710f,final_end,सातशे दहा रुपये,final,1,15
+F710c,final_cont,सातशे दहा रुपये,continuing,1,15
+F711f,final_end,सातशे अकरा रुपये,final,1,16
+F711c,final_cont,सातशे अकरा रुपये,continuing,1,16
+F712f,final_end,सातशे बारा रुपये,final,1,16
+F712c,final_cont,सातशे बारा रुपये,continuing,1,16
+F713f,final_end,सातशे तेरा रुपये,final,1,16
+F713c,final_cont,सातशे तेरा रुपये,continuing,1,16
+F714f,final_end,सातशे चौदा रुपये,final,1,16
+F714c,final_cont,सातशे चौदा रुपये,continuing,1,16
+F715f,final_end,सातशे पंधरा रुपये,final,1,17
+F715c,final_cont,सातशे पंधरा रुपये,continuing,1,17
+F716f,final_end,सातशे सोळा रुपये,final,1,16
+F716c,final_cont,सातशे सोळा रुपये,continuing,1,16
+F717f,final_end,सातशे सतरा रुपये,final,1,16
+F717c,final_cont,सातशे सतरा रुपये,continuing,1,16
+F718f,final_end,सातशे अठरा रुपये,final,1,16
+F718c,final_cont,सातशे अठरा रुपये,continuing,1,16
+F719f,final_end,सातशे एकोणीस रुपये,final,1,18
+F719c,final_cont,सातशे एकोणीस रुपये,continuing,1,18
+F720f,final_end,सातशे वीस रुपये,final,1,15
+F720c,final_cont,सातशे वीस रुपये,continuing,1,15
+F721f,final_end,सातशे एकवीस रुपये,final,1,17
+F721c,final_cont,सातशे एकवीस रुपये,continuing,1,17
+F722f,final_end,सातशे बावीस रुपये,final,1,17
+F722c,final_cont,सातशे बावीस रुपये,continuing,1,17
+F723f,final_end,सातशे तेवीस रुपये,final,1,17
+F723c,final_cont,सातशे तेवीस रुपये,continuing,1,17
+F724f,final_end,सातशे चोवीस रुपये,final,1,17
+F724c,final_cont,सातशे चोवीस रुपये,continuing,1,17
+F725f,final_end,सातशे पंचवीस रुपये,final,1,18
+F725c,final_cont,सातशे पंचवीस रुपये,continuing,1,18
+F726f,final_end,सातशे सव्वीस रुपये,final,1,18
+F726c,final_cont,सातशे सव्वीस रुपये,continuing,1,18
+F727f,final_end,सातशे सत्तावीस रुपये,final,1,20
+F727c,final_cont,सातशे सत्तावीस रुपये,continuing,1,20
+F728f,final_end,सातशे अठ्ठावीस रुपये,final,1,20
+F728c,final_cont,सातशे अठ्ठावीस रुपये,continuing,1,20
+F729f,final_end,सातशे एकोणतीस रुपये,final,1,19
+F729c,final_cont,सातशे एकोणतीस रुपये,continuing,1,19
+F730f,final_end,सातशे तीस रुपये,final,1,15
+F730c,final_cont,सातशे तीस रुपये,continuing,1,15
+F731f,final_end,सातशे एकतीस रुपये,final,1,17
+F731c,final_cont,सातशे एकतीस रुपये,continuing,1,17
+F732f,final_end,सातशे बत्तीस रुपये,final,1,18
+F732c,final_cont,सातशे बत्तीस रुपये,continuing,1,18
+F733f,final_end,सातशे तेहतीस रुपये,final,1,18
+F733c,final_cont,सातशे तेहतीस रुपये,continuing,1,18
+F734f,final_end,सातशे चौतीस रुपये,final,1,17
+F734c,final_cont,सातशे चौतीस रुपये,continuing,1,17
+F735f,final_end,सातशे पस्तीस रुपये,final,1,18
+F735c,final_cont,सातशे पस्तीस रुपये,continuing,1,18
+F736f,final_end,सातशे छत्तीस रुपये,final,1,18
+F736c,final_cont,सातशे छत्तीस रुपये,continuing,1,18
+F737f,final_end,सातशे सदतीस रुपये,final,1,17
+F737c,final_cont,सातशे सदतीस रुपये,continuing,1,17
+F738f,final_end,सातशे अडतीस रुपये,final,1,17
+F738c,final_cont,सातशे अडतीस रुपये,continuing,1,17
+F739f,final_end,सातशे एकोणचाळीस रुपये,final,1,21
+F739c,final_cont,सातशे एकोणचाळीस रुपये,continuing,1,21
+F740f,final_end,सातशे चाळीस रुपये,final,1,17
+F740c,final_cont,सातशे चाळीस रुपये,continuing,1,17
+F741f,final_end,सातशे एक्केचाळीस रुपये,final,1,22
+F741c,final_cont,सातशे एक्केचाळीस रुपये,continuing,1,22
+F742f,final_end,सातशे बेचाळीस रुपये,final,1,19
+F742c,final_cont,सातशे बेचाळीस रुपये,continuing,1,19
+F743f,final_end,सातशे त्रेचाळीस रुपये,final,1,21
+F743c,final_cont,सातशे त्रेचाळीस रुपये,continuing,1,21
+F744f,final_end,सातशे चव्वेचाळीस रुपये,final,1,22
+F744c,final_cont,सातशे चव्वेचाळीस रुपये,continuing,1,22
+F745f,final_end,सातशे पंचेचाळीस रुपये,final,1,21
+F745c,final_cont,सातशे पंचेचाळीस रुपये,continuing,1,21
+F746f,final_end,सातशे सेहेचाळीस रुपये,final,1,21
+F746c,final_cont,सातशे सेहेचाळीस रुपये,continuing,1,21
+F747f,final_end,सातशे सत्तेचाळीस रुपये,final,1,22
+F747c,final_cont,सातशे सत्तेचाळीस रुपये,continuing,1,22
+F748f,final_end,सातशे अठ्ठेचाळीस रुपये,final,1,22
+F748c,final_cont,सातशे अठ्ठेचाळीस रुपये,continuing,1,22
+F749f,final_end,सातशे एकोणपन्नास रुपये,final,1,22
+F749c,final_cont,सातशे एकोणपन्नास रुपये,continuing,1,22
+F750f,final_end,सातशे पन्नास रुपये,final,1,18
+F750c,final_cont,सातशे पन्नास रुपये,continuing,1,18
+F751f,final_end,सातशे एकावन्न रुपये,final,1,19
+F751c,final_cont,सातशे एकावन्न रुपये,continuing,1,19
+F752f,final_end,सातशे बावन्न रुपये,final,1,18
+F752c,final_cont,सातशे बावन्न रुपये,continuing,1,18
+F753f,final_end,सातशे त्रेपन्न रुपये,final,1,20
+F753c,final_cont,सातशे त्रेपन्न रुपये,continuing,1,20
+F754f,final_end,सातशे चौपन्न रुपये,final,1,18
+F754c,final_cont,सातशे चौपन्न रुपये,continuing,1,18
+F755f,final_end,सातशे पंचावन्न रुपये,final,1,20
+F755c,final_cont,सातशे पंचावन्न रुपये,continuing,1,20
+F756f,final_end,सातशे छप्पन्न रुपये,final,1,19
+F756c,final_cont,सातशे छप्पन्न रुपये,continuing,1,19
+F757f,final_end,सातशे सत्तावन्न रुपये,final,1,21
+F757c,final_cont,सातशे सत्तावन्न रुपये,continuing,1,21
+F758f,final_end,सातशे अठ्ठावन्न रुपये,final,1,21
+F758c,final_cont,सातशे अठ्ठावन्न रुपये,continuing,1,21
+F759f,final_end,सातशे एकोणसाठ रुपये,final,1,19
+F759c,final_cont,सातशे एकोणसाठ रुपये,continuing,1,19
+F760f,final_end,सातशे साठ रुपये,final,1,15
+F760c,final_cont,सातशे साठ रुपये,continuing,1,15
+F761f,final_end,सातशे एकसष्ट रुपये,final,1,18
+F761c,final_cont,सातशे एकसष्ट रुपये,continuing,1,18
+F762f,final_end,सातशे बासष्ट रुपये,final,1,18
+F762c,final_cont,सातशे बासष्ट रुपये,continuing,1,18
+F763f,final_end,सातशे त्रेसष्ट रुपये,final,1,20
+F763c,final_cont,सातशे त्रेसष्ट रुपये,continuing,1,20
+F764f,final_end,सातशे चौसष्ट रुपये,final,1,18
+F764c,final_cont,सातशे चौसष्ट रुपये,continuing,1,18
+F765f,final_end,सातशे पासष्ट रुपये,final,1,18
+F765c,final_cont,सातशे पासष्ट रुपये,continuing,1,18
+F766f,final_end,सातशे सहासष्ट रुपये,final,1,19
+F766c,final_cont,सातशे सहासष्ट रुपये,continuing,1,19
+F767f,final_end,सातशे सदुसष्ट रुपये,final,1,19
+F767c,final_cont,सातशे सदुसष्ट रुपये,continuing,1,19
+F768f,final_end,सातशे अडुसष्ट रुपये,final,1,19
+F768c,final_cont,सातशे अडुसष्ट रुपये,continuing,1,19
+F769f,final_end,सातशे एकोणसत्तर रुपये,final,1,21
+F769c,final_cont,सातशे एकोणसत्तर रुपये,continuing,1,21
+F770f,final_end,सातशे सत्तर रुपये,final,1,17
+F770c,final_cont,सातशे सत्तर रुपये,continuing,1,17
+F771f,final_end,सातशे एकाहत्तर रुपये,final,1,20
+F771c,final_cont,सातशे एकाहत्तर रुपये,continuing,1,20
+F772f,final_end,सातशे बाहत्तर रुपये,final,1,19
+F772c,final_cont,सातशे बाहत्तर रुपये,continuing,1,19
+F773f,final_end,सातशे त्र्याहत्तर रुपये,final,1,23
+F773c,final_cont,सातशे त्र्याहत्तर रुपये,continuing,1,23
+F774f,final_end,सातशे चौऱ्याहत्तर रुपये,final,1,23
+F774c,final_cont,सातशे चौऱ्याहत्तर रुपये,continuing,1,23
+F775f,final_end,सातशे पंचाहत्तर रुपये,final,1,21
+F775c,final_cont,सातशे पंचाहत्तर रुपये,continuing,1,21
+F776f,final_end,सातशे शाहत्तर रुपये,final,1,19
+F776c,final_cont,सातशे शाहत्तर रुपये,continuing,1,19
+F777f,final_end,सातशे सत्त्याहत्तर रुपये,final,1,24
+F777c,final_cont,सातशे सत्त्याहत्तर रुपये,continuing,1,24
+F778f,final_end,सातशे अठ्ठ्याहत्तर रुपये,final,1,24
+F778c,final_cont,सातशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F779f,final_end,सातशे एकोणऐंशी रुपये,final,1,20
+F779c,final_cont,सातशे एकोणऐंशी रुपये,continuing,1,20
+F780f,final_end,सातशे ऐंशी रुपये,final,1,16
+F780c,final_cont,सातशे ऐंशी रुपये,continuing,1,16
+F781f,final_end,सातशे एक्याऐंशी रुपये,final,1,21
+F781c,final_cont,सातशे एक्याऐंशी रुपये,continuing,1,21
+F782f,final_end,सातशे ब्याऐंशी रुपये,final,1,20
+F782c,final_cont,सातशे ब्याऐंशी रुपये,continuing,1,20
+F783f,final_end,सातशे त्र्याऐंशी रुपये,final,1,22
+F783c,final_cont,सातशे त्र्याऐंशी रुपये,continuing,1,22
+F784f,final_end,सातशे चौऱ्याऐंशी रुपये,final,1,22
+F784c,final_cont,सातशे चौऱ्याऐंशी रुपये,continuing,1,22
+F785f,final_end,सातशे पंचाऐंशी रुपये,final,1,20
+F785c,final_cont,सातशे पंचाऐंशी रुपये,continuing,1,20
+F786f,final_end,सातशे शहाऐंशी रुपये,final,1,19
+F786c,final_cont,सातशे शहाऐंशी रुपये,continuing,1,19
+F787f,final_end,सातशे सत्त्याऐंशी रुपये,final,1,23
+F787c,final_cont,सातशे सत्त्याऐंशी रुपये,continuing,1,23
+F788f,final_end,सातशे अठ्ठ्याऐंशी रुपये,final,1,23
+F788c,final_cont,सातशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F789f,final_end,सातशे एकोणनव्वद रुपये,final,1,21
+F789c,final_cont,सातशे एकोणनव्वद रुपये,continuing,1,21
+F790f,final_end,सातशे नव्वद रुपये,final,1,17
+F790c,final_cont,सातशे नव्वद रुपये,continuing,1,17
+F791f,final_end,सातशे एक्याण्णव रुपये,final,1,21
+F791c,final_cont,सातशे एक्याण्णव रुपये,continuing,1,21
+F792f,final_end,सातशे ब्याण्णव रुपये,final,1,20
+F792c,final_cont,सातशे ब्याण्णव रुपये,continuing,1,20
+F793f,final_end,सातशे त्र्याण्णव रुपये,final,1,22
+F793c,final_cont,सातशे त्र्याण्णव रुपये,continuing,1,22
+F794f,final_end,सातशे चौऱ्याण्णव रुपये,final,1,22
+F794c,final_cont,सातशे चौऱ्याण्णव रुपये,continuing,1,22
+F795f,final_end,सातशे पंचाण्णव रुपये,final,1,20
+F795c,final_cont,सातशे पंचाण्णव रुपये,continuing,1,20
+F796f,final_end,सातशे शहाण्णव रुपये,final,1,19
+F796c,final_cont,सातशे शहाण्णव रुपये,continuing,1,19
+F797f,final_end,सातशे सत्त्याण्णव रुपये,final,1,23
+F797c,final_cont,सातशे सत्त्याण्णव रुपये,continuing,1,23
+F798f,final_end,सातशे अठ्ठ्याण्णव रुपये,final,1,23
+F798c,final_cont,सातशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F799f,final_end,सातशे नव्याण्णव रुपये,final,1,21
+F799c,final_cont,सातशे नव्याण्णव रुपये,continuing,1,21
+F800f,final_end,आठशे रुपये,final,1,10
+F800c,final_cont,आठशे रुपये,continuing,1,10
+F801f,final_end,आठशे एक रुपये,final,1,13
+F801c,final_cont,आठशे एक रुपये,continuing,1,13
+F802f,final_end,आठशे दोन रुपये,final,1,14
+F802c,final_cont,आठशे दोन रुपये,continuing,1,14
+F803f,final_end,आठशे तीन रुपये,final,1,14
+F803c,final_cont,आठशे तीन रुपये,continuing,1,14
+F804f,final_end,आठशे चार रुपये,final,1,14
+F804c,final_cont,आठशे चार रुपये,continuing,1,14
+F805f,final_end,आठशे पाच रुपये,final,1,14
+F805c,final_cont,आठशे पाच रुपये,continuing,1,14
+F806f,final_end,आठशे सहा रुपये,final,1,14
+F806c,final_cont,आठशे सहा रुपये,continuing,1,14
+F807f,final_end,आठशे सात रुपये,final,1,14
+F807c,final_cont,आठशे सात रुपये,continuing,1,14
+F808f,final_end,आठशे आठ रुपये,final,1,13
+F808c,final_cont,आठशे आठ रुपये,continuing,1,13
+F809f,final_end,आठशे नऊ रुपये,final,1,13
+F809c,final_cont,आठशे नऊ रुपये,continuing,1,13
+F810f,final_end,आठशे दहा रुपये,final,1,14
+F810c,final_cont,आठशे दहा रुपये,continuing,1,14
+F811f,final_end,आठशे अकरा रुपये,final,1,15
+F811c,final_cont,आठशे अकरा रुपये,continuing,1,15
+F812f,final_end,आठशे बारा रुपये,final,1,15
+F812c,final_cont,आठशे बारा रुपये,continuing,1,15
+F813f,final_end,आठशे तेरा रुपये,final,1,15
+F813c,final_cont,आठशे तेरा रुपये,continuing,1,15
+F814f,final_end,आठशे चौदा रुपये,final,1,15
+F814c,final_cont,आठशे चौदा रुपये,continuing,1,15
+F815f,final_end,आठशे पंधरा रुपये,final,1,16
+F815c,final_cont,आठशे पंधरा रुपये,continuing,1,16
+F816f,final_end,आठशे सोळा रुपये,final,1,15
+F816c,final_cont,आठशे सोळा रुपये,continuing,1,15
+F817f,final_end,आठशे सतरा रुपये,final,1,15
+F817c,final_cont,आठशे सतरा रुपये,continuing,1,15
+F818f,final_end,आठशे अठरा रुपये,final,1,15
+F818c,final_cont,आठशे अठरा रुपये,continuing,1,15
+F819f,final_end,आठशे एकोणीस रुपये,final,1,17
+F819c,final_cont,आठशे एकोणीस रुपये,continuing,1,17
+F820f,final_end,आठशे वीस रुपये,final,1,14
+F820c,final_cont,आठशे वीस रुपये,continuing,1,14
+F821f,final_end,आठशे एकवीस रुपये,final,1,16
+F821c,final_cont,आठशे एकवीस रुपये,continuing,1,16
+F822f,final_end,आठशे बावीस रुपये,final,1,16
+F822c,final_cont,आठशे बावीस रुपये,continuing,1,16
+F823f,final_end,आठशे तेवीस रुपये,final,1,16
+F823c,final_cont,आठशे तेवीस रुपये,continuing,1,16
+F824f,final_end,आठशे चोवीस रुपये,final,1,16
+F824c,final_cont,आठशे चोवीस रुपये,continuing,1,16
+F825f,final_end,आठशे पंचवीस रुपये,final,1,17
+F825c,final_cont,आठशे पंचवीस रुपये,continuing,1,17
+F826f,final_end,आठशे सव्वीस रुपये,final,1,17
+F826c,final_cont,आठशे सव्वीस रुपये,continuing,1,17
+F827f,final_end,आठशे सत्तावीस रुपये,final,1,19
+F827c,final_cont,आठशे सत्तावीस रुपये,continuing,1,19
+F828f,final_end,आठशे अठ्ठावीस रुपये,final,1,19
+F828c,final_cont,आठशे अठ्ठावीस रुपये,continuing,1,19
+F829f,final_end,आठशे एकोणतीस रुपये,final,1,18
+F829c,final_cont,आठशे एकोणतीस रुपये,continuing,1,18
+F830f,final_end,आठशे तीस रुपये,final,1,14
+F830c,final_cont,आठशे तीस रुपये,continuing,1,14
+F831f,final_end,आठशे एकतीस रुपये,final,1,16
+F831c,final_cont,आठशे एकतीस रुपये,continuing,1,16
+F832f,final_end,आठशे बत्तीस रुपये,final,1,17
+F832c,final_cont,आठशे बत्तीस रुपये,continuing,1,17
+F833f,final_end,आठशे तेहतीस रुपये,final,1,17
+F833c,final_cont,आठशे तेहतीस रुपये,continuing,1,17
+F834f,final_end,आठशे चौतीस रुपये,final,1,16
+F834c,final_cont,आठशे चौतीस रुपये,continuing,1,16
+F835f,final_end,आठशे पस्तीस रुपये,final,1,17
+F835c,final_cont,आठशे पस्तीस रुपये,continuing,1,17
+F836f,final_end,आठशे छत्तीस रुपये,final,1,17
+F836c,final_cont,आठशे छत्तीस रुपये,continuing,1,17
+F837f,final_end,आठशे सदतीस रुपये,final,1,16
+F837c,final_cont,आठशे सदतीस रुपये,continuing,1,16
+F838f,final_end,आठशे अडतीस रुपये,final,1,16
+F838c,final_cont,आठशे अडतीस रुपये,continuing,1,16
+F839f,final_end,आठशे एकोणचाळीस रुपये,final,1,20
+F839c,final_cont,आठशे एकोणचाळीस रुपये,continuing,1,20
+F840f,final_end,आठशे चाळीस रुपये,final,1,16
+F840c,final_cont,आठशे चाळीस रुपये,continuing,1,16
+F841f,final_end,आठशे एक्केचाळीस रुपये,final,1,21
+F841c,final_cont,आठशे एक्केचाळीस रुपये,continuing,1,21
+F842f,final_end,आठशे बेचाळीस रुपये,final,1,18
+F842c,final_cont,आठशे बेचाळीस रुपये,continuing,1,18
+F843f,final_end,आठशे त्रेचाळीस रुपये,final,1,20
+F843c,final_cont,आठशे त्रेचाळीस रुपये,continuing,1,20
+F844f,final_end,आठशे चव्वेचाळीस रुपये,final,1,21
+F844c,final_cont,आठशे चव्वेचाळीस रुपये,continuing,1,21
+F845f,final_end,आठशे पंचेचाळीस रुपये,final,1,20
+F845c,final_cont,आठशे पंचेचाळीस रुपये,continuing,1,20
+F846f,final_end,आठशे सेहेचाळीस रुपये,final,1,20
+F846c,final_cont,आठशे सेहेचाळीस रुपये,continuing,1,20
+F847f,final_end,आठशे सत्तेचाळीस रुपये,final,1,21
+F847c,final_cont,आठशे सत्तेचाळीस रुपये,continuing,1,21
+F848f,final_end,आठशे अठ्ठेचाळीस रुपये,final,1,21
+F848c,final_cont,आठशे अठ्ठेचाळीस रुपये,continuing,1,21
+F849f,final_end,आठशे एकोणपन्नास रुपये,final,1,21
+F849c,final_cont,आठशे एकोणपन्नास रुपये,continuing,1,21
+F850f,final_end,आठशे पन्नास रुपये,final,1,17
+F850c,final_cont,आठशे पन्नास रुपये,continuing,1,17
+F851f,final_end,आठशे एकावन्न रुपये,final,1,18
+F851c,final_cont,आठशे एकावन्न रुपये,continuing,1,18
+F852f,final_end,आठशे बावन्न रुपये,final,1,17
+F852c,final_cont,आठशे बावन्न रुपये,continuing,1,17
+F853f,final_end,आठशे त्रेपन्न रुपये,final,1,19
+F853c,final_cont,आठशे त्रेपन्न रुपये,continuing,1,19
+F854f,final_end,आठशे चौपन्न रुपये,final,1,17
+F854c,final_cont,आठशे चौपन्न रुपये,continuing,1,17
+F855f,final_end,आठशे पंचावन्न रुपये,final,1,19
+F855c,final_cont,आठशे पंचावन्न रुपये,continuing,1,19
+F856f,final_end,आठशे छप्पन्न रुपये,final,1,18
+F856c,final_cont,आठशे छप्पन्न रुपये,continuing,1,18
+F857f,final_end,आठशे सत्तावन्न रुपये,final,1,20
+F857c,final_cont,आठशे सत्तावन्न रुपये,continuing,1,20
+F858f,final_end,आठशे अठ्ठावन्न रुपये,final,1,20
+F858c,final_cont,आठशे अठ्ठावन्न रुपये,continuing,1,20
+F859f,final_end,आठशे एकोणसाठ रुपये,final,1,18
+F859c,final_cont,आठशे एकोणसाठ रुपये,continuing,1,18
+F860f,final_end,आठशे साठ रुपये,final,1,14
+F860c,final_cont,आठशे साठ रुपये,continuing,1,14
+F861f,final_end,आठशे एकसष्ट रुपये,final,1,17
+F861c,final_cont,आठशे एकसष्ट रुपये,continuing,1,17
+F862f,final_end,आठशे बासष्ट रुपये,final,1,17
+F862c,final_cont,आठशे बासष्ट रुपये,continuing,1,17
+F863f,final_end,आठशे त्रेसष्ट रुपये,final,1,19
+F863c,final_cont,आठशे त्रेसष्ट रुपये,continuing,1,19
+F864f,final_end,आठशे चौसष्ट रुपये,final,1,17
+F864c,final_cont,आठशे चौसष्ट रुपये,continuing,1,17
+F865f,final_end,आठशे पासष्ट रुपये,final,1,17
+F865c,final_cont,आठशे पासष्ट रुपये,continuing,1,17
+F866f,final_end,आठशे सहासष्ट रुपये,final,1,18
+F866c,final_cont,आठशे सहासष्ट रुपये,continuing,1,18
+F867f,final_end,आठशे सदुसष्ट रुपये,final,1,18
+F867c,final_cont,आठशे सदुसष्ट रुपये,continuing,1,18
+F868f,final_end,आठशे अडुसष्ट रुपये,final,1,18
+F868c,final_cont,आठशे अडुसष्ट रुपये,continuing,1,18
+F869f,final_end,आठशे एकोणसत्तर रुपये,final,1,20
+F869c,final_cont,आठशे एकोणसत्तर रुपये,continuing,1,20
+F870f,final_end,आठशे सत्तर रुपये,final,1,16
+F870c,final_cont,आठशे सत्तर रुपये,continuing,1,16
+F871f,final_end,आठशे एकाहत्तर रुपये,final,1,19
+F871c,final_cont,आठशे एकाहत्तर रुपये,continuing,1,19
+F872f,final_end,आठशे बाहत्तर रुपये,final,1,18
+F872c,final_cont,आठशे बाहत्तर रुपये,continuing,1,18
+F873f,final_end,आठशे त्र्याहत्तर रुपये,final,1,22
+F873c,final_cont,आठशे त्र्याहत्तर रुपये,continuing,1,22
+F874f,final_end,आठशे चौऱ्याहत्तर रुपये,final,1,22
+F874c,final_cont,आठशे चौऱ्याहत्तर रुपये,continuing,1,22
+F875f,final_end,आठशे पंचाहत्तर रुपये,final,1,20
+F875c,final_cont,आठशे पंचाहत्तर रुपये,continuing,1,20
+F876f,final_end,आठशे शाहत्तर रुपये,final,1,18
+F876c,final_cont,आठशे शाहत्तर रुपये,continuing,1,18
+F877f,final_end,आठशे सत्त्याहत्तर रुपये,final,1,23
+F877c,final_cont,आठशे सत्त्याहत्तर रुपये,continuing,1,23
+F878f,final_end,आठशे अठ्ठ्याहत्तर रुपये,final,1,23
+F878c,final_cont,आठशे अठ्ठ्याहत्तर रुपये,continuing,1,23
+F879f,final_end,आठशे एकोणऐंशी रुपये,final,1,19
+F879c,final_cont,आठशे एकोणऐंशी रुपये,continuing,1,19
+F880f,final_end,आठशे ऐंशी रुपये,final,1,15
+F880c,final_cont,आठशे ऐंशी रुपये,continuing,1,15
+F881f,final_end,आठशे एक्याऐंशी रुपये,final,1,20
+F881c,final_cont,आठशे एक्याऐंशी रुपये,continuing,1,20
+F882f,final_end,आठशे ब्याऐंशी रुपये,final,1,19
+F882c,final_cont,आठशे ब्याऐंशी रुपये,continuing,1,19
+F883f,final_end,आठशे त्र्याऐंशी रुपये,final,1,21
+F883c,final_cont,आठशे त्र्याऐंशी रुपये,continuing,1,21
+F884f,final_end,आठशे चौऱ्याऐंशी रुपये,final,1,21
+F884c,final_cont,आठशे चौऱ्याऐंशी रुपये,continuing,1,21
+F885f,final_end,आठशे पंचाऐंशी रुपये,final,1,19
+F885c,final_cont,आठशे पंचाऐंशी रुपये,continuing,1,19
+F886f,final_end,आठशे शहाऐंशी रुपये,final,1,18
+F886c,final_cont,आठशे शहाऐंशी रुपये,continuing,1,18
+F887f,final_end,आठशे सत्त्याऐंशी रुपये,final,1,22
+F887c,final_cont,आठशे सत्त्याऐंशी रुपये,continuing,1,22
+F888f,final_end,आठशे अठ्ठ्याऐंशी रुपये,final,1,22
+F888c,final_cont,आठशे अठ्ठ्याऐंशी रुपये,continuing,1,22
+F889f,final_end,आठशे एकोणनव्वद रुपये,final,1,20
+F889c,final_cont,आठशे एकोणनव्वद रुपये,continuing,1,20
+F890f,final_end,आठशे नव्वद रुपये,final,1,16
+F890c,final_cont,आठशे नव्वद रुपये,continuing,1,16
+F891f,final_end,आठशे एक्याण्णव रुपये,final,1,20
+F891c,final_cont,आठशे एक्याण्णव रुपये,continuing,1,20
+F892f,final_end,आठशे ब्याण्णव रुपये,final,1,19
+F892c,final_cont,आठशे ब्याण्णव रुपये,continuing,1,19
+F893f,final_end,आठशे त्र्याण्णव रुपये,final,1,21
+F893c,final_cont,आठशे त्र्याण्णव रुपये,continuing,1,21
+F894f,final_end,आठशे चौऱ्याण्णव रुपये,final,1,21
+F894c,final_cont,आठशे चौऱ्याण्णव रुपये,continuing,1,21
+F895f,final_end,आठशे पंचाण्णव रुपये,final,1,19
+F895c,final_cont,आठशे पंचाण्णव रुपये,continuing,1,19
+F896f,final_end,आठशे शहाण्णव रुपये,final,1,18
+F896c,final_cont,आठशे शहाण्णव रुपये,continuing,1,18
+F897f,final_end,आठशे सत्त्याण्णव रुपये,final,1,22
+F897c,final_cont,आठशे सत्त्याण्णव रुपये,continuing,1,22
+F898f,final_end,आठशे अठ्ठ्याण्णव रुपये,final,1,22
+F898c,final_cont,आठशे अठ्ठ्याण्णव रुपये,continuing,1,22
+F899f,final_end,आठशे नव्याण्णव रुपये,final,1,20
+F899c,final_cont,आठशे नव्याण्णव रुपये,continuing,1,20
+F900f,final_end,नवशे रुपये,final,1,10
+F900c,final_cont,नवशे रुपये,continuing,1,10
+F901f,final_end,नवशे एक रुपये,final,1,13
+F901c,final_cont,नवशे एक रुपये,continuing,1,13
+F902f,final_end,नवशे दोन रुपये,final,1,14
+F902c,final_cont,नवशे दोन रुपये,continuing,1,14
+F903f,final_end,नवशे तीन रुपये,final,1,14
+F903c,final_cont,नवशे तीन रुपये,continuing,1,14
+F904f,final_end,नवशे चार रुपये,final,1,14
+F904c,final_cont,नवशे चार रुपये,continuing,1,14
+F905f,final_end,नवशे पाच रुपये,final,1,14
+F905c,final_cont,नवशे पाच रुपये,continuing,1,14
+F906f,final_end,नवशे सहा रुपये,final,1,14
+F906c,final_cont,नवशे सहा रुपये,continuing,1,14
+F907f,final_end,नवशे सात रुपये,final,1,14
+F907c,final_cont,नवशे सात रुपये,continuing,1,14
+F908f,final_end,नवशे आठ रुपये,final,1,13
+F908c,final_cont,नवशे आठ रुपये,continuing,1,13
+F909f,final_end,नवशे नऊ रुपये,final,1,13
+F909c,final_cont,नवशे नऊ रुपये,continuing,1,13
+F910f,final_end,नवशे दहा रुपये,final,1,14
+F910c,final_cont,नवशे दहा रुपये,continuing,1,14
+F911f,final_end,नवशे अकरा रुपये,final,1,15
+F911c,final_cont,नवशे अकरा रुपये,continuing,1,15
+F912f,final_end,नवशे बारा रुपये,final,1,15
+F912c,final_cont,नवशे बारा रुपये,continuing,1,15
+F913f,final_end,नवशे तेरा रुपये,final,1,15
+F913c,final_cont,नवशे तेरा रुपये,continuing,1,15
+F914f,final_end,नवशे चौदा रुपये,final,1,15
+F914c,final_cont,नवशे चौदा रुपये,continuing,1,15
+F915f,final_end,नवशे पंधरा रुपये,final,1,16
+F915c,final_cont,नवशे पंधरा रुपये,continuing,1,16
+F916f,final_end,नवशे सोळा रुपये,final,1,15
+F916c,final_cont,नवशे सोळा रुपये,continuing,1,15
+F917f,final_end,नवशे सतरा रुपये,final,1,15
+F917c,final_cont,नवशे सतरा रुपये,continuing,1,15
+F918f,final_end,नवशे अठरा रुपये,final,1,15
+F918c,final_cont,नवशे अठरा रुपये,continuing,1,15
+F919f,final_end,नवशे एकोणीस रुपये,final,1,17
+F919c,final_cont,नवशे एकोणीस रुपये,continuing,1,17
+F920f,final_end,नवशे वीस रुपये,final,1,14
+F920c,final_cont,नवशे वीस रुपये,continuing,1,14
+F921f,final_end,नवशे एकवीस रुपये,final,1,16
+F921c,final_cont,नवशे एकवीस रुपये,continuing,1,16
+F922f,final_end,नवशे बावीस रुपये,final,1,16
+F922c,final_cont,नवशे बावीस रुपये,continuing,1,16
+F923f,final_end,नवशे तेवीस रुपये,final,1,16
+F923c,final_cont,नवशे तेवीस रुपये,continuing,1,16
+F924f,final_end,नवशे चोवीस रुपये,final,1,16
+F924c,final_cont,नवशे चोवीस रुपये,continuing,1,16
+F925f,final_end,नवशे पंचवीस रुपये,final,1,17
+F925c,final_cont,नवशे पंचवीस रुपये,continuing,1,17
+F926f,final_end,नवशे सव्वीस रुपये,final,1,17
+F926c,final_cont,नवशे सव्वीस रुपये,continuing,1,17
+F927f,final_end,नवशे सत्तावीस रुपये,final,1,19
+F927c,final_cont,नवशे सत्तावीस रुपये,continuing,1,19
+F928f,final_end,नवशे अठ्ठावीस रुपये,final,1,19
+F928c,final_cont,नवशे अठ्ठावीस रुपये,continuing,1,19
+F929f,final_end,नवशे एकोणतीस रुपये,final,1,18
+F929c,final_cont,नवशे एकोणतीस रुपये,continuing,1,18
+F930f,final_end,नवशे तीस रुपये,final,1,14
+F930c,final_cont,नवशे तीस रुपये,continuing,1,14
+F931f,final_end,नवशे एकतीस रुपये,final,1,16
+F931c,final_cont,नवशे एकतीस रुपये,continuing,1,16
+F932f,final_end,नवशे बत्तीस रुपये,final,1,17
+F932c,final_cont,नवशे बत्तीस रुपये,continuing,1,17
+F933f,final_end,नवशे तेहतीस रुपये,final,1,17
+F933c,final_cont,नवशे तेहतीस रुपये,continuing,1,17
+F934f,final_end,नवशे चौतीस रुपये,final,1,16
+F934c,final_cont,नवशे चौतीस रुपये,continuing,1,16
+F935f,final_end,नवशे पस्तीस रुपये,final,1,17
+F935c,final_cont,नवशे पस्तीस रुपये,continuing,1,17
+F936f,final_end,नवशे छत्तीस रुपये,final,1,17
+F936c,final_cont,नवशे छत्तीस रुपये,continuing,1,17
+F937f,final_end,नवशे सदतीस रुपये,final,1,16
+F937c,final_cont,नवशे सदतीस रुपये,continuing,1,16
+F938f,final_end,नवशे अडतीस रुपये,final,1,16
+F938c,final_cont,नवशे अडतीस रुपये,continuing,1,16
+F939f,final_end,नवशे एकोणचाळीस रुपये,final,1,20
+F939c,final_cont,नवशे एकोणचाळीस रुपये,continuing,1,20
+F940f,final_end,नवशे चाळीस रुपये,final,1,16
+F940c,final_cont,नवशे चाळीस रुपये,continuing,1,16
+F941f,final_end,नवशे एक्केचाळीस रुपये,final,1,21
+F941c,final_cont,नवशे एक्केचाळीस रुपये,continuing,1,21
+F942f,final_end,नवशे बेचाळीस रुपये,final,1,18
+F942c,final_cont,नवशे बेचाळीस रुपये,continuing,1,18
+F943f,final_end,नवशे त्रेचाळीस रुपये,final,1,20
+F943c,final_cont,नवशे त्रेचाळीस रुपये,continuing,1,20
+F944f,final_end,नवशे चव्वेचाळीस रुपये,final,1,21
+F944c,final_cont,नवशे चव्वेचाळीस रुपये,continuing,1,21
+F945f,final_end,नवशे पंचेचाळीस रुपये,final,1,20
+F945c,final_cont,नवशे पंचेचाळीस रुपये,continuing,1,20
+F946f,final_end,नवशे सेहेचाळीस रुपये,final,1,20
+F946c,final_cont,नवशे सेहेचाळीस रुपये,continuing,1,20
+F947f,final_end,नवशे सत्तेचाळीस रुपये,final,1,21
+F947c,final_cont,नवशे सत्तेचाळीस रुपये,continuing,1,21
+F948f,final_end,नवशे अठ्ठेचाळीस रुपये,final,1,21
+F948c,final_cont,नवशे अठ्ठेचाळीस रुपये,continuing,1,21
+F949f,final_end,नवशे एकोणपन्नास रुपये,final,1,21
+F949c,final_cont,नवशे एकोणपन्नास रुपये,continuing,1,21
+F950f,final_end,नवशे पन्नास रुपये,final,1,17
+F950c,final_cont,नवशे पन्नास रुपये,continuing,1,17
+F951f,final_end,नवशे एकावन्न रुपये,final,1,18
+F951c,final_cont,नवशे एकावन्न रुपये,continuing,1,18
+F952f,final_end,नवशे बावन्न रुपये,final,1,17
+F952c,final_cont,नवशे बावन्न रुपये,continuing,1,17
+F953f,final_end,नवशे त्रेपन्न रुपये,final,1,19
+F953c,final_cont,नवशे त्रेपन्न रुपये,continuing,1,19
+F954f,final_end,नवशे चौपन्न रुपये,final,1,17
+F954c,final_cont,नवशे चौपन्न रुपये,continuing,1,17
+F955f,final_end,नवशे पंचावन्न रुपये,final,1,19
+F955c,final_cont,नवशे पंचावन्न रुपये,continuing,1,19
+F956f,final_end,नवशे छप्पन्न रुपये,final,1,18
+F956c,final_cont,नवशे छप्पन्न रुपये,continuing,1,18
+F957f,final_end,नवशे सत्तावन्न रुपये,final,1,20
+F957c,final_cont,नवशे सत्तावन्न रुपये,continuing,1,20
+F958f,final_end,नवशे अठ्ठावन्न रुपये,final,1,20
+F958c,final_cont,नवशे अठ्ठावन्न रुपये,continuing,1,20
+F959f,final_end,नवशे एकोणसाठ रुपये,final,1,18
+F959c,final_cont,नवशे एकोणसाठ रुपये,continuing,1,18
+F960f,final_end,नवशे साठ रुपये,final,1,14
+F960c,final_cont,नवशे साठ रुपये,continuing,1,14
+F961f,final_end,नवशे एकसष्ट रुपये,final,1,17
+F961c,final_cont,नवशे एकसष्ट रुपये,continuing,1,17
+F962f,final_end,नवशे बासष्ट रुपये,final,1,17
+F962c,final_cont,नवशे बासष्ट रुपये,continuing,1,17
+F963f,final_end,नवशे त्रेसष्ट रुपये,final,1,19
+F963c,final_cont,नवशे त्रेसष्ट रुपये,continuing,1,19
+F964f,final_end,नवशे चौसष्ट रुपये,final,1,17
+F964c,final_cont,नवशे चौसष्ट रुपये,continuing,1,17
+F965f,final_end,नवशे पासष्ट रुपये,final,1,17
+F965c,final_cont,नवशे पासष्ट रुपये,continuing,1,17
+F966f,final_end,नवशे सहासष्ट रुपये,final,1,18
+F966c,final_cont,नवशे सहासष्ट रुपये,continuing,1,18
+F967f,final_end,नवशे सदुसष्ट रुपये,final,1,18
+F967c,final_cont,नवशे सदुसष्ट रुपये,continuing,1,18
+F968f,final_end,नवशे अडुसष्ट रुपये,final,1,18
+F968c,final_cont,नवशे अडुसष्ट रुपये,continuing,1,18
+F969f,final_end,नवशे एकोणसत्तर रुपये,final,1,20
+F969c,final_cont,नवशे एकोणसत्तर रुपये,continuing,1,20
+F970f,final_end,नवशे सत्तर रुपये,final,1,16
+F970c,final_cont,नवशे सत्तर रुपये,continuing,1,16
+F971f,final_end,नवशे एकाहत्तर रुपये,final,1,19
+F971c,final_cont,नवशे एकाहत्तर रुपये,continuing,1,19
+F972f,final_end,नवशे बाहत्तर रुपये,final,1,18
+F972c,final_cont,नवशे बाहत्तर रुपये,continuing,1,18
+F973f,final_end,नवशे त्र्याहत्तर रुपये,final,1,22
+F973c,final_cont,नवशे त्र्याहत्तर रुपये,continuing,1,22
+F974f,final_end,नवशे चौऱ्याहत्तर रुपये,final,1,22
+F974c,final_cont,नवशे चौऱ्याहत्तर रुपये,continuing,1,22
+F975f,final_end,नवशे पंचाहत्तर रुपये,final,1,20
+F975c,final_cont,नवशे पंचाहत्तर रुपये,continuing,1,20
+F976f,final_end,नवशे शाहत्तर रुपये,final,1,18
+F976c,final_cont,नवशे शाहत्तर रुपये,continuing,1,18
+F977f,final_end,नवशे सत्त्याहत्तर रुपये,final,1,23
+F977c,final_cont,नवशे सत्त्याहत्तर रुपये,continuing,1,23
+F978f,final_end,नवशे अठ्ठ्याहत्तर रुपये,final,1,23
+F978c,final_cont,नवशे अठ्ठ्याहत्तर रुपये,continuing,1,23
+F979f,final_end,नवशे एकोणऐंशी रुपये,final,1,19
+F979c,final_cont,नवशे एकोणऐंशी रुपये,continuing,1,19
+F980f,final_end,नवशे ऐंशी रुपये,final,1,15
+F980c,final_cont,नवशे ऐंशी रुपये,continuing,1,15
+F981f,final_end,नवशे एक्याऐंशी रुपये,final,1,20
+F981c,final_cont,नवशे एक्याऐंशी रुपये,continuing,1,20
+F982f,final_end,नवशे ब्याऐंशी रुपये,final,1,19
+F982c,final_cont,नवशे ब्याऐंशी रुपये,continuing,1,19
+F983f,final_end,नवशे त्र्याऐंशी रुपये,final,1,21
+F983c,final_cont,नवशे त्र्याऐंशी रुपये,continuing,1,21
+F984f,final_end,नवशे चौऱ्याऐंशी रुपये,final,1,21
+F984c,final_cont,नवशे चौऱ्याऐंशी रुपये,continuing,1,21
+F985f,final_end,नवशे पंचाऐंशी रुपये,final,1,19
+F985c,final_cont,नवशे पंचाऐंशी रुपये,continuing,1,19
+F986f,final_end,नवशे शहाऐंशी रुपये,final,1,18
+F986c,final_cont,नवशे शहाऐंशी रुपये,continuing,1,18
+F987f,final_end,नवशे सत्त्याऐंशी रुपये,final,1,22
+F987c,final_cont,नवशे सत्त्याऐंशी रुपये,continuing,1,22
+F988f,final_end,नवशे अठ्ठ्याऐंशी रुपये,final,1,22
+F988c,final_cont,नवशे अठ्ठ्याऐंशी रुपये,continuing,1,22
+F989f,final_end,नवशे एकोणनव्वद रुपये,final,1,20
+F989c,final_cont,नवशे एकोणनव्वद रुपये,continuing,1,20
+F990f,final_end,नवशे नव्वद रुपये,final,1,16
+F990c,final_cont,नवशे नव्वद रुपये,continuing,1,16
+F991f,final_end,नवशे एक्याण्णव रुपये,final,1,20
+F991c,final_cont,नवशे एक्याण्णव रुपये,continuing,1,20
+F992f,final_end,नवशे ब्याण्णव रुपये,final,1,19
+F992c,final_cont,नवशे ब्याण्णव रुपये,continuing,1,19
+F993f,final_end,नवशे त्र्याण्णव रुपये,final,1,21
+F993c,final_cont,नवशे त्र्याण्णव रुपये,continuing,1,21
+F994f,final_end,नवशे चौऱ्याण्णव रुपये,final,1,21
+F994c,final_cont,नवशे चौऱ्याण्णव रुपये,continuing,1,21
+F995f,final_end,नवशे पंचाण्णव रुपये,final,1,19
+F995c,final_cont,नवशे पंचाण्णव रुपये,continuing,1,19
+F996f,final_end,नवशे शहाण्णव रुपये,final,1,18
+F996c,final_cont,नवशे शहाण्णव रुपये,continuing,1,18
+F997f,final_end,नवशे सत्त्याण्णव रुपये,final,1,22
+F997c,final_cont,नवशे सत्त्याण्णव रुपये,continuing,1,22
+F998f,final_end,नवशे अठ्ठ्याण्णव रुपये,final,1,22
+F998c,final_cont,नवशे अठ्ठ्याण्णव रुपये,continuing,1,22
+F999f,final_end,नवशे नव्याण्णव रुपये,final,1,20
+F999c,final_cont,नवशे नव्याण्णव रुपये,continuing,1,20
+T1c,thousand_more,एक हजार,continuing,1,7
+T1f,thousand_end,एक हजार रुपये,final,1,13
+T1p,thousand_paise,एक हजार रुपये,continuing,1,13
+T2c,thousand_more,दोन हजार,continuing,1,8
+T2f,thousand_end,दोन हजार रुपये,final,1,14
+T2p,thousand_paise,दोन हजार रुपये,continuing,1,14
+T3c,thousand_more,तीन हजार,continuing,1,8
+T3f,thousand_end,तीन हजार रुपये,final,1,14
+T3p,thousand_paise,तीन हजार रुपये,continuing,1,14
+T4c,thousand_more,चार हजार,continuing,1,8
+T4f,thousand_end,चार हजार रुपये,final,1,14
+T4p,thousand_paise,चार हजार रुपये,continuing,1,14
+T5c,thousand_more,पाच हजार,continuing,1,8
+T5f,thousand_end,पाच हजार रुपये,final,1,14
+T5p,thousand_paise,पाच हजार रुपये,continuing,1,14
+T6c,thousand_more,सहा हजार,continuing,1,8
+T6f,thousand_end,सहा हजार रुपये,final,1,14
+T6p,thousand_paise,सहा हजार रुपये,continuing,1,14
+T7c,thousand_more,सात हजार,continuing,1,8
+T7f,thousand_end,सात हजार रुपये,final,1,14
+T7p,thousand_paise,सात हजार रुपये,continuing,1,14
+T8c,thousand_more,आठ हजार,continuing,1,7
+T8f,thousand_end,आठ हजार रुपये,final,1,13
+T8p,thousand_paise,आठ हजार रुपये,continuing,1,13
+T9c,thousand_more,नऊ हजार,continuing,1,7
+T9f,thousand_end,नऊ हजार रुपये,final,1,13
+T9p,thousand_paise,नऊ हजार रुपये,continuing,1,13
+T10c,thousand_more,दहा हजार,continuing,1,8
+T10f,thousand_end,दहा हजार रुपये,final,1,14
+T10p,thousand_paise,दहा हजार रुपये,continuing,1,14
+T11c,thousand_more,अकरा हजार,continuing,1,9
+T11f,thousand_end,अकरा हजार रुपये,final,1,15
+T11p,thousand_paise,अकरा हजार रुपये,continuing,1,15
+T12c,thousand_more,बारा हजार,continuing,1,9
+T12f,thousand_end,बारा हजार रुपये,final,1,15
+T12p,thousand_paise,बारा हजार रुपये,continuing,1,15
+T13c,thousand_more,तेरा हजार,continuing,1,9
+T13f,thousand_end,तेरा हजार रुपये,final,1,15
+T13p,thousand_paise,तेरा हजार रुपये,continuing,1,15
+T14c,thousand_more,चौदा हजार,continuing,1,9
+T14f,thousand_end,चौदा हजार रुपये,final,1,15
+T14p,thousand_paise,चौदा हजार रुपये,continuing,1,15
+T15c,thousand_more,पंधरा हजार,continuing,1,10
+T15f,thousand_end,पंधरा हजार रुपये,final,1,16
+T15p,thousand_paise,पंधरा हजार रुपये,continuing,1,16
+T16c,thousand_more,सोळा हजार,continuing,1,9
+T16f,thousand_end,सोळा हजार रुपये,final,1,15
+T16p,thousand_paise,सोळा हजार रुपये,continuing,1,15
+T17c,thousand_more,सतरा हजार,continuing,1,9
+T17f,thousand_end,सतरा हजार रुपये,final,1,15
+T17p,thousand_paise,सतरा हजार रुपये,continuing,1,15
+T18c,thousand_more,अठरा हजार,continuing,1,9
+T18f,thousand_end,अठरा हजार रुपये,final,1,15
+T18p,thousand_paise,अठरा हजार रुपये,continuing,1,15
+T19c,thousand_more,एकोणीस हजार,continuing,1,11
+T19f,thousand_end,एकोणीस हजार रुपये,final,1,17
+T19p,thousand_paise,एकोणीस हजार रुपये,continuing,1,17
+T20c,thousand_more,वीस हजार,continuing,1,8
+T20f,thousand_end,वीस हजार रुपये,final,1,14
+T20p,thousand_paise,वीस हजार रुपये,continuing,1,14
+T21c,thousand_more,एकवीस हजार,continuing,1,10
+T21f,thousand_end,एकवीस हजार रुपये,final,1,16
+T21p,thousand_paise,एकवीस हजार रुपये,continuing,1,16
+T22c,thousand_more,बावीस हजार,continuing,1,10
+T22f,thousand_end,बावीस हजार रुपये,final,1,16
+T22p,thousand_paise,बावीस हजार रुपये,continuing,1,16
+T23c,thousand_more,तेवीस हजार,continuing,1,10
+T23f,thousand_end,तेवीस हजार रुपये,final,1,16
+T23p,thousand_paise,तेवीस हजार रुपये,continuing,1,16
+T24c,thousand_more,चोवीस हजार,continuing,1,10
+T24f,thousand_end,चोवीस हजार रुपये,final,1,16
+T24p,thousand_paise,चोवीस हजार रुपये,continuing,1,16
+T25c,thousand_more,पंचवीस हजार,continuing,1,11
+T25f,thousand_end,पंचवीस हजार रुपये,final,1,17
+T25p,thousand_paise,पंचवीस हजार रुपये,continuing,1,17
+T26c,thousand_more,सव्वीस हजार,continuing,1,11
+T26f,thousand_end,सव्वीस हजार रुपये,final,1,17
+T26p,thousand_paise,सव्वीस हजार रुपये,continuing,1,17
+T27c,thousand_more,सत्तावीस हजार,continuing,1,13
+T27f,thousand_end,सत्तावीस हजार रुपये,final,1,19
+T27p,thousand_paise,सत्तावीस हजार रुपये,continuing,1,19
+T28c,thousand_more,अठ्ठावीस हजार,continuing,1,13
+T28f,thousand_end,अठ्ठावीस हजार रुपये,final,1,19
+T28p,thousand_paise,अठ्ठावीस हजार रुपये,continuing,1,19
+T29c,thousand_more,एकोणतीस हजार,continuing,1,12
+T29f,thousand_end,एकोणतीस हजार रुपये,final,1,18
+T29p,thousand_paise,एकोणतीस हजार रुपये,continuing,1,18
+T30c,thousand_more,तीस हजार,continuing,1,8
+T30f,thousand_end,तीस हजार रुपये,final,1,14
+T30p,thousand_paise,तीस हजार रुपये,continuing,1,14
+T31c,thousand_more,एकतीस हजार,continuing,1,10
+T31f,thousand_end,एकतीस हजार रुपये,final,1,16
+T31p,thousand_paise,एकतीस हजार रुपये,continuing,1,16
+T32c,thousand_more,बत्तीस हजार,continuing,1,11
+T32f,thousand_end,बत्तीस हजार रुपये,final,1,17
+T32p,thousand_paise,बत्तीस हजार रुपये,continuing,1,17
+T33c,thousand_more,तेहतीस हजार,continuing,1,11
+T33f,thousand_end,तेहतीस हजार रुपये,final,1,17
+T33p,thousand_paise,तेहतीस हजार रुपये,continuing,1,17
+T34c,thousand_more,चौतीस हजार,continuing,1,10
+T34f,thousand_end,चौतीस हजार रुपये,final,1,16
+T34p,thousand_paise,चौतीस हजार रुपये,continuing,1,16
+T35c,thousand_more,पस्तीस हजार,continuing,1,11
+T35f,thousand_end,पस्तीस हजार रुपये,final,1,17
+T35p,thousand_paise,पस्तीस हजार रुपये,continuing,1,17
+T36c,thousand_more,छत्तीस हजार,continuing,1,11
+T36f,thousand_end,छत्तीस हजार रुपये,final,1,17
+T36p,thousand_paise,छत्तीस हजार रुपये,continuing,1,17
+T37c,thousand_more,सदतीस हजार,continuing,1,10
+T37f,thousand_end,सदतीस हजार रुपये,final,1,16
+T37p,thousand_paise,सदतीस हजार रुपये,continuing,1,16
+T38c,thousand_more,अडतीस हजार,continuing,1,10
+T38f,thousand_end,अडतीस हजार रुपये,final,1,16
+T38p,thousand_paise,अडतीस हजार रुपये,continuing,1,16
+T39c,thousand_more,एकोणचाळीस हजार,continuing,1,14
+T39f,thousand_end,एकोणचाळीस हजार रुपये,final,1,20
+T39p,thousand_paise,एकोणचाळीस हजार रुपये,continuing,1,20
+T40c,thousand_more,चाळीस हजार,continuing,1,10
+T40f,thousand_end,चाळीस हजार रुपये,final,1,16
+T40p,thousand_paise,चाळीस हजार रुपये,continuing,1,16
+T41c,thousand_more,एक्केचाळीस हजार,continuing,1,15
+T41f,thousand_end,एक्केचाळीस हजार रुपये,final,1,21
+T41p,thousand_paise,एक्केचाळीस हजार रुपये,continuing,1,21
+T42c,thousand_more,बेचाळीस हजार,continuing,1,12
+T42f,thousand_end,बेचाळीस हजार रुपये,final,1,18
+T42p,thousand_paise,बेचाळीस हजार रुपये,continuing,1,18
+T43c,thousand_more,त्रेचाळीस हजार,continuing,1,14
+T43f,thousand_end,त्रेचाळीस हजार रुपये,final,1,20
+T43p,thousand_paise,त्रेचाळीस हजार रुपये,continuing,1,20
+T44c,thousand_more,चव्वेचाळीस हजार,continuing,1,15
+T44f,thousand_end,चव्वेचाळीस हजार रुपये,final,1,21
+T44p,thousand_paise,चव्वेचाळीस हजार रुपये,continuing,1,21
+T45c,thousand_more,पंचेचाळीस हजार,continuing,1,14
+T45f,thousand_end,पंचेचाळीस हजार रुपये,final,1,20
+T45p,thousand_paise,पंचेचाळीस हजार रुपये,continuing,1,20
+T46c,thousand_more,सेहेचाळीस हजार,continuing,1,14
+T46f,thousand_end,सेहेचाळीस हजार रुपये,final,1,20
+T46p,thousand_paise,सेहेचाळीस हजार रुपये,continuing,1,20
+T47c,thousand_more,सत्तेचाळीस हजार,continuing,1,15
+T47f,thousand_end,सत्तेचाळीस हजार रुपये,final,1,21
+T47p,thousand_paise,सत्तेचाळीस हजार रुपये,continuing,1,21
+T48c,thousand_more,अठ्ठेचाळीस हजार,continuing,1,15
+T48f,thousand_end,अठ्ठेचाळीस हजार रुपये,final,1,21
+T48p,thousand_paise,अठ्ठेचाळीस हजार रुपये,continuing,1,21
+T49c,thousand_more,एकोणपन्नास हजार,continuing,1,15
+T49f,thousand_end,एकोणपन्नास हजार रुपये,final,1,21
+T49p,thousand_paise,एकोणपन्नास हजार रुपये,continuing,1,21
+T50c,thousand_more,पन्नास हजार,continuing,1,11
+T50f,thousand_end,पन्नास हजार रुपये,final,1,17
+T50p,thousand_paise,पन्नास हजार रुपये,continuing,1,17
+T51c,thousand_more,एकावन्न हजार,continuing,1,12
+T51f,thousand_end,एकावन्न हजार रुपये,final,1,18
+T51p,thousand_paise,एकावन्न हजार रुपये,continuing,1,18
+T52c,thousand_more,बावन्न हजार,continuing,1,11
+T52f,thousand_end,बावन्न हजार रुपये,final,1,17
+T52p,thousand_paise,बावन्न हजार रुपये,continuing,1,17
+T53c,thousand_more,त्रेपन्न हजार,continuing,1,13
+T53f,thousand_end,त्रेपन्न हजार रुपये,final,1,19
+T53p,thousand_paise,त्रेपन्न हजार रुपये,continuing,1,19
+T54c,thousand_more,चौपन्न हजार,continuing,1,11
+T54f,thousand_end,चौपन्न हजार रुपये,final,1,17
+T54p,thousand_paise,चौपन्न हजार रुपये,continuing,1,17
+T55c,thousand_more,पंचावन्न हजार,continuing,1,13
+T55f,thousand_end,पंचावन्न हजार रुपये,final,1,19
+T55p,thousand_paise,पंचावन्न हजार रुपये,continuing,1,19
+T56c,thousand_more,छप्पन्न हजार,continuing,1,12
+T56f,thousand_end,छप्पन्न हजार रुपये,final,1,18
+T56p,thousand_paise,छप्पन्न हजार रुपये,continuing,1,18
+T57c,thousand_more,सत्तावन्न हजार,continuing,1,14
+T57f,thousand_end,सत्तावन्न हजार रुपये,final,1,20
+T57p,thousand_paise,सत्तावन्न हजार रुपये,continuing,1,20
+T58c,thousand_more,अठ्ठावन्न हजार,continuing,1,14
+T58f,thousand_end,अठ्ठावन्न हजार रुपये,final,1,20
+T58p,thousand_paise,अठ्ठावन्न हजार रुपये,continuing,1,20
+T59c,thousand_more,एकोणसाठ हजार,continuing,1,12
+T59f,thousand_end,एकोणसाठ हजार रुपये,final,1,18
+T59p,thousand_paise,एकोणसाठ हजार रुपये,continuing,1,18
+T60c,thousand_more,साठ हजार,continuing,1,8
+T60f,thousand_end,साठ हजार रुपये,final,1,14
+T60p,thousand_paise,साठ हजार रुपये,continuing,1,14
+T61c,thousand_more,एकसष्ट हजार,continuing,1,11
+T61f,thousand_end,एकसष्ट हजार रुपये,final,1,17
+T61p,thousand_paise,एकसष्ट हजार रुपये,continuing,1,17
+T62c,thousand_more,बासष्ट हजार,continuing,1,11
+T62f,thousand_end,बासष्ट हजार रुपये,final,1,17
+T62p,thousand_paise,बासष्ट हजार रुपये,continuing,1,17
+T63c,thousand_more,त्रेसष्ट हजार,continuing,1,13
+T63f,thousand_end,त्रेसष्ट हजार रुपये,final,1,19
+T63p,thousand_paise,त्रेसष्ट हजार रुपये,continuing,1,19
+T64c,thousand_more,चौसष्ट हजार,continuing,1,11
+T64f,thousand_end,चौसष्ट हजार रुपये,final,1,17
+T64p,thousand_paise,चौसष्ट हजार रुपये,continuing,1,17
+T65c,thousand_more,पासष्ट हजार,continuing,1,11
+T65f,thousand_end,पासष्ट हजार रुपये,final,1,17
+T65p,thousand_paise,पासष्ट हजार रुपये,continuing,1,17
+T66c,thousand_more,सहासष्ट हजार,continuing,1,12
+T66f,thousand_end,सहासष्ट हजार रुपये,final,1,18
+T66p,thousand_paise,सहासष्ट हजार रुपये,continuing,1,18
+T67c,thousand_more,सदुसष्ट हजार,continuing,1,12
+T67f,thousand_end,सदुसष्ट हजार रुपये,final,1,18
+T67p,thousand_paise,सदुसष्ट हजार रुपये,continuing,1,18
+T68c,thousand_more,अडुसष्ट हजार,continuing,1,12
+T68f,thousand_end,अडुसष्ट हजार रुपये,final,1,18
+T68p,thousand_paise,अडुसष्ट हजार रुपये,continuing,1,18
+T69c,thousand_more,एकोणसत्तर हजार,continuing,1,14
+T69f,thousand_end,एकोणसत्तर हजार रुपये,final,1,20
+T69p,thousand_paise,एकोणसत्तर हजार रुपये,continuing,1,20
+T70c,thousand_more,सत्तर हजार,continuing,1,10
+T70f,thousand_end,सत्तर हजार रुपये,final,1,16
+T70p,thousand_paise,सत्तर हजार रुपये,continuing,1,16
+T71c,thousand_more,एकाहत्तर हजार,continuing,1,13
+T71f,thousand_end,एकाहत्तर हजार रुपये,final,1,19
+T71p,thousand_paise,एकाहत्तर हजार रुपये,continuing,1,19
+T72c,thousand_more,बाहत्तर हजार,continuing,1,12
+T72f,thousand_end,बाहत्तर हजार रुपये,final,1,18
+T72p,thousand_paise,बाहत्तर हजार रुपये,continuing,1,18
+T73c,thousand_more,त्र्याहत्तर हजार,continuing,1,16
+T73f,thousand_end,त्र्याहत्तर हजार रुपये,final,1,22
+T73p,thousand_paise,त्र्याहत्तर हजार रुपये,continuing,1,22
+T74c,thousand_more,चौऱ्याहत्तर हजार,continuing,1,16
+T74f,thousand_end,चौऱ्याहत्तर हजार रुपये,final,1,22
+T74p,thousand_paise,चौऱ्याहत्तर हजार रुपये,continuing,1,22
+T75c,thousand_more,पंचाहत्तर हजार,continuing,1,14
+T75f,thousand_end,पंचाहत्तर हजार रुपये,final,1,20
+T75p,thousand_paise,पंचाहत्तर हजार रुपये,continuing,1,20
+T76c,thousand_more,शाहत्तर हजार,continuing,1,12
+T76f,thousand_end,शाहत्तर हजार रुपये,final,1,18
+T76p,thousand_paise,शाहत्तर हजार रुपये,continuing,1,18
+T77c,thousand_more,सत्त्याहत्तर हजार,continuing,1,17
+T77f,thousand_end,सत्त्याहत्तर हजार रुपये,final,1,23
+T77p,thousand_paise,सत्त्याहत्तर हजार रुपये,continuing,1,23
+T78c,thousand_more,अठ्ठ्याहत्तर हजार,continuing,1,17
+T78f,thousand_end,अठ्ठ्याहत्तर हजार रुपये,final,1,23
+T78p,thousand_paise,अठ्ठ्याहत्तर हजार रुपये,continuing,1,23
+T79c,thousand_more,एकोणऐंशी हजार,continuing,1,13
+T79f,thousand_end,एकोणऐंशी हजार रुपये,final,1,19
+T79p,thousand_paise,एकोणऐंशी हजार रुपये,continuing,1,19
+T80c,thousand_more,ऐंशी हजार,continuing,1,9
+T80f,thousand_end,ऐंशी हजार रुपये,final,1,15
+T80p,thousand_paise,ऐंशी हजार रुपये,continuing,1,15
+T81c,thousand_more,एक्याऐंशी हजार,continuing,1,14
+T81f,thousand_end,एक्याऐंशी हजार रुपये,final,1,20
+T81p,thousand_paise,एक्याऐंशी हजार रुपये,continuing,1,20
+T82c,thousand_more,ब्याऐंशी हजार,continuing,1,13
+T82f,thousand_end,ब्याऐंशी हजार रुपये,final,1,19
+T82p,thousand_paise,ब्याऐंशी हजार रुपये,continuing,1,19
+T83c,thousand_more,त्र्याऐंशी हजार,continuing,1,15
+T83f,thousand_end,त्र्याऐंशी हजार रुपये,final,1,21
+T83p,thousand_paise,त्र्याऐंशी हजार रुपये,continuing,1,21
+T84c,thousand_more,चौऱ्याऐंशी हजार,continuing,1,15
+T84f,thousand_end,चौऱ्याऐंशी हजार रुपये,final,1,21
+T84p,thousand_paise,चौऱ्याऐंशी हजार रुपये,continuing,1,21
+T85c,thousand_more,पंचाऐंशी हजार,continuing,1,13
+T85f,thousand_end,पंचाऐंशी हजार रुपये,final,1,19
+T85p,thousand_paise,पंचाऐंशी हजार रुपये,continuing,1,19
+T86c,thousand_more,शहाऐंशी हजार,continuing,1,12
+T86f,thousand_end,शहाऐंशी हजार रुपये,final,1,18
+T86p,thousand_paise,शहाऐंशी हजार रुपये,continuing,1,18
+T87c,thousand_more,सत्त्याऐंशी हजार,continuing,1,16
+T87f,thousand_end,सत्त्याऐंशी हजार रुपये,final,1,22
+T87p,thousand_paise,सत्त्याऐंशी हजार रुपये,continuing,1,22
+T88c,thousand_more,अठ्ठ्याऐंशी हजार,continuing,1,16
+T88f,thousand_end,अठ्ठ्याऐंशी हजार रुपये,final,1,22
+T88p,thousand_paise,अठ्ठ्याऐंशी हजार रुपये,continuing,1,22
+T89c,thousand_more,एकोणनव्वद हजार,continuing,1,14
+T89f,thousand_end,एकोणनव्वद हजार रुपये,final,1,20
+T89p,thousand_paise,एकोणनव्वद हजार रुपये,continuing,1,20
+T90c,thousand_more,नव्वद हजार,continuing,1,10
+T90f,thousand_end,नव्वद हजार रुपये,final,1,16
+T90p,thousand_paise,नव्वद हजार रुपये,continuing,1,16
+T91c,thousand_more,एक्याण्णव हजार,continuing,1,14
+T91f,thousand_end,एक्याण्णव हजार रुपये,final,1,20
+T91p,thousand_paise,एक्याण्णव हजार रुपये,continuing,1,20
+T92c,thousand_more,ब्याण्णव हजार,continuing,1,13
+T92f,thousand_end,ब्याण्णव हजार रुपये,final,1,19
+T92p,thousand_paise,ब्याण्णव हजार रुपये,continuing,1,19
+T93c,thousand_more,त्र्याण्णव हजार,continuing,1,15
+T93f,thousand_end,त्र्याण्णव हजार रुपये,final,1,21
+T93p,thousand_paise,त्र्याण्णव हजार रुपये,continuing,1,21
+T94c,thousand_more,चौऱ्याण्णव हजार,continuing,1,15
+T94f,thousand_end,चौऱ्याण्णव हजार रुपये,final,1,21
+T94p,thousand_paise,चौऱ्याण्णव हजार रुपये,continuing,1,21
+T95c,thousand_more,पंचाण्णव हजार,continuing,1,13
+T95f,thousand_end,पंचाण्णव हजार रुपये,final,1,19
+T95p,thousand_paise,पंचाण्णव हजार रुपये,continuing,1,19
+T96c,thousand_more,शहाण्णव हजार,continuing,1,12
+T96f,thousand_end,शहाण्णव हजार रुपये,final,1,18
+T96p,thousand_paise,शहाण्णव हजार रुपये,continuing,1,18
+T97c,thousand_more,सत्त्याण्णव हजार,continuing,1,16
+T97f,thousand_end,सत्त्याण्णव हजार रुपये,final,1,22
+T97p,thousand_paise,सत्त्याण्णव हजार रुपये,continuing,1,22
+T98c,thousand_more,अठ्ठ्याण्णव हजार,continuing,1,16
+T98f,thousand_end,अठ्ठ्याण्णव हजार रुपये,final,1,22
+T98p,thousand_paise,अठ्ठ्याण्णव हजार रुपये,continuing,1,22
+T99c,thousand_more,नव्याण्णव हजार,continuing,1,14
+T99f,thousand_end,नव्याण्णव हजार रुपये,final,1,20
+T99p,thousand_paise,नव्याण्णव हजार रुपये,continuing,1,20
+L1c,lakh_more,एक लाख,continuing,2,6
+L1f,lakh_end,एक लाख रुपये,final,2,12
+L1p,lakh_paise,एक लाख रुपये,continuing,2,12
+L2c,lakh_more,दोन लाख,continuing,2,7
+L2f,lakh_end,दोन लाख रुपये,final,2,13
+L2p,lakh_paise,दोन लाख रुपये,continuing,2,13
+L3c,lakh_more,तीन लाख,continuing,2,7
+L3f,lakh_end,तीन लाख रुपये,final,2,13
+L3p,lakh_paise,तीन लाख रुपये,continuing,2,13
+L4c,lakh_more,चार लाख,continuing,2,7
+L4f,lakh_end,चार लाख रुपये,final,2,13
+L4p,lakh_paise,चार लाख रुपये,continuing,2,13
+L5c,lakh_more,पाच लाख,continuing,2,7
+L5f,lakh_end,पाच लाख रुपये,final,2,13
+L5p,lakh_paise,पाच लाख रुपये,continuing,2,13
+L6c,lakh_more,सहा लाख,continuing,2,7
+L6f,lakh_end,सहा लाख रुपये,final,2,13
+L6p,lakh_paise,सहा लाख रुपये,continuing,2,13
+L7c,lakh_more,सात लाख,continuing,2,7
+L7f,lakh_end,सात लाख रुपये,final,2,13
+L7p,lakh_paise,सात लाख रुपये,continuing,2,13
+L8c,lakh_more,आठ लाख,continuing,2,6
+L8f,lakh_end,आठ लाख रुपये,final,2,12
+L8p,lakh_paise,आठ लाख रुपये,continuing,2,12
+L9c,lakh_more,नऊ लाख,continuing,2,6
+L9f,lakh_end,नऊ लाख रुपये,final,2,12
+L9p,lakh_paise,नऊ लाख रुपये,continuing,2,12
+L10c,lakh_more,दहा लाख,continuing,2,7
+L10f,lakh_end,दहा लाख रुपये,final,2,13
+L10p,lakh_paise,दहा लाख रुपये,continuing,2,13
+L11c,lakh_more,अकरा लाख,continuing,2,8
+L11f,lakh_end,अकरा लाख रुपये,final,2,14
+L11p,lakh_paise,अकरा लाख रुपये,continuing,2,14
+L12c,lakh_more,बारा लाख,continuing,2,8
+L12f,lakh_end,बारा लाख रुपये,final,2,14
+L12p,lakh_paise,बारा लाख रुपये,continuing,2,14
+L13c,lakh_more,तेरा लाख,continuing,2,8
+L13f,lakh_end,तेरा लाख रुपये,final,2,14
+L13p,lakh_paise,तेरा लाख रुपये,continuing,2,14
+L14c,lakh_more,चौदा लाख,continuing,2,8
+L14f,lakh_end,चौदा लाख रुपये,final,2,14
+L14p,lakh_paise,चौदा लाख रुपये,continuing,2,14
+L15c,lakh_more,पंधरा लाख,continuing,2,9
+L15f,lakh_end,पंधरा लाख रुपये,final,2,15
+L15p,lakh_paise,पंधरा लाख रुपये,continuing,2,15
+L16c,lakh_more,सोळा लाख,continuing,2,8
+L16f,lakh_end,सोळा लाख रुपये,final,2,14
+L16p,lakh_paise,सोळा लाख रुपये,continuing,2,14
+L17c,lakh_more,सतरा लाख,continuing,2,8
+L17f,lakh_end,सतरा लाख रुपये,final,2,14
+L17p,lakh_paise,सतरा लाख रुपये,continuing,2,14
+L18c,lakh_more,अठरा लाख,continuing,2,8
+L18f,lakh_end,अठरा लाख रुपये,final,2,14
+L18p,lakh_paise,अठरा लाख रुपये,continuing,2,14
+L19c,lakh_more,एकोणीस लाख,continuing,2,10
+L19f,lakh_end,एकोणीस लाख रुपये,final,2,16
+L19p,lakh_paise,एकोणीस लाख रुपये,continuing,2,16
+L20c,lakh_more,वीस लाख,continuing,2,7
+L20f,lakh_end,वीस लाख रुपये,final,2,13
+L20p,lakh_paise,वीस लाख रुपये,continuing,2,13
+L21c,lakh_more,एकवीस लाख,continuing,2,9
+L21f,lakh_end,एकवीस लाख रुपये,final,2,15
+L21p,lakh_paise,एकवीस लाख रुपये,continuing,2,15
+L22c,lakh_more,बावीस लाख,continuing,2,9
+L22f,lakh_end,बावीस लाख रुपये,final,2,15
+L22p,lakh_paise,बावीस लाख रुपये,continuing,2,15
+L23c,lakh_more,तेवीस लाख,continuing,2,9
+L23f,lakh_end,तेवीस लाख रुपये,final,2,15
+L23p,lakh_paise,तेवीस लाख रुपये,continuing,2,15
+L24c,lakh_more,चोवीस लाख,continuing,2,9
+L24f,lakh_end,चोवीस लाख रुपये,final,2,15
+L24p,lakh_paise,चोवीस लाख रुपये,continuing,2,15
+L25c,lakh_more,पंचवीस लाख,continuing,2,10
+L25f,lakh_end,पंचवीस लाख रुपये,final,2,16
+L25p,lakh_paise,पंचवीस लाख रुपये,continuing,2,16
+L26c,lakh_more,सव्वीस लाख,continuing,2,10
+L26f,lakh_end,सव्वीस लाख रुपये,final,2,16
+L26p,lakh_paise,सव्वीस लाख रुपये,continuing,2,16
+L27c,lakh_more,सत्तावीस लाख,continuing,2,12
+L27f,lakh_end,सत्तावीस लाख रुपये,final,2,18
+L27p,lakh_paise,सत्तावीस लाख रुपये,continuing,2,18
+L28c,lakh_more,अठ्ठावीस लाख,continuing,2,12
+L28f,lakh_end,अठ्ठावीस लाख रुपये,final,2,18
+L28p,lakh_paise,अठ्ठावीस लाख रुपये,continuing,2,18
+L29c,lakh_more,एकोणतीस लाख,continuing,2,11
+L29f,lakh_end,एकोणतीस लाख रुपये,final,2,17
+L29p,lakh_paise,एकोणतीस लाख रुपये,continuing,2,17
+L30c,lakh_more,तीस लाख,continuing,2,7
+L30f,lakh_end,तीस लाख रुपये,final,2,13
+L30p,lakh_paise,तीस लाख रुपये,continuing,2,13
+L31c,lakh_more,एकतीस लाख,continuing,2,9
+L31f,lakh_end,एकतीस लाख रुपये,final,2,15
+L31p,lakh_paise,एकतीस लाख रुपये,continuing,2,15
+L32c,lakh_more,बत्तीस लाख,continuing,2,10
+L32f,lakh_end,बत्तीस लाख रुपये,final,2,16
+L32p,lakh_paise,बत्तीस लाख रुपये,continuing,2,16
+L33c,lakh_more,तेहतीस लाख,continuing,2,10
+L33f,lakh_end,तेहतीस लाख रुपये,final,2,16
+L33p,lakh_paise,तेहतीस लाख रुपये,continuing,2,16
+L34c,lakh_more,चौतीस लाख,continuing,2,9
+L34f,lakh_end,चौतीस लाख रुपये,final,2,15
+L34p,lakh_paise,चौतीस लाख रुपये,continuing,2,15
+L35c,lakh_more,पस्तीस लाख,continuing,2,10
+L35f,lakh_end,पस्तीस लाख रुपये,final,2,16
+L35p,lakh_paise,पस्तीस लाख रुपये,continuing,2,16
+L36c,lakh_more,छत्तीस लाख,continuing,2,10
+L36f,lakh_end,छत्तीस लाख रुपये,final,2,16
+L36p,lakh_paise,छत्तीस लाख रुपये,continuing,2,16
+L37c,lakh_more,सदतीस लाख,continuing,2,9
+L37f,lakh_end,सदतीस लाख रुपये,final,2,15
+L37p,lakh_paise,सदतीस लाख रुपये,continuing,2,15
+L38c,lakh_more,अडतीस लाख,continuing,2,9
+L38f,lakh_end,अडतीस लाख रुपये,final,2,15
+L38p,lakh_paise,अडतीस लाख रुपये,continuing,2,15
+L39c,lakh_more,एकोणचाळीस लाख,continuing,2,13
+L39f,lakh_end,एकोणचाळीस लाख रुपये,final,2,19
+L39p,lakh_paise,एकोणचाळीस लाख रुपये,continuing,2,19
+L40c,lakh_more,चाळीस लाख,continuing,2,9
+L40f,lakh_end,चाळीस लाख रुपये,final,2,15
+L40p,lakh_paise,चाळीस लाख रुपये,continuing,2,15
+L41c,lakh_more,एक्केचाळीस लाख,continuing,2,14
+L41f,lakh_end,एक्केचाळीस लाख रुपये,final,2,20
+L41p,lakh_paise,एक्केचाळीस लाख रुपये,continuing,2,20
+L42c,lakh_more,बेचाळीस लाख,continuing,2,11
+L42f,lakh_end,बेचाळीस लाख रुपये,final,2,17
+L42p,lakh_paise,बेचाळीस लाख रुपये,continuing,2,17
+L43c,lakh_more,त्रेचाळीस लाख,continuing,2,13
+L43f,lakh_end,त्रेचाळीस लाख रुपये,final,2,19
+L43p,lakh_paise,त्रेचाळीस लाख रुपये,continuing,2,19
+L44c,lakh_more,चव्वेचाळीस लाख,continuing,2,14
+L44f,lakh_end,चव्वेचाळीस लाख रुपये,final,2,20
+L44p,lakh_paise,चव्वेचाळीस लाख रुपये,continuing,2,20
+L45c,lakh_more,पंचेचाळीस लाख,continuing,2,13
+L45f,lakh_end,पंचेचाळीस लाख रुपये,final,2,19
+L45p,lakh_paise,पंचेचाळीस लाख रुपये,continuing,2,19
+L46c,lakh_more,सेहेचाळीस लाख,continuing,2,13
+L46f,lakh_end,सेहेचाळीस लाख रुपये,final,2,19
+L46p,lakh_paise,सेहेचाळीस लाख रुपये,continuing,2,19
+L47c,lakh_more,सत्तेचाळीस लाख,continuing,2,14
+L47f,lakh_end,सत्तेचाळीस लाख रुपये,final,2,20
+L47p,lakh_paise,सत्तेचाळीस लाख रुपये,continuing,2,20
+L48c,lakh_more,अठ्ठेचाळीस लाख,continuing,2,14
+L48f,lakh_end,अठ्ठेचाळीस लाख रुपये,final,2,20
+L48p,lakh_paise,अठ्ठेचाळीस लाख रुपये,continuing,2,20
+L49c,lakh_more,एकोणपन्नास लाख,continuing,2,14
+L49f,lakh_end,एकोणपन्नास लाख रुपये,final,2,20
+L49p,lakh_paise,एकोणपन्नास लाख रुपये,continuing,2,20
+L50c,lakh_more,पन्नास लाख,continuing,2,10
+L50f,lakh_end,पन्नास लाख रुपये,final,2,16
+L50p,lakh_paise,पन्नास लाख रुपये,continuing,2,16
+L51c,lakh_more,एकावन्न लाख,continuing,2,11
+L51f,lakh_end,एकावन्न लाख रुपये,final,2,17
+L51p,lakh_paise,एकावन्न लाख रुपये,continuing,2,17
+L52c,lakh_more,बावन्न लाख,continuing,2,10
+L52f,lakh_end,बावन्न लाख रुपये,final,2,16
+L52p,lakh_paise,बावन्न लाख रुपये,continuing,2,16
+L53c,lakh_more,त्रेपन्न लाख,continuing,2,12
+L53f,lakh_end,त्रेपन्न लाख रुपये,final,2,18
+L53p,lakh_paise,त्रेपन्न लाख रुपये,continuing,2,18
+L54c,lakh_more,चौपन्न लाख,continuing,2,10
+L54f,lakh_end,चौपन्न लाख रुपये,final,2,16
+L54p,lakh_paise,चौपन्न लाख रुपये,continuing,2,16
+L55c,lakh_more,पंचावन्न लाख,continuing,2,12
+L55f,lakh_end,पंचावन्न लाख रुपये,final,2,18
+L55p,lakh_paise,पंचावन्न लाख रुपये,continuing,2,18
+L56c,lakh_more,छप्पन्न लाख,continuing,2,11
+L56f,lakh_end,छप्पन्न लाख रुपये,final,2,17
+L56p,lakh_paise,छप्पन्न लाख रुपये,continuing,2,17
+L57c,lakh_more,सत्तावन्न लाख,continuing,2,13
+L57f,lakh_end,सत्तावन्न लाख रुपये,final,2,19
+L57p,lakh_paise,सत्तावन्न लाख रुपये,continuing,2,19
+L58c,lakh_more,अठ्ठावन्न लाख,continuing,2,13
+L58f,lakh_end,अठ्ठावन्न लाख रुपये,final,2,19
+L58p,lakh_paise,अठ्ठावन्न लाख रुपये,continuing,2,19
+L59c,lakh_more,एकोणसाठ लाख,continuing,2,11
+L59f,lakh_end,एकोणसाठ लाख रुपये,final,2,17
+L59p,lakh_paise,एकोणसाठ लाख रुपये,continuing,2,17
+L60c,lakh_more,साठ लाख,continuing,2,7
+L60f,lakh_end,साठ लाख रुपये,final,2,13
+L60p,lakh_paise,साठ लाख रुपये,continuing,2,13
+L61c,lakh_more,एकसष्ट लाख,continuing,2,10
+L61f,lakh_end,एकसष्ट लाख रुपये,final,2,16
+L61p,lakh_paise,एकसष्ट लाख रुपये,continuing,2,16
+L62c,lakh_more,बासष्ट लाख,continuing,2,10
+L62f,lakh_end,बासष्ट लाख रुपये,final,2,16
+L62p,lakh_paise,बासष्ट लाख रुपये,continuing,2,16
+L63c,lakh_more,त्रेसष्ट लाख,continuing,2,12
+L63f,lakh_end,त्रेसष्ट लाख रुपये,final,2,18
+L63p,lakh_paise,त्रेसष्ट लाख रुपये,continuing,2,18
+L64c,lakh_more,चौसष्ट लाख,continuing,2,10
+L64f,lakh_end,चौसष्ट लाख रुपये,final,2,16
+L64p,lakh_paise,चौसष्ट लाख रुपये,continuing,2,16
+L65c,lakh_more,पासष्ट लाख,continuing,2,10
+L65f,lakh_end,पासष्ट लाख रुपये,final,2,16
+L65p,lakh_paise,पासष्ट लाख रुपये,continuing,2,16
+L66c,lakh_more,सहासष्ट लाख,continuing,2,11
+L66f,lakh_end,सहासष्ट लाख रुपये,final,2,17
+L66p,lakh_paise,सहासष्ट लाख रुपये,continuing,2,17
+L67c,lakh_more,सदुसष्ट लाख,continuing,2,11
+L67f,lakh_end,सदुसष्ट लाख रुपये,final,2,17
+L67p,lakh_paise,सदुसष्ट लाख रुपये,continuing,2,17
+L68c,lakh_more,अडुसष्ट लाख,continuing,2,11
+L68f,lakh_end,अडुसष्ट लाख रुपये,final,2,17
+L68p,lakh_paise,अडुसष्ट लाख रुपये,continuing,2,17
+L69c,lakh_more,एकोणसत्तर लाख,continuing,2,13
+L69f,lakh_end,एकोणसत्तर लाख रुपये,final,2,19
+L69p,lakh_paise,एकोणसत्तर लाख रुपये,continuing,2,19
+L70c,lakh_more,सत्तर लाख,continuing,2,9
+L70f,lakh_end,सत्तर लाख रुपये,final,2,15
+L70p,lakh_paise,सत्तर लाख रुपये,continuing,2,15
+L71c,lakh_more,एकाहत्तर लाख,continuing,2,12
+L71f,lakh_end,एकाहत्तर लाख रुपये,final,2,18
+L71p,lakh_paise,एकाहत्तर लाख रुपये,continuing,2,18
+L72c,lakh_more,बाहत्तर लाख,continuing,2,11
+L72f,lakh_end,बाहत्तर लाख रुपये,final,2,17
+L72p,lakh_paise,बाहत्तर लाख रुपये,continuing,2,17
+L73c,lakh_more,त्र्याहत्तर लाख,continuing,2,15
+L73f,lakh_end,त्र्याहत्तर लाख रुपये,final,2,21
+L73p,lakh_paise,त्र्याहत्तर लाख रुपये,continuing,2,21
+L74c,lakh_more,चौऱ्याहत्तर लाख,continuing,2,15
+L74f,lakh_end,चौऱ्याहत्तर लाख रुपये,final,2,21
+L74p,lakh_paise,चौऱ्याहत्तर लाख रुपये,continuing,2,21
+L75c,lakh_more,पंचाहत्तर लाख,continuing,2,13
+L75f,lakh_end,पंचाहत्तर लाख रुपये,final,2,19
+L75p,lakh_paise,पंचाहत्तर लाख रुपये,continuing,2,19
+L76c,lakh_more,शाहत्तर लाख,continuing,2,11
+L76f,lakh_end,शाहत्तर लाख रुपये,final,2,17
+L76p,lakh_paise,शाहत्तर लाख रुपये,continuing,2,17
+L77c,lakh_more,सत्त्याहत्तर लाख,continuing,2,16
+L77f,lakh_end,सत्त्याहत्तर लाख रुपये,final,2,22
+L77p,lakh_paise,सत्त्याहत्तर लाख रुपये,continuing,2,22
+L78c,lakh_more,अठ्ठ्याहत्तर लाख,continuing,2,16
+L78f,lakh_end,अठ्ठ्याहत्तर लाख रुपये,final,2,22
+L78p,lakh_paise,अठ्ठ्याहत्तर लाख रुपये,continuing,2,22
+L79c,lakh_more,एकोणऐंशी लाख,continuing,2,12
+L79f,lakh_end,एकोणऐंशी लाख रुपये,final,2,18
+L79p,lakh_paise,एकोणऐंशी लाख रुपये,continuing,2,18
+L80c,lakh_more,ऐंशी लाख,continuing,2,8
+L80f,lakh_end,ऐंशी लाख रुपये,final,2,14
+L80p,lakh_paise,ऐंशी लाख रुपये,continuing,2,14
+L81c,lakh_more,एक्याऐंशी लाख,continuing,2,13
+L81f,lakh_end,एक्याऐंशी लाख रुपये,final,2,19
+L81p,lakh_paise,एक्याऐंशी लाख रुपये,continuing,2,19
+L82c,lakh_more,ब्याऐंशी लाख,continuing,2,12
+L82f,lakh_end,ब्याऐंशी लाख रुपये,final,2,18
+L82p,lakh_paise,ब्याऐंशी लाख रुपये,continuing,2,18
+L83c,lakh_more,त्र्याऐंशी लाख,continuing,2,14
+L83f,lakh_end,त्र्याऐंशी लाख रुपये,final,2,20
+L83p,lakh_paise,त्र्याऐंशी लाख रुपये,continuing,2,20
+L84c,lakh_more,चौऱ्याऐंशी लाख,continuing,2,14
+L84f,lakh_end,चौऱ्याऐंशी लाख रुपये,final,2,20
+L84p,lakh_paise,चौऱ्याऐंशी लाख रुपये,continuing,2,20
+L85c,lakh_more,पंचाऐंशी लाख,continuing,2,12
+L85f,lakh_end,पंचाऐंशी लाख रुपये,final,2,18
+L85p,lakh_paise,पंचाऐंशी लाख रुपये,continuing,2,18
+L86c,lakh_more,शहाऐंशी लाख,continuing,2,11
+L86f,lakh_end,शहाऐंशी लाख रुपये,final,2,17
+L86p,lakh_paise,शहाऐंशी लाख रुपये,continuing,2,17
+L87c,lakh_more,सत्त्याऐंशी लाख,continuing,2,15
+L87f,lakh_end,सत्त्याऐंशी लाख रुपये,final,2,21
+L87p,lakh_paise,सत्त्याऐंशी लाख रुपये,continuing,2,21
+L88c,lakh_more,अठ्ठ्याऐंशी लाख,continuing,2,15
+L88f,lakh_end,अठ्ठ्याऐंशी लाख रुपये,final,2,21
+L88p,lakh_paise,अठ्ठ्याऐंशी लाख रुपये,continuing,2,21
+L89c,lakh_more,एकोणनव्वद लाख,continuing,2,13
+L89f,lakh_end,एकोणनव्वद लाख रुपये,final,2,19
+L89p,lakh_paise,एकोणनव्वद लाख रुपये,continuing,2,19
+L90c,lakh_more,नव्वद लाख,continuing,2,9
+L90f,lakh_end,नव्वद लाख रुपये,final,2,15
+L90p,lakh_paise,नव्वद लाख रुपये,continuing,2,15
+L91c,lakh_more,एक्याण्णव लाख,continuing,2,13
+L91f,lakh_end,एक्याण्णव लाख रुपये,final,2,19
+L91p,lakh_paise,एक्याण्णव लाख रुपये,continuing,2,19
+L92c,lakh_more,ब्याण्णव लाख,continuing,2,12
+L92f,lakh_end,ब्याण्णव लाख रुपये,final,2,18
+L92p,lakh_paise,ब्याण्णव लाख रुपये,continuing,2,18
+L93c,lakh_more,त्र्याण्णव लाख,continuing,2,14
+L93f,lakh_end,त्र्याण्णव लाख रुपये,final,2,20
+L93p,lakh_paise,त्र्याण्णव लाख रुपये,continuing,2,20
+L94c,lakh_more,चौऱ्याण्णव लाख,continuing,2,14
+L94f,lakh_end,चौऱ्याण्णव लाख रुपये,final,2,20
+L94p,lakh_paise,चौऱ्याण्णव लाख रुपये,continuing,2,20
+L95c,lakh_more,पंचाण्णव लाख,continuing,2,12
+L95f,lakh_end,पंचाण्णव लाख रुपये,final,2,18
+L95p,lakh_paise,पंचाण्णव लाख रुपये,continuing,2,18
+L96c,lakh_more,शहाण्णव लाख,continuing,2,11
+L96f,lakh_end,शहाण्णव लाख रुपये,final,2,17
+L96p,lakh_paise,शहाण्णव लाख रुपये,continuing,2,17
+L97c,lakh_more,सत्त्याण्णव लाख,continuing,2,15
+L97f,lakh_end,सत्त्याण्णव लाख रुपये,final,2,21
+L97p,lakh_paise,सत्त्याण्णव लाख रुपये,continuing,2,21
+L98c,lakh_more,अठ्ठ्याण्णव लाख,continuing,2,15
+L98f,lakh_end,अठ्ठ्याण्णव लाख रुपये,final,2,21
+L98p,lakh_paise,अठ्ठ्याण्णव लाख रुपये,continuing,2,21
+L99c,lakh_more,नव्याण्णव लाख,continuing,2,13
+L99f,lakh_end,नव्याण्णव लाख रुपये,final,2,19
+L99p,lakh_paise,नव्याण्णव लाख रुपये,continuing,2,19
+PA1,paise_after,आणि एक पैसे,final,2,11
+PO1,paise_only,एक पैसे,final,2,7
+PA2,paise_after,आणि दोन पैसे,final,2,12
+PO2,paise_only,दोन पैसे,final,2,8
+PA3,paise_after,आणि तीन पैसे,final,2,12
+PO3,paise_only,तीन पैसे,final,2,8
+PA4,paise_after,आणि चार पैसे,final,2,12
+PO4,paise_only,चार पैसे,final,2,8
+PA5,paise_after,आणि पाच पैसे,final,2,12
+PO5,paise_only,पाच पैसे,final,2,8
+PA6,paise_after,आणि सहा पैसे,final,2,12
+PO6,paise_only,सहा पैसे,final,2,8
+PA7,paise_after,आणि सात पैसे,final,2,12
+PO7,paise_only,सात पैसे,final,2,8
+PA8,paise_after,आणि आठ पैसे,final,2,11
+PO8,paise_only,आठ पैसे,final,2,7
+PA9,paise_after,आणि नऊ पैसे,final,2,11
+PO9,paise_only,नऊ पैसे,final,2,7
+PA10,paise_after,आणि दहा पैसे,final,2,12
+PO10,paise_only,दहा पैसे,final,2,8
+PA11,paise_after,आणि अकरा पैसे,final,2,13
+PO11,paise_only,अकरा पैसे,final,2,9
+PA12,paise_after,आणि बारा पैसे,final,2,13
+PO12,paise_only,बारा पैसे,final,2,9
+PA13,paise_after,आणि तेरा पैसे,final,2,13
+PO13,paise_only,तेरा पैसे,final,2,9
+PA14,paise_after,आणि चौदा पैसे,final,2,13
+PO14,paise_only,चौदा पैसे,final,2,9
+PA15,paise_after,आणि पंधरा पैसे,final,2,14
+PO15,paise_only,पंधरा पैसे,final,2,10
+PA16,paise_after,आणि सोळा पैसे,final,2,13
+PO16,paise_only,सोळा पैसे,final,2,9
+PA17,paise_after,आणि सतरा पैसे,final,2,13
+PO17,paise_only,सतरा पैसे,final,2,9
+PA18,paise_after,आणि अठरा पैसे,final,2,13
+PO18,paise_only,अठरा पैसे,final,2,9
+PA19,paise_after,आणि एकोणीस पैसे,final,2,15
+PO19,paise_only,एकोणीस पैसे,final,2,11
+PA20,paise_after,आणि वीस पैसे,final,2,12
+PO20,paise_only,वीस पैसे,final,2,8
+PA21,paise_after,आणि एकवीस पैसे,final,2,14
+PO21,paise_only,एकवीस पैसे,final,2,10
+PA22,paise_after,आणि बावीस पैसे,final,2,14
+PO22,paise_only,बावीस पैसे,final,2,10
+PA23,paise_after,आणि तेवीस पैसे,final,2,14
+PO23,paise_only,तेवीस पैसे,final,2,10
+PA24,paise_after,आणि चोवीस पैसे,final,2,14
+PO24,paise_only,चोवीस पैसे,final,2,10
+PA25,paise_after,आणि पंचवीस पैसे,final,2,15
+PO25,paise_only,पंचवीस पैसे,final,2,11
+PA26,paise_after,आणि सव्वीस पैसे,final,2,15
+PO26,paise_only,सव्वीस पैसे,final,2,11
+PA27,paise_after,आणि सत्तावीस पैसे,final,2,17
+PO27,paise_only,सत्तावीस पैसे,final,2,13
+PA28,paise_after,आणि अठ्ठावीस पैसे,final,2,17
+PO28,paise_only,अठ्ठावीस पैसे,final,2,13
+PA29,paise_after,आणि एकोणतीस पैसे,final,2,16
+PO29,paise_only,एकोणतीस पैसे,final,2,12
+PA30,paise_after,आणि तीस पैसे,final,2,12
+PO30,paise_only,तीस पैसे,final,2,8
+PA31,paise_after,आणि एकतीस पैसे,final,2,14
+PO31,paise_only,एकतीस पैसे,final,2,10
+PA32,paise_after,आणि बत्तीस पैसे,final,2,15
+PO32,paise_only,बत्तीस पैसे,final,2,11
+PA33,paise_after,आणि तेहतीस पैसे,final,2,15
+PO33,paise_only,तेहतीस पैसे,final,2,11
+PA34,paise_after,आणि चौतीस पैसे,final,2,14
+PO34,paise_only,चौतीस पैसे,final,2,10
+PA35,paise_after,आणि पस्तीस पैसे,final,2,15
+PO35,paise_only,पस्तीस पैसे,final,2,11
+PA36,paise_after,आणि छत्तीस पैसे,final,2,15
+PO36,paise_only,छत्तीस पैसे,final,2,11
+PA37,paise_after,आणि सदतीस पैसे,final,2,14
+PO37,paise_only,सदतीस पैसे,final,2,10
+PA38,paise_after,आणि अडतीस पैसे,final,2,14
+PO38,paise_only,अडतीस पैसे,final,2,10
+PA39,paise_after,आणि एकोणचाळीस पैसे,final,2,18
+PO39,paise_only,एकोणचाळीस पैसे,final,2,14
+PA40,paise_after,आणि चाळीस पैसे,final,2,14
+PO40,paise_only,चाळीस पैसे,final,2,10
+PA41,paise_after,आणि एक्केचाळीस पैसे,final,2,19
+PO41,paise_only,एक्केचाळीस पैसे,final,2,15
+PA42,paise_after,आणि बेचाळीस पैसे,final,2,16
+PO42,paise_only,बेचाळीस पैसे,final,2,12
+PA43,paise_after,आणि त्रेचाळीस पैसे,final,2,18
+PO43,paise_only,त्रेचाळीस पैसे,final,2,14
+PA44,paise_after,आणि चव्वेचाळीस पैसे,final,2,19
+PO44,paise_only,चव्वेचाळीस पैसे,final,2,15
+PA45,paise_after,आणि पंचेचाळीस पैसे,final,2,18
+PO45,paise_only,पंचेचाळीस पैसे,final,2,14
+PA46,paise_after,आणि सेहेचाळीस पैसे,final,2,18
+PO46,paise_only,सेहेचाळीस पैसे,final,2,14
+PA47,paise_after,आणि सत्तेचाळीस पैसे,final,2,19
+PO47,paise_only,सत्तेचाळीस पैसे,final,2,15
+PA48,paise_after,आणि अठ्ठेचाळीस पैसे,final,2,19
+PO48,paise_only,अठ्ठेचाळीस पैसे,final,2,15
+PA49,paise_after,आणि एकोणपन्नास पैसे,final,2,19
+PO49,paise_only,एकोणपन्नास पैसे,final,2,15
+PA50,paise_after,आणि पन्नास पैसे,final,2,15
+PO50,paise_only,पन्नास पैसे,final,2,11
+PA51,paise_after,आणि एकावन्न पैसे,final,2,16
+PO51,paise_only,एकावन्न पैसे,final,2,12
+PA52,paise_after,आणि बावन्न पैसे,final,2,15
+PO52,paise_only,बावन्न पैसे,final,2,11
+PA53,paise_after,आणि त्रेपन्न पैसे,final,2,17
+PO53,paise_only,त्रेपन्न पैसे,final,2,13
+PA54,paise_after,आणि चौपन्न पैसे,final,2,15
+PO54,paise_only,चौपन्न पैसे,final,2,11
+PA55,paise_after,आणि पंचावन्न पैसे,final,2,17
+PO55,paise_only,पंचावन्न पैसे,final,2,13
+PA56,paise_after,आणि छप्पन्न पैसे,final,2,16
+PO56,paise_only,छप्पन्न पैसे,final,2,12
+PA57,paise_after,आणि सत्तावन्न पैसे,final,2,18
+PO57,paise_only,सत्तावन्न पैसे,final,2,14
+PA58,paise_after,आणि अठ्ठावन्न पैसे,final,2,18
+PO58,paise_only,अठ्ठावन्न पैसे,final,2,14
+PA59,paise_after,आणि एकोणसाठ पैसे,final,2,16
+PO59,paise_only,एकोणसाठ पैसे,final,2,12
+PA60,paise_after,आणि साठ पैसे,final,2,12
+PO60,paise_only,साठ पैसे,final,2,8
+PA61,paise_after,आणि एकसष्ट पैसे,final,2,15
+PO61,paise_only,एकसष्ट पैसे,final,2,11
+PA62,paise_after,आणि बासष्ट पैसे,final,2,15
+PO62,paise_only,बासष्ट पैसे,final,2,11
+PA63,paise_after,आणि त्रेसष्ट पैसे,final,2,17
+PO63,paise_only,त्रेसष्ट पैसे,final,2,13
+PA64,paise_after,आणि चौसष्ट पैसे,final,2,15
+PO64,paise_only,चौसष्ट पैसे,final,2,11
+PA65,paise_after,आणि पासष्ट पैसे,final,2,15
+PO65,paise_only,पासष्ट पैसे,final,2,11
+PA66,paise_after,आणि सहासष्ट पैसे,final,2,16
+PO66,paise_only,सहासष्ट पैसे,final,2,12
+PA67,paise_after,आणि सदुसष्ट पैसे,final,2,16
+PO67,paise_only,सदुसष्ट पैसे,final,2,12
+PA68,paise_after,आणि अडुसष्ट पैसे,final,2,16
+PO68,paise_only,अडुसष्ट पैसे,final,2,12
+PA69,paise_after,आणि एकोणसत्तर पैसे,final,2,18
+PO69,paise_only,एकोणसत्तर पैसे,final,2,14
+PA70,paise_after,आणि सत्तर पैसे,final,2,14
+PO70,paise_only,सत्तर पैसे,final,2,10
+PA71,paise_after,आणि एकाहत्तर पैसे,final,2,17
+PO71,paise_only,एकाहत्तर पैसे,final,2,13
+PA72,paise_after,आणि बाहत्तर पैसे,final,2,16
+PO72,paise_only,बाहत्तर पैसे,final,2,12
+PA73,paise_after,आणि त्र्याहत्तर पैसे,final,2,20
+PO73,paise_only,त्र्याहत्तर पैसे,final,2,16
+PA74,paise_after,आणि चौऱ्याहत्तर पैसे,final,2,20
+PO74,paise_only,चौऱ्याहत्तर पैसे,final,2,16
+PA75,paise_after,आणि पंचाहत्तर पैसे,final,2,18
+PO75,paise_only,पंचाहत्तर पैसे,final,2,14
+PA76,paise_after,आणि शाहत्तर पैसे,final,2,16
+PO76,paise_only,शाहत्तर पैसे,final,2,12
+PA77,paise_after,आणि सत्त्याहत्तर पैसे,final,2,21
+PO77,paise_only,सत्त्याहत्तर पैसे,final,2,17
+PA78,paise_after,आणि अठ्ठ्याहत्तर पैसे,final,2,21
+PO78,paise_only,अठ्ठ्याहत्तर पैसे,final,2,17
+PA79,paise_after,आणि एकोणऐंशी पैसे,final,2,17
+PO79,paise_only,एकोणऐंशी पैसे,final,2,13
+PA80,paise_after,आणि ऐंशी पैसे,final,2,13
+PO80,paise_only,ऐंशी पैसे,final,2,9
+PA81,paise_after,आणि एक्याऐंशी पैसे,final,2,18
+PO81,paise_only,एक्याऐंशी पैसे,final,2,14
+PA82,paise_after,आणि ब्याऐंशी पैसे,final,2,17
+PO82,paise_only,ब्याऐंशी पैसे,final,2,13
+PA83,paise_after,आणि त्र्याऐंशी पैसे,final,2,19
+PO83,paise_only,त्र्याऐंशी पैसे,final,2,15
+PA84,paise_after,आणि चौऱ्याऐंशी पैसे,final,2,19
+PO84,paise_only,चौऱ्याऐंशी पैसे,final,2,15
+PA85,paise_after,आणि पंचाऐंशी पैसे,final,2,17
+PO85,paise_only,पंचाऐंशी पैसे,final,2,13
+PA86,paise_after,आणि शहाऐंशी पैसे,final,2,16
+PO86,paise_only,शहाऐंशी पैसे,final,2,12
+PA87,paise_after,आणि सत्त्याऐंशी पैसे,final,2,20
+PO87,paise_only,सत्त्याऐंशी पैसे,final,2,16
+PA88,paise_after,आणि अठ्ठ्याऐंशी पैसे,final,2,20
+PO88,paise_only,अठ्ठ्याऐंशी पैसे,final,2,16
+PA89,paise_after,आणि एकोणनव्वद पैसे,final,2,18
+PO89,paise_only,एकोणनव्वद पैसे,final,2,14
+PA90,paise_after,आणि नव्वद पैसे,final,2,14
+PO90,paise_only,नव्वद पैसे,final,2,10
+PA91,paise_after,आणि एक्याण्णव पैसे,final,2,18
+PO91,paise_only,एक्याण्णव पैसे,final,2,14
+PA92,paise_after,आणि ब्याण्णव पैसे,final,2,17
+PO92,paise_only,ब्याण्णव पैसे,final,2,13
+PA93,paise_after,आणि त्र्याण्णव पैसे,final,2,19
+PO93,paise_only,त्र्याण्णव पैसे,final,2,15
+PA94,paise_after,आणि चौऱ्याण्णव पैसे,final,2,19
+PO94,paise_only,चौऱ्याण्णव पैसे,final,2,15
+PA95,paise_after,आणि पंचाण्णव पैसे,final,2,17
+PO95,paise_only,पंचाण्णव पैसे,final,2,13
+PA96,paise_after,आणि शहाण्णव पैसे,final,2,16
+PO96,paise_only,शहाण्णव पैसे,final,2,12
+PA97,paise_after,आणि सत्त्याण्णव पैसे,final,2,20
+PO97,paise_only,सत्त्याण्णव पैसे,final,2,16
+PA98,paise_after,आणि अठ्ठ्याण्णव पैसे,final,2,20
+PO98,paise_only,अठ्ठ्याण्णव पैसे,final,2,16
+PA99,paise_after,आणि नव्याण्णव पैसे,final,2,18
+PO99,paise_only,नव्याण्णव पैसे,final,2,14
+TAIL_GENERIC_CREDIT,tail_generic,आपल्या खात्यात जमा झाले.,final,1,24
+TAIL_GENERIC_DEBIT,tail_generic,आपल्या खात्यातून डेबिट झाले.,final,1,28
+TAIL_APP_PAYTM_CREDIT,tail_app_credit,पेटीएम वर प्राप्त झाले.,final,1,23
+TAIL_APP_PAYTM_DEBIT,tail_app_debit,पेटीएम वरून डेबिट झाले.,final,1,23
+TAIL_APP_PAYTM_BUSINESS_CREDIT,tail_app_credit,पेटीएम बिझनेस वर प्राप्त झाले.,final,1,30
+TAIL_APP_PAYTM_BUSINESS_DEBIT,tail_app_debit,पेटीएम बिझनेस वरून डेबिट झाले.,final,1,30
+TAIL_APP_GOOGLE_PAY_CREDIT,tail_app_credit,गुगल पे वर प्राप्त झाले.,final,1,24
+TAIL_APP_GOOGLE_PAY_DEBIT,tail_app_debit,गुगल पे वरून डेबिट झाले.,final,1,24
+TAIL_APP_GOOGLE_PAY_BUSINESS_CREDIT,tail_app_credit,गुगल पे बिझनेस वर प्राप्त झाले.,final,1,31
+TAIL_APP_GOOGLE_PAY_BUSINESS_DEBIT,tail_app_debit,गुगल पे बिझनेस वरून डेबिट झाले.,final,1,31
+TAIL_APP_PHONEPE_CREDIT,tail_app_credit,फोन पे वर प्राप्त झाले.,final,1,23
+TAIL_APP_PHONEPE_DEBIT,tail_app_debit,फोन पे वरून डेबिट झाले.,final,1,23
+TAIL_APP_PHONEPE_BUSINESS_CREDIT,tail_app_credit,फोन पे बिझनेस वर प्राप्त झाले.,final,1,30
+TAIL_APP_PHONEPE_BUSINESS_DEBIT,tail_app_debit,फोन पे बिझनेस वरून डेबिट झाले.,final,1,30
+TAIL_APP_BHARATPE_CREDIT,tail_app_credit,भारत पे वर प्राप्त झाले.,final,1,24
+TAIL_APP_BHARATPE_DEBIT,tail_app_debit,भारत पे वरून डेबिट झाले.,final,1,24
+TAIL_APP_BHIM_CREDIT,tail_app_credit,भीम वर प्राप्त झाले.,final,1,20
+TAIL_APP_BHIM_DEBIT,tail_app_debit,भीम वरून डेबिट झाले.,final,1,20
+TAIL_APP_SUPER_MONEY_CREDIT,tail_app_credit,सुपर मनी वर प्राप्त झाले.,final,1,25
+TAIL_APP_SUPER_MONEY_DEBIT,tail_app_debit,सुपर मनी वरून डेबिट झाले.,final,1,25
+TAIL_APP_CRED_CREDIT,tail_app_credit,क्रेड वर प्राप्त झाले.,final,1,22
+TAIL_APP_CRED_DEBIT,tail_app_debit,क्रेड वरून डेबिट झाले.,final,1,22
+TAIL_APP_AMAZON_PAY_CREDIT,tail_app_credit,अ‍ॅमेझॉन पे वर प्राप्त झाले.,final,1,28
+TAIL_APP_AMAZON_PAY_DEBIT,tail_app_debit,अ‍ॅमेझॉन पे वरून डेबिट झाले.,final,1,28
+TAIL_APP_JUPITER_CREDIT,tail_app_credit,ज्युपिटर वर प्राप्त झाले.,final,1,25
+TAIL_APP_JUPITER_DEBIT,tail_app_debit,ज्युपिटर वरून डेबिट झाले.,final,1,25
+TAIL_APP_FI_MONEY_CREDIT,tail_app_credit,फाय मनी वर प्राप्त झाले.,final,1,24
+TAIL_APP_FI_MONEY_DEBIT,tail_app_debit,फाय मनी वरून डेबिट झाले.,final,1,24
+TAIL_APP_KIWI_CREDIT,tail_app_credit,किवी वर प्राप्त झाले.,final,1,21
+TAIL_APP_KIWI_DEBIT,tail_app_debit,किवी वरून डेबिट झाले.,final,1,21
+TAIL_APP_SLICE_CREDIT,tail_app_credit,स्लाईस वर प्राप्त झाले.,final,1,23
+TAIL_APP_SLICE_DEBIT,tail_app_debit,स्लाईस वरून डेबिट झाले.,final,1,23
+TAIL_APP_TATA_NEU_CREDIT,tail_app_credit,टाटा न्यू वर प्राप्त झाले.,final,1,26
+TAIL_APP_TATA_NEU_DEBIT,tail_app_debit,टाटा न्यू वरून डेबिट झाले.,final,1,26
+TAIL_APP_MOBIKWIK_CREDIT,tail_app_credit,मोबिक्विक वर प्राप्त झाले.,final,1,26
+TAIL_APP_MOBIKWIK_DEBIT,tail_app_debit,मोबिक्विक वरून डेबिट झाले.,final,1,26
+TAIL_APP_AIRTEL_THANKS_CREDIT,tail_app_credit,एअरटेल थँक्स वर प्राप्त झाले.,final,1,29
+TAIL_APP_AIRTEL_THANKS_DEBIT,tail_app_debit,एअरटेल थँक्स वरून डेबिट झाले.,final,1,29
+TAIL_APP_WHATSAPP_CREDIT,tail_app_credit,व्हॉट्सअ‍ॅप वर प्राप्त झाले.,final,1,28
+TAIL_APP_WHATSAPP_DEBIT,tail_app_debit,व्हॉट्सअ‍ॅप वरून डेबिट झाले.,final,1,28
+TAIL_APP_FAMPAY_CREDIT,tail_app_credit,फॅमपे वर प्राप्त झाले.,final,1,22
+TAIL_APP_FAMPAY_DEBIT,tail_app_debit,फॅमपे वरून डेबिट झाले.,final,1,22
+TAIL_APP_NAVI_CREDIT,tail_app_credit,नावी वर प्राप्त झाले.,final,1,21
+TAIL_APP_NAVI_DEBIT,tail_app_debit,नावी वरून डेबिट झाले.,final,1,21
+TAIL_APP_SBI_PAY_CREDIT,tail_app_credit,एसबीआय पे वर प्राप्त झाले.,final,1,26
+TAIL_APP_SBI_PAY_DEBIT,tail_app_debit,एसबीआय पे वरून डेबिट झाले.,final,1,26
+TAIL_APP_HDFC_BANK_CREDIT,tail_app_credit,एचडीएफसी बँक वर प्राप्त झाले.,final,1,29
+TAIL_APP_HDFC_BANK_DEBIT,tail_app_debit,एचडीएफसी बँक वरून डेबिट झाले.,final,1,29
+TAIL_APP_ICICI_IMOBILE_CREDIT,tail_app_credit,आयसीआयसीआय आयमोबाईल वर प्राप्त झाले.,final,1,36
+TAIL_APP_ICICI_IMOBILE_DEBIT,tail_app_debit,आयसीआयसीआय आयमोबाईल वरून डेबिट झाले.,final,1,36
+TAIL_APP_AXIS_PAY_CREDIT,tail_app_credit,अ‍ॅक्सिस पे वर प्राप्त झाले.,final,1,28
+TAIL_APP_AXIS_PAY_DEBIT,tail_app_debit,अ‍ॅक्सिस पे वरून डेबिट झाले.,final,1,28
+TAIL_APP_KOTAK_BANK_CREDIT,tail_app_credit,कोटक बँक वर प्राप्त झाले.,final,1,25
+TAIL_APP_KOTAK_BANK_DEBIT,tail_app_debit,कोटक बँक वरून डेबिट झाले.,final,1,25
+SENT_GRACE_TAIL,sentence,तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि 1 व्हिडिओ जाहिरात पाहून 1 दिवस मोफत मिळवा.,final,1,80
+SENT_TEASER_CREDIT_7D,sentence,नवीन पेमेंट प्राप्त झाले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 1 व्हिडिओ जाहिरात पाहून 7 दिवस मोफत मिळवा.,final,1,102
+SENT_TEASER_CREDIT_1D,sentence,नवीन पेमेंट प्राप्त झाले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 1 व्हिडिओ जाहिरात पाहून 1 दिवस मोफत मिळवा.,final,1,102
+SENT_TEASER_DEBIT_7D,sentence,नवीन पेमेंट पाठवले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 1 व्हिडिओ जाहिरात पाहून 7 दिवस मोफत मिळवा.,final,1,96
+SENT_TEASER_DEBIT_1D,sentence,नवीन पेमेंट पाठवले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि 1 व्हिडिओ जाहिरात पाहून 1 दिवस मोफत मिळवा.,final,1,96
+SENT_TEASER_APP_LEAD_CREDIT_SUFFIX,sentence,वर पेमेंट प्राप्त झाले.,final,1,23
+SENT_TEASER_APP_LEAD_DEBIT_SUFFIX,sentence,वरून पेमेंट पाठवले.,final,1,19
+SENT_DAILY_SUMMARY_PREFIX,sentence,आज,final,1,2
+SENT_DAILY_SUMMARY_TX_JOINER,sentence,व्यवहारांतून एकूण,final,1,17
+SENT_DAILY_SUMMARY_CREDIT_END,sentence,प्राप्त झाले.,final,1,13
+SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,आणि,final,1,3
+SENT_DAILY_SUMMARY_DEBIT_END,sentence,पाठवले.,final,1,7
+SENT_AD_DOT_UNLOCKED_7D,sentence,अभिनंदन! तुम्हाला 7 दिवस पूर्णपणे मोफत मिळाले आहेत.,final,1,51
+SENT_AD_DOT_UNLOCKED_1D,sentence,अभिनंदन! तुमचा 1 पूर्ण दिवस मोफत जोडला गेला आहे.,final,1,48
+SENT_GREETING_FIRST_ACT,sentence,नमस्कार! 7 दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि 1 व्हिडिओ जाहिरात पहा.,final,1,72
+SENT_GREETING_EXPIRING_PREFIX,sentence,"तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त",final,1,37
+SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,दिवस,final,1,4
+SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,तास,final,1,3
+SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,मिनिट,final,1,5
+SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,मिनिटे,final,1,6
+SENT_GREETING_EXPIRING_VERB_M_SG,sentence,उरला आहे,final,1,8
+SENT_GREETING_EXPIRING_VERB_N_SG,sentence,उरले आहे,final,1,8
+SENT_GREETING_EXPIRING_VERB_N_PL,sentence,उरली आहेत,final,1,9
+SENT_GREETING_EXPIRING_VERB_M_PL,sentence,उरले आहेत,final,1,9
+SENT_GREETING_EXPIRING_SUFFIX,sentence,बटण दाबून 1 व्हिडिओ जाहिरात पहा आणि 1 दिवस वाढवा.,final,1,49
+SENT_GREETING_EXPIRED,sentence,तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि 1 व्हिडिओ जाहिरात पाहून 1 पूर्ण दिवस मोफत मिळवा.,final,1,87
+SENT_PRO_ACTIVATED,sentence,अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत.,final,1,87
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीक मध्ये आपले स्वागत आहे. प्रत्येक यूपीआय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खाली पुढे जा दाबा.,final,1,120
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सर्व आवश्यक परवानग्या द्या. पेमेंट अलर्ट, ॲप सूचना, बॅकग्राउंड आणि बँक एस एम एस सुरू करा, म्हणजे स्क्रीन बंद असतानाही पेमेंट चुकणार नाही.",final,1,137
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा पेमेंट अलर्ट सुटला किंवा अस्पष्ट असेल, तर PaySpeak नाव, अचूक रक्कम, बॅलन्स, खाते क्रमांक आणि OTP काढून फक्त सुरक्षित नमुना शेअर करू शकतो. सुरू करण्यासाठी परवानगी द्या आणि पुढे जा दाबा, किंवा आत्ता नको निवडा.",final,1,272
+SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी निळे प्ले बटण दाबा आणि ऐकणे सुरू करा.,final,1,76
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बँक एस एम एस सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्या मध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.,final,1,124
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"सूचना सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.",final,1,81
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंटचा आवाज ऐकण्यासाठी, खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.",final,1,114
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"खाली ॲप सेटिंग्ज उघडा दाबा. पॉप-अपवर परवानगी द्या, किंवा बॅटरीमध्ये नो रिस्ट्रिक्शन्स निवडा आणि मागे या.",final,1,104
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.",final,1,80

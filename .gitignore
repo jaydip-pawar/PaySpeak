@@ -32,6 +32,9 @@ backend/data/
 backend/releases/
 
 # Local release signing & Cloudflare admin secrets
+.env
+.env.*
+!.env.example
 keystore.properties
 *.jks
 *.keystore
@@ -40,6 +43,18 @@ cloudflare-worker/.env*
 cloudflare-worker/.dev.vars
 *service-account*.json
 .wrangler/
+
+# Generated voice pack audio & raw API caches
+tools/voicepack/.venv/
+tools/voicepack/cache/
+tools/voicepack/dist/
+tools/voicepack/out/
+tools/voicepack/pilot/
+tools/voicepack/__pycache__/
+tools/voicepack/.~lock*
+tools/voicepack/*.mp3
+tools/voicepack/*.wav
+tools/voicepack/*.opus
 
 private/
 

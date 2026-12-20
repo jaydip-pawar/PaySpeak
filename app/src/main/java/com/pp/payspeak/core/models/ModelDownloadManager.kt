@@ -77,6 +77,28 @@ object ModelSyncPolicy {
         if (nowMs < lastSuccessMs) return true // clock jumped backward
         return (nowMs - lastSuccessMs) >= minIntervalMs
     }
+
+    /**
+     * Identifies retired/legacy voice-pack directory names (e.g. `voice_mr_in_v1`, `voice_mr_male_v1`)
+     * that are no longer referenced by the installed app's [ModelCatalog]. Strictly matches `voice_*`
+     * directories with no dots so non-voice models, JSON caches, and staging dirs are never touched.
+     */
+    fun findObsoleteVoicePackIds(
+        entryNames: Iterable<String>,
+        activeArtifactIds: Set<String>,
+        activeDownloadIds: Set<String> = emptySet()
+    ): List<String> = entryNames.filter { name ->
+        name.startsWith("voice_") &&
+            !name.contains('.') &&
+            name !in activeArtifactIds &&
+            name !in activeDownloadIds
+    }
+
+    private val LEGACY_VOICE_LANG_REGEX = Regex("""^voice_([a-z]{2})(?:_|$)""")
+
+    /** Infers the 2-letter language code (e.g. `mr`, `hi`, `en`) from a voice pack ID like `voice_mr_in_v1`. */
+    fun inferLanguageCodeFromVoicePackId(packId: String): String? =
+        LEGACY_VOICE_LANG_REGEX.find(packId.lowercase(java.util.Locale.US))?.groupValues?.getOrNull(1)
 }
 
 /**
@@ -118,6 +140,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private val activeConnections = ConcurrentHashMap<String, HttpURLConnection>()
     private val installedDirCache = ConcurrentHashMap<String, File>()
     private val installedVersionCache = ConcurrentHashMap<String, String>()
+    private val installedSha256Cache = ConcurrentHashMap<String, String>()
 
     init {
         loadCachedManifestIntoMemory(BuildConfig.MODEL_CDN_BASE_URL)
@@ -133,16 +156,47 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         syncPrefs.edit().putLong("last_sync_success_ms", nowMs).apply()
     }
 
+    fun getPendingAutoDownloadLanguages(): Set<String> = synchronized(cacheWriteLock) {
+        syncPrefs.getStringSet("pending_auto_download_langs", emptySet()).orEmpty().toSet()
+    }
+
+    fun markPendingAutoDownloadLanguages(langCodes: Collection<String>) {
+        val cleaned = langCodes.map { it.trim().lowercase(java.util.Locale.US) }.filter { it.isNotEmpty() }
+        if (cleaned.isEmpty()) return
+        synchronized(cacheWriteLock) {
+            val updated = syncPrefs.getStringSet("pending_auto_download_langs", emptySet()).orEmpty().toMutableSet()
+            if (updated.addAll(cleaned)) {
+                syncPrefs.edit().putStringSet("pending_auto_download_langs", updated).apply()
+            }
+        }
+    }
+
+    fun clearPendingAutoDownloadLanguage(langCode: String) {
+        val key = langCode.trim().lowercase(java.util.Locale.US)
+        if (key.isEmpty()) return
+        synchronized(cacheWriteLock) {
+            val updated = syncPrefs.getStringSet("pending_auto_download_langs", emptySet()).orEmpty().toMutableSet()
+            if (updated.remove(key)) {
+                syncPrefs.edit().putStringSet("pending_auto_download_langs", updated).apply()
+            }
+        }
+    }
+
     fun getRemoteManifestEntry(artifactId: String): RemoteArtifactManifestEntry? =
         synchronized(manifestOverrides) { manifestOverrides[artifactId] }
 
     fun getInstalledSha256(artifactId: String): String? {
+        installedSha256Cache[artifactId]?.let { return it }
         val shaFile = File(File(modelsRootDir, artifactId), ".sha256")
-        return if (shaFile.isFile) {
+        val resolved = if (shaFile.isFile) {
             runCatching { shaFile.readText().trim().takeIf { it.isNotEmpty() } }.getOrNull()
         } else {
             null
         }
+        if (resolved != null) {
+            installedSha256Cache[artifactId] = resolved
+        }
+        return resolved
     }
 
     /**
@@ -218,6 +272,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private fun invalidateArtifactCache(artifactId: String) {
         installedDirCache.remove(artifactId)
         installedVersionCache.remove(artifactId)
+        installedSha256Cache.remove(artifactId)
     }
 
     fun isInstalled(artifactId: String): Boolean = getInstalledDir(artifactId) != null
@@ -296,26 +351,29 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         val root = JSONObject(body)
         val artifactsObj = root.optJSONObject("artifacts") ?: return false
         val keys = artifactsObj.keys()
-        synchronized(manifestOverrides) {
-            while (keys.hasNext()) {
-                val id = keys.next()
-                val item = artifactsObj.optJSONObject(id) ?: continue
-                val rawUrl = item.optString("url", "")
-                val resolvedUrl = resolveManifestUrl(baseUrl, rawUrl)
-                val sha = item.optString("sha256", "")
-                val ver = item.optString("version", "")
-                val minApp = item.optInt("minAppVersionCode", 1)
-                if (resolvedUrl.startsWith("https://") ||
-                    (BuildConfig.DEBUG && resolvedUrl.startsWith("http://"))
-                ) {
-                    manifestOverrides[id] = RemoteArtifactManifestEntry(
-                        version = ver,
-                        url = resolvedUrl,
-                        sha256 = sha,
-                        minAppVersionCode = minApp
-                    )
-                }
+        val parsed = HashMap<String, RemoteArtifactManifestEntry>()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val item = artifactsObj.optJSONObject(id) ?: continue
+            val rawUrl = item.optString("url", "")
+            val resolvedUrl = resolveManifestUrl(baseUrl, rawUrl)
+            val sha = item.optString("sha256", "")
+            val ver = item.optString("version", "")
+            val minApp = item.optInt("minAppVersionCode", 1)
+            if (resolvedUrl.startsWith("https://") ||
+                (BuildConfig.DEBUG && resolvedUrl.startsWith("http://"))
+            ) {
+                parsed[id] = RemoteArtifactManifestEntry(
+                    version = ver,
+                    url = resolvedUrl,
+                    sha256 = sha,
+                    minAppVersionCode = minApp
+                )
             }
+        }
+        synchronized(manifestOverrides) {
+            manifestOverrides.clear()
+            manifestOverrides.putAll(parsed)
         }
         return true
     }
@@ -649,6 +707,110 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                 f.delete()
             }
         }
+    }
+
+    /**
+     * Removes retired/obsolete `voice_*` directories (e.g. `voice_mr_in_v1`, `voice_mr_male_v1`),
+     * their orphaned `.zip.part` files, and stale staging/backup/temp remnants left over from
+     * interrupted updates. Never touches active catalog artifacts, `ner_payment_intent_v1`,
+     * JSON caches, or in-flight downloads.
+     *
+     * When [onlyReplaceInstalledPacks] is `true`, an obsolete `voice_<lang>_*` directory is only
+     * deleted after the replacement pack for `<lang>` is confirmed installed (or no replacement
+     * exists), while still recording `<lang>` in `pending_auto_download_langs` so
+     * [com.pp.payspeak.services.ModelSyncWorker] downloads the replacement first.
+     */
+    fun cleanupObsoleteVoicePacks(
+        nowMs: Long = System.currentTimeMillis(),
+        onlyReplaceInstalledPacks: Boolean = true
+    ): Int {
+        val activeCatalogIds = ModelCatalog.defaultArtifacts.map { it.id }.toSet()
+        val inFlightIds = activeDownloads.keys.toSet()
+        val entries = modelsRootDir.listFiles() ?: return 0
+
+        val obsoleteDirs = ModelSyncPolicy.findObsoleteVoicePackIds(
+            entryNames = entries.filter { it.isDirectory }.map { it.name },
+            activeArtifactIds = activeCatalogIds,
+            activeDownloadIds = inFlightIds
+        ).toSet()
+
+        var removedCount = 0
+        val replacedLangs = mutableSetOf<String>()
+        val staleTempAgeMs = 3_600_000L
+        for (entry in entries) {
+            val name = entry.name
+            val inferredLang = if (entry.isDirectory && name in obsoleteDirs) {
+                ModelSyncPolicy.inferLanguageCodeFromVoicePackId(name)
+            } else {
+                null
+            }
+            if (inferredLang != null) {
+                replacedLangs.add(inferredLang)
+            }
+            val replacementInstalledOrNone = if (inferredLang == null || !onlyReplaceInstalledPacks) {
+                true
+            } else {
+                val replacement = ModelCatalog.voicePackForLanguage(inferredLang)
+                replacement == null || isInstalled(replacement.id)
+            }
+            val shouldDelete = when {
+                entry.isDirectory && name in obsoleteDirs -> replacementInstalledOrNone
+                entry.isDirectory && (
+                    name.endsWith(".staging") ||
+                        name.endsWith(".asset_staging") ||
+                        name.endsWith(".prev_backup")
+                    ) -> {
+                    val baseId = name.substringBefore('.')
+                    baseId !in inFlightIds && (
+                        (baseId in obsoleteDirs && replacementInstalledOrNone) ||
+                            nowMs - entry.lastModified() > staleTempAgeMs
+                        )
+                }
+                entry.isFile && name.endsWith(".zip.part") -> {
+                    val baseId = name.substringBefore('.')
+                    baseId.startsWith("voice_") &&
+                        baseId !in activeCatalogIds &&
+                        baseId !in inFlightIds
+                }
+                entry.isFile && name.endsWith(".tmp") && (nowMs - entry.lastModified() > staleTempAgeMs) -> true
+                else -> false
+            }
+            if (shouldDelete) {
+                val ok = if (entry.isDirectory) entry.deleteRecursively() else entry.delete()
+                if (ok) {
+                    removedCount++
+                    if (entry.isDirectory && name in obsoleteDirs) {
+                        invalidateArtifactCache(name)
+                        synchronized(statesMap) { statesMap.remove(name) }
+                    }
+                }
+            }
+        }
+
+        // Also prune retired ONNX phrase-cache dirs (`payspeak_voice_cache/<packId>_v...`)
+        val legacyCacheRoot = File(appContext.filesDir, "payspeak_voice_cache")
+        if (legacyCacheRoot.isDirectory) {
+            legacyCacheRoot.listFiles()?.forEach { cacheDir ->
+                val cname = cacheDir.name
+                val matchesActive = activeCatalogIds.any { cname.startsWith("${it}_v") }
+                if (cacheDir.isDirectory && cname.startsWith("voice_") && !matchesActive) {
+                    val cacheLang = ModelSyncPolicy.inferLanguageCodeFromVoicePackId(cname)
+                    cacheLang?.let { replacedLangs.add(it) }
+                    val replacement = cacheLang?.let { ModelCatalog.voicePackForLanguage(it) }
+                    if (!onlyReplaceInstalledPacks || replacement == null || isInstalled(replacement.id)) {
+                        if (cacheDir.deleteRecursively()) {
+                            removedCount++
+                        }
+                    }
+                }
+            }
+        }
+        // Record languages whose old voice packs were detected/replaced so ModelSyncWorker
+        // auto-downloads their new replacement packs as soon as internet is available.
+        if (replacedLangs.isNotEmpty()) {
+            markPendingAutoDownloadLanguages(replacedLangs)
+        }
+        return removedCount
     }
 
     private fun resolveManifestUrl(baseUrl: String, rawUrl: String): String {

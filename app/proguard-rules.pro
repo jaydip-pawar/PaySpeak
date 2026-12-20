@@ -7,6 +7,12 @@
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
 
+# Keep PaySpeak native libopus + Sonic JNI bridge (symbol names match payspeak_opus_jni.c)
+-keep class com.pp.payspeak.core.speech.voicepack.OpusNativeDecoder {
+    native <methods>;
+    *;
+}
+
 # Keep Room entities, DAOs, and database classes
 -keep class com.pp.payspeak.database.** { *; }
 -keep class com.pp.payspeak.model.** { *; }

@@ -87,8 +87,8 @@ object SmsAmountEngine {
         """(?<![.\d])([\d,]+(?:\.\d{1,2})?)\s*(usd|dollars?|eur|euros?|€|gbp|pounds?|£|aed|dhs\.?|dirhams?|sgd|aud|cad|jpy|yen|¥|rs\.?|inr|₹|rupees?|\$)(?=$|[^a-z])""",
         RegexOption.IGNORE_CASE
     )
-    private val DECIMAL_RE  = Regex("""(?<![a-z0-9.*])([\d,]{1,12}\.\d{1,2})(?![a-z0-9.])""", RegexOption.IGNORE_CASE)
-    private val INTEGER_RE  = Regex("""(?<![a-z0-9.*])([1-9][\d,]{0,11})(?![a-z0-9.])""", RegexOption.IGNORE_CASE)
+    private val DECIMAL_RE  = Regex("""(?<![a-z0-9.,*])([\d,]{1,15}\.\d{1,2})(?![a-z0-9.]|,\d)""", RegexOption.IGNORE_CASE)
+    private val INTEGER_RE  = Regex("""(?<![a-z0-9.,*])([1-9][\d,]{0,14})(?![a-z0-9.]|,\d)""", RegexOption.IGNORE_CASE)
     private val LAKH_RE     = Regex("""([\d.]+)\s*lakh""",  RegexOption.IGNORE_CASE)
     private val CRORE_RE    = Regex("""([\d.]+)\s*crore""", RegexOption.IGNORE_CASE)
     private val SPLIT_RE    = Regex("""[\s\t\r\n:;|()\[\]{}<>!@#^&*+='"?/\\]+""")
@@ -707,14 +707,17 @@ object SmsAmountEngine {
         }
 
         val digs = c.raw.replace(",", "").replace(".", "")
-        when {
-            digs.length >= 12 -> { s -= 25.0; r += "-25  12+ digits (reference/txn id)" }
-            digs.length >= 9  -> { s -= 15.0; r += "-15  9-11 digits (likely ref no)" }
-            digs.length >= 7  -> { s -=  5.0; r += "-5   7-8 digits (possible ref)" }
+        val hasCommaGrouping = ',' in c.raw
+        if (!c.hasCurrencyPrefix || !hasCommaGrouping) {
+            when {
+                digs.length >= 12 && !c.hasCurrencyPrefix -> { s -= 25.0; r += "-25  12+ digits (reference/txn id)" }
+                digs.length >= 9  && !c.hasCurrencyPrefix -> { s -= 15.0; r += "-15  9-11 digits (likely ref no)" }
+                digs.length >= 7  && !c.hasCurrencyPrefix && !hasCommaGrouping -> { s -=  5.0; r += "-5   7-8 digits (possible ref)" }
+            }
         }
         when {
             c.value in 1.0..500_000.0 -> { s +=  5.0; r += "+5   normal txn range (1–5L)" }
-            c.value > 999_999.0       -> { s -= 20.0; r += "-20  value too large (>10L)" }
+            c.value > 999_999.0 && !c.hasCurrencyPrefix -> { s -= 20.0; r += "-20  value too large (>10L)" }
         }
         if (c.value < 10.0 && !c.hasCurrencyPrefix && !c.raw.contains(".")) { s -= 10.0; r += "-10  tiny integer, no prefix" }
         if (c.raw.contains("."))                     { s +=  4.0; r += "+4   decimal format" }

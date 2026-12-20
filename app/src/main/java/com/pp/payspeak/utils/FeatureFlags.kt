@@ -10,11 +10,21 @@ package com.pp.payspeak.utils
  * - `FREE_PASS_ENFORCED = true`: Non-Pro users activate & extend free voice alerts by watching
  *   1 short rewarded video (First time = 7 Days Free bonus, ongoing = +1 Day Free per video).
  *   (3-video mode can be re-enabled anytime via `PassTimeManager.ADS_PER_TOPUP = 3`.)
+ * - `USE_SARVAM_VOICE_PACK_LANGS`: Languages served by pre-generated Sarvam Opus voice packs
+ *   (`PSVP` v1). Other languages use PaySpeak's bundled/Cloudflare-hosted ONNX voice packs.
  */
 object FeatureFlags {
     const val PRO_PAYWALL_ENFORCED = true
     const val FREE_PASS_ENFORCED = true
 
+    val USE_SARVAM_VOICE_PACK_LANGS: Set<String> = setOf("mr")
+
     fun hasProAccess(prefs: PreferenceManager): Boolean =
         !PRO_PAYWALL_ENFORCED || prefs.isProActive()
+
+    fun usesSarvamVoicePack(languageCode: String?): Boolean {
+        if (languageCode.isNullOrBlank()) return false
+        val base = languageCode.trim().lowercase(java.util.Locale.ROOT).substringBefore('-').substringBefore('_')
+        return base in USE_SARVAM_VOICE_PACK_LANGS || (base == "mar" && "mr" in USE_SARVAM_VOICE_PACK_LANGS)
+    }
 }

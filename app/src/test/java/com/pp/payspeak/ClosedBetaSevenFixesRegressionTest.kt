@@ -193,6 +193,46 @@ class ClosedBetaSevenFixesRegressionTest {
         assertEquals(0.20f, lowerSliderPlan.playbackGain, 0.01f)
         assertEquals(0, lowerSliderPlan.enhancerGainMb)
 
+        // High speaker boost cap at 300 mB (no DynamicsProcessing limiter on ONNX engine)
+        val highBoostOn = VolumeBoostPolicy.computePostApplyPlan(
+            desiredTarget = 13,
+            actualVolume = 13,
+            maxVolume = 15,
+            configuredFraction = 0.85f,
+            isHeadsetOrPersonalAudio = false,
+            isStreamMuted = false,
+            dspBoostEnabled = true
+        )
+        assertEquals(300, highBoostOn.enhancerGainMb)
+
+        val boostOff = VolumeBoostPolicy.computePostApplyPlan(
+            desiredTarget = 13,
+            actualVolume = 13,
+            maxVolume = 15,
+            configuredFraction = 0.85f,
+            isHeadsetOrPersonalAudio = false,
+            isStreamMuted = false,
+            dspBoostEnabled = false
+        )
+        assertEquals(0, boostOff.enhancerGainMb)
+
+        // OS-muted stream -> DSP LoudnessEnhancer cannot unmute it, keep gain at 0 mB
+        val mutedPlan = VolumeBoostPolicy.computePostApplyPlan(
+            desiredTarget = 13,
+            actualVolume = 0,
+            maxVolume = 15,
+            configuredFraction = 0.85f,
+            isHeadsetOrPersonalAudio = false,
+            isStreamMuted = true
+        )
+        assertEquals(0, mutedPlan.enhancerGainMb)
+
+        // In-call playback never raises volume or attaches DSP boost
+        val inCallPlan = VolumeBoostPolicy.computeInCallPlan(0.85f)
+        assertFalse(inCallPlan.shouldCallSetStreamVolume)
+        assertEquals(0, inCallPlan.enhancerGainMb)
+        assertEquals(0.85f, inCallPlan.playbackGain, 0.001f)
+
         // Wired/BT headset connected -> NEVER boost system volume or engage LoudnessEnhancer!
         val headsetTarget = VolumeBoostPolicy.computeInitialTarget(
             currentVolume = 3,

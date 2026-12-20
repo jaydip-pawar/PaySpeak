@@ -173,13 +173,18 @@
     <style name="Widget.PaySpeak.Chip.Choice" parent="Widget.Material3.Chip.Filter">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="chipCornerRadius">@dimen/radius_pill</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.PaySpeak.Chip.Pill</item>
         <item name="chipStrokeWidth">0dp</item>
         <item name="checkedIconVisible">false</item>
         <item name="chipBackgroundColor">@color/chip_emerald_bg_selector</item>
         <item name="android:textColor">@color/chip_emerald_text_selector</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ShapeAppearance.PaySpeak.Chip.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_pill</item>
     </style>
 
     <!-- Switch Style (Google Blue when checked) -->

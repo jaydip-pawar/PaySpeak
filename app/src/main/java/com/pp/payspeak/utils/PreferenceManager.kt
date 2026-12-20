@@ -46,8 +46,16 @@ class PreferenceManager(context: Context) {
         private const val KEY_PRO_DEBUG_MOCK = "pro_debug_mock"
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
+        private const val KEY_CUSTOM_SHOP_NAME_STATUS = "custom_shop_name_status"
+        private const val KEY_CUSTOM_SHOP_NAME_MONTH = "custom_shop_name_month"
+        private const val KEY_CUSTOM_SHOP_NAME_COUNT = "custom_shop_name_count"
+        const val MAX_SHOP_NAME_CHANGES_PER_MONTH = 3
+        const val SHOP_NAME_STATUS_NONE = ""
+        const val SHOP_NAME_STATUS_PENDING = "PENDING"
         private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
         private const val KEY_SPEAK_IN_DND = "speak_in_dnd"
+        private const val KEY_SPEAK_DURING_CALLS = "speak_during_calls"
+        private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
         private const val KEY_SHOP_PINCODE = "shop_pincode"
         private const val KEY_SHOP_CITY = "shop_city"
         private const val KEY_LAST_STATS_UPLOAD_DAY = "last_stats_upload_day"
@@ -291,16 +299,84 @@ class PreferenceManager(context: Context) {
         prefs.edit().putBoolean(KEY_MASTER_ANNOUNCEMENTS_ENABLED, enabled).apply()
     }
 
-    /** Optional custom shop greeting spoken before payment announcements (e.g. "Shree Ganesh Stores"). */
+    enum class ShopNameChangeResult {
+        SAVED_PENDING,
+        CLEARED,
+        UNCHANGED,
+        MONTHLY_LIMIT_REACHED
+    }
+
+    /** Optional custom shop greeting (voice activates once approved; capped at 3 changes/month). */
     fun getCustomShopName(): String = (prefs.getString(KEY_CUSTOM_SHOP_NAME, "") ?: "").trim()
+    fun getCustomShopNameStatus(): String =
+        if (getCustomShopName().isBlank()) SHOP_NAME_STATUS_NONE
+        else prefs.getString(KEY_CUSTOM_SHOP_NAME_STATUS, SHOP_NAME_STATUS_PENDING) ?: SHOP_NAME_STATUS_PENDING
+    fun isCustomShopNamePending(): Boolean = getCustomShopNameStatus() == SHOP_NAME_STATUS_PENDING
+
+    fun getRemainingShopNameChangesThisMonth(nowMs: Long = System.currentTimeMillis()): Int {
+        val monthKey = currentYearMonthKey(nowMs)
+        val savedMonth = prefs.getString(KEY_CUSTOM_SHOP_NAME_MONTH, "").orEmpty()
+        val used = if (savedMonth == monthKey) prefs.getInt(KEY_CUSTOM_SHOP_NAME_COUNT, 0).coerceAtLeast(0) else 0
+        return (MAX_SHOP_NAME_CHANGES_PER_MONTH - used).coerceAtLeast(0)
+    }
+
     fun setCustomShopName(name: String) {
-        prefs.edit().putString(KEY_CUSTOM_SHOP_NAME, name.trim().take(40)).apply()
+        val clean = name.trim().take(40)
+        prefs.edit()
+            .putString(KEY_CUSTOM_SHOP_NAME, clean)
+            .putString(KEY_CUSTOM_SHOP_NAME_STATUS, if (clean.isBlank()) SHOP_NAME_STATUS_NONE else SHOP_NAME_STATUS_PENDING)
+            .apply()
+    }
+
+    fun submitCustomShopName(rawName: String, nowMs: Long = System.currentTimeMillis()): ShopNameChangeResult {
+        val clean = rawName.trim().take(40)
+        val current = getCustomShopName()
+        if (clean.isEmpty()) {
+            prefs.edit()
+                .putString(KEY_CUSTOM_SHOP_NAME, "")
+                .putString(KEY_CUSTOM_SHOP_NAME_STATUS, SHOP_NAME_STATUS_NONE)
+                .apply()
+            return ShopNameChangeResult.CLEARED
+        }
+        if (clean == current) return ShopNameChangeResult.UNCHANGED
+        val monthKey = currentYearMonthKey(nowMs)
+        val savedMonth = prefs.getString(KEY_CUSTOM_SHOP_NAME_MONTH, "").orEmpty()
+        val used = if (savedMonth == monthKey) prefs.getInt(KEY_CUSTOM_SHOP_NAME_COUNT, 0).coerceAtLeast(0) else 0
+        if (used >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
+            return ShopNameChangeResult.MONTHLY_LIMIT_REACHED
+        }
+        prefs.edit()
+            .putString(KEY_CUSTOM_SHOP_NAME, clean)
+            .putString(KEY_CUSTOM_SHOP_NAME_STATUS, SHOP_NAME_STATUS_PENDING)
+            .putString(KEY_CUSTOM_SHOP_NAME_MONTH, monthKey)
+            .putInt(KEY_CUSTOM_SHOP_NAME_COUNT, used + 1)
+            .apply()
+        return ShopNameChangeResult.SAVED_PENDING
+    }
+
+    private fun currentYearMonthKey(nowMs: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = nowMs }
+        val y = cal.get(Calendar.YEAR)
+        val m = cal.get(Calendar.MONTH) + 1
+        return "$y-${m.toString().padStart(2, '0')}"
     }
 
     /** Optional DND override: uses Android's Alarm stream so payments speak aloud even in Do Not Disturb. */
     fun isSpeakInDndEnabled(): Boolean = prefs.getBoolean(KEY_SPEAK_IN_DND, false)
     fun setSpeakInDndEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_SPEAK_IN_DND, enabled).apply()
+    }
+
+    /** Optional in-call alerts (default OFF): plays at current volume without boost or audio-focus ducking. */
+    fun isSpeakDuringCallsEnabled(): Boolean = prefs.getBoolean(KEY_SPEAK_DURING_CALLS, false)
+    fun setSpeakDuringCallsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SPEAK_DURING_CALLS, enabled).apply()
+    }
+
+    /** Optional extra speaker loudness boost (default ON): applies speaker DSP enhancement with safe cap. */
+    fun isVolumeBoostEnabled(): Boolean = prefs.getBoolean(KEY_VOLUME_BOOST_ENABLED, true)
+    fun setVolumeBoostEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, enabled).apply()
     }
 
     /** Optional zero-GPS shop pincode & city for aggregated local business insights (never PII). */

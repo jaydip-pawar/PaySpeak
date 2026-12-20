@@ -13,7 +13,9 @@ import android.os.SystemClock
 import android.util.Log
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
+import com.pp.payspeak.core.speech.voicepack.VoicePackPlayer
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
@@ -29,7 +31,7 @@ private const val SAME_PREVIEW_DEBOUNCE_MS = 3_000L
 private const val CALL_DEFER_POLL_MS = 2_500L
 private const val CALL_DEFER_TTL_MS = 3 * 60_000L
 private const val MAX_DEFERRED_CALL_TASKS = 5
-private const val VOLUME_RESTORE_DELAY_MS = 220L
+private const val VOLUME_RESTORE_DELAY_MS = 1_200L
 private const val STRANDED_VOLUME_MAX_AGE_MS = 10 * 60_000L
 
 data class VolumeBoostPlan(
@@ -68,7 +70,8 @@ object VolumeBoostPolicy {
         maxVolume: Int,
         configuredFraction: Float,
         isHeadsetOrPersonalAudio: Boolean,
-        isStreamMuted: Boolean
+        isStreamMuted: Boolean,
+        dspBoostEnabled: Boolean = true
     ): VolumeBoostPlan {
         val safeMax = maxVolume.coerceAtLeast(1)
         val safeActual = actualVolume.coerceIn(0, safeMax)
@@ -95,7 +98,9 @@ object VolumeBoostPolicy {
             (configuredFraction.coerceIn(0.0f, 1.0f) / actualFraction).coerceIn(0.15f, 1.0f)
         }
         val enhancerGainMb = when {
-            isStreamMuted -> 1_500
+            !dspBoostEnabled -> 0
+            // DSP LoudnessEnhancer cannot unmute an OS-muted stream; avoid wasting playback latency.
+            isStreamMuted -> 0
             safeActual < desiredTarget -> {
                 val deficitFraction = (desiredTarget - safeActual).toFloat() / safeMax.toFloat()
                 (600 + (deficitFraction * 1_100f).roundToInt()).coerceIn(600, 1_500)
@@ -122,6 +127,14 @@ object VolumeBoostPolicy {
         // Only restore if the user did NOT manually press hardware volume buttons during playback!
         return currentVolume == savedAppliedTarget
     }
+
+    /** Safe in-call playback plan: never boosts system volume or attaches DSP loudness gain. */
+    fun computeInCallPlan(configuredFraction: Float): VolumeBoostPlan = VolumeBoostPlan(
+        targetIndex = 0,
+        shouldCallSetStreamVolume = false,
+        playbackGain = configuredFraction.coerceIn(0.15f, 1.0f),
+        enhancerGainMb = 0
+    )
 }
 
 /**
@@ -149,6 +162,7 @@ class SpeechEngine(private val context: Context) {
         val chimeOverride: ChimeSound? = null,
         val isPreview: Boolean = false,
         val traceSource: String = "PREVIEW",
+        val voicePackClips: List<String>? = null,
         val traceExtractMs: Long = 0L,
         val traceDedupMs: Long = 0L,
         val traceDbAsync: Boolean = true,
@@ -157,6 +171,7 @@ class SpeechEngine(private val context: Context) {
         val createdAtMs: Long = System.currentTimeMillis(),
         val onComplete: (() -> Unit)? = null,
         val onResult: ((Boolean) -> Unit)? = null,
+        val onDeferredInCall: (() -> Unit)? = null,
         val extraCompletions: MutableList<Pair<((Boolean) -> Unit)?, (() -> Unit)?>> = mutableListOf()
     )
 
@@ -248,8 +263,13 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var activePackId: String? = null
     @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     @Volatile private var speakInDnd: Boolean = false
+    @Volatile private var speakDuringCalls: Boolean = false
+    @Volatile private var volumeBoostEnabled: Boolean = true
     private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
+    private val voicePackPlayer: VoicePackPlayer by lazy {
+        VoicePackPlayer(context.applicationContext, chimePlayer)
+    }
     private val neuralExecutor = Executors.newSingleThreadExecutor()
     private val recoveryExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var isReleased = false
@@ -346,10 +366,22 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    fun isPackInstalled(packId: String): Boolean =
-        neuralVoiceEngine.isPackInstalled(packId)
+    fun isPackInstalled(packId: String): Boolean {
+        val pack = com.pp.payspeak.core.models.ModelCatalog.findById(packId)
+        if (pack != null && FeatureFlags.usesSarvamVoicePack(pack.languageCode)) {
+            return voicePackPlayer.isPackReady(pack.languageCode ?: "")
+        }
+        return neuralVoiceEngine.isPackInstalled(packId)
+    }
+
+    fun isSarvamVoicePackReady(languageCode: String): Boolean =
+        FeatureFlags.usesSarvamVoicePack(languageCode) && voicePackPlayer.isPackReady(languageCode)
+
+    fun getAvailableSarvamClipIds(languageCode: String): Set<String>? =
+        if (FeatureFlags.usesSarvamVoicePack(languageCode)) voicePackPlayer.getAvailableClipIds(languageCode) else null
 
     fun invalidateVoiceCache() {
+        voicePackPlayer.invalidate()
         neuralVoiceEngine.invalidateLoadedVoice()
     }
 
@@ -368,21 +400,34 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean =
-        neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
+        if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
+            isSarvamVoicePackReady(languageCode)
+        } else {
+            neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
+        }
 
     fun isVoiceLoaded(languageCode: String, preferredPackId: String? = activePackId): Boolean =
-        !isReleased && neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
+        !isReleased && if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
+            isSarvamVoicePackReady(languageCode)
+        } else {
+            neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
+        }
 
     fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
-        if (!isReleased) {
-            neuralVoiceEngine.preloadVoice(
-                languageCode = languageCode,
-                preferredPackId = preferredPackId,
-                speakerKey = activeSpeakerKey,
-                soundStyle = activeSoundStyle,
-                speed = speechRate
-            )
+        if (isReleased) return
+        if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
+            neuralExecutor.execute {
+                runCatching { voicePackPlayer.warmUp(languageCode) }
+            }
+            return
         }
+        neuralVoiceEngine.preloadVoice(
+            languageCode = languageCode,
+            preferredPackId = preferredPackId,
+            speakerKey = activeSpeakerKey,
+            soundStyle = activeSoundStyle,
+            speed = speechRate
+        )
     }
 
     fun prebakeVoiceBankBlocking(
@@ -436,12 +481,14 @@ class SpeechEngine(private val context: Context) {
         interruptPrevious: Boolean = false,
         isPreview: Boolean = false,
         traceSource: String = if (isPreview) "PREVIEW" else "NOTIF",
+        voicePackClips: List<String>? = null,
         traceExtractMs: Long = 0L,
         traceDedupMs: Long = 0L,
         traceDbAsync: Boolean = true,
         traceGraceMs: Long = 0L,
         tracePipelineStartElapsedMs: Long = -1L,
         onResult: ((Boolean) -> Unit)? = null,
+        onDeferredInCall: (() -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
         if (isReleased) {
@@ -488,13 +535,15 @@ class SpeechEngine(private val context: Context) {
             playChime = playChime,
             isPreview = isPreview,
             traceSource = traceSource,
+            voicePackClips = voicePackClips,
             traceExtractMs = traceExtractMs,
             traceDedupMs = traceDedupMs,
             traceDbAsync = traceDbAsync,
             traceGraceMs = traceGraceMs,
             tracePipelineStartElapsedMs = tracePipelineStartElapsedMs,
             onComplete = onComplete,
-            onResult = onResult
+            onResult = onResult,
+            onDeferredInCall = onDeferredInCall
         )
         enqueueAndDispatch(task)
     }
@@ -547,6 +596,7 @@ class SpeechEngine(private val context: Context) {
 
         if (previewToStopId != null) {
             chimePlayer.stop()
+            voicePackPlayer.stopCurrentPlayback()
             neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
             if (BuildConfig.DEBUG) {
                 Log.d("PaySpeak", "[VoicePreempt] prevUttId=$previewToStopId reason=$reason cancelLatencyMs=${System.currentTimeMillis() - t0}")
@@ -559,11 +609,14 @@ class SpeechEngine(private val context: Context) {
     }
 
     private fun enqueueAndDispatch(task: SpeechTask) {
-        // Smart Phone-Call Protection: never speak over a merchant's active phone/WhatsApp call!
-        // Skip greetings/previews during calls; defer real payments until the call finishes (up to 3 min).
-        if (isInActiveCall()) {
+        // Smart Phone-Call Protection: by default never speak over a merchant's active phone/WhatsApp call!
+        // Skip greetings/previews during calls and defer real payments until the call finishes (up to 3 min).
+        // When the user opts into "Speak during calls", proceed without boosting volume or grabbing focus.
+        if (isInActiveCall() && !speakDuringCalls) {
             DebugLogger.logSpeechEvent(task.id, "DEFERRED_IN_CALL", "preview=${task.isPreview}")
             if (task.isPreview) {
+                runCatching { task.onDeferredInCall?.invoke() }
+                    .onFailure { DebugLogger.logError(TAG, "Error in onDeferredInCall callback", it) }
                 notifyTaskFinished(task, false)
                 return
             }
@@ -641,8 +694,16 @@ class SpeechEngine(private val context: Context) {
                         pendingRestoreFuture?.cancel(false)
                         pendingRestoreFuture = null
                         runCatching { wakeLock?.acquire(SPEECH_WATCHDOG_TIMEOUT_MS + 4_000L) }
-                        val focusGranted = requestAudioFocusLocked()
-                        applyConfiguredVolumeLocked(focusGranted)
+                        if (isInActiveCall()) {
+                            DebugLogger.logSpeechEvent(task.id, "SPEAK_IN_CALL", "preview=${task.isPreview}")
+                            applyInCallVolumeLocked()
+                        } else {
+                            val focusGranted = requestAudioFocusLocked()
+                            applyConfiguredVolumeLocked(
+                                focusGranted = focusGranted,
+                                allowDspBoost = !FeatureFlags.usesSarvamVoicePack(task.language)
+                            )
+                        }
                     }
                     val focusVolMs = (SystemClock.elapsedRealtime() - tFocusVolStart).coerceAtLeast(0L)
                     val playbackGain = boostPlan.playbackGain
@@ -653,9 +714,37 @@ class SpeechEngine(private val context: Context) {
 
                     if (task.text.isBlank()) {
                         if (effectiveChime != ChimeSound.NONE) {
-                            chimePlayer.play(effectiveChime, playbackGain, playbackAttrs)
+                            chimePlayer.play(effectiveChime, playbackGain, playbackAttrs, utteranceId = task.id)
                         }
                         speechSucceeded = true
+                    } else if (FeatureFlags.usesSarvamVoicePack(task.language)) {
+                        if (!task.voicePackClips.isNullOrEmpty()) {
+                            speechSucceeded = voicePackPlayer.playClipSequence(
+                                languageCode = task.language,
+                                clipIds = task.voicePackClips,
+                                speed = speechRate,
+                                volume = playbackGain,
+                                audioAttributes = playbackAttrs,
+                                chime = effectiveChime,
+                                utteranceId = task.id,
+                                enhancerGainMb = 0,
+                                traceSource = task.traceSource,
+                                traceExtractMs = task.traceExtractMs,
+                                traceDedupMs = task.traceDedupMs,
+                                traceDbAsync = task.traceDbAsync,
+                                traceGraceMs = task.traceGraceMs,
+                                traceQueueWaitMs = queueWaitMs,
+                                traceFocusVolMs = focusVolMs,
+                                tracePipelineStartElapsedMs = task.tracePipelineStartElapsedMs
+                            )
+                        }
+                        if (!speechSucceeded) {
+                            // Strictly zero fallback to ONNX or System TTS for Sarvam voice-pack languages.
+                            if (effectiveChime != ChimeSound.NONE && task.voicePackClips.isNullOrEmpty()) {
+                                chimePlayer.play(effectiveChime, playbackGain, playbackAttrs, utteranceId = task.id)
+                            }
+                            DebugLogger.logSpeechEvent(task.id, "SARVAM_ONLY_NO_FALLBACK", "lang=${task.language}")
+                        }
                     } else {
                         val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language, task.packId)
                         val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
@@ -720,6 +809,7 @@ class SpeechEngine(private val context: Context) {
                     recoveryExecutor.execute {
                         DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
                         chimePlayer.stop()
+                        voicePackPlayer.stopCurrentPlayback()
                         neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
                         completeTask(expectedUtteranceId, sessionEpoch, false)
                     }
@@ -763,7 +853,7 @@ class SpeechEngine(private val context: Context) {
 
         if (shouldReleaseAudio) {
             synchronized(audioControlLock) {
-                // Epoch fence: delay volume restore + focus release by 220ms on recoveryExecutor
+                // Epoch fence: delay volume restore + focus release by VOLUME_RESTORE_DELAY_MS (1200ms)
                 // so the AudioFlinger/HAL mixer finishes draining the final syllable at boosted volume!
                 if (audioSessionEpoch.get() == sessionEpoch) {
                     pendingRestoreFuture?.cancel(false)
@@ -803,7 +893,23 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    private fun applyConfiguredVolumeLocked(focusGranted: Boolean): VolumeBoostPlan {
+    private fun applyInCallVolumeLocked(): VolumeBoostPlan {
+        val plan = VolumeBoostPolicy.computeInCallPlan(volume)
+        val stream = currentAudioStream()
+        val cur = runCatching { audioManager.getStreamVolume(stream) }.getOrDefault(0)
+        DebugLogger.logVoiceVolume(
+            event = "IN_CALL_SOFT",
+            stream = if (stream == AudioManager.STREAM_ALARM) "ALARM" else "MUSIC",
+            before = cur,
+            target = cur,
+            after = cur,
+            enhancerMb = 0,
+            focus = "SKIP"
+        )
+        return plan
+    }
+
+    private fun applyConfiguredVolumeLocked(focusGranted: Boolean, allowDspBoost: Boolean = true): VolumeBoostPlan {
         val stream = currentAudioStream()
         val streamLabel = if (stream == AudioManager.STREAM_ALARM) "ALARM" else "MUSIC"
         val focusLabel = if (focusGranted) "GRANTED" else "FAILED"
@@ -867,7 +973,8 @@ class SpeechEngine(private val context: Context) {
                 maxVolume = max,
                 configuredFraction = volume,
                 isHeadsetOrPersonalAudio = false,
-                isStreamMuted = muted
+                isStreamMuted = muted,
+                dspBoostEnabled = volumeBoostEnabled && allowDspBoost
             )
             DebugLogger.logVoiceVolume(
                 event = "BOOST",
@@ -885,7 +992,7 @@ class SpeechEngine(private val context: Context) {
                 targetIndex = 0,
                 shouldCallSetStreamVolume = false,
                 playbackGain = 1.0f,
-                enhancerGainMb = 600
+                enhancerGainMb = if (allowDspBoost && volumeBoostEnabled) 300 else 0
             )
         }
     }
@@ -982,6 +1089,7 @@ class SpeechEngine(private val context: Context) {
             activeSessionEpoch = stopEpoch
         }
         chimePlayer.stop()
+        voicePackPlayer.stopCurrentPlayback()
         neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
         synchronized(audioControlLock) {
             pendingRestoreFuture?.cancel(false)
@@ -1000,17 +1108,24 @@ class SpeechEngine(private val context: Context) {
     fun release() {
         isReleased = true
         stop()
+        voicePackPlayer.release()
         neuralVoiceEngine.release()
         runCatching { neuralExecutor.shutdownNow() }
         runCatching { recoveryExecutor.shutdownNow() }
     }
 
-    fun isReady(): Boolean = !isReleased && neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
+    fun isReady(): Boolean = !isReleased && (
+        (FeatureFlags.usesSarvamVoicePack(Language.MARATHI.code) && isSarvamVoicePackReady(Language.MARATHI.code)) ||
+            neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
+        )
     fun setSpeechRate(rate: Float) { speechRate = rate.coerceIn(0.5f, 2.0f) }
     fun setVolume(v: Float) { volume = v.coerceIn(0.0f, 1.0f) }
     fun setChimeSound(chime: ChimeSound) { chimeSound = chime }
+    fun preWarmChime(chime: ChimeSound) { chimePlayer.preWarm(chime) }
     fun setVoiceSpeaker(speakerKey: String?) { activeSpeakerKey = speakerKey?.takeIf { it.isNotBlank() } }
     fun setVoicePackId(packId: String?) { activePackId = packId?.takeIf { it.isNotBlank() } }
     fun setVoiceSoundStyle(style: VoiceSoundStyle) { activeSoundStyle = style }
     fun setSpeakInDndEnabled(enabled: Boolean) { speakInDnd = enabled }
+    fun setSpeakDuringCallsEnabled(enabled: Boolean) { speakDuringCalls = enabled }
+    fun setVolumeBoostEnabled(enabled: Boolean) { volumeBoostEnabled = enabled }
 }

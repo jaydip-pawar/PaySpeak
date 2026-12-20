@@ -126,10 +126,13 @@ object AppIconCacheManager {
         if (packageName.isBlank() || "." !in packageName) return
         val appCtx = context.applicationContext
         val destFile = iconFileFor(appCtx, packageName)
-        if (destFile.isFile && destFile.length() > 0L) return
         if (inFlightCaptures.putIfAbsent(packageName, true) != null) return
 
         ioScope.launch {
+            if (destFile.isFile && destFile.length() > 0L) {
+                inFlightCaptures.remove(packageName)
+                return@launch
+            }
             try {
                 // Never cache monochrome status-bar smallIcon (renders invisible white-on-white in Light Mode)
                 val drawable: Drawable? =

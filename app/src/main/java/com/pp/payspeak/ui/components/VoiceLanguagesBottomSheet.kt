@@ -490,6 +490,8 @@ object VoiceLanguagesBottomSheet {
     private fun localizedPackSubtitle(context: Context, pack: ModelArtifact): String = when {
         pack.id == ModelCatalog.VOICE_EN_ID -> context.getString(R.string.voice_pack_sub_builtin_en)
         pack.id == ModelCatalog.VOICE_EN_INDIAN_ID -> context.getString(R.string.voice_pack_sub_indian_en_mb, pack.approxSizeMb)
+        pack.id == ModelCatalog.VOICE_MR_SARVAM_ID && !pack.preferredVoiceKey.isNullOrBlank() ->
+            "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)}"
         pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_sub_male_mb, pack.approxSizeMb)
         else -> context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)
     }

@@ -2,6 +2,7 @@ package com.pp.payspeak.ui
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -25,19 +26,27 @@ import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.utils.PreferenceManager
+import java.util.Locale
 
 /**
  * First-launch Language Selection Screen (Stitch Screen 1).
  * Lets merchants choose from all 7 Indian languages in native scripts before Onboarding,
- * immediately applying AppCompatDelegate.setApplicationLocales and prefetching their
- * matching voice pack quietly in the background.
+ * live-translating screen copy in-place with ZERO Activity recreate/flash, and applying
+ * `AppCompatDelegate.setApplicationLocales` once cleanly upon navigation.
  */
 class LanguageStartActivity : AppCompatActivity() {
 
+    private companion object {
+        const val KEY_SELECTED_LANG = "selected_language_code"
+    }
+
     private lateinit var prefs: PreferenceManager
     private lateinit var llLanguageGrid: LinearLayout
+    private lateinit var tvLangStartTitle: TextView
+    private lateinit var tvLangStartSubtitle: TextView
     private lateinit var tvLangLivePreview: TextView
     private lateinit var btnLangContinue: MaterialButton
+    private lateinit var btnJoinAsWorkerStart: TextView
 
     private var selectedLanguage: Language = Language.ENGLISH
     private val cardRefs = LinkedHashMap<Language, CardHolder>()
@@ -64,7 +73,10 @@ class LanguageStartActivity : AppCompatActivity() {
         setContentView(R.layout.activity_language_start)
 
         prefs = PreferenceManager(this)
-        selectedLanguage = prefs.getAppLanguage()
+        val restoredCode = savedInstanceState?.getString(KEY_SELECTED_LANG)
+        selectedLanguage = restoredCode?.let { code ->
+            Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+        } ?: prefs.getAppLanguage()
 
         val llContent = findViewById<LinearLayout>(R.id.llLangContent)
         val llBottom = findViewById<LinearLayout>(R.id.llLangBottomBar)
@@ -79,8 +91,11 @@ class LanguageStartActivity : AppCompatActivity() {
         }
 
         llLanguageGrid = findViewById(R.id.llLanguageGrid)
+        tvLangStartTitle = findViewById(R.id.tvLangStartTitle)
+        tvLangStartSubtitle = findViewById(R.id.tvLangStartSubtitle)
         tvLangLivePreview = findViewById(R.id.tvLangLivePreview)
         btnLangContinue = findViewById(R.id.btnLangContinue)
+        btnJoinAsWorkerStart = findViewById(R.id.btnJoinAsWorkerStart)
         btnLangContinue.applySpringPress()
 
         buildLanguageGrid()
@@ -104,45 +119,40 @@ class LanguageStartActivity : AppCompatActivity() {
                 com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
             }
 
-            // Switch App UI Locale cleanly before launching Onboarding (wait briefly if locale just changed
-            // so Android 13+ async LocaleManager commits before the next Activity inflates).
-            val localeAlreadyApplied = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
-                .toLanguageTags().equals(selectedLanguage.code, ignoreCase = true)
-            MotionExtensions.applyAppLocale(selectedLanguage.code)
-
+            // Apply per-app locale once and navigate synchronously (zero postDelayed !isDestroyed race)
             val nextIntent = when {
                 !prefs.isOnboardingCompleted() -> Intent(this, OnboardingActivity::class.java)
                 else -> Intent(this, MainActivity::class.java)
             }
-            val delayMs = if (localeAlreadyApplied) 0L else 160L
-            window.decorView.postDelayed({
-                if (!isFinishing && !isDestroyed) {
-                    startActivity(nextIntent)
-                    finish()
-                }
-            }, delayMs)
+            MotionExtensions.applyAppLocale(selectedLanguage.code)
+            startActivity(nextIntent)
+            finish()
         }
 
-        findViewById<View>(R.id.btnJoinAsWorkerStart).apply {
+        btnJoinAsWorkerStart.apply {
             applySpringPress()
             setOnClickListener {
                 prefs.setAppLanguage(selectedLanguage)
                 prefs.setLanguageSelected(true)
                 prefs.setLanguage(selectedLanguage)
-                val localeAlreadyApplied = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
-                    .toLanguageTags().equals(selectedLanguage.code, ignoreCase = true)
+                val dm = ModelDownloadManager.getInstance(applicationContext)
+                val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
+                if (pack != null && selectedLanguage != Language.ENGLISH && !dm.isInstalled(pack.id)) {
+                    dm.enqueueDownload(pack.id)
+                    com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
+                }
                 MotionExtensions.applyAppLocale(selectedLanguage.code)
-                val delayMs = if (localeAlreadyApplied) 0L else 160L
-                window.decorView.postDelayed({
-                    if (!isFinishing && !isDestroyed) {
-                        startActivity(Intent(this@LanguageStartActivity, ShopTeamActivity::class.java).apply {
-                            putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
-                            putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
-                        })
-                    }
-                }, delayMs)
+                startActivity(Intent(this@LanguageStartActivity, ShopTeamActivity::class.java).apply {
+                    putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
+                    putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
+                })
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_SELECTED_LANG, selectedLanguage.code)
     }
 
     private fun buildLanguageGrid() {
@@ -271,9 +281,8 @@ class LanguageStartActivity : AppCompatActivity() {
             if (selectedLanguage != lang) {
                 selectedLanguage = lang
                 prefs.setAppLanguage(lang)
+                // Translate labels in-place WITHOUT calling setApplicationLocales() — prevents Activity recreate flash!
                 updateSelectionUi()
-                // Apply per-app locale immediately on tap so UI translates live and Continue has zero race
-                MotionExtensions.applyAppLocale(lang.code)
             }
         }
 
@@ -301,6 +310,18 @@ class LanguageStartActivity : AppCompatActivity() {
             )
             holder.badge.setTextColor(if (isSelected) onEmerald else mutedText)
         }
+
+        // Translate visible chrome in-place via ConfigurationContext (zero Activity recreate / zero flash!)
+        val localizedCtx = runCatching {
+            val cfg = Configuration(resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(selectedLanguage.code))
+            }
+            createConfigurationContext(cfg)
+        }.getOrElse { this }
+        tvLangStartTitle.text = localizedCtx.getString(R.string.lang_start_title)
+        tvLangStartSubtitle.text = localizedCtx.getString(R.string.lang_start_subtitle)
+        btnLangContinue.text = localizedCtx.getString(R.string.onboarding_continue)
+        btnJoinAsWorkerStart.text = localizedCtx.getString(R.string.lang_join_as_worker_cta)
 
         // Update live localized preview phrase!
         val mgr = LanguageManager().apply { setLanguage(selectedLanguage) }

@@ -59,8 +59,7 @@ object ModelCatalog {
     const val VOICE_EN_ID = "voice_en_in_v1"
     const val VOICE_EN_INDIAN_ID = "voice_en_indian_v1"
     const val VOICE_HI_ID = "voice_hi_in_v1"
-    const val VOICE_MR_ID = "voice_mr_in_v1"
-    const val VOICE_MR_MALE_ID = "voice_mr_male_v1"
+    const val VOICE_MR_SARVAM_ID = "voice_mr_sarvam_v1"
     const val VOICE_GU_ID = "voice_gu_in_v1"
     const val VOICE_GU_MALE_ID = "voice_gu_male_v1"
     const val VOICE_BN_ID = "voice_bn_in_v1"
@@ -150,41 +149,22 @@ object ModelCatalog {
             )
         ),
         ModelArtifact(
-            id = VOICE_MR_ID,
+            id = VOICE_MR_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "mr",
             displayName = "मराठी (Marathi)",
-            subtitle = "Studio HD voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Marathi VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            subtitle = "ishita_mr_conversational · Offline voice pack (~10 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v2",
             bundledAssetDir = null,
-            downloadFileName = "$VOICE_MR_ID.zip",
-            sha256 = "65bd257273f4c03d28d259e143d04e3ec1d6d09e59c6c06e15ca9d419d14835a",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles
-        ),
-        ModelArtifact(
-            id = VOICE_MR_MALE_ID,
-            kind = ModelKind.VOICE_PACK,
-            languageCode = "mr",
-            displayName = "मराठी · Male Studio HD",
-            subtitle = "Marathi deep male studio voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Marathi Male VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
-            version = "v1",
-            bundledAssetDir = null,
-            downloadFileName = "$VOICE_MR_MALE_ID.zip",
-            sha256 = "3ba1ecef296a1564a29b9bf34016ad38d2ba113414ff8f2f7fda27c7dadcf3bc",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles,
-            isPro = true
+            downloadFileName = "$VOICE_MR_SARVAM_ID.zip",
+            sha256 = "9d7f1cadf658aa9f4fdcdd35314ddd87b04faee2b632bfc3ffacd53b61a14116",
+            approxSizeMb = 10,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
+            sampleRateHz = 24000,
+            preferredVoiceKey = "ishita_mr_conversational",
+            personas = listOf(VoicePersona("ishita_mr_conversational", "ishita_mr_conversational", isPro = false))
         ),
         ModelArtifact(
             id = VOICE_GU_ID,

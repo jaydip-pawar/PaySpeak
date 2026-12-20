@@ -55,11 +55,11 @@ class ModelCatalogTest {
         val resolvedPro = ModelCatalog.resolveVoicePack("en", ModelCatalog.VOICE_EN_INDIAN_ID, isProUser = true)
         assertEquals(ModelCatalog.VOICE_EN_INDIAN_ID, resolvedPro?.id)
 
-        val mrMaleFree = ModelCatalog.resolveVoicePack("mr", ModelCatalog.VOICE_MR_MALE_ID, isProUser = false)
-        assertEquals(ModelCatalog.VOICE_MR_ID, mrMaleFree?.id)
-
-        val mrMalePro = ModelCatalog.resolveVoicePack("mr", ModelCatalog.VOICE_MR_MALE_ID, isProUser = true)
-        assertEquals(ModelCatalog.VOICE_MR_MALE_ID, mrMalePro?.id)
+        val mr = ModelCatalog.voicePackForLanguage("mr")
+        assertNotNull(mr)
+        assertEquals(ModelCatalog.VOICE_MR_SARVAM_ID, mr?.id)
+        assertTrue(mr!!.requiredFiles.contains("voice.psvp"))
+        assertEquals(1, ModelCatalog.voicePacksForLanguage("mr").size)
     }
 
     @Test
@@ -75,7 +75,7 @@ class ModelCatalogTest {
     @Test
     fun `every non-bundled OTA voice pack and model has a valid pinned 64-hex SHA-256`() {
         val otaArtifacts = ModelCatalog.defaultArtifacts.filter { it.bundledAssetDir == null }
-        assertEquals("Expected 12 OTA voice packs + 1 NER model", 13, otaArtifacts.size)
+        assertEquals("Expected 11 OTA voice packs + 1 NER model", 12, otaArtifacts.size)
         for (artifact in otaArtifacts) {
             assertEquals("SHA-256 length must be 64 for ${artifact.id}", 64, artifact.sha256.length)
             assertTrue(

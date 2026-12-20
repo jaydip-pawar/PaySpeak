@@ -9,12 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
@@ -164,6 +162,7 @@ class HomeFragment : Fragment() {
     private var ctaHighlightAnimator: ObjectAnimator? = null
     private var lastRenderedPassStatus: PassStatus? = null
     private var pendingOemAck = false
+    private val keyPendingOemAck = "pending_oem_ack"
     private var isAdRequestInFlight = false
     private var isRecordingReward = false
     private var pendingAdCancel: (() -> Unit)? = null
@@ -285,8 +284,14 @@ class HomeFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         inflater.inflate(R.layout.fragment_home, container, false)
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(keyPendingOemAck, pendingOemAck)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        pendingOemAck = savedInstanceState?.getBoolean(keyPendingOemAck, false) ?: false
         val ctx = requireContext()
         prefs = PreferenceManager(ctx)
         passManager = PassTimeManager.getInstance(ctx)
@@ -539,7 +544,10 @@ class HomeFragment : Fragment() {
                     type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
                 )
             } else {
-                runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                PermissionGuideBottomSheet.openSettingsFor(
+                    ctx,
+                    PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
+                )
             }
         }
 
@@ -557,11 +565,10 @@ class HomeFragment : Fragment() {
                     smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
                 }
             } else {
-                runCatching {
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:${act.packageName}")
-                    })
-                }
+                PermissionGuideBottomSheet.openSettingsFor(
+                    act,
+                    PermissionGuideBottomSheet.BlockedPermissionType.SMS_BACKUP
+                )
             }
         }
 
@@ -573,21 +580,7 @@ class HomeFragment : Fragment() {
                     context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY,
                     onOpenSettings = {
-                        val launchedDirect = if (!BuildConfig.IS_PLAY_STORE_FLAVOR) {
-                            runCatching {
-                                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                    data = Uri.parse("package:${ctx.packageName}")
-                                })
-                            }.isSuccess
-                        } else {
-                            false
-                        }
-                        if (!launchedDirect) {
-                            PermissionGuideBottomSheet.openSettingsFor(
-                                ctx,
-                                PermissionGuideBottomSheet.BlockedPermissionType.BATTERY_RELIABILITY
-                            )
-                        }
+                        OemAutoStartHelper.launchBatteryUnrestrictedSettings(ctx)
                     }
                 )
             } else if (OemAutoStartHelper.isRequired(ctx) && !OemAutoStartHelper.isGranted(ctx)) {
@@ -595,7 +588,7 @@ class HomeFragment : Fragment() {
                     context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.AUTOSTART_RELIABILITY,
                     onOpenSettings = {
-                        if (OemAutoStartHelper.launchAutoStartSafely(ctx)) {
+                        if (OemAutoStartHelper.launchAutoStartSafely(ctx) == com.pp.payspeak.utils.OemLaunchResult.OPENED_OEM) {
                             pendingOemAck = true
                         }
                     }

@@ -1,0 +1,2070 @@
+clip_id,role,text,intonation,tier,chars
+F1c,final_cont,एक रुपये,continuing,1,8
+F2c,final_cont,दोन रुपये,continuing,1,9
+F3c,final_cont,तीन रुपये,continuing,1,9
+F4c,final_cont,चार रुपये,continuing,1,9
+F5c,final_cont,पाच रुपये,continuing,1,9
+F6c,final_cont,सहा रुपये,continuing,1,9
+F7c,final_cont,सात रुपये,continuing,1,9
+F8c,final_cont,आठ रुपये,continuing,1,8
+F9c,final_cont,नऊ रुपये,continuing,1,8
+F10c,final_cont,दहा रुपये,continuing,1,9
+F11c,final_cont,अकरा रुपये,continuing,1,10
+F12c,final_cont,बारा रुपये,continuing,1,10
+F13c,final_cont,तेरा रुपये,continuing,1,10
+F14c,final_cont,चौदा रुपये,continuing,1,10
+F15c,final_cont,पंधरा रुपये,continuing,1,11
+F16c,final_cont,सोळा रुपये,continuing,1,10
+F17c,final_cont,सतरा रुपये,continuing,1,10
+F18c,final_cont,अठरा रुपये,continuing,1,10
+F19c,final_cont,एकोणवीस रुपये,continuing,1,13
+F20c,final_cont,वीस रुपये,continuing,1,9
+F21c,final_cont,एकवीस रुपये,continuing,1,11
+F22c,final_cont,बावीस रुपये,continuing,1,11
+F23c,final_cont,तेवीस रुपये,continuing,1,11
+F24c,final_cont,चोवीस रुपये,continuing,1,11
+F25c,final_cont,पंचवीस रुपये,continuing,1,12
+F26c,final_cont,सव्वीस रुपये,continuing,1,12
+F27c,final_cont,सत्तावीस रुपये,continuing,1,14
+F28c,final_cont,अठ्ठावीस रुपये,continuing,1,14
+F29c,final_cont,एकोणतीस रुपये,continuing,1,13
+F30c,final_cont,तीस रुपये,continuing,1,9
+F31c,final_cont,एकतीस रुपये,continuing,1,11
+F32c,final_cont,बत्तीस रुपये,continuing,1,12
+F33c,final_cont,तेहतीस रुपये,continuing,1,12
+F34c,final_cont,चौतीस रुपये,continuing,1,11
+F35c,final_cont,पस्तीस रुपये,continuing,1,12
+F36c,final_cont,छत्तीस रुपये,continuing,1,12
+F37c,final_cont,सदतीस रुपये,continuing,1,11
+F38c,final_cont,अडतीस रुपये,continuing,1,11
+F39c,final_cont,एकोणचाळीस रुपये,continuing,1,15
+F40c,final_cont,चाळीस रुपये,continuing,1,11
+F41c,final_cont,एक्केचाळीस रुपये,continuing,1,16
+F42c,final_cont,बेचाळीस रुपये,continuing,1,13
+F43c,final_cont,त्रेचाळीस रुपये,continuing,1,15
+F44c,final_cont,चव्वेचाळीस रुपये,continuing,1,16
+F45c,final_cont,पंचेचाळीस रुपये,continuing,1,15
+F46c,final_cont,सेहेचाळीस रुपये,continuing,1,15
+F47c,final_cont,सत्तेचाळीस रुपये,continuing,1,16
+F48c,final_cont,अठ्ठेचाळीस रुपये,continuing,1,16
+F49c,final_cont,एकोणपन्नास रुपये,continuing,1,16
+F50c,final_cont,पन्नास रुपये,continuing,1,12
+F51c,final_cont,एक्कावन्न रुपये,continuing,1,15
+F52c,final_cont,बावन्न रुपये,continuing,1,12
+F53c,final_cont,त्रेपन्न रुपये,continuing,1,14
+F54c,final_cont,चोपन्न रुपये,continuing,1,12
+F55c,final_cont,पंचावन्न रुपये,continuing,1,14
+F56c,final_cont,छप्पन्न रुपये,continuing,1,13
+F57c,final_cont,सत्तावन्न रुपये,continuing,1,15
+F58c,final_cont,अठ्ठावन्न रुपये,continuing,1,15
+F59c,final_cont,एकोणसाठ रुपये,continuing,1,13
+F60c,final_cont,साठ रुपये,continuing,1,9
+F61c,final_cont,एकसष्ट रुपये,continuing,1,12
+F62c,final_cont,बासष्ट रुपये,continuing,1,12
+F63c,final_cont,त्रेसष्ट रुपये,continuing,1,14
+F64c,final_cont,चौसष्ट रुपये,continuing,1,12
+F65c,final_cont,पासष्ट रुपये,continuing,1,12
+F66c,final_cont,सहासष्ट रुपये,continuing,1,13
+F67c,final_cont,सदुसष्ट रुपये,continuing,1,13
+F68c,final_cont,अडुसष्ट रुपये,continuing,1,13
+F69c,final_cont,एकोणसत्तर रुपये,continuing,1,15
+F70c,final_cont,सत्तर रुपये,continuing,1,11
+F71c,final_cont,एक्काहत्तर रुपये,continuing,1,16
+F72c,final_cont,बाहत्तर रुपये,continuing,1,13
+F73c,final_cont,त्र्याहत्तर रुपये,continuing,1,17
+F74c,final_cont,चौऱ्याहत्तर रुपये,continuing,1,17
+F75c,final_cont,पंच्याहत्तर रुपये,continuing,1,17
+F76c,final_cont,शहात्तर रुपये,continuing,1,13
+F77c,final_cont,सत्याहत्तर रुपये,continuing,1,16
+F78c,final_cont,अठ्ठ्याहत्तर रुपये,continuing,1,18
+F79c,final_cont,एकोणऐंशी रुपये,continuing,1,14
+F80c,final_cont,ऐंशी रुपये,continuing,1,10
+F81c,final_cont,एक्क्याऐंशी रुपये,continuing,1,17
+F82c,final_cont,ब्याऐंशी रुपये,continuing,1,14
+F83c,final_cont,त्र्याऐंशी रुपये,continuing,1,16
+F84c,final_cont,चौऱ्याऐंशी रुपये,continuing,1,16
+F85c,final_cont,पंच्याऐंशी रुपये,continuing,1,16
+F86c,final_cont,शहाऐंशी रुपये,continuing,1,13
+F87c,final_cont,सत्त्याऐंशी रुपये,continuing,1,17
+F88c,final_cont,अठ्ठ्याऐंशी रुपये,continuing,1,17
+F89c,final_cont,एकोणनव्वद रुपये,continuing,1,15
+F90c,final_cont,नव्वद रुपये,continuing,1,11
+F91c,final_cont,एक्क्याण्णव रुपये,continuing,1,17
+F92c,final_cont,ब्याण्णव रुपये,continuing,1,14
+F93c,final_cont,त्र्याण्णव रुपये,continuing,1,16
+F94c,final_cont,चौऱ्याण्णव रुपये,continuing,1,16
+F95c,final_cont,पंच्याण्णव रुपये,continuing,1,16
+F96c,final_cont,शहाण्णव रुपये,continuing,1,13
+F97c,final_cont,सत्त्याण्णव रुपये,continuing,1,17
+F98c,final_cont,अठ्ठ्याण्णव रुपये,continuing,1,17
+F99c,final_cont,नव्व्याण्णव रुपये,continuing,1,17
+F100c,final_cont,शंभर रुपये,continuing,1,10
+F101c,final_cont,एकशे एक रुपये,continuing,1,13
+F102c,final_cont,एकशे दोन रुपये,continuing,1,14
+F103c,final_cont,एकशे तीन रुपये,continuing,1,14
+F104c,final_cont,एकशे चार रुपये,continuing,1,14
+F105c,final_cont,एकशे पाच रुपये,continuing,1,14
+F106c,final_cont,एकशे सहा रुपये,continuing,1,14
+F107c,final_cont,एकशे सात रुपये,continuing,1,14
+F108c,final_cont,एकशे आठ रुपये,continuing,1,13
+F109c,final_cont,एकशे नऊ रुपये,continuing,1,13
+F110c,final_cont,एकशे दहा रुपये,continuing,1,14
+F111c,final_cont,एकशे अकरा रुपये,continuing,1,15
+F112c,final_cont,एकशे बारा रुपये,continuing,1,15
+F113c,final_cont,एकशे तेरा रुपये,continuing,1,15
+F114c,final_cont,एकशे चौदा रुपये,continuing,1,15
+F115c,final_cont,एकशे पंधरा रुपये,continuing,1,16
+F116c,final_cont,एकशे सोळा रुपये,continuing,1,15
+F117c,final_cont,एकशे सतरा रुपये,continuing,1,15
+F118c,final_cont,एकशे अठरा रुपये,continuing,1,15
+F119c,final_cont,एकशे एकोणवीस रुपये,continuing,1,18
+F120c,final_cont,एकशे वीस रुपये,continuing,1,14
+F121c,final_cont,एकशे एकवीस रुपये,continuing,1,16
+F122c,final_cont,एकशे बावीस रुपये,continuing,1,16
+F123c,final_cont,एकशे तेवीस रुपये,continuing,1,16
+F124c,final_cont,एकशे चोवीस रुपये,continuing,1,16
+F125c,final_cont,एकशे पंचवीस रुपये,continuing,1,17
+F126c,final_cont,एकशे सव्वीस रुपये,continuing,1,17
+F127c,final_cont,एकशे सत्तावीस रुपये,continuing,1,19
+F128c,final_cont,एकशे अठ्ठावीस रुपये,continuing,1,19
+F129c,final_cont,एकशे एकोणतीस रुपये,continuing,1,18
+F130c,final_cont,एकशे तीस रुपये,continuing,1,14
+F131c,final_cont,एकशे एकतीस रुपये,continuing,1,16
+F132c,final_cont,एकशे बत्तीस रुपये,continuing,1,17
+F133c,final_cont,एकशे तेहतीस रुपये,continuing,1,17
+F134c,final_cont,एकशे चौतीस रुपये,continuing,1,16
+F135c,final_cont,एकशे पस्तीस रुपये,continuing,1,17
+F136c,final_cont,एकशे छत्तीस रुपये,continuing,1,17
+F137c,final_cont,एकशे सदतीस रुपये,continuing,1,16
+F138c,final_cont,एकशे अडतीस रुपये,continuing,1,16
+F139c,final_cont,एकशे एकोणचाळीस रुपये,continuing,1,20
+F140c,final_cont,एकशे चाळीस रुपये,continuing,1,16
+F141c,final_cont,एकशे एक्केचाळीस रुपये,continuing,1,21
+F142c,final_cont,एकशे बेचाळीस रुपये,continuing,1,18
+F143c,final_cont,एकशे त्रेचाळीस रुपये,continuing,1,20
+F144c,final_cont,एकशे चव्वेचाळीस रुपये,continuing,1,21
+F145c,final_cont,एकशे पंचेचाळीस रुपये,continuing,1,20
+F146c,final_cont,एकशे सेहेचाळीस रुपये,continuing,1,20
+F147c,final_cont,एकशे सत्तेचाळीस रुपये,continuing,1,21
+F148c,final_cont,एकशे अठ्ठेचाळीस रुपये,continuing,1,21
+F149c,final_cont,एकशे एकोणपन्नास रुपये,continuing,1,21
+F150c,final_cont,एकशे पन्नास रुपये,continuing,1,17
+F151c,final_cont,एकशे एक्कावन्न रुपये,continuing,1,20
+F152c,final_cont,एकशे बावन्न रुपये,continuing,1,17
+F153c,final_cont,एकशे त्रेपन्न रुपये,continuing,1,19
+F154c,final_cont,एकशे चोपन्न रुपये,continuing,1,17
+F155c,final_cont,एकशे पंचावन्न रुपये,continuing,1,19
+F156c,final_cont,एकशे छप्पन्न रुपये,continuing,1,18
+F157c,final_cont,एकशे सत्तावन्न रुपये,continuing,1,20
+F158c,final_cont,एकशे अठ्ठावन्न रुपये,continuing,1,20
+F159c,final_cont,एकशे एकोणसाठ रुपये,continuing,1,18
+F160c,final_cont,एकशे साठ रुपये,continuing,1,14
+F161c,final_cont,एकशे एकसष्ट रुपये,continuing,1,17
+F162c,final_cont,एकशे बासष्ट रुपये,continuing,1,17
+F163c,final_cont,एकशे त्रेसष्ट रुपये,continuing,1,19
+F164c,final_cont,एकशे चौसष्ट रुपये,continuing,1,17
+F165c,final_cont,एकशे पासष्ट रुपये,continuing,1,17
+F166c,final_cont,एकशे सहासष्ट रुपये,continuing,1,18
+F167c,final_cont,एकशे सदुसष्ट रुपये,continuing,1,18
+F168c,final_cont,एकशे अडुसष्ट रुपये,continuing,1,18
+F169c,final_cont,एकशे एकोणसत्तर रुपये,continuing,1,20
+F170c,final_cont,एकशे सत्तर रुपये,continuing,1,16
+F171c,final_cont,एकशे एक्काहत्तर रुपये,continuing,1,21
+F172c,final_cont,एकशे बाहत्तर रुपये,continuing,1,18
+F173c,final_cont,एकशे त्र्याहत्तर रुपये,continuing,1,22
+F174c,final_cont,एकशे चौऱ्याहत्तर रुपये,continuing,1,22
+F175c,final_cont,एकशे पंच्याहत्तर रुपये,continuing,1,22
+F176c,final_cont,एकशे शहात्तर रुपये,continuing,1,18
+F177c,final_cont,एकशे सत्याहत्तर रुपये,continuing,1,21
+F178c,final_cont,एकशे अठ्ठ्याहत्तर रुपये,continuing,1,23
+F179c,final_cont,एकशे एकोणऐंशी रुपये,continuing,1,19
+F180c,final_cont,एकशे ऐंशी रुपये,continuing,1,15
+F181c,final_cont,एकशे एक्क्याऐंशी रुपये,continuing,1,22
+F182c,final_cont,एकशे ब्याऐंशी रुपये,continuing,1,19
+F183c,final_cont,एकशे त्र्याऐंशी रुपये,continuing,1,21
+F184c,final_cont,एकशे चौऱ्याऐंशी रुपये,continuing,1,21
+F185c,final_cont,एकशे पंच्याऐंशी रुपये,continuing,1,21
+F186c,final_cont,एकशे शहाऐंशी रुपये,continuing,1,18
+F187c,final_cont,एकशे सत्त्याऐंशी रुपये,continuing,1,22
+F188c,final_cont,एकशे अठ्ठ्याऐंशी रुपये,continuing,1,22
+F189c,final_cont,एकशे एकोणनव्वद रुपये,continuing,1,20
+F190c,final_cont,एकशे नव्वद रुपये,continuing,1,16
+F191c,final_cont,एकशे एक्क्याण्णव रुपये,continuing,1,22
+F192c,final_cont,एकशे ब्याण्णव रुपये,continuing,1,19
+F193c,final_cont,एकशे त्र्याण्णव रुपये,continuing,1,21
+F194c,final_cont,एकशे चौऱ्याण्णव रुपये,continuing,1,21
+F195c,final_cont,एकशे पंच्याण्णव रुपये,continuing,1,21
+F196c,final_cont,एकशे शहाण्णव रुपये,continuing,1,18
+F197c,final_cont,एकशे सत्त्याण्णव रुपये,continuing,1,22
+F198c,final_cont,एकशे अठ्ठ्याण्णव रुपये,continuing,1,22
+F199c,final_cont,एकशे नव्व्याण्णव रुपये,continuing,1,22
+F200c,final_cont,दोनशे रुपये,continuing,1,11
+F201c,final_cont,दोनशे एक रुपये,continuing,1,14
+F202c,final_cont,दोनशे दोन रुपये,continuing,1,15
+F203c,final_cont,दोनशे तीन रुपये,continuing,1,15
+F204c,final_cont,दोनशे चार रुपये,continuing,1,15
+F205c,final_cont,दोनशे पाच रुपये,continuing,1,15
+F206c,final_cont,दोनशे सहा रुपये,continuing,1,15
+F207c,final_cont,दोनशे सात रुपये,continuing,1,15
+F208c,final_cont,दोनशे आठ रुपये,continuing,1,14
+F209c,final_cont,दोनशे नऊ रुपये,continuing,1,14
+F210c,final_cont,दोनशे दहा रुपये,continuing,1,15
+F211c,final_cont,दोनशे अकरा रुपये,continuing,1,16
+F212c,final_cont,दोनशे बारा रुपये,continuing,1,16
+F213c,final_cont,दोनशे तेरा रुपये,continuing,1,16
+F214c,final_cont,दोनशे चौदा रुपये,continuing,1,16
+F215c,final_cont,दोनशे पंधरा रुपये,continuing,1,17
+F216c,final_cont,दोनशे सोळा रुपये,continuing,1,16
+F217c,final_cont,दोनशे सतरा रुपये,continuing,1,16
+F218c,final_cont,दोनशे अठरा रुपये,continuing,1,16
+F219c,final_cont,दोनशे एकोणवीस रुपये,continuing,1,19
+F220c,final_cont,दोनशे वीस रुपये,continuing,1,15
+F221c,final_cont,दोनशे एकवीस रुपये,continuing,1,17
+F222c,final_cont,दोनशे बावीस रुपये,continuing,1,17
+F223c,final_cont,दोनशे तेवीस रुपये,continuing,1,17
+F224c,final_cont,दोनशे चोवीस रुपये,continuing,1,17
+F225c,final_cont,दोनशे पंचवीस रुपये,continuing,1,18
+F226c,final_cont,दोनशे सव्वीस रुपये,continuing,1,18
+F227c,final_cont,दोनशे सत्तावीस रुपये,continuing,1,20
+F228c,final_cont,दोनशे अठ्ठावीस रुपये,continuing,1,20
+F229c,final_cont,दोनशे एकोणतीस रुपये,continuing,1,19
+F230c,final_cont,दोनशे तीस रुपये,continuing,1,15
+F231c,final_cont,दोनशे एकतीस रुपये,continuing,1,17
+F232c,final_cont,दोनशे बत्तीस रुपये,continuing,1,18
+F233c,final_cont,दोनशे तेहतीस रुपये,continuing,1,18
+F234c,final_cont,दोनशे चौतीस रुपये,continuing,1,17
+F235c,final_cont,दोनशे पस्तीस रुपये,continuing,1,18
+F236c,final_cont,दोनशे छत्तीस रुपये,continuing,1,18
+F237c,final_cont,दोनशे सदतीस रुपये,continuing,1,17
+F238c,final_cont,दोनशे अडतीस रुपये,continuing,1,17
+F239c,final_cont,दोनशे एकोणचाळीस रुपये,continuing,1,21
+F240c,final_cont,दोनशे चाळीस रुपये,continuing,1,17
+F241c,final_cont,दोनशे एक्केचाळीस रुपये,continuing,1,22
+F242c,final_cont,दोनशे बेचाळीस रुपये,continuing,1,19
+F243c,final_cont,दोनशे त्रेचाळीस रुपये,continuing,1,21
+F244c,final_cont,दोनशे चव्वेचाळीस रुपये,continuing,1,22
+F245c,final_cont,दोनशे पंचेचाळीस रुपये,continuing,1,21
+F246c,final_cont,दोनशे सेहेचाळीस रुपये,continuing,1,21
+F247c,final_cont,दोनशे सत्तेचाळीस रुपये,continuing,1,22
+F248c,final_cont,दोनशे अठ्ठेचाळीस रुपये,continuing,1,22
+F249c,final_cont,दोनशे एकोणपन्नास रुपये,continuing,1,22
+F250c,final_cont,दोनशे पन्नास रुपये,continuing,1,18
+F251c,final_cont,दोनशे एक्कावन्न रुपये,continuing,1,21
+F252c,final_cont,दोनशे बावन्न रुपये,continuing,1,18
+F253c,final_cont,दोनशे त्रेपन्न रुपये,continuing,1,20
+F254c,final_cont,दोनशे चोपन्न रुपये,continuing,1,18
+F255c,final_cont,दोनशे पंचावन्न रुपये,continuing,1,20
+F256c,final_cont,दोनशे छप्पन्न रुपये,continuing,1,19
+F257c,final_cont,दोनशे सत्तावन्न रुपये,continuing,1,21
+F258c,final_cont,दोनशे अठ्ठावन्न रुपये,continuing,1,21
+F259c,final_cont,दोनशे एकोणसाठ रुपये,continuing,1,19
+F260c,final_cont,दोनशे साठ रुपये,continuing,1,15
+F261c,final_cont,दोनशे एकसष्ट रुपये,continuing,1,18
+F262c,final_cont,दोनशे बासष्ट रुपये,continuing,1,18
+F263c,final_cont,दोनशे त्रेसष्ट रुपये,continuing,1,20
+F264c,final_cont,दोनशे चौसष्ट रुपये,continuing,1,18
+F265c,final_cont,दोनशे पासष्ट रुपये,continuing,1,18
+F266c,final_cont,दोनशे सहासष्ट रुपये,continuing,1,19
+F267c,final_cont,दोनशे सदुसष्ट रुपये,continuing,1,19
+F268c,final_cont,दोनशे अडुसष्ट रुपये,continuing,1,19
+F269c,final_cont,दोनशे एकोणसत्तर रुपये,continuing,1,21
+F270c,final_cont,दोनशे सत्तर रुपये,continuing,1,17
+F271c,final_cont,दोनशे एक्काहत्तर रुपये,continuing,1,22
+F272c,final_cont,दोनशे बाहत्तर रुपये,continuing,1,19
+F273c,final_cont,दोनशे त्र्याहत्तर रुपये,continuing,1,23
+F274c,final_cont,दोनशे चौऱ्याहत्तर रुपये,continuing,1,23
+F275c,final_cont,दोनशे पंच्याहत्तर रुपये,continuing,1,23
+F276c,final_cont,दोनशे शहात्तर रुपये,continuing,1,19
+F277c,final_cont,दोनशे सत्याहत्तर रुपये,continuing,1,22
+F278c,final_cont,दोनशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F279c,final_cont,दोनशे एकोणऐंशी रुपये,continuing,1,20
+F280c,final_cont,दोनशे ऐंशी रुपये,continuing,1,16
+F281c,final_cont,दोनशे एक्क्याऐंशी रुपये,continuing,1,23
+F282c,final_cont,दोनशे ब्याऐंशी रुपये,continuing,1,20
+F283c,final_cont,दोनशे त्र्याऐंशी रुपये,continuing,1,22
+F284c,final_cont,दोनशे चौऱ्याऐंशी रुपये,continuing,1,22
+F285c,final_cont,दोनशे पंच्याऐंशी रुपये,continuing,1,22
+F286c,final_cont,दोनशे शहाऐंशी रुपये,continuing,1,19
+F287c,final_cont,दोनशे सत्त्याऐंशी रुपये,continuing,1,23
+F288c,final_cont,दोनशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F289c,final_cont,दोनशे एकोणनव्वद रुपये,continuing,1,21
+F290c,final_cont,दोनशे नव्वद रुपये,continuing,1,17
+F291c,final_cont,दोनशे एक्क्याण्णव रुपये,continuing,1,23
+F292c,final_cont,दोनशे ब्याण्णव रुपये,continuing,1,20
+F293c,final_cont,दोनशे त्र्याण्णव रुपये,continuing,1,22
+F294c,final_cont,दोनशे चौऱ्याण्णव रुपये,continuing,1,22
+F295c,final_cont,दोनशे पंच्याण्णव रुपये,continuing,1,22
+F296c,final_cont,दोनशे शहाण्णव रुपये,continuing,1,19
+F297c,final_cont,दोनशे सत्त्याण्णव रुपये,continuing,1,23
+F298c,final_cont,दोनशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F299c,final_cont,दोनशे नव्व्याण्णव रुपये,continuing,1,23
+F300c,final_cont,तीनशे रुपये,continuing,1,11
+F301c,final_cont,तीनशे एक रुपये,continuing,1,14
+F302c,final_cont,तीनशे दोन रुपये,continuing,1,15
+F303c,final_cont,तीनशे तीन रुपये,continuing,1,15
+F304c,final_cont,तीनशे चार रुपये,continuing,1,15
+F305c,final_cont,तीनशे पाच रुपये,continuing,1,15
+F306c,final_cont,तीनशे सहा रुपये,continuing,1,15
+F307c,final_cont,तीनशे सात रुपये,continuing,1,15
+F308c,final_cont,तीनशे आठ रुपये,continuing,1,14
+F309c,final_cont,तीनशे नऊ रुपये,continuing,1,14
+F310c,final_cont,तीनशे दहा रुपये,continuing,1,15
+F311c,final_cont,तीनशे अकरा रुपये,continuing,1,16
+F312c,final_cont,तीनशे बारा रुपये,continuing,1,16
+F313c,final_cont,तीनशे तेरा रुपये,continuing,1,16
+F314c,final_cont,तीनशे चौदा रुपये,continuing,1,16
+F315c,final_cont,तीनशे पंधरा रुपये,continuing,1,17
+F316c,final_cont,तीनशे सोळा रुपये,continuing,1,16
+F317c,final_cont,तीनशे सतरा रुपये,continuing,1,16
+F318c,final_cont,तीनशे अठरा रुपये,continuing,1,16
+F319c,final_cont,तीनशे एकोणवीस रुपये,continuing,1,19
+F320c,final_cont,तीनशे वीस रुपये,continuing,1,15
+F321c,final_cont,तीनशे एकवीस रुपये,continuing,1,17
+F322c,final_cont,तीनशे बावीस रुपये,continuing,1,17
+F323c,final_cont,तीनशे तेवीस रुपये,continuing,1,17
+F324c,final_cont,तीनशे चोवीस रुपये,continuing,1,17
+F325c,final_cont,तीनशे पंचवीस रुपये,continuing,1,18
+F326c,final_cont,तीनशे सव्वीस रुपये,continuing,1,18
+F327c,final_cont,तीनशे सत्तावीस रुपये,continuing,1,20
+F328c,final_cont,तीनशे अठ्ठावीस रुपये,continuing,1,20
+F329c,final_cont,तीनशे एकोणतीस रुपये,continuing,1,19
+F330c,final_cont,तीनशे तीस रुपये,continuing,1,15
+F331c,final_cont,तीनशे एकतीस रुपये,continuing,1,17
+F332c,final_cont,तीनशे बत्तीस रुपये,continuing,1,18
+F333c,final_cont,तीनशे तेहतीस रुपये,continuing,1,18
+F334c,final_cont,तीनशे चौतीस रुपये,continuing,1,17
+F335c,final_cont,तीनशे पस्तीस रुपये,continuing,1,18
+F336c,final_cont,तीनशे छत्तीस रुपये,continuing,1,18
+F337c,final_cont,तीनशे सदतीस रुपये,continuing,1,17
+F338c,final_cont,तीनशे अडतीस रुपये,continuing,1,17
+F339c,final_cont,तीनशे एकोणचाळीस रुपये,continuing,1,21
+F340c,final_cont,तीनशे चाळीस रुपये,continuing,1,17
+F341c,final_cont,तीनशे एक्केचाळीस रुपये,continuing,1,22
+F342c,final_cont,तीनशे बेचाळीस रुपये,continuing,1,19
+F343c,final_cont,तीनशे त्रेचाळीस रुपये,continuing,1,21
+F344c,final_cont,तीनशे चव्वेचाळीस रुपये,continuing,1,22
+F345c,final_cont,तीनशे पंचेचाळीस रुपये,continuing,1,21
+F346c,final_cont,तीनशे सेहेचाळीस रुपये,continuing,1,21
+F347c,final_cont,तीनशे सत्तेचाळीस रुपये,continuing,1,22
+F348c,final_cont,तीनशे अठ्ठेचाळीस रुपये,continuing,1,22
+F349c,final_cont,तीनशे एकोणपन्नास रुपये,continuing,1,22
+F350c,final_cont,तीनशे पन्नास रुपये,continuing,1,18
+F351c,final_cont,तीनशे एक्कावन्न रुपये,continuing,1,21
+F352c,final_cont,तीनशे बावन्न रुपये,continuing,1,18
+F353c,final_cont,तीनशे त्रेपन्न रुपये,continuing,1,20
+F354c,final_cont,तीनशे चोपन्न रुपये,continuing,1,18
+F355c,final_cont,तीनशे पंचावन्न रुपये,continuing,1,20
+F356c,final_cont,तीनशे छप्पन्न रुपये,continuing,1,19
+F357c,final_cont,तीनशे सत्तावन्न रुपये,continuing,1,21
+F358c,final_cont,तीनशे अठ्ठावन्न रुपये,continuing,1,21
+F359c,final_cont,तीनशे एकोणसाठ रुपये,continuing,1,19
+F360c,final_cont,तीनशे साठ रुपये,continuing,1,15
+F361c,final_cont,तीनशे एकसष्ट रुपये,continuing,1,18
+F362c,final_cont,तीनशे बासष्ट रुपये,continuing,1,18
+F363c,final_cont,तीनशे त्रेसष्ट रुपये,continuing,1,20
+F364c,final_cont,तीनशे चौसष्ट रुपये,continuing,1,18
+F365c,final_cont,तीनशे पासष्ट रुपये,continuing,1,18
+F366c,final_cont,तीनशे सहासष्ट रुपये,continuing,1,19
+F367c,final_cont,तीनशे सदुसष्ट रुपये,continuing,1,19
+F368c,final_cont,तीनशे अडुसष्ट रुपये,continuing,1,19
+F369c,final_cont,तीनशे एकोणसत्तर रुपये,continuing,1,21
+F370c,final_cont,तीनशे सत्तर रुपये,continuing,1,17
+F371c,final_cont,तीनशे एक्काहत्तर रुपये,continuing,1,22
+F372c,final_cont,तीनशे बाहत्तर रुपये,continuing,1,19
+F373c,final_cont,तीनशे त्र्याहत्तर रुपये,continuing,1,23
+F374c,final_cont,तीनशे चौऱ्याहत्तर रुपये,continuing,1,23
+F375c,final_cont,तीनशे पंच्याहत्तर रुपये,continuing,1,23
+F376c,final_cont,तीनशे शहात्तर रुपये,continuing,1,19
+F377c,final_cont,तीनशे सत्याहत्तर रुपये,continuing,1,22
+F378c,final_cont,तीनशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F379c,final_cont,तीनशे एकोणऐंशी रुपये,continuing,1,20
+F380c,final_cont,तीनशे ऐंशी रुपये,continuing,1,16
+F381c,final_cont,तीनशे एक्क्याऐंशी रुपये,continuing,1,23
+F382c,final_cont,तीनशे ब्याऐंशी रुपये,continuing,1,20
+F383c,final_cont,तीनशे त्र्याऐंशी रुपये,continuing,1,22
+F384c,final_cont,तीनशे चौऱ्याऐंशी रुपये,continuing,1,22
+F385c,final_cont,तीनशे पंच्याऐंशी रुपये,continuing,1,22
+F386c,final_cont,तीनशे शहाऐंशी रुपये,continuing,1,19
+F387c,final_cont,तीनशे सत्त्याऐंशी रुपये,continuing,1,23
+F388c,final_cont,तीनशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F389c,final_cont,तीनशे एकोणनव्वद रुपये,continuing,1,21
+F390c,final_cont,तीनशे नव्वद रुपये,continuing,1,17
+F391c,final_cont,तीनशे एक्क्याण्णव रुपये,continuing,1,23
+F392c,final_cont,तीनशे ब्याण्णव रुपये,continuing,1,20
+F393c,final_cont,तीनशे त्र्याण्णव रुपये,continuing,1,22
+F394c,final_cont,तीनशे चौऱ्याण्णव रुपये,continuing,1,22
+F395c,final_cont,तीनशे पंच्याण्णव रुपये,continuing,1,22
+F396c,final_cont,तीनशे शहाण्णव रुपये,continuing,1,19
+F397c,final_cont,तीनशे सत्त्याण्णव रुपये,continuing,1,23
+F398c,final_cont,तीनशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F399c,final_cont,तीनशे नव्व्याण्णव रुपये,continuing,1,23
+F400c,final_cont,चारशे रुपये,continuing,1,11
+F401c,final_cont,चारशे एक रुपये,continuing,1,14
+F402c,final_cont,चारशे दोन रुपये,continuing,1,15
+F403c,final_cont,चारशे तीन रुपये,continuing,1,15
+F404c,final_cont,चारशे चार रुपये,continuing,1,15
+F405c,final_cont,चारशे पाच रुपये,continuing,1,15
+F406c,final_cont,चारशे सहा रुपये,continuing,1,15
+F407c,final_cont,चारशे सात रुपये,continuing,1,15
+F408c,final_cont,चारशे आठ रुपये,continuing,1,14
+F409c,final_cont,चारशे नऊ रुपये,continuing,1,14
+F410c,final_cont,चारशे दहा रुपये,continuing,1,15
+F411c,final_cont,चारशे अकरा रुपये,continuing,1,16
+F412c,final_cont,चारशे बारा रुपये,continuing,1,16
+F413c,final_cont,चारशे तेरा रुपये,continuing,1,16
+F414c,final_cont,चारशे चौदा रुपये,continuing,1,16
+F415c,final_cont,चारशे पंधरा रुपये,continuing,1,17
+F416c,final_cont,चारशे सोळा रुपये,continuing,1,16
+F417c,final_cont,चारशे सतरा रुपये,continuing,1,16
+F418c,final_cont,चारशे अठरा रुपये,continuing,1,16
+F419c,final_cont,चारशे एकोणवीस रुपये,continuing,1,19
+F420c,final_cont,चारशे वीस रुपये,continuing,1,15
+F421c,final_cont,चारशे एकवीस रुपये,continuing,1,17
+F422c,final_cont,चारशे बावीस रुपये,continuing,1,17
+F423c,final_cont,चारशे तेवीस रुपये,continuing,1,17
+F424c,final_cont,चारशे चोवीस रुपये,continuing,1,17
+F425c,final_cont,चारशे पंचवीस रुपये,continuing,1,18
+F426c,final_cont,चारशे सव्वीस रुपये,continuing,1,18
+F427c,final_cont,चारशे सत्तावीस रुपये,continuing,1,20
+F428c,final_cont,चारशे अठ्ठावीस रुपये,continuing,1,20
+F429c,final_cont,चारशे एकोणतीस रुपये,continuing,1,19
+F430c,final_cont,चारशे तीस रुपये,continuing,1,15
+F431c,final_cont,चारशे एकतीस रुपये,continuing,1,17
+F432c,final_cont,चारशे बत्तीस रुपये,continuing,1,18
+F433c,final_cont,चारशे तेहतीस रुपये,continuing,1,18
+F434c,final_cont,चारशे चौतीस रुपये,continuing,1,17
+F435c,final_cont,चारशे पस्तीस रुपये,continuing,1,18
+F436c,final_cont,चारशे छत्तीस रुपये,continuing,1,18
+F437c,final_cont,चारशे सदतीस रुपये,continuing,1,17
+F438c,final_cont,चारशे अडतीस रुपये,continuing,1,17
+F439c,final_cont,चारशे एकोणचाळीस रुपये,continuing,1,21
+F440c,final_cont,चारशे चाळीस रुपये,continuing,1,17
+F441c,final_cont,चारशे एक्केचाळीस रुपये,continuing,1,22
+F442c,final_cont,चारशे बेचाळीस रुपये,continuing,1,19
+F443c,final_cont,चारशे त्रेचाळीस रुपये,continuing,1,21
+F444c,final_cont,चारशे चव्वेचाळीस रुपये,continuing,1,22
+F445c,final_cont,चारशे पंचेचाळीस रुपये,continuing,1,21
+F446c,final_cont,चारशे सेहेचाळीस रुपये,continuing,1,21
+F447c,final_cont,चारशे सत्तेचाळीस रुपये,continuing,1,22
+F448c,final_cont,चारशे अठ्ठेचाळीस रुपये,continuing,1,22
+F449c,final_cont,चारशे एकोणपन्नास रुपये,continuing,1,22
+F450c,final_cont,चारशे पन्नास रुपये,continuing,1,18
+F451c,final_cont,चारशे एक्कावन्न रुपये,continuing,1,21
+F452c,final_cont,चारशे बावन्न रुपये,continuing,1,18
+F453c,final_cont,चारशे त्रेपन्न रुपये,continuing,1,20
+F454c,final_cont,चारशे चोपन्न रुपये,continuing,1,18
+F455c,final_cont,चारशे पंचावन्न रुपये,continuing,1,20
+F456c,final_cont,चारशे छप्पन्न रुपये,continuing,1,19
+F457c,final_cont,चारशे सत्तावन्न रुपये,continuing,1,21
+F458c,final_cont,चारशे अठ्ठावन्न रुपये,continuing,1,21
+F459c,final_cont,चारशे एकोणसाठ रुपये,continuing,1,19
+F460c,final_cont,चारशे साठ रुपये,continuing,1,15
+F461c,final_cont,चारशे एकसष्ट रुपये,continuing,1,18
+F462c,final_cont,चारशे बासष्ट रुपये,continuing,1,18
+F463c,final_cont,चारशे त्रेसष्ट रुपये,continuing,1,20
+F464c,final_cont,चारशे चौसष्ट रुपये,continuing,1,18
+F465c,final_cont,चारशे पासष्ट रुपये,continuing,1,18
+F466c,final_cont,चारशे सहासष्ट रुपये,continuing,1,19
+F467c,final_cont,चारशे सदुसष्ट रुपये,continuing,1,19
+F468c,final_cont,चारशे अडुसष्ट रुपये,continuing,1,19
+F469c,final_cont,चारशे एकोणसत्तर रुपये,continuing,1,21
+F470c,final_cont,चारशे सत्तर रुपये,continuing,1,17
+F471c,final_cont,चारशे एक्काहत्तर रुपये,continuing,1,22
+F472c,final_cont,चारशे बाहत्तर रुपये,continuing,1,19
+F473c,final_cont,चारशे त्र्याहत्तर रुपये,continuing,1,23
+F474c,final_cont,चारशे चौऱ्याहत्तर रुपये,continuing,1,23
+F475c,final_cont,चारशे पंच्याहत्तर रुपये,continuing,1,23
+F476c,final_cont,चारशे शहात्तर रुपये,continuing,1,19
+F477c,final_cont,चारशे सत्याहत्तर रुपये,continuing,1,22
+F478c,final_cont,चारशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F479c,final_cont,चारशे एकोणऐंशी रुपये,continuing,1,20
+F480c,final_cont,चारशे ऐंशी रुपये,continuing,1,16
+F481c,final_cont,चारशे एक्क्याऐंशी रुपये,continuing,1,23
+F482c,final_cont,चारशे ब्याऐंशी रुपये,continuing,1,20
+F483c,final_cont,चारशे त्र्याऐंशी रुपये,continuing,1,22
+F484c,final_cont,चारशे चौऱ्याऐंशी रुपये,continuing,1,22
+F485c,final_cont,चारशे पंच्याऐंशी रुपये,continuing,1,22
+F486c,final_cont,चारशे शहाऐंशी रुपये,continuing,1,19
+F487c,final_cont,चारशे सत्त्याऐंशी रुपये,continuing,1,23
+F488c,final_cont,चारशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F489c,final_cont,चारशे एकोणनव्वद रुपये,continuing,1,21
+F490c,final_cont,चारशे नव्वद रुपये,continuing,1,17
+F491c,final_cont,चारशे एक्क्याण्णव रुपये,continuing,1,23
+F492c,final_cont,चारशे ब्याण्णव रुपये,continuing,1,20
+F493c,final_cont,चारशे त्र्याण्णव रुपये,continuing,1,22
+F494c,final_cont,चारशे चौऱ्याण्णव रुपये,continuing,1,22
+F495c,final_cont,चारशे पंच्याण्णव रुपये,continuing,1,22
+F496c,final_cont,चारशे शहाण्णव रुपये,continuing,1,19
+F497c,final_cont,चारशे सत्त्याण्णव रुपये,continuing,1,23
+F498c,final_cont,चारशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F499c,final_cont,चारशे नव्व्याण्णव रुपये,continuing,1,23
+F500c,final_cont,पाचशे रुपये,continuing,1,11
+F501c,final_cont,पाचशे एक रुपये,continuing,1,14
+F502c,final_cont,पाचशे दोन रुपये,continuing,1,15
+F503c,final_cont,पाचशे तीन रुपये,continuing,1,15
+F504c,final_cont,पाचशे चार रुपये,continuing,1,15
+F505c,final_cont,पाचशे पाच रुपये,continuing,1,15
+F506c,final_cont,पाचशे सहा रुपये,continuing,1,15
+F507c,final_cont,पाचशे सात रुपये,continuing,1,15
+F508c,final_cont,पाचशे आठ रुपये,continuing,1,14
+F509c,final_cont,पाचशे नऊ रुपये,continuing,1,14
+F510c,final_cont,पाचशे दहा रुपये,continuing,1,15
+F511c,final_cont,पाचशे अकरा रुपये,continuing,1,16
+F512c,final_cont,पाचशे बारा रुपये,continuing,1,16
+F513c,final_cont,पाचशे तेरा रुपये,continuing,1,16
+F514c,final_cont,पाचशे चौदा रुपये,continuing,1,16
+F515c,final_cont,पाचशे पंधरा रुपये,continuing,1,17
+F516c,final_cont,पाचशे सोळा रुपये,continuing,1,16
+F517c,final_cont,पाचशे सतरा रुपये,continuing,1,16
+F518c,final_cont,पाचशे अठरा रुपये,continuing,1,16
+F519c,final_cont,पाचशे एकोणवीस रुपये,continuing,1,19
+F520c,final_cont,पाचशे वीस रुपये,continuing,1,15
+F521c,final_cont,पाचशे एकवीस रुपये,continuing,1,17
+F522c,final_cont,पाचशे बावीस रुपये,continuing,1,17
+F523c,final_cont,पाचशे तेवीस रुपये,continuing,1,17
+F524c,final_cont,पाचशे चोवीस रुपये,continuing,1,17
+F525c,final_cont,पाचशे पंचवीस रुपये,continuing,1,18
+F526c,final_cont,पाचशे सव्वीस रुपये,continuing,1,18
+F527c,final_cont,पाचशे सत्तावीस रुपये,continuing,1,20
+F528c,final_cont,पाचशे अठ्ठावीस रुपये,continuing,1,20
+F529c,final_cont,पाचशे एकोणतीस रुपये,continuing,1,19
+F530c,final_cont,पाचशे तीस रुपये,continuing,1,15
+F531c,final_cont,पाचशे एकतीस रुपये,continuing,1,17
+F532c,final_cont,पाचशे बत्तीस रुपये,continuing,1,18
+F533c,final_cont,पाचशे तेहतीस रुपये,continuing,1,18
+F534c,final_cont,पाचशे चौतीस रुपये,continuing,1,17
+F535c,final_cont,पाचशे पस्तीस रुपये,continuing,1,18
+F536c,final_cont,पाचशे छत्तीस रुपये,continuing,1,18
+F537c,final_cont,पाचशे सदतीस रुपये,continuing,1,17
+F538c,final_cont,पाचशे अडतीस रुपये,continuing,1,17
+F539c,final_cont,पाचशे एकोणचाळीस रुपये,continuing,1,21
+F540c,final_cont,पाचशे चाळीस रुपये,continuing,1,17
+F541c,final_cont,पाचशे एक्केचाळीस रुपये,continuing,1,22
+F542c,final_cont,पाचशे बेचाळीस रुपये,continuing,1,19
+F543c,final_cont,पाचशे त्रेचाळीस रुपये,continuing,1,21
+F544c,final_cont,पाचशे चव्वेचाळीस रुपये,continuing,1,22
+F545c,final_cont,पाचशे पंचेचाळीस रुपये,continuing,1,21
+F546c,final_cont,पाचशे सेहेचाळीस रुपये,continuing,1,21
+F547c,final_cont,पाचशे सत्तेचाळीस रुपये,continuing,1,22
+F548c,final_cont,पाचशे अठ्ठेचाळीस रुपये,continuing,1,22
+F549c,final_cont,पाचशे एकोणपन्नास रुपये,continuing,1,22
+F550c,final_cont,पाचशे पन्नास रुपये,continuing,1,18
+F551c,final_cont,पाचशे एक्कावन्न रुपये,continuing,1,21
+F552c,final_cont,पाचशे बावन्न रुपये,continuing,1,18
+F553c,final_cont,पाचशे त्रेपन्न रुपये,continuing,1,20
+F554c,final_cont,पाचशे चोपन्न रुपये,continuing,1,18
+F555c,final_cont,पाचशे पंचावन्न रुपये,continuing,1,20
+F556c,final_cont,पाचशे छप्पन्न रुपये,continuing,1,19
+F557c,final_cont,पाचशे सत्तावन्न रुपये,continuing,1,21
+F558c,final_cont,पाचशे अठ्ठावन्न रुपये,continuing,1,21
+F559c,final_cont,पाचशे एकोणसाठ रुपये,continuing,1,19
+F560c,final_cont,पाचशे साठ रुपये,continuing,1,15
+F561c,final_cont,पाचशे एकसष्ट रुपये,continuing,1,18
+F562c,final_cont,पाचशे बासष्ट रुपये,continuing,1,18
+F563c,final_cont,पाचशे त्रेसष्ट रुपये,continuing,1,20
+F564c,final_cont,पाचशे चौसष्ट रुपये,continuing,1,18
+F565c,final_cont,पाचशे पासष्ट रुपये,continuing,1,18
+F566c,final_cont,पाचशे सहासष्ट रुपये,continuing,1,19
+F567c,final_cont,पाचशे सदुसष्ट रुपये,continuing,1,19
+F568c,final_cont,पाचशे अडुसष्ट रुपये,continuing,1,19
+F569c,final_cont,पाचशे एकोणसत्तर रुपये,continuing,1,21
+F570c,final_cont,पाचशे सत्तर रुपये,continuing,1,17
+F571c,final_cont,पाचशे एक्काहत्तर रुपये,continuing,1,22
+F572c,final_cont,पाचशे बाहत्तर रुपये,continuing,1,19
+F573c,final_cont,पाचशे त्र्याहत्तर रुपये,continuing,1,23
+F574c,final_cont,पाचशे चौऱ्याहत्तर रुपये,continuing,1,23
+F575c,final_cont,पाचशे पंच्याहत्तर रुपये,continuing,1,23
+F576c,final_cont,पाचशे शहात्तर रुपये,continuing,1,19
+F577c,final_cont,पाचशे सत्याहत्तर रुपये,continuing,1,22
+F578c,final_cont,पाचशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F579c,final_cont,पाचशे एकोणऐंशी रुपये,continuing,1,20
+F580c,final_cont,पाचशे ऐंशी रुपये,continuing,1,16
+F581c,final_cont,पाचशे एक्क्याऐंशी रुपये,continuing,1,23
+F582c,final_cont,पाचशे ब्याऐंशी रुपये,continuing,1,20
+F583c,final_cont,पाचशे त्र्याऐंशी रुपये,continuing,1,22
+F584c,final_cont,पाचशे चौऱ्याऐंशी रुपये,continuing,1,22
+F585c,final_cont,पाचशे पंच्याऐंशी रुपये,continuing,1,22
+F586c,final_cont,पाचशे शहाऐंशी रुपये,continuing,1,19
+F587c,final_cont,पाचशे सत्त्याऐंशी रुपये,continuing,1,23
+F588c,final_cont,पाचशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F589c,final_cont,पाचशे एकोणनव्वद रुपये,continuing,1,21
+F590c,final_cont,पाचशे नव्वद रुपये,continuing,1,17
+F591c,final_cont,पाचशे एक्क्याण्णव रुपये,continuing,1,23
+F592c,final_cont,पाचशे ब्याण्णव रुपये,continuing,1,20
+F593c,final_cont,पाचशे त्र्याण्णव रुपये,continuing,1,22
+F594c,final_cont,पाचशे चौऱ्याण्णव रुपये,continuing,1,22
+F595c,final_cont,पाचशे पंच्याण्णव रुपये,continuing,1,22
+F596c,final_cont,पाचशे शहाण्णव रुपये,continuing,1,19
+F597c,final_cont,पाचशे सत्त्याण्णव रुपये,continuing,1,23
+F598c,final_cont,पाचशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F599c,final_cont,पाचशे नव्व्याण्णव रुपये,continuing,1,23
+F600c,final_cont,सहाशे रुपये,continuing,1,11
+F601c,final_cont,सहाशे एक रुपये,continuing,1,14
+F602c,final_cont,सहाशे दोन रुपये,continuing,1,15
+F603c,final_cont,सहाशे तीन रुपये,continuing,1,15
+F604c,final_cont,सहाशे चार रुपये,continuing,1,15
+F605c,final_cont,सहाशे पाच रुपये,continuing,1,15
+F606c,final_cont,सहाशे सहा रुपये,continuing,1,15
+F607c,final_cont,सहाशे सात रुपये,continuing,1,15
+F608c,final_cont,सहाशे आठ रुपये,continuing,1,14
+F609c,final_cont,सहाशे नऊ रुपये,continuing,1,14
+F610c,final_cont,सहाशे दहा रुपये,continuing,1,15
+F611c,final_cont,सहाशे अकरा रुपये,continuing,1,16
+F612c,final_cont,सहाशे बारा रुपये,continuing,1,16
+F613c,final_cont,सहाशे तेरा रुपये,continuing,1,16
+F614c,final_cont,सहाशे चौदा रुपये,continuing,1,16
+F615c,final_cont,सहाशे पंधरा रुपये,continuing,1,17
+F616c,final_cont,सहाशे सोळा रुपये,continuing,1,16
+F617c,final_cont,सहाशे सतरा रुपये,continuing,1,16
+F618c,final_cont,सहाशे अठरा रुपये,continuing,1,16
+F619c,final_cont,सहाशे एकोणवीस रुपये,continuing,1,19
+F620c,final_cont,सहाशे वीस रुपये,continuing,1,15
+F621c,final_cont,सहाशे एकवीस रुपये,continuing,1,17
+F622c,final_cont,सहाशे बावीस रुपये,continuing,1,17
+F623c,final_cont,सहाशे तेवीस रुपये,continuing,1,17
+F624c,final_cont,सहाशे चोवीस रुपये,continuing,1,17
+F625c,final_cont,सहाशे पंचवीस रुपये,continuing,1,18
+F626c,final_cont,सहाशे सव्वीस रुपये,continuing,1,18
+F627c,final_cont,सहाशे सत्तावीस रुपये,continuing,1,20
+F628c,final_cont,सहाशे अठ्ठावीस रुपये,continuing,1,20
+F629c,final_cont,सहाशे एकोणतीस रुपये,continuing,1,19
+F630c,final_cont,सहाशे तीस रुपये,continuing,1,15
+F631c,final_cont,सहाशे एकतीस रुपये,continuing,1,17
+F632c,final_cont,सहाशे बत्तीस रुपये,continuing,1,18
+F633c,final_cont,सहाशे तेहतीस रुपये,continuing,1,18
+F634c,final_cont,सहाशे चौतीस रुपये,continuing,1,17
+F635c,final_cont,सहाशे पस्तीस रुपये,continuing,1,18
+F636c,final_cont,सहाशे छत्तीस रुपये,continuing,1,18
+F637c,final_cont,सहाशे सदतीस रुपये,continuing,1,17
+F638c,final_cont,सहाशे अडतीस रुपये,continuing,1,17
+F639c,final_cont,सहाशे एकोणचाळीस रुपये,continuing,1,21
+F640c,final_cont,सहाशे चाळीस रुपये,continuing,1,17
+F641c,final_cont,सहाशे एक्केचाळीस रुपये,continuing,1,22
+F642c,final_cont,सहाशे बेचाळीस रुपये,continuing,1,19
+F643c,final_cont,सहाशे त्रेचाळीस रुपये,continuing,1,21
+F644c,final_cont,सहाशे चव्वेचाळीस रुपये,continuing,1,22
+F645c,final_cont,सहाशे पंचेचाळीस रुपये,continuing,1,21
+F646c,final_cont,सहाशे सेहेचाळीस रुपये,continuing,1,21
+F647c,final_cont,सहाशे सत्तेचाळीस रुपये,continuing,1,22
+F648c,final_cont,सहाशे अठ्ठेचाळीस रुपये,continuing,1,22
+F649c,final_cont,सहाशे एकोणपन्नास रुपये,continuing,1,22
+F650c,final_cont,सहाशे पन्नास रुपये,continuing,1,18
+F651c,final_cont,सहाशे एक्कावन्न रुपये,continuing,1,21
+F652c,final_cont,सहाशे बावन्न रुपये,continuing,1,18
+F653c,final_cont,सहाशे त्रेपन्न रुपये,continuing,1,20
+F654c,final_cont,सहाशे चोपन्न रुपये,continuing,1,18
+F655c,final_cont,सहाशे पंचावन्न रुपये,continuing,1,20
+F656c,final_cont,सहाशे छप्पन्न रुपये,continuing,1,19
+F657c,final_cont,सहाशे सत्तावन्न रुपये,continuing,1,21
+F658c,final_cont,सहाशे अठ्ठावन्न रुपये,continuing,1,21
+F659c,final_cont,सहाशे एकोणसाठ रुपये,continuing,1,19
+F660c,final_cont,सहाशे साठ रुपये,continuing,1,15
+F661c,final_cont,सहाशे एकसष्ट रुपये,continuing,1,18
+F662c,final_cont,सहाशे बासष्ट रुपये,continuing,1,18
+F663c,final_cont,सहाशे त्रेसष्ट रुपये,continuing,1,20
+F664c,final_cont,सहाशे चौसष्ट रुपये,continuing,1,18
+F665c,final_cont,सहाशे पासष्ट रुपये,continuing,1,18
+F666c,final_cont,सहाशे सहासष्ट रुपये,continuing,1,19
+F667c,final_cont,सहाशे सदुसष्ट रुपये,continuing,1,19
+F668c,final_cont,सहाशे अडुसष्ट रुपये,continuing,1,19
+F669c,final_cont,सहाशे एकोणसत्तर रुपये,continuing,1,21
+F670c,final_cont,सहाशे सत्तर रुपये,continuing,1,17
+F671c,final_cont,सहाशे एक्काहत्तर रुपये,continuing,1,22
+F672c,final_cont,सहाशे बाहत्तर रुपये,continuing,1,19
+F673c,final_cont,सहाशे त्र्याहत्तर रुपये,continuing,1,23
+F674c,final_cont,सहाशे चौऱ्याहत्तर रुपये,continuing,1,23
+F675c,final_cont,सहाशे पंच्याहत्तर रुपये,continuing,1,23
+F676c,final_cont,सहाशे शहात्तर रुपये,continuing,1,19
+F677c,final_cont,सहाशे सत्याहत्तर रुपये,continuing,1,22
+F678c,final_cont,सहाशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F679c,final_cont,सहाशे एकोणऐंशी रुपये,continuing,1,20
+F680c,final_cont,सहाशे ऐंशी रुपये,continuing,1,16
+F681c,final_cont,सहाशे एक्क्याऐंशी रुपये,continuing,1,23
+F682c,final_cont,सहाशे ब्याऐंशी रुपये,continuing,1,20
+F683c,final_cont,सहाशे त्र्याऐंशी रुपये,continuing,1,22
+F684c,final_cont,सहाशे चौऱ्याऐंशी रुपये,continuing,1,22
+F685c,final_cont,सहाशे पंच्याऐंशी रुपये,continuing,1,22
+F686c,final_cont,सहाशे शहाऐंशी रुपये,continuing,1,19
+F687c,final_cont,सहाशे सत्त्याऐंशी रुपये,continuing,1,23
+F688c,final_cont,सहाशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F689c,final_cont,सहाशे एकोणनव्वद रुपये,continuing,1,21
+F690c,final_cont,सहाशे नव्वद रुपये,continuing,1,17
+F691c,final_cont,सहाशे एक्क्याण्णव रुपये,continuing,1,23
+F692c,final_cont,सहाशे ब्याण्णव रुपये,continuing,1,20
+F693c,final_cont,सहाशे त्र्याण्णव रुपये,continuing,1,22
+F694c,final_cont,सहाशे चौऱ्याण्णव रुपये,continuing,1,22
+F695c,final_cont,सहाशे पंच्याण्णव रुपये,continuing,1,22
+F696c,final_cont,सहाशे शहाण्णव रुपये,continuing,1,19
+F697c,final_cont,सहाशे सत्त्याण्णव रुपये,continuing,1,23
+F698c,final_cont,सहाशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F699c,final_cont,सहाशे नव्व्याण्णव रुपये,continuing,1,23
+F700c,final_cont,सातशे रुपये,continuing,1,11
+F701c,final_cont,सातशे एक रुपये,continuing,1,14
+F702c,final_cont,सातशे दोन रुपये,continuing,1,15
+F703c,final_cont,सातशे तीन रुपये,continuing,1,15
+F704c,final_cont,सातशे चार रुपये,continuing,1,15
+F705c,final_cont,सातशे पाच रुपये,continuing,1,15
+F706c,final_cont,सातशे सहा रुपये,continuing,1,15
+F707c,final_cont,सातशे सात रुपये,continuing,1,15
+F708c,final_cont,सातशे आठ रुपये,continuing,1,14
+F709c,final_cont,सातशे नऊ रुपये,continuing,1,14
+F710c,final_cont,सातशे दहा रुपये,continuing,1,15
+F711c,final_cont,सातशे अकरा रुपये,continuing,1,16
+F712c,final_cont,सातशे बारा रुपये,continuing,1,16
+F713c,final_cont,सातशे तेरा रुपये,continuing,1,16
+F714c,final_cont,सातशे चौदा रुपये,continuing,1,16
+F715c,final_cont,सातशे पंधरा रुपये,continuing,1,17
+F716c,final_cont,सातशे सोळा रुपये,continuing,1,16
+F717c,final_cont,सातशे सतरा रुपये,continuing,1,16
+F718c,final_cont,सातशे अठरा रुपये,continuing,1,16
+F719c,final_cont,सातशे एकोणवीस रुपये,continuing,1,19
+F720c,final_cont,सातशे वीस रुपये,continuing,1,15
+F721c,final_cont,सातशे एकवीस रुपये,continuing,1,17
+F722c,final_cont,सातशे बावीस रुपये,continuing,1,17
+F723c,final_cont,सातशे तेवीस रुपये,continuing,1,17
+F724c,final_cont,सातशे चोवीस रुपये,continuing,1,17
+F725c,final_cont,सातशे पंचवीस रुपये,continuing,1,18
+F726c,final_cont,सातशे सव्वीस रुपये,continuing,1,18
+F727c,final_cont,सातशे सत्तावीस रुपये,continuing,1,20
+F728c,final_cont,सातशे अठ्ठावीस रुपये,continuing,1,20
+F729c,final_cont,सातशे एकोणतीस रुपये,continuing,1,19
+F730c,final_cont,सातशे तीस रुपये,continuing,1,15
+F731c,final_cont,सातशे एकतीस रुपये,continuing,1,17
+F732c,final_cont,सातशे बत्तीस रुपये,continuing,1,18
+F733c,final_cont,सातशे तेहतीस रुपये,continuing,1,18
+F734c,final_cont,सातशे चौतीस रुपये,continuing,1,17
+F735c,final_cont,सातशे पस्तीस रुपये,continuing,1,18
+F736c,final_cont,सातशे छत्तीस रुपये,continuing,1,18
+F737c,final_cont,सातशे सदतीस रुपये,continuing,1,17
+F738c,final_cont,सातशे अडतीस रुपये,continuing,1,17
+F739c,final_cont,सातशे एकोणचाळीस रुपये,continuing,1,21
+F740c,final_cont,सातशे चाळीस रुपये,continuing,1,17
+F741c,final_cont,सातशे एक्केचाळीस रुपये,continuing,1,22
+F742c,final_cont,सातशे बेचाळीस रुपये,continuing,1,19
+F743c,final_cont,सातशे त्रेचाळीस रुपये,continuing,1,21
+F744c,final_cont,सातशे चव्वेचाळीस रुपये,continuing,1,22
+F745c,final_cont,सातशे पंचेचाळीस रुपये,continuing,1,21
+F746c,final_cont,सातशे सेहेचाळीस रुपये,continuing,1,21
+F747c,final_cont,सातशे सत्तेचाळीस रुपये,continuing,1,22
+F748c,final_cont,सातशे अठ्ठेचाळीस रुपये,continuing,1,22
+F749c,final_cont,सातशे एकोणपन्नास रुपये,continuing,1,22
+F750c,final_cont,सातशे पन्नास रुपये,continuing,1,18
+F751c,final_cont,सातशे एक्कावन्न रुपये,continuing,1,21
+F752c,final_cont,सातशे बावन्न रुपये,continuing,1,18
+F753c,final_cont,सातशे त्रेपन्न रुपये,continuing,1,20
+F754c,final_cont,सातशे चोपन्न रुपये,continuing,1,18
+F755c,final_cont,सातशे पंचावन्न रुपये,continuing,1,20
+F756c,final_cont,सातशे छप्पन्न रुपये,continuing,1,19
+F757c,final_cont,सातशे सत्तावन्न रुपये,continuing,1,21
+F758c,final_cont,सातशे अठ्ठावन्न रुपये,continuing,1,21
+F759c,final_cont,सातशे एकोणसाठ रुपये,continuing,1,19
+F760c,final_cont,सातशे साठ रुपये,continuing,1,15
+F761c,final_cont,सातशे एकसष्ट रुपये,continuing,1,18
+F762c,final_cont,सातशे बासष्ट रुपये,continuing,1,18
+F763c,final_cont,सातशे त्रेसष्ट रुपये,continuing,1,20
+F764c,final_cont,सातशे चौसष्ट रुपये,continuing,1,18
+F765c,final_cont,सातशे पासष्ट रुपये,continuing,1,18
+F766c,final_cont,सातशे सहासष्ट रुपये,continuing,1,19
+F767c,final_cont,सातशे सदुसष्ट रुपये,continuing,1,19
+F768c,final_cont,सातशे अडुसष्ट रुपये,continuing,1,19
+F769c,final_cont,सातशे एकोणसत्तर रुपये,continuing,1,21
+F770c,final_cont,सातशे सत्तर रुपये,continuing,1,17
+F771c,final_cont,सातशे एक्काहत्तर रुपये,continuing,1,22
+F772c,final_cont,सातशे बाहत्तर रुपये,continuing,1,19
+F773c,final_cont,सातशे त्र्याहत्तर रुपये,continuing,1,23
+F774c,final_cont,सातशे चौऱ्याहत्तर रुपये,continuing,1,23
+F775c,final_cont,सातशे पंच्याहत्तर रुपये,continuing,1,23
+F776c,final_cont,सातशे शहात्तर रुपये,continuing,1,19
+F777c,final_cont,सातशे सत्याहत्तर रुपये,continuing,1,22
+F778c,final_cont,सातशे अठ्ठ्याहत्तर रुपये,continuing,1,24
+F779c,final_cont,सातशे एकोणऐंशी रुपये,continuing,1,20
+F780c,final_cont,सातशे ऐंशी रुपये,continuing,1,16
+F781c,final_cont,सातशे एक्क्याऐंशी रुपये,continuing,1,23
+F782c,final_cont,सातशे ब्याऐंशी रुपये,continuing,1,20
+F783c,final_cont,सातशे त्र्याऐंशी रुपये,continuing,1,22
+F784c,final_cont,सातशे चौऱ्याऐंशी रुपये,continuing,1,22
+F785c,final_cont,सातशे पंच्याऐंशी रुपये,continuing,1,22
+F786c,final_cont,सातशे शहाऐंशी रुपये,continuing,1,19
+F787c,final_cont,सातशे सत्त्याऐंशी रुपये,continuing,1,23
+F788c,final_cont,सातशे अठ्ठ्याऐंशी रुपये,continuing,1,23
+F789c,final_cont,सातशे एकोणनव्वद रुपये,continuing,1,21
+F790c,final_cont,सातशे नव्वद रुपये,continuing,1,17
+F791c,final_cont,सातशे एक्क्याण्णव रुपये,continuing,1,23
+F792c,final_cont,सातशे ब्याण्णव रुपये,continuing,1,20
+F793c,final_cont,सातशे त्र्याण्णव रुपये,continuing,1,22
+F794c,final_cont,सातशे चौऱ्याण्णव रुपये,continuing,1,22
+F795c,final_cont,सातशे पंच्याण्णव रुपये,continuing,1,22
+F796c,final_cont,सातशे शहाण्णव रुपये,continuing,1,19
+F797c,final_cont,सातशे सत्त्याण्णव रुपये,continuing,1,23
+F798c,final_cont,सातशे अठ्ठ्याण्णव रुपये,continuing,1,23
+F799c,final_cont,सातशे नव्व्याण्णव रुपये,continuing,1,23
+F800c,final_cont,आठशे रुपये,continuing,1,10
+F801c,final_cont,आठशे एक रुपये,continuing,1,13
+F802c,final_cont,आठशे दोन रुपये,continuing,1,14
+F803c,final_cont,आठशे तीन रुपये,continuing,1,14
+F804c,final_cont,आठशे चार रुपये,continuing,1,14
+F805c,final_cont,आठशे पाच रुपये,continuing,1,14
+F806c,final_cont,आठशे सहा रुपये,continuing,1,14
+F807c,final_cont,आठशे सात रुपये,continuing,1,14
+F808c,final_cont,आठशे आठ रुपये,continuing,1,13
+F809c,final_cont,आठशे नऊ रुपये,continuing,1,13
+F810c,final_cont,आठशे दहा रुपये,continuing,1,14
+F811c,final_cont,आठशे अकरा रुपये,continuing,1,15
+F812c,final_cont,आठशे बारा रुपये,continuing,1,15
+F813c,final_cont,आठशे तेरा रुपये,continuing,1,15
+F814c,final_cont,आठशे चौदा रुपये,continuing,1,15
+F815c,final_cont,आठशे पंधरा रुपये,continuing,1,16
+F816c,final_cont,आठशे सोळा रुपये,continuing,1,15
+F817c,final_cont,आठशे सतरा रुपये,continuing,1,15
+F818c,final_cont,आठशे अठरा रुपये,continuing,1,15
+F819c,final_cont,आठशे एकोणवीस रुपये,continuing,1,18
+F820c,final_cont,आठशे वीस रुपये,continuing,1,14
+F821c,final_cont,आठशे एकवीस रुपये,continuing,1,16
+F822c,final_cont,आठशे बावीस रुपये,continuing,1,16
+F823c,final_cont,आठशे तेवीस रुपये,continuing,1,16
+F824c,final_cont,आठशे चोवीस रुपये,continuing,1,16
+F825c,final_cont,आठशे पंचवीस रुपये,continuing,1,17
+F826c,final_cont,आठशे सव्वीस रुपये,continuing,1,17
+F827c,final_cont,आठशे सत्तावीस रुपये,continuing,1,19
+F828c,final_cont,आठशे अठ्ठावीस रुपये,continuing,1,19
+F829c,final_cont,आठशे एकोणतीस रुपये,continuing,1,18
+F830c,final_cont,आठशे तीस रुपये,continuing,1,14
+F831c,final_cont,आठशे एकतीस रुपये,continuing,1,16
+F832c,final_cont,आठशे बत्तीस रुपये,continuing,1,17
+F833c,final_cont,आठशे तेहतीस रुपये,continuing,1,17
+F834c,final_cont,आठशे चौतीस रुपये,continuing,1,16
+F835c,final_cont,आठशे पस्तीस रुपये,continuing,1,17
+F836c,final_cont,आठशे छत्तीस रुपये,continuing,1,17
+F837c,final_cont,आठशे सदतीस रुपये,continuing,1,16
+F838c,final_cont,आठशे अडतीस रुपये,continuing,1,16
+F839c,final_cont,आठशे एकोणचाळीस रुपये,continuing,1,20
+F840c,final_cont,आठशे चाळीस रुपये,continuing,1,16
+F841c,final_cont,आठशे एक्केचाळीस रुपये,continuing,1,21
+F842c,final_cont,आठशे बेचाळीस रुपये,continuing,1,18
+F843c,final_cont,आठशे त्रेचाळीस रुपये,continuing,1,20
+F844c,final_cont,आठशे चव्वेचाळीस रुपये,continuing,1,21
+F845c,final_cont,आठशे पंचेचाळीस रुपये,continuing,1,20
+F846c,final_cont,आठशे सेहेचाळीस रुपये,continuing,1,20
+F847c,final_cont,आठशे सत्तेचाळीस रुपये,continuing,1,21
+F848c,final_cont,आठशे अठ्ठेचाळीस रुपये,continuing,1,21
+F849c,final_cont,आठशे एकोणपन्नास रुपये,continuing,1,21
+F850c,final_cont,आठशे पन्नास रुपये,continuing,1,17
+F851c,final_cont,आठशे एक्कावन्न रुपये,continuing,1,20
+F852c,final_cont,आठशे बावन्न रुपये,continuing,1,17
+F853c,final_cont,आठशे त्रेपन्न रुपये,continuing,1,19
+F854c,final_cont,आठशे चोपन्न रुपये,continuing,1,17
+F855c,final_cont,आठशे पंचावन्न रुपये,continuing,1,19
+F856c,final_cont,आठशे छप्पन्न रुपये,continuing,1,18
+F857c,final_cont,आठशे सत्तावन्न रुपये,continuing,1,20
+F858c,final_cont,आठशे अठ्ठावन्न रुपये,continuing,1,20
+F859c,final_cont,आठशे एकोणसाठ रुपये,continuing,1,18
+F860c,final_cont,आठशे साठ रुपये,continuing,1,14
+F861c,final_cont,आठशे एकसष्ट रुपये,continuing,1,17
+F862c,final_cont,आठशे बासष्ट रुपये,continuing,1,17
+F863c,final_cont,आठशे त्रेसष्ट रुपये,continuing,1,19
+F864c,final_cont,आठशे चौसष्ट रुपये,continuing,1,17
+F865c,final_cont,आठशे पासष्ट रुपये,continuing,1,17
+F866c,final_cont,आठशे सहासष्ट रुपये,continuing,1,18
+F867c,final_cont,आठशे सदुसष्ट रुपये,continuing,1,18
+F868c,final_cont,आठशे अडुसष्ट रुपये,continuing,1,18
+F869c,final_cont,आठशे एकोणसत्तर रुपये,continuing,1,20
+F870c,final_cont,आठशे सत्तर रुपये,continuing,1,16
+F871c,final_cont,आठशे एक्काहत्तर रुपये,continuing,1,21
+F872c,final_cont,आठशे बाहत्तर रुपये,continuing,1,18
+F873c,final_cont,आठशे त्र्याहत्तर रुपये,continuing,1,22
+F874c,final_cont,आठशे चौऱ्याहत्तर रुपये,continuing,1,22
+F875c,final_cont,आठशे पंच्याहत्तर रुपये,continuing,1,22
+F876c,final_cont,आठशे शहात्तर रुपये,continuing,1,18
+F877c,final_cont,आठशे सत्याहत्तर रुपये,continuing,1,21
+F878c,final_cont,आठशे अठ्ठ्याहत्तर रुपये,continuing,1,23
+F879c,final_cont,आठशे एकोणऐंशी रुपये,continuing,1,19
+F880c,final_cont,आठशे ऐंशी रुपये,continuing,1,15
+F881c,final_cont,आठशे एक्क्याऐंशी रुपये,continuing,1,22
+F882c,final_cont,आठशे ब्याऐंशी रुपये,continuing,1,19
+F883c,final_cont,आठशे त्र्याऐंशी रुपये,continuing,1,21
+F884c,final_cont,आठशे चौऱ्याऐंशी रुपये,continuing,1,21
+F885c,final_cont,आठशे पंच्याऐंशी रुपये,continuing,1,21
+F886c,final_cont,आठशे शहाऐंशी रुपये,continuing,1,18
+F887c,final_cont,आठशे सत्त्याऐंशी रुपये,continuing,1,22
+F888c,final_cont,आठशे अठ्ठ्याऐंशी रुपये,continuing,1,22
+F889c,final_cont,आठशे एकोणनव्वद रुपये,continuing,1,20
+F890c,final_cont,आठशे नव्वद रुपये,continuing,1,16
+F891c,final_cont,आठशे एक्क्याण्णव रुपये,continuing,1,22
+F892c,final_cont,आठशे ब्याण्णव रुपये,continuing,1,19
+F893c,final_cont,आठशे त्र्याण्णव रुपये,continuing,1,21
+F894c,final_cont,आठशे चौऱ्याण्णव रुपये,continuing,1,21
+F895c,final_cont,आठशे पंच्याण्णव रुपये,continuing,1,21
+F896c,final_cont,आठशे शहाण्णव रुपये,continuing,1,18
+F897c,final_cont,आठशे सत्त्याण्णव रुपये,continuing,1,22
+F898c,final_cont,आठशे अठ्ठ्याण्णव रुपये,continuing,1,22
+F899c,final_cont,आठशे नव्व्याण्णव रुपये,continuing,1,22
+F900c,final_cont,नऊशे रुपये,continuing,1,10
+F901c,final_cont,नऊशे एक रुपये,continuing,1,13
+F902c,final_cont,नऊशे दोन रुपये,continuing,1,14
+F903c,final_cont,नऊशे तीन रुपये,continuing,1,14
+F904c,final_cont,नऊशे चार रुपये,continuing,1,14
+F905c,final_cont,नऊशे पाच रुपये,continuing,1,14
+F906c,final_cont,नऊशे सहा रुपये,continuing,1,14
+F907c,final_cont,नऊशे सात रुपये,continuing,1,14
+F908c,final_cont,नऊशे आठ रुपये,continuing,1,13
+F909c,final_cont,नऊशे नऊ रुपये,continuing,1,13
+F910c,final_cont,नऊशे दहा रुपये,continuing,1,14
+F911c,final_cont,नऊशे अकरा रुपये,continuing,1,15
+F912c,final_cont,नऊशे बारा रुपये,continuing,1,15
+F913c,final_cont,नऊशे तेरा रुपये,continuing,1,15
+F914c,final_cont,नऊशे चौदा रुपये,continuing,1,15
+F915c,final_cont,नऊशे पंधरा रुपये,continuing,1,16
+F916c,final_cont,नऊशे सोळा रुपये,continuing,1,15
+F917c,final_cont,नऊशे सतरा रुपये,continuing,1,15
+F918c,final_cont,नऊशे अठरा रुपये,continuing,1,15
+F919c,final_cont,नऊशे एकोणवीस रुपये,continuing,1,18
+F920c,final_cont,नऊशे वीस रुपये,continuing,1,14
+F921c,final_cont,नऊशे एकवीस रुपये,continuing,1,16
+F922c,final_cont,नऊशे बावीस रुपये,continuing,1,16
+F923c,final_cont,नऊशे तेवीस रुपये,continuing,1,16
+F924c,final_cont,नऊशे चोवीस रुपये,continuing,1,16
+F925c,final_cont,नऊशे पंचवीस रुपये,continuing,1,17
+F926c,final_cont,नऊशे सव्वीस रुपये,continuing,1,17
+F927c,final_cont,नऊशे सत्तावीस रुपये,continuing,1,19
+F928c,final_cont,नऊशे अठ्ठावीस रुपये,continuing,1,19
+F929c,final_cont,नऊशे एकोणतीस रुपये,continuing,1,18
+F930c,final_cont,नऊशे तीस रुपये,continuing,1,14
+F931c,final_cont,नऊशे एकतीस रुपये,continuing,1,16
+F932c,final_cont,नऊशे बत्तीस रुपये,continuing,1,17
+F933c,final_cont,नऊशे तेहतीस रुपये,continuing,1,17
+F934c,final_cont,नऊशे चौतीस रुपये,continuing,1,16
+F935c,final_cont,नऊशे पस्तीस रुपये,continuing,1,17
+F936c,final_cont,नऊशे छत्तीस रुपये,continuing,1,17
+F937c,final_cont,नऊशे सदतीस रुपये,continuing,1,16
+F938c,final_cont,नऊशे अडतीस रुपये,continuing,1,16
+F939c,final_cont,नऊशे एकोणचाळीस रुपये,continuing,1,20
+F940c,final_cont,नऊशे चाळीस रुपये,continuing,1,16
+F941c,final_cont,नऊशे एक्केचाळीस रुपये,continuing,1,21
+F942c,final_cont,नऊशे बेचाळीस रुपये,continuing,1,18
+F943c,final_cont,नऊशे त्रेचाळीस रुपये,continuing,1,20
+F944c,final_cont,नऊशे चव्वेचाळीस रुपये,continuing,1,21
+F945c,final_cont,नऊशे पंचेचाळीस रुपये,continuing,1,20
+F946c,final_cont,नऊशे सेहेचाळीस रुपये,continuing,1,20
+F947c,final_cont,नऊशे सत्तेचाळीस रुपये,continuing,1,21
+F948c,final_cont,नऊशे अठ्ठेचाळीस रुपये,continuing,1,21
+F949c,final_cont,नऊशे एकोणपन्नास रुपये,continuing,1,21
+F950c,final_cont,नऊशे पन्नास रुपये,continuing,1,17
+F951c,final_cont,नऊशे एक्कावन्न रुपये,continuing,1,20
+F952c,final_cont,नऊशे बावन्न रुपये,continuing,1,17
+F953c,final_cont,नऊशे त्रेपन्न रुपये,continuing,1,19
+F954c,final_cont,नऊशे चोपन्न रुपये,continuing,1,17
+F955c,final_cont,नऊशे पंचावन्न रुपये,continuing,1,19
+F956c,final_cont,नऊशे छप्पन्न रुपये,continuing,1,18
+F957c,final_cont,नऊशे सत्तावन्न रुपये,continuing,1,20
+F958c,final_cont,नऊशे अठ्ठावन्न रुपये,continuing,1,20
+F959c,final_cont,नऊशे एकोणसाठ रुपये,continuing,1,18
+F960c,final_cont,नऊशे साठ रुपये,continuing,1,14
+F961c,final_cont,नऊशे एकसष्ट रुपये,continuing,1,17
+F962c,final_cont,नऊशे बासष्ट रुपये,continuing,1,17
+F963c,final_cont,नऊशे त्रेसष्ट रुपये,continuing,1,19
+F964c,final_cont,नऊशे चौसष्ट रुपये,continuing,1,17
+F965c,final_cont,नऊशे पासष्ट रुपये,continuing,1,17
+F966c,final_cont,नऊशे सहासष्ट रुपये,continuing,1,18
+F967c,final_cont,नऊशे सदुसष्ट रुपये,continuing,1,18
+F968c,final_cont,नऊशे अडुसष्ट रुपये,continuing,1,18
+F969c,final_cont,नऊशे एकोणसत्तर रुपये,continuing,1,20
+F970c,final_cont,नऊशे सत्तर रुपये,continuing,1,16
+F971c,final_cont,नऊशे एक्काहत्तर रुपये,continuing,1,21
+F972c,final_cont,नऊशे बाहत्तर रुपये,continuing,1,18
+F973c,final_cont,नऊशे त्र्याहत्तर रुपये,continuing,1,22
+F974c,final_cont,नऊशे चौऱ्याहत्तर रुपये,continuing,1,22
+F975c,final_cont,नऊशे पंच्याहत्तर रुपये,continuing,1,22
+F976c,final_cont,नऊशे शहात्तर रुपये,continuing,1,18
+F977c,final_cont,नऊशे सत्याहत्तर रुपये,continuing,1,21
+F978c,final_cont,नऊशे अठ्ठ्याहत्तर रुपये,continuing,1,23
+F979c,final_cont,नऊशे एकोणऐंशी रुपये,continuing,1,19
+F980c,final_cont,नऊशे ऐंशी रुपये,continuing,1,15
+F981c,final_cont,नऊशे एक्क्याऐंशी रुपये,continuing,1,22
+F982c,final_cont,नऊशे ब्याऐंशी रुपये,continuing,1,19
+F983c,final_cont,नऊशे त्र्याऐंशी रुपये,continuing,1,21
+F984c,final_cont,नऊशे चौऱ्याऐंशी रुपये,continuing,1,21
+F985c,final_cont,नऊशे पंच्याऐंशी रुपये,continuing,1,21
+F986c,final_cont,नऊशे शहाऐंशी रुपये,continuing,1,18
+F987c,final_cont,नऊशे सत्त्याऐंशी रुपये,continuing,1,22
+F988c,final_cont,नऊशे अठ्ठ्याऐंशी रुपये,continuing,1,22
+F989c,final_cont,नऊशे एकोणनव्वद रुपये,continuing,1,20
+F990c,final_cont,नऊशे नव्वद रुपये,continuing,1,16
+F991c,final_cont,नऊशे एक्क्याण्णव रुपये,continuing,1,22
+F992c,final_cont,नऊशे ब्याण्णव रुपये,continuing,1,19
+F993c,final_cont,नऊशे त्र्याण्णव रुपये,continuing,1,21
+F994c,final_cont,नऊशे चौऱ्याण्णव रुपये,continuing,1,21
+F995c,final_cont,नऊशे पंच्याण्णव रुपये,continuing,1,21
+F996c,final_cont,नऊशे शहाण्णव रुपये,continuing,1,18
+F997c,final_cont,नऊशे सत्त्याण्णव रुपये,continuing,1,22
+F998c,final_cont,नऊशे अठ्ठ्याण्णव रुपये,continuing,1,22
+F999c,final_cont,नऊशे नव्व्याण्णव रुपये,continuing,1,22
+T1c,thousand_more,एक हजार,continuing,1,7
+T1p,thousand_rupees,एक हजार रुपये,continuing,1,13
+T2c,thousand_more,दोन हजार,continuing,1,8
+T2p,thousand_rupees,दोन हजार रुपये,continuing,1,14
+T3c,thousand_more,तीन हजार,continuing,1,8
+T3p,thousand_rupees,तीन हजार रुपये,continuing,1,14
+T4c,thousand_more,चार हजार,continuing,1,8
+T4p,thousand_rupees,चार हजार रुपये,continuing,1,14
+T5c,thousand_more,पाच हजार,continuing,1,8
+T5p,thousand_rupees,पाच हजार रुपये,continuing,1,14
+T6c,thousand_more,सहा हजार,continuing,1,8
+T6p,thousand_rupees,सहा हजार रुपये,continuing,1,14
+T7c,thousand_more,सात हजार,continuing,1,8
+T7p,thousand_rupees,सात हजार रुपये,continuing,1,14
+T8c,thousand_more,आठ हजार,continuing,1,7
+T8p,thousand_rupees,आठ हजार रुपये,continuing,1,13
+T9c,thousand_more,नऊ हजार,continuing,1,7
+T9p,thousand_rupees,नऊ हजार रुपये,continuing,1,13
+T10c,thousand_more,दहा हजार,continuing,1,8
+T10p,thousand_rupees,दहा हजार रुपये,continuing,1,14
+T11c,thousand_more,अकरा हजार,continuing,1,9
+T11p,thousand_rupees,अकरा हजार रुपये,continuing,1,15
+T12c,thousand_more,बारा हजार,continuing,1,9
+T12p,thousand_rupees,बारा हजार रुपये,continuing,1,15
+T13c,thousand_more,तेरा हजार,continuing,1,9
+T13p,thousand_rupees,तेरा हजार रुपये,continuing,1,15
+T14c,thousand_more,चौदा हजार,continuing,1,9
+T14p,thousand_rupees,चौदा हजार रुपये,continuing,1,15
+T15c,thousand_more,पंधरा हजार,continuing,1,10
+T15p,thousand_rupees,पंधरा हजार रुपये,continuing,1,16
+T16c,thousand_more,सोळा हजार,continuing,1,9
+T16p,thousand_rupees,सोळा हजार रुपये,continuing,1,15
+T17c,thousand_more,सतरा हजार,continuing,1,9
+T17p,thousand_rupees,सतरा हजार रुपये,continuing,1,15
+T18c,thousand_more,अठरा हजार,continuing,1,9
+T18p,thousand_rupees,अठरा हजार रुपये,continuing,1,15
+T19c,thousand_more,एकोणवीस हजार,continuing,1,12
+T19p,thousand_rupees,एकोणवीस हजार रुपये,continuing,1,18
+T20c,thousand_more,वीस हजार,continuing,1,8
+T20p,thousand_rupees,वीस हजार रुपये,continuing,1,14
+T21c,thousand_more,एकवीस हजार,continuing,1,10
+T21p,thousand_rupees,एकवीस हजार रुपये,continuing,1,16
+T22c,thousand_more,बावीस हजार,continuing,1,10
+T22p,thousand_rupees,बावीस हजार रुपये,continuing,1,16
+T23c,thousand_more,तेवीस हजार,continuing,1,10
+T23p,thousand_rupees,तेवीस हजार रुपये,continuing,1,16
+T24c,thousand_more,चोवीस हजार,continuing,1,10
+T24p,thousand_rupees,चोवीस हजार रुपये,continuing,1,16
+T25c,thousand_more,पंचवीस हजार,continuing,1,11
+T25p,thousand_rupees,पंचवीस हजार रुपये,continuing,1,17
+T26c,thousand_more,सव्वीस हजार,continuing,1,11
+T26p,thousand_rupees,सव्वीस हजार रुपये,continuing,1,17
+T27c,thousand_more,सत्तावीस हजार,continuing,1,13
+T27p,thousand_rupees,सत्तावीस हजार रुपये,continuing,1,19
+T28c,thousand_more,अठ्ठावीस हजार,continuing,1,13
+T28p,thousand_rupees,अठ्ठावीस हजार रुपये,continuing,1,19
+T29c,thousand_more,एकोणतीस हजार,continuing,1,12
+T29p,thousand_rupees,एकोणतीस हजार रुपये,continuing,1,18
+T30c,thousand_more,तीस हजार,continuing,1,8
+T30p,thousand_rupees,तीस हजार रुपये,continuing,1,14
+T31c,thousand_more,एकतीस हजार,continuing,1,10
+T31p,thousand_rupees,एकतीस हजार रुपये,continuing,1,16
+T32c,thousand_more,बत्तीस हजार,continuing,1,11
+T32p,thousand_rupees,बत्तीस हजार रुपये,continuing,1,17
+T33c,thousand_more,तेहतीस हजार,continuing,1,11
+T33p,thousand_rupees,तेहतीस हजार रुपये,continuing,1,17
+T34c,thousand_more,चौतीस हजार,continuing,1,10
+T34p,thousand_rupees,चौतीस हजार रुपये,continuing,1,16
+T35c,thousand_more,पस्तीस हजार,continuing,1,11
+T35p,thousand_rupees,पस्तीस हजार रुपये,continuing,1,17
+T36c,thousand_more,छत्तीस हजार,continuing,1,11
+T36p,thousand_rupees,छत्तीस हजार रुपये,continuing,1,17
+T37c,thousand_more,सदतीस हजार,continuing,1,10
+T37p,thousand_rupees,सदतीस हजार रुपये,continuing,1,16
+T38c,thousand_more,अडतीस हजार,continuing,1,10
+T38p,thousand_rupees,अडतीस हजार रुपये,continuing,1,16
+T39c,thousand_more,एकोणचाळीस हजार,continuing,1,14
+T39p,thousand_rupees,एकोणचाळीस हजार रुपये,continuing,1,20
+T40c,thousand_more,चाळीस हजार,continuing,1,10
+T40p,thousand_rupees,चाळीस हजार रुपये,continuing,1,16
+T41c,thousand_more,एक्केचाळीस हजार,continuing,1,15
+T41p,thousand_rupees,एक्केचाळीस हजार रुपये,continuing,1,21
+T42c,thousand_more,बेचाळीस हजार,continuing,1,12
+T42p,thousand_rupees,बेचाळीस हजार रुपये,continuing,1,18
+T43c,thousand_more,त्रेचाळीस हजार,continuing,1,14
+T43p,thousand_rupees,त्रेचाळीस हजार रुपये,continuing,1,20
+T44c,thousand_more,चव्वेचाळीस हजार,continuing,1,15
+T44p,thousand_rupees,चव्वेचाळीस हजार रुपये,continuing,1,21
+T45c,thousand_more,पंचेचाळीस हजार,continuing,1,14
+T45p,thousand_rupees,पंचेचाळीस हजार रुपये,continuing,1,20
+T46c,thousand_more,सेहेचाळीस हजार,continuing,1,14
+T46p,thousand_rupees,सेहेचाळीस हजार रुपये,continuing,1,20
+T47c,thousand_more,सत्तेचाळीस हजार,continuing,1,15
+T47p,thousand_rupees,सत्तेचाळीस हजार रुपये,continuing,1,21
+T48c,thousand_more,अठ्ठेचाळीस हजार,continuing,1,15
+T48p,thousand_rupees,अठ्ठेचाळीस हजार रुपये,continuing,1,21
+T49c,thousand_more,एकोणपन्नास हजार,continuing,1,15
+T49p,thousand_rupees,एकोणपन्नास हजार रुपये,continuing,1,21
+T50c,thousand_more,पन्नास हजार,continuing,1,11
+T50p,thousand_rupees,पन्नास हजार रुपये,continuing,1,17
+T51c,thousand_more,एक्कावन्न हजार,continuing,1,14
+T51p,thousand_rupees,एक्कावन्न हजार रुपये,continuing,1,20
+T52c,thousand_more,बावन्न हजार,continuing,1,11
+T52p,thousand_rupees,बावन्न हजार रुपये,continuing,1,17
+T53c,thousand_more,त्रेपन्न हजार,continuing,1,13
+T53p,thousand_rupees,त्रेपन्न हजार रुपये,continuing,1,19
+T54c,thousand_more,चोपन्न हजार,continuing,1,11
+T54p,thousand_rupees,चोपन्न हजार रुपये,continuing,1,17
+T55c,thousand_more,पंचावन्न हजार,continuing,1,13
+T55p,thousand_rupees,पंचावन्न हजार रुपये,continuing,1,19
+T56c,thousand_more,छप्पन्न हजार,continuing,1,12
+T56p,thousand_rupees,छप्पन्न हजार रुपये,continuing,1,18
+T57c,thousand_more,सत्तावन्न हजार,continuing,1,14
+T57p,thousand_rupees,सत्तावन्न हजार रुपये,continuing,1,20
+T58c,thousand_more,अठ्ठावन्न हजार,continuing,1,14
+T58p,thousand_rupees,अठ्ठावन्न हजार रुपये,continuing,1,20
+T59c,thousand_more,एकोणसाठ हजार,continuing,1,12
+T59p,thousand_rupees,एकोणसाठ हजार रुपये,continuing,1,18
+T60c,thousand_more,साठ हजार,continuing,1,8
+T60p,thousand_rupees,साठ हजार रुपये,continuing,1,14
+T61c,thousand_more,एकसष्ट हजार,continuing,1,11
+T61p,thousand_rupees,एकसष्ट हजार रुपये,continuing,1,17
+T62c,thousand_more,बासष्ट हजार,continuing,1,11
+T62p,thousand_rupees,बासष्ट हजार रुपये,continuing,1,17
+T63c,thousand_more,त्रेसष्ट हजार,continuing,1,13
+T63p,thousand_rupees,त्रेसष्ट हजार रुपये,continuing,1,19
+T64c,thousand_more,चौसष्ट हजार,continuing,1,11
+T64p,thousand_rupees,चौसष्ट हजार रुपये,continuing,1,17
+T65c,thousand_more,पासष्ट हजार,continuing,1,11
+T65p,thousand_rupees,पासष्ट हजार रुपये,continuing,1,17
+T66c,thousand_more,सहासष्ट हजार,continuing,1,12
+T66p,thousand_rupees,सहासष्ट हजार रुपये,continuing,1,18
+T67c,thousand_more,सदुसष्ट हजार,continuing,1,12
+T67p,thousand_rupees,सदुसष्ट हजार रुपये,continuing,1,18
+T68c,thousand_more,अडुसष्ट हजार,continuing,1,12
+T68p,thousand_rupees,अडुसष्ट हजार रुपये,continuing,1,18
+T69c,thousand_more,एकोणसत्तर हजार,continuing,1,14
+T69p,thousand_rupees,एकोणसत्तर हजार रुपये,continuing,1,20
+T70c,thousand_more,सत्तर हजार,continuing,1,10
+T70p,thousand_rupees,सत्तर हजार रुपये,continuing,1,16
+T71c,thousand_more,एक्काहत्तर हजार,continuing,1,15
+T71p,thousand_rupees,एक्काहत्तर हजार रुपये,continuing,1,21
+T72c,thousand_more,बाहत्तर हजार,continuing,1,12
+T72p,thousand_rupees,बाहत्तर हजार रुपये,continuing,1,18
+T73c,thousand_more,त्र्याहत्तर हजार,continuing,1,16
+T73p,thousand_rupees,त्र्याहत्तर हजार रुपये,continuing,1,22
+T74c,thousand_more,चौऱ्याहत्तर हजार,continuing,1,16
+T74p,thousand_rupees,चौऱ्याहत्तर हजार रुपये,continuing,1,22
+T75c,thousand_more,पंच्याहत्तर हजार,continuing,1,16
+T75p,thousand_rupees,पंच्याहत्तर हजार रुपये,continuing,1,22
+T76c,thousand_more,शहात्तर हजार,continuing,1,12
+T76p,thousand_rupees,शहात्तर हजार रुपये,continuing,1,18
+T77c,thousand_more,सत्याहत्तर हजार,continuing,1,15
+T77p,thousand_rupees,सत्याहत्तर हजार रुपये,continuing,1,21
+T78c,thousand_more,अठ्ठ्याहत्तर हजार,continuing,1,17
+T78p,thousand_rupees,अठ्ठ्याहत्तर हजार रुपये,continuing,1,23
+T79c,thousand_more,एकोणऐंशी हजार,continuing,1,13
+T79p,thousand_rupees,एकोणऐंशी हजार रुपये,continuing,1,19
+T80c,thousand_more,ऐंशी हजार,continuing,1,9
+T80p,thousand_rupees,ऐंशी हजार रुपये,continuing,1,15
+T81c,thousand_more,एक्क्याऐंशी हजार,continuing,1,16
+T81p,thousand_rupees,एक्क्याऐंशी हजार रुपये,continuing,1,22
+T82c,thousand_more,ब्याऐंशी हजार,continuing,1,13
+T82p,thousand_rupees,ब्याऐंशी हजार रुपये,continuing,1,19
+T83c,thousand_more,त्र्याऐंशी हजार,continuing,1,15
+T83p,thousand_rupees,त्र्याऐंशी हजार रुपये,continuing,1,21
+T84c,thousand_more,चौऱ्याऐंशी हजार,continuing,1,15
+T84p,thousand_rupees,चौऱ्याऐंशी हजार रुपये,continuing,1,21
+T85c,thousand_more,पंच्याऐंशी हजार,continuing,1,15
+T85p,thousand_rupees,पंच्याऐंशी हजार रुपये,continuing,1,21
+T86c,thousand_more,शहाऐंशी हजार,continuing,1,12
+T86p,thousand_rupees,शहाऐंशी हजार रुपये,continuing,1,18
+T87c,thousand_more,सत्त्याऐंशी हजार,continuing,1,16
+T87p,thousand_rupees,सत्त्याऐंशी हजार रुपये,continuing,1,22
+T88c,thousand_more,अठ्ठ्याऐंशी हजार,continuing,1,16
+T88p,thousand_rupees,अठ्ठ्याऐंशी हजार रुपये,continuing,1,22
+T89c,thousand_more,एकोणनव्वद हजार,continuing,1,14
+T89p,thousand_rupees,एकोणनव्वद हजार रुपये,continuing,1,20
+T90c,thousand_more,नव्वद हजार,continuing,1,10
+T90p,thousand_rupees,नव्वद हजार रुपये,continuing,1,16
+T91c,thousand_more,एक्क्याण्णव हजार,continuing,1,16
+T91p,thousand_rupees,एक्क्याण्णव हजार रुपये,continuing,1,22
+T92c,thousand_more,ब्याण्णव हजार,continuing,1,13
+T92p,thousand_rupees,ब्याण्णव हजार रुपये,continuing,1,19
+T93c,thousand_more,त्र्याण्णव हजार,continuing,1,15
+T93p,thousand_rupees,त्र्याण्णव हजार रुपये,continuing,1,21
+T94c,thousand_more,चौऱ्याण्णव हजार,continuing,1,15
+T94p,thousand_rupees,चौऱ्याण्णव हजार रुपये,continuing,1,21
+T95c,thousand_more,पंच्याण्णव हजार,continuing,1,15
+T95p,thousand_rupees,पंच्याण्णव हजार रुपये,continuing,1,21
+T96c,thousand_more,शहाण्णव हजार,continuing,1,12
+T96p,thousand_rupees,शहाण्णव हजार रुपये,continuing,1,18
+T97c,thousand_more,सत्त्याण्णव हजार,continuing,1,16
+T97p,thousand_rupees,सत्त्याण्णव हजार रुपये,continuing,1,22
+T98c,thousand_more,अठ्ठ्याण्णव हजार,continuing,1,16
+T98p,thousand_rupees,अठ्ठ्याण्णव हजार रुपये,continuing,1,22
+T99c,thousand_more,नव्व्याण्णव हजार,continuing,1,16
+T99p,thousand_rupees,नव्व्याण्णव हजार रुपये,continuing,1,22
+L1c,lakh_more,एक लाख,continuing,2,6
+L1p,lakh_rupees,एक लाख रुपये,continuing,2,12
+L2c,lakh_more,दोन लाख,continuing,2,7
+L2p,lakh_rupees,दोन लाख रुपये,continuing,2,13
+L3c,lakh_more,तीन लाख,continuing,2,7
+L3p,lakh_rupees,तीन लाख रुपये,continuing,2,13
+L4c,lakh_more,चार लाख,continuing,2,7
+L4p,lakh_rupees,चार लाख रुपये,continuing,2,13
+L5c,lakh_more,पाच लाख,continuing,2,7
+L5p,lakh_rupees,पाच लाख रुपये,continuing,2,13
+L6c,lakh_more,सहा लाख,continuing,2,7
+L6p,lakh_rupees,सहा लाख रुपये,continuing,2,13
+L7c,lakh_more,सात लाख,continuing,2,7
+L7p,lakh_rupees,सात लाख रुपये,continuing,2,13
+L8c,lakh_more,आठ लाख,continuing,2,6
+L8p,lakh_rupees,आठ लाख रुपये,continuing,2,12
+L9c,lakh_more,नऊ लाख,continuing,2,6
+L9p,lakh_rupees,नऊ लाख रुपये,continuing,2,12
+L10c,lakh_more,दहा लाख,continuing,2,7
+L10p,lakh_rupees,दहा लाख रुपये,continuing,2,13
+L11c,lakh_more,अकरा लाख,continuing,2,8
+L11p,lakh_rupees,अकरा लाख रुपये,continuing,2,14
+L12c,lakh_more,बारा लाख,continuing,2,8
+L12p,lakh_rupees,बारा लाख रुपये,continuing,2,14
+L13c,lakh_more,तेरा लाख,continuing,2,8
+L13p,lakh_rupees,तेरा लाख रुपये,continuing,2,14
+L14c,lakh_more,चौदा लाख,continuing,2,8
+L14p,lakh_rupees,चौदा लाख रुपये,continuing,2,14
+L15c,lakh_more,पंधरा लाख,continuing,2,9
+L15p,lakh_rupees,पंधरा लाख रुपये,continuing,2,15
+L16c,lakh_more,सोळा लाख,continuing,2,8
+L16p,lakh_rupees,सोळा लाख रुपये,continuing,2,14
+L17c,lakh_more,सतरा लाख,continuing,2,8
+L17p,lakh_rupees,सतरा लाख रुपये,continuing,2,14
+L18c,lakh_more,अठरा लाख,continuing,2,8
+L18p,lakh_rupees,अठरा लाख रुपये,continuing,2,14
+L19c,lakh_more,एकोणवीस लाख,continuing,2,11
+L19p,lakh_rupees,एकोणवीस लाख रुपये,continuing,2,17
+L20c,lakh_more,वीस लाख,continuing,2,7
+L20p,lakh_rupees,वीस लाख रुपये,continuing,2,13
+L21c,lakh_more,एकवीस लाख,continuing,2,9
+L21p,lakh_rupees,एकवीस लाख रुपये,continuing,2,15
+L22c,lakh_more,बावीस लाख,continuing,2,9
+L22p,lakh_rupees,बावीस लाख रुपये,continuing,2,15
+L23c,lakh_more,तेवीस लाख,continuing,2,9
+L23p,lakh_rupees,तेवीस लाख रुपये,continuing,2,15
+L24c,lakh_more,चोवीस लाख,continuing,2,9
+L24p,lakh_rupees,चोवीस लाख रुपये,continuing,2,15
+L25c,lakh_more,पंचवीस लाख,continuing,2,10
+L25p,lakh_rupees,पंचवीस लाख रुपये,continuing,2,16
+L26c,lakh_more,सव्वीस लाख,continuing,2,10
+L26p,lakh_rupees,सव्वीस लाख रुपये,continuing,2,16
+L27c,lakh_more,सत्तावीस लाख,continuing,2,12
+L27p,lakh_rupees,सत्तावीस लाख रुपये,continuing,2,18
+L28c,lakh_more,अठ्ठावीस लाख,continuing,2,12
+L28p,lakh_rupees,अठ्ठावीस लाख रुपये,continuing,2,18
+L29c,lakh_more,एकोणतीस लाख,continuing,2,11
+L29p,lakh_rupees,एकोणतीस लाख रुपये,continuing,2,17
+L30c,lakh_more,तीस लाख,continuing,2,7
+L30p,lakh_rupees,तीस लाख रुपये,continuing,2,13
+L31c,lakh_more,एकतीस लाख,continuing,2,9
+L31p,lakh_rupees,एकतीस लाख रुपये,continuing,2,15
+L32c,lakh_more,बत्तीस लाख,continuing,2,10
+L32p,lakh_rupees,बत्तीस लाख रुपये,continuing,2,16
+L33c,lakh_more,तेहतीस लाख,continuing,2,10
+L33p,lakh_rupees,तेहतीस लाख रुपये,continuing,2,16
+L34c,lakh_more,चौतीस लाख,continuing,2,9
+L34p,lakh_rupees,चौतीस लाख रुपये,continuing,2,15
+L35c,lakh_more,पस्तीस लाख,continuing,2,10
+L35p,lakh_rupees,पस्तीस लाख रुपये,continuing,2,16
+L36c,lakh_more,छत्तीस लाख,continuing,2,10
+L36p,lakh_rupees,छत्तीस लाख रुपये,continuing,2,16
+L37c,lakh_more,सदतीस लाख,continuing,2,9
+L37p,lakh_rupees,सदतीस लाख रुपये,continuing,2,15
+L38c,lakh_more,अडतीस लाख,continuing,2,9
+L38p,lakh_rupees,अडतीस लाख रुपये,continuing,2,15
+L39c,lakh_more,एकोणचाळीस लाख,continuing,2,13
+L39p,lakh_rupees,एकोणचाळीस लाख रुपये,continuing,2,19
+L40c,lakh_more,चाळीस लाख,continuing,2,9
+L40p,lakh_rupees,चाळीस लाख रुपये,continuing,2,15
+L41c,lakh_more,एक्केचाळीस लाख,continuing,2,14
+L41p,lakh_rupees,एक्केचाळीस लाख रुपये,continuing,2,20
+L42c,lakh_more,बेचाळीस लाख,continuing,2,11
+L42p,lakh_rupees,बेचाळीस लाख रुपये,continuing,2,17
+L43c,lakh_more,त्रेचाळीस लाख,continuing,2,13
+L43p,lakh_rupees,त्रेचाळीस लाख रुपये,continuing,2,19
+L44c,lakh_more,चव्वेचाळीस लाख,continuing,2,14
+L44p,lakh_rupees,चव्वेचाळीस लाख रुपये,continuing,2,20
+L45c,lakh_more,पंचेचाळीस लाख,continuing,2,13
+L45p,lakh_rupees,पंचेचाळीस लाख रुपये,continuing,2,19
+L46c,lakh_more,सेहेचाळीस लाख,continuing,2,13
+L46p,lakh_rupees,सेहेचाळीस लाख रुपये,continuing,2,19
+L47c,lakh_more,सत्तेचाळीस लाख,continuing,2,14
+L47p,lakh_rupees,सत्तेचाळीस लाख रुपये,continuing,2,20
+L48c,lakh_more,अठ्ठेचाळीस लाख,continuing,2,14
+L48p,lakh_rupees,अठ्ठेचाळीस लाख रुपये,continuing,2,20
+L49c,lakh_more,एकोणपन्नास लाख,continuing,2,14
+L49p,lakh_rupees,एकोणपन्नास लाख रुपये,continuing,2,20
+L50c,lakh_more,पन्नास लाख,continuing,2,10
+L50p,lakh_rupees,पन्नास लाख रुपये,continuing,2,16
+L51c,lakh_more,एक्कावन्न लाख,continuing,2,13
+L51p,lakh_rupees,एक्कावन्न लाख रुपये,continuing,2,19
+L52c,lakh_more,बावन्न लाख,continuing,2,10
+L52p,lakh_rupees,बावन्न लाख रुपये,continuing,2,16
+L53c,lakh_more,त्रेपन्न लाख,continuing,2,12
+L53p,lakh_rupees,त्रेपन्न लाख रुपये,continuing,2,18
+L54c,lakh_more,चोपन्न लाख,continuing,2,10
+L54p,lakh_rupees,चोपन्न लाख रुपये,continuing,2,16
+L55c,lakh_more,पंचावन्न लाख,continuing,2,12
+L55p,lakh_rupees,पंचावन्न लाख रुपये,continuing,2,18
+L56c,lakh_more,छप्पन्न लाख,continuing,2,11
+L56p,lakh_rupees,छप्पन्न लाख रुपये,continuing,2,17
+L57c,lakh_more,सत्तावन्न लाख,continuing,2,13
+L57p,lakh_rupees,सत्तावन्न लाख रुपये,continuing,2,19
+L58c,lakh_more,अठ्ठावन्न लाख,continuing,2,13
+L58p,lakh_rupees,अठ्ठावन्न लाख रुपये,continuing,2,19
+L59c,lakh_more,एकोणसाठ लाख,continuing,2,11
+L59p,lakh_rupees,एकोणसाठ लाख रुपये,continuing,2,17
+L60c,lakh_more,साठ लाख,continuing,2,7
+L60p,lakh_rupees,साठ लाख रुपये,continuing,2,13
+L61c,lakh_more,एकसष्ट लाख,continuing,2,10
+L61p,lakh_rupees,एकसष्ट लाख रुपये,continuing,2,16
+L62c,lakh_more,बासष्ट लाख,continuing,2,10
+L62p,lakh_rupees,बासष्ट लाख रुपये,continuing,2,16
+L63c,lakh_more,त्रेसष्ट लाख,continuing,2,12
+L63p,lakh_rupees,त्रेसष्ट लाख रुपये,continuing,2,18
+L64c,lakh_more,चौसष्ट लाख,continuing,2,10
+L64p,lakh_rupees,चौसष्ट लाख रुपये,continuing,2,16
+L65c,lakh_more,पासष्ट लाख,continuing,2,10
+L65p,lakh_rupees,पासष्ट लाख रुपये,continuing,2,16
+L66c,lakh_more,सहासष्ट लाख,continuing,2,11
+L66p,lakh_rupees,सहासष्ट लाख रुपये,continuing,2,17
+L67c,lakh_more,सदुसष्ट लाख,continuing,2,11
+L67p,lakh_rupees,सदुसष्ट लाख रुपये,continuing,2,17
+L68c,lakh_more,अडुसष्ट लाख,continuing,2,11
+L68p,lakh_rupees,अडुसष्ट लाख रुपये,continuing,2,17
+L69c,lakh_more,एकोणसत्तर लाख,continuing,2,13
+L69p,lakh_rupees,एकोणसत्तर लाख रुपये,continuing,2,19
+L70c,lakh_more,सत्तर लाख,continuing,2,9
+L70p,lakh_rupees,सत्तर लाख रुपये,continuing,2,15
+L71c,lakh_more,एक्काहत्तर लाख,continuing,2,14
+L71p,lakh_rupees,एक्काहत्तर लाख रुपये,continuing,2,20
+L72c,lakh_more,बाहत्तर लाख,continuing,2,11
+L72p,lakh_rupees,बाहत्तर लाख रुपये,continuing,2,17
+L73c,lakh_more,त्र्याहत्तर लाख,continuing,2,15
+L73p,lakh_rupees,त्र्याहत्तर लाख रुपये,continuing,2,21
+L74c,lakh_more,चौऱ्याहत्तर लाख,continuing,2,15
+L74p,lakh_rupees,चौऱ्याहत्तर लाख रुपये,continuing,2,21
+L75c,lakh_more,पंच्याहत्तर लाख,continuing,2,15
+L75p,lakh_rupees,पंच्याहत्तर लाख रुपये,continuing,2,21
+L76c,lakh_more,शहात्तर लाख,continuing,2,11
+L76p,lakh_rupees,शहात्तर लाख रुपये,continuing,2,17
+L77c,lakh_more,सत्याहत्तर लाख,continuing,2,14
+L77p,lakh_rupees,सत्याहत्तर लाख रुपये,continuing,2,20
+L78c,lakh_more,अठ्ठ्याहत्तर लाख,continuing,2,16
+L78p,lakh_rupees,अठ्ठ्याहत्तर लाख रुपये,continuing,2,22
+L79c,lakh_more,एकोणऐंशी लाख,continuing,2,12
+L79p,lakh_rupees,एकोणऐंशी लाख रुपये,continuing,2,18
+L80c,lakh_more,ऐंशी लाख,continuing,2,8
+L80p,lakh_rupees,ऐंशी लाख रुपये,continuing,2,14
+L81c,lakh_more,एक्क्याऐंशी लाख,continuing,2,15
+L81p,lakh_rupees,एक्क्याऐंशी लाख रुपये,continuing,2,21
+L82c,lakh_more,ब्याऐंशी लाख,continuing,2,12
+L82p,lakh_rupees,ब्याऐंशी लाख रुपये,continuing,2,18
+L83c,lakh_more,त्र्याऐंशी लाख,continuing,2,14
+L83p,lakh_rupees,त्र्याऐंशी लाख रुपये,continuing,2,20
+L84c,lakh_more,चौऱ्याऐंशी लाख,continuing,2,14
+L84p,lakh_rupees,चौऱ्याऐंशी लाख रुपये,continuing,2,20
+L85c,lakh_more,पंच्याऐंशी लाख,continuing,2,14
+L85p,lakh_rupees,पंच्याऐंशी लाख रुपये,continuing,2,20
+L86c,lakh_more,शहाऐंशी लाख,continuing,2,11
+L86p,lakh_rupees,शहाऐंशी लाख रुपये,continuing,2,17
+L87c,lakh_more,सत्त्याऐंशी लाख,continuing,2,15
+L87p,lakh_rupees,सत्त्याऐंशी लाख रुपये,continuing,2,21
+L88c,lakh_more,अठ्ठ्याऐंशी लाख,continuing,2,15
+L88p,lakh_rupees,अठ्ठ्याऐंशी लाख रुपये,continuing,2,21
+L89c,lakh_more,एकोणनव्वद लाख,continuing,2,13
+L89p,lakh_rupees,एकोणनव्वद लाख रुपये,continuing,2,19
+L90c,lakh_more,नव्वद लाख,continuing,2,9
+L90p,lakh_rupees,नव्वद लाख रुपये,continuing,2,15
+L91c,lakh_more,एक्क्याण्णव लाख,continuing,2,15
+L91p,lakh_rupees,एक्क्याण्णव लाख रुपये,continuing,2,21
+L92c,lakh_more,ब्याण्णव लाख,continuing,2,12
+L92p,lakh_rupees,ब्याण्णव लाख रुपये,continuing,2,18
+L93c,lakh_more,त्र्याण्णव लाख,continuing,2,14
+L93p,lakh_rupees,त्र्याण्णव लाख रुपये,continuing,2,20
+L94c,lakh_more,चौऱ्याण्णव लाख,continuing,2,14
+L94p,lakh_rupees,चौऱ्याण्णव लाख रुपये,continuing,2,20
+L95c,lakh_more,पंच्याण्णव लाख,continuing,2,14
+L95p,lakh_rupees,पंच्याण्णव लाख रुपये,continuing,2,20
+L96c,lakh_more,शहाण्णव लाख,continuing,2,11
+L96p,lakh_rupees,शहाण्णव लाख रुपये,continuing,2,17
+L97c,lakh_more,सत्त्याण्णव लाख,continuing,2,15
+L97p,lakh_rupees,सत्त्याण्णव लाख रुपये,continuing,2,21
+L98c,lakh_more,अठ्ठ्याण्णव लाख,continuing,2,15
+L98p,lakh_rupees,अठ्ठ्याण्णव लाख रुपये,continuing,2,21
+L99c,lakh_more,नव्व्याण्णव लाख,continuing,2,15
+L99p,lakh_rupees,नव्व्याण्णव लाख रुपये,continuing,2,21
+PA1,paise_after,आणि एक पैसे,final,2,11
+PO1,paise_only,एक पैसे,final,2,7
+PA2,paise_after,आणि दोन पैसे,final,2,12
+PO2,paise_only,दोन पैसे,final,2,8
+PA3,paise_after,आणि तीन पैसे,final,2,12
+PO3,paise_only,तीन पैसे,final,2,8
+PA4,paise_after,आणि चार पैसे,final,2,12
+PO4,paise_only,चार पैसे,final,2,8
+PA5,paise_after,आणि पाच पैसे,final,2,12
+PO5,paise_only,पाच पैसे,final,2,8
+PA6,paise_after,आणि सहा पैसे,final,2,12
+PO6,paise_only,सहा पैसे,final,2,8
+PA7,paise_after,आणि सात पैसे,final,2,12
+PO7,paise_only,सात पैसे,final,2,8
+PA8,paise_after,आणि आठ पैसे,final,2,11
+PO8,paise_only,आठ पैसे,final,2,7
+PA9,paise_after,आणि नऊ पैसे,final,2,11
+PO9,paise_only,नऊ पैसे,final,2,7
+PA10,paise_after,आणि दहा पैसे,final,2,12
+PO10,paise_only,दहा पैसे,final,2,8
+PA11,paise_after,आणि अकरा पैसे,final,2,13
+PO11,paise_only,अकरा पैसे,final,2,9
+PA12,paise_after,आणि बारा पैसे,final,2,13
+PO12,paise_only,बारा पैसे,final,2,9
+PA13,paise_after,आणि तेरा पैसे,final,2,13
+PO13,paise_only,तेरा पैसे,final,2,9
+PA14,paise_after,आणि चौदा पैसे,final,2,13
+PO14,paise_only,चौदा पैसे,final,2,9
+PA15,paise_after,आणि पंधरा पैसे,final,2,14
+PO15,paise_only,पंधरा पैसे,final,2,10
+PA16,paise_after,आणि सोळा पैसे,final,2,13
+PO16,paise_only,सोळा पैसे,final,2,9
+PA17,paise_after,आणि सतरा पैसे,final,2,13
+PO17,paise_only,सतरा पैसे,final,2,9
+PA18,paise_after,आणि अठरा पैसे,final,2,13
+PO18,paise_only,अठरा पैसे,final,2,9
+PA19,paise_after,आणि एकोणवीस पैसे,final,2,16
+PO19,paise_only,एकोणवीस पैसे,final,2,12
+PA20,paise_after,आणि वीस पैसे,final,2,12
+PO20,paise_only,वीस पैसे,final,2,8
+PA21,paise_after,आणि एकवीस पैसे,final,2,14
+PO21,paise_only,एकवीस पैसे,final,2,10
+PA22,paise_after,आणि बावीस पैसे,final,2,14
+PO22,paise_only,बावीस पैसे,final,2,10
+PA23,paise_after,आणि तेवीस पैसे,final,2,14
+PO23,paise_only,तेवीस पैसे,final,2,10
+PA24,paise_after,आणि चोवीस पैसे,final,2,14
+PO24,paise_only,चोवीस पैसे,final,2,10
+PA25,paise_after,आणि पंचवीस पैसे,final,2,15
+PO25,paise_only,पंचवीस पैसे,final,2,11
+PA26,paise_after,आणि सव्वीस पैसे,final,2,15
+PO26,paise_only,सव्वीस पैसे,final,2,11
+PA27,paise_after,आणि सत्तावीस पैसे,final,2,17
+PO27,paise_only,सत्तावीस पैसे,final,2,13
+PA28,paise_after,आणि अठ्ठावीस पैसे,final,2,17
+PO28,paise_only,अठ्ठावीस पैसे,final,2,13
+PA29,paise_after,आणि एकोणतीस पैसे,final,2,16
+PO29,paise_only,एकोणतीस पैसे,final,2,12
+PA30,paise_after,आणि तीस पैसे,final,2,12
+PO30,paise_only,तीस पैसे,final,2,8
+PA31,paise_after,आणि एकतीस पैसे,final,2,14
+PO31,paise_only,एकतीस पैसे,final,2,10
+PA32,paise_after,आणि बत्तीस पैसे,final,2,15
+PO32,paise_only,बत्तीस पैसे,final,2,11
+PA33,paise_after,आणि तेहतीस पैसे,final,2,15
+PO33,paise_only,तेहतीस पैसे,final,2,11
+PA34,paise_after,आणि चौतीस पैसे,final,2,14
+PO34,paise_only,चौतीस पैसे,final,2,10
+PA35,paise_after,आणि पस्तीस पैसे,final,2,15
+PO35,paise_only,पस्तीस पैसे,final,2,11
+PA36,paise_after,आणि छत्तीस पैसे,final,2,15
+PO36,paise_only,छत्तीस पैसे,final,2,11
+PA37,paise_after,आणि सदतीस पैसे,final,2,14
+PO37,paise_only,सदतीस पैसे,final,2,10
+PA38,paise_after,आणि अडतीस पैसे,final,2,14
+PO38,paise_only,अडतीस पैसे,final,2,10
+PA39,paise_after,आणि एकोणचाळीस पैसे,final,2,18
+PO39,paise_only,एकोणचाळीस पैसे,final,2,14
+PA40,paise_after,आणि चाळीस पैसे,final,2,14
+PO40,paise_only,चाळीस पैसे,final,2,10
+PA41,paise_after,आणि एक्केचाळीस पैसे,final,2,19
+PO41,paise_only,एक्केचाळीस पैसे,final,2,15
+PA42,paise_after,आणि बेचाळीस पैसे,final,2,16
+PO42,paise_only,बेचाळीस पैसे,final,2,12
+PA43,paise_after,आणि त्रेचाळीस पैसे,final,2,18
+PO43,paise_only,त्रेचाळीस पैसे,final,2,14
+PA44,paise_after,आणि चव्वेचाळीस पैसे,final,2,19
+PO44,paise_only,चव्वेचाळीस पैसे,final,2,15
+PA45,paise_after,आणि पंचेचाळीस पैसे,final,2,18
+PO45,paise_only,पंचेचाळीस पैसे,final,2,14
+PA46,paise_after,आणि सेहेचाळीस पैसे,final,2,18
+PO46,paise_only,सेहेचाळीस पैसे,final,2,14
+PA47,paise_after,आणि सत्तेचाळीस पैसे,final,2,19
+PO47,paise_only,सत्तेचाळीस पैसे,final,2,15
+PA48,paise_after,आणि अठ्ठेचाळीस पैसे,final,2,19
+PO48,paise_only,अठ्ठेचाळीस पैसे,final,2,15
+PA49,paise_after,आणि एकोणपन्नास पैसे,final,2,19
+PO49,paise_only,एकोणपन्नास पैसे,final,2,15
+PA50,paise_after,आणि पन्नास पैसे,final,2,15
+PO50,paise_only,पन्नास पैसे,final,2,11
+PA51,paise_after,आणि एक्कावन्न पैसे,final,2,18
+PO51,paise_only,एक्कावन्न पैसे,final,2,14
+PA52,paise_after,आणि बावन्न पैसे,final,2,15
+PO52,paise_only,बावन्न पैसे,final,2,11
+PA53,paise_after,आणि त्रेपन्न पैसे,final,2,17
+PO53,paise_only,त्रेपन्न पैसे,final,2,13
+PA54,paise_after,आणि चोपन्न पैसे,final,2,15
+PO54,paise_only,चोपन्न पैसे,final,2,11
+PA55,paise_after,आणि पंचावन्न पैसे,final,2,17
+PO55,paise_only,पंचावन्न पैसे,final,2,13
+PA56,paise_after,आणि छप्पन्न पैसे,final,2,16
+PO56,paise_only,छप्पन्न पैसे,final,2,12
+PA57,paise_after,आणि सत्तावन्न पैसे,final,2,18
+PO57,paise_only,सत्तावन्न पैसे,final,2,14
+PA58,paise_after,आणि अठ्ठावन्न पैसे,final,2,18
+PO58,paise_only,अठ्ठावन्न पैसे,final,2,14
+PA59,paise_after,आणि एकोणसाठ पैसे,final,2,16
+PO59,paise_only,एकोणसाठ पैसे,final,2,12
+PA60,paise_after,आणि साठ पैसे,final,2,12
+PO60,paise_only,साठ पैसे,final,2,8
+PA61,paise_after,आणि एकसष्ट पैसे,final,2,15
+PO61,paise_only,एकसष्ट पैसे,final,2,11
+PA62,paise_after,आणि बासष्ट पैसे,final,2,15
+PO62,paise_only,बासष्ट पैसे,final,2,11
+PA63,paise_after,आणि त्रेसष्ट पैसे,final,2,17
+PO63,paise_only,त्रेसष्ट पैसे,final,2,13
+PA64,paise_after,आणि चौसष्ट पैसे,final,2,15
+PO64,paise_only,चौसष्ट पैसे,final,2,11
+PA65,paise_after,आणि पासष्ट पैसे,final,2,15
+PO65,paise_only,पासष्ट पैसे,final,2,11
+PA66,paise_after,आणि सहासष्ट पैसे,final,2,16
+PO66,paise_only,सहासष्ट पैसे,final,2,12
+PA67,paise_after,आणि सदुसष्ट पैसे,final,2,16
+PO67,paise_only,सदुसष्ट पैसे,final,2,12
+PA68,paise_after,आणि अडुसष्ट पैसे,final,2,16
+PO68,paise_only,अडुसष्ट पैसे,final,2,12
+PA69,paise_after,आणि एकोणसत्तर पैसे,final,2,18
+PO69,paise_only,एकोणसत्तर पैसे,final,2,14
+PA70,paise_after,आणि सत्तर पैसे,final,2,14
+PO70,paise_only,सत्तर पैसे,final,2,10
+PA71,paise_after,आणि एक्काहत्तर पैसे,final,2,19
+PO71,paise_only,एक्काहत्तर पैसे,final,2,15
+PA72,paise_after,आणि बाहत्तर पैसे,final,2,16
+PO72,paise_only,बाहत्तर पैसे,final,2,12
+PA73,paise_after,आणि त्र्याहत्तर पैसे,final,2,20
+PO73,paise_only,त्र्याहत्तर पैसे,final,2,16
+PA74,paise_after,आणि चौऱ्याहत्तर पैसे,final,2,20
+PO74,paise_only,चौऱ्याहत्तर पैसे,final,2,16
+PA75,paise_after,आणि पंच्याहत्तर पैसे,final,2,20
+PO75,paise_only,पंच्याहत्तर पैसे,final,2,16
+PA76,paise_after,आणि शहात्तर पैसे,final,2,16
+PO76,paise_only,शहात्तर पैसे,final,2,12
+PA77,paise_after,आणि सत्याहत्तर पैसे,final,2,19
+PO77,paise_only,सत्याहत्तर पैसे,final,2,15
+PA78,paise_after,आणि अठ्ठ्याहत्तर पैसे,final,2,21
+PO78,paise_only,अठ्ठ्याहत्तर पैसे,final,2,17
+PA79,paise_after,आणि एकोणऐंशी पैसे,final,2,17
+PO79,paise_only,एकोणऐंशी पैसे,final,2,13
+PA80,paise_after,आणि ऐंशी पैसे,final,2,13
+PO80,paise_only,ऐंशी पैसे,final,2,9
+PA81,paise_after,आणि एक्क्याऐंशी पैसे,final,2,20
+PO81,paise_only,एक्क्याऐंशी पैसे,final,2,16
+PA82,paise_after,आणि ब्याऐंशी पैसे,final,2,17
+PO82,paise_only,ब्याऐंशी पैसे,final,2,13
+PA83,paise_after,आणि त्र्याऐंशी पैसे,final,2,19
+PO83,paise_only,त्र्याऐंशी पैसे,final,2,15
+PA84,paise_after,आणि चौऱ्याऐंशी पैसे,final,2,19
+PO84,paise_only,चौऱ्याऐंशी पैसे,final,2,15
+PA85,paise_after,आणि पंच्याऐंशी पैसे,final,2,19
+PO85,paise_only,पंच्याऐंशी पैसे,final,2,15
+PA86,paise_after,आणि शहाऐंशी पैसे,final,2,16
+PO86,paise_only,शहाऐंशी पैसे,final,2,12
+PA87,paise_after,आणि सत्त्याऐंशी पैसे,final,2,20
+PO87,paise_only,सत्त्याऐंशी पैसे,final,2,16
+PA88,paise_after,आणि अठ्ठ्याऐंशी पैसे,final,2,20
+PO88,paise_only,अठ्ठ्याऐंशी पैसे,final,2,16
+PA89,paise_after,आणि एकोणनव्वद पैसे,final,2,18
+PO89,paise_only,एकोणनव्वद पैसे,final,2,14
+PA90,paise_after,आणि नव्वद पैसे,final,2,14
+PO90,paise_only,नव्वद पैसे,final,2,10
+PA91,paise_after,आणि एक्क्याण्णव पैसे,final,2,20
+PO91,paise_only,एक्क्याण्णव पैसे,final,2,16
+PA92,paise_after,आणि ब्याण्णव पैसे,final,2,17
+PO92,paise_only,ब्याण्णव पैसे,final,2,13
+PA93,paise_after,आणि त्र्याण्णव पैसे,final,2,19
+PO93,paise_only,त्र्याण्णव पैसे,final,2,15
+PA94,paise_after,आणि चौऱ्याण्णव पैसे,final,2,19
+PO94,paise_only,चौऱ्याण्णव पैसे,final,2,15
+PA95,paise_after,आणि पंच्याण्णव पैसे,final,2,19
+PO95,paise_only,पंच्याण्णव पैसे,final,2,15
+PA96,paise_after,आणि शहाण्णव पैसे,final,2,16
+PO96,paise_only,शहाण्णव पैसे,final,2,12
+PA97,paise_after,आणि सत्त्याण्णव पैसे,final,2,20
+PO97,paise_only,सत्त्याण्णव पैसे,final,2,16
+PA98,paise_after,आणि अठ्ठ्याण्णव पैसे,final,2,20
+PO98,paise_only,अठ्ठ्याण्णव पैसे,final,2,16
+PA99,paise_after,आणि नव्व्याण्णव पैसे,final,2,20
+PO99,paise_only,नव्व्याण्णव पैसे,final,2,16
+APP_PHONEPE_CREDIT,app_credit,फोन पे वर प्राप्त झाले.,final,1,23
+APP_PHONEPE_DEBIT,app_debit,फोन पे वरून डेबिट झाले.,final,1,23
+APP_PHONEPE_BUSINESS_CREDIT,app_credit,फोन पे बिझनेस वर प्राप्त झाले.,final,1,30
+APP_PHONEPE_BUSINESS_DEBIT,app_debit,फोन पे बिझनेस वरून डेबिट झाले.,final,1,30
+APP_GOOGLE_PAY_CREDIT,app_credit,गुगल पे वर प्राप्त झाले.,final,1,24
+APP_GOOGLE_PAY_DEBIT,app_debit,गुगल पे वरून डेबिट झाले.,final,1,24
+APP_GOOGLE_PAY_BUSINESS_CREDIT,app_credit,गुगल पे बिझनेस वर प्राप्त झाले.,final,1,31
+APP_GOOGLE_PAY_BUSINESS_DEBIT,app_debit,गुगल पे बिझनेस वरून डेबिट झाले.,final,1,31
+APP_PAYTM_CREDIT,app_credit,पेटीएम वर प्राप्त झाले.,final,1,23
+APP_PAYTM_DEBIT,app_debit,पेटीएम वरून डेबिट झाले.,final,1,23
+APP_PAYTM_BUSINESS_CREDIT,app_credit,पेटीएम बिझनेस वर प्राप्त झाले.,final,1,30
+APP_PAYTM_BUSINESS_DEBIT,app_debit,पेटीएम बिझनेस वरून डेबिट झाले.,final,1,30
+APP_BHIM_CREDIT,app_credit,भीम यूपीआय वर प्राप्त झाले.,final,1,27
+APP_BHIM_DEBIT,app_debit,भीम यूपीआय वरून डेबिट झाले.,final,1,27
+APP_BHARATPE_CREDIT,app_credit,भारत पे वर प्राप्त झाले.,final,1,24
+APP_BHARATPE_DEBIT,app_debit,भारत पे वरून डेबिट झाले.,final,1,24
+APP_POSTPE_CREDIT,app_credit,पोस्ट पे वर प्राप्त झाले.,final,1,25
+APP_POSTPE_DEBIT,app_debit,पोस्ट पे वरून डेबिट झाले.,final,1,25
+APP_AMAZON_PAY_CREDIT,app_credit,अ‍ॅमेझॉन पे वर प्राप्त झाले.,final,1,28
+APP_AMAZON_PAY_DEBIT,app_debit,अ‍ॅमेझॉन पे वरून डेबिट झाले.,final,1,28
+APP_WHATSAPP_CREDIT,app_credit,व्हॉट्सअ‍ॅप वर प्राप्त झाले.,final,1,28
+APP_WHATSAPP_DEBIT,app_debit,व्हॉट्सअ‍ॅप वरून डेबिट झाले.,final,1,28
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हॉट्सअ‍ॅप बिझनेस वर प्राप्त झाले.,final,1,35
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हॉट्सअ‍ॅप बिझनेस वरून डेबिट झाले.,final,1,35
+APP_CRED_CREDIT,app_credit,क्रेड वर प्राप्त झाले.,final,1,22
+APP_CRED_DEBIT,app_debit,क्रेड वरून डेबिट झाले.,final,1,22
+APP_SUPER_MONEY_CREDIT,app_credit,सुपर मनी वर प्राप्त झाले.,final,1,25
+APP_SUPER_MONEY_DEBIT,app_debit,सुपर मनी वरून डेबिट झाले.,final,1,25
+APP_MOBIKWIK_CREDIT,app_credit,मोबिक्विक वर प्राप्त झाले.,final,1,26
+APP_MOBIKWIK_DEBIT,app_debit,मोबिक्विक वरून डेबिट झाले.,final,1,26
+APP_FREECHARGE_CREDIT,app_credit,फ्रीचार्ज वर प्राप्त झाले.,final,1,26
+APP_FREECHARGE_DEBIT,app_debit,फ्रीचार्ज वरून डेबिट झाले.,final,1,26
+APP_AIRTEL_THANKS_CREDIT,app_credit,एअरटेल थँक्स वर प्राप्त झाले.,final,1,29
+APP_AIRTEL_THANKS_DEBIT,app_debit,एअरटेल थँक्स वरून डेबिट झाले.,final,1,29
+APP_FAMPAY_CREDIT,app_credit,फॅमपे वर प्राप्त झाले.,final,1,22
+APP_FAMPAY_DEBIT,app_debit,फॅमपे वरून डेबिट झाले.,final,1,22
+APP_NAVI_CREDIT,app_credit,नावी वर प्राप्त झाले.,final,1,21
+APP_NAVI_DEBIT,app_debit,नावी वरून डेबिट झाले.,final,1,21
+APP_GROWW_CREDIT,app_credit,ग्रो वर प्राप्त झाले.,final,1,21
+APP_GROWW_DEBIT,app_debit,ग्रो वरून डेबिट झाले.,final,1,21
+APP_POP_CREDIT,app_credit,पॉप वर प्राप्त झाले.,final,1,20
+APP_POP_DEBIT,app_debit,पॉप वरून डेबिट झाले.,final,1,20
+APP_BAJAJ_PAY_CREDIT,app_credit,बजाज पे वर प्राप्त झाले.,final,1,24
+APP_BAJAJ_PAY_DEBIT,app_debit,बजाज पे वरून डेबिट झाले.,final,1,24
+APP_JIO_PAY_CREDIT,app_credit,जिओ पे वर प्राप्त झाले.,final,1,23
+APP_JIO_PAY_DEBIT,app_debit,जिओ पे वरून डेबिट झाले.,final,1,23
+APP_SAMSUNG_WALLET_CREDIT,app_credit,सॅमसंग वॉलेट वर प्राप्त झाले.,final,1,29
+APP_SAMSUNG_WALLET_DEBIT,app_debit,सॅमसंग वॉलेट वरून डेबिट झाले.,final,1,29
+APP_FLIPKART_CREDIT,app_credit,फ्लिपकार्ट वर प्राप्त झाले.,final,1,27
+APP_FLIPKART_DEBIT,app_debit,फ्लिपकार्ट वरून डेबिट झाले.,final,1,27
+APP_JUPITER_CREDIT,app_credit,ज्युपिटर वर प्राप्त झाले.,final,1,25
+APP_JUPITER_DEBIT,app_debit,ज्युपिटर वरून डेबिट झाले.,final,1,25
+APP_FI_MONEY_CREDIT,app_credit,फाय मनी वर प्राप्त झाले.,final,1,24
+APP_FI_MONEY_DEBIT,app_debit,फाय मनी वरून डेबिट झाले.,final,1,24
+APP_KIWI_CREDIT,app_credit,किवी वर प्राप्त झाले.,final,1,21
+APP_KIWI_DEBIT,app_debit,किवी वरून डेबिट झाले.,final,1,21
+APP_SLICE_CREDIT,app_credit,स्लाइस वर प्राप्त झाले.,final,1,23
+APP_SLICE_DEBIT,app_debit,स्लाइस वरून डेबिट झाले.,final,1,23
+APP_TATA_NEU_CREDIT,app_credit,टाटा न्यू वर प्राप्त झाले.,final,1,26
+APP_TATA_NEU_DEBIT,app_debit,टाटा न्यू वरून डेबिट झाले.,final,1,26
+APP_PAYZAPP_CREDIT,app_credit,पेझॅप वर प्राप्त झाले.,final,1,22
+APP_PAYZAPP_DEBIT,app_debit,पेझॅप वरून डेबिट झाले.,final,1,22
+APP_SHRIRAM_ONE_CREDIT,app_credit,श्रीराम वन वर प्राप्त झाले.,final,1,27
+APP_SHRIRAM_ONE_DEBIT,app_debit,श्रीराम वन वरून डेबिट झाले.,final,1,27
+APP_MONEYVIEW_CREDIT,app_credit,मनीव्ह्यू वर प्राप्त झाले.,final,1,26
+APP_MONEYVIEW_DEBIT,app_debit,मनीव्ह्यू वरून डेबिट झाले.,final,1,26
+APP_KREDITPE_CREDIT,app_credit,क्रेडिट पे वर प्राप्त झाले.,final,1,27
+APP_KREDITPE_DEBIT,app_debit,क्रेडिट पे वरून डेबिट झाले.,final,1,27
+APP_FREO_CREDIT,app_credit,फ्रीओ वर प्राप्त झाले.,final,1,22
+APP_FREO_DEBIT,app_debit,फ्रीओ वरून डेबिट झाले.,final,1,22
+APP_SALARYSE_CREDIT,app_credit,सॅलरी से वर प्राप्त झाले.,final,1,25
+APP_SALARYSE_DEBIT,app_debit,सॅलरी से वरून डेबिट झाले.,final,1,25
+APP_CURIE_MONEY_CREDIT,app_credit,क्युरी मनी वर प्राप्त झाले.,final,1,27
+APP_CURIE_MONEY_DEBIT,app_debit,क्युरी मनी वरून डेबिट झाले.,final,1,27
+APP_ZET_CREDIT,app_credit,झेट वर प्राप्त झाले.,final,1,20
+APP_ZET_DEBIT,app_debit,झेट वरून डेबिट झाले.,final,1,20
+APP_SCAPIA_CREDIT,app_credit,स्कॅपिया वर प्राप्त झाले.,final,1,25
+APP_SCAPIA_DEBIT,app_debit,स्कॅपिया वरून डेबिट झाले.,final,1,25
+APP_SNAPMINT_CREDIT,app_credit,स्नॅपमिंट वर प्राप्त झाले.,final,1,26
+APP_SNAPMINT_DEBIT,app_debit,स्नॅपमिंट वरून डेबिट झाले.,final,1,26
+APP_LXME_CREDIT,app_credit,लक्ष्मी वर प्राप्त झाले.,final,1,24
+APP_LXME_DEBIT,app_debit,लक्ष्मी वरून डेबिट झाले.,final,1,24
+APP_OMNICARD_CREDIT,app_credit,ओमनी कार्ड वर प्राप्त झाले.,final,1,27
+APP_OMNICARD_DEBIT,app_debit,ओमनी कार्ड वरून डेबिट झाले.,final,1,27
+APP_CTRLPAY_CREDIT,app_credit,कंट्रोल पे वर प्राप्त झाले.,final,1,27
+APP_CTRLPAY_DEBIT,app_debit,कंट्रोल पे वरून डेबिट झाले.,final,1,27
+APP_DIGIKHATA_CREDIT,app_credit,डिजीखाता वर प्राप्त झाले.,final,1,25
+APP_DIGIKHATA_DEBIT,app_debit,डिजीखाता वरून डेबिट झाले.,final,1,25
+APP_TIMEPAY_CREDIT,app_credit,टाईम पे वर प्राप्त झाले.,final,1,24
+APP_TIMEPAY_DEBIT,app_debit,टाईम पे वरून डेबिट झाले.,final,1,24
+APP_INDMONEY_CREDIT,app_credit,आयएनडी मनी वर प्राप्त झाले.,final,1,27
+APP_INDMONEY_DEBIT,app_debit,आयएनडी मनी वरून डेबिट झाले.,final,1,27
+APP_ONECARD_CREDIT,app_credit,वन कार्ड वर प्राप्त झाले.,final,1,25
+APP_ONECARD_DEBIT,app_debit,वन कार्ड वरून डेबिट झाले.,final,1,25
+APP_NIYO_CREDIT,app_credit,नियो वर प्राप्त झाले.,final,1,21
+APP_NIYO_DEBIT,app_debit,नियो वरून डेबिट झाले.,final,1,21
+APP_HERO_FINCORP_CREDIT,app_credit,हिरो फिनकॉर्प वर प्राप्त झाले.,final,1,30
+APP_HERO_FINCORP_DEBIT,app_debit,हिरो फिनकॉर्प वरून डेबिट झाले.,final,1,30
+APP_CHEQ_CREDIT,app_credit,चेक वर प्राप्त झाले.,final,1,20
+APP_CHEQ_DEBIT,app_debit,चेक वरून डेबिट झाले.,final,1,20
+APP_RIO_CREDIT,app_credit,रिओ वर प्राप्त झाले.,final,1,20
+APP_RIO_DEBIT,app_debit,रिओ वरून डेबिट झाले.,final,1,20
+APP_KHATABOOK_CREDIT,app_credit,खाताबुक वर प्राप्त झाले.,final,1,24
+APP_KHATABOOK_DEBIT,app_debit,खाताबुक वरून डेबिट झाले.,final,1,24
+APP_OKCREDIT_CREDIT,app_credit,ओके क्रेडिट वर प्राप्त झाले.,final,1,28
+APP_OKCREDIT_DEBIT,app_debit,ओके क्रेडिट वरून डेबिट झाले.,final,1,28
+APP_RAZORPAY_CREDIT,app_credit,रेझर पे वर प्राप्त झाले.,final,1,24
+APP_RAZORPAY_DEBIT,app_debit,रेझर पे वरून डेबिट झाले.,final,1,24
+APP_PAYU_CREDIT,app_credit,पे यू वर प्राप्त झाले.,final,1,22
+APP_PAYU_DEBIT,app_debit,पे यू वरून डेबिट झाले.,final,1,22
+APP_CASHFREE_CREDIT,app_credit,कॅशफ्री वर प्राप्त झाले.,final,1,24
+APP_CASHFREE_DEBIT,app_debit,कॅशफ्री वरून डेबिट झाले.,final,1,24
+APP_INSTAMOJO_CREDIT,app_credit,इंस्टामोजो वर प्राप्त झाले.,final,1,27
+APP_INSTAMOJO_DEBIT,app_debit,इंस्टामोजो वरून डेबिट झाले.,final,1,27
+APP_TIDE_CREDIT,app_credit,टाईड वर प्राप्त झाले.,final,1,21
+APP_TIDE_DEBIT,app_debit,टाईड वरून डेबिट झाले.,final,1,21
+APP_FAVE_CREDIT,app_credit,फेव्ह वर प्राप्त झाले.,final,1,22
+APP_FAVE_DEBIT,app_debit,फेव्ह वरून डेबिट झाले.,final,1,22
+APP_ULTRACASH_CREDIT,app_credit,अल्ट्राकॅश वर प्राप्त झाले.,final,1,27
+APP_ULTRACASH_DEBIT,app_debit,अल्ट्राकॅश वरून डेबिट झाले.,final,1,27
+APP_TVAM_CREDIT,app_credit,त्वम वर प्राप्त झाले.,final,1,21
+APP_TVAM_DEBIT,app_debit,त्वम वरून डेबिट झाले.,final,1,21
+APP_WIZELY_CREDIT,app_credit,वाईझली वर प्राप्त झाले.,final,1,23
+APP_WIZELY_DEBIT,app_debit,वाईझली वरून डेबिट झाले.,final,1,23
+APP_DAKPAY_CREDIT,app_credit,डाक पे वर प्राप्त झाले.,final,1,23
+APP_DAKPAY_DEBIT,app_debit,डाक पे वरून डेबिट झाले.,final,1,23
+APP_LAZYPAY_CREDIT,app_credit,लेझी पे वर प्राप्त झाले.,final,1,24
+APP_LAZYPAY_DEBIT,app_debit,लेझी पे वरून डेबिट झाले.,final,1,24
+APP_SIMPL_CREDIT,app_credit,सिंपल वर प्राप्त झाले.,final,1,22
+APP_SIMPL_DEBIT,app_debit,सिंपल वरून डेबिट झाले.,final,1,22
+APP_PLUXEE_CREDIT,app_credit,प्लक्सी वर प्राप्त झाले.,final,1,24
+APP_PLUXEE_DEBIT,app_debit,प्लक्सी वरून डेबिट झाले.,final,1,24
+BANK_SBI_CREDIT,bank_credit,स्टेट बँक ऑफ इंडिया खात्यात जमा झाले.,final,1,37
+BANK_SBI_DEBIT,bank_debit,स्टेट बँक ऑफ इंडिया खात्यातून डेबिट झाले.,final,1,41
+BANK_PNB_CREDIT,bank_credit,पंजाब नॅशनल बँक खात्यात जमा झाले.,final,1,33
+BANK_PNB_DEBIT,bank_debit,पंजाब नॅशनल बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_BOB_CREDIT,bank_credit,बँक ऑफ बडोदा खात्यात जमा झाले.,final,1,30
+BANK_BOB_DEBIT,bank_debit,बँक ऑफ बडोदा खात्यातून डेबिट झाले.,final,1,34
+BANK_CANARA_CREDIT,bank_credit,कॅनरा बँक खात्यात जमा झाले.,final,1,27
+BANK_CANARA_DEBIT,bank_debit,कॅनरा बँक खात्यातून डेबिट झाले.,final,1,31
+BANK_UNION_BANK_CREDIT,bank_credit,युनियन बँक ऑफ इंडिया खात्यात जमा झाले.,final,1,38
+BANK_UNION_BANK_DEBIT,bank_debit,युनियन बँक ऑफ इंडिया खात्यातून डेबिट झाले.,final,1,42
+BANK_BOI_CREDIT,bank_credit,बँक ऑफ इंडिया खात्यात जमा झाले.,final,1,31
+BANK_BOI_DEBIT,bank_debit,बँक ऑफ इंडिया खात्यातून डेबिट झाले.,final,1,35
+BANK_INDIAN_BANK_CREDIT,bank_credit,इंडियन बँक खात्यात जमा झाले.,final,1,28
+BANK_INDIAN_BANK_DEBIT,bank_debit,इंडियन बँक खात्यातून डेबिट झाले.,final,1,32
+BANK_IOB_CREDIT,bank_credit,इंडियन ओव्हरसीज बँक खात्यात जमा झाले.,final,1,37
+BANK_IOB_DEBIT,bank_debit,इंडियन ओव्हरसीज बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_CENTRAL_BANK_CREDIT,bank_credit,सेंट्रल बँक ऑफ इंडिया खात्यात जमा झाले.,final,1,39
+BANK_CENTRAL_BANK_DEBIT,bank_debit,सेंट्रल बँक ऑफ इंडिया खात्यातून डेबिट झाले.,final,1,43
+BANK_UCO_CREDIT,bank_credit,युको बँक खात्यात जमा झाले.,final,1,26
+BANK_UCO_DEBIT,bank_debit,युको बँक खात्यातून डेबिट झाले.,final,1,30
+BANK_BOM_CREDIT,bank_credit,बँक ऑफ महाराष्ट्र खात्यात जमा झाले.,final,1,35
+BANK_BOM_DEBIT,bank_debit,बँक ऑफ महाराष्ट्र खात्यातून डेबिट झाले.,final,1,39
+BANK_PSB_CREDIT,bank_credit,पंजाब अँड सिंध बँक खात्यात जमा झाले.,final,1,36
+BANK_PSB_DEBIT,bank_debit,पंजाब अँड सिंध बँक खात्यातून डेबिट झाले.,final,1,40
+BANK_HDFC_CREDIT,bank_credit,एच डी एफ सी बँक खात्यात जमा झाले.,final,1,33
+BANK_HDFC_DEBIT,bank_debit,एच डी एफ सी बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_ICICI_CREDIT,bank_credit,आय सी आय सी आय बँक खात्यात जमा झाले.,final,1,36
+BANK_ICICI_DEBIT,bank_debit,आय सी आय सी आय बँक खात्यातून डेबिट झाले.,final,1,40
+BANK_AXIS_CREDIT,bank_credit,अ‍ॅक्सिस बँक खात्यात जमा झाले.,final,1,30
+BANK_AXIS_DEBIT,bank_debit,अ‍ॅक्सिस बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_KOTAK_CREDIT,bank_credit,कोटक महिंद्रा बँक खात्यात जमा झाले.,final,1,35
+BANK_KOTAK_DEBIT,bank_debit,कोटक महिंद्रा बँक खात्यातून डेबिट झाले.,final,1,39
+BANK_IDFC_FIRST_CREDIT,bank_credit,आय डी एफ सी फर्स्ट बँक खात्यात जमा झाले.,final,1,40
+BANK_IDFC_FIRST_DEBIT,bank_debit,आय डी एफ सी फर्स्ट बँक खात्यातून डेबिट झाले.,final,1,44
+BANK_INDUSIND_CREDIT,bank_credit,इंडसइंड बँक खात्यात जमा झाले.,final,1,29
+BANK_INDUSIND_DEBIT,bank_debit,इंडसइंड बँक खात्यातून डेबिट झाले.,final,1,33
+BANK_YES_BANK_CREDIT,bank_credit,येस बँक खात्यात जमा झाले.,final,1,25
+BANK_YES_BANK_DEBIT,bank_debit,येस बँक खात्यातून डेबिट झाले.,final,1,29
+BANK_FEDERAL_CREDIT,bank_credit,फेडरल बँक खात्यात जमा झाले.,final,1,27
+BANK_FEDERAL_DEBIT,bank_debit,फेडरल बँक खात्यातून डेबिट झाले.,final,1,31
+BANK_RBL_CREDIT,bank_credit,आर बी एल बँक खात्यात जमा झाले.,final,1,30
+BANK_RBL_DEBIT,bank_debit,आर बी एल बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_IDBI_CREDIT,bank_credit,आयडीबीआय बँक खात्यात जमा झाले.,final,1,30
+BANK_IDBI_DEBIT,bank_debit,आयडीबीआय बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_BANDHAN_CREDIT,bank_credit,बंधन बँक खात्यात जमा झाले.,final,1,26
+BANK_BANDHAN_DEBIT,bank_debit,बंधन बँक खात्यातून डेबिट झाले.,final,1,30
+BANK_SOUTH_INDIAN_CREDIT,bank_credit,साउथ इंडियन बँक खात्यात जमा झाले.,final,1,33
+BANK_SOUTH_INDIAN_DEBIT,bank_debit,साउथ इंडियन बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_KVB_CREDIT,bank_credit,करूर वैश्य बँक खात्यात जमा झाले.,final,1,32
+BANK_KVB_DEBIT,bank_debit,करूर वैश्य बँक खात्यातून डेबिट झाले.,final,1,36
+BANK_CUB_CREDIT,bank_credit,सिटी युनियन बँक खात्यात जमा झाले.,final,1,33
+BANK_CUB_DEBIT,bank_debit,सिटी युनियन बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_KARNATAKA_CREDIT,bank_credit,कर्नाटक बँक खात्यात जमा झाले.,final,1,29
+BANK_KARNATAKA_DEBIT,bank_debit,कर्नाटक बँक खात्यातून डेबिट झाले.,final,1,33
+BANK_DCB_CREDIT,bank_credit,डी सी बी बँक खात्यात जमा झाले.,final,1,30
+BANK_DCB_DEBIT,bank_debit,डी सी बी बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_TMB_CREDIT,bank_credit,तमिळनाड मर्कंटाइल बँक खात्यात जमा झाले.,final,1,39
+BANK_TMB_DEBIT,bank_debit,तमिळनाड मर्कंटाइल बँक खात्यातून डेबिट झाले.,final,1,43
+BANK_CSB_CREDIT,bank_credit,सी एस बी बँक खात्यात जमा झाले.,final,1,30
+BANK_CSB_DEBIT,bank_debit,सी एस बी बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_JK_BANK_CREDIT,bank_credit,जम्मू अँड काश्मीर बँक खात्यात जमा झाले.,final,1,39
+BANK_JK_BANK_DEBIT,bank_debit,जम्मू अँड काश्मीर बँक खात्यातून डेबिट झाले.,final,1,43
+BANK_DHANLAXMI_CREDIT,bank_credit,धनलक्ष्मी बँक खात्यात जमा झाले.,final,1,31
+BANK_DHANLAXMI_DEBIT,bank_debit,धनलक्ष्मी बँक खात्यातून डेबिट झाले.,final,1,35
+BANK_NAINITAL_CREDIT,bank_credit,नैनीताल बँक खात्यात जमा झाले.,final,1,29
+BANK_NAINITAL_DEBIT,bank_debit,नैनीताल बँक खात्यातून डेबिट झाले.,final,1,33
+BANK_AU_SFB_CREDIT,bank_credit,ए यू स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,41
+BANK_AU_SFB_DEBIT,bank_debit,ए यू स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,45
+BANK_EQUITAS_SFB_CREDIT,bank_credit,इक्विटास स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,45
+BANK_EQUITAS_SFB_DEBIT,bank_debit,इक्विटास स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,49
+BANK_UJJIVAN_SFB_CREDIT,bank_credit,उज्जीवन स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,44
+BANK_UJJIVAN_SFB_DEBIT,bank_debit,उज्जीवन स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,48
+BANK_JANA_SFB_CREDIT,bank_credit,जना स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,40
+BANK_JANA_SFB_DEBIT,bank_debit,जना स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,44
+BANK_SURYODAY_SFB_CREDIT,bank_credit,सूर्योदय स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,45
+BANK_SURYODAY_SFB_DEBIT,bank_debit,सूर्योदय स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,49
+BANK_UTKARSH_SFB_CREDIT,bank_credit,उत्कर्ष स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,44
+BANK_UTKARSH_SFB_DEBIT,bank_debit,उत्कर्ष स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,48
+BANK_ESAF_SFB_CREDIT,bank_credit,ई एस ए एफ स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,46
+BANK_ESAF_SFB_DEBIT,bank_debit,ई एस ए एफ स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,50
+BANK_UNITY_SFB_CREDIT,bank_credit,युनिटी स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,43
+BANK_UNITY_SFB_DEBIT,bank_debit,युनिटी स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,47
+BANK_SHIVALIK_SFB_CREDIT,bank_credit,शिवालिक स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,44
+BANK_SHIVALIK_SFB_DEBIT,bank_debit,शिवालिक स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,48
+BANK_CAPITAL_SFB_CREDIT,bank_credit,कॅपिटल स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,43
+BANK_CAPITAL_SFB_DEBIT,bank_debit,कॅपिटल स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,47
+BANK_NORTH_EAST_SFB_CREDIT,bank_credit,नॉर्थ ईस्ट स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,47
+BANK_NORTH_EAST_SFB_DEBIT,bank_debit,नॉर्थ ईस्ट स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,51
+BANK_SLICE_SFB_CREDIT,bank_credit,स्लाइस स्मॉल फायनान्स बँक खात्यात जमा झाले.,final,1,43
+BANK_SLICE_SFB_DEBIT,bank_debit,स्लाइस स्मॉल फायनान्स बँक खात्यातून डेबिट झाले.,final,1,47
+BANK_IPPB_CREDIT,bank_credit,इंडिया पोस्ट पेमेंट्स बँक खात्यात जमा झाले.,final,1,43
+BANK_IPPB_DEBIT,bank_debit,इंडिया पोस्ट पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,47
+BANK_AIRTEL_PB_CREDIT,bank_credit,एअरटेल पेमेंट्स बँक खात्यात जमा झाले.,final,1,37
+BANK_AIRTEL_PB_DEBIT,bank_debit,एअरटेल पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_JIO_PB_CREDIT,bank_credit,जिओ पेमेंट्स बँक खात्यात जमा झाले.,final,1,34
+BANK_JIO_PB_DEBIT,bank_debit,जिओ पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,38
+BANK_FINO_PB_CREDIT,bank_credit,फिनो पेमेंट्स बँक खात्यात जमा झाले.,final,1,35
+BANK_FINO_PB_DEBIT,bank_debit,फिनो पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,39
+BANK_NSDL_PB_CREDIT,bank_credit,एनएसडीएल पेमेंट्स बँक खात्यात जमा झाले.,final,1,39
+BANK_NSDL_PB_DEBIT,bank_debit,एनएसडीएल पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,43
+BANK_PAYTM_PB_CREDIT,bank_credit,पेटीएम पेमेंट्स बँक खात्यात जमा झाले.,final,1,37
+BANK_PAYTM_PB_DEBIT,bank_debit,पेटीएम पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_SARASWAT_CREDIT,bank_credit,सारस्वत बँक खात्यात जमा झाले.,final,1,29
+BANK_SARASWAT_DEBIT,bank_debit,सारस्वत बँक खात्यातून डेबिट झाले.,final,1,33
+BANK_COSMOS_CREDIT,bank_credit,कॉसमॉस बँक खात्यात जमा झाले.,final,1,28
+BANK_COSMOS_DEBIT,bank_debit,कॉसमॉस बँक खात्यातून डेबिट झाले.,final,1,32
+BANK_TJSB_CREDIT,bank_credit,टीजेएसबी सहकारी बँक खात्यात जमा झाले.,final,1,37
+BANK_TJSB_DEBIT,bank_debit,टीजेएसबी सहकारी बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_SVC_CREDIT,bank_credit,एस व्ही सी बँक खात्यात जमा झाले.,final,1,32
+BANK_SVC_DEBIT,bank_debit,एस व्ही सी बँक खात्यातून डेबिट झाले.,final,1,36
+BANK_ABHYUDAYA_CREDIT,bank_credit,अभ्युदय बँक खात्यात जमा झाले.,final,1,29
+BANK_ABHYUDAYA_DEBIT,bank_debit,अभ्युदय बँक खात्यातून डेबिट झाले.,final,1,33
+BANK_GS_MAHANAGAR_CREDIT,bank_credit,महानगर सहकारी बँक खात्यात जमा झाले.,final,1,35
+BANK_GS_MAHANAGAR_DEBIT,bank_debit,महानगर सहकारी बँक खात्यातून डेबिट झाले.,final,1,39
+BANK_JANATA_SAHAKARI_CREDIT,bank_credit,जनता सहकारी बँक खात्यात जमा झाले.,final,1,33
+BANK_JANATA_SAHAKARI_DEBIT,bank_debit,जनता सहकारी बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_MEHSANA_CREDIT,bank_credit,मेहसाणा अर्बन बँक खात्यात जमा झाले.,final,1,35
+BANK_MEHSANA_DEBIT,bank_debit,मेहसाणा अर्बन बँक खात्यातून डेबिट झाले.,final,1,39
+BANK_NKGSB_CREDIT,bank_credit,एन के जी एस बी बँक खात्यात जमा झाले.,final,1,36
+BANK_NKGSB_DEBIT,bank_debit,एन के जी एस बी बँक खात्यातून डेबिट झाले.,final,1,40
+BANK_KALUPUR_CREDIT,bank_credit,कालूपूर बँक खात्यात जमा झाले.,final,1,29
+BANK_KALUPUR_DEBIT,bank_debit,कालूपूर बँक खात्यातून डेबिट झाले.,final,1,33
+BANK_BHARAT_COOP_CREDIT,bank_credit,भारत सहकारी बँक खात्यात जमा झाले.,final,1,33
+BANK_BHARAT_COOP_DEBIT,bank_debit,भारत सहकारी बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_APNA_SAHAKARI_CREDIT,bank_credit,अपना सहकारी बँक खात्यात जमा झाले.,final,1,33
+BANK_APNA_SAHAKARI_DEBIT,bank_debit,अपना सहकारी बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,वसई कॅथलिक बँक खात्यात जमा झाले.,final,1,32
+BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,वसई कॅथलिक बँक खात्यातून डेबिट झाले.,final,1,36
+BANK_MDCC_CREDIT,bank_credit,मुंबई जिल्हा मध्यवर्ती बँक खात्यात जमा झाले.,final,1,44
+BANK_MDCC_DEBIT,bank_debit,मुंबई जिल्हा मध्यवर्ती बँक खात्यातून डेबिट झाले.,final,1,48
+BANK_PDCC_CREDIT,bank_credit,पुणे जिल्हा मध्यवर्ती बँक खात्यात जमा झाले.,final,1,43
+BANK_PDCC_DEBIT,bank_debit,पुणे जिल्हा मध्यवर्ती बँक खात्यातून डेबिट झाले.,final,1,47
+BANK_RAJKOT_NAGARIK_CREDIT,bank_credit,राजकोट नागरिक सहकारी बँक खात्यात जमा झाले.,final,1,42
+BANK_RAJKOT_NAGARIK_DEBIT,bank_debit,राजकोट नागरिक सहकारी बँक खात्यातून डेबिट झाले.,final,1,46
+BANK_ZOROASTRIAN_CREDIT,bank_credit,झोरॅस्ट्रियन सहकारी बँक खात्यात जमा झाले.,final,1,41
+BANK_ZOROASTRIAN_DEBIT,bank_debit,झोरॅस्ट्रियन सहकारी बँक खात्यातून डेबिट झाले.,final,1,45
+BANK_MSC_BANK_CREDIT,bank_credit,महाराष्ट्र राज्य सहकारी बँक खात्यात जमा झाले.,final,1,45
+BANK_MSC_BANK_DEBIT,bank_debit,महाराष्ट्र राज्य सहकारी बँक खात्यातून डेबिट झाले.,final,1,49
+BANK_MGB_CREDIT,bank_credit,महाराष्ट्र ग्रामीण बँक खात्यात जमा झाले.,final,1,40
+BANK_MGB_DEBIT,bank_debit,महाराष्ट्र ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,44
+BANK_VKGB_CREDIT,bank_credit,विदर्भ कोकण ग्रामीण बँक खात्यात जमा झाले.,final,1,41
+BANK_VKGB_DEBIT,bank_debit,विदर्भ कोकण ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,45
+BANK_BGGB_CREDIT,bank_credit,बडोदा गुजरात ग्रामीण बँक खात्यात जमा झाले.,final,1,42
+BANK_BGGB_DEBIT,bank_debit,बडोदा गुजरात ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
+BANK_BUPB_CREDIT,bank_credit,बडोदा यू.पी. बँक खात्यात जमा झाले.,final,1,34
+BANK_BUPB_DEBIT,bank_debit,बडोदा यू.पी. बँक खात्यातून डेबिट झाले.,final,1,38
+BANK_PRATHAMA_UP_CREDIT,bank_credit,प्रथमा यूपी ग्रामीण बँक खात्यात जमा झाले.,final,1,41
+BANK_PRATHAMA_UP_DEBIT,bank_debit,प्रथमा यूपी ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,45
+BANK_ARYAVART_CREDIT,bank_credit,आर्यावर्त बँक खात्यात जमा झाले.,final,1,31
+BANK_ARYAVART_DEBIT,bank_debit,आर्यावर्त बँक खात्यातून डेबिट झाले.,final,1,35
+BANK_KARNATAKA_GB_CREDIT,bank_credit,कर्नाटक ग्रामीण बँक खात्यात जमा झाले.,final,1,37
+BANK_KARNATAKA_GB_DEBIT,bank_debit,कर्नाटक ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_KERALA_GB_CREDIT,bank_credit,केरळ ग्रामीण बँक खात्यात जमा झाले.,final,1,34
+BANK_KERALA_GB_DEBIT,bank_debit,केरळ ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,38
+BANK_APGVB_CREDIT,bank_credit,आंध्र प्रदेश ग्रामीण विकास बँक खात्यात जमा झाले.,final,1,48
+BANK_APGVB_DEBIT,bank_debit,आंध्र प्रदेश ग्रामीण विकास बँक खात्यातून डेबिट झाले.,final,1,52
+BANK_TELANGANA_GB_CREDIT,bank_credit,तेलंगणा ग्रामीण बँक खात्यात जमा झाले.,final,1,37
+BANK_TELANGANA_GB_DEBIT,bank_debit,तेलंगणा ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_RMGB_CREDIT,bank_credit,राजस्थान मरुधरा ग्रामीण बँक खात्यात जमा झाले.,final,1,45
+BANK_RMGB_DEBIT,bank_debit,राजस्थान मरुधरा ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,49
+BANK_PUNJAB_GB_CREDIT,bank_credit,पंजाब ग्रामीण बँक खात्यात जमा झाले.,final,1,35
+BANK_PUNJAB_GB_DEBIT,bank_debit,पंजाब ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,39
+BANK_SAPTAGIRI_GB_CREDIT,bank_credit,सप्तगिरी ग्रामीण बँक खात्यात जमा झाले.,final,1,38
+BANK_SAPTAGIRI_GB_DEBIT,bank_debit,सप्तगिरी ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,42
+BANK_HSBC_CREDIT,bank_credit,एच एस बी सी बँक खात्यात जमा झाले.,final,1,33
+BANK_HSBC_DEBIT,bank_debit,एच एस बी सी बँक खात्यातून डेबिट झाले.,final,1,37
+BANK_SCB_CREDIT,bank_credit,स्टँडर्ड चार्टर्ड बँक खात्यात जमा झाले.,final,1,39
+BANK_SCB_DEBIT,bank_debit,स्टँडर्ड चार्टर्ड बँक खात्यातून डेबिट झाले.,final,1,43
+BANK_DBS_CREDIT,bank_credit,डीबीएस बँक खात्यात जमा झाले.,final,1,28
+BANK_DBS_DEBIT,bank_debit,डीबीएस बँक खात्यातून डेबिट झाले.,final,1,32
+BANK_CITI_CREDIT,bank_credit,सिटी बँक खात्यात जमा झाले.,final,1,26
+BANK_CITI_DEBIT,bank_debit,सिटी बँक खात्यातून डेबिट झाले.,final,1,30
+BANK_AMEX_CREDIT,bank_credit,अमेरिकन एक्सप्रेस खात्यात जमा झाले.,final,1,35
+BANK_AMEX_DEBIT,bank_debit,अमेरिकन एक्सप्रेस खात्यातून डेबिट झाले.,final,1,39
+BANK_DEUTSCHE_CREDIT,bank_credit,डॉइश बँक खात्यात जमा झाले.,final,1,26
+BANK_DEUTSCHE_DEBIT,bank_debit,डॉइश बँक खात्यातून डेबिट झाले.,final,1,30
+BANK_SBM_CREDIT,bank_credit,एस बी एम बँक खात्यात जमा झाले.,final,1,30
+BANK_SBM_DEBIT,bank_debit,एस बी एम बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_BARCLAYS_CREDIT,bank_credit,बार्कलेज बँक खात्यात जमा झाले.,final,1,30
+BANK_BARCLAYS_DEBIT,bank_debit,बार्कलेज बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_BOFA_CREDIT,bank_credit,बँक ऑफ अमेरिका खात्यात जमा झाले.,final,1,32
+BANK_BOFA_DEBIT,bank_debit,बँक ऑफ अमेरिका खात्यातून डेबिट झाले.,final,1,36
+BANK_SBI_CARD_CREDIT,bank_credit,एस बी आय कार्ड खात्यात जमा झाले.,final,1,32
+BANK_SBI_CARD_DEBIT,bank_debit,एस बी आय कार्ड खात्यातून डेबिट झाले.,final,1,36
+SENT_AMT_CREDIT_TAIL,sentence,आपल्या खात्यात जमा झाले.,final,1,24
+SENT_AMT_DEBIT_TAIL,sentence,आपल्या खात्यातून डेबिट झाले.,final,1,28
+SENT_GRACE_TAIL,sentence,तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,82
+SENT_TEASER_CREDIT_7D,sentence,नवीन पेमेंट प्राप्त झाले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून सात दिवस मोफत मिळवा.,final,1,105
+SENT_TEASER_CREDIT_1D,sentence,नवीन पेमेंट प्राप्त झाले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,104
+SENT_TEASER_DEBIT_7D,sentence,नवीन पेमेंट पाठवले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून सात दिवस मोफत मिळवा.,final,1,99
+SENT_TEASER_DEBIT_1D,sentence,नवीन पेमेंट पाठवले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,98
+SENT_TEASER_APP_LEAD_CREDIT_SUFFIX,sentence,वर पेमेंट प्राप्त झाले.,final,1,23
+SENT_TEASER_APP_LEAD_DEBIT_SUFFIX,sentence,वरून पेमेंट पाठवले.,final,1,19
+SENT_DAILY_SUMMARY_PREFIX,sentence,आज,final,1,2
+SENT_DAILY_SUMMARY_TX_JOINER,sentence,व्यवहारांतून एकूण,final,1,17
+SENT_DAILY_SUMMARY_CREDIT_END,sentence,प्राप्त झाले.,final,1,13
+SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,आणि,final,1,3
+SENT_DAILY_SUMMARY_DEBIT_END,sentence,पाठवले.,final,1,7
+SENT_AD_DOT_UNLOCKED_7D,sentence,अभिनंदन! तुम्हाला सात दिवस पूर्णपणे मोफत मिळाले आहेत.,final,1,53
+SENT_AD_DOT_UNLOCKED_1D,sentence,अभिनंदन! तुमचा एक पूर्ण दिवस मोफत जोडला गेला आहे.,final,1,49
+SENT_GREETING_FIRST_ACT,sentence,नमस्कार! सात दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि एक व्हिडिओ जाहिरात पहा.,final,1,75
+SENT_GREETING_REINSTALL_1D,sentence,पुन्हा स्वागत आहे! एक दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि एक व्हिडिओ जाहिरात पहा.,final,1,84
+SENT_GREETING_EXPIRING_PREFIX,sentence,"तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त",final,1,37
+SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,दिवस,final,1,4
+SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,तास,final,1,3
+SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,मिनिट,final,1,5
+SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,मिनिटे,final,1,6
+SENT_GREETING_EXPIRING_VERB_M_SG,sentence,उरला आहे,final,1,8
+SENT_GREETING_EXPIRING_VERB_N_SG,sentence,उरले आहे,final,1,8
+SENT_GREETING_EXPIRING_VERB_N_PL,sentence,उरली आहेत,final,1,9
+SENT_GREETING_EXPIRING_VERB_M_PL,sentence,उरले आहेत,final,1,9
+SENT_GREETING_EXPIRING_SUFFIX,sentence,बटण दाबून एक व्हिडिओ जाहिरात पहा आणि एक दिवस वाढवा.,final,1,51
+SENT_GREETING_EXPIRED,sentence,तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि एक व्हिडिओ जाहिरात पाहून एक पूर्ण दिवस मोफत मिळवा.,final,1,89
+SENT_PRO_ACTIVATED,sentence,अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत.,final,1,87
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीकमध्ये आपले स्वागत आहे. प्रत्येक यूपीआय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खाली पुढे जा दाबा.,final,1,119
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सर्व आवश्यक परवानग्या द्या. पेमेंट अलर्ट, ॲप सूचना, बॅकग्राउंड आणि बँक एस एम एस सुरू करा, म्हणजे स्क्रीन बंद असतानाही पेमेंट चुकणार नाही.",final,1,137
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा पेमेंट अलर्ट सुटला किंवा अस्पष्ट असेल, तर पेस्पीक नाव, अचूक रक्कम, बॅलन्स, खाते क्रमांक आणि ओ टी पी काढून फक्त सुरक्षित नमुना शेअर करू शकतो. सुरू करण्यासाठी परवानगी द्या आणि पुढे जा दाबा, किंवा आत्ता नको निवडा.",final,1,275
+SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी निळे प्ले बटण दाबा आणि ऐकणे सुरू करा.,final,1,76
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बँक एस एम एस सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्यामध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.,final,1,123
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"सूचना सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.",final,1,81
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंटचा आवाज ऐकण्यासाठी, खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.",final,1,114
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"खाली ॲप सेटिंग्ज उघडा दाबा. पॉप-अपवर परवानगी द्या, किंवा बॅटरीमध्ये नो रिस्ट्रिक्शन्स निवडा आणि मागे या.",final,1,104
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.",final,1,80
+N1,bare_num,एक,continuing,2,2
+N2,bare_num,दोन,continuing,2,3
+N3,bare_num,तीन,continuing,2,3
+N4,bare_num,चार,continuing,2,3
+N5,bare_num,पाच,continuing,2,3
+N6,bare_num,सहा,continuing,2,3
+N7,bare_num,सात,continuing,2,3
+N8,bare_num,आठ,continuing,2,2
+N9,bare_num,नऊ,continuing,2,2
+N10,bare_num,दहा,continuing,2,3
+N11,bare_num,अकरा,continuing,2,4
+N12,bare_num,बारा,continuing,2,4
+N13,bare_num,तेरा,continuing,2,4
+N14,bare_num,चौदा,continuing,2,4
+N15,bare_num,पंधरा,continuing,2,5
+N16,bare_num,सोळा,continuing,2,4
+N17,bare_num,सतरा,continuing,2,4
+N18,bare_num,अठरा,continuing,2,4
+N19,bare_num,एकोणवीस,continuing,2,7
+N20,bare_num,वीस,continuing,2,3
+N21,bare_num,एकवीस,continuing,2,5
+N22,bare_num,बावीस,continuing,2,5
+N23,bare_num,तेवीस,continuing,2,5
+N24,bare_num,चोवीस,continuing,2,5
+N25,bare_num,पंचवीस,continuing,2,6
+N26,bare_num,सव्वीस,continuing,2,6
+N27,bare_num,सत्तावीस,continuing,2,8
+N28,bare_num,अठ्ठावीस,continuing,2,8
+N29,bare_num,एकोणतीस,continuing,2,7
+N30,bare_num,तीस,continuing,2,3
+N31,bare_num,एकतीस,continuing,2,5
+N32,bare_num,बत्तीस,continuing,2,6
+N33,bare_num,तेहतीस,continuing,2,6
+N34,bare_num,चौतीस,continuing,2,5
+N35,bare_num,पस्तीस,continuing,2,6
+N36,bare_num,छत्तीस,continuing,2,6
+N37,bare_num,सदतीस,continuing,2,5
+N38,bare_num,अडतीस,continuing,2,5
+N39,bare_num,एकोणचाळीस,continuing,2,9
+N40,bare_num,चाळीस,continuing,2,5
+N41,bare_num,एक्केचाळीस,continuing,2,10
+N42,bare_num,बेचाळीस,continuing,2,7
+N43,bare_num,त्रेचाळीस,continuing,2,9
+N44,bare_num,चव्वेचाळीस,continuing,2,10
+N45,bare_num,पंचेचाळीस,continuing,2,9
+N46,bare_num,सेहेचाळीस,continuing,2,9
+N47,bare_num,सत्तेचाळीस,continuing,2,10
+N48,bare_num,अठ्ठेचाळीस,continuing,2,10
+N49,bare_num,एकोणपन्नास,continuing,2,10
+N50,bare_num,पन्नास,continuing,2,6
+N51,bare_num,एक्कावन्न,continuing,2,9
+N52,bare_num,बावन्न,continuing,2,6
+N53,bare_num,त्रेपन्न,continuing,2,8
+N54,bare_num,चोपन्न,continuing,2,6
+N55,bare_num,पंचावन्न,continuing,2,8
+N56,bare_num,छप्पन्न,continuing,2,7
+N57,bare_num,सत्तावन्न,continuing,2,9
+N58,bare_num,अठ्ठावन्न,continuing,2,9
+N59,bare_num,एकोणसाठ,continuing,2,7
+N60,bare_num,साठ,continuing,2,3
+N61,bare_num,एकसष्ट,continuing,2,6
+N62,bare_num,बासष्ट,continuing,2,6
+N63,bare_num,त्रेसष्ट,continuing,2,8
+N64,bare_num,चौसष्ट,continuing,2,6
+N65,bare_num,पासष्ट,continuing,2,6
+N66,bare_num,सहासष्ट,continuing,2,7
+N67,bare_num,सदुसष्ट,continuing,2,7
+N68,bare_num,अडुसष्ट,continuing,2,7
+N69,bare_num,एकोणसत्तर,continuing,2,9
+N70,bare_num,सत्तर,continuing,2,5
+N71,bare_num,एक्काहत्तर,continuing,2,10
+N72,bare_num,बाहत्तर,continuing,2,7
+N73,bare_num,त्र्याहत्तर,continuing,2,11
+N74,bare_num,चौऱ्याहत्तर,continuing,2,11
+N75,bare_num,पंच्याहत्तर,continuing,2,11
+N76,bare_num,शहात्तर,continuing,2,7
+N77,bare_num,सत्याहत्तर,continuing,2,10
+N78,bare_num,अठ्ठ्याहत्तर,continuing,2,12
+N79,bare_num,एकोणऐंशी,continuing,2,8
+N80,bare_num,ऐंशी,continuing,2,4
+N81,bare_num,एक्क्याऐंशी,continuing,2,11
+N82,bare_num,ब्याऐंशी,continuing,2,8
+N83,bare_num,त्र्याऐंशी,continuing,2,10
+N84,bare_num,चौऱ्याऐंशी,continuing,2,10
+N85,bare_num,पंच्याऐंशी,continuing,2,10
+N86,bare_num,शहाऐंशी,continuing,2,7
+N87,bare_num,सत्त्याऐंशी,continuing,2,11
+N88,bare_num,अठ्ठ्याऐंशी,continuing,2,11
+N89,bare_num,एकोणनव्वद,continuing,2,9
+N90,bare_num,नव्वद,continuing,2,5
+N91,bare_num,एक्क्याण्णव,continuing,2,11
+N92,bare_num,ब्याण्णव,continuing,2,8
+N93,bare_num,त्र्याण्णव,continuing,2,10
+N94,bare_num,चौऱ्याण्णव,continuing,2,10
+N95,bare_num,पंच्याण्णव,continuing,2,10
+N96,bare_num,शहाण्णव,continuing,2,7
+N97,bare_num,सत्त्याण्णव,continuing,2,11
+N98,bare_num,अठ्ठ्याण्णव,continuing,2,11
+N99,bare_num,नव्व्याण्णव,continuing,2,11
+N100,bare_num,शंभर,continuing,2,4
+H1,bare_hundred,एकशे,continuing,2,4
+H2,bare_hundred,दोनशे,continuing,2,5
+H3,bare_hundred,तीनशे,continuing,2,5
+H4,bare_hundred,चारशे,continuing,2,5
+H5,bare_hundred,पाचशे,continuing,2,5
+H6,bare_hundred,सहाशे,continuing,2,5
+H7,bare_hundred,सातशे,continuing,2,5
+H8,bare_hundred,आठशे,continuing,2,4
+H9,bare_hundred,नऊशे,continuing,2,4
+CURR_AND,currency_joiner,आणि,continuing,2,3
+CURR_USD,currency_major,डॉलर,continuing,2,4
+CURR_CENT,currency_minor,सेंट,continuing,2,4
+CURR_EUR,currency_major,युरो,continuing,2,4
+CURR_GBP,currency_major,पाउंड,continuing,2,5
+CURR_PENCE,currency_minor,पेन्स,continuing,2,5
+CURR_AED,currency_major,दिरहम,continuing,2,5
+CURR_FILS,currency_minor,फिल्स,continuing,2,5
+CURR_SGD,currency_major,सिंगापूर डॉलर,continuing,2,13
+CURR_AUD,currency_major,ऑस्ट्रेलियन डॉलर,continuing,2,16
+CURR_CAD,currency_major,कॅनेडियन डॉलर,continuing,2,13
+CURR_JPY,currency_major,येन,continuing,2,3

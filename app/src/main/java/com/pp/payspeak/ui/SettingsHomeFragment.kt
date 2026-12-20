@@ -228,6 +228,11 @@ class SettingsHomeFragment : Fragment() {
                 prefCard,
                 iconRes = R.drawable.ic_soundwave_brand,
                 title = getString(R.string.settings_shop_name_title),
+                subtitle = if (isPro && prefs.getCustomShopName().isNotBlank() && prefs.isCustomShopNamePending()) {
+                    getString(R.string.settings_shop_name_pending_badge)
+                } else {
+                    null
+                },
                 trailingText = if (isPro) prefs.getCustomShopName().ifBlank { getString(R.string.settings_shop_name_none) } else null,
                 pillText = if (isPro) null else proTag,
                 pillIsEmerald = true
@@ -731,6 +736,7 @@ class SettingsHomeFragment : Fragment() {
     private fun showShopNameDialog() {
         val ctx = requireContext()
         val dp = resources.displayMetrics.density
+        val remaining = prefs.getRemainingShopNameChangesThisMonth()
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((22 * dp).toInt(), (12 * dp).toInt(), (22 * dp).toInt(), (4 * dp).toInt())
@@ -739,24 +745,59 @@ class SettingsHomeFragment : Fragment() {
             text = getString(R.string.settings_shop_name_desc)
             textSize = 13f
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            setPadding(0, 0, 0, (8 * dp).toInt())
+        })
+        container.addView(TextView(ctx).apply {
+            text = if (remaining > 0) {
+                getString(R.string.settings_shop_name_changes_left, remaining, PreferenceManager.MAX_SHOP_NAME_CHANGES_PER_MONTH)
+            } else {
+                getString(R.string.settings_shop_name_limit_reached, PreferenceManager.MAX_SHOP_NAME_CHANGES_PER_MONTH)
+            }
+            textSize = 12f
+            setTextColor(
+                ContextCompat.getColor(
+                    ctx,
+                    if (remaining > 0) R.color.md_theme_secondary else R.color.ps_warn_amber
+                )
+            )
             setPadding(0, 0, 0, (12 * dp).toInt())
         })
         val edit = android.widget.EditText(ctx).apply {
             hint = getString(R.string.settings_shop_name_hint)
             setText(prefs.getCustomShopName())
             maxLines = 1
+            isEnabled = remaining > 0
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
         container.addView(edit)
-        MaterialAlertDialogBuilder(ctx)
+        val builder = MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.settings_shop_name_title)
             .setView(container)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.settings_save) { _, _ ->
-                prefs.setCustomShopName(edit.text?.toString().orEmpty())
+        if (remaining > 0) {
+            builder.setPositiveButton(R.string.settings_save) { _, _ ->
+                when (prefs.submitCustomShopName(edit.text?.toString().orEmpty())) {
+                    PreferenceManager.ShopNameChangeResult.SAVED_PENDING -> {
+                        val left = prefs.getRemainingShopNameChangesThisMonth()
+                        Toast.makeText(
+                            ctx,
+                            getString(R.string.settings_shop_name_saved_pending, left),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    PreferenceManager.ShopNameChangeResult.MONTHLY_LIMIT_REACHED -> {
+                        Toast.makeText(
+                            ctx,
+                            getString(R.string.settings_shop_name_limit_reached, PreferenceManager.MAX_SHOP_NAME_CHANGES_PER_MONTH),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    else -> Unit
+                }
                 refreshMenu.invoke()
             }
-            .show()
+        }
+        builder.show()
     }
 
     private fun formatShopAreaLabel(): String {

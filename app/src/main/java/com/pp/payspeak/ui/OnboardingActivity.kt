@@ -64,14 +64,13 @@ class OnboardingActivity : AppCompatActivity() {
     private val listenSpeakSeq = AtomicInteger(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_onboarding)
-
         prefs = PreferenceManager(this)
         if (prefs.isLanguageSelected()) {
             com.pp.payspeak.ui.components.MotionExtensions.applyAppLocale(prefs.getAppLanguage().code)
         }
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_onboarding)
         // Pre-warm the selected neural voice pack immediately AND warm it again the instant a
         // background download finishes so "Listen" & permission guides respond right away.
         PaymentAnnouncerController.getInstance(this).warmUp()
@@ -299,11 +298,23 @@ class OnboardingActivity : AppCompatActivity() {
         val text = PermissionGuideBottomSheet.getStringInLanguage(this, resId, langCode)
         val token = listenSpeakSeq.incrementAndGet()
         setListenButtonSpeaking(true)
+        val mrClip = if (selectedLang == Language.MARATHI) {
+            when (resId) {
+                R.string.onboarding_voice_help_step1 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP1")
+                R.string.onboarding_voice_help_step2 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP2")
+                R.string.onboarding_voice_help_consent -> listOf("SENT_ONBOARDING_VOICE_HELP_CONSENT")
+                R.string.onboarding_voice_help_step3 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP3")
+                else -> null
+            }
+        } else {
+            null
+        }
         PaymentAnnouncerController.getInstance(this).speakPreview(
             text = text,
             languageCode = langCode,
             englishFallbackText = enFallback,
-            playChime = false
+            playChime = false,
+            voicePackClips = mrClip
         ) {
             if (listenSpeakSeq.get() == token) {
                 setListenButtonSpeaking(false)

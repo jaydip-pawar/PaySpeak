@@ -67,11 +67,13 @@ class OnboardingReadyFragment : Fragment() {
         btnPlay.setOnClickListener {
             val token = previewToken.incrementAndGet()
             waveView?.startAnimating(intense = true)
+            val mrPreviewClips = if (lang == Language.MARATHI) listOf("F500c", "APP_PHONEPE_CREDIT") else null
             PaymentAnnouncerController.getInstance(ctx).speakPreview(
                 text = sampleText,
                 languageCode = lang.code,
                 englishFallbackText = enFallback,
-                playChime = true
+                playChime = true,
+                voicePackClips = mrPreviewClips
             ) {
                 activity?.runOnUiThread {
                     if (isAdded && previewToken.get() == token) {

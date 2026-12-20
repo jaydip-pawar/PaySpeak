@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -56,6 +57,7 @@ class VoiceFragment : Fragment() {
     private lateinit var wavePreview: AcousticWaveView
     private lateinit var tvTestSample: TextView
     private lateinit var tvActiveLanguage: TextView
+    private lateinit var tvActiveVoiceStatus: TextView
     private lateinit var llVoicePersonaSection: LinearLayout
     private lateinit var chipGroupPersona: ChipGroup
     private lateinit var chipGroupSoundStyle: ChipGroup
@@ -81,6 +83,7 @@ class VoiceFragment : Fragment() {
         wavePreview = view.findViewById(R.id.waveVoicePreview)
         tvTestSample = view.findViewById(R.id.tvVoiceTestSample)
         tvActiveLanguage = view.findViewById(R.id.tvActiveVoiceLanguage)
+        tvActiveVoiceStatus = view.findViewById(R.id.tvActiveVoiceStatus)
         llVoicePersonaSection = view.findViewById(R.id.llVoicePersonaSection)
         chipGroupPersona = view.findViewById(R.id.chipGroupPersona)
         chipGroupSoundStyle = view.findViewById(R.id.chipGroupSoundStyle)
@@ -98,6 +101,9 @@ class VoiceFragment : Fragment() {
         setupVoicePersonaObserver()
         setupSoundStylePicker()
         setupVoiceControls(view)
+        if (FeatureFlags.usesSarvamVoicePack(savedLang.code)) {
+            com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(ctx)
+        }
         announcer.preloadVoice(savedLang.code, activePackIdFlow.value)
         announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(savedLang), savedLang.code)
 
@@ -155,18 +161,32 @@ class VoiceFragment : Fragment() {
 
         val triggerPlay = {
             val lang = activeLanguageFlow.value
-            val sampleText = buildCurrentSamplePhrase(lang)
-            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
-            val tok = previewToken.incrementAndGet()
-            wavePreview.startAnimating(intense = true)
-            announcer.speakPreview(
-                text = sampleText,
-                languageCode = lang.code,
-                englishFallbackText = enFallback,
-                playChime = true
-            ) {
-                activity?.runOnUiThread {
-                    if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+            if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
+                wavePreview.setIdle()
+                showInCallPreviewToast()
+            } else {
+                val sampleText = buildCurrentSamplePhrase(lang)
+                val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+                val tok = previewToken.incrementAndGet()
+                wavePreview.startAnimating(intense = true)
+                announcer.speakPreview(
+                    text = sampleText,
+                    languageCode = lang.code,
+                    englishFallbackText = enFallback,
+                    playChime = true,
+                    voicePackClips = sarvamPreviewClips(lang),
+                    onDeferredInCall = {
+                        activity?.runOnUiThread {
+                            if (isAdded && previewToken.get() == tok) {
+                                wavePreview.setIdle()
+                                showInCallPreviewToast()
+                            }
+                        }
+                    }
+                ) {
+                    activity?.runOnUiThread {
+                        if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                    }
                 }
             }
         }
@@ -198,20 +218,102 @@ class VoiceFragment : Fragment() {
                     val localizedActiveLabel = localizedActiveVoiceTitle(lang, artifact)
                     if (artifact != null && artifact.bundledAssetDir == null) {
                         downloadManager.stateFlowFor(artifact.id).collectLatest { st ->
-                            tvActiveLanguage.text = when (st) {
-                                is ModelInstallState.Downloading ->
-                                    getString(R.string.voice_downloading_inline, lang.displayName)
-                                else -> localizedActiveLabel
-                            }
+                            tvActiveLanguage.text = localizedActiveVoiceTitle(lang, artifact)
+                            renderActiveVoiceStatus(lang, artifact, st)
                             updatePreviewText()
                         }
                     } else {
-                        tvActiveLanguage.text = localizedActiveLabel
+                        tvActiveLanguage.text = localizedActiveVoiceTitle(lang, artifact)
+                        tvActiveVoiceStatus.visibility = View.GONE
                         updatePreviewText()
                     }
                 }
         }
     }
+
+    private fun renderActiveVoiceStatus(
+        lang: Language,
+        artifact: com.pp.payspeak.core.models.ModelArtifact,
+        state: ModelInstallState
+    ) {
+        if (!isAdded) return
+        val ctx = requireContext()
+        val speakerId = artifact.preferredVoiceKey?.takeIf {
+            FeatureFlags.usesSarvamVoicePack(lang.code) && it.isNotBlank()
+        }
+        val readyGreen = ContextCompat.getColor(ctx, R.color.md_theme_primary)
+        val activeBlue = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
+        val warnAmber = ContextCompat.getColor(ctx, R.color.ps_warn_amber)
+        val iconPx = (13 * resources.displayMetrics.density).toInt()
+        tvActiveVoiceStatus.setCompoundDrawablesRelative(null, null, null, null)
+        when (state) {
+            is ModelInstallState.Ready -> {
+                val baseReady = getString(R.string.voice_pack_ready_label)
+                tvActiveVoiceStatus.text = if (speakerId != null) "$baseReady · $speakerId" else baseReady
+                val check = ContextCompat.getDrawable(ctx, R.drawable.ic_check_circle)
+                    ?.mutate()?.apply {
+                        setTint(readyGreen)
+                        setBounds(0, 0, iconPx, iconPx)
+                    }
+                tvActiveVoiceStatus.setCompoundDrawablesRelative(check, null, null, null)
+                tvActiveVoiceStatus.setTextColor(readyGreen)
+                tvActiveVoiceStatus.visibility = View.VISIBLE
+            }
+            is ModelInstallState.Downloading, is ModelInstallState.Verifying -> {
+                tvActiveVoiceStatus.text = getString(R.string.voice_downloading_inline, lang.displayName)
+                tvActiveVoiceStatus.setTextColor(activeBlue)
+                tvActiveVoiceStatus.visibility = View.VISIBLE
+            }
+            is ModelInstallState.Paused -> {
+                val base = getString(R.string.pack_state_paused)
+                tvActiveVoiceStatus.text = if (speakerId != null) "$base · $speakerId" else base
+                tvActiveVoiceStatus.setTextColor(warnAmber)
+                tvActiveVoiceStatus.visibility = View.VISIBLE
+            }
+            is ModelInstallState.Failed, is ModelInstallState.NotInstalled -> {
+                if (speakerId != null) {
+                    tvActiveVoiceStatus.text = "${getString(R.string.voice_pack_not_downloaded_label)} · $speakerId"
+                    tvActiveVoiceStatus.setTextColor(warnAmber)
+                    tvActiveVoiceStatus.visibility = View.VISIBLE
+                } else {
+                    tvActiveVoiceStatus.visibility = View.GONE
+                }
+            }
+        }
+    }
+
+    private fun sarvamPreviewClips(lang: Language): List<String>? =
+        if (FeatureFlags.usesSarvamVoicePack(lang.code)) {
+            listOf(
+                "F500c",
+                if (prefs.getAnnouncementMode() == AnnouncementMode.DEBIT_ONLY) "APP_PHONEPE_DEBIT" else "APP_PHONEPE_CREDIT"
+            )
+        } else {
+            null
+        }
+
+    private fun showInCallPreviewToast() {
+        if (!isAdded) return
+        Toast.makeText(requireContext(), R.string.voice_preview_paused_in_call, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun createPillChip(ctx: android.content.Context, label: String, tagValue: String): Chip =
+        Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
+            id = View.generateViewId()
+            text = label
+            textSize = 12f
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
+            isCheckable = true
+            isCheckedIconVisible = false
+            chipStrokeWidth = 0f
+            shapeAppearanceModel = shapeAppearanceModel
+                .toBuilder()
+                .setAllCornerSizes(999f * resources.displayMetrics.density)
+                .build()
+            chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
+            setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
+            tag = tagValue
+        }
 
     private fun localizedActiveVoiceTitle(
         lang: Language,
@@ -321,19 +423,7 @@ class VoiceFragment : Fragment() {
                 else -> persona.displayName
             }
             val label = if (persona.isPro && !isPro) "$baseLabel · $proTag" else baseLabel
-            val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                id = View.generateViewId()
-                text = label
-                textSize = 12f
-                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipStrokeWidth = 0f
-                chipCornerRadius = 999f * resources.displayMetrics.density
-                chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
-                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
-                tag = persona.key
-            }
+            val chip = createPillChip(ctx = ctx, label = label, tagValue = persona.key)
             chipGroupPersona.addView(chip)
             if (persona.key.equals(effectivePersona.key, ignoreCase = true)) {
                 checkedChipId = chip.id
@@ -373,7 +463,16 @@ class VoiceFragment : Fragment() {
                         text = sampleText,
                         languageCode = lang.code,
                         englishFallbackText = enFallback,
-                        playChime = false
+                        playChime = false,
+                        voicePackClips = sarvamPreviewClips(lang),
+                        onDeferredInCall = {
+                            activity?.runOnUiThread {
+                                if (isAdded && previewToken.get() == tok) {
+                                    wavePreview.setIdle()
+                                    showInCallPreviewToast()
+                                }
+                            }
+                        }
                     ) {
                         activity?.runOnUiThread {
                             if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
@@ -404,19 +503,7 @@ class VoiceFragment : Fragment() {
                 VoiceSoundStyle.BROADCAST -> getString(R.string.voice_sound_style_broadcast)
             }
             val label = if (style.isPro && !isPro) "$baseLabel · $proTag" else baseLabel
-            val chip = Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                id = View.generateViewId()
-                text = label
-                textSize = 12f
-                typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipStrokeWidth = 0f
-                chipCornerRadius = 999f * resources.displayMetrics.density
-                chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
-                setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
-                tag = style.id
-            }
+            val chip = createPillChip(ctx = ctx, label = label, tagValue = style.id)
             chipGroupSoundStyle.addView(chip)
             if (style == effectiveStyle) {
                 checkedChipId = chip.id
@@ -457,7 +544,16 @@ class VoiceFragment : Fragment() {
                         text = sampleText,
                         languageCode = lang.code,
                         englishFallbackText = enFallback,
-                        playChime = false
+                        playChime = false,
+                        voicePackClips = sarvamPreviewClips(lang),
+                        onDeferredInCall = {
+                            activity?.runOnUiThread {
+                                if (isAdded && previewToken.get() == tok) {
+                                    wavePreview.setIdle()
+                                    showInCallPreviewToast()
+                                }
+                            }
+                        }
                     ) {
                         activity?.runOnUiThread {
                             if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
@@ -506,6 +602,18 @@ class VoiceFragment : Fragment() {
         switchDnd.setOnCheckedChangeListener { _, isChecked ->
             prefs.setSpeakInDndEnabled(isChecked)
         }
+
+        val switchDuringCalls = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchSpeakDuringCalls)
+        switchDuringCalls.isChecked = prefs.isSpeakDuringCallsEnabled()
+        switchDuringCalls.setOnCheckedChangeListener { _, isChecked ->
+            prefs.setSpeakDuringCallsEnabled(isChecked)
+        }
+
+        val switchVolumeBoost = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchVolumeBoost)
+        switchVolumeBoost.isChecked = prefs.isVolumeBoostEnabled()
+        switchVolumeBoost.setOnCheckedChangeListener { _, isChecked ->
+            prefs.setVolumeBoostEnabled(isChecked)
+        }
     }
 
     private fun updatePreviewText() {
@@ -521,7 +629,11 @@ class VoiceFragment : Fragment() {
         } else {
             mgr.formatAnnouncement(50000L, appName)
         }
-        val shopPrefix = if (FeatureFlags.hasProAccess(prefs)) prefs.getCustomShopName() else ""
+        val shopPrefix = if (FeatureFlags.hasProAccess(prefs) && !prefs.isCustomShopNamePending()) {
+            prefs.getCustomShopName()
+        } else {
+            ""
+        }
         return if (shopPrefix.isNotBlank() && prefs.getAnnouncementMode() != AnnouncementMode.DEBIT_ONLY) {
             "$shopPrefix. $base"
         } else {

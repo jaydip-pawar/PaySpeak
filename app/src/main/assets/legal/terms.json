@@ -35,7 +35,11 @@
       "body": "PaySpeak is provided on an \"as-is\" and \"as-available\" basis. To the maximum extent permitted by applicable law in India, PaySpeak shall not be liable for missed announcements, delayed bank or UPI notifications, OEM battery restrictions, muted device audio, or network interruptions. We may update these Terms from time to time; updated terms take effect upon publication on payspeak.in and within the app."
     },
     {
-      "heading": "8. Governing Law & Contact",
+      "heading": "8. Open-Source & Voice Technology Credits",
+      "body": "Offline voice playback uses libopus (BSD-3-Clause, Xiph.Org Foundation) and Sonic (Apache-2.0, Bill Cox). Number grammar references include libnumbertext (BSD-3-Clause) and Unicode CLDR. Pre-generated Marathi voice pack audio is generated under PaySpeak's commercial Sarvam AI account (Bulbul v4 Flash) for in-app playback only."
+    },
+    {
+      "heading": "9. Governing Law & Contact",
       "body": "These Terms are governed by the laws of India. For questions, billing inquiries, or legal notices, email us at support@payspeak.in."
     }
   ]

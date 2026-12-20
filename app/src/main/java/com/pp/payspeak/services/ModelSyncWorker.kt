@@ -40,6 +40,14 @@ class ModelSyncWorker(
         // 1. Refresh OTA manifest once (ETag conditional GET -> 0 body bytes when unchanged)
         val manifestOk = manager.refreshRemoteManifest()
 
+        // 1b. Detect retired/legacy voice packs (marking their languages for replacement download)
+        // and clean stale temp/part remnants WITHOUT deleting a legacy pack before its replacement
+        // pack is installed.
+        val cleanedBeforeSync = manager.cleanupObsoleteVoicePacks(onlyReplaceInstalledPacks = true)
+        if (cleanedBeforeSync > 0) {
+            DebugLogger.logServiceStart("ModelSyncWorker:CLEANED_OBSOLETE_$cleanedBeforeSync")
+        }
+
         // 2. Sync OTA remote config & UPI/Bank apps catalog (ETag conditional GET -> 0 bytes when unchanged)
         val remoteConfigUpdated = manager.syncRemoteConfig()
         if (remoteConfigUpdated) {
@@ -62,15 +70,20 @@ class ModelSyncWorker(
             DebugLogger.logServiceStart("ModelSyncWorker:UPDATED_${manager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)}")
         }
 
-        // 4. Ensure user's active voice pack (including non-bundled Pro packs) is installed & up-to-date
+        // 4. Ensure user's active voice pack (Sarvam for migrated langs, ONNX otherwise) is installed & up-to-date
         val preferredLang = prefs.getLanguage()
-        val activePack = ModelCatalog.resolveVoicePack(
-            languageCode = preferredLang.code,
-            preferredPackId = prefs.getVoicePackId(preferredLang.code),
-            isProUser = isPro
-        )
+        val activePack = if (FeatureFlags.usesSarvamVoicePack(preferredLang.code)) {
+            ModelCatalog.voicePackForLanguage(preferredLang.code)
+        } else {
+            ModelCatalog.resolveVoicePack(
+                languageCode = preferredLang.code,
+                preferredPackId = prefs.getVoicePackId(preferredLang.code),
+                isProUser = isPro
+            )
+        }
         var anyVoiceUpdated = false
         var activeVoiceReady = true
+        var pendingVoiceReady = true
         if (activePack != null && activePack.bundledAssetDir == null) {
             val packChanged = manager.syncOtaModel(
                 artifactId = activePack.id,
@@ -81,6 +94,9 @@ class ModelSyncWorker(
                 DebugLogger.logServiceStart("ModelSyncWorker:VOICE_SYNCED_${activePack.id}")
             }
             activeVoiceReady = manager.isInstalled(activePack.id)
+            if (activeVoiceReady) {
+                manager.clearPendingAutoDownloadLanguage(preferredLang.code)
+            }
         }
 
         // 5. Silently upgrade ANY other previously-downloaded OTA voice pack if remote manifest
@@ -109,6 +125,34 @@ class ModelSyncWorker(
             }
         }
 
+        // 5b. Auto-download replacement packs for any language whose old pack is being retired.
+        for (langCode in manager.getPendingAutoDownloadLanguages()) {
+            val replacementPack = ModelCatalog.voicePackForLanguage(langCode) ?: continue
+            if (replacementPack.bundledAssetDir != null || manager.isInstalled(replacementPack.id)) {
+                manager.clearPendingAutoDownloadLanguage(langCode)
+                continue
+            }
+            val synced = manager.syncOtaModel(
+                artifactId = replacementPack.id,
+                skipManifestRefresh = true
+            )
+            if (synced) {
+                anyVoiceUpdated = true
+                DebugLogger.logServiceStart("ModelSyncWorker:AUTO_DOWNLOADED_${replacementPack.id}")
+            }
+            if (manager.isInstalled(replacementPack.id)) {
+                manager.clearPendingAutoDownloadLanguage(langCode)
+            } else {
+                pendingVoiceReady = false
+            }
+        }
+
+        // 5c. Now that replacement packs are installed, delete superseded legacy voice pack dirs.
+        val cleanedAfterSync = manager.cleanupObsoleteVoicePacks(onlyReplaceInstalledPacks = true)
+        if (cleanedAfterSync > 0) {
+            DebugLogger.logServiceStart("ModelSyncWorker:CLEANED_OBSOLETE_POST_$cleanedAfterSync")
+        }
+
         if (anyVoiceUpdated) {
             val announcer = PaymentAnnouncerController.getInstance(applicationContext)
             announcer.invalidateVoiceCache()
@@ -116,11 +160,11 @@ class ModelSyncWorker(
         }
 
         val nerReady = manager.isInstalled(ModelCatalog.NER_PAYMENT_ID)
-        if (manifestOk && nerReady && activeVoiceReady) {
+        if (manifestOk && nerReady && activeVoiceReady && pendingVoiceReady) {
             manager.recordBackgroundSyncSuccess()
         }
 
-        return if ((nerReady && activeVoiceReady) || runAttemptCount >= 5) {
+        return if ((nerReady && activeVoiceReady && pendingVoiceReady) || runAttemptCount >= 5) {
             Result.success()
         } else {
             Result.retry()

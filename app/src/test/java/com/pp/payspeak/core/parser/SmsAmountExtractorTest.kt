@@ -49,4 +49,31 @@ class SmsAmountExtractorTest {
         val resPromo = SmsAmountEngine.extract(promo)
         assertTrue(resPromo.spamResult.category != SmsCategory.GENUINE_TRANSACTION)
     }
+
+    @Test
+    fun `extracts large Indian lakh and crore comma-formatted SMS amounts without backtracking`() {
+        val maxCap = "INR 99,99,999.99 credited to HDFC Bank A/c XX1234 via RTGS Ref 220000000005."
+        val resMax = SmsAmountEngine.extract(maxCap)
+        assertEquals(SmsCategory.GENUINE_TRANSACTION, resMax.spamResult.category)
+        assertEquals(TxnType.CREDIT, resMax.txnType.type)
+        assertNotNull(resMax.winner)
+        assertEquals(9_999_999.99, resMax.winner!!.value, 0.001)
+        assertTrue(resMax.allCandidates.none { it.value == 9999.0 })
+
+        val oneCrore = "INR 1,00,00,000.00 credited to HDFC Bank A/c XX1234 via RTGS Ref 220000000006."
+        val resCrore = SmsAmountEngine.extract(oneCrore)
+        assertNotNull(resCrore.winner)
+        assertEquals(10_000_000.0, resCrore.winner!!.value, 0.001)
+        assertTrue(resCrore.allCandidates.none { it.value == 10000.0 })
+
+        val twelveLakh = "A/c XX1234 credited with ₹12,34,567.25 on 20-Dec-26. Ref 412345678909."
+        val resTwelve = SmsAmountEngine.extract(twelveLakh)
+        assertNotNull(resTwelve.winner)
+        assertEquals(1_234_567.25, resTwelve.winner!!.value, 0.001)
+
+        val trailingComma = "Rs. 500, credited to A/c XX1234 on 20-12-26 via UPI Ref 412345678910."
+        val resTrail = SmsAmountEngine.extract(trailingComma)
+        assertNotNull(resTrail.winner)
+        assertEquals(500.0, resTrail.winner!!.value, 0.001)
+    }
 }

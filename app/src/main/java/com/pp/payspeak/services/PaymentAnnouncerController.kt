@@ -104,6 +104,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun warmUp() {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines(force = true)
+            speechEngine.preWarmChime(preferenceManager.getChimeSound())
             val activeLang = synchronized(langLock) { languageManager.getCurrentLanguage().code }
             val activePack = resolveAllowedPackId(activeLang)
             speechEngine.preloadVoice(activeLang, activePack)
@@ -189,6 +190,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun hasVoicePackFor(languageCode: String, packId: String? = null): Boolean =
         speechEngine.hasVoicePackFor(languageCode, packId ?: resolveAllowedPackId(languageCode))
 
+    fun isInActiveCall(): Boolean = speechEngine.isInActiveCall()
+
     fun invalidateVoiceCache() {
         prefsDirty.set(true)
         speechEngine.invalidateVoiceCache()
@@ -199,6 +202,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun resolveAllowedPackId(languageCode: String): String? {
+        if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
+            return ModelCatalog.voicePackForLanguage(languageCode)?.id
+        }
         val isPro = FeatureFlags.hasProAccess(preferenceManager)
         val desired = ModelCatalog.resolveVoicePack(
             languageCode = languageCode,
@@ -213,6 +219,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun resolveAllowedSpeaker(languageCode: String, packId: String?): String? {
+        if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
+            return ModelCatalog.voicePackForLanguage(languageCode)?.preferredVoiceKey
+        }
         val isPro = FeatureFlags.hasProAccess(preferenceManager)
         val pack = packId?.let { ModelCatalog.findById(it) } ?: ModelCatalog.voicePackForLanguage(languageCode)
         val saved = if (pack != null) {
@@ -249,7 +258,9 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         prefsDirty.set(false)
         val preferred = preferenceManager.getLanguage()
         val preferredPack = resolveAllowedPackId(preferred.code)
-        val effective = if (speechEngine.hasVoicePackFor(preferred.code, preferredPack)) {
+        val effective = if (FeatureFlags.usesSarvamVoicePack(preferred.code) ||
+            speechEngine.hasVoicePackFor(preferred.code, preferredPack)
+        ) {
             preferred
         } else {
             Language.ENGLISH
@@ -266,6 +277,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         speechEngine.setVoiceSpeaker(resolveAllowedSpeaker(effective.code, effectivePack))
         speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
         speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
+        speechEngine.setSpeakDuringCallsEnabled(preferenceManager.isSpeakDuringCallsEnabled())
+        speechEngine.setVolumeBoostEnabled(preferenceManager.isVolumeBoostEnabled())
     }
 
     /**
@@ -319,22 +332,32 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         pipelineStartElapsedMs: Long = -1L
     ) {
         if (event.amount <= 0L) return
-        com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
         val amountKey = event.amount to event.transactionType
 
         if (event.source == PaymentSource.NOTIFICATION) {
             if (upgradedExistingSms) {
                 cancelPendingSmsGrace(amountKey)
             }
-            controllerScope.launch(Dispatchers.IO) {
+            val dispatchSpeak = {
                 speakNow(
                     event = event,
                     extractMs = extractMs,
                     dedupMs = dedupMs,
                     pipelineStartElapsedMs = pipelineStartElapsedMs
                 )
+                controllerScope.launch(Dispatchers.IO) {
+                    runCatching { com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext) }
+                }
+            }
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                controllerScope.launch(Dispatchers.IO) { dispatchSpeak() }
+            } else {
+                dispatchSpeak()
             }
             return
+        }
+        controllerScope.launch(Dispatchers.IO) {
+            runCatching { com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext) }
         }
 
         // SMS path: short grace window ONLY when Notification Listener is enabled so a richer UPI
@@ -372,8 +395,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
      */
     fun announceRelayedShopPayment(event: PaymentEvent) {
         if (!shouldAnnounceEvent(event)) return
-        com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext)
         controllerScope.launch(Dispatchers.IO) {
+            runCatching { com.pp.payspeak.ui.widget.PaySpeakWidgetProvider.requestUpdate(appContext) }
             syncPreferencesToEngines()
             val (lang, baseAnnouncement, displayApp) = synchronized(langLock) {
                 val activeLang = languageManager.getCurrentLanguage()
@@ -396,27 +419,37 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             }
             val passSnapshot = passManager.getSnapshot()
             val isDebit = event.transactionType == TransactionType.DEBIT
+            var shouldRefreshPassNotif = false
             val announcement = when (passSnapshot.status) {
                 PassStatus.GRACE_PERIOD -> {
                     passManager.consumeGracePayment()
-                    PassExpiryNotificationHelper.refresh(appContext)
+                    shouldRefreshPassNotif = true
                     "$baseAnnouncement ${localizedGraceTailPrompt(lang)}"
                 }
                 PassStatus.NEEDS_FIRST_ACTIVATION -> {
-                    PassExpiryNotificationHelper.refresh(appContext)
+                    shouldRefreshPassNotif = true
                     localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = true, isDebit = isDebit)
                 }
                 PassStatus.EXPIRED_PAUSED -> {
-                    PassExpiryNotificationHelper.refresh(appContext)
+                    shouldRefreshPassNotif = true
                     localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = false, isDebit = isDebit)
                 }
                 PassStatus.EXPIRING_SOON -> {
-                    PassExpiryNotificationHelper.refresh(appContext)
+                    shouldRefreshPassNotif = true
                     baseAnnouncement
                 }
                 else -> baseAnnouncement
             }
             val effectivePack = resolveAllowedPackId(lang.code)
+            val relayedClips = resolveMarathiPaymentClips(
+                lang = lang,
+                passStatus = passSnapshot.status,
+                amountPaise = event.amount,
+                currency = event.currency,
+                isDebit = isDebit,
+                appEnumName = event.appName.name,
+                displayApp = displayApp
+            )
             DebugLogger.logSpeechStart(lang.code, announcement.length)
             speechEngine.announcePayment(
                 announcement = announcement,
@@ -426,9 +459,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 soundStyle = resolveAllowedSoundStyle(),
                 playChime = true,
                 interruptPrevious = false,
-                isPreview = false
+                isPreview = false,
+                voicePackClips = relayedClips
             ) {
                 DebugLogger.logSpeechComplete()
+            }
+            if (shouldRefreshPassNotif) {
+                runCatching { PassExpiryNotificationHelper.refresh(appContext) }
             }
         }
     }
@@ -598,6 +635,66 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         inFlight?.complete(true)
     }
 
+    private fun resolveMarathiPaymentClips(
+        lang: Language,
+        passStatus: PassStatus,
+        amountPaise: Long,
+        currency: String,
+        isDebit: Boolean,
+        appEnumName: String?,
+        displayApp: String
+    ): List<String>? {
+        if (lang != Language.MARATHI || !FeatureFlags.usesSarvamVoicePack(lang.code)) return null
+        if (!speechEngine.isSarvamVoicePackReady(lang.code)) {
+            ModelSyncWorker.enqueueImmediate(appContext)
+            return null
+        }
+
+        // Pending-approval shop names stay inactive until the voice-overlay endpoint ships;
+        // never fall back to ONNX or System TTS for Marathi.
+        val appKey = appEnumName?.takeIf {
+            it.isNotBlank() && !it.equals("UNKNOWN", true) && !it.equals("BANK_SMS", true)
+        } ?: displayApp.takeIf { it.isNotBlank() }
+        val availableIds = speechEngine.getAvailableSarvamClipIds(lang.code)
+
+        return when (passStatus) {
+            PassStatus.NEEDS_FIRST_ACTIVATION ->
+                listOf(if (isDebit) "SENT_TEASER_DEBIT_7D" else "SENT_TEASER_CREDIT_7D")
+            PassStatus.EXPIRED_PAUSED ->
+                listOf(if (isDebit) "SENT_TEASER_DEBIT_1D" else "SENT_TEASER_CREDIT_1D")
+            PassStatus.GRACE_PERIOD -> {
+                val r = com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatAmountPaise(
+                    amountPaise = amountPaise,
+                    currency = currency,
+                    isDebit = isDebit,
+                    tailAppOrLabel = appKey,
+                    availableClipIds = availableIds,
+                    appendClipIds = listOf("SENT_GRACE_TAIL")
+                )
+                (r as? com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.FormatResult.Clips)?.clipIds
+                    ?: com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatNoAmountTail(
+                        tailAppOrLabel = appKey,
+                        isDebit = isDebit,
+                        appendClipIds = listOf("SENT_GRACE_TAIL")
+                    )
+            }
+            else -> {
+                val r = com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatAmountPaise(
+                    amountPaise = amountPaise,
+                    currency = currency,
+                    isDebit = isDebit,
+                    tailAppOrLabel = appKey,
+                    availableClipIds = availableIds
+                )
+                (r as? com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.FormatResult.Clips)?.clipIds
+                    ?: com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatNoAmountTail(
+                        tailAppOrLabel = appKey,
+                        isDebit = isDebit
+                    )
+            }
+        }
+    }
+
     /**
      * Replays a previously recorded transaction aloud on merchant demand (Home 1-tap Repeat Last
      * button or Home Screen Soundbox Widget). Never consumes grace payments and never speaks sender PII.
@@ -633,6 +730,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 else -> baseText
             }
             val effectivePack = resolveAllowedPackId(lang.code)
+            val replayClips = resolveMarathiPaymentClips(
+                lang = lang,
+                passStatus = passSnapshot.status,
+                amountPaise = payment.amount,
+                currency = payment.resolvedCurrency(),
+                isDebit = isDebit,
+                appEnumName = payment.appName,
+                displayApp = displayApp
+            )
             speechEngine.announcePayment(
                 announcement = text,
                 language = lang.code,
@@ -642,6 +748,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 playChime = true,
                 interruptPrevious = true,
                 isPreview = true,
+                voicePackClips = replayClips,
                 onComplete = onComplete
             )
         }
@@ -652,13 +759,21 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         languageCode: String,
         englishFallbackText: String? = null,
         playChime: Boolean = true,
+        voicePackClips: List<String>? = null,
+        onDeferredInCall: (() -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
             val requestedPack = resolveAllowedPackId(languageCode)
-            val hasRequested = speechEngine.hasVoicePackFor(languageCode, requestedPack)
-            val (effectiveText, effectiveLang, effectivePack) = if (hasRequested) {
+            val isSarvamLang = FeatureFlags.usesSarvamVoicePack(languageCode)
+            val sarvamReady = isSarvamLang && speechEngine.isSarvamVoicePackReady(languageCode)
+            if (isSarvamLang && !sarvamReady) {
+                ModelSyncWorker.enqueueImmediate(appContext)
+            }
+            val (effectiveText, effectiveLang, effectivePack) = if (isSarvamLang) {
+                Triple(text, languageCode, requestedPack)
+            } else if (speechEngine.hasVoicePackFor(languageCode, requestedPack)) {
                 Triple(text, languageCode, requestedPack)
             } else {
                 val safeText = englishFallbackText
@@ -680,6 +795,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 interruptPrevious = true,
                 isPreview = true,
                 traceSource = "PREVIEW",
+                voicePackClips = if (effectiveLang == languageCode) voicePackClips else null,
+                onDeferredInCall = onDeferredInCall,
                 onComplete = onComplete
             )
         }
@@ -732,6 +849,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 }
             }
             val effectivePack = resolveAllowedPackId(lang.code)
+            val summaryClips = if (lang == Language.MARATHI && speechEngine.isSarvamVoicePackReady(lang.code)) {
+                com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatDailySummaryClips(
+                    creditPaise = creditPaise,
+                    debitPaise = debitPaise,
+                    debitCount = debitCount
+                )
+            } else {
+                null
+            }
             speechEngine.announcePayment(
                 announcement = summaryText,
                 language = lang.code,
@@ -741,6 +867,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 playChime = true,
                 interruptPrevious = true,
                 isPreview = true,
+                voicePackClips = summaryClips,
                 onComplete = onComplete
             )
         }
@@ -753,6 +880,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
             val phrase = buildAdDotPhrase(lang, dotsCompleted, daysAdded, isFirstBonus)
             val effectivePack = resolveAllowedPackId(lang.code)
+            val adClips = if (lang == Language.MARATHI && daysAdded > 0 && speechEngine.isSarvamVoicePackReady(lang.code)) {
+                listOf(if (daysAdded == 7) "SENT_AD_DOT_UNLOCKED_7D" else "SENT_AD_DOT_UNLOCKED_1D")
+            } else {
+                null
+            }
             speechEngine.announcePayment(
                 announcement = phrase,
                 language = lang.code,
@@ -761,7 +893,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 soundStyle = resolveAllowedSoundStyle(),
                 playChime = daysAdded > 0,
                 interruptPrevious = true,
-                isPreview = true
+                isPreview = true,
+                voicePackClips = adClips
             )
         }
     }
@@ -849,7 +982,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     /** Speaks a friendly low-time or activation prompt automatically when Home opens with low/zero time. */
-    fun speakLowOrExpiredGreeting(snapshot: PassSnapshot) {
+    fun speakLowOrExpiredGreeting(snapshot: PassSnapshot, isReinstalled: Boolean = false) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
@@ -892,6 +1025,20 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 unitShape = breakdown.unitShape
             )
             val effectivePack = resolveAllowedPackId(lang.code)
+            val greetingClips = if (lang == Language.MARATHI && speechEngine.isSarvamVoicePackReady(lang.code)) {
+                when (snapshot.status) {
+                    PassStatus.NEEDS_FIRST_ACTIVATION -> listOf(
+                        if (isReinstalled) "SENT_GREETING_REINSTALL_1D" else "SENT_GREETING_FIRST_ACT"
+                    )
+                    PassStatus.EXPIRING_SOON ->
+                        com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatExpiringSoonClips()
+                    else -> listOf(
+                        if (isReinstalled) "SENT_GREETING_REINSTALL_1D" else "SENT_GREETING_EXPIRED"
+                    )
+                }
+            } else {
+                null
+            }
             speechEngine.announcePayment(
                 announcement = phrase,
                 language = lang.code,
@@ -901,7 +1048,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 playChime = false,
                 interruptPrevious = true,
                 isPreview = true,
-                traceSource = "GREETING"
+                traceSource = "GREETING",
+                voicePackClips = greetingClips
             )
         }
     }
@@ -923,6 +1071,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
             val phrase = buildProActivatedPhrase(lang)
             val effectivePack = resolveAllowedPackId(lang.code)
+            val proClips = if (lang == Language.MARATHI && speechEngine.isSarvamVoicePackReady(lang.code)) {
+                listOf("SENT_PRO_ACTIVATED")
+            } else {
+                null
+            }
             speechEngine.announcePayment(
                 announcement = phrase,
                 language = lang.code,
@@ -932,7 +1085,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 playChime = true,
                 interruptPrevious = true,
                 isPreview = true,
-                traceSource = "PRO"
+                traceSource = "PRO",
+                voicePackClips = proClips
             )
         }
     }
@@ -1065,6 +1219,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
         val shopPrefix = if (
             FeatureFlags.hasProAccess(preferenceManager) &&
+            !preferenceManager.isCustomShopNamePending() &&
             event.transactionType == com.pp.payspeak.model.TransactionType.CREDIT
         ) {
             preferenceManager.getCustomShopName()
@@ -1079,24 +1234,25 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         // - GRACE_PERIOD: speak full payment + short voice expiry reminder (first 2 payments)
         // - NEEDS_FIRST_ACTIVATION / EXPIRED_PAUSED: chime + teaser voice (NO amount spoken!)
         val isDebitEvent = event.transactionType == TransactionType.DEBIT
+        var shouldRefreshPassNotif = false
         val announcement = when (passSnapshot.status) {
             PassStatus.GRACE_PERIOD -> {
                 if (!isPreview) {
                     passManager.consumeGracePayment()
                 }
-                PassExpiryNotificationHelper.refresh(appContext)
+                shouldRefreshPassNotif = true
                 "$fullAnnouncement ${localizedGraceTailPrompt(lang)}"
             }
             PassStatus.NEEDS_FIRST_ACTIVATION -> {
-                PassExpiryNotificationHelper.refresh(appContext)
+                shouldRefreshPassNotif = true
                 localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = true, isDebit = isDebitEvent)
             }
             PassStatus.EXPIRED_PAUSED -> {
-                PassExpiryNotificationHelper.refresh(appContext)
+                shouldRefreshPassNotif = true
                 localizedTeaserNoAmountPrompt(lang, displayApp, isFirstBonus = false, isDebit = isDebitEvent)
             }
             PassStatus.EXPIRING_SOON -> {
-                PassExpiryNotificationHelper.refresh(appContext)
+                shouldRefreshPassNotif = true
                 fullAnnouncement
             }
             else -> fullAnnouncement
@@ -1112,6 +1268,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             event.source == PaymentSource.SMS -> "SMS"
             else -> "NOTIF"
         }
+        val paymentClips = resolveMarathiPaymentClips(
+            lang = lang,
+            passStatus = passSnapshot.status,
+            amountPaise = event.amount,
+            currency = event.currency,
+            isDebit = isDebitEvent,
+            appEnumName = event.appName.name,
+            displayApp = displayApp
+        )
         speechEngine.announcePayment(
             announcement = announcement,
             language = langCode,
@@ -1122,6 +1287,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             interruptPrevious = interruptPrevious,
             isPreview = isPreview,
             traceSource = traceSrc,
+            voicePackClips = paymentClips,
             traceExtractMs = extractMs,
             traceDedupMs = dedupMs,
             traceDbAsync = true,
@@ -1154,6 +1320,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         ) {
             DebugLogger.logSpeechComplete()
             onComplete?.invoke()
+        }
+        if (shouldRefreshPassNotif) {
+            controllerScope.launch(Dispatchers.IO) {
+                runCatching { PassExpiryNotificationHelper.refresh(appContext) }
+            }
         }
         return true
     }

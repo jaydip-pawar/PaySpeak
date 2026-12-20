@@ -45,11 +45,17 @@ class OnboardingVideoFragment : Fragment() {
                 R.string.onboarding_voice_help_step1,
                 Language.ENGLISH.code
             )
+            val mrClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(voiceLangCode)) {
+                listOf("SENT_ONBOARDING_VOICE_HELP_STEP1")
+            } else {
+                null
+            }
             PaymentAnnouncerController.getInstance(ctx).speakPreview(
                 text = spoken,
                 languageCode = voiceLangCode,
                 englishFallbackText = englishFallback,
-                playChime = false
+                playChime = false,
+                voicePackClips = mrClip
             )
         }
     }

@@ -350,6 +350,17 @@ object DebugLogger {
         }
     }
 
+    fun logOemSettingsNav(
+        target: String,
+        manufacturer: String,
+        resolvedPkg: String,
+        outcome: String
+    ) {
+        if (debugEnabled) {
+            Log.d(TAG, "[OemSettings] target=$target mfr=$manufacturer pkg=$resolvedPkg outcome=$outcome")
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)
