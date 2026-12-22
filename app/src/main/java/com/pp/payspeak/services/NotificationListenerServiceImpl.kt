@@ -66,17 +66,21 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         activeInstance = this
-        val healthy = probeBindingAlive()
-        if (healthy) {
-            _isConnectedFlow.value = true
-            ListenerHealthTracker.recordNlsConnected(applicationContext)
-            DebugLogger.logServiceStart("NotificationListener:CONNECTED")
-        } else {
-            _isConnectedFlow.value = false
-            ListenerHealthTracker.recordRebindEvent(applicationContext, "ON_CONNECTED", "CONN_PROBE_FAILED")
-            DebugLogger.logServiceStop("NotificationListener:CONN_PROBE_FAILED")
-        }
+        // Android just invoked the bound callback — mark connected immediately so slow OEM
+        // ROMs (e.g. HyperOS) that return null from getActiveNotifications() at t=0ms never
+        // trap the Home chip in a permanent "Reconnecting" state.
+        _isConnectedFlow.value = true
+        ListenerHealthTracker.recordNlsConnected(applicationContext)
+        DebugLogger.logServiceStart("NotificationListener:CONNECTED")
         announcerController.warmUp()
+        coroutineScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(400L)
+            if (activeInstance === this@NotificationListenerServiceImpl && !probeBindingAlive()) {
+                _isConnectedFlow.value = false
+                ListenerHealthTracker.recordRebindEvent(applicationContext, "ON_CONNECTED", "CONN_PROBE_FAILED")
+                DebugLogger.logServiceStop("NotificationListener:CONN_PROBE_FAILED")
+            }
+        }
         coroutineScope.launch(Dispatchers.IO) {
             runCatching {
                 AppCatalogRegistry.ensureLoaded(applicationContext)
@@ -480,13 +484,27 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         val isConnectedFlow: StateFlow<Boolean> = _isConnectedFlow.asStateFlow()
 
         /**
-         * Safely probes whether the Binder token returned by `activeNotifications` is live.
-         * Never inspects or logs notification content/counts. Treating `null` as unhealthy avoids
-         * reporting a zombie post-update listener as connected.
+         * Safely probes whether the Binder connection is still alive and authorized.
+         * Never inspects or logs notification content/counts.
+         * Returns `false` ONLY when disconnected or when `activeNotifications` throws
+         * (`SecurityException`, `DeadObjectException`, `RemoteException`) — a momentary
+         * `null` return on HyperOS/MIUI does NOT prove the listener is dead.
          */
         fun probeBindingAlive(): Boolean {
             val inst = activeInstance ?: return false
-            return runCatching { inst.activeNotifications != null }.getOrDefault(false)
+            return try {
+                inst.activeNotifications
+                true
+            } catch (_: android.os.TransactionTooLargeException) {
+                // Binder responded (just oversized notification shade) — connection is alive.
+                true
+            } catch (_: SecurityException) {
+                false
+            } catch (_: android.os.RemoteException) {
+                false
+            } catch (_: RuntimeException) {
+                false
+            }
         }
 
         fun markDisconnectedIfUnhealthy() {
