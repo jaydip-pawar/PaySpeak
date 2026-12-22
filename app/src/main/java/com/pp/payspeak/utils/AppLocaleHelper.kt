@@ -7,6 +7,7 @@ import com.pp.payspeak.R
 import com.pp.payspeak.core.analytics.ChartAxisLabels
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.RelativeTimeLabels
+import com.pp.payspeak.ui.components.MotionExtensions
 import java.text.BreakIterator
 import java.text.DateFormatSymbols
 import java.util.Calendar
@@ -34,6 +35,13 @@ object AppLocaleHelper {
     fun resolveAppLanguage(context: Context, prefs: PreferenceManager): Language {
         val appLocales = AppCompatDelegate.getApplicationLocales()
         val tagLang = if (!appLocales.isEmpty) appLocales.get(0)?.language else null
+        // Never overwrite prefs with a stale AppCompat locale while an explicit switch is committing!
+        val pendingCode = MotionExtensions.activePendingLocaleCode(tagLang)
+        if (pendingCode != null) {
+            Language.entries.firstOrNull { it.code.equals(pendingCode, ignoreCase = true) }?.let {
+                return it
+            }
+        }
         val matched = tagLang?.let { code ->
             Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
         }

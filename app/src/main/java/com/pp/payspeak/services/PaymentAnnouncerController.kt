@@ -82,6 +82,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private val prefsDirty = java.util.concurrent.atomic.AtomicBoolean(true)
+    private val syncLock = Any()
     @Volatile private var fallbackToEnglishPending: Boolean = false
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -89,9 +90,14 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines(force = true)
             if (key == "language" || key?.startsWith("voice_pack_") == true) {
-                val activeLang = synchronized(langLock) { languageManager.getCurrentLanguage().code }
-                val activePack = resolveAllowedPackId(activeLang)
-                speechEngine.preloadVoice(activeLang, activePack)
+                // Always read authoritative saved language (never stale languageManager) before preloading.
+                val targetLang = preferenceManager.getLanguage().code
+                val targetPack = resolveAllowedPackId(targetLang)
+                if (FeatureFlags.usesSarvamVoicePack(targetLang) ||
+                    speechEngine.hasVoicePackFor(targetLang, targetPack)
+                ) {
+                    speechEngine.preloadVoice(targetLang, targetPack)
+                }
             }
         }
     }
@@ -247,38 +253,51 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun syncPreferencesToEngines(force: Boolean = false) {
-        if (!force && !prefsDirty.get()) {
-            if (!fallbackToEnglishPending) return
-            val preferredNow = preferenceManager.getLanguage()
-            val preferredPackNow = resolveAllowedPackId(preferredNow.code)
-            if (!speechEngine.hasVoicePackFor(preferredNow.code, preferredPackNow)) {
-                return
-            }
+        synchronized(syncLock) {
+            var needForce = force
+            do {
+                val wasDirty = prefsDirty.getAndSet(false)
+                if (!needForce && !wasDirty) {
+                    if (!fallbackToEnglishPending) return
+                    val preferredNow = preferenceManager.getLanguage()
+                    val preferredPackNow = resolveAllowedPackId(preferredNow.code)
+                    if (!speechEngine.hasVoicePackFor(preferredNow.code, preferredPackNow)) {
+                        return
+                    }
+                }
+                needForce = false
+                val preferred = preferenceManager.getLanguage()
+                val preferredPack = resolveAllowedPackId(preferred.code)
+                val effective = if (FeatureFlags.usesSarvamVoicePack(preferred.code) ||
+                    speechEngine.hasVoicePackFor(preferred.code, preferredPack)
+                ) {
+                    preferred
+                } else {
+                    Language.ENGLISH
+                }
+                fallbackToEnglishPending = (effective != preferred)
+                val effectivePack = resolveAllowedPackId(effective.code)
+                synchronized(langLock) {
+                    languageManager.setLanguage(effective)
+                }
+                speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
+                speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
+                speechEngine.setChimeSound(preferenceManager.getChimeSound())
+                speechEngine.setVoicePackId(effectivePack)
+                speechEngine.setVoiceSpeaker(resolveAllowedSpeaker(effective.code, effectivePack))
+                speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
+                speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
+                speechEngine.setSpeakDuringCallsEnabled(preferenceManager.isSpeakDuringCallsEnabled())
+                speechEngine.setVolumeBoostEnabled(preferenceManager.isVolumeBoostEnabled())
+                DebugLogger.logVoiceRoute(
+                    surface = "SYNC",
+                    requestedLang = preferred.code,
+                    effectiveLang = effective.code,
+                    packId = effectivePack ?: "none",
+                    packReady = speechEngine.hasVoicePackFor(effective.code, effectivePack)
+                )
+            } while (prefsDirty.get())
         }
-        prefsDirty.set(false)
-        val preferred = preferenceManager.getLanguage()
-        val preferredPack = resolveAllowedPackId(preferred.code)
-        val effective = if (FeatureFlags.usesSarvamVoicePack(preferred.code) ||
-            speechEngine.hasVoicePackFor(preferred.code, preferredPack)
-        ) {
-            preferred
-        } else {
-            Language.ENGLISH
-        }
-        fallbackToEnglishPending = (effective != preferred)
-        val effectivePack = resolveAllowedPackId(effective.code)
-        synchronized(langLock) {
-            languageManager.setLanguage(effective)
-        }
-        speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
-        speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
-        speechEngine.setChimeSound(preferenceManager.getChimeSound())
-        speechEngine.setVoicePackId(effectivePack)
-        speechEngine.setVoiceSpeaker(resolveAllowedSpeaker(effective.code, effectivePack))
-        speechEngine.setVoiceSoundStyle(resolveAllowedSoundStyle())
-        speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
-        speechEngine.setSpeakDuringCallsEnabled(preferenceManager.isSpeakDuringCallsEnabled())
-        speechEngine.setVolumeBoostEnabled(preferenceManager.isVolumeBoostEnabled())
     }
 
     /**
@@ -785,6 +804,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     }
                 Triple(safeText, Language.ENGLISH.code, resolveAllowedPackId(Language.ENGLISH.code))
             }
+            DebugLogger.logVoiceRoute(
+                surface = "PREVIEW",
+                requestedLang = languageCode,
+                effectiveLang = effectiveLang,
+                packId = effectivePack ?: "none",
+                packReady = if (isSarvamLang) sarvamReady else speechEngine.hasVoicePackFor(languageCode, requestedPack)
+            )
             speechEngine.announcePayment(
                 announcement = effectiveText,
                 language = effectiveLang,

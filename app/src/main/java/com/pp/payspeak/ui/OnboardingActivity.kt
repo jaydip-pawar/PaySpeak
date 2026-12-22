@@ -64,12 +64,17 @@ class OnboardingActivity : AppCompatActivity() {
     private val listenSpeakSeq = AtomicInteger(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        prefs = PreferenceManager(this)
-        if (prefs.isLanguageSelected()) {
-            com.pp.payspeak.ui.components.MotionExtensions.applyAppLocale(prefs.getAppLanguage().code)
-        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        prefs = PreferenceManager(this)
+        if (prefs.isLanguageSelected()) {
+            val savedAppCode = prefs.getAppLanguage().code
+            val curAppCode = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+                .get(0)?.language
+            if (curAppCode == null || !curAppCode.equals(savedAppCode, ignoreCase = true)) {
+                com.pp.payspeak.ui.components.MotionExtensions.applyAppLocale(savedAppCode)
+            }
+        }
         setContentView(R.layout.activity_onboarding)
         // Pre-warm the selected neural voice pack immediately AND warm it again the instant a
         // background download finishes so "Listen" & permission guides respond right away.

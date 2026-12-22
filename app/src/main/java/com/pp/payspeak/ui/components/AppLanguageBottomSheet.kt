@@ -199,9 +199,9 @@ object AppLanguageBottomSheet {
             card.setOnClickListener {
                 val appCtx = context.applicationContext
                 prefs.setAppLanguage(lang)
+                MotionExtensions.applyAppLocale(lang.code)
                 dialog.dismiss()
                 onSelected(lang)
-                MotionExtensions.applyAppLocale(lang.code)
                 PaySpeakWidgetProvider.requestUpdate(appCtx)
             }
             root.addView(card)

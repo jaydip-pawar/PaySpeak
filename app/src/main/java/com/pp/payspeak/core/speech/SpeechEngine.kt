@@ -595,7 +595,7 @@ class SpeechEngine(private val context: Context) {
         }
 
         if (previewToStopId != null) {
-            chimePlayer.stop()
+            chimePlayer.stop(upToUtteranceId = previewToStopId)
             voicePackPlayer.stopCurrentPlayback()
             neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
             if (BuildConfig.DEBUG) {
@@ -808,7 +808,7 @@ class SpeechEngine(private val context: Context) {
                 runCatching {
                     recoveryExecutor.execute {
                         DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
-                        chimePlayer.stop()
+                        chimePlayer.stop(upToUtteranceId = taskId)
                         voicePackPlayer.stopCurrentPlayback()
                         neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
                         completeTask(expectedUtteranceId, sessionEpoch, false)
@@ -1088,7 +1088,7 @@ class SpeechEngine(private val context: Context) {
             stopEpoch = audioSessionEpoch.incrementAndGet()
             activeSessionEpoch = stopEpoch
         }
-        chimePlayer.stop()
+        chimePlayer.stop(upToUtteranceId = cutoffId)
         voicePackPlayer.stopCurrentPlayback()
         neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
         synchronized(audioControlLock) {

@@ -60,6 +60,7 @@ class VoiceFragment : Fragment() {
     private lateinit var tvActiveVoiceStatus: TextView
     private lateinit var llVoicePersonaSection: LinearLayout
     private lateinit var chipGroupPersona: ChipGroup
+    private lateinit var llSoundStyleSection: LinearLayout
     private lateinit var chipGroupSoundStyle: ChipGroup
     private lateinit var announcePills: Map<AnnouncementMode, TextView>
     private val previewToken = java.util.concurrent.atomic.AtomicLong(0L)
@@ -86,6 +87,7 @@ class VoiceFragment : Fragment() {
         tvActiveVoiceStatus = view.findViewById(R.id.tvActiveVoiceStatus)
         llVoicePersonaSection = view.findViewById(R.id.llVoicePersonaSection)
         chipGroupPersona = view.findViewById(R.id.chipGroupPersona)
+        llSoundStyleSection = view.findViewById(R.id.llSoundStyleSection)
         chipGroupSoundStyle = view.findViewById(R.id.chipGroupSoundStyle)
 
         announcePills = mapOf(
@@ -161,7 +163,19 @@ class VoiceFragment : Fragment() {
 
         val triggerPlay = {
             val lang = activeLanguageFlow.value
-            if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
+            val isSarvamLang = FeatureFlags.usesSarvamVoicePack(lang.code)
+            val sarvamPack = if (isSarvamLang) ModelCatalog.voicePackForLanguage(lang.code) else null
+            if (isSarvamLang && sarvamPack != null && !downloadManager.isInstalled(sarvamPack.id)) {
+                wavePreview.setIdle()
+                val st = downloadManager.stateFlowFor(sarvamPack.id).value
+                val msg = if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
+                    getString(R.string.voice_downloading_inline, lang.displayName)
+                } else {
+                    getString(R.string.voice_pack_not_downloaded_label)
+                }
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(requireContext())
+            } else if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
                 wavePreview.setIdle()
                 showInCallPreviewToast()
             } else {
@@ -216,14 +230,16 @@ class VoiceFragment : Fragment() {
                     announcer.preloadVoice(lang.code, artifact?.id)
                     announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(lang), lang.code)
                     val localizedActiveLabel = localizedActiveVoiceTitle(lang, artifact)
+                    llSoundStyleSection.visibility =
+                        if (FeatureFlags.usesSarvamVoicePack(lang.code)) View.GONE else View.VISIBLE
                     if (artifact != null && artifact.bundledAssetDir == null) {
                         downloadManager.stateFlowFor(artifact.id).collectLatest { st ->
-                            tvActiveLanguage.text = localizedActiveVoiceTitle(lang, artifact)
+                            tvActiveLanguage.text = localizedActiveLabel
                             renderActiveVoiceStatus(lang, artifact, st)
                             updatePreviewText()
                         }
                     } else {
-                        tvActiveLanguage.text = localizedActiveVoiceTitle(lang, artifact)
+                        tvActiveLanguage.text = localizedActiveLabel
                         tvActiveVoiceStatus.visibility = View.GONE
                         updatePreviewText()
                     }
@@ -486,6 +502,8 @@ class VoiceFragment : Fragment() {
     private fun setupSoundStylePicker() {
         if (!isAdded) return
         val ctx = requireContext()
+        llSoundStyleSection.visibility =
+            if (FeatureFlags.usesSarvamVoicePack(activeLanguageFlow.value.code)) View.GONE else View.VISIBLE
         val isPro = FeatureFlags.hasProAccess(prefs)
         val savedStyle = prefs.getVoiceSoundStyle()
         val effectiveStyle = if (savedStyle.isPro && !isPro) VoiceSoundStyle.NATURAL else savedStyle

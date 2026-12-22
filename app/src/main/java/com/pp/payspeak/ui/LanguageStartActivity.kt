@@ -4,6 +4,8 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -38,6 +40,11 @@ class LanguageStartActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_SELECTED_LANG = "selected_language_code"
+        const val KEY_PENDING_NAV = "pending_nav_target"
+        const val NAV_ONBOARDING = "onboarding"
+        const val NAV_MAIN = "main"
+        const val NAV_JOIN_WORKER = "join_worker"
+        const val NAV_LOCALE_FALLBACK_MS = 450L
     }
 
     private lateinit var prefs: PreferenceManager
@@ -48,6 +55,9 @@ class LanguageStartActivity : AppCompatActivity() {
     private lateinit var btnLangContinue: MaterialButton
     private lateinit var btnJoinAsWorkerStart: TextView
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var pendingNavTarget: String? = null
+    private var pendingNavRunnable: Runnable? = null
     private var selectedLanguage: Language = Language.ENGLISH
     private val cardRefs = LinkedHashMap<Language, CardHolder>()
 
@@ -73,6 +83,17 @@ class LanguageStartActivity : AppCompatActivity() {
         setContentView(R.layout.activity_language_start)
 
         prefs = PreferenceManager(this)
+        // If Android just recreated this Activity to finish applying AppCompatDelegate.setApplicationLocales(),
+        // immediately complete the queued navigation now that the new locale is committed.
+        val recreatedTarget = savedInstanceState?.getString(KEY_PENDING_NAV)
+        if (!recreatedTarget.isNullOrBlank()) {
+            val savedCode = savedInstanceState.getString(KEY_SELECTED_LANG)
+            selectedLanguage = savedCode?.let { code ->
+                Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+            } ?: prefs.getAppLanguage()
+            dispatchNavigationTarget(recreatedTarget)
+            return
+        }
         val restoredCode = savedInstanceState?.getString(KEY_SELECTED_LANG)
         selectedLanguage = restoredCode?.let { code ->
             Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
@@ -105,54 +126,85 @@ class LanguageStartActivity : AppCompatActivity() {
         }
 
         btnLangContinue.setOnClickListener {
-            btnLangContinue.isEnabled = false
-            prefs.setAppLanguage(selectedLanguage)
-            prefs.setLanguageSelected(true)
-            prefs.setLanguage(selectedLanguage)
-
-            // Prefetch regional voice pack on process-wide scope so finish() NEVER cancels download,
-            // and schedule network-constrained WorkManager fallback in case the user is currently offline.
-            val dm = ModelDownloadManager.getInstance(applicationContext)
-            val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
-            if (pack != null && selectedLanguage != Language.ENGLISH && !dm.isInstalled(pack.id)) {
-                dm.enqueueDownload(pack.id)
-                com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
-            }
-
-            // Apply per-app locale once and navigate synchronously (zero postDelayed !isDestroyed race)
-            val nextIntent = when {
-                !prefs.isOnboardingCompleted() -> Intent(this, OnboardingActivity::class.java)
-                else -> Intent(this, MainActivity::class.java)
-            }
-            MotionExtensions.applyAppLocale(selectedLanguage.code)
-            startActivity(nextIntent)
-            finish()
+            commitLanguageAndNavigate(
+                if (!prefs.isOnboardingCompleted()) NAV_ONBOARDING else NAV_MAIN
+            )
         }
 
         btnJoinAsWorkerStart.apply {
             applySpringPress()
             setOnClickListener {
-                prefs.setAppLanguage(selectedLanguage)
-                prefs.setLanguageSelected(true)
-                prefs.setLanguage(selectedLanguage)
-                val dm = ModelDownloadManager.getInstance(applicationContext)
-                val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
-                if (pack != null && selectedLanguage != Language.ENGLISH && !dm.isInstalled(pack.id)) {
-                    dm.enqueueDownload(pack.id)
-                    com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
-                }
-                MotionExtensions.applyAppLocale(selectedLanguage.code)
-                startActivity(Intent(this@LanguageStartActivity, ShopTeamActivity::class.java).apply {
+                commitLanguageAndNavigate(NAV_JOIN_WORKER)
+            }
+        }
+    }
+
+    private fun commitLanguageAndNavigate(target: String) {
+        if (pendingNavTarget != null) return
+        btnLangContinue.isEnabled = false
+        btnJoinAsWorkerStart.isEnabled = false
+        prefs.setAppLanguage(selectedLanguage)
+        prefs.setLanguageSelected(true)
+        prefs.setLanguage(selectedLanguage)
+
+        // Prefetch regional voice pack on process-wide scope so navigation never cancels download.
+        val dm = ModelDownloadManager.getInstance(applicationContext)
+        val pack = ModelCatalog.voicePackForLanguage(selectedLanguage.code)
+        if (pack != null && selectedLanguage != Language.ENGLISH && !dm.isInstalled(pack.id)) {
+            dm.enqueueDownload(pack.id)
+            com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
+        }
+
+        pendingNavTarget = target
+        val localeChangeDispatched = MotionExtensions.applyAppLocale(selectedLanguage.code)
+        if (!localeChangeDispatched) {
+            dispatchNavigationTarget(target)
+            return
+        }
+        // Let AppCompatDelegate finish committing the per-app locale & recreating this Activity
+        // before launching the next screen; fall back after 450 ms only if an OEM skips recreation.
+        val fallback = Runnable {
+            if (!isFinishing && !isDestroyed && pendingNavTarget == target) {
+                dispatchNavigationTarget(target)
+            }
+        }
+        pendingNavRunnable = fallback
+        mainHandler.postDelayed(fallback, NAV_LOCALE_FALLBACK_MS)
+    }
+
+    private fun dispatchNavigationTarget(target: String) {
+        pendingNavRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingNavRunnable = null
+        pendingNavTarget = null
+        when (target) {
+            NAV_JOIN_WORKER -> {
+                startActivity(Intent(this, ShopTeamActivity::class.java).apply {
                     putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
                     putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
                 })
+                finish()
+            }
+            NAV_MAIN -> {
+                startActivity(Intent(this, MainActivity::class.java))
+                finish()
+            }
+            else -> {
+                startActivity(Intent(this, OnboardingActivity::class.java))
+                finish()
             }
         }
+    }
+
+    override fun onDestroy() {
+        pendingNavRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingNavRunnable = null
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SELECTED_LANG, selectedLanguage.code)
+        pendingNavTarget?.let { outState.putString(KEY_PENDING_NAV, it) }
     }
 
     private fun buildLanguageGrid() {
@@ -280,8 +332,8 @@ class LanguageStartActivity : AppCompatActivity() {
         card.setOnClickListener {
             if (selectedLanguage != lang) {
                 selectedLanguage = lang
-                prefs.setAppLanguage(lang)
-                // Translate labels in-place WITHOUT calling setApplicationLocales() — prevents Activity recreate flash!
+                // Translate labels in-place WITHOUT calling setApplicationLocales() or persisting early;
+                // commit once on Continue / Join as Staff.
                 updateSelectionUi()
             }
         }

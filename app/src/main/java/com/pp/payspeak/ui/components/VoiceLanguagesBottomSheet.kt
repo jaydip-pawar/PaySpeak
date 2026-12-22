@@ -241,8 +241,9 @@ object VoiceLanguagesBottomSheet {
                                     btnActivate.setTextColor(inactiveText)
                                     btnActivate.isEnabled = true
                                     btnActivate.setOnClickListener {
-                                        prefs.setLanguage(artifactLang)
+                                        // Write pack ID BEFORE language so prefsListener immediately sees the chosen pack.
                                         prefs.setVoicePackId(artifactLang.code, artifact.id)
+                                        prefs.setLanguage(artifactLang)
                                         activeLanguageFlow.value = artifactLang
                                         activePackIdFlow.value = artifact.id
                                         onPackActivated(artifactLang, artifact)

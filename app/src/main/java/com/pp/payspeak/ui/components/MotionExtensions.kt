@@ -2,6 +2,7 @@ package com.pp.payspeak.ui.components
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -12,6 +13,10 @@ import androidx.core.os.LocaleListCompat
 import com.pp.payspeak.utils.PreferenceManager
 
 object MotionExtensions {
+
+    private const val PENDING_LOCALE_TIMEOUT_MS = 5_000L
+    @Volatile private var pendingLocaleCode: String? = null
+    @Volatile private var pendingLocaleUntilElapsedMs: Long = 0L
 
     fun isMotionEnabled(): Boolean = ValueAnimator.areAnimatorsEnabled()
 
@@ -95,11 +100,43 @@ object MotionExtensions {
         AppCompatDelegate.setDefaultNightMode(prefs.getThemeMode())
     }
 
-    fun applyAppLocale(langCode: String) {
+    /**
+     * Requests a per-app locale change via [AppCompatDelegate.setApplicationLocales].
+     * Returns `true` when a change was actually dispatched (async on API 26–36), or `false`
+     * when the desired locale is already active. Records a short-lived pending guard so read
+     * helpers never overwrite `prefs` back to a stale locale mid-transition.
+     */
+    fun applyAppLocale(langCode: String): Boolean {
         val desired = LocaleListCompat.forLanguageTags(langCode)
-        val current = AppCompatDelegate.getApplicationLocales()
-        if (current.toLanguageTags() != desired.toLanguageTags()) {
-            AppCompatDelegate.setApplicationLocales(desired)
+        val desiredTags = desired.toLanguageTags()
+        val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        if (currentTags.equals(desiredTags, ignoreCase = true)) {
+            pendingLocaleCode = null
+            pendingLocaleUntilElapsedMs = 0L
+            return false
         }
+        pendingLocaleCode = langCode.lowercase()
+        pendingLocaleUntilElapsedMs = SystemClock.elapsedRealtime() + PENDING_LOCALE_TIMEOUT_MS
+        AppCompatDelegate.setApplicationLocales(desired)
+        return true
+    }
+
+    /**
+     * Returns the in-flight requested locale code if an explicit switch hasn't finished
+     * committing to [AppCompatDelegate.getApplicationLocales] yet, or `null` once settled/expired.
+     */
+    fun activePendingLocaleCode(currentAppLocaleCode: String?): String? {
+        val pending = pendingLocaleCode ?: return null
+        if (currentAppLocaleCode != null && currentAppLocaleCode.equals(pending, ignoreCase = true)) {
+            pendingLocaleCode = null
+            pendingLocaleUntilElapsedMs = 0L
+            return null
+        }
+        if (SystemClock.elapsedRealtime() > pendingLocaleUntilElapsedMs) {
+            pendingLocaleCode = null
+            pendingLocaleUntilElapsedMs = 0L
+            return null
+        }
+        return pending
     }
 }

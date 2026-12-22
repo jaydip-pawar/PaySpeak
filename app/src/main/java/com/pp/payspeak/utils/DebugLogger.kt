@@ -361,6 +361,18 @@ object DebugLogger {
         }
     }
 
+    fun logVoiceRoute(
+        surface: String,
+        requestedLang: String,
+        effectiveLang: String,
+        packId: String,
+        packReady: Boolean
+    ) {
+        if (debugEnabled) {
+            Log.d(TAG, "[VoiceRoute] surface=$surface reqLang=$requestedLang effLang=$effectiveLang pack=$packId ready=$packReady")
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)
