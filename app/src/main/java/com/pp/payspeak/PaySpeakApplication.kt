@@ -9,6 +9,7 @@ import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.services.ModelSyncWorker
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions
+import com.pp.payspeak.utils.ListenerHealthTracker
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,9 +22,13 @@ class PaySpeakApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         MotionExtensions.applySavedTheme(PreferenceManager(this))
+        PaymentEventManager.dbWriteListener = { ok, errName ->
+            ListenerHealthTracker.recordDbWrite(applicationContext, ok, errName)
+        }
         // Preload OTA/bundled remote config, apps catalog, DB, ONNX NER, Neural Voice,
         // cold-start dedup ring, and stranded volume recovery in parallel off the main thread!
         appScope.launch {
+            runCatching { ListenerHealthTracker.warmUp(applicationContext) }
             runCatching { SpeechEngine.recoverStrandedVolume(applicationContext) }
             runCatching {
                 com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)

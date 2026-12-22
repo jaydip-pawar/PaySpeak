@@ -29,7 +29,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -163,6 +165,19 @@ class HomeFragment : Fragment() {
     private var lastRenderedPassStatus: PassStatus? = null
     private var pendingOemAck = false
     private val keyPendingOemAck = "pending_oem_ack"
+    private var showNlsReconnectingWarning = false
+    private var nlsGraceScheduled = false
+    private val nlsGraceRunnable = Runnable {
+        nlsGraceScheduled = false
+        if (!isAdded || !isResumed) return@Runnable
+        val ctx = context ?: return@Runnable
+        val stillDisconnected = PermissionStatusHelper.isNotificationListenerGranted(ctx) &&
+            !com.pp.payspeak.services.NotificationListenerServiceImpl.isConnectedFlow.value
+        if (stillDisconnected && !showNlsReconnectingWarning) {
+            showNlsReconnectingWarning = true
+            refreshStatusAndServices()
+        }
+    }
     private var isAdRequestInFlight = false
     private var isRecordingReward = false
     private var pendingAdCancel: (() -> Unit)? = null
@@ -308,6 +323,18 @@ class HomeFragment : Fragment() {
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                com.pp.payspeak.services.NotificationListenerServiceImpl.isConnectedFlow.collectLatest { connected ->
+                    if (connected) {
+                        uiHandler.removeCallbacks(nlsGraceRunnable)
+                        nlsGraceScheduled = false
+                        showNlsReconnectingWarning = false
+                    }
+                    if (isAdded) refreshStatusAndServices()
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
             com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest { ent ->
                 if (!isAdded) return@collectLatest
                 if (ent.expiryTimeMs != proRecheckExpiryMs) {
@@ -380,6 +407,7 @@ class HomeFragment : Fragment() {
             volumeReceiverRegistered = false
         }
         uiHandler.removeCallbacksAndMessages(null)
+        nlsGraceScheduled = false
         proRecheckExpiryMs = 0L
         proRecheckAttempts = 0
         stopPulseAnimation()
@@ -392,6 +420,7 @@ class HomeFragment : Fragment() {
         pendingAdCancel = null
         setAdRequestInFlight(false)
         uiHandler.removeCallbacksAndMessages(null)
+        nlsGraceScheduled = false
         proRecheckExpiryMs = 0L
         proRecheckAttempts = 0
         stopPulseAnimation()
@@ -741,13 +770,26 @@ class HomeFragment : Fragment() {
         )
         updateStatusCardGlow(activelySpeaking)
 
+        val nlsLive = com.pp.payspeak.services.NotificationListenerServiceImpl.isConnectedFlow.value
+        if (!notifGranted || nlsLive) {
+            uiHandler.removeCallbacks(nlsGraceRunnable)
+            nlsGraceScheduled = false
+            showNlsReconnectingWarning = false
+        } else if (isResumed && !nlsGraceScheduled && !showNlsReconnectingWarning) {
+            nlsGraceScheduled = true
+            uiHandler.postDelayed(nlsGraceRunnable, 3_000L)
+        }
+        val nlsWarning = notifGranted && !nlsLive && showNlsReconnectingWarning
         styleStatusChip(
             chip = chipServiceNotifications,
             icon = ivChipNotifIcon,
             label = tvChipNotifLabel,
             activeText = getString(R.string.home_chip_notifications),
-            inactiveText = getString(R.string.home_chip_notifications_off),
-            isReady = notifGranted
+            inactiveText = getString(
+                if (nlsWarning) R.string.home_chip_notifications_reconnecting else R.string.home_chip_notifications_off
+            ),
+            isReady = notifGranted && !nlsWarning,
+            isWarning = nlsWarning
         )
         styleStatusChip(
             chip = chipServiceSms,
@@ -817,22 +859,33 @@ class HomeFragment : Fragment() {
         label: TextView,
         activeText: String,
         inactiveText: String,
-        isReady: Boolean
+        isReady: Boolean,
+        isWarning: Boolean = false
     ) {
         val ctx = requireContext()
-        if (isReady) {
-            chip.setBackgroundResource(R.drawable.bg_pill_mint)
-            chip.backgroundTintList = null
-            icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-            label.text = activeText
-            label.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondaryContainer))
-        } else {
-            // Clean neutral chip when off — ZERO red cross icons!
-            chip.setBackgroundResource(R.drawable.bg_search_pill)
-            chip.backgroundTintList = null
-            icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
-            label.text = inactiveText
-            label.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+        when {
+            isWarning -> {
+                chip.setBackgroundResource(R.drawable.bg_pill_amber)
+                chip.backgroundTintList = null
+                icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
+                label.text = inactiveText
+                label.setTextColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
+            }
+            isReady -> {
+                chip.setBackgroundResource(R.drawable.bg_pill_mint)
+                chip.backgroundTintList = null
+                icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
+                label.text = activeText
+                label.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondaryContainer))
+            }
+            else -> {
+                // Clean neutral chip when off — ZERO red cross icons!
+                chip.setBackgroundResource(R.drawable.bg_search_pill)
+                chip.backgroundTintList = null
+                icon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+                label.text = inactiveText
+                label.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
+            }
         }
     }
 

@@ -42,6 +42,7 @@ import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.utils.AppLocaleHelper
+import com.pp.payspeak.utils.ListenerHealthTracker
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import com.pp.payspeak.utils.StatementExporter
@@ -294,6 +295,14 @@ class SettingsHomeFragment : Fragment() {
                 subtitle = getString(R.string.settings_reliability_guide_sub)
             ) {
                 startActivity(Intent(ctx, ReliabilityGuideActivity::class.java))
+            }
+            addMenuRow(
+                protCard,
+                iconRes = R.drawable.ic_notifications_active,
+                title = getString(R.string.settings_connection_status_title),
+                subtitle = getString(R.string.settings_connection_status_sub)
+            ) {
+                showConnectionStatusDialog()
             }
             val installedVer = ModelDownloadManager.getInstance(ctx).getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
                 ?.takeIf { it.isNotBlank() && it != "rules_fallback" }
@@ -1272,5 +1281,70 @@ class SettingsHomeFragment : Fragment() {
                 }
             }
             .show()
+    }
+
+    private fun showConnectionStatusDialog() {
+        val ctx = context ?: return
+        val appCtx = ctx.applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val data = withContext(Dispatchers.IO) {
+                val snap = ListenerHealthTracker.readSnapshot(appCtx)
+                val notifGranted = PermissionStatusHelper.isNotificationListenerGranted(appCtx)
+                val smsGranted = PermissionStatusHelper.isSmsGranted(appCtx)
+                val liveConnected = com.pp.payspeak.services.NotificationListenerServiceImpl.isConnectedFlow.value
+                Triple(snap, notifGranted to smsGranted, liveConnected)
+            }
+            if (!isAdded) return@launch
+            val dialogCtx = context ?: return@launch
+            val (snap, grants, liveConnected) = data
+            val (notifGranted, smsGranted) = grants
+            val nowMs = System.currentTimeMillis()
+            val alertState = ListenerHealthTracker.evaluateAlertHealth(notifGranted, liveConnected)
+            val alertLabel = when (alertState) {
+                ListenerHealthTracker.AlertHealthState.CONNECTED -> getString(R.string.conn_status_alerts_connected)
+                ListenerHealthTracker.AlertHealthState.RECONNECTING -> getString(R.string.conn_status_alerts_reconnecting)
+                ListenerHealthTracker.AlertHealthState.OFF -> getString(R.string.conn_status_alerts_off)
+            }
+            val smsLabel = getString(if (smsGranted) R.string.conn_status_sms_on else R.string.conn_status_sms_off)
+
+            val lines = mutableListOf(
+                getString(R.string.conn_status_alerts_label, alertLabel),
+                getString(R.string.conn_status_sms_label, smsLabel),
+                getString(R.string.conn_status_last_alert, formatRelativeTime(snap.lastNotifPostedMs, nowMs)),
+                getString(R.string.conn_status_last_sms, formatRelativeTime(snap.lastSmsReceivedMs, nowMs)),
+                getString(R.string.conn_status_last_saved, formatRelativeTime(snap.lastDbInsertMs, nowMs))
+            )
+            if (snap.lastDbError.isNotEmpty()) {
+                lines += ""
+                lines += getString(R.string.conn_status_save_issue_note)
+            }
+            val isXiaomiFamily = Build.MANUFACTURER.lowercase(java.util.Locale.US) in setOf("xiaomi", "redmi", "poco")
+            if (isXiaomiFamily && (!liveConnected || snap.lastSmsReceivedMs == 0L || snap.miuiAutoStartProbe == "IGNORED")) {
+                lines += ""
+                lines += getString(R.string.conn_status_xiaomi_note)
+            }
+
+            MaterialAlertDialogBuilder(dialogCtx)
+                .setTitle(R.string.conn_status_dialog_title)
+                .setMessage(lines.joinToString("\n"))
+                .setNegativeButton(R.string.conn_status_close_cta, null)
+                .setPositiveButton(R.string.conn_status_fix_cta) { _, _ ->
+                    startActivity(Intent(dialogCtx, SetupActivity::class.java).apply {
+                        putExtra(SetupActivity.EXTRA_FROM_SETTINGS, true)
+                    })
+                }
+                .show()
+        }
+    }
+
+    private fun formatRelativeTime(eventMs: Long, nowMs: Long): String {
+        if (eventMs <= 0L) return getString(R.string.conn_status_none_yet)
+        val diffMin = ((nowMs - eventMs).coerceAtLeast(0L) / 60_000L).toInt()
+        return when {
+            diffMin < 1 -> getString(R.string.conn_status_just_now)
+            diffMin < 60 -> getString(R.string.conn_status_mins_ago, diffMin)
+            diffMin < 1440 -> getString(R.string.conn_status_hours_ago, diffMin / 60)
+            else -> getString(R.string.conn_status_days_ago, diffMin / 1440)
+        }
     }
 }

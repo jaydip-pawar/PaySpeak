@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 private const val TAG = "ServiceWatchdogWorker"
 
 /**
- * Periodic 15-minute WorkManager watchdog that asks Android to rebind
+ * Periodic 30-minute WorkManager watchdog that asks Android to rebind
  * [NotificationListenerServiceImpl] if an aggressive OEM disconnected it while idle.
  * Does NOT call `startForegroundService()`, avoiding Android 14–16 background FGS crashes.
  */

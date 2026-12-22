@@ -35,8 +35,12 @@ class CommonPaymentParser : PaymentParser {
         RegexOption.IGNORE_CASE
     )
 
+    private val hindiIncomingSentPattern = """(?:ने\s+आपको|ne\s+aapko)[^\n]{0,25}(?:भेजे|bheje)"""
+    private val hindiIncomingSentRegex = Regex(hindiIncomingSentPattern, RegexOption.IGNORE_CASE)
+    private val hindiBareSentDebitRegex = Regex("""भेजे""")
+
     private val strongCreditRegex = Regex(
-        """\b(?:credited|received|deposited|refunded|money\s+received|payment\s+received|paid\s+to\s+you|paid\s+you|paid\s+[^\n]{1,40}\s+to\s+you|sent\s+you|sent\s+to\s+you|sent\s+[^\n]{1,40}\s+to\s+(?:you|your\s+(?:bank|account))|has\s+paid\s+you|has\s+sent\s+[^\n]{1,40}\s+to\s+your\s+(?:bank|account)|transferred\s+[^\n]{1,35}\s+to\s+your\s+(?:bank|account)|you\s+got|got\s+paid|added\s+to\s+your\s+[A-Za-z0-9\s]{0,20}(?:account|wallet|bank|balance)|cr\.?\s+by)\b|प्राप्त|जमा|मिला|मिले|मिळाले|(?:जमा|प्राप्त|क्रेडिट)\s+झाले|મળ્યા|પ્રાપ્ત|পেয়েছেন|পেলেন|জমা|ಬಂದಿದೆ|ಬಂದಿವೆ|ಜಮಾ|వచ్చాయి|అందింది|అందాయి|జమ|క్రెడిట్|ने\s+आपको[^\n]{0,25}भेजे|ne\s+aapko[^\n]{0,25}bheje""",
+        """\b(?:credited|received|deposited|refunded|money\s+received|payment\s+received|paid\s+to\s+you|paid\s+you|paid\s+[^\n]{1,40}\s+to\s+you|sent\s+you|sent\s+to\s+you|sent\s+[^\n]{1,40}\s+to\s+(?:you|your\s+(?:bank|account))|has\s+paid\s+you|has\s+sent\s+[^\n]{1,40}\s+to\s+your\s+(?:bank|account)|transferred\s+[^\n]{1,35}\s+to\s+your\s+(?:bank|account)|you\s+got|got\s+paid|added\s+to\s+your\s+[A-Za-z0-9\s]{0,20}(?:account|wallet|bank|balance)|cr\.?\s+by)\b|प्राप्त|जमा|मिला|मिले|मिळाले|(?:जमा|प्राप्त|क्रेडिट)\s+झाले|મળ્યા|પ્રાપ્ત|পেয়েছেন|পেলেন|জমা|ಬಂದಿದೆ|ಬಂದಿವೆ|ಜಮಾ|వచ్చాయి|అందింది|అందాయి|జమ|క్రెడిట్|$hindiIncomingSentPattern""",
         RegexOption.IGNORE_CASE
     )
 
@@ -47,12 +51,12 @@ class CommonPaymentParser : PaymentParser {
     )
 
     private val explicitIncomingPhraseRegex = Regex(
-        """\b(?:paid\s+you|paid\s+[^\n]{0,30}\s+to\s+you|sent\s+[^\n]{0,30}\s+to\s+(?:you|your\s+(?:bank|account))|money\s+received|payment\s+received|you\s+(?:have\s+)?received|successfully\s+received|credited\s+to\s+your|refunded\s+to\s+your)\b|ने\s+आपको[^\n]{0,25}भेजे|ne\s+aapko[^\n]{0,25}bheje""",
+        """\b(?:paid\s+you|paid\s+[^\n]{0,30}\s+to\s+you|sent\s+[^\n]{0,30}\s+to\s+(?:you|your\s+(?:bank|account))|money\s+received|payment\s+received|you\s+(?:have\s+)?received|successfully\s+received|credited\s+to\s+your|refunded\s+to\s+your)\b|$hindiIncomingSentPattern""",
         RegexOption.IGNORE_CASE
     )
 
     private val debitRegex = Regex(
-        """\b(?:debited|deducted|spent|swiped|withdrawn|was\s+charged|charge\s+of|purchase\s+of|used\s+for\s+(?:₹|rs\.?|inr\.?|us\$|usd|eur|€|gbp|£|aed|sgd|aud|cad|jpy|¥|\$)|dr\.?\s+(?:by|from|rs\.?|inr\.?|₹|usd|\$|eur|€|gbp|£|aed)|money\s+sent|payment\s+sent|you\s+(?:have\s+)?paid|you\s+(?:have\s+)?sent|successfully\s+paid|paid\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][^\n]{0,60}?\s+to\s+(?!you\b|your\b)|paid\s+to\s+(?!you\b|your\b)|sent\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][^\n]{0,60}?\s+(?:from\s+|to\s+(?!you\b|your\b))|sent\s+to\s+(?!you\b|your\b)|transferred\s+from\s+(?:your\s+)?(?:[a-z\s]{0,20})?(?:a/c|acct|account)|transferred\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][^\n]{0,60}?\s+to\s+(?!you\b|your\b)|transferred\s+to\s+(?!you\b|your\b)|(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+(?:sent|paid|transferred|spent|charged)(?:\s+to\s+(?!you\b|your\b)|\s+via\b|\s+from\b|\s+on\b|\s+at\b|$)|payment\s+of\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+to\s+(?!you\b|your\b)[^\n]{1,40}\s+(?:was\s+successful|is\s+successful|is\s+complete|completed|successful)|(?:^|[\n:])\s*(?:paid|sent)\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?(?:\s|$))\b|कटे|डेबिट|कपात|કપાયા|কাটা|ಕಡಿತ|డెబిట్|(?<!ने\sआपको\s[^\n]{0,20})भेजे""",
+        """\b(?:debited|deducted|spent|swiped|withdrawn|was\s+charged|charge\s+of|purchase\s+of|used\s+for\s+(?:₹|rs\.?|inr\.?|us\$|usd|eur|€|gbp|£|aed|sgd|aud|cad|jpy|¥|\$)|dr\.?\s+(?:by|from|rs\.?|inr\.?|₹|usd|\$|eur|€|gbp|£|aed)|money\s+sent|payment\s+sent|you\s+(?:have\s+)?paid|you\s+(?:have\s+)?sent|successfully\s+paid|paid\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][^\n]{0,60}?\s+to\s+(?!you\b|your\b)|paid\s+to\s+(?!you\b|your\b)|sent\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][^\n]{0,60}?\s+(?:from\s+|to\s+(?!you\b|your\b))|sent\s+to\s+(?!you\b|your\b)|transferred\s+from\s+(?:your\s+)?(?:[a-z\s]{0,20})?(?:a/c|acct|account)|transferred\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][^\n]{0,60}?\s+to\s+(?!you\b|your\b)|transferred\s+to\s+(?!you\b|your\b)|(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+(?:sent|paid|transferred|spent|charged)(?:\s+to\s+(?!you\b|your\b)|\s+via\b|\s+from\b|\s+on\b|\s+at\b|$)|payment\s+of\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s+to\s+(?!you\b|your\b)[^\n]{1,40}\s+(?:was\s+successful|is\s+successful|is\s+complete|completed|successful)|(?:^|[\n:])\s*(?:paid|sent)\s+(?:₹|Rs\.?|INR\.?|US\$|USD|EUR|€|GBP|£|AED|SGD|AUD|CAD|JPY|¥|\$)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?(?:\s|$))\b|कटे|डेबिट|कपात|કપાયા|কাটা|ಕಡಿತ|డెబిట్""",
         RegexOption.IGNORE_CASE
     )
 
@@ -158,7 +162,9 @@ class CommonPaymentParser : PaymentParser {
             val amountPaise = Math.round(amountDouble * 100)
             val isCredit = strongCreditRegex.containsMatchIn(normalizedText) ||
                 terseFromCreditRegex.containsMatchIn(normalizedText.trim())
-            val isDebit = debitRegex.containsMatchIn(normalizedText) &&
+            val hindiBareSentDebit = hindiBareSentDebitRegex.containsMatchIn(normalizedText) &&
+                !hindiIncomingSentRegex.containsMatchIn(normalizedText)
+            val isDebit = (debitRegex.containsMatchIn(normalizedText) || hindiBareSentDebit) &&
                 !creditedDebitedToVpaRegex.containsMatchIn(normalizedText)
 
             val txnType = when {

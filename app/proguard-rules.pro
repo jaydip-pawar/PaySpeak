@@ -17,9 +17,12 @@
 -keep class com.pp.payspeak.database.** { *; }
 -keep class com.pp.payspeak.model.** { *; }
 
-# Keep WorkManager workers instantiated by reflection
+# Keep WorkManager workers & InputMergers instantiated by reflection (work-runtime 2.9.1 consumer rules omit <init>!)
 -keep class * extends androidx.work.ListenableWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.work.InputMerger {
+    public <init>();
 }
 -keep class com.pp.payspeak.services.ServiceWatchdogWorker { *; }
 -keep class com.pp.payspeak.services.PaymentAnnouncementWorker { *; }

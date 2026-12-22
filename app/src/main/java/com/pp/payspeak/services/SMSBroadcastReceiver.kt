@@ -15,7 +15,9 @@ import com.pp.payspeak.model.CapturedMessage
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentSource
 import com.pp.payspeak.utils.DebugLogger
+import com.pp.payspeak.utils.ListenerHealthTracker
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -36,7 +38,11 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
         val receiveStartMs = SystemClock.elapsedRealtime()
         val appContext = context.applicationContext
         val pendingResult = goAsync()
+        ListenerHealthTracker.recordSmsReceived(appContext)
         val groupedMessages = extractConcatenatedSmsMessages(intent)
+        if (groupedMessages.isEmpty()) {
+            ListenerHealthTracker.recordSmsOutcome(appContext, "empty_pdus")
+        }
         processGroupedMessages(appContext, groupedMessages, receiveStartMs, pendingResult)
     }
 
@@ -63,6 +69,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                     // Layer-0 Anti-Fraud Gate: reject fake bank credit SMS sent from personal
                     // 10-digit mobile numbers or TRAI -P promotional headers.
                     if (!SmsSenderTrustGate.isTrusted(sender)) {
+                        ListenerHealthTracker.recordSmsOutcome(appContext, "untrusted_sms_sender")
                         DebugLogger.logParserDecision("SMS", accepted = false, reason = "untrusted_sms_sender")
                         DebugLogger.logSmsDrop("untrusted_sms_sender", senderShape, messageBody.length)
                         if (isBankSMS(sender, messageBody)) {
@@ -72,6 +79,7 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                     }
 
                     if (!isBankSMS(sender, messageBody)) {
+                        ListenerHealthTracker.recordSmsOutcome(appContext, "not_bank_sms")
                         DebugLogger.logSmsDrop("not_bank_sms", senderShape, messageBody.length)
                         continue
                     }
@@ -93,10 +101,15 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                 event.confidenceScore
                             )
                             val tDedupStart = SystemClock.elapsedRealtime()
-                            val decision = eventManager.processPaymentEventWithDecision(event, currentLang)
+                            val decision = eventManager.processPaymentEventWithDecision(
+                                event = event,
+                                currentLanguage = currentLang,
+                                awaitDbWrite = true
+                            )
                             val dedupMs = (SystemClock.elapsedRealtime() - tDedupStart).coerceAtLeast(0L)
                             val processed = decision.event
                             if (processed != null && decision.shouldSpeak) {
+                                ListenerHealthTracker.recordSmsOutcome(appContext, "accepted")
                                 val smsEvent = processed
                                 val dedupRecordId = decision.dedupRecordId
                                 // Fire-and-forget zero-PII relay to any linked Shop Worker phones
@@ -173,10 +186,12 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                 }
                                 collectSuccessAutoTelemetry(autoTelemetry, smsEvent, outcome)
                             } else {
+                                ListenerHealthTracker.recordSmsOutcome(appContext, "dup_${decision.reason}")
                                 DebugLogger.logDuplicateDetected(event.amount, decision.reason)
                                 DebugLogger.logSmsDrop("duplicate_sms_${decision.reason}", senderShape, messageBody.length)
                             }
                         } else {
+                            ListenerHealthTracker.recordSmsOutcome(appContext, "parser_${outcome.reason}")
                             DebugLogger.logSmsDrop("parser_${outcome.reason}", senderShape, messageBody.length)
                             recordCapturedSms(capturedDao, messageBody, sender, outcome.reason)
                             val collectedFailure = autoTelemetry.maybeCollectFailedExtraction(
@@ -196,8 +211,12 @@ class SMSBroadcastReceiver : BroadcastReceiver() {
                                 )
                             }
                         }
-                    } catch (e: Exception) {
-                        DebugLogger.logError(TAG, "Error processing SMS", e)
+                    } catch (ce: CancellationException) {
+                        throw ce
+                    } catch (t: Throwable) {
+                        if (t is Error && t !is LinkageError) throw t
+                        ListenerHealthTracker.recordSmsOutcome(appContext, "err_${t.javaClass.simpleName}")
+                        DebugLogger.logError(TAG, "Error processing SMS", t)
                     }
                 }
             } finally {

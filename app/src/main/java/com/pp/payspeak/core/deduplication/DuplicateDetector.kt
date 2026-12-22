@@ -12,8 +12,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.security.MessageDigest
 import java.util.Calendar
 import java.util.Locale
@@ -119,6 +121,13 @@ class PaymentEventManager(
             Thread(r, "PaySpeak-DedupDbWriter").apply { isDaemon = true }
         }.asCoroutineDispatcher()
         private val dbWriteScope = CoroutineScope(SupervisorJob() + dbWriteDispatcher)
+        private const val AWAIT_DB_WRITE_TIMEOUT_MS = 1_500L
+
+        /**
+         * Optional process-wide hook registered from Application to record zero-PII Room write
+         * outcomes (success vs exception simpleName). Never invoked when [database] is null.
+         */
+        @Volatile var dbWriteListener: ((Boolean, String?) -> Unit)? = null
 
         // Strip helpline / fraud-block / URL clauses BEFORE scanning for UTRs so bank contact numbers
         // NEVER get extracted as fake UTRs and collide across two genuine payments from the same bank!
@@ -862,14 +871,14 @@ class PaymentEventManager(
         }
 
         decision.event?.let { toStore ->
+            // Always launch on process-wide FIFO writer so timing out the broadcast waiter NEVER
+            // cancels the in-flight Room insert/upgrade transaction!
+            val writeDeferred = dbWriteScope.async {
+                storeForHistoryBlocking(toStore, currentLanguage, decision.upgradedExistingSms)
+            }
             if (awaitDbWrite) {
-                withContext(dbWriteDispatcher) {
-                    storeForHistoryBlocking(toStore, currentLanguage, decision.upgradedExistingSms)
-                }
-            } else {
-                // Non-blocking FIFO Room persistence (0ms speech delay; strictly serialized insert -> upgrade!)
-                dbWriteScope.launch {
-                    storeForHistoryBlocking(toStore, currentLanguage, decision.upgradedExistingSms)
+                withTimeoutOrNull(AWAIT_DB_WRITE_TIMEOUT_MS) {
+                    writeDeferred.await()
                 }
             }
         }
@@ -1160,6 +1169,7 @@ class PaymentEventManager(
                         confidence = event.confidenceScore,
                         currency = event.currency
                     )
+                    runCatching { dbWriteListener?.invoke(true, null) }
                     return@runCatching
                 }
             }
@@ -1180,7 +1190,11 @@ class PaymentEventManager(
                 currency = event.currency
             )
             dao.insertAnnouncedPayment(announcedPayment)
-        }.onFailure { DebugLogger.logError("DuplicateDetector", "Error storing announced payment", it) }
+            runCatching { dbWriteListener?.invoke(true, null) }
+        }.onFailure {
+            runCatching { dbWriteListener?.invoke(false, it.javaClass.simpleName) }
+            DebugLogger.logError("DuplicateDetector", "Error storing announced payment", it)
+        }
     }
 
     private fun normalize(input: String): String = input.lowercase(Locale.US).replace("\\s+".toRegex(), "").take(128)

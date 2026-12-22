@@ -486,6 +486,21 @@ object PermissionGuideBottomSheet {
             root.addView(stepRow)
         }
 
+        val isXiaomiFamily = Build.MANUFACTURER.lowercase(Locale.US) in setOf("xiaomi", "redmi", "poco")
+        if (isXiaomiFamily && type == BlockedPermissionType.SMS_BACKUP) {
+            root.addView(TextView(context).apply {
+                text = context.getString(R.string.perm_guide_sms_xiaomi_tip)
+                textSize = 12.5f
+                setTextColor(ContextCompat.getColor(context, R.color.ps_warn_amber))
+                setBackgroundResource(R.drawable.bg_pill_amber)
+                setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (2 * dp).toInt() }
+            })
+        }
+
         // Google Blue "Open App Settings" CTA
         val btnOpen = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
             text = context.getString(R.string.perm_guide_open_settings)

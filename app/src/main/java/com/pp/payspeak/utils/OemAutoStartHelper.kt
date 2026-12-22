@@ -466,6 +466,14 @@ object OemAutoStartHelper {
         )
         val result = method.invoke(ops, 10008, Process.myUid(), context.packageName) as Int
         val allowed = result == AppOpsManager.MODE_ALLOWED
+        val probeState = when (result) {
+            AppOpsManager.MODE_ALLOWED -> "ALLOWED"
+            AppOpsManager.MODE_IGNORED -> "IGNORED"
+            AppOpsManager.MODE_ERRORED -> "ERRORED"
+            AppOpsManager.MODE_DEFAULT -> "DEFAULT"
+            else -> "MODE_$result"
+        }
+        ListenerHealthTracker.recordMiuiAutoStartProbe(context, probeState)
         DebugLogger.logOemSettingsNav(
             target = "MIUI_OP_10008",
             manufacturer = Build.MANUFACTURER.lowercase(),
@@ -474,6 +482,7 @@ object OemAutoStartHelper {
         )
         allowed
     } catch (e: Exception) {
+        ListenerHealthTracker.recordMiuiAutoStartProbe(context, "BLOCKED_${e.javaClass.simpleName}")
         DebugLogger.logOemSettingsNav(
             target = "MIUI_OP_10008",
             manufacturer = Build.MANUFACTURER.lowercase(),
