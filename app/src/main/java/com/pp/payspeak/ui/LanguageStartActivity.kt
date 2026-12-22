@@ -268,7 +268,7 @@ class LanguageStartActivity : AppCompatActivity() {
         }
 
         val badge = TextView(this).apply {
-            text = lang.code.uppercase()
+            text = lang.code.uppercase(java.util.Locale.ROOT)
             textSize = 11f
             gravity = Gravity.CENTER
             typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)

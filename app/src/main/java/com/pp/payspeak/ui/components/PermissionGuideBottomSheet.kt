@@ -181,7 +181,7 @@ object PermissionGuideBottomSheet {
 
     /** Opens the exact respective Android system Settings page for [type], with App Info fallback. */
     fun openSettingsFor(context: Context, type: BlockedPermissionType) {
-        val mfr = Build.MANUFACTURER.lowercase()
+        val mfr = Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)
         val addNewTask = context !is Activity
         when (type) {
             BlockedPermissionType.AUTOSTART_RELIABILITY -> {

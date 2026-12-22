@@ -435,21 +435,14 @@ class VoicePackPlayer(
                     routeChanged = false
                     releaseTrackLocked()
                 }
-                val builder = AudioTrack.Builder()
-                    .setAudioAttributes(audioAttributes)
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(sampleRateHz)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build()
-                    )
-                    .setBufferSizeInBytes(maxOf(minBufBytes, sampleRateHz / 2))
-                    .setTransferMode(AudioTrack.MODE_STREAM)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    builder.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-                }
-                val built = builder.build()
+                val audioFormat = AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRateHz)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+                val bufBytes = maxOf(minBufBytes, sampleRateHz / 2)
+                val built = createAudioTrackSafe(audioAttributes, audioFormat, bufBytes)
+                    ?: return false
                 releaseTrackLocked()
                 activeTrack = built
                 built
@@ -551,6 +544,37 @@ class VoicePackPlayer(
                 }
             }
         }
+    }
+
+    private fun createAudioTrackSafe(
+        audioAttributes: AudioAttributes,
+        audioFormat: AudioFormat,
+        bufferSizeBytes: Int
+    ): AudioTrack? {
+        // Try low-latency first, then fall back to PERFORMANCE_MODE_NONE for budget
+        // MediaTek/Unisoc Android 8-11 phones and Bluetooth A2DP routes where fast tracks fail.
+        val fastTrack = runCatching {
+            AudioTrack.Builder()
+                .setAudioAttributes(audioAttributes)
+                .setAudioFormat(audioFormat)
+                .setBufferSizeInBytes(bufferSizeBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                .build()
+        }.getOrNull()
+        if (fastTrack != null && fastTrack.state == AudioTrack.STATE_INITIALIZED) {
+            return fastTrack
+        }
+        runCatching { fastTrack?.release() }
+        return runCatching {
+            AudioTrack.Builder()
+                .setAudioAttributes(audioAttributes)
+                .setAudioFormat(audioFormat)
+                .setBufferSizeInBytes(bufferSizeBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_NONE)
+                .build()
+        }.getOrNull()
     }
 
     private fun queryNativeOutputSampleRate(): Int {

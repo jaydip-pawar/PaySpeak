@@ -1151,7 +1151,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             DebugLogger.logParserDecision(
                 source = event.source.name,
                 accepted = false,
-                reason = "tracked_silent_mode_${event.transactionType.name.lowercase()}"
+                reason = "tracked_silent_mode_${event.transactionType.name.lowercase(java.util.Locale.ROOT)}"
             )
             PaymentEventManager.markSmsSpeechStarted(dedupRecordId)
             markEventCompleted(eventId)

@@ -5,5 +5,8 @@
     <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
     <exclude domain="sharedpref" path="com.pp.payspeak.shop_team.xml" />
     <exclude domain="sharedpref" path="com.pp.payspeak.op_metrics.xml" />
+    <exclude domain="sharedpref" path="com.pp.payspeak.model_sync.xml" />
+    <exclude domain="sharedpref" path="com.pp.payspeak.listener_health.xml" />
+    <exclude domain="sharedpref" path="com.pp.payspeak.pass_notif.xml" />
     <exclude domain="file" path="payspeak_models" />
 </full-backup-content>

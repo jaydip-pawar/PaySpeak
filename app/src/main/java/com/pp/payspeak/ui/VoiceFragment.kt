@@ -431,7 +431,7 @@ class VoiceFragment : Fragment() {
         var checkedChipId = View.NO_ID
         val proTag = getString(R.string.pro_badge_short)
         for (persona in personas) {
-            val baseLabel = when (persona.key.lowercase()) {
+            val baseLabel = when (persona.key.lowercase(java.util.Locale.ROOT)) {
                 "classic" -> getString(R.string.voice_style_classic)
                 "deep" -> getString(R.string.voice_style_deep)
                 "bright" -> getString(R.string.voice_style_bright)

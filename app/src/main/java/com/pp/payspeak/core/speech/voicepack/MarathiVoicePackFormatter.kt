@@ -308,8 +308,8 @@ object MarathiVoicePackFormatter {
         if (key.isEmpty() || key.equals("UNKNOWN", true) || key.equals("BANK_SMS", true) || key.equals("BANK SMS", true)) {
             return if (isDebit) "SENT_AMT_DEBIT_TAIL" else "SENT_AMT_CREDIT_TAIL"
         }
-        val base = APP_ENUM_TO_CLIP_BASE[key.uppercase()]
-            ?: DISPLAY_NAME_TO_CLIP_BASE[key.lowercase()]
+        val base = APP_ENUM_TO_CLIP_BASE[key.uppercase(java.util.Locale.ROOT)]
+            ?: DISPLAY_NAME_TO_CLIP_BASE[key.lowercase(java.util.Locale.ROOT)]
         return if (base != null) "${base}_$dir" else if (isDebit) "SENT_AMT_DEBIT_TAIL" else "SENT_AMT_CREDIT_TAIL"
     }
 

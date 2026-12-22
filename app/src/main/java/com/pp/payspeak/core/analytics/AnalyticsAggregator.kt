@@ -247,7 +247,7 @@ object AnalyticsAggregator {
     }
 
     private fun normalizeAppBucket(rawApp: String): String {
-        val up = rawApp.uppercase()
+        val up = rawApp.uppercase(java.util.Locale.ROOT)
         return when {
             up.startsWith("PHONEPE") -> PaymentApp.PHONEPE.name
             up.startsWith("GOOGLE_PAY") -> PaymentApp.GOOGLE_PAY.name
@@ -272,6 +272,6 @@ object AnalyticsAggregator {
         PaymentApp.AMAZON_PAY.name -> "Amazon Pay"
         PaymentApp.CRED.name -> "CRED"
         PaymentApp.BANK_SMS.name -> bankSmsLabel
-        else -> key.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
+        else -> key.replace('_', ' ').lowercase(java.util.Locale.ROOT).replaceFirstChar { it.uppercase(java.util.Locale.ROOT) }
     }
 }

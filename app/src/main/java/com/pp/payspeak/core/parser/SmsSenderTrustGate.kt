@@ -33,13 +33,13 @@ object SmsSenderTrustGate {
         var suffix = ""
         TRAI_SUFFIX_RE.matchEntire(remaining)?.let { m ->
             remaining = m.groupValues[1]
-            suffix = m.groupValues[2].uppercase()
+            suffix = m.groupValues[2].uppercase(java.util.Locale.ROOT)
         }
         var prefix = ""
         DLT_PREFIX_RE.matchEntire(remaining)?.let { m ->
             // Peel 2-char operator/circle prefix only if the remainder is at least 3 chars
             if (m.groupValues[2].replace("-", "").length >= 3) {
-                prefix = m.groupValues[1].uppercase()
+                prefix = m.groupValues[1].uppercase(java.util.Locale.ROOT)
                 remaining = m.groupValues[2]
             }
         }

@@ -48,7 +48,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         pendingOemAck = savedInstanceState?.getBoolean("pending_oem_ack", false) ?: false
         val dp = resources.displayMetrics.density
-        val brand = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        val brand = Build.MANUFACTURER.replaceFirstChar { it.uppercase(java.util.Locale.ROOT) }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

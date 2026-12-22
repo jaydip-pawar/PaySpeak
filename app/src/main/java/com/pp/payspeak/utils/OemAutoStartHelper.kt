@@ -53,7 +53,7 @@ object OemAutoStartHelper {
      * (b) actually expose a resolvable native settings screen on this specific device/ROM.
      */
     fun isRequired(context: Context): Boolean =
-        Build.MANUFACTURER.lowercase() in RESTRICTED_MANUFACTURERS &&
+        Build.MANUFACTURER.lowercase(java.util.Locale.ROOT) in RESTRICTED_MANUFACTURERS &&
             hasNativeAutoStartScreen(context)
 
     /**
@@ -67,7 +67,7 @@ object OemAutoStartHelper {
      */
     fun isGranted(context: Context): Boolean {
         if (!isRequired(context)) return true
-        return when (Build.MANUFACTURER.lowercase()) {
+        return when (Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)) {
             "xiaomi", "redmi", "poco" ->
                 resolveXiaomiGrantState(
                     miuiOpAllowed = queryMiuiAutoStartOp(context),
@@ -92,7 +92,7 @@ object OemAutoStartHelper {
         appLabel: String,
         isPlayStoreFlavor: Boolean
     ): List<OemIntentSpec> {
-        val mfr = manufacturer.lowercase()
+        val mfr = manufacturer.lowercase(java.util.Locale.ROOT)
         val directRequest = if (!isPlayStoreFlavor) {
             listOf(
                 OemIntentSpec(
@@ -192,7 +192,7 @@ object OemAutoStartHelper {
      * ActivityNotFoundException on locked-down OEM activities (MIUI/HyperOS, ColorOS, OneUI, Vivo).
      */
     fun launchBatteryUnrestrictedSettings(context: Context): Boolean {
-        val mfr = Build.MANUFACTURER.lowercase()
+        val mfr = Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)
         val appLabel = runCatching {
             context.applicationInfo.loadLabel(context.packageManager).toString()
         }.getOrDefault("PaySpeak")
@@ -271,7 +271,7 @@ object OemAutoStartHelper {
      * Callers MUST only mark `pendingOemAck = true` when this returns [OemLaunchResult.OPENED_OEM].
      */
     fun launchAutoStartSafely(context: Context): OemLaunchResult {
-        val mfr = Build.MANUFACTURER.lowercase()
+        val mfr = Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)
         val pm = context.packageManager
         val oemCandidates = candidates(context)
         val all = oemCandidates + appInfoIntent(context)
@@ -333,7 +333,7 @@ object OemAutoStartHelper {
     internal fun autostartIntentSpecs(
         manufacturer: String,
         packageName: String
-    ): List<OemIntentSpec> = when (manufacturer.lowercase()) {
+    ): List<OemIntentSpec> = when (manufacturer.lowercase(java.util.Locale.ROOT)) {
         "xiaomi", "redmi", "poco" -> listOf(
             OemIntentSpec(
                 action = "miui.intent.action.APP_PERM_EDITOR",
@@ -476,7 +476,7 @@ object OemAutoStartHelper {
         ListenerHealthTracker.recordMiuiAutoStartProbe(context, probeState)
         DebugLogger.logOemSettingsNav(
             target = "MIUI_OP_10008",
-            manufacturer = Build.MANUFACTURER.lowercase(),
+            manufacturer = Build.MANUFACTURER.lowercase(java.util.Locale.ROOT),
             resolvedPkg = context.packageName,
             outcome = if (allowed) "ALLOWED" else "DENIED_MODE_$result"
         )
@@ -485,7 +485,7 @@ object OemAutoStartHelper {
         ListenerHealthTracker.recordMiuiAutoStartProbe(context, "BLOCKED_${e.javaClass.simpleName}")
         DebugLogger.logOemSettingsNav(
             target = "MIUI_OP_10008",
-            manufacturer = Build.MANUFACTURER.lowercase(),
+            manufacturer = Build.MANUFACTURER.lowercase(java.util.Locale.ROOT),
             resolvedPkg = context.packageName,
             outcome = "BLOCKED_${e.javaClass.simpleName}"
         )

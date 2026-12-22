@@ -92,7 +92,7 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
                             is NerPredictionResult.RejectedNonCredit -> {
                                 onnxState = "REJECTED_${mlResult.intent.name}"
                                 onnxRejectConf = mlResult.confidence
-                                onnxRejectReason = "onnx_ner_rejected_${mlResult.intent.name.lowercase()}"
+                                onnxRejectReason = "onnx_ner_rejected_${mlResult.intent.name.lowercase(java.util.Locale.ROOT)}"
                                 val threshold = when (mlResult.intent) {
                                     com.pp.payspeak.core.ml.PaymentIntent.SPAM_OR_PROMO,
                                     com.pp.payspeak.core.ml.PaymentIntent.COLLECT_REQUEST -> AUTHORITATIVE_SPAM_COLLECT_REJECT_CONF
@@ -253,12 +253,12 @@ class PaymentExtractionEngine(private val appContext: Context? = null) {
     private fun extractSmsPaymentWithReason(text: String, source: PaymentSource): Pair<PaymentEvent?, String> {
         val result = SmsAmountEngine.extract(text)
         if (result.spamResult.category != SmsCategory.GENUINE_TRANSACTION) {
-            return null to "sms_cat_${result.spamResult.category.name.lowercase()}"
+            return null to "sms_cat_${result.spamResult.category.name.lowercase(java.util.Locale.ROOT)}"
         }
         val txnType = when (result.txnType.type) {
             TxnType.CREDIT -> TransactionType.CREDIT
             TxnType.DEBIT -> TransactionType.DEBIT
-            else -> return null to "sms_txn_${result.txnType.type.name.lowercase()}"
+            else -> return null to "sms_txn_${result.txnType.type.name.lowercase(java.util.Locale.ROOT)}"
         }
 
         val winner = result.winner ?: return null to "sms_no_amount"

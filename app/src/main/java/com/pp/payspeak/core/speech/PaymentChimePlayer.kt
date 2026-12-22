@@ -75,29 +75,15 @@ class PaymentChimePlayer {
             DEFAULT_SAMPLE_RATE,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT
-        )
-        if (minBuf <= 0) return
+        ).coerceAtLeast(DEFAULT_SAMPLE_RATE / 5 * 2)
 
-        val track = try {
-            val builder = AudioTrack.Builder()
-                .setAudioAttributes(audioAttributes)
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(DEFAULT_SAMPLE_RATE)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build()
-                )
-                .setBufferSizeInBytes(max(minBuf * 2, CHIME_CHUNK_SHORTS * 4))
-                .setTransferMode(AudioTrack.MODE_STREAM)
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                builder.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-            }
-            builder.build()
-        } catch (e: Exception) {
-            DebugLogger.logError(TAG, "Error creating chime AudioTrack", e)
-            return
-        }
+        val audioFormat = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(DEFAULT_SAMPLE_RATE)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+        val bufBytes = max(minBuf * 2, CHIME_CHUNK_SHORTS * 4)
+        val track = createChimeTrackSafe(audioAttributes, audioFormat, bufBytes) ?: return
 
         if (track.state != AudioTrack.STATE_INITIALIZED) {
             runCatching { track.release() }
@@ -194,6 +180,36 @@ class PaymentChimePlayer {
                 t.stop()
             }
         }
+    }
+
+    private fun createChimeTrackSafe(
+        audioAttributes: AudioAttributes,
+        audioFormat: AudioFormat,
+        bufferSizeBytes: Int
+    ): AudioTrack? {
+        // Prefer low-latency; fall back to PERFORMANCE_MODE_NONE for budget Android 8-11 ROMs / Bluetooth.
+        val fastTrack = runCatching {
+            AudioTrack.Builder()
+                .setAudioAttributes(audioAttributes)
+                .setAudioFormat(audioFormat)
+                .setBufferSizeInBytes(bufferSizeBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                .build()
+        }.getOrNull()
+        if (fastTrack != null && fastTrack.state == AudioTrack.STATE_INITIALIZED) {
+            return fastTrack
+        }
+        runCatching { fastTrack?.release() }
+        return runCatching {
+            AudioTrack.Builder()
+                .setAudioAttributes(audioAttributes)
+                .setAudioFormat(audioFormat)
+                .setBufferSizeInBytes(bufferSizeBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_NONE)
+                .build()
+        }.onFailure { DebugLogger.logError(TAG, "Error creating chime AudioTrack", it) }.getOrNull()
     }
 
     companion object {

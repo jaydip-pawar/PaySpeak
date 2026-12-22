@@ -103,8 +103,8 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         val meta: VoiceMeta
     ) {
         fun styleRowForLength(tokenCount: Int, requestedSpeaker: String?): FloatArray {
-            val table = requestedSpeaker?.lowercase()?.let { stylesByKey[it] }
-                ?: defaultSpeakerKey?.lowercase()?.let { stylesByKey[it] }
+            val table = requestedSpeaker?.lowercase(java.util.Locale.ROOT)?.let { stylesByKey[it] }
+                ?: defaultSpeakerKey?.lowercase(java.util.Locale.ROOT)?.let { stylesByKey[it] }
                 ?: stylesByKey.values.firstOrNull()
                 ?: return FloatArray(STYLE_DIM)
             if (table.size <= STYLE_DIM) return table
@@ -441,7 +441,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
         val targetRms: Float
     )
 
-    private fun resolveVitsStyle(speakerKey: String?): VitsStyleProfile = when (speakerKey?.lowercase()) {
+    private fun resolveVitsStyle(speakerKey: String?): VitsStyleProfile = when (speakerKey?.lowercase(java.util.Locale.ROOT)) {
         "deep" -> VitsStyleProfile(noiseScale = 0.42f, noiseScaleW = 0.68f, pitchRatio = 0.88f, presenceBoostDb = 0f, targetRms = 0.19f)
         "bright" -> VitsStyleProfile(noiseScale = 0.46f, noiseScaleW = 0.72f, pitchRatio = 1.10f, presenceBoostDb = 1.5f, targetRms = 0.18f)
         "soundbox" -> VitsStyleProfile(noiseScale = 0.35f, noiseScaleW = 0.58f, pitchRatio = 1.02f, presenceBoostDb = 4.5f, targetRms = 0.22f)
@@ -867,7 +867,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 }
                 if (stylesByKey.isEmpty()) {
                     loadStyleBin(File(dir, "style.bin"))?.let {
-                        stylesByKey[artifact.preferredVoiceKey?.lowercase() ?: "default"] = it
+                        stylesByKey[artifact.preferredVoiceKey?.lowercase(java.util.Locale.ROOT) ?: "default"] = it
                     }
                 }
 
@@ -1499,7 +1499,7 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 var entry = zis.nextEntry
                 while (entry != null) {
                     if (!entry.isDirectory && entry.name.endsWith(".npy")) {
-                        val key = entry.name.removeSuffix(".npy").substringAfterLast('/').lowercase()
+                        val key = entry.name.removeSuffix(".npy").substringAfterLast('/').lowercase(java.util.Locale.ROOT)
                         val baos = ByteArrayOutputStream()
                         zis.copyTo(baos)
                         parseFloat32Npy(baos.toByteArray())?.let { out[key] = it }

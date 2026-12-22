@@ -150,7 +150,11 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val title = notification.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
             val resolvedSenderTitle = latestMessage.senderName?.takeIf { it.isNotBlank() } ?: title
             val selfName = extractSelfDisplayName(notification.extras)
-            val isGroup = notification.extras?.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false) ?: false
+            val isGroup = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                notification.extras?.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false) ?: false
+            } else {
+                false
+            }
 
             val text = if (appHint == PaymentApp.WHATSAPP) latestLine else extractNotificationText(notification)
             if (text.isEmpty()) {
@@ -341,7 +345,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification) {}
 
     private fun looksMoneyRelated(text: String): Boolean {
-        val lower = text.lowercase()
+        val lower = text.lowercase(java.util.Locale.ROOT)
         return "₹" in text || "rs" in lower || "inr" in lower || "paid" in lower ||
             "received" in lower || "credited" in lower || "sent" in lower || "payment" in lower
     }

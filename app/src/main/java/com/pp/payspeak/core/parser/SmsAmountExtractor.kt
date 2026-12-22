@@ -605,7 +605,7 @@ object SmsAmountEngine {
         s = LAKH_RE.replace(s)  { mr -> (mr.groupValues[1].toDoubleOrNull()?.times(100000)?.let { Math.round(it) }  ?: mr.value).toString() }
         s = CRORE_RE.replace(s) { mr -> (mr.groupValues[1].toDoubleOrNull()?.times(10000000)?.let { Math.round(it) } ?: mr.value).toString() }
         // Preserve hyphenated dates (e.g. 12-05-26 or 12-05-2026) — do NOT merge them into integer amounts
-        s = s.lowercase()
+        s = s.lowercase(java.util.Locale.ROOT)
         return s
     }
 
@@ -755,7 +755,7 @@ object SmsAmountEngine {
     )
 
     private fun analyzeUrls(sms: String): UrlAnalysis {
-        val lower = sms.lowercase()
+        val lower = sms.lowercase(java.util.Locale.ROOT)
         val urlTokenRe = Regex("""(?:https?://|www\.)[^\s,;)]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|co\.in|org|net|io|me|ly|gl|cc|xyz|app|gov\.in|bank\.in|info|biz|site|online|link|click|top|live|club|shop|win)(?:/[^\s,;)]*)?\b""")
         val matchedUrls = urlTokenRe.findAll(lower).map { it.value }.toList()
         if (matchedUrls.isEmpty()) return UrlAnalysis(false, false, false, null)
@@ -800,7 +800,7 @@ object SmsAmountEngine {
     // ── Spam Classifier ──────────────────────────────────────────────
 
     fun classifySpam(sms: String): SpamClassification {
-        val lower   = sms.lowercase()
+        val lower   = sms.lowercase(java.util.Locale.ROOT)
         val tokens  = lower.split(SPLIT_RE).map { it.trim(',') }.filter { it.isNotBlank() }
         val r       = mutableListOf<String>()
         var spam    = 0.0
@@ -955,7 +955,7 @@ object SmsAmountEngine {
                 listOf("[BILL] Statement — PAYMENT_DUE (amount owed, not yet transacted)"))
         }
 
-        val lower  = sms.lowercase()
+        val lower  = sms.lowercase(java.util.Locale.ROOT)
         val tokens = lower.split(SPLIT_RE).map { it.trim(',') }.filter { it.isNotBlank() }
         val r      = mutableListOf<String>()
         var cs     = 0.0

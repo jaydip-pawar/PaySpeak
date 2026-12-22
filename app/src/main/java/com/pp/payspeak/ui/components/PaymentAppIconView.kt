@@ -61,7 +61,7 @@ class PaymentAppIconView @JvmOverloads constructor(
         rawText: String = ""
     ) {
         val gen = ++bindGeneration
-        val appEnum = runCatching { PaymentApp.valueOf(appNameRaw.uppercase()) }
+        val appEnum = runCatching { PaymentApp.valueOf(appNameRaw.uppercase(java.util.Locale.ROOT)) }
             .getOrDefault(PaymentApp.UNKNOWN)
 
         // Never block main thread on disk/PM I/O — read only already-loaded in-memory catalog

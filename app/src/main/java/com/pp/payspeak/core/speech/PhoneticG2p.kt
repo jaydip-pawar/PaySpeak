@@ -450,7 +450,7 @@ object PhoneticG2p {
             if (word.any { it in '\u0900'..'\u097F' }) {
                 devanagariWordToIpa(word)
             } else {
-                val clean = word.lowercase().trim('.', ',', '!', '?', ':', ';', '"', '\'')
+                val clean = word.lowercase(java.util.Locale.ROOT).trim('.', ',', '!', '?', ':', ';', '"', '\'')
                 val trailingPunct = word.lastOrNull()?.takeIf { it in ".,!?;:" }?.toString().orEmpty()
                 val ipa = lookupEnglishMisaki(clean, lexicon)
                 if (trailingPunct.isNotEmpty()) "$ipa$trailingPunct" else ipa
@@ -593,7 +593,7 @@ object PhoneticG2p {
         val hasDevanagariVocab = tokenToId.keys.any { k -> k.any { it in '\u0900'..'\u097F' } }
         val phonemeString = when {
             languageCode.equals("en", ignoreCase = true) -> {
-                val normalized = normalizeForEnglishVoice(text).lowercase()
+                val normalized = normalizeForEnglishVoice(text).lowercase(java.util.Locale.ROOT)
                 val sb = StringBuilder(normalized.length * 2)
                 for (m in WORD_AND_PUNCT_RE.findAll(normalized)) {
                     val word = m.groupValues[1]
@@ -620,7 +620,7 @@ object PhoneticG2p {
             if (isEnglish && ch == 'ː') continue
             val key = ch.toString()
             val id = tokenToId[key]
-                ?: tokenToId[key.lowercase()]
+                ?: tokenToId[key.lowercase(java.util.Locale.ROOT)]
                 ?: when (ch) {
                     'ɹ' -> tokenToId["r"]
                     'ɡ' -> tokenToId["g"]
@@ -686,7 +686,7 @@ object PhoneticG2p {
     private fun resolveVitsCharId(ch: Char, lang: String, tokenToId: Map<String, Long>): Long? {
         val key = ch.toString()
         tokenToId[key]?.let { return it }
-        tokenToId[key.lowercase()]?.let { return it }
+        tokenToId[key.lowercase(java.util.Locale.ROOT)]?.let { return it }
         // Zero-drop fallback for rare script diacritics/variants missing from specific SYSPIN tokens.txt
         val fallbackChar: Char? = when (ch) {
             'ळ' -> 'ल'
@@ -728,7 +728,7 @@ object PhoneticG2p {
     }
 
     internal fun normalizeForIndicCharacters(text: String, languageCode: String): String {
-        val lang = languageCode.lowercase()
+        val lang = languageCode.lowercase(java.util.Locale.ROOT)
         var out = convertIndicDigitsToAscii(text)
             .replace("—", ", ")
             .replace("–", ", ")
@@ -780,7 +780,7 @@ object PhoneticG2p {
     }
 
     internal fun numberToWordsForLanguage(n: Long, languageCode: String): String =
-        numberToIndicWords(n, languageCode.lowercase())
+        numberToIndicWords(n, languageCode.lowercase(java.util.Locale.ROOT))
 
     private fun numberToIndicWords(n: Long, lang: String): String = when (lang) {
         "hi" -> numberToHindiWords(n)
@@ -854,7 +854,7 @@ object PhoneticG2p {
      * and customer names (`Rahul Sharma`) into pronounceable native-script syllables.
      */
     internal fun latinWordToIndic(word: String, lang: String): String {
-        val low = word.lowercase().trim('\'')
+        val low = word.lowercase(java.util.Locale.ROOT).trim('\'')
         val brandDevanagari = mapOf(
             "payspeak" to "पेस्पीक",
             "upi" to "यूपीआय",
@@ -1332,7 +1332,7 @@ object PhoneticG2p {
                 val valStart = text.indexOf('"', colon + 1)
                 if (valStart < 0) break
                 val (value, afterVal) = readJsonString(text, valStart)
-                map[key.lowercase()] = value
+                map[key.lowercase(java.util.Locale.ROOT)] = value
                 i = afterVal
             }
             map

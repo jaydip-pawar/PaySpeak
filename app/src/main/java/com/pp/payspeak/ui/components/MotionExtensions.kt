@@ -115,7 +115,7 @@ object MotionExtensions {
             pendingLocaleUntilElapsedMs = 0L
             return false
         }
-        pendingLocaleCode = langCode.lowercase()
+        pendingLocaleCode = langCode.lowercase(java.util.Locale.ROOT)
         pendingLocaleUntilElapsedMs = SystemClock.elapsedRealtime() + PENDING_LOCALE_TIMEOUT_MS
         AppCompatDelegate.setApplicationLocales(desired)
         return true

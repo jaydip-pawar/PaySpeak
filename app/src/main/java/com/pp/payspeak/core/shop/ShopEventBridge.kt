@@ -99,7 +99,7 @@ object ShopEventBridge {
                 seenEventIds[relayed.eventId] = true
             }
 
-            val appEnum = runCatching { PaymentApp.valueOf(relayed.appName.uppercase()) }
+            val appEnum = runCatching { PaymentApp.valueOf(relayed.appName.uppercase(java.util.Locale.ROOT)) }
                 .getOrDefault(PaymentApp.BANK_SMS)
             val txnType = TransactionType.fromString(relayed.txnType)
             val source = if (relayed.sourcePackage.isNotBlank() && appEnum != PaymentApp.BANK_SMS) {
