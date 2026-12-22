@@ -470,6 +470,33 @@ object MarathiVoicePackFormatter {
     /** Clean complete Marathi expiring-soon prompt (avoids missing bare hour/minute number clips). */
     fun formatExpiringSoonClips(): List<String> = listOf("SENT_GREETING_EXPIRING_SUFFIX")
 
+    /**
+     * Pure-JVM natural inter-clip silence pause (ms) for tightly trimmed Sarvam clips (~18 ms pad).
+     * Separates intra-amount groups (`55 ms`) from clause boundaries (`110 ms`) so speech never
+     * sounds rushed at default `1.0x` without distorting pitch/formants through time-stretching.
+     */
+    fun pauseAfterClipMs(prevClipId: String, nextClipId: String): Int {
+        fun isClauseTail(id: String): Boolean =
+            id.startsWith("APP_") ||
+                id.startsWith("BANK_") ||
+                id.startsWith("SENT_AMT_") ||
+                id.startsWith("SENT_GRACE_") ||
+                id.startsWith("SHOP_") ||
+                id.startsWith("SENT_SHOP_") ||
+                id == "SENT_DAILY_SUMMARY_CREDIT_END" ||
+                id == "SENT_DAILY_SUMMARY_DEBIT_END"
+
+        fun isClauseLead(id: String): Boolean =
+            id == "SENT_DAILY_SUMMARY_PREFIX" ||
+                id == "SENT_DAILY_SUMMARY_DEBIT_JOINER"
+
+        return when {
+            isClauseLead(prevClipId) || isClauseTail(nextClipId) || nextClipId == "SENT_DAILY_SUMMARY_DEBIT_JOINER" -> 110
+            isClauseTail(prevClipId) -> 110
+            else -> 55
+        }
+    }
+
     private fun appendNumberClips(rupees: Long, paise: Int, out: MutableList<String>) {
         if (rupees == 0L) {
             if (paise > 0) out.add("PO$paise")

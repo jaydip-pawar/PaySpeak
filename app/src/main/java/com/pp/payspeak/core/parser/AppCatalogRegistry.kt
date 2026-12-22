@@ -153,19 +153,36 @@ object AppCatalogRegistry {
         } else {
             null
         }
-        val parsedOta = if (!otaText.isNullOrBlank()) loadFromJsonString(otaText) else false
-        if (!parsedOta) {
-            val bundledText = runCatching {
-                appCtx.assets.open(BUNDLED_ASSET_NAME).bufferedReader().use { it.readText() }
-            }.getOrNull()
-            if (!bundledText.isNullOrBlank()) {
-                loadFromJsonString(bundledText)
-            } else {
-                loaded = true
+        val bundledText = runCatching {
+            appCtx.assets.open(BUNDLED_ASSET_NAME).bufferedReader().use { it.readText() }
+        }.getOrNull()
+
+        val otaVer = otaText?.let { peekNumericVersion(it) } ?: -1
+        val bundledVer = bundledText?.let { peekNumericVersion(it) } ?: -1
+        val chosen = when {
+            !otaText.isNullOrBlank() && !bundledText.isNullOrBlank() ->
+                if (bundledVer > otaVer) listOf(bundledText, otaText) else listOf(otaText, bundledText)
+            !otaText.isNullOrBlank() -> listOf(otaText)
+            !bundledText.isNullOrBlank() -> listOf(bundledText)
+            else -> emptyList()
+        }
+        var parsedAny = false
+        for (candidate in chosen) {
+            if (loadFromJsonString(candidate)) {
+                parsedAny = true
+                break
             }
+        }
+        if (!parsedAny) {
+            loaded = true
         }
         refreshInstalledUpiPackages(appCtx, force = true)
     }
+
+    private fun peekNumericVersion(rawJson: String): Int = runCatching {
+        val root = MiniJson.parseObject(rawJson) ?: return -1
+        com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(root["version"])
+    }.getOrDefault(-1)
 
     /** Pure JVM entrypoint for loading & unit-testing the catalog JSON directly. */
     @Suppress("UNCHECKED_CAST")

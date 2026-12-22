@@ -20,8 +20,10 @@ import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.math.cos
+import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.tanh
 
 /**
  * Offline pre-generated Opus voice-pack player (`PSVP` v1).
@@ -29,11 +31,11 @@ import kotlin.math.sin
  * Design guarantees:
  * - Zero ordered `clip_id` logging (clip IDs reconstruct exact payment amounts).
  * - Chime starts immediately at t≈0 before/while decoding speech.
- * - Equal-power cosine crossfade joins (14 ms) in a single PCM buffer.
+ * - Equal-power cosine fade-out/in (6 ms) + natural clause silence pauses (55 ms / 110 ms).
  * - `libopus` decodes to native sink rate (`48k`, or `44.1k` via linear resampler).
- * - `Sonic` (Apache-2.0) software speed control (zero OEM `PlaybackParams` bugs).
- * - Clean direct playback with `AudioTrack.setVolume(...)` (no DSP `VoiceBoostEffect` /
- *   `DynamicsProcessing` limiter pumping on already RMS-normalized clips).
+ * - `Sonic` (Apache-2.0) software speed control (quality=1, zero OEM `PlaybackParams` bugs).
+ * - Safe stateless software PCM makeup gain + C1-continuous soft `tanh` limiter (zero HAL
+ *   `LoudnessEnhancer` / `DynamicsProcessing` envelope pumping on RMS-normalized clips).
  * - Rebuilds cleanly on `AudioDeviceCallback` route changes or `ERROR_DEAD_OBJECT`.
  * - Any missing clip, corrupt file, or decode failure returns `false` so caller handles gracefully.
  */
@@ -207,6 +209,8 @@ class VoicePackPlayer(
             val decodeMs: Long,
             val joinMs: Long,
             val cacheHits: Int,
+            val sonicApplied: Boolean,
+            val boostAppliedMb: Int,
             val failedDecode: Boolean,
             val aborted: Boolean
         )
@@ -237,15 +241,23 @@ class VoicePackPlayer(
             }
             val decMs = (SystemClock.elapsedRealtime() - tDecStart).coerceAtLeast(0L)
             if (aborted || failedDecode) {
-                PrepResult(null, decMs, 0L, hits, failedDecode, aborted)
+                PrepResult(null, decMs, 0L, hits, false, 0, failedDecode, aborted)
             } else {
                 val tJoinStart = SystemClock.elapsedRealtime()
-                var buf = crossfadeJoin(parts, rate, CROSSFADE_MS)
+                val leadingPadMs = if (chime != ChimeSound.NONE) POST_CHIME_GAP_MS else 0
+                var buf = joinWithNaturalPauses(parts, clipIds, rate, leadingPadMs = leadingPadMs, fadeMs = FADE_MS)
+                var sonicApplied = false
                 if (speed < 0.98f || speed > 1.02f) {
-                    buf = OpusNativeDecoder.nativeTimeStretch(buf, rate, speed)
+                    val stretched = OpusNativeDecoder.nativeTimeStretch(buf, rate, speed)
+                    sonicApplied = stretched !== buf
+                    buf = stretched
+                }
+                val safeBoostMb = if (volume >= 0.999f) enhancerGainMb.coerceIn(0, MAX_SOFTWARE_BOOST_MB) else 0
+                if (safeBoostMb > 0) {
+                    buf = applySoftwareBoostAndLimit(buf, safeBoostMb)
                 }
                 val jMs = (SystemClock.elapsedRealtime() - tJoinStart).coerceAtLeast(0L)
-                PrepResult(buf, decMs, jMs, hits, false, false)
+                PrepResult(buf, decMs, jMs, hits, sonicApplied, safeBoostMb, false, false)
             }
         }
 
@@ -278,9 +290,11 @@ class VoicePackPlayer(
         val ok = playPcmBuffer(
             pcm = joined,
             sampleRateHz = rate,
+            speed = speed,
             volume = volume,
             audioAttributes = audioAttributes,
-            enhancerGainMb = enhancerGainMb,
+            appliedBoostMb = prep.boostAppliedMb,
+            sonicApplied = prep.sonicApplied,
             myToken = myToken,
             utteranceId = utteranceId,
             tReq = tReq,
@@ -385,9 +399,11 @@ class VoicePackPlayer(
     private fun playPcmBuffer(
         pcm: ShortArray,
         sampleRateHz: Int,
+        speed: Float,
         volume: Float,
         audioAttributes: AudioAttributes,
-        @Suppress("UNUSED_PARAMETER") enhancerGainMb: Int,
+        appliedBoostMb: Int,
+        sonicApplied: Boolean,
         myToken: Long,
         utteranceId: Long,
         tReq: Long,
@@ -444,9 +460,13 @@ class VoicePackPlayer(
                 return false
             }
 
-            // Clips in voice.psvp are already RMS-normalized (-16 dBFS); skip VoiceBoostEffect and
-            // DynamicsProcessing limiter completely so loud syllables never pump or duck mid-word.
-            runCatching { track.setVolume(volume.coerceIn(0.0f, 1.0f)) }
+            // Clips in voice.psvp are already RMS-normalized (-16 dBFS); software boost uses a
+            // stateless C1-continuous limiter (zero HAL LoudnessEnhancer/DynamicsProcessing pumping).
+            val volRes = runCatching { track.setVolume(volume.coerceIn(0.0f, 1.0f)) }
+            val volOk = volRes.getOrNull() == AudioTrack.SUCCESS
+            if (!volOk) {
+                DebugLogger.logSpeechEvent(utteranceId, "VOICE_PACK_VOL_WARN", "vol=${"%.2f".format(volume)}")
+            }
 
             track.play()
             val tFirstWrite = SystemClock.elapsedRealtime()
@@ -484,7 +504,7 @@ class VoicePackPlayer(
             DebugLogger.logSpeechEvent(
                 utteranceId,
                 "VOICE_PACK_PLAY",
-                "clips=$clipCount hits=$cacheHits decMs=$decodeMs joinMs=$joinMs firstMs=$firstSampleMs"
+                "clips=$clipCount hits=$cacheHits decMs=$decodeMs joinMs=$joinMs firstMs=$firstSampleMs spd=${"%.2f".format(speed)} vol=${"%.2f".format(volume)} boostMb=$appliedBoostMb sr=$sampleRateHz gapMs=$CLAUSE_GAP_LOG_MS sonic=$sonicApplied"
             )
 
             var offset = 0
@@ -533,39 +553,6 @@ class VoicePackPlayer(
         }
     }
 
-    private fun crossfadeJoin(parts: List<ShortArray>, sampleRateHz: Int, xfMs: Int): ShortArray {
-        if (parts.isEmpty()) return ShortArray(0)
-        if (parts.size == 1) return parts[0]
-        val xfSamples = (sampleRateHz * xfMs) / 1000
-        var totalLen = parts.sumOf { it.size }
-        val out = ShortArray(totalLen)
-        var pos = 0
-        for (idx in parts.indices) {
-            val part = parts[idx]
-            if (idx == 0) {
-                System.arraycopy(part, 0, out, 0, part.size)
-                pos = part.size
-            } else {
-                val n = minOf(xfSamples, pos / 2, part.size / 2)
-                if (n <= 0) {
-                    System.arraycopy(part, 0, out, pos, part.size)
-                    pos += part.size
-                } else {
-                    val start = pos - n
-                    for (i in 0 until n) {
-                        val theta = (Math.PI / 2.0) * (i.toDouble() / n.toDouble())
-                        val mixed = out[start + i] * cos(theta) + part[i] * sin(theta)
-                        out[start + i] = mixed.toInt().coerceIn(-32768, 32767).toShort()
-                    }
-                    val rem = part.size - n
-                    System.arraycopy(part, n, out, pos, rem)
-                    pos += rem
-                }
-            }
-        }
-        return if (pos == out.size) out else out.copyOf(pos)
-    }
-
     private fun queryNativeOutputSampleRate(): Int {
         val fromMgr = audioManager?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull()
         if (fromMgr != null && fromMgr in listOf(8000, 16000, 24000, 44100, 48000)) return fromMgr
@@ -595,7 +582,89 @@ class VoicePackPlayer(
     }
 
     companion object {
-        private const val CROSSFADE_MS = 14
+        private const val FADE_MS = 6
+        private const val POST_CHIME_GAP_MS = 55
+        private const val CLAUSE_GAP_LOG_MS = 110
+        const val MAX_SOFTWARE_BOOST_MB = 600
+        private const val SOFT_KNEE_THRESHOLD = 0.78f
+        private const val SOFT_KNEE_HEADROOM = 0.17f
         private const val MAX_CACHE_SHORTS = 4_000_000L // ~8 MB PCM-16
+
+        /**
+         * Joins tightly trimmed clips with micro cosine fade-out/in edges and explicit natural
+         * silence gaps (55 ms intra-amount, 110 ms clause boundary) plus optional post-chime pad.
+         */
+        internal fun joinWithNaturalPauses(
+            parts: List<ShortArray>,
+            clipIds: List<String>,
+            sampleRateHz: Int,
+            leadingPadMs: Int = 0,
+            fadeMs: Int = FADE_MS
+        ): ShortArray {
+            if (parts.isEmpty()) return ShortArray(0)
+            val safeRate = sampleRateHz.coerceAtLeast(8000)
+            val fadeSamples = (safeRate * fadeMs.coerceAtLeast(0)) / 1000
+            val leadSamples = (safeRate * leadingPadMs.coerceAtLeast(0)) / 1000
+            val gaps = IntArray((parts.size - 1).coerceAtLeast(0)) { i ->
+                val prevId = clipIds.getOrElse(i) { "" }
+                val nextId = clipIds.getOrElse(i + 1) { "" }
+                val gapMs = MarathiVoicePackFormatter.pauseAfterClipMs(prevId, nextId)
+                (safeRate * gapMs) / 1000
+            }
+            var totalLen = leadSamples
+            for (i in parts.indices) {
+                totalLen += parts[i].size
+                if (i < gaps.size) totalLen += gaps[i]
+            }
+            val out = ShortArray(totalLen)
+            var pos = leadSamples
+            for (i in parts.indices) {
+                val part = parts[i]
+                val nFadeIn = if (i > 0) minOf(fadeSamples, part.size / 2) else 0
+                val nFadeOut = if (i < parts.lastIndex) minOf(fadeSamples, part.size / 2) else 0
+                for (j in part.indices) {
+                    val sample = part[j].toFloat()
+                    var gain = 1.0f
+                    if (nFadeIn > 0 && j < nFadeIn) {
+                        val theta = (Math.PI / 2.0) * (j.toDouble() / nFadeIn.toDouble())
+                        gain *= sin(theta).toFloat()
+                    }
+                    if (nFadeOut > 0 && j >= part.size - nFadeOut) {
+                        val dist = (part.size - 1 - j).coerceAtLeast(0)
+                        val theta = (Math.PI / 2.0) * (dist.toDouble() / nFadeOut.toDouble())
+                        gain *= sin(theta).toFloat()
+                    }
+                    out[pos + j] = (sample * gain).toInt().coerceIn(-32768, 32767).toShort()
+                }
+                pos += part.size
+                if (i < gaps.size) {
+                    pos += gaps[i]
+                }
+            }
+            return out
+        }
+
+        /**
+         * Stateless software makeup gain + C1-continuous soft `tanh` limiter (`|v| > 0.78` knee,
+         * continuous value & slope = 1.0 at threshold; zero clicks, zero HAL pumping).
+         */
+        internal fun applySoftwareBoostAndLimit(pcm: ShortArray, boostMb: Int): ShortArray {
+            val cappedMb = boostMb.coerceIn(0, MAX_SOFTWARE_BOOST_MB)
+            if (cappedMb <= 0 || pcm.isEmpty()) return pcm
+            val linearGain = 10.0.pow(cappedMb / 2000.0).toFloat()
+            val out = ShortArray(pcm.size)
+            for (i in pcm.indices) {
+                val v = (pcm[i].toFloat() / 32768f) * linearGain
+                val limited = if (abs(v) > SOFT_KNEE_THRESHOLD) {
+                    val sign = if (v >= 0f) 1f else -1f
+                    sign * (SOFT_KNEE_THRESHOLD + SOFT_KNEE_HEADROOM * tanh((abs(v) - SOFT_KNEE_THRESHOLD) / SOFT_KNEE_HEADROOM))
+                } else {
+                    v
+                }
+                val scaled = (limited * 32767f).toInt().coerceIn(-32768, 32767)
+                out[i] = scaled.toShort()
+            }
+            return out
+        }
     }
 }

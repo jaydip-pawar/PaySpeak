@@ -596,23 +596,37 @@ class VoiceFragment : Fragment() {
         sliderSpeed.value = currentSpeedInt.toFloat()
         sliderSpeed.setLabelFormatter { v -> String.format(locale, "%.1fx", v / 10f) }
         tvSpeed.text = String.format(locale, "%.1fx", currentSpeedInt / 10f)
-        sliderSpeed.addOnChangeListener { _, value, _ ->
+        var isDraggingSpeed = false
+        sliderSpeed.addOnChangeListener { _, value, fromUser ->
             tvSpeed.text = String.format(locale, "%.1fx", value / 10f)
+            if (fromUser && !isDraggingSpeed) {
+                prefs.setTTSSpeed(value / 10f)
+            }
         }
         sliderSpeed.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-            override fun onStopTrackingTouch(slider: Slider) { prefs.setTTSSpeed(slider.value / 10f) }
+            override fun onStartTrackingTouch(slider: Slider) { isDraggingSpeed = true }
+            override fun onStopTrackingTouch(slider: Slider) {
+                isDraggingSpeed = false
+                prefs.setTTSSpeed(slider.value / 10f)
+            }
         })
 
         val currentVol = (prefs.getVoiceVolume() / 5 * 5).coerceIn(10, 100).toFloat()
         sliderVolume.value = currentVol
         tvVolume.text = getString(R.string.voice_percent_format, currentVol.toInt())
-        sliderVolume.addOnChangeListener { _, value, _ ->
+        var isDraggingVolume = false
+        sliderVolume.addOnChangeListener { _, value, fromUser ->
             tvVolume.text = getString(R.string.voice_percent_format, value.toInt())
+            if (fromUser && !isDraggingVolume) {
+                prefs.setVoiceVolume(value.toInt())
+            }
         }
         sliderVolume.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-            override fun onStopTrackingTouch(slider: Slider) { prefs.setVoiceVolume(slider.value.toInt()) }
+            override fun onStartTrackingTouch(slider: Slider) { isDraggingVolume = true }
+            override fun onStopTrackingTouch(slider: Slider) {
+                isDraggingVolume = false
+                prefs.setVoiceVolume(slider.value.toInt())
+            }
         })
 
         val switchDnd = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchSpeakInDnd)

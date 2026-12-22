@@ -1,3 +1,4 @@
+#include <android/log.h>
 #include <jni.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -174,13 +175,14 @@ Java_com_pp_payspeak_core_speech_voicepack_OpusNativeDecoder_nativeTimeStretch(
 
     sonicStream st = sonicCreateStream(sample_rate_hz, 1);
     if (st == NULL) {
+        __android_log_print(ANDROID_LOG_WARN, "PaySpeakSonic", "sonicCreateStream failed sr=%d", sample_rate_hz);
         (*env)->ReleaseShortArrayElements(env, pcm, in_samples, JNI_ABORT);
         return pcm;
     }
     sonicSetSpeed(st, speed);
     sonicSetPitch(st, 1.0f);
     sonicSetRate(st, 1.0f);
-    sonicSetQuality(st, 0);
+    sonicSetQuality(st, 1);
 
     sonicWriteShortToStream(st, in_samples, in_len);
     sonicFlushStream(st);
@@ -190,6 +192,7 @@ Java_com_pp_payspeak_core_speech_voicepack_OpusNativeDecoder_nativeTimeStretch(
     if (out_est < 64) out_est = 64;
     short *out_buf = (short *)malloc((size_t)out_est * sizeof(short));
     if (out_buf == NULL) {
+        __android_log_print(ANDROID_LOG_WARN, "PaySpeakSonic", "malloc failed out_est=%d", out_est);
         sonicDestroyStream(st);
         return pcm;
     }
@@ -211,6 +214,7 @@ Java_com_pp_payspeak_core_speech_voicepack_OpusNativeDecoder_nativeTimeStretch(
     sonicDestroyStream(st);
 
     if (total <= 0) {
+        __android_log_print(ANDROID_LOG_WARN, "PaySpeakSonic", "empty output in_len=%d speed=%.2f", (int)in_len, speed);
         free(out_buf);
         return pcm;
     }

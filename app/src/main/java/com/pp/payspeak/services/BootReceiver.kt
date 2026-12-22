@@ -1,11 +1,9 @@
 package com.pp.payspeak.services
 
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.service.notification.NotificationListenerService
-import androidx.core.app.NotificationManagerCompat
+import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.utils.DebugLogger
 import kotlinx.coroutines.CoroutineScope
@@ -17,22 +15,28 @@ private const val TAG = "BootReceiver"
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val isHandledAction = intent.action == Intent.ACTION_BOOT_COMPLETED ||
-            intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
+        val action = intent.action ?: return
+        val isPackageReplaced = action == Intent.ACTION_MY_PACKAGE_REPLACED
+        val isHandledAction = action == Intent.ACTION_BOOT_COMPLETED || isPackageReplaced
         if (!isHandledAction) return
 
-        DebugLogger.logServiceStart(TAG)
+        DebugLogger.logServiceStart("$TAG:${action.substringAfterLast('.')}")
         val appCtx = context.applicationContext
         ServiceWatchdogWorker.schedule(appCtx)
         PassExpiryWatchdogWorker.schedule(appCtx)
         ModelSyncWorker.schedulePeriodic(appCtx)
         ModelSyncWorker.enqueueThrottled(appCtx)
         MerchantStatsUploadWorker.schedule(appCtx)
-        requestNlsRebind(appCtx)
+        NotificationListenerBinding.ensureBound(
+            context = appCtx,
+            source = if (isPackageReplaced) "PKG_REPLACED" else "BOOT",
+            forceRebind = isPackageReplaced
+        )
 
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                runCatching { AppCatalogRegistry.ensureLoaded(appCtx) }
                 runCatching {
                     // Immediately re-anchor offline monotonic clock to the new boot BEFORE network sync
                     val passMgr = PassTimeManager.getInstance(appCtx)
@@ -47,21 +51,6 @@ class BootReceiver : BroadcastReceiver() {
             } finally {
                 pending.finish()
             }
-        }
-    }
-
-    private fun requestNlsRebind(context: Context) {
-        val nlsEnabled = NotificationManagerCompat
-            .getEnabledListenerPackages(context)
-            .contains(context.packageName)
-        if (!nlsEnabled) return
-
-        runCatching {
-            NotificationListenerService.requestRebind(
-                ComponentName(context, NotificationListenerServiceImpl::class.java)
-            )
-        }.onFailure {
-            DebugLogger.logError(TAG, "Failed to request NLS rebind", it)
         }
     }
 }

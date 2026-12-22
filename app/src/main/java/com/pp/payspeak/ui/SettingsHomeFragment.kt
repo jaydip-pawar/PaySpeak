@@ -1310,7 +1310,10 @@ class SettingsHomeFragment : Fragment() {
             val lines = mutableListOf(
                 getString(R.string.conn_status_alerts_label, alertLabel),
                 getString(R.string.conn_status_sms_label, smsLabel),
-                getString(R.string.conn_status_last_alert, formatRelativeTime(snap.lastNotifPostedMs, nowMs)),
+                getString(R.string.conn_status_raw_alerts_count, snap.rawNotifPostedCount),
+                getString(R.string.conn_status_mapped_alerts_count, snap.mappedNotifPostedCount),
+                getString(R.string.conn_status_last_alert, formatRelativeTime(snap.lastMappedNotifMs.takeIf { it > 0L } ?: snap.lastNotifPostedMs, nowMs)),
+                getString(R.string.conn_status_last_alert_reason, mapFriendlyNotifReason(snap.lastMappedNotifReason.ifEmpty { snap.lastNotifReason })),
                 getString(R.string.conn_status_last_sms, formatRelativeTime(snap.lastSmsReceivedMs, nowMs)),
                 getString(R.string.conn_status_last_saved, formatRelativeTime(snap.lastDbInsertMs, nowMs))
             )
@@ -1319,7 +1322,7 @@ class SettingsHomeFragment : Fragment() {
                 lines += getString(R.string.conn_status_save_issue_note)
             }
             val isXiaomiFamily = Build.MANUFACTURER.lowercase(java.util.Locale.US) in setOf("xiaomi", "redmi", "poco")
-            if (isXiaomiFamily && (!liveConnected || snap.lastSmsReceivedMs == 0L || snap.miuiAutoStartProbe == "IGNORED")) {
+            if (isXiaomiFamily && (!liveConnected || snap.lastSmsReceivedMs == 0L || snap.lastMappedNotifMs == 0L || snap.miuiAutoStartProbe == "IGNORED")) {
                 lines += ""
                 lines += getString(R.string.conn_status_xiaomi_note)
             }
@@ -1335,6 +1338,20 @@ class SettingsHomeFragment : Fragment() {
                 }
                 .show()
         }
+    }
+
+    private fun mapFriendlyNotifReason(raw: String): String = when {
+        raw.isEmpty() -> getString(R.string.conn_reason_waiting)
+        raw == "accepted" -> getString(R.string.conn_reason_accepted)
+        raw.startsWith("dup_") -> getString(R.string.conn_reason_duplicate)
+        raw == "skip_os_redacted" -> getString(R.string.conn_reason_hidden_privacy)
+        raw.startsWith("skip_promo_") -> getString(R.string.conn_reason_skipped_promo)
+        raw == "skip_group_summary" || raw == "skip_ongoing" || raw == "skip_empty" ->
+            getString(R.string.conn_reason_skipped_summary)
+        raw == "skip_whatsapp_filter" -> getString(R.string.conn_reason_skipped_chat)
+        raw.startsWith("parser_") -> getString(R.string.conn_reason_not_payment)
+        raw.startsWith("err_") -> getString(R.string.conn_reason_temp_issue)
+        else -> getString(R.string.conn_reason_waiting)
     }
 
     private fun formatRelativeTime(eventMs: Long, nowMs: Long): String {

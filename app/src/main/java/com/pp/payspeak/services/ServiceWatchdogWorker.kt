@@ -1,18 +1,12 @@
 package com.pp.payspeak.services
 
-import android.content.ComponentName
 import android.content.Context
-import android.service.notification.NotificationListenerService
-import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.pp.payspeak.utils.DebugLogger
 import java.util.concurrent.TimeUnit
-
-private const val TAG = "ServiceWatchdogWorker"
 
 /**
  * Periodic 30-minute WorkManager watchdog that asks Android to rebind
@@ -40,18 +34,11 @@ class ServiceWatchdogWorker(
     }
 
     override suspend fun doWork(): Result {
-        val nlsEnabled = NotificationManagerCompat
-            .getEnabledListenerPackages(appContext)
-            .contains(appContext.packageName)
-        if (nlsEnabled) {
-            runCatching {
-                NotificationListenerService.requestRebind(
-                    ComponentName(appContext, NotificationListenerServiceImpl::class.java)
-                )
-            }.onFailure {
-                DebugLogger.logError(TAG, "Watchdog failed to request NLS rebind", it)
-            }
-        }
+        NotificationListenerBinding.probeAndEnsureBoundOffMain(
+            context = appContext,
+            source = "WATCHDOG",
+            forceRebind = false
+        )
         ModelSyncWorker.schedulePeriodic(appContext)
         ModelSyncWorker.enqueueThrottled(appContext)
         return Result.success()

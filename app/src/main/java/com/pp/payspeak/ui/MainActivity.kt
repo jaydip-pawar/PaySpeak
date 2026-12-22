@@ -368,13 +368,11 @@ class MainActivity : AppCompatActivity() {
         PaymentAnnouncerController.getInstance(this).warmUp()
         BillingRepository.getInstance(this).syncEntitlementSilently()
         PassExpiryNotificationHelper.refresh(this)
-        if (isNotificationListenerGranted()) {
-            runCatching {
-                NotificationListenerService.requestRebind(
-                    ComponentName(this, NotificationListenerServiceImpl::class.java)
-                )
-            }
-        }
+        com.pp.payspeak.services.NotificationListenerBinding.ensureBound(
+            context = this,
+            source = "MAIN_RESUME",
+            forceRebind = false
+        )
         val workerLink = com.pp.payspeak.core.shop.ShopTeamPrefs(this).getWorkerLink()
         if (RemoteConfigManager.current().workerModeEnabled &&
             workerLink != null &&

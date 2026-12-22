@@ -28,6 +28,7 @@ import java.util.Locale
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.os.HandlerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -151,6 +152,7 @@ class HomeFragment : Fragment() {
 
     private var proRecheckExpiryMs: Long = 0L
     private var proRecheckAttempts: Int = 0
+    private val proRecheckToken = Any()
     private val proRecheckBackoffMs = longArrayOf(0L, 15_000L, 30_000L, 60_000L)
     private val proRecheckRunnable = Runnable {
         if (!isAdded || !isResumed) return@Runnable
@@ -260,7 +262,7 @@ class HomeFragment : Fragment() {
         if (proRecheckAttempts >= proRecheckBackoffMs.size) return
         val nextAttemptIdx = proRecheckAttempts
         val delayMs = proRecheckBackoffMs[nextAttemptIdx]
-        uiHandler.postDelayed({
+        HandlerCompat.postDelayed(uiHandler, {
             if (!isAdded || !isResumed) return@postDelayed
             val ctx = context ?: return@postDelayed
             val ent = com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.value
@@ -277,7 +279,7 @@ class HomeFragment : Fragment() {
             if (proRecheckAttempts < proRecheckBackoffMs.size) {
                 scheduleFollowUpProRecheck(expiryTimeMs)
             }
-        }, delayMs)
+        }, proRecheckToken, delayMs)
     }
 
     private val smsPermissionLauncher = registerForActivityResult(
@@ -340,7 +342,7 @@ class HomeFragment : Fragment() {
                 if (ent.expiryTimeMs != proRecheckExpiryMs) {
                     proRecheckExpiryMs = 0L
                     proRecheckAttempts = 0
-                    uiHandler.removeCallbacksAndMessages(null)
+                    uiHandler.removeCallbacksAndMessages(proRecheckToken)
                 }
                 if (!ent.isPro && RemoteConfigManager.current().rewardedAdsEnabled) {
                     adManager.initializeAndPreload()
@@ -567,13 +569,15 @@ class HomeFragment : Fragment() {
         chipServiceNotifications.applySpringPress(scaleDown = 0.96f)
         chipServiceNotifications.setOnClickListener {
             val ctx = requireContext()
-            if (!PermissionStatusHelper.isNotificationListenerGranted(ctx)) {
-                PermissionGuideBottomSheet.show(
+            val granted = PermissionStatusHelper.isNotificationListenerGranted(ctx)
+            val live = com.pp.payspeak.services.NotificationListenerServiceImpl.isConnectedFlow.value
+            when {
+                !granted -> PermissionGuideBottomSheet.show(
                     context = ctx,
                     type = PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
                 )
-            } else {
-                PermissionGuideBottomSheet.openSettingsFor(
+                !live -> showNlsReconnectingDialog(ctx)
+                else -> PermissionGuideBottomSheet.openSettingsFor(
                     ctx,
                     PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
                 )
@@ -777,7 +781,7 @@ class HomeFragment : Fragment() {
             showNlsReconnectingWarning = false
         } else if (isResumed && !nlsGraceScheduled && !showNlsReconnectingWarning) {
             nlsGraceScheduled = true
-            uiHandler.postDelayed(nlsGraceRunnable, 3_000L)
+            uiHandler.postDelayed(nlsGraceRunnable, 6_000L)
         }
         val nlsWarning = notifGranted && !nlsLive && showNlsReconnectingWarning
         styleStatusChip(
@@ -814,6 +818,39 @@ class HomeFragment : Fragment() {
             chipShopTeam.visibility = View.GONE
         }
         refreshLowVolumeBanner()
+    }
+
+    private fun showNlsReconnectingDialog(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.nls_reconnect_dialog_title)
+            .setMessage(R.string.nls_reconnect_dialog_msg)
+            .setNeutralButton(R.string.nls_reconnect_open_settings_cta) { _, _ ->
+                PermissionGuideBottomSheet.openSettingsFor(
+                    ctx,
+                    PermissionGuideBottomSheet.BlockedPermissionType.PAYMENT_ALERT_ACCESS
+                )
+            }
+            .setPositiveButton(R.string.nls_reconnect_now_cta) { _, _ ->
+                Toast.makeText(ctx, R.string.nls_reconnect_started_toast, Toast.LENGTH_SHORT).show()
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    com.pp.payspeak.services.NotificationListenerBinding.probeAndEnsureBoundOffMain(
+                        context = appCtx,
+                        source = "USER_RETRY",
+                        forceRebind = true
+                    )
+                    kotlinx.coroutines.delay(2_500L)
+                    val connected = com.pp.payspeak.services.NotificationListenerServiceImpl.isConnectedFlow.value
+                    if (!connected) {
+                        kotlinx.coroutines.withContext(Dispatchers.Main) {
+                            if (isAdded) {
+                                Toast.makeText(requireContext(), R.string.nls_reconnect_still_pending_toast, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            }
+            .show()
     }
 
     private fun observeLatestPayment(ctx: Context) {

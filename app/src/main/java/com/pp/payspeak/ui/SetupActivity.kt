@@ -526,16 +526,11 @@ class SetupActivity : AppCompatActivity() {
         preferenceManager.setSetupCompleted(true)
         PaymentAnnouncerController.getInstance(this).warmUp()
         com.pp.payspeak.services.ServiceWatchdogWorker.schedule(this)
-        if (isNotificationListenerGranted()) {
-            runCatching {
-                android.service.notification.NotificationListenerService.requestRebind(
-                    android.content.ComponentName(
-                        this,
-                        com.pp.payspeak.services.NotificationListenerServiceImpl::class.java
-                    )
-                )
-            }
-        }
+        com.pp.payspeak.services.NotificationListenerBinding.ensureBound(
+            context = this,
+            source = "SETUP_FINISH",
+            forceRebind = false
+        )
         if (!launchedFromSettings) {
             startActivity(Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

@@ -140,8 +140,19 @@ class PreferenceManager(context: Context) {
         prefs.edit().putString(KEY_SPEAKER_PREFIX + "pack_" + packId.lowercase(), speakerKey).apply()
     }
 
-    fun getVoicePackId(languageCode: String): String? =
-        prefs.getString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(), null)?.takeIf { it.isNotBlank() }
+    fun getVoicePackId(languageCode: String): String? {
+        val code = languageCode.lowercase()
+        val stored = prefs.getString(KEY_VOICE_PACK_PREFIX + code, null)?.takeIf { it.isNotBlank() }
+        // In-place upgrade hygiene: migrate legacy Marathi ONNX pack selection to Sarvam pack ID.
+        if (code == "mr" && FeatureFlags.usesSarvamVoicePack("mr") &&
+            (stored == "voice_mr_in_v1" || stored == "voice_mr_male_v1")
+        ) {
+            val migrated = com.pp.payspeak.core.models.ModelCatalog.VOICE_MR_SARVAM_ID
+            setVoicePackId(code, migrated)
+            return migrated
+        }
+        return stored
+    }
 
     fun setVoicePackId(languageCode: String, packId: String) {
         prefs.edit().putString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(), packId).apply()

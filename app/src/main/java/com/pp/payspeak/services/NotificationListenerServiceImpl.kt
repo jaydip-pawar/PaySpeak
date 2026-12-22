@@ -66,9 +66,16 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         activeInstance = this
-        _isConnectedFlow.value = true
-        ListenerHealthTracker.recordNlsConnected(applicationContext)
-        DebugLogger.logServiceStart("NotificationListener:CONNECTED")
+        val healthy = probeBindingAlive()
+        if (healthy) {
+            _isConnectedFlow.value = true
+            ListenerHealthTracker.recordNlsConnected(applicationContext)
+            DebugLogger.logServiceStart("NotificationListener:CONNECTED")
+        } else {
+            _isConnectedFlow.value = false
+            ListenerHealthTracker.recordRebindEvent(applicationContext, "ON_CONNECTED", "CONN_PROBE_FAILED")
+            DebugLogger.logServiceStop("NotificationListener:CONN_PROBE_FAILED")
+        }
         announcerController.warmUp()
         coroutineScope.launch(Dispatchers.IO) {
             runCatching {
@@ -85,17 +92,16 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         super.onListenerDisconnected()
         if (activeInstance === this || activeInstance == null) {
             _isConnectedFlow.value = false
+            ListenerHealthTracker.recordNlsDisconnected(applicationContext)
         }
-        ListenerHealthTracker.recordNlsDisconnected(applicationContext)
         DebugLogger.logServiceStop("NotificationListener:DISCONNECTED")
-        runCatching {
-            requestRebind(ComponentName(this, NotificationListenerServiceImpl::class.java))
-        }
+        NotificationListenerBinding.ensureBound(applicationContext, "DISCONNECT", forceRebind = true)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
         try {
             val tPipelineStart = SystemClock.elapsedRealtime()
+            ListenerHealthTracker.recordRawNotifPosted(applicationContext)
             val safeSbn = sbn ?: return
             val packageName = safeSbn.packageName ?: return
             val isDebugSelfTest = BuildConfig.DEBUG && (
@@ -124,12 +130,18 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val extrasKeys = notification.extras?.keySet()?.sorted()?.joinToString(",") ?: ""
             if ((flags and Notification.FLAG_GROUP_SUMMARY) != 0) {
                 DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_group_summary ch=$safeChannel flags=$flags")
-                if (!needsDynamicCheck) ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_group_summary")
+                if (!needsDynamicCheck) {
+                    ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
+                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_group_summary", isMappedApp = true)
+                }
                 return
             }
             if ((flags and Notification.FLAG_ONGOING_EVENT) != 0) {
                 DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_ongoing ch=$safeChannel flags=$flags")
-                if (!needsDynamicCheck) ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_ongoing")
+                if (!needsDynamicCheck) {
+                    ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
+                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_ongoing", isMappedApp = true)
+                }
                 return
             }
 
@@ -143,7 +155,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             val text = if (appHint == PaymentApp.WHATSAPP) latestLine else extractNotificationText(notification)
             if (text.isEmpty()) {
                 DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_empty ch=$safeChannel keys=$extrasKeys")
-                if (!needsDynamicCheck) ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_empty")
+                if (!needsDynamicCheck) {
+                    ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
+                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_empty", isMappedApp = true)
+                }
                 return
             }
 
@@ -152,8 +167,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             if (isOsRedactedNotificationText(text, latestLine)) {
                 DebugLogger.logParserDecision("NOTIF:${appHint.name}", false, "skip_os_redacted ch=$safeChannel")
                 if (!needsDynamicCheck) {
-                    ListenerHealthTracker.recordNotifPosted(applicationContext)
-                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_os_redacted")
+                    ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
+                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_os_redacted", isMappedApp = true)
                 }
                 return
             }
@@ -177,8 +192,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                     "skip_promo_metadata cat=$catTag ch=$safeChannel promoGate=$promoGate"
                 )
                 if (!needsDynamicCheck) {
-                    ListenerHealthTracker.recordNotifPosted(applicationContext)
-                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_promo_$promoGate")
+                    ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
+                    ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_promo_$promoGate", isMappedApp = true)
                 }
                 return
             }
@@ -197,6 +212,8 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                     false,
                     "skip_whatsapp_filter ch=$safeChannel flags=$flags cat=${notification.category} isGroup=$isGroup textLen=${latestLine.length}"
                 )
+                ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
+                ListenerHealthTracker.recordNotifOutcome(applicationContext, "skip_whatsapp_filter", isMappedApp = true)
                 // Capture only money-looking WhatsApp notifications in case WhatsApp changes format
                 if (looksMoneyRelated(latestLine)) {
                     captureUnannounced(latestLine, packageName, appHint, "skip_whatsapp_filter")
@@ -205,7 +222,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
             }
 
             if (!needsDynamicCheck) {
-                ListenerHealthTracker.recordNotifPosted(applicationContext)
+                ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
                 DebugLogger.logParserDecision(
                     "NOTIF:${appHint.name}",
                     true,
@@ -220,7 +237,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                         if (!AppCatalogRegistry.isEligiblePaymentPackage(applicationContext, packageName)) {
                             return@launch
                         }
-                        ListenerHealthTracker.recordNotifPosted(applicationContext)
+                        ListenerHealthTracker.recordNotifPosted(applicationContext, isMappedApp = true)
                         DebugLogger.logNotificationDetected(text.length, "DYNAMIC_UPI_OR_BANK")
                     }
                     val tExtractStart = SystemClock.elapsedRealtime()
@@ -255,7 +272,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                             // Cache authentic app icon on-device asynchronously (zero impact on speech latency)
                             AppIconCacheManager.captureFromNotificationAsync(applicationContext, packageName, notification)
                             if (decision.shouldSpeak) {
-                                ListenerHealthTracker.recordNotifOutcome(applicationContext, "accepted")
+                                ListenerHealthTracker.recordNotifOutcome(applicationContext, "accepted", isMappedApp = true)
                                 // Speak directly & instantaneously (0ms DB wait) inside OS-bound NLS process
                                 announcerController.announcePayment(
                                     event = processed,
@@ -269,7 +286,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                                     com.pp.payspeak.core.shop.ShopEventBridge.relayOwnerPaymentAsync(applicationContext, processed)
                                 }
                             } else {
-                                ListenerHealthTracker.recordNotifOutcome(applicationContext, "dup_${decision.reason}")
+                                ListenerHealthTracker.recordNotifOutcome(applicationContext, "dup_${decision.reason}", isMappedApp = true)
                                 DebugLogger.logDuplicateDetected(adjusted.amount, decision.reason)
                             }
                             val collectedMissing = autoTelemetry.maybeCollectUnrecognizedBankOrApp(processed)
@@ -283,11 +300,11 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
                                 )
                             }
                         } else {
-                            ListenerHealthTracker.recordNotifOutcome(applicationContext, "dup_${decision.reason}")
+                            ListenerHealthTracker.recordNotifOutcome(applicationContext, "dup_${decision.reason}", isMappedApp = true)
                             DebugLogger.logDuplicateDetected(adjusted.amount, decision.reason)
                         }
                     } else {
-                        ListenerHealthTracker.recordNotifOutcome(applicationContext, "parser_${outcome.reason}")
+                        ListenerHealthTracker.recordNotifOutcome(applicationContext, "parser_${outcome.reason}", isMappedApp = true)
                         captureUnannounced(text, packageName, appHint, outcome.reason)
                         val collectedFailure = autoTelemetry.maybeCollectFailedExtraction(
                             rawText = text,
@@ -447,6 +464,7 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         if (activeInstance === this) {
             activeInstance = null
             _isConnectedFlow.value = false
+            ListenerHealthTracker.recordNlsDisconnected(applicationContext)
         }
         DebugLogger.logServiceStop(TAG)
         serviceJob.cancel()
@@ -456,6 +474,20 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         @Volatile private var activeInstance: NotificationListenerServiceImpl? = null
         private val _isConnectedFlow = MutableStateFlow(false)
         val isConnectedFlow: StateFlow<Boolean> = _isConnectedFlow.asStateFlow()
+
+        /**
+         * Safely probes whether the Binder token returned by `activeNotifications` is live.
+         * Never inspects or logs notification content/counts. Treating `null` as unhealthy avoids
+         * reporting a zombie post-update listener as connected.
+         */
+        fun probeBindingAlive(): Boolean {
+            val inst = activeInstance ?: return false
+            return runCatching { inst.activeNotifications != null }.getOrDefault(false)
+        }
+
+        fun markDisconnectedIfUnhealthy() {
+            _isConnectedFlow.value = false
+        }
 
         private val INVISIBLE_FORMAT_RE = Regex("""[\u200B-\u200F\u202A-\u202E\uFEFF]""")
         private val AMOUNT_TOKEN_PATTERN = """(?:₹|Rs\.?|INR\.?)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?"""

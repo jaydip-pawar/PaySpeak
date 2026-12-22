@@ -79,7 +79,7 @@ object VolumeBoostPolicy {
             return VolumeBoostPlan(
                 targetIndex = safeActual,
                 shouldCallSetStreamVolume = false,
-                playbackGain = configuredFraction.coerceIn(0.15f, 1.0f),
+                playbackGain = configuredFraction.coerceIn(0.10f, 1.0f),
                 enhancerGainMb = 0
             )
         }
@@ -95,7 +95,7 @@ object VolumeBoostPolicy {
             1.0f
         } else {
             val actualFraction = (safeActual.toFloat() / safeMax.toFloat()).coerceAtLeast(0.05f)
-            (configuredFraction.coerceIn(0.0f, 1.0f) / actualFraction).coerceIn(0.15f, 1.0f)
+            (configuredFraction.coerceIn(0.0f, 1.0f) / actualFraction).coerceIn(0.10f, 1.0f)
         }
         val enhancerGainMb = when {
             !dspBoostEnabled -> 0
@@ -132,7 +132,7 @@ object VolumeBoostPolicy {
     fun computeInCallPlan(configuredFraction: Float): VolumeBoostPlan = VolumeBoostPlan(
         targetIndex = 0,
         shouldCallSetStreamVolume = false,
-        playbackGain = configuredFraction.coerceIn(0.15f, 1.0f),
+        playbackGain = configuredFraction.coerceIn(0.10f, 1.0f),
         enhancerGainMb = 0
     )
 }
@@ -699,9 +699,11 @@ class SpeechEngine(private val context: Context) {
                             applyInCallVolumeLocked()
                         } else {
                             val focusGranted = requestAudioFocusLocked()
+                            // Compute speaker presence / OS-clamp boost for BOTH engines;
+                            // Sarvam applies it strictly as stateless software PCM gain (zero HAL LoudnessEnhancer).
                             applyConfiguredVolumeLocked(
                                 focusGranted = focusGranted,
-                                allowDspBoost = !FeatureFlags.usesSarvamVoicePack(task.language)
+                                allowDspBoost = true
                             )
                         }
                     }
@@ -727,7 +729,9 @@ class SpeechEngine(private val context: Context) {
                                 audioAttributes = playbackAttrs,
                                 chime = effectiveChime,
                                 utteranceId = task.id,
-                                enhancerGainMb = 0,
+                                enhancerGainMb = enhancerGainMb.coerceAtMost(
+                                    com.pp.payspeak.core.speech.voicepack.VoicePackPlayer.MAX_SOFTWARE_BOOST_MB
+                                ),
                                 traceSource = task.traceSource,
                                 traceExtractMs = task.traceExtractMs,
                                 traceDedupMs = task.traceDedupMs,

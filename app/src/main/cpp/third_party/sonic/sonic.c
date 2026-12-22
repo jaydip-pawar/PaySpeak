@@ -766,11 +766,11 @@ static int findPitchPeriodInRange(short* samples, int minPeriod, int maxPeriod,
     /* Note that the highest number of samples we add into diff will be less
        than 256, since we skip samples.  Thus, diff is a 24 bit number, and
        we can safely multiply by numSamples without overflow */
-    if (bestPeriod == 0 || diff * bestPeriod < minDiff * period) {
+    if (bestPeriod == 0 || (uint64_t)diff * (uint64_t)bestPeriod < (uint64_t)minDiff * (uint64_t)period) {
       minDiff = diff;
       bestPeriod = period;
     }
-    if (diff * worstPeriod > maxDiff * period) {
+    if ((uint64_t)diff * (uint64_t)worstPeriod > (uint64_t)maxDiff * (uint64_t)period) {
       maxDiff = diff;
       worstPeriod = period;
     }

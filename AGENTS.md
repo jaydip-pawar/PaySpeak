@@ -67,7 +67,10 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
   - Never emit raw SMS bodies, bank account numbers, UPI VPAs, phone numbers, or sensitive PII in debug/release instrumentation logs. Use opaque IDs, lengths, app identifiers, and enum states.
 
 ## 6. Agent Team & Quality Skills (`.agents/skills/` & `tools/agent-team/`)
-* **6-Agent Engineering Team** (invoke via `/team-lead` or `./tools/agent-team/.venv/bin/agent-team` for complex bugs, root-cause investigations, or multi-stage fixes):
+* **ALWAYS Use `team-lead` by Default (No `/team-lead` Required):**
+  - Whatever the developer asks or tells you in this workspace, **always** read and follow `.agents/skills/team-lead/SKILL.md` (and `tools/agent-team/team_memory.md`) by default — even when the user does not type `/team-lead`.
+  - Apply the full 6-agent pipeline (parallel Stage 1 research, adversarial Checker debate, Stage 3 safety check, Stage 4 build/rubric, Stage 5 diff/privacy review, Stage 6 emulator/device verification) proportional to the task (for simple factual questions or one-off build requests, still respect `team_memory.md` decisions and route outputs through concise Lead checks without skipping safety/verification rules).
+* **6-Agent Engineering Team** (default via `team-lead`, or `./tools/agent-team/.venv/bin/agent-team` for automated audits):
   - `team-lead` — Orchestrator (parallel fan-out/join, 2-round adversarial debate, `--mode free` via local `tools/free-gemini-api`, escalation & closure; reads `tools/agent-team/team_memory.md`)
   - `team-investigator` — Deep live OSS + codebase root-cause research, `ImplementationPlan`, and `Log-Assertion Contract`
   - `team-builder` — Read-only feasibility checks, clean feature-branch implementation, Gradle build/lint/test verification
