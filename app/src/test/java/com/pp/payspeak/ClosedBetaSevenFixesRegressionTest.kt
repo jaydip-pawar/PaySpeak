@@ -445,7 +445,9 @@ class ClosedBetaSevenFixesRegressionTest {
         assertTrue(d1.shouldSpeak)
         PaymentEventManager.markSmsSpeechStarted(d1.dedupRecordId)
 
-        nowMs += 90_000L // SuperMoney notif arrives 90s late!
+        nowMs += 90_000L // SuperMoney notif with real embedded clock arrives 90s late!
+        val smsTimeFmt = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US)
+        val smsClockLabel = smsTimeFmt.format(java.util.Date(nowMs - 90_000L))
         val lateNotif = PaymentEvent(
             amount = 25000L,
             sender = "AMIT PATEL",
@@ -453,7 +455,7 @@ class ClosedBetaSevenFixesRegressionTest {
             success = true,
             source = PaymentSource.NOTIFICATION,
             confidenceScore = 0.95f,
-            rawText = "Received ₹250 from AMIT PATEL on SuperMoney",
+            rawText = "Received ₹250 from AMIT PATEL on SuperMoney at $smsClockLabel",
             sourcePackage = "money.super.payments",
             notificationKey = "0|money.super.payments|301|null|10234",
             notificationWhen = nowMs,

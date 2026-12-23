@@ -99,7 +99,8 @@ class PaymentEventManager(
     private val utrDupWindowMs = 15 * 60_000L           // exact 12-digit NPCI UTR deduplication across ANY source (15 min)
     private val notifFirstSmsWindowMs = 180_000L        // corroborated Notif first -> delayed Bank SMS window (3 min)
     private val uncorroboratedNotifToSmsWindowMs = 60_000L // uncorroborated Notif -> anonymous Bank SMS cap (60s)
-    private val smsFirstNotifWindowMs = 95_000L         // corroborated Bank SMS first -> Notification window (95s)
+    private val smsFirstNotifWindowMs = 95_000L         // UTR/PSP/clock-proven Bank SMS first -> Notification window (95s)
+    private val senderOnlySmsToNotifWindowMs = 30_000L  // same-payer without UTR/PSP/clock (e.g. GPay repeat test 59s apart speaks!)
     private val uncorroboratedSmsToNotifWindowMs = 15_000L // uncorroborated anonymous SMS -> Notification cap (15s)
     private val dualNotifClusterWindowMs = 45_000L      // corroborated UPI_APP <-> BANK_APP window (45s)
     private val uncorroboratedDualNotifWindowMs = 15_000L // uncorroborated UPI_APP <-> anonymous BANK_APP cap (15s)
@@ -248,7 +249,9 @@ class PaymentEventManager(
             val cal = Calendar.getInstance().apply { timeInMillis = smsReceivedTimestampMs }
             val smsMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
             val forwardDiffMin = (notifMin - smsMin + 1440) % 1440
-            return forwardDiffMin == 0 || forwardDiffMin == 1
+            // Same minute (0) or 1 minute earlier (1439) for minute-rollover (e.g. txn 13:15:59, SMS 13:16:02).
+            // Never treat +1 minute ahead as the same payment (prevents swallowing next-minute repeats).
+            return forwardDiffMin == 0 || forwardDiffMin == 1439
         }
 
         private val EXPLICIT_BANK_APPS = setOf(
@@ -1041,14 +1044,20 @@ class PaymentEventManager(
             val sameClockMin = prev.source == PaymentSource.SMS &&
                 incoming.source == PaymentSource.NOTIFICATION &&
                 hasSameMinuteEmbeddedClock(incoming.rawText, prev.timestamp)
-            val isCorroborated = sharedNpci || sharedPsp || similarity >= 0.30 || sameClockMin
+            val isStronglyCorroborated = sharedNpci || sharedPsp || sameClockMin
+            val isSenderOnlyMatch = !isStronglyCorroborated && similarity >= 0.30
+            val isCorroborated = isStronglyCorroborated || isSenderOnlyMatch
             val delta = now - prev.timestamp
             val windowMs = when {
                 prev.source == PaymentSource.NOTIFICATION && incoming.source == PaymentSource.SMS ->
                     if (isCorroborated) notifFirstSmsWindowMs else uncorroboratedNotifToSmsWindowMs
                 prev.source == PaymentSource.SMS && incoming.source == PaymentSource.NOTIFICATION -> {
                     val inGrace = prev.isPendingSmsGrace && delta <= 3_000L
-                    if (inGrace || isCorroborated) smsFirstNotifWindowMs else uncorroboratedSmsToNotifWindowMs
+                    when {
+                        inGrace || isStronglyCorroborated -> smsFirstNotifWindowMs
+                        isSenderOnlyMatch -> senderOnlySmsToNotifWindowMs
+                        else -> uncorroboratedSmsToNotifWindowMs
+                    }
                 }
                 prev.source == PaymentSource.NOTIFICATION && incoming.source == PaymentSource.NOTIFICATION ->
                     if (isCorroborated) dualNotifClusterWindowMs else uncorroboratedDualNotifWindowMs

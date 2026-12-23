@@ -85,4 +85,14 @@ class VoiceStreamingAndOemGuardTest {
         val shortText = "Received 500 rupees on PhonePe."
         assertEquals(listOf(shortText), PhoneticG2p.splitIntoChunks(shortText))
     }
+
+    @Test
+    fun voicePackHotWarmupClipIdsStayBoundedWithoutDuplicates() {
+        val ids = com.pp.payspeak.core.speech.voicepack.VoicePackPlayer.buildHotWarmupClipIds()
+        assertEquals(80, ids.size)
+        assertEquals(ids.size, ids.toSet().size)
+        assertTrue("F1c" in ids && "F50c" in ids && "T1c" in ids && "T10p" in ids)
+        assertFalse("F51c" in ids || "F100c" in ids)
+        assertTrue("APP_GOOGLE_PAY_CREDIT" in ids && "SENT_AMT_CREDIT_TAIL" in ids)
+    }
 }

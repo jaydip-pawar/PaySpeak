@@ -470,4 +470,69 @@ class FourScenarioDedupAndDebitTest {
             )
         )
     }
+
+    @Test
+    fun `Live HyperOS repro - Same payer Paytm SMS then GPay notif 59s later without UTR speaks BOTH, trailing SMS stays silent`() = runBlocking {
+        // Payment #2 (Paytm UPI, no notification): Bank SMS speaks and opens Cluster #2 (BANK_SMS slot only)
+        val sms2 = ev(
+            amount = 100L,
+            sender = "Alice Kumar",
+            app = PaymentApp.BANK_SMS,
+            source = PaymentSource.SMS,
+            rawText = "A/c X1234 credited for INR 1.00 on 23-12-26 13:16:27 by Alice Kumar thru UPI.AvlBal INR 5949.56(UPI:672310000102).-PNB"
+        )
+        val dSms2 = manager.processPaymentEventWithDecision(sms2)
+        assertTrue(dSms2.shouldSpeak)
+        PaymentEventManager.markSmsSpeechStarted(dSms2.dedupRecordId)
+
+        // Payment #3 (GPay QR, no UTR, no balance, no clock) arrives 59.1s later -> MUST speak immediately!
+        fakeNow += 59_095L
+        val gpay3 = ev(
+            amount = 100L,
+            sender = "Alice Kumar Pawar",
+            app = PaymentApp.GOOGLE_PAY,
+            source = PaymentSource.NOTIFICATION,
+            rawText = "Alice Kumar Pawar paid you ₹1.00",
+            notifKey = "0|com.google.android.apps.nbu.paisa.user|0|payment_3|10346",
+            notifWhen = fakeNow
+        )
+        val dGpay3 = manager.processPaymentEventWithDecision(gpay3)
+        assertNotNull(dGpay3.event)
+        assertTrue("GPay repeat ₹1.00 59s after Paytm SMS MUST speak immediately!", dGpay3.shouldSpeak)
+        assertFalse("Must NOT silently upgrade earlier Paytm SMS cluster!", dGpay3.upgradedExistingSms)
+
+        // Trailing Bank SMS #3 arrives 14.6s later with disjoint 12-digit UTR & balance -> pairs 1-to-1 with GPay #3
+        fakeNow += 14_632L
+        val sms3 = ev(
+            amount = 100L,
+            sender = "Alice Kumar",
+            app = PaymentApp.BANK_SMS,
+            source = PaymentSource.SMS,
+            rawText = "A/c X1234 credited for INR 1.00 on 23-12-26 13:17:40 by Alice Kumar thru UPI.AvlBal INR 5950.56(UPI:672310000103).-PNB"
+        )
+        val dSms3 = manager.processPaymentEventWithDecision(sms3)
+        assertFalse("Trailing SMS #3 for GPay #3 must pair cleanly and stay silent!", dSms3.shouldSpeak)
+        assertEquals(dGpay3.clusterId, dSms3.clusterId)
+    }
+
+    @Test
+    fun `hasSameMinuteEmbeddedClock allows minute rollover backward but rejects +1 minute ahead`() {
+        val cal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 13)
+            set(java.util.Calendar.MINUTE, 16)
+            set(java.util.Calendar.SECOND, 2)
+        }
+        assertTrue(
+            "Same minute must match",
+            PaymentEventManager.hasSameMinuteEmbeddedClock("₹2 at 01:16 PM", cal.timeInMillis)
+        )
+        assertTrue(
+            "Txn at 13:15:59 with SMS at 13:16:02 must match minute rollover",
+            PaymentEventManager.hasSameMinuteEmbeddedClock("₹2 at 01:15 PM", cal.timeInMillis)
+        )
+        assertFalse(
+            "Next-minute txn (13:17) must NOT match earlier 13:16 SMS",
+            PaymentEventManager.hasSameMinuteEmbeddedClock("₹2 at 01:17 PM", cal.timeInMillis)
+        )
+    }
 }

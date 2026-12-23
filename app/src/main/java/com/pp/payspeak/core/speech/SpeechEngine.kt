@@ -271,6 +271,12 @@ class SpeechEngine(private val context: Context) {
         VoicePackPlayer(context.applicationContext, chimePlayer)
     }
     private val neuralExecutor = Executors.newSingleThreadExecutor()
+    private val warmUpExecutor = Executors.newSingleThreadExecutor { r ->
+        Thread({
+            runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }
+            r.run()
+        }, "PaySpeak-VpWarmUp").apply { isDaemon = true }
+    }
     private val recoveryExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var isReleased = false
 
@@ -416,8 +422,12 @@ class SpeechEngine(private val context: Context) {
     fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
         if (isReleased) return
         if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
-            neuralExecutor.execute {
-                runCatching { voicePackPlayer.warmUp(languageCode) }
+            runCatching {
+                warmUpExecutor.execute {
+                    if (!isReleased) {
+                        runCatching { voicePackPlayer.warmUp(languageCode) }
+                    }
+                }
             }
             return
         }
@@ -1112,10 +1122,13 @@ class SpeechEngine(private val context: Context) {
     fun release() {
         isReleased = true
         stop()
-        voicePackPlayer.release()
-        neuralVoiceEngine.release()
+        // Shut down executors BEFORE releasing VoicePackPlayer so no in-flight warmUp or playback
+        // task can allocate a fresh native OpusDecoder after teardown.
+        runCatching { warmUpExecutor.shutdownNow() }
         runCatching { neuralExecutor.shutdownNow() }
         runCatching { recoveryExecutor.shutdownNow() }
+        voicePackPlayer.release()
+        neuralVoiceEngine.release()
     }
 
     fun isReady(): Boolean = !isReleased && (

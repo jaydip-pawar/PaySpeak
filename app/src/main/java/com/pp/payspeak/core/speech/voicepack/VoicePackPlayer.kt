@@ -19,6 +19,7 @@ import java.io.RandomAccessFile
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 import kotlin.math.pow
@@ -47,6 +48,9 @@ class VoicePackPlayer(
     private val playbackLock = Any()
     private val stopFlag = AtomicBoolean(false)
     private val activeToken = AtomicLong(0L)
+    private val livePlaybackCount = AtomicInteger(0)
+    @Volatile private var released = false
+    @Volatile private var warmedPackKey: String? = null
     private val prepExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "PaySpeak-VpDecode").apply { isDaemon = true }
     }
@@ -115,6 +119,7 @@ class VoicePackPlayer(
             loadedPackId = null
             loadedVersion = null
             loadedSha = null
+            warmedPackKey = null
             index = null
             mappedFile = null
             synchronized(pcmCache) { pcmCache.clear() }
@@ -133,27 +138,45 @@ class VoicePackPlayer(
     }
 
     fun warmUp(languageCode: String) {
+        if (released || livePlaybackCount.get() > 0) return
         if (!ensureLoaded(languageCode)) return
-        val idx = index ?: return
-        val hotIds = buildList {
-            for (n in 1..100) add("F${n}c")
-            for (n in 1..10) {
-                add("T${n}c"); add("T${n}p")
-            }
-            add("APP_PHONEPE_CREDIT")
-            add("APP_PHONEPE_DEBIT")
-            add("APP_GOOGLE_PAY_CREDIT")
-            add("APP_GOOGLE_PAY_DEBIT")
-            add("APP_PAYTM_CREDIT")
-            add("APP_PAYTM_DEBIT")
-            add("APP_BHIM_CREDIT")
-            add("APP_BHIM_DEBIT")
-            add("SENT_AMT_CREDIT_TAIL")
-            add("SENT_AMT_DEBIT_TAIL")
-        }.filter { idx.contains(it) }
-        for (id in hotIds) {
-            decodeOrGetCached(id)
+        val (packKey, idx) = synchronized(loadLock) {
+            if (released || index == null) return
+            val key = currentPackKeyLocked() ?: return
+            if (warmedPackKey == key) return
+            key to index!!
         }
+        // Keep hotIds strictly under MAX_CACHE_SHORTS (4,000,000 shorts @ 48 kHz ≈ 7.63 MiB).
+        // Measured voice_mr_sarvam_v1: F1..F50 + T1..T10 + 10 top tails = 80 clips (3,824,448 shorts / 7.29 MiB).
+        val hotIds = buildHotWarmupClipIds().filter { idx.contains(it) }
+        var yieldedOrFailed = false
+        for (id in hotIds) {
+            if (released || livePlaybackCount.get() > 0) {
+                yieldedOrFailed = true
+                break
+            }
+            val stillSamePack = synchronized(loadLock) { !released && currentPackKeyLocked() == packKey }
+            if (!stillSamePack) {
+                yieldedOrFailed = true
+                break
+            }
+            if (decodeOrGetCached(id, expectedPackKey = packKey) == null) {
+                yieldedOrFailed = true
+                break
+            }
+        }
+        if (!yieldedOrFailed) {
+            synchronized(loadLock) {
+                if (!released && currentPackKeyLocked() == packKey) {
+                    warmedPackKey = packKey
+                }
+            }
+        }
+    }
+
+    private fun currentPackKeyLocked(): String? {
+        val id = loadedPackId ?: return null
+        return "$id:${loadedVersion.orEmpty()}:${loadedSha.orEmpty()}"
     }
 
     fun getAvailableClipIds(languageCode: String): Set<String>? {
@@ -185,6 +208,49 @@ class VoicePackPlayer(
         tracePipelineStartElapsedMs: Long
     ): Boolean {
         if (clipIds.isEmpty()) return false
+        livePlaybackCount.incrementAndGet()
+        try {
+            return playClipSequenceInternal(
+                languageCode = languageCode,
+                clipIds = clipIds,
+                speed = speed,
+                volume = volume,
+                audioAttributes = audioAttributes,
+                chime = chime,
+                utteranceId = utteranceId,
+                enhancerGainMb = enhancerGainMb,
+                traceSource = traceSource,
+                traceExtractMs = traceExtractMs,
+                traceDedupMs = traceDedupMs,
+                traceDbAsync = traceDbAsync,
+                traceGraceMs = traceGraceMs,
+                traceQueueWaitMs = traceQueueWaitMs,
+                traceFocusVolMs = traceFocusVolMs,
+                tracePipelineStartElapsedMs = tracePipelineStartElapsedMs
+            )
+        } finally {
+            livePlaybackCount.decrementAndGet()
+        }
+    }
+
+    private fun playClipSequenceInternal(
+        languageCode: String,
+        clipIds: List<String>,
+        speed: Float,
+        volume: Float,
+        audioAttributes: AudioAttributes,
+        chime: ChimeSound,
+        utteranceId: Long,
+        enhancerGainMb: Int,
+        traceSource: String,
+        traceExtractMs: Long,
+        traceDedupMs: Long,
+        traceDbAsync: Boolean,
+        traceGraceMs: Long,
+        traceQueueWaitMs: Long,
+        traceFocusVolMs: Long,
+        tracePipelineStartElapsedMs: Long
+    ): Boolean {
         if (!ensureLoaded(languageCode)) {
             DebugLogger.logSpeechEvent(utteranceId, "VOICE_PACK_NOT_READY", "lang=$languageCode")
             return false
@@ -317,7 +383,7 @@ class VoicePackPlayer(
     }
 
     private fun ensureLoaded(languageCode: String): Boolean {
-        if (!OpusNativeDecoder.isAvailable) return false
+        if (released || !OpusNativeDecoder.isAvailable) return false
         val pack = ModelCatalog.voicePackForLanguage(languageCode) ?: return false
         if (!pack.requiredFiles.contains("voice.psvp")) return false
         val mgr = ModelDownloadManager.getInstance(context)
@@ -326,10 +392,11 @@ class VoicePackPlayer(
         val sha = mgr.getInstalledSha256(pack.id).orEmpty()
 
         if (loadedPackId == pack.id && loadedVersion == ver && loadedSha == sha && index != null && opusHandle != 0L) {
-            return true
+            return !released
         }
 
         synchronized(loadLock) {
+            if (released) return false
             if (loadedPackId == pack.id && loadedVersion == ver && loadedSha == sha && index != null && opusHandle != 0L) {
                 return true
             }
@@ -340,6 +407,7 @@ class VoicePackPlayer(
             return runCatching {
                 destroyNativeLocked()
                 synchronized(pcmCache) { pcmCache.clear() }
+                warmedPackKey = null
                 val mapped = RandomAccessFile(psvpFile, "r").use { raf ->
                     raf.channel.map(FileChannel.MapMode.READ_ONLY, 0L, raf.length())
                 }
@@ -364,15 +432,21 @@ class VoicePackPlayer(
                 index = null
                 mappedFile = null
                 loadedPackId = null
+                warmedPackKey = null
             }.getOrDefault(false)
         }
     }
 
-    private fun decodeOrGetCached(clipId: String): ShortArray? {
+    private fun decodeOrGetCached(clipId: String, expectedPackKey: String? = null): ShortArray? {
         synchronized(pcmCache) {
             pcmCache[clipId]?.let { return it }
         }
-        val decoded = synchronized(loadLock) {
+        return synchronized(loadLock) {
+            if (released) return null
+            if (expectedPackKey != null && currentPackKeyLocked() != expectedPackKey) return null
+            synchronized(pcmCache) {
+                pcmCache[clipId]?.let { return it }
+            }
             val idx = index ?: return null
             val mapped = mappedFile ?: return null
             val handle = opusHandle
@@ -389,16 +463,17 @@ class VoicePackPlayer(
             dup.get(raw)
             val pcm = OpusNativeDecoder.nativeDecodeClip(handle, raw, 0, raw.size, entry.pcmSamples24k)
                 ?: return null
-            if (decodeRateHz != outputRateHz) {
+            val resampled = if (decodeRateHz != outputRateHz) {
                 OpusNativeDecoder.resampleLinear(pcm, decodeRateHz, outputRateHz)
             } else {
                 pcm
             }
+            // Insert inside loadLock so concurrent invalidate() can never leave stale-pack PCM cached.
+            synchronized(pcmCache) {
+                pcmCache[clipId] = resampled
+            }
+            resampled
         }
-        synchronized(pcmCache) {
-            pcmCache[clipId] = decoded
-        }
-        return decoded
     }
 
     private fun playPcmBuffer(
@@ -624,6 +699,9 @@ class VoicePackPlayer(
     }
 
     fun release() {
+        synchronized(loadLock) {
+            released = true
+        }
         stopCurrentPlayback()
         runCatching { audioManager?.unregisterAudioDeviceCallback(deviceCallback) }
         synchronized(playbackLock) { releaseTrackLocked() }
@@ -640,7 +718,30 @@ class VoicePackPlayer(
         private const val ZERO_WRITE_BACKOFF_MS = 10L
         private const val SOFT_KNEE_THRESHOLD = 0.78f
         private const val SOFT_KNEE_HEADROOM = 0.17f
-        private const val MAX_CACHE_SHORTS = 4_000_000L // ~8 MB PCM-16
+        private const val MAX_CACHE_SHORTS = 4_000_000L // ~7.63 MiB PCM-16 @ 48 kHz
+        internal const val WARMUP_FINAL_RUPEE_MAX = 50
+
+        /**
+         * Bounded hot clip set sized to fit strictly inside [MAX_CACHE_SHORTS] (~7.29 MiB @ 48 kHz
+         * for `voice_mr_sarvam_v1`) so repeated warm-ups never self-evict earlier clips.
+         */
+        internal fun buildHotWarmupClipIds(): List<String> = buildList {
+            for (n in 1..WARMUP_FINAL_RUPEE_MAX) add("F${n}c")
+            for (n in 1..10) {
+                add("T${n}c")
+                add("T${n}p")
+            }
+            add("APP_PHONEPE_CREDIT")
+            add("APP_PHONEPE_DEBIT")
+            add("APP_GOOGLE_PAY_CREDIT")
+            add("APP_GOOGLE_PAY_DEBIT")
+            add("APP_PAYTM_CREDIT")
+            add("APP_PAYTM_DEBIT")
+            add("APP_BHIM_CREDIT")
+            add("APP_BHIM_DEBIT")
+            add("SENT_AMT_CREDIT_TAIL")
+            add("SENT_AMT_DEBIT_TAIL")
+        }
 
         /** Pure stall guard: abort AudioTrack playback after repeated 0-byte HAL writes. */
         internal fun shouldAbortAfterZeroWrites(consecutiveZeroWrites: Int): Boolean =
