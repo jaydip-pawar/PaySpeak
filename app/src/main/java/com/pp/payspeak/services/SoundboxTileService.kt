@@ -36,14 +36,16 @@ class SoundboxTileService : TileService() {
     }
 
     private fun syncTileState() {
-        val tile = qsTile ?: return
-        val enabled = PreferenceManager(applicationContext).isMasterAnnouncementsEnabled()
-        val locCtx = ContextCompat.getContextForLanguage(applicationContext)
-        tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = locCtx.getString(R.string.tile_voice_label)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = locCtx.getString(if (enabled) R.string.tile_voice_on else R.string.tile_voice_off)
+        runCatching {
+            val tile = qsTile ?: return
+            val enabled = PreferenceManager(applicationContext).isMasterAnnouncementsEnabled()
+            val locCtx = ContextCompat.getContextForLanguage(applicationContext)
+            tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            tile.label = locCtx.getString(R.string.tile_voice_label)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                tile.subtitle = locCtx.getString(if (enabled) R.string.tile_voice_on else R.string.tile_voice_off)
+            }
+            tile.updateTile()
         }
-        tile.updateTile()
     }
 }

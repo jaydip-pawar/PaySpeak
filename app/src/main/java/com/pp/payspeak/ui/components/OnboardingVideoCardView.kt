@@ -471,9 +471,21 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
             .build()
 
-        val player = ExoPlayer.Builder(context)
-            .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
-            .build()
+        val player = try {
+            ExoPlayer.Builder(context)
+                .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
+                .build()
+        } catch (t: Throwable) {
+            if (t is VirtualMachineError && t !is OutOfMemoryError) throw t
+            hasVideoError = true
+            hasRenderedVideoFrame = false
+            bufferingSpinner.visibility = View.GONE
+            playerView.alpha = 0f
+            fallbackStage.visibility = View.VISIBLE
+            tvCaption.visibility = View.VISIBLE
+            startFallbackMode(autoSpeak = false)
+            return
+        }
 
         exoPlayer = player
         playerView.player = player
@@ -523,12 +535,26 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             }
         })
 
-        player.setMediaItem(mediaItem)
-        if (startAtMs > 0L) {
-            player.seekTo(startAtMs)
+        try {
+            player.setMediaItem(mediaItem)
+            if (startAtMs > 0L) {
+                player.seekTo(startAtMs)
+            }
+            player.playWhenReady = autoPlay && !userPaused
+            player.prepare()
+        } catch (t: Throwable) {
+            if (t is VirtualMachineError && t !is OutOfMemoryError) throw t
+            playerView.player = null
+            runCatching { player.release() }
+            exoPlayer = null
+            hasVideoError = true
+            hasRenderedVideoFrame = false
+            bufferingSpinner.visibility = View.GONE
+            playerView.alpha = 0f
+            fallbackStage.visibility = View.VISIBLE
+            tvCaption.visibility = View.VISIBLE
+            startFallbackMode(autoSpeak = false)
         }
-        player.playWhenReady = autoPlay && !userPaused
-        player.prepare()
     }
 
     private fun syncPlayButtonAndTicker(player: ExoPlayer) {

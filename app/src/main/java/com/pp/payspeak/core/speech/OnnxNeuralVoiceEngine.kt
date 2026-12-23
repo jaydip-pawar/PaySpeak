@@ -569,8 +569,9 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                                 extraMissingSpecs = missingClipsToBake
                             )
                         }
-                    } catch (e: Exception) {
-                        DebugLogger.logError(TAG, "Chunk synthesis worker failed for lang=$languageCode", e)
+                    } catch (t: Throwable) {
+                        if (t is VirtualMachineError && t !is OutOfMemoryError) throw t
+                        DebugLogger.logError(TAG, "Chunk synthesis worker failed for lang=$languageCode", t)
                     } finally {
                         activeLiveSynthCount.decrementAndGet()
                         queue.offer(StreamChunk.End)
@@ -617,8 +618,9 @@ class OnnxNeuralVoiceEngine(private val context: Context) {
                 DebugLogger.logSpeechEvent(utteranceId, "SYNTH_EMPTY", "lang=$languageCode pack=${voice.artifactId}")
             }
             speechPlayed
-        } catch (e: Exception) {
-            DebugLogger.logError(TAG, "Neural voice synthesis failed for lang=$languageCode", e)
+        } catch (t: Throwable) {
+            if (t is VirtualMachineError && t !is OutOfMemoryError) throw t
+            DebugLogger.logError(TAG, "Neural voice synthesis failed for lang=$languageCode", t)
             false
         }
     }

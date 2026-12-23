@@ -208,9 +208,14 @@ class ShopTeamActivity : AppCompatActivity() {
 
         btnCopyInviteCode.setOnClickListener {
             val inv = currentInvite ?: return@setOnClickListener
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("PaySpeak Shop Code", inv.code))
-            Toast.makeText(this, R.string.shop_code_copied_toast, Toast.LENGTH_SHORT).show()
+            val copied = runCatching {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return@runCatching false
+                cm.setPrimaryClip(ClipData.newPlainText("PaySpeak Shop Code", inv.code))
+                true
+            }.getOrDefault(false)
+            if (copied) {
+                Toast.makeText(this, R.string.shop_code_copied_toast, Toast.LENGTH_SHORT).show()
+            }
         }
 
         btnOpenJoinDialog.setOnClickListener { showJoinShopSheet("") }

@@ -543,6 +543,13 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 // Re-enforce mandatory update if user switched away before download started
                 queryPlayAndStart(activity, launcher, userInitiated = false, callbacks = callbacks)
             }
+        }.addOnFailureListener { err ->
+            val errorCode = (err as? InstallException)?.errorCode
+            DebugLogger.logParserDecision(
+                TAG,
+                accepted = false,
+                reason = "play_update_resume_err_${errorCode ?: -1}"
+            )
         }
     }
 
@@ -573,23 +580,27 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             type = "BLOCK_DIALOG",
             result = "NONE"
         )
-        blockingDialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.force_update_title)
-            .setMessage(R.string.force_update_body)
-            .setCancelable(false)
-            .setPositiveButton(R.string.force_update_cta) { d, _ ->
-                d.dismiss()
-                blockingDialog = null
-                if (!fallbackToStore && launcher != null) {
-                    queryPlayAndStart(activity, launcher, userInitiated = true, callbacks = callbacks)
-                } else {
-                    openPlayStoreListing(activity)
+        blockingDialog = runCatching {
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.force_update_title)
+                .setMessage(R.string.force_update_body)
+                .setCancelable(false)
+                .setPositiveButton(R.string.force_update_cta) { d, _ ->
+                    d.dismiss()
+                    blockingDialog = null
+                    if (!fallbackToStore && launcher != null) {
+                        queryPlayAndStart(activity, launcher, userInitiated = true, callbacks = callbacks)
+                    } else {
+                        openPlayStoreListing(activity)
+                    }
                 }
-            }
-            .setNegativeButton(R.string.force_update_exit) { _, _ ->
-                activity.finishAffinity()
-            }
-            .show()
+                .setNegativeButton(R.string.force_update_exit) { _, _ ->
+                    activity.finishAffinity()
+                }
+                .show()
+        }.onFailure { err ->
+            DebugLogger.logError(TAG, "Failed to display mandatory update dialog", err)
+        }.getOrNull()
     }
 
     private fun openPlayStoreListing(activity: AppCompatActivity) {
@@ -623,8 +634,12 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
 
     private fun ensureFlexibleListenerRegistered() {
         if (!listenerRegistered) {
-            appUpdateManager.registerListener(installStateListener)
-            listenerRegistered = true
+            runCatching {
+                appUpdateManager.registerListener(installStateListener)
+                listenerRegistered = true
+            }.onFailure { err ->
+                DebugLogger.logError(TAG, "Failed to register Play update listener", err)
+            }
         }
     }
 

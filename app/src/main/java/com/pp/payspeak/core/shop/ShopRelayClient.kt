@@ -308,6 +308,17 @@ class Rfc6455WebSocket private constructor(
             val httpStatus: Int = -1
         )
 
+        private val IPV4_LITERAL_RE = Regex("""^\d{1,3}(?:\.\d{1,3}){3}$""")
+
+        /** RFC 6066: IPv4/IPv6 literals must never be passed to SNIHostName. */
+        internal fun isIpLiteral(host: String): Boolean {
+            val trimmed = host.trim().removePrefix("[").removeSuffix("]")
+            if (trimmed.isEmpty()) return false
+            if (':' in trimmed) return true // IPv6 literal
+            return IPV4_LITERAL_RE.matches(trimmed) &&
+                trimmed.split('.').all { (it.toIntOrNull() ?: 999) in 0..255 }
+        }
+
         fun connect(
             httpsOrHttpUrl: String,
             bearerToken: String = "",
@@ -334,7 +345,9 @@ class Rfc6455WebSocket private constructor(
                     ssl.soTimeout = connectTimeoutMs
                     ssl.connect(InetSocketAddress(host, port), connectTimeoutMs)
                     val params = ssl.sslParameters
-                    params.serverNames = listOf(SNIHostName(host))
+                    if (!isIpLiteral(host)) {
+                        params.serverNames = listOf(SNIHostName(host))
+                    }
                     ssl.sslParameters = params
                     ssl.startHandshake()
                     if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(host, ssl.session)) {

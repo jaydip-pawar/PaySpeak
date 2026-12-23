@@ -31,15 +31,17 @@ class PaySpeakWidgetProvider : AppWidgetProvider() {
         private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         fun requestUpdate(context: Context) {
-            val appCtx = context.applicationContext
-            val mgr = AppWidgetManager.getInstance(appCtx) ?: return
-            val ids = mgr.getAppWidgetIds(ComponentName(appCtx, PaySpeakWidgetProvider::class.java))
-            if (ids.isEmpty()) return
-            val intent = Intent(appCtx, PaySpeakWidgetProvider::class.java).apply {
-                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            runCatching {
+                val appCtx = context.applicationContext
+                val mgr = AppWidgetManager.getInstance(appCtx) ?: return
+                val ids = mgr.getAppWidgetIds(ComponentName(appCtx, PaySpeakWidgetProvider::class.java))
+                if (ids.isEmpty()) return
+                val intent = Intent(appCtx, PaySpeakWidgetProvider::class.java).apply {
+                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                }
+                appCtx.sendBroadcast(intent)
             }
-            appCtx.sendBroadcast(intent)
         }
 
         internal suspend fun updateAllWidgets(

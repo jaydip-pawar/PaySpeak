@@ -491,6 +491,17 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 } else {
                     MAX_APK_SIZE_BYTES
                 }
+                val remainingBytes = (expectedTotal - if (validPartial) existingBytes else 0L).coerceAtLeast(0L)
+                if (expectedTotal > 0L &&
+                    !com.pp.payspeak.core.models.ModelSyncPolicy.hasEnoughDiskSpace(
+                        usableBytes = dir.usableSpace,
+                        remainingDownloadBytes = remainingBytes,
+                        reserveBytes = 16L * 1024L * 1024L
+                    )
+                ) {
+                    DebugLogger.logError(TAG, "Insufficient storage for direct APK update", null)
+                    return@withContext null
+                }
 
                 var downloaded = if (validPartial) existingBytes else 0L
                 var lastPct = -1

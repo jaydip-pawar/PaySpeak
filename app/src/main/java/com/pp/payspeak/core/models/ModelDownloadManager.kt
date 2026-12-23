@@ -78,6 +78,17 @@ object ModelSyncPolicy {
         return (nowMs - lastSuccessMs) >= minIntervalMs
     }
 
+    /** Pure disk-space safety check for Android Go / 16-32 GB devices before downloading or extracting. */
+    fun hasEnoughDiskSpace(
+        usableBytes: Long,
+        remainingDownloadBytes: Long,
+        reserveBytes: Long = 16L * 1024L * 1024L
+    ): Boolean {
+        if (usableBytes <= 0L) return true // filesystem didn't report free space
+        val required = remainingDownloadBytes.coerceAtLeast(0L) + reserveBytes.coerceAtLeast(0L)
+        return usableBytes >= required
+    }
+
     /**
      * Identifies retired/legacy voice-pack directory names (e.g. `voice_mr_in_v1`, `voice_mr_male_v1`)
      * that are no longer referenced by the installed app's [ModelCatalog]. Strictly matches `voice_*`
@@ -616,6 +627,20 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
                 val contentLen = conn.contentLengthLong
                 val totalBytes = if (isPartialResume && contentLen > 0L) existingBytes + contentLen else contentLen
+                if (totalBytes > 0L) {
+                    val remainingDownload = (totalBytes - if (isPartialResume) existingBytes else 0L).coerceAtLeast(0L)
+                    // Require download remainder + uncompressed copy headroom (1x total + 16 MB safety margin)
+                    if (!ModelSyncPolicy.hasEnoughDiskSpace(
+                            usableBytes = modelsRootDir.usableSpace,
+                            remainingDownloadBytes = remainingDownload,
+                            reserveBytes = totalBytes + 16L * 1024L * 1024L
+                        )
+                    ) {
+                        DebugLogger.logError(TAG, "Insufficient storage for $artifactId download", null)
+                        updateState(artifactId, ModelInstallState.Failed)
+                        return false
+                    }
+                }
                 var downloadedBytes = if (isPartialResume) existingBytes else 0L
                 val buffer = ByteArray(16 * 1024)
 

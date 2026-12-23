@@ -21,6 +21,12 @@ class OemBatteryIntentPolicyTest {
             assertEquals("com.miui.powerkeeper.ui.HiddenAppsConfigActivity", specs.first().className)
             assertEquals("com.pp.payspeak", specs.first().stringExtras["package_name"])
             assertEquals("PaySpeak", specs.first().stringExtras["package_label"])
+            val hyperOs3Spec = specs.firstOrNull {
+                it.className == "com.miui.powercenter.legacypowerrank.PowerDetailActivity"
+            }
+            assertTrue("HyperOS 3.0 PowerDetailActivity fallback must be present for $mfr", hyperOs3Spec != null)
+            assertEquals("com.pp.payspeak", hyperOs3Spec?.stringExtras?.get("package_name"))
+            assertEquals("PaySpeak", hyperOs3Spec?.stringExtras?.get("package_label"))
             assertFalse(
                 "playStore flavor must NEVER emit ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
                 specs.any { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS }

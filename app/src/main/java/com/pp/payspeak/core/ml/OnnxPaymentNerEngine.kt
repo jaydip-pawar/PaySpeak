@@ -118,8 +118,9 @@ class OnnxPaymentNerEngine private constructor(private val appContext: Context) 
                 } finally {
                     inputs.values.forEach { runCatching { it.close() } }
                 }
-            } catch (e: Exception) {
-                DebugLogger.logError(TAG, "ONNX NER inference failed — falling back to rules", e)
+            } catch (t: Throwable) {
+                if (t is VirtualMachineError && t !is OutOfMemoryError) throw t
+                DebugLogger.logError(TAG, "ONNX NER inference failed — falling back to rules", t)
                 NerPredictionResult.Uncertain
             }
         }

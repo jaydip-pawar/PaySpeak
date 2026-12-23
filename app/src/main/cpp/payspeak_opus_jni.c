@@ -86,12 +86,14 @@ Java_com_pp_payspeak_core_speech_voicepack_OpusNativeDecoder_nativeDecodeClip(
     const int max_frame_samples = (h->sample_rate * 120) / 1000; // Opus max 120 ms
     const int scale_num = h->sample_rate;
     const int pre_skip_out = (int)(((int64_t)pre_skip_24k * scale_num) / 24000);
-    const int target_out = expected_samples_24k > 0
-        ? (int)(((int64_t)expected_samples_24k * scale_num) / 24000)
+    const int64_t max_clip_samples = (int64_t)h->sample_rate * 45;
+    const int64_t target_out_64 = expected_samples_24k > 0
+        ? (((int64_t)expected_samples_24k * scale_num) / 24000)
         : 0;
+    const int target_out = (int)(target_out_64 > max_clip_samples ? max_clip_samples : target_out_64);
 
     int cap = (target_out > 0 ? target_out : h->sample_rate * 2) + pre_skip_out + max_frame_samples;
-    if (cap > h->sample_rate * 45) cap = h->sample_rate * 45; // hard safety cap: 45 s per clip
+    if (cap > (int)max_clip_samples) cap = (int)max_clip_samples; // hard safety cap: 45 s per clip
     int16_t *out_buf = (int16_t *)malloc((size_t)cap * sizeof(int16_t));
     int16_t *frame_buf = (int16_t *)malloc((size_t)max_frame_samples * sizeof(int16_t));
     if (out_buf == NULL || frame_buf == NULL) {

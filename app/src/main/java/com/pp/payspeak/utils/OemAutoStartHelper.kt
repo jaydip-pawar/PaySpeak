@@ -117,6 +117,16 @@ object OemAutoStartHelper {
                 OemIntentSpec(
                     packageName = "com.miui.powerkeeper",
                     className = "com.miui.powerkeeper.ui.HiddenAppsContainerManagementActivity"
+                ),
+                // HyperOS 3.0 (Android 16) removed PowerKeeper's HiddenApps* activities and hosts
+                // the exact per-app "Battery saver -> No restrictions" screen in Security Center.
+                OemIntentSpec(
+                    packageName = "com.miui.securitycenter",
+                    className = "com.miui.powercenter.legacypowerrank.PowerDetailActivity",
+                    stringExtras = mapOf(
+                        "package_name" to packageName,
+                        "package_label" to appLabel
+                    )
                 )
             ) + directRequest
             "oppo", "realme", "oneplus" -> listOf(
@@ -208,7 +218,7 @@ object OemAutoStartHelper {
             // Only pre-check package-visibility/exported on explicit OEM components.
             // Never skip standard AOSP Settings intents behind queryIntentActivities() on API 30-37!
             val isExplicitComponent = intent.component != null
-            if (isExplicitComponent && !intent.resolves(pm)) continue
+            if (isExplicitComponent && !intent.resolves(context)) continue
             val result = runCatching { context.startActivity(intent) }
             if (result.isSuccess) {
                 val isFallback = index >= specs.size - 1
@@ -260,7 +270,7 @@ object OemAutoStartHelper {
      */
     fun getAutoStartIntent(context: Context): Intent {
         val fallback = appInfoIntent(context)
-        return (candidates(context) + fallback).firstOrNull { it.resolves(context.packageManager) }
+        return (candidates(context) + fallback).firstOrNull { it.resolves(context) }
             ?: fallback
     }
 
@@ -276,7 +286,7 @@ object OemAutoStartHelper {
         val oemCandidates = candidates(context)
         val all = oemCandidates + appInfoIntent(context)
         for ((index, intent) in all.withIndex()) {
-            if (intent.component != null && !intent.resolves(pm)) continue
+            if (intent.component != null && !intent.resolves(context)) continue
             val attempt = runCatching { context.startActivity(intent) }
             val resolvedLabel = intent.component?.let { "${it.packageName}/${it.className}" }
                 ?: intent.action ?: "UNKNOWN"
@@ -424,14 +434,35 @@ object OemAutoStartHelper {
     }
 
     private fun hasNativeAutoStartScreen(context: Context): Boolean =
-        candidates(context).any { it.resolves(context.packageManager) }
+        candidates(context).any { it.resolves(context) }
 
-    private fun Intent.resolves(pm: PackageManager): Boolean =
-        component?.let { comp ->
-            runCatching { pm.getActivityInfo(comp, 0).exported }.getOrDefault(false)
+    /** Pure JVM-testable guard: only exported activities with no missing permission are launchable. */
+    internal fun isActivityLaunchable(
+        exported: Boolean,
+        requiredPermission: String?,
+        hasPermission: Boolean
+    ): Boolean = exported && (requiredPermission.isNullOrEmpty() || hasPermission)
+
+    private fun Intent.resolves(context: Context): Boolean {
+        val pm = context.packageManager
+        return component?.let { comp ->
+            runCatching {
+                val info = pm.getActivityInfo(comp, 0)
+                val reqPerm = info.permission
+                val granted = reqPerm.isNullOrEmpty() ||
+                    context.checkSelfPermission(reqPerm) == PackageManager.PERMISSION_GRANTED
+                isActivityLaunchable(info.exported, reqPerm, granted)
+            }.getOrDefault(false)
         } ?: (action != null && runCatching {
-            pm.queryIntentActivities(this, 0).any { it.activityInfo?.exported != false }
+            pm.queryIntentActivities(this, 0).any { ri ->
+                val info = ri.activityInfo ?: return@any false
+                val reqPerm = info.permission
+                val granted = reqPerm.isNullOrEmpty() ||
+                    context.checkSelfPermission(reqPerm) == PackageManager.PERMISSION_GRANTED
+                isActivityLaunchable(info.exported, reqPerm, granted)
+            }
         }.getOrDefault(false))
+    }
 
     private fun appInfoIntent(context: Context) =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {

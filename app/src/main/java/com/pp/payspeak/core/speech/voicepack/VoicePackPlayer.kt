@@ -378,8 +378,13 @@ class VoicePackPlayer(
             val handle = opusHandle
             if (handle == 0L) return null
             val entry = idx.lookup(clipId) ?: return null
-            val raw = ByteArray(entry.dataLength)
             val dup = mapped.duplicate()
+            if (entry.fileOffset < 0 || entry.dataLength < 0 ||
+                entry.fileOffset.toLong() + entry.dataLength.toLong() > dup.capacity().toLong()
+            ) {
+                return null
+            }
+            val raw = ByteArray(entry.dataLength)
             dup.position(entry.fileOffset)
             dup.get(raw)
             val pcm = OpusNativeDecoder.nativeDecodeClip(handle, raw, 0, raw.size, entry.pcmSamples24k)
@@ -501,6 +506,7 @@ class VoicePackPlayer(
             )
 
             var offset = 0
+            var zeroWrites = 0
             val chunk = 2048
             while (offset < pcm.size) {
                 if (stopFlag.get() || activeToken.get() != myToken) {
@@ -515,6 +521,16 @@ class VoicePackPlayer(
                     return false
                 }
                 if (wrote < 0) return false
+                if (wrote == 0) {
+                    zeroWrites++
+                    if (shouldAbortAfterZeroWrites(zeroWrites)) {
+                        DebugLogger.logSpeechEvent(utteranceId, "VOICE_PACK_WRITE_STALL", "zeroWrites=$zeroWrites")
+                        return false
+                    }
+                    Thread.sleep(ZERO_WRITE_BACKOFF_MS)
+                    continue
+                }
+                zeroWrites = 0
                 offset += wrote
             }
 
@@ -528,7 +544,8 @@ class VoicePackPlayer(
                 Thread.sleep(15)
             }
             true
-        } catch (err: Exception) {
+        } catch (err: Throwable) {
+            if (err is VirtualMachineError && err !is OutOfMemoryError) throw err
             DebugLogger.logError("VoicePackPlayer", "Playback failed (${err.javaClass.simpleName})", err)
             synchronized(playbackLock) {
                 if (builtTrack != null && activeTrack === builtTrack) releaseTrackLocked()
@@ -551,21 +568,23 @@ class VoicePackPlayer(
         audioFormat: AudioFormat,
         bufferSizeBytes: Int
     ): AudioTrack? {
-        // Try low-latency first, then fall back to PERFORMANCE_MODE_NONE for budget
-        // MediaTek/Unisoc Android 8-11 phones and Bluetooth A2DP routes where fast tracks fail.
-        val fastTrack = runCatching {
-            AudioTrack.Builder()
-                .setAudioAttributes(audioAttributes)
-                .setAudioFormat(audioFormat)
-                .setBufferSizeInBytes(bufferSizeBytes)
-                .setTransferMode(AudioTrack.MODE_STREAM)
-                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-                .build()
-        }.getOrNull()
-        if (fastTrack != null && fastTrack.state == AudioTrack.STATE_INITIALIZED) {
-            return fastTrack
+        // Avoid PERFORMANCE_MODE_LOW_LATENCY on Bluetooth SCO routes (known MediaTek/Unisoc HAL stall
+        // causing AudioTrack.write() to return 0), and fall back to NONE if fast track creation fails.
+        if (!isBluetoothScoActive()) {
+            val fastTrack = runCatching {
+                AudioTrack.Builder()
+                    .setAudioAttributes(audioAttributes)
+                    .setAudioFormat(audioFormat)
+                    .setBufferSizeInBytes(bufferSizeBytes)
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                    .build()
+            }.getOrNull()
+            if (fastTrack != null && fastTrack.state == AudioTrack.STATE_INITIALIZED) {
+                return fastTrack
+            }
+            runCatching { fastTrack?.release() }
         }
-        runCatching { fastTrack?.release() }
         return runCatching {
             AudioTrack.Builder()
                 .setAudioAttributes(audioAttributes)
@@ -575,6 +594,13 @@ class VoicePackPlayer(
                 .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_NONE)
                 .build()
         }.getOrNull()
+    }
+
+    private fun isBluetoothScoActive(): Boolean {
+        val am = audioManager ?: return false
+        val outputs = runCatching { am.getDevices(AudioManager.GET_DEVICES_OUTPUTS) }.getOrNull()
+            ?: return false
+        return outputs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
     }
 
     private fun queryNativeOutputSampleRate(): Int {
@@ -610,9 +636,15 @@ class VoicePackPlayer(
         private const val POST_CHIME_GAP_MS = 55
         private const val CLAUSE_GAP_LOG_MS = 110
         const val MAX_SOFTWARE_BOOST_MB = 600
+        internal const val MAX_CONSECUTIVE_ZERO_WRITES = 40
+        private const val ZERO_WRITE_BACKOFF_MS = 10L
         private const val SOFT_KNEE_THRESHOLD = 0.78f
         private const val SOFT_KNEE_HEADROOM = 0.17f
         private const val MAX_CACHE_SHORTS = 4_000_000L // ~8 MB PCM-16
+
+        /** Pure stall guard: abort AudioTrack playback after repeated 0-byte HAL writes. */
+        internal fun shouldAbortAfterZeroWrites(consecutiveZeroWrites: Int): Boolean =
+            consecutiveZeroWrites >= MAX_CONSECUTIVE_ZERO_WRITES
 
         /**
          * Joins tightly trimmed clips with micro cosine fade-out/in edges and explicit natural

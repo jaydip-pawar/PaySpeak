@@ -46,6 +46,10 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     companion object {
         @Volatile private var INSTANCE: PaymentAnnouncerController? = null
 
+        /** Ignore transient crash-recovery volume restore keys so every payment avoids 5-6 redundant engine syncs. */
+        internal fun shouldSyncForPreferenceKey(key: String?): Boolean =
+            key == null || !key.startsWith("vol_restore_")
+
         fun getInstance(context: Context): PaymentAnnouncerController {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: PaymentAnnouncerController(context.applicationContext).also {
@@ -86,6 +90,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     @Volatile private var fallbackToEnglishPending: Boolean = false
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (!shouldSyncForPreferenceKey(key)) return@OnSharedPreferenceChangeListener
         prefsDirty.set(true)
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines(force = true)

@@ -1,5 +1,6 @@
 package com.pp.payspeak.services
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -76,12 +77,19 @@ class WorkerOnDutyService : Service() {
         // Always satisfy Android 12–16 startForegroundService() contract before any early stopSelf(),
         // and preserve current live connection status so re-entrant starts never overwrite "Connected" with "Reconnecting".
         createChannelIfNeeded()
-        startForegroundSafe(
+        val fgStarted = startForegroundSafe(
             buildNotification(
                 shopName = displayShop,
                 isConnected = _connectionState.value == WorkerConnectionState.CONNECTED
             )
         )
+        if (!fgStarted) {
+            // OS blocked FGS start (e.g., START_STICKY background restart on Android 12–16 / OEM ROM).
+            // Preserve onDutyEnabled so returning to the app resumes cleanly without crashing.
+            _connectionState.value = WorkerConnectionState.OFF_DUTY
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         if (intent?.action == ACTION_STOP_SHIFT) {
             shopPrefs.setWorkerOnDutyEnabled(false)
@@ -106,7 +114,11 @@ class WorkerOnDutyService : Service() {
         if (connectionJob?.isActive != true) {
             connectionJob = serviceScope.launch { runWorkerRelayLoop() }
         }
-        return START_STICKY
+        return if (shouldRestartSticky(foregroundStarted = true, isStopAction = false, onDutyEnabled = true)) {
+            START_STICKY
+        } else {
+            START_NOT_STICKY
+        }
     }
 
     private suspend fun runWorkerRelayLoop() {
@@ -244,11 +256,15 @@ class WorkerOnDutyService : Service() {
         closeActiveSocketAsync()
         connectionJob?.cancel()
         consumerJob?.cancel()
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopForegroundSafe()
         stopSelf()
     }
 
-    private fun startForegroundSafe(notification: Notification) {
+    private fun stopForegroundSafe() {
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+    }
+
+    private fun startForegroundSafe(notification: Notification): Boolean = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIF_ID,
@@ -258,11 +274,21 @@ class WorkerOnDutyService : Service() {
         } else {
             startForeground(NOTIF_ID, notification)
         }
+        true
+    } catch (e: Exception) {
+        val blockedByOs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            e is ForegroundServiceStartNotAllowedException
+        if (blockedByOs || e is SecurityException || e is IllegalStateException) {
+            DebugLogger.logError(TAG, "Foreground promotion blocked (${e.javaClass.simpleName})", e)
+            false
+        } else {
+            throw e
+        }
     }
 
     private fun updateNotification(shopName: String, isConnected: Boolean) {
         runCatching {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             nm.notify(NOTIF_ID, buildNotification(shopName, isConnected))
         }
     }
@@ -298,17 +324,19 @@ class WorkerOnDutyService : Service() {
     }
 
     private fun createChannelIfNeeded() {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                getString(R.string.worker_notif_channel_name),
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = getString(R.string.worker_notif_channel_desc)
-                setShowBadge(false)
+        runCatching {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    getString(R.string.worker_notif_channel_name),
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    description = getString(R.string.worker_notif_channel_desc)
+                    setShowBadge(false)
+                }
+                nm.createNotificationChannel(channel)
             }
-            nm.createNotificationChannel(channel)
         }
     }
 
@@ -328,6 +356,13 @@ class WorkerOnDutyService : Service() {
 
         private val _connectionState = MutableStateFlow(WorkerConnectionState.OFF_DUTY)
         val connectionState: StateFlow<WorkerConnectionState> = _connectionState.asStateFlow()
+
+        /** Pure policy helper: never request sticky background restart after a stop or denied FGS start. */
+        internal fun shouldRestartSticky(
+            foregroundStarted: Boolean,
+            isStopAction: Boolean,
+            onDutyEnabled: Boolean
+        ): Boolean = foregroundStarted && !isStopAction && onDutyEnabled
 
         fun startShift(context: Context) {
             val appCtx = context.applicationContext
