@@ -18,3 +18,9 @@ class_name = "ShopChannelDO"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ShopChannelDO"]
+
+[triggers]
+crons = ["30 3 * * *"]
+
+[observability]
+enabled = true

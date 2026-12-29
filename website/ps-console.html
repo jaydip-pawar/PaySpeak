@@ -136,7 +136,20 @@
     .tag.pro { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
     .tag.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
     .tag.warn { background: rgba(234, 179, 8, 0.16); color: #a16207; border-color: transparent; }
+    .tag.ip { background: rgba(148, 163, 184, 0.18); color: #475569; border-color: transparent; }
+    [data-theme="dark"] .tag.ip { color: #cbd5e1; }
     [data-theme="dark"] .tag.warn { color: #fde047; }
+    .main-nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; background: var(--bg-soft);
+      border: 1px solid var(--border); border-radius: 16px; padding: 5px; margin-bottom: 18px;
+    }
+    .main-nav-tabs .tab-btn { padding: 9px 16px; font-size: 13.5px; }
+    .info-note {
+      border: 1px solid var(--border); background: var(--bg-soft); border-radius: 14px;
+      padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 16px;
+    }
+    .filter-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .count-pill { font-size: 11px; opacity: 0.85; margin-left: 4px; }
     .rep-card {
       border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
       background: var(--bg-soft);
@@ -234,64 +247,96 @@
 
     <div id="dashError" class="err-banner" style="margin-bottom:16px;"></div>
 
-    <!-- 8 Executive KPI Cards -->
-    <section class="kpi-grid" id="kpiGrid"></section>
+    <!-- Primary 5-Section Navigation -->
+    <nav class="main-nav-tabs" id="detailTabs" aria-label="Console Sections">
+      <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
+      <button class="tab-btn" data-tab="actions" type="button">Health &amp; Funnels</button>
+      <button class="tab-btn" data-tab="users" type="button">Users &amp; Areas</button>
+      <button class="tab-btn" data-tab="reports" type="button">Feedback <span id="navRepBadge" class="count-pill"></span></button>
+      <button class="tab-btn" data-tab="ota" type="button">OTA &amp; Data Privacy</button>
+    </nav>
 
-    <!-- Interactive Daily Trend Chart -->
-    <section class="panel">
+    <!-- SECTION 1: OVERVIEW -->
+    <div id="tab-overview">
+      <div class="filter-strip">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">Audience View:</span>
+        <div class="range-pills" id="audienceFilterPills">
+          <button class="range-pill active" data-aud="all" type="button">All Devices</button>
+          <button class="range-pill" data-aud="real" type="button">Real Active (2+ days)</button>
+          <button class="range-pill" data-aud="no_us_bots" type="button">Hide US Test Bots</button>
+        </div>
+        <span id="audienceSummaryNote" class="ops-meta"></span>
+      </div>
+
+      <!-- 8 Executive KPI Cards -->
+      <section class="kpi-grid" id="kpiGrid"></section>
+
+      <!-- Interactive Daily Trend Chart -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="chartTitle">Daily Ad Impressions &amp; Rewards Trend</h2>
+            <div id="chartHint" class="ops-meta">Hover bars to inspect daily IST metrics</div>
+          </div>
+          <div class="tab-bar" id="chartMetricTabs">
+            <button class="tab-btn active" data-metric="impressions" type="button">Ad Impressions</button>
+            <button class="tab-btn" data-metric="dau" type="button">Active Users (DAU)</button>
+            <button class="tab-btn" data-metric="avg_per_user" type="button">Avg Imp / User</button>
+            <button class="tab-btn" data-metric="volume" type="button">Merchant ₹ Volume</button>
+          </div>
+        </div>
+        <div class="chart-box" id="chartBox">
+          <svg id="trendSvg" class="chart-svg" viewBox="0 0 1000 250" preserveAspectRatio="none"></svg>
+          <div id="chartTooltip" class="chart-tooltip"></div>
+        </div>
+      </section>
+
+      <!-- 4 Distribution Breakdowns -->
+      <section class="breakdowns-grid">
+        <div class="bd-card">
+          <h3>Ad Mediation Split</h3>
+          <div id="bdAdNetwork"></div>
+        </div>
+        <div class="bd-card">
+          <h3>Voice Languages</h3>
+          <div id="bdLanguage"></div>
+        </div>
+        <div class="bd-card">
+          <h3>Plan Tier &amp; Free Pass</h3>
+          <div id="bdPassTier"></div>
+        </div>
+        <div class="bd-card">
+          <h3>Channels &amp; App Versions</h3>
+          <div id="bdChannelVer"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECTION 2: HEALTH & FUNNELS -->
+    <section id="tab-actions" class="panel hidden">
       <div class="panel-head">
         <div>
-          <h2 id="chartTitle">Daily Ad Impressions &amp; Rewards Trend</h2>
-          <div id="chartHint" class="ops-meta">Hover bars to inspect daily IST metrics</div>
-        </div>
-        <div class="tab-bar" id="chartMetricTabs">
-          <button class="tab-btn active" data-metric="impressions" type="button">Ad Impressions</button>
-          <button class="tab-btn" data-metric="dau" type="button">Active Users (DAU)</button>
-          <button class="tab-btn" data-metric="avg_per_user" type="button">Avg Imp / User</button>
-          <button class="tab-btn" data-metric="volume" type="button">Merchant ₹ Volume</button>
+          <h2>App Health, Ad Diagnostics &amp; Funnels</h2>
+          <div class="ops-meta">Ad failure reasons (always-on aggregate, zero user IDs) plus opt-in interaction funnels and voice pack adoption</div>
         </div>
       </div>
-      <div class="chart-box" id="chartBox">
-        <svg id="trendSvg" class="chart-svg" viewBox="0 0 1000 250" preserveAspectRatio="none"></svg>
-        <div id="chartTooltip" class="chart-tooltip"></div>
-      </div>
+      <div id="actionsContent"></div>
     </section>
 
-    <!-- 4 Distribution Breakdowns -->
-    <section class="breakdowns-grid">
-      <div class="bd-card">
-        <h3>Ad Mediation Split</h3>
-        <div id="bdAdNetwork"></div>
+    <!-- SECTION 3: USERS & AREAS -->
+    <section id="tab-users" class="panel hidden">
+      <div class="info-note">
+        <b>Why counts or cities may look unexpected:</b> Earlier builds generated a random UUID wiped on every uninstall / Internal App Sharing reinstall (new builds use a salted SHA-256 app-scoped Device ID so reinstalls stop double-counting). Cities marked <span class="tag ip">Approx IP</span> come from mobile carrier ISP gateways (zero GPS permission) — Indian mobile networks frequently route Mumbai SIMs through Pune or Delhi! Cities marked <span class="tag ok">User Entered</span> come directly from Shop Settings.
       </div>
-      <div class="bd-card">
-        <h3>Voice Languages</h3>
-        <div id="bdLanguage"></div>
-      </div>
-      <div class="bd-card">
-        <h3>Plan Tier &amp; Free Pass</h3>
-        <div id="bdPassTier"></div>
-      </div>
-      <div class="bd-card">
-        <h3>Channels &amp; App Versions</h3>
-        <div id="bdChannelVer"></div>
-      </div>
-    </section>
-
-    <!-- Detailed Operational Tabs -->
-    <section class="panel">
-      <div class="panel-head">
-        <div class="tab-bar" id="detailTabs">
-          <button class="tab-btn active" data-tab="users" type="button">Impressions by User</button>
-          <button class="tab-btn" data-tab="actions" type="button">Action Funnels &amp; Health</button>
-          <button class="tab-btn" data-tab="areas" type="button">Area Sales Insights</button>
-          <button class="tab-btn" data-tab="daily" type="button">Daily Log Table</button>
-          <button class="tab-btn" data-tab="ota" type="button">Pro Leases &amp; OTA</button>
-          <button class="tab-btn" data-tab="reports" type="button">Feedback Moderation</button>
+      <div class="panel-head" style="margin-bottom:12px;">
+        <div class="tab-bar" id="usersSubTabs">
+          <button class="tab-btn active" data-sub="devices" type="button">Devices</button>
+          <button class="tab-btn" data-sub="areas" type="button">Areas</button>
+          <button class="tab-btn" data-sub="daily" type="button">Daily Log (IST)</button>
         </div>
       </div>
 
-      <!-- Tab 1: Per-User Impressions & Activity -->
-      <div id="tab-users">
+      <div id="sub-devices">
         <div class="table-tools">
           <input id="userSearch" class="ops-input" type="search" placeholder="Search user ID, city, pincode, lang…" />
           <select id="userTierFilter" class="ops-select">
@@ -313,9 +358,9 @@
             <thead>
               <tr>
                 <th>Anon User</th>
-                <th>Area</th>
+                <th>Area &amp; Source</th>
                 <th>Tier / Pass</th>
-                <th>Lang / Ver</th>
+                <th>Lang / Pack / Ver</th>
                 <th class="num">Active Days</th>
                 <th class="num">Today Imp</th>
                 <th class="num">Total Imp</th>
@@ -332,13 +377,7 @@
         </div>
       </div>
 
-      <!-- Tab: Action Funnels & Reliability Health -->
-      <div id="tab-actions" class="hidden">
-        <div id="actionsContent"></div>
-      </div>
-
-      <!-- Tab 2: Area-Wise Merchant Insights -->
-      <div id="tab-areas" class="hidden">
+      <div id="sub-areas" class="hidden">
         <div class="table-tools">
           <input id="areaSearch" class="ops-input" type="search" placeholder="Search city, pincode, state…" />
         </div>
@@ -347,6 +386,7 @@
             <thead>
               <tr>
                 <th>City</th>
+                <th>Source</th>
                 <th>Pincode</th>
                 <th>Region / State</th>
                 <th class="num">Active Users</th>
@@ -363,8 +403,7 @@
         </div>
       </div>
 
-      <!-- Tab 3: Day-by-Day Table -->
-      <div id="tab-daily" class="hidden">
+      <div id="sub-daily" class="hidden">
         <div class="table-scroll">
           <table class="ops-table">
             <thead>
@@ -385,86 +424,124 @@
           </table>
         </div>
       </div>
+    </section>
 
-      <!-- Tab 4: Pro Leases & Live OTA -->
-      <div id="tab-ota" class="hidden">
-        <div class="rep-card" style="margin-bottom:20px;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
-            <div>
-              <h3 style="font-size:15px;margin:0;">App Update Mode Control (<code>remote_config.json</code>)</h3>
-              <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
-                Switch remotely between <b>Forced Update (Major / Blocking IMMEDIATE)</b> and <b>Normal Update (Optional FLEXIBLE or Silent)</b> without publishing a new build.
-              </div>
+    <!-- SECTION 4: FEEDBACK MODERATION & TRAINED ARCHIVE -->
+    <section id="tab-reports" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>Feedback Moderation &amp; Trained Archive</h2>
+          <div class="ops-meta">Only reports marked <b>TRAINED</b> or <b>TRAINED_AND_PUBLISHED</b> move to the log-only archive — pending, approved, and rejected rows stay untouched.</div>
+        </div>
+        <button id="btnArchiveTrained" class="btn btn-secondary btn-sm" type="button">📦 Archive Trained Rows</button>
+      </div>
+      <div class="filter-strip" id="reportStatusPills">
+        <button class="range-pill active" data-rstatus="ALL" type="button">All Active</button>
+        <button class="range-pill" data-rstatus="PENDING" type="button">Pending</button>
+        <button class="range-pill" data-rstatus="APPROVED" type="button">Approved</button>
+        <button class="range-pill" data-rstatus="REJECTED" type="button">Rejected</button>
+        <button class="range-pill" data-rstatus="TRAINED_AND_PUBLISHED" type="button">Trained</button>
+        <button class="range-pill" data-rstatus="ARCHIVED" type="button">Log-Only Archive</button>
+      </div>
+      <div id="reportActionMsg" class="ops-meta" style="margin-bottom:10px;"></div>
+      <div id="reportsList"></div>
+    </section>
+
+    <!-- SECTION 5: OTA, PRO LEASES & COLLECTED DATA PRIVACY INVENTORY -->
+    <section id="tab-ota" class="panel hidden">
+      <div class="rep-card" style="margin-bottom:20px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+          <div>
+            <h3 style="font-size:15px;margin:0;">App Update Mode Control (<code>remote_config.json</code>)</h3>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+              Switch remotely between <b>Forced Update (Major / Blocking IMMEDIATE)</b> and <b>Normal Update (Optional FLEXIBLE or Silent)</b> without publishing a new build.
             </div>
-            <span class="tag warn" id="rcStatusBadge">Loading…</span>
           </div>
-
-          <div class="rep-actions" style="margin-top:10px;margin-bottom:10px;">
-            <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Mode Presets:</span>
-            <button id="btnPresetNormalGentle" class="btn btn-sm" type="button" style="background:var(--green-soft);color:var(--green);border:1px solid transparent;">Normal (Gentle Prompt)</button>
-            <button id="btnPresetNormalSilent" class="btn btn-sm" type="button" style="background:var(--card);color:var(--text);border:1px solid var(--border);">Normal (Silent / User's Wish)</button>
-            <button id="btnPresetForceMajor" class="btn btn-sm" type="button" style="background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid transparent;">Force Update (Major)</button>
-          </div>
-
-          <div class="rep-actions" style="margin-top:8px;gap:12px;">
-            <label style="font-size:12.5px;font-weight:700;">Force Below (Min Version Code):
-              <input id="rcMinVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
-            </label>
-            <label style="font-size:12.5px;font-weight:700;">Recommended Version Code:
-              <input id="rcRecVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
-            </label>
-            <label style="font-size:12.5px;font-weight:700;">Normal Update Prompt:
-              <select id="rcOptionalAutoPrompt" class="ops-select" style="width:auto;min-width:210px;margin-left:6px;">
-                <option value="true">Gentle dismissible popup (FLEXIBLE)</option>
-                <option value="false">Silent (Play Store / Settings only)</option>
-              </select>
-            </label>
-            <label style="font-size:12.5px;font-weight:700;">Dismiss Snooze (Hours):
-              <input id="rcOptionalCooldownHours" class="ops-input" type="number" min="0" max="720" step="1" value="24" style="width:86px;min-width:86px;margin-left:6px;" />
-            </label>
-            <button id="btnSaveRemoteConfig" class="btn btn-primary btn-sm" type="button">Save Update Policy</button>
-          </div>
-
-          <div id="rcPolicyPreview" class="rep-pre" style="margin-top:10px;margin-bottom:8px;font-family:inherit;line-height:1.55;">Loading policy preview…</div>
-
-          <div id="rcFeedback" style="font-size:12px;color:var(--muted);margin-top:4px;">
-            ⚠️ Rollout safety: Only raise <b>Min Version Code</b> AFTER the target version is 100% live on Google Play. Settings → App Updates always lets users update manually regardless of snooze or silent mode.
-          </div>
+          <span class="tag warn" id="rcStatusBadge">Loading…</span>
         </div>
-        <h3 style="font-size:15px;margin-bottom:10px;">Active Pro Single-Device Leases (Last 30d)</h3>
-        <div class="table-scroll" style="margin-bottom:20px;">
-          <table class="ops-table">
-            <thead>
-              <tr>
-                <th>Anon User</th>
-                <th>Device Model</th>
-                <th>Plan ID</th>
-                <th>Token Prefix</th>
-                <th>Last Verified</th>
-              </tr>
-            </thead>
-            <tbody id="leasesTbody"></tbody>
-          </table>
+
+        <div class="rep-actions" style="margin-top:10px;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Mode Presets:</span>
+          <button id="btnPresetNormalGentle" class="btn btn-sm" type="button" style="background:var(--green-soft);color:var(--green);border:1px solid transparent;">Normal (Gentle Prompt)</button>
+          <button id="btnPresetNormalSilent" class="btn btn-sm" type="button" style="background:var(--card);color:var(--text);border:1px solid var(--border);">Normal (Silent / User's Wish)</button>
+          <button id="btnPresetForceMajor" class="btn btn-sm" type="button" style="background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid transparent;">Force Update (Major)</button>
         </div>
-        <h3 style="font-size:15px;margin-bottom:10px;">Live R2 OTA Manifest</h3>
-        <div class="table-scroll">
-          <table class="ops-table">
-            <thead>
-              <tr>
-                <th>Artifact ID</th>
-                <th>Version</th>
-                <th class="num">Size</th>
-                <th>URL</th>
-              </tr>
-            </thead>
-            <tbody id="otaTbody"></tbody>
-          </table>
+
+        <div class="rep-actions" style="margin-top:8px;gap:12px;">
+          <label style="font-size:12.5px;font-weight:700;">Force Below (Min Version Code):
+            <input id="rcMinVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
+          </label>
+          <label style="font-size:12.5px;font-weight:700;">Recommended Version Code:
+            <input id="rcRecVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
+          </label>
+          <label style="font-size:12.5px;font-weight:700;">Normal Update Prompt:
+            <select id="rcOptionalAutoPrompt" class="ops-select" style="width:auto;min-width:210px;margin-left:6px;">
+              <option value="true">Gentle dismissible popup (FLEXIBLE)</option>
+              <option value="false">Silent (Play Store / Settings only)</option>
+            </select>
+          </label>
+          <label style="font-size:12.5px;font-weight:700;">Dismiss Snooze (Hours):
+            <input id="rcOptionalCooldownHours" class="ops-input" type="number" min="0" max="720" step="1" value="24" style="width:86px;min-width:86px;margin-left:6px;" />
+          </label>
+          <button id="btnSaveRemoteConfig" class="btn btn-primary btn-sm" type="button">Save Update Policy</button>
+        </div>
+
+        <div id="rcPolicyPreview" class="rep-pre" style="margin-top:10px;margin-bottom:8px;font-family:inherit;line-height:1.55;">Loading policy preview…</div>
+
+        <div id="rcFeedback" style="font-size:12px;color:var(--muted);margin-top:4px;">
+          ⚠️ Rollout safety: Only raise <b>Min Version Code</b> AFTER the target version is 100% live on Google Play. Settings → App Updates always lets users update manually regardless of snooze or silent mode.
         </div>
       </div>
 
-      <!-- Tab 5: Feedback Moderation -->
-      <div id="tab-reports" class="hidden">
-        <div id="reportsList"></div>
+      <h3 style="font-size:15px;margin-bottom:6px;">Collected Data &amp; Privacy Inventory (Live Cloudflare D1)</h3>
+      <div id="privacyInvMeta" class="ops-meta" style="margin-bottom:10px;">Loading schema inventory…</div>
+      <div class="table-scroll" style="margin-bottom:22px;">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>Table</th>
+              <th>Collection Mode</th>
+              <th class="num">Rows</th>
+              <th>Oldest</th>
+              <th>Retention</th>
+              <th>Collected Fields &amp; Safeguards</th>
+            </tr>
+          </thead>
+          <tbody id="privacyInvTbody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:15px;margin-bottom:10px;">Active Pro Single-Device Leases (Last 30d)</h3>
+      <div class="table-scroll" style="margin-bottom:22px;">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>Anon User</th>
+              <th>Device Model</th>
+              <th>Plan</th>
+              <th>State</th>
+              <th>Expiry</th>
+              <th>Token Prefix</th>
+              <th>Last Verified</th>
+            </tr>
+          </thead>
+          <tbody id="leasesTbody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:15px;margin-bottom:10px;">Live R2 OTA Manifest</h3>
+      <div class="table-scroll">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>Artifact ID</th>
+              <th>Version</th>
+              <th class="num">Size</th>
+              <th>URL</th>
+            </tr>
+          </thead>
+          <tbody id="otaTbody"></tbody>
+        </table>
       </div>
     </section>
   </main>

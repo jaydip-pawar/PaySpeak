@@ -144,6 +144,17 @@ class OnboardingActivity : AppCompatActivity() {
                 }
                 updateProgressBar(position)
                 updateBottomButtonsForPosition(position)
+                val stepTag = when (position) {
+                    STEP_VIDEO -> "video"
+                    STEP_PERMISSIONS -> "permissions"
+                    STEP_ACCURACY_CONSENT -> "consent"
+                    else -> "ready"
+                }
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    applicationContext,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ONB_STEP_VIEW,
+                    stepTag
+                )
             }
         })
 

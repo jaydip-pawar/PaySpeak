@@ -91,11 +91,23 @@ class ModelSyncWorker(
             )
             if (packChanged) {
                 anyVoiceUpdated = true
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    applicationContext,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_DOWNLOAD_OK,
+                    activePack.id
+                )
                 DebugLogger.logServiceStart("ModelSyncWorker:VOICE_SYNCED_${activePack.id}")
             }
             activeVoiceReady = manager.isInstalled(activePack.id)
             if (activeVoiceReady) {
                 manager.clearPendingAutoDownloadLanguage(preferredLang.code)
+            } else {
+                val reason = manager.getLastFailReason(activePack.id).ifBlank { "err" }
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    applicationContext,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_DOWNLOAD_FAIL,
+                    "${activePack.id}_$reason"
+                )
             }
         }
 

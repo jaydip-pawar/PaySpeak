@@ -146,6 +146,11 @@ class LanguageStartActivity : AppCompatActivity() {
         prefs.setAppLanguage(selectedLanguage)
         prefs.setLanguageSelected(true)
         prefs.setLanguage(selectedLanguage)
+        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+            applicationContext,
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ONB_LANG_PICK,
+            selectedLanguage.code
+        )
 
         // Prefetch regional voice pack on process-wide scope so navigation never cancels download.
         val dm = ModelDownloadManager.getInstance(applicationContext)

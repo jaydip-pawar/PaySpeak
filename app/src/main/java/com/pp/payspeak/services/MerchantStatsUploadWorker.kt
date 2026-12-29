@@ -59,6 +59,9 @@ class MerchantStatsUploadWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val prefs = PreferenceManager(applicationContext)
+        if (PreferenceManager.isTestLabDevice(applicationContext)) {
+            return@withContext Result.success()
+        }
         // Strictly respect Play Store opt-in consent
         if (!prefs.isImproveDetectionEnabled()) {
             com.pp.payspeak.core.analytics.ActionAnalyticsTracker.clear(applicationContext)
@@ -73,19 +76,20 @@ class MerchantStatsUploadWorker(
             return@withContext Result.success()
         }
 
-        val cal = Calendar.getInstance().apply {
+        val istTz = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        val cal = Calendar.getInstance(istTz).apply {
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
         val todayStart = cal.timeInMillis
-        val yesterdayStart = Calendar.getInstance().apply {
+        val yesterdayStart = Calendar.getInstance(istTz).apply {
             timeInMillis = todayStart
             add(Calendar.DAY_OF_YEAR, -1)
         }.timeInMillis
 
-        val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = istTz }
         val yesterdayKey = dayFmt.format(Date(yesterdayStart))
         val todayKey = dayFmt.format(Date(todayStart))
         if (prefs.getLastStatsUploadDay() == yesterdayKey) {
@@ -108,7 +112,7 @@ class MerchantStatsUploadWorker(
 
         val payload = JSONObject().apply {
             put("day_key", yesterdayKey)
-            put("install_id", prefs.getOrCreateAnonymousInstallId())
+            put("install_id", prefs.getOrCreateAnalyticsDeviceId())
             put("pincode", prefs.getShopPincode())
             put("city", prefs.getShopCity())
             put("credit_count", credits.size)

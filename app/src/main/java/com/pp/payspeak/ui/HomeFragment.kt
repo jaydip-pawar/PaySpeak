@@ -1301,6 +1301,10 @@ class HomeFragment : Fragment() {
             isFirstBonus = !preSnap.firstBonusClaimed
         )
         stopCtaHighlightPulse()
+        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+            appCtx,
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_AD_CTA_TAP
+        )
         setAdRequestInFlight(true)
         (act as? MainActivity)?.suppressNextGreetingOnResume = true
         btnWatchAdTopUp.isEnabled = false

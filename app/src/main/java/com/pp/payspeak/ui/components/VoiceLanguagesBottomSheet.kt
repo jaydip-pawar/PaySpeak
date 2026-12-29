@@ -521,13 +521,14 @@ object VoiceLanguagesBottomSheet {
                 com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
                     appCtx,
                     com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_DOWNLOAD_OK,
-                    artifact.languageCode ?: "other"
+                    artifact.id
                 )
             } else if (finalState is ModelInstallState.Failed) {
+                val reason = downloadManager.getLastFailReason(artifact.id).ifBlank { "err" }
                 com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
                     appCtx,
                     com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_DOWNLOAD_FAIL,
-                    artifact.languageCode ?: "other"
+                    "${artifact.id}_$reason"
                 )
                 val locCtx = ContextCompat.getContextForLanguage(appCtx)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {

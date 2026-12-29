@@ -9,6 +9,7 @@ import com.pp.payspeak.model.AnnouncementMode
 import java.util.Calendar
 
 class PreferenceManager(context: Context) {
+    private val appContext: Context = context.applicationContext ?: context
     private val prefs: SharedPreferences = context.getSharedPreferences("com.pp.payspeak.preferences", Context.MODE_PRIVATE)
 
     companion object {
@@ -63,6 +64,20 @@ class PreferenceManager(context: Context) {
         private const val KEY_VOL_RESTORE_ORIG = "vol_restore_orig"
         private const val KEY_VOL_RESTORE_TARGET = "vol_restore_target"
         private const val KEY_VOL_RESTORE_TS = "vol_restore_ts"
+        private const val SSAID_DOMAIN_SALT = "payspeak_ssaid_v1:"
+        private const val EMULATOR_DEFAULT_ANDROID_ID = "9774d56d682e549c"
+
+        /** Detects Google Play Pre-Launch / Firebase Test Lab bots so analytics ignore automated crawlers. */
+        fun isTestLabDevice(context: Context): Boolean = runCatching {
+            android.provider.Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true"
+        }.getOrDefault(false)
+
+        internal fun hashAppScopedDeviceId(rawAndroidId: String): String {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+                .digest("$SSAID_DOMAIN_SALT$rawAndroidId".toByteArray(Charsets.UTF_8))
+            val hex = digest.joinToString("") { "%02x".format(it) }
+            return "ds_${hex.take(32)}"
+        }
         private const val KEY_OTA_LAST_STARTED_TYPE = "ota_last_started_type"
         private const val KEY_OTA_LAST_OFFERED_VER = "ota_last_offered_ver"
         private const val KEY_OTA_SNOOZED_VER = "ota_snoozed_ver"
@@ -411,13 +426,38 @@ class PreferenceManager(context: Context) {
         prefs.edit().putString(KEY_LAST_STATS_UPLOAD_DAY, dayKey.trim().take(16)).apply()
     }
 
-    /** Random opaque per-install UUID used strictly for report deduplication (never PII). */
+    /**
+     * Random opaque per-install UUID preserved unchanged for `PassTimeManager` HMAC integrity
+     * and `pro_device_leases` compatibility across app updates (never change existing values!).
+     */
     fun getOrCreateAnonymousInstallId(): String {
         val existing = prefs.getString(KEY_INSTALL_ID, null)
         if (!existing.isNullOrBlank()) return existing
         val generated = java.util.UUID.randomUUID().toString()
         prefs.edit().putString(KEY_INSTALL_ID, generated).apply()
         return generated
+    }
+
+    /**
+     * Separate PaySpeak-scoped SHA-256 device deduplication ID strictly for analytics/stats counts
+     * (never used by `PassTimeManager` or `pro_device_leases`, never raw `ANDROID_ID`, never AD_ID).
+     * Persists across uninstalls/reinstalls and Internal App Sharing updates on API 26+.
+     */
+    fun getOrCreateAnalyticsDeviceId(): String {
+        val cached = prefs.getString("analytics_scoped_device_id", null)?.trim().orEmpty()
+        if (cached.startsWith("ds_") && cached.length == 35) return cached
+        val rawAndroidId = runCatching {
+            android.provider.Settings.Secure.getString(
+                appContext.contentResolver,
+                android.provider.Settings.Secure.ANDROID_ID
+            )?.trim().orEmpty()
+        }.getOrDefault("")
+        if (rawAndroidId.length >= 8 && !rawAndroidId.equals(EMULATOR_DEFAULT_ANDROID_ID, ignoreCase = true)) {
+            val scopedHash = hashAppScopedDeviceId(rawAndroidId)
+            prefs.edit().putString("analytics_scoped_device_id", scopedHash).apply()
+            return scopedHash
+        }
+        return getOrCreateAnonymousInstallId()
     }
 
     fun isOnboardingCompleted(): Boolean = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)

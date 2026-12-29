@@ -292,6 +292,11 @@ object PermissionGuideBottomSheet {
     ) {
         val hostActivity = findActivity(context)
         if (hostActivity != null && (hostActivity.isFinishing || hostActivity.isDestroyed)) return
+        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+            context.applicationContext,
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_PERM_GUIDE_OPEN,
+            type.name.lowercase(Locale.US)
+        )
 
         val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_PaySpeak_BottomSheet)
         val dp = context.resources.displayMetrics.density

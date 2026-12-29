@@ -81,6 +81,19 @@ class RewardedAdManager private constructor(private val appContext: Context) {
 
     fun isShowingAd(): Boolean = showingAd
 
+    private fun detectNetType(): String = runCatching {
+        val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return@runCatching "other"
+        val net = cm.activeNetwork ?: return@runCatching "offline"
+        val caps = cm.getNetworkCapabilities(net) ?: return@runCatching "offline"
+        when {
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "cell"
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "other"
+            else -> "other"
+        }
+    }.getOrDefault("other")
+
     fun preload(onReady: ((Boolean) -> Unit)? = null) {
         val generation: Long
         synchronized(loadLock) {
@@ -126,28 +139,43 @@ class RewardedAdManager private constructor(private val appContext: Context) {
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
                             val waiters: List<(Boolean) -> Unit>
+                            val hadWaiter: Boolean
                             synchronized(loadLock) {
                                 if (loadGenSeq.get() != generation) return
                                 isLoadingAd = false
+                                hadWaiter = pendingWaiters.isNotEmpty()
                                 waiters = ArrayList(pendingWaiters)
                                 pendingWaiters.clear()
                             }
                             DebugLogger.logParserDecision(TAG, false, "rewarded_load_err_${error.code}")
-                            OperationalMetricsClient.recordAdLoadFailed(appContext)
+                            OperationalMetricsClient.recordAdLoadFailed(
+                                context = appContext,
+                                failStage = if (hadWaiter) "on_demand" else "preload",
+                                failCode = "err_${error.code}",
+                                netType = detectNetType()
+                            )
                             waiters.forEach { cb -> runCatching { cb(false) } }
                         }
                     }
                 )
             } catch (t: Throwable) {
                 val waiters: List<(Boolean) -> Unit>
+                val hadWaiter: Boolean
                 synchronized(loadLock) {
                     if (loadGenSeq.get() == generation) {
                         isLoadingAd = false
                     }
+                    hadWaiter = pendingWaiters.isNotEmpty()
                     waiters = ArrayList(pendingWaiters)
                     pendingWaiters.clear()
                 }
                 DebugLogger.logError(TAG, "RewardedAd.load threw synchronously", t)
+                OperationalMetricsClient.recordAdLoadFailed(
+                    context = appContext,
+                    failStage = if (hadWaiter) "on_demand" else "sync_throw",
+                    failCode = "sync_throw",
+                    netType = detectNetType()
+                )
                 waiters.forEach { cb -> runCatching { cb(false) } }
             }
         }
@@ -184,6 +212,12 @@ class RewardedAdManager private constructor(private val appContext: Context) {
                     if (pendingWaiters.isEmpty() && loadedRewardedAd == null) isLoadingAd = false
                 }
                 DebugLogger.logParserDecision(TAG, false, "rewarded_load_timeout")
+                OperationalMetricsClient.recordAdLoadFailed(
+                    context = appContext,
+                    failStage = "timeout",
+                    failCode = "timeout_12s",
+                    netType = detectNetType()
+                )
                 val act = activityRef.get()
                 if (act != null && !act.isFinishing && !act.isDestroyed) {
                     act.runOnUiThread { onUnavailable() }
@@ -276,7 +310,12 @@ class RewardedAdManager private constructor(private val appContext: Context) {
                 showingAd = false
                 preload()
                 DebugLogger.logParserDecision(TAG, false, "rewarded_show_err_${adError.code}")
-                OperationalMetricsClient.recordAdLoadFailed(appContext)
+                OperationalMetricsClient.recordAdLoadFailed(
+                    context = appContext,
+                    failStage = "show",
+                    failCode = "err_${adError.code}",
+                    netType = detectNetType()
+                )
                 if (!finished.compareAndSet(false, true)) return
                 mainHandler.post { onUnavailable() }
             }

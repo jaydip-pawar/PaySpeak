@@ -152,6 +152,9 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
     private val installedDirCache = ConcurrentHashMap<String, File>()
     private val installedVersionCache = ConcurrentHashMap<String, String>()
     private val installedSha256Cache = ConcurrentHashMap<String, String>()
+    private val lastFailReasons = ConcurrentHashMap<String, String>()
+
+    fun getLastFailReason(artifactId: String): String = lastFailReasons[artifactId].orEmpty()
 
     init {
         loadCachedManifestIntoMemory(BuildConfig.MODEL_CDN_BASE_URL)
@@ -579,10 +582,12 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
 
         val hasValidSha = expectedSha256.length == 64 && expectedSha256.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
         if (!hasValidSha && !BuildConfig.DEBUG) {
+            lastFailReasons[artifactId] = "missing_sha"
             DebugLogger.logError(TAG, "Refusing unverified OTA download (missing valid SHA-256) for $artifactId", null)
             updateState(artifactId, ModelInstallState.Failed)
             return false
         }
+        lastFailReasons.remove(artifactId)
 
         val previousPct = (stateFlowFor(artifactId).value as? ModelInstallState.Paused)?.progressPercent ?: 0
         updateState(artifactId, ModelInstallState.Downloading(previousPct))
@@ -616,11 +621,18 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                 if (code == HttpURLConnection.HTTP_PARTIAL && !validPartialRange) {
                     // Server returned mismatched Content-Range — discard stale partial file and fail cleanly to retry full download
                     partFile.delete()
+                    lastFailReasons[artifactId] = "range_mismatch"
                     updateState(artifactId, ModelInstallState.Failed)
                     return false
                 }
                 if (code != HttpURLConnection.HTTP_OK && !isPartialResume) {
                     if (code == 416) partFile.delete()
+                    lastFailReasons[artifactId] = when {
+                        code == 416 -> "http_416"
+                        code in 400..499 -> "http_4xx"
+                        code in 500..599 -> "http_5xx"
+                        else -> "http_err"
+                    }
                     updateState(artifactId, ModelInstallState.Failed)
                     return false
                 }
@@ -636,6 +648,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                             reserveBytes = totalBytes + 16L * 1024L * 1024L
                         )
                     ) {
+                        lastFailReasons[artifactId] = "low_disk"
                         DebugLogger.logError(TAG, "Insufficient storage for $artifactId download", null)
                         updateState(artifactId, ModelInstallState.Failed)
                         return false
@@ -675,6 +688,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             val verifiedSha = computeSha256(partFile)
             if (hasValidSha && !verifiedSha.equals(expectedSha256, ignoreCase = true)) {
                 partFile.delete()
+                lastFailReasons[artifactId] = "sha_mismatch"
                 DebugLogger.logError(TAG, "SHA-256 verification failed for $artifactId", null)
                 updateState(artifactId, ModelInstallState.Failed)
                 return false
@@ -685,12 +699,14 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
                 extractZipSafely(partFile, stagingDir)
             } catch (zipErr: Exception) {
                 partFile.delete()
+                lastFailReasons[artifactId] = "zip_error"
                 throw zipErr
             }
             partFile.delete()
 
             if (!hasAllRequiredFiles(stagingDir, artifact.requiredFiles)) {
                 stagingDir.deleteRecursively()
+                lastFailReasons[artifactId] = "missing_files"
                 updateState(artifactId, ModelInstallState.Failed)
                 return false
             }
@@ -698,6 +714,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             File(stagingDir, ".version").writeText(targetVersion)
             File(stagingDir, ".sha256").writeText(verifiedSha)
             swapIntoFinalDir(stagingDir, finalDir)
+            lastFailReasons.remove(artifactId)
             updateState(artifactId, ModelInstallState.Ready(finalDir, isBundled = false, version = targetVersion))
             true
         } catch (e: Exception) {
@@ -706,6 +723,7 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
             } else {
                 // Preserve `.part` file on transient network errors so next retry resumes via HTTP 206 Range!
                 stagingDir.deleteRecursively()
+                lastFailReasons.putIfAbsent(artifactId, "network_err")
                 DebugLogger.logError(TAG, "Download failed for $artifactId", e)
                 updateState(artifactId, ModelInstallState.Failed)
             }

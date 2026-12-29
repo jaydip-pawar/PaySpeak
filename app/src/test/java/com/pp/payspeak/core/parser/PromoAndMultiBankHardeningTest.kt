@@ -224,4 +224,41 @@ class PromoAndMultiBankHardeningTest {
             PaymentNerPostProcessor.resolveVerifiedAmountPaise(raw, spans, tags)
         )
     }
+
+    @Test
+    fun `all live D1 promo and GSMCBL feedback report patterns are handled accurately`() {
+        val parser = CommonPaymentParser()
+        val promos = listOf(
+            "Affordable loans: EMIs from ₹1,000 | Fund big spends with a low interest loan on Google Pay",
+            "50% SALE is gone. Lowest prices on Splitstore",
+            "Rare Rabbit min 50% off | Neemans, Monte Carlo min 40% off. EOSS",
+            "Crocs min 50% off | Nike New Balance flat 40% off in End of Season Sale.",
+            "GiVA min 70% off | Daniel Wellington min 50% off. EOSS deals",
+            "Tonight's deals end 10 PM | Metro Mochi min 55% off",
+            "Pay any account by credit card | Use your credit card for tuition fee & get 1st transaction FREE*! Limited time!"
+        )
+        for (msg in promos) {
+            val outcome = parser.parseWithReason(msg, com.pp.payspeak.model.PaymentSource.NOTIFICATION)
+            assertNull("Promo must be rejected: $msg", outcome.event)
+            assertTrue("Promo must trigger veto (not notif_no_amount): $msg -> ${outcome.reason}",
+                outcome.reason.contains("veto"))
+        }
+        assertTrue(
+            "Credit card tuition fee promo must be excluded from auto-telemetry",
+            !com.pp.payspeak.core.feedback.AutoTelemetryCollector.shouldAutoCollectFailure(
+                rawText = promos.last(),
+                source = com.pp.payspeak.model.PaymentSource.NOTIFICATION,
+                appHint = PaymentApp.SUPER_MONEY,
+                reason = "notif_no_amount"
+            )
+        )
+        assertTrue(
+            "GS Mahanagar Bank SMS headers must be recognized",
+            SMSBroadcastReceiver.isBankSMS("VA-GSMCBL-S", "Sent Rs.100.00")
+        )
+        assertTrue(
+            "GS Mahanagar Bank credit SMS header must be recognized",
+            SMSBroadcastReceiver.isBankSMS("TZ-GSMCBL-S", "Your A/c no XX0000 is credited by Rs.100.00")
+        )
+    }
 }

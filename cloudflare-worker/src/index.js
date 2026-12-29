@@ -52,6 +52,28 @@ const ACTION_DIM_KEY_RE = /^[A-Za-z0-9._-]{0,40}$/;
 const ACTION_OEM_BUCKETS = new Set(["xiaomi", "samsung", "vivo", "oppo", "realme", "oneplus", "motorola", "google", "nokia", "transsion", "other"]);
 const ADMIN_SESSION_COOKIE_NAME = "ps_admin_sess";
 const ACTION_RETENTION_DAYS = 90;
+const DATA_RETENTION_DAYS = 90;
+const VALID_AD_STAGES = new Set(["preload", "on_demand", "show", "timeout", "sync_throw"]);
+const VALID_NET_TYPES = new Set(["wifi", "cell", "offline", "other"]);
+const VALID_REPORT_STATUSES = new Set(["PENDING", "APPROVED", "REJECTED", "TRAINED", "TRAINED_AND_PUBLISHED", "ARCHIVED", "ALL"]);
+const US_TEST_LAB_REGIONS = new Set(["Georgia", "Virginia", "Iowa", "Oregon", "South Carolina", "North Carolina"]);
+const CITY_ALIASES = new Map([
+  ["मुंबई", "Mumbai"], ["bombay", "Mumbai"], ["mumbai city", "Mumbai"], ["mumbai suburban", "Mumbai"],
+  ["पुणे", "Pune"], ["poona", "Pune"],
+  ["दिल्ली", "Delhi"], ["new delhi", "Delhi"], ["nct of delhi", "Delhi"],
+  ["बेंगलुरु", "Bengaluru"], ["bangalore", "Bengaluru"],
+  ["हैदराबाद", "Hyderabad"], ["सिकंदराबाद", "Hyderabad"],
+  ["कोलकाता", "Kolkata"], ["calcutta", "Kolkata"],
+  ["अहमदाबाद", "Ahmedabad"], ["चेन्नई", "Chennai"], ["madras", "Chennai"],
+  ["ठाणे", "Thane"], ["नवी मुंबई", "Navi Mumbai"], ["नाशिक", "Nashik"], ["नागपूर", "Nagpur"],
+  ["सुरत", "Surat"], ["जयपूर", "Jaipur"],
+]);
+function normalizeCityName(raw) {
+  const cleaned = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 48);
+  if (!cleaned) return "";
+  const hit = CITY_ALIASES.get(cleaned.toLowerCase());
+  return hit || cleaned;
+}
 const ALLOWED_ADMIN_ORIGINS = new Set(["https://payspeak.in", "https://www.payspeak.in"]);
 const VALID_SHOP_ID_RE = /^shop_[0-9a-f]{20}$/;
 const PAIR_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -74,6 +96,9 @@ let proLeaseTableReady = false;
 let merchantStatsTableReady = false;
 let appAnalyticsTableReady = false;
 let actionCountsTableReady = false;
+let feedbackTablesReady = false;
+let feedbackArchiveReady = false;
+let adHealthTableReady = false;
 // Isolate-local plain-primitive caches ONLY (never store cross-request in-flight I/O Promises!)
 let cachedPlaySigningKey = null; // { keyId: string, cryptoKey: CryptoKey }
 let cachedPlayOAuth = null; // { keyId: string, accessToken: string, expiresAtMs: number }
@@ -98,8 +123,9 @@ async function checkRateLimit(request, env, scope, maxRequests, windowMs) {
       request.headers.get("CF-Connecting-IP") ||
       (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() ||
       "unknown";
-    const key = `${scope}:${ip}`;
     const now = Date.now();
+    const ipHash = (await sha256Hex(`ps_rl_v1:${istDayKey(now)}:${ip}`)).slice(0, 24);
+    const key = `${scope}:${ipHash}`;
     const row = await env.FEEDBACK_DB.prepare(
       "SELECT window_start, count FROM api_rate_limits WHERE bucket_key = ?"
     )
@@ -209,8 +235,22 @@ async function structuralFingerprint(reportType, source, scrubbedText, subReason
   return fullHash.slice(0, 24);
 }
 
-function suggestIntent(reportType, subReason) {
-  if (reportType === "FALSE_NEGATIVE") return "GENUINE_CREDIT";
+function suggestIntent(reportType, subReason, messageText = "") {
+  const msg = String(messageText || "").toLowerCase();
+  if (
+    /(?:%\s*(?:off|sale|discount)|eoss|end of season sale|tonight'?s deals?|flash sale|lowest prices?|affordable loans?|emis?\s+from|pay any account by credit card|(?:1st|first)\s+transaction free|limited time)/i.test(msg)
+  ) {
+    return "SPAM_OR_PROMO";
+  }
+  if (reportType === "FALSE_NEGATIVE") {
+    if (/\b(?:credited|received|deposited|refunded|paid\s+(?:you|to\s+you))\b/i.test(msg)) {
+      return "GENUINE_CREDIT";
+    }
+    if (/\b(?:sent\s+(?:rs\.?|inr|₹)|debited|spent|withdrawn|deducted|paid\s+(?:rs\.?|inr|₹))/i.test(msg)) {
+      return "DEBIT";
+    }
+    return "GENUINE_CREDIT";
+  }
   const r = String(subReason || "").toUpperCase();
   if (r === "DEBIT") return "DEBIT";
   if (r === "WRONG_AMOUNT") return "GENUINE_CREDIT";
@@ -1555,6 +1595,17 @@ async function ensureProLeaseTable(env) {
   proLeaseTableReady = true;
 }
 
+async function addColumnIfMissing(env, tableName, colName, alterSql) {
+  const pragma = await env.FEEDBACK_DB.prepare(`PRAGMA table_info('${tableName}')`).all();
+  const cols = new Set((pragma?.results || []).map((r) => String(r?.name || "").toLowerCase()));
+  if (cols.has(colName.toLowerCase())) return;
+  try {
+    await env.FEEDBACK_DB.prepare(alterSql).run();
+  } catch (err) {
+    if (!String(err?.message || "").toLowerCase().includes("duplicate column")) throw err;
+  }
+}
+
 async function ensureMerchantStatsTable(env) {
   if (merchantStatsTableReady || !env.FEEDBACK_DB) return;
   await env.FEEDBACK_DB.prepare(
@@ -1565,6 +1616,7 @@ async function ensureMerchantStatsTable(env) {
       city TEXT NOT NULL DEFAULT '',
       region TEXT NOT NULL DEFAULT '',
       country TEXT NOT NULL DEFAULT '',
+      location_source TEXT NOT NULL DEFAULT 'unknown',
       credit_count INTEGER NOT NULL DEFAULT 0,
       credit_paise INTEGER NOT NULL DEFAULT 0,
       debit_count INTEGER NOT NULL DEFAULT 0,
@@ -1575,6 +1627,7 @@ async function ensureMerchantStatsTable(env) {
       PRIMARY KEY (day_key, install_id)
     )`
   ).run();
+  await addColumnIfMissing(env, "merchant_daily_stats", "location_source", "ALTER TABLE merchant_daily_stats ADD COLUMN location_source TEXT NOT NULL DEFAULT 'unknown'");
   merchantStatsTableReady = true;
 }
 
@@ -1595,7 +1648,9 @@ async function ensureAppAnalyticsTable(env) {
       city TEXT NOT NULL DEFAULT '',
       region TEXT NOT NULL DEFAULT '',
       country TEXT NOT NULL DEFAULT '',
+      location_source TEXT NOT NULL DEFAULT 'unknown',
       voice_lang TEXT NOT NULL DEFAULT 'en',
+      voice_pack_id TEXT NOT NULL DEFAULT '',
       plan_tier TEXT NOT NULL DEFAULT 'free',
       pass_status TEXT NOT NULL DEFAULT 'UNKNOWN',
       app_version TEXT NOT NULL DEFAULT '',
@@ -1605,7 +1660,177 @@ async function ensureAppAnalyticsTable(env) {
       PRIMARY KEY (day_key, install_id)
     )`
   ).run();
+  await addColumnIfMissing(env, "app_analytics_daily", "location_source", "ALTER TABLE app_analytics_daily ADD COLUMN location_source TEXT NOT NULL DEFAULT 'unknown'");
+  await addColumnIfMissing(env, "app_analytics_daily", "voice_pack_id", "ALTER TABLE app_analytics_daily ADD COLUMN voice_pack_id TEXT NOT NULL DEFAULT ''");
   appAnalyticsTableReady = true;
+}
+
+async function ensureAdHealthTable(env) {
+  if (adHealthTableReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS ad_health_daily (
+      day_key TEXT NOT NULL,
+      stage TEXT NOT NULL,
+      fail_code TEXT NOT NULL,
+      net_type TEXT NOT NULL,
+      app_version TEXT NOT NULL DEFAULT '',
+      channel TEXT NOT NULL DEFAULT 'playStore',
+      count INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (day_key, stage, fail_code, net_type, app_version, channel)
+    )`
+  ).run();
+  adHealthTableReady = true;
+}
+
+async function ensureFeedbackTables(env) {
+  if (feedbackTablesReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS feedback_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      fingerprint TEXT NOT NULL UNIQUE,
+      report_type TEXT NOT NULL,
+      sub_reason TEXT NOT NULL,
+      source TEXT NOT NULL,
+      source_identifier TEXT NOT NULL,
+      app_name TEXT NOT NULL,
+      message_text TEXT NOT NULL,
+      detected_amount_paise INTEGER NOT NULL DEFAULT 0,
+      expected_amount_paise INTEGER NOT NULL DEFAULT 0,
+      expected_sender TEXT NOT NULL DEFAULT '',
+      model_version TEXT NOT NULL DEFAULT '',
+      occurrence_count INTEGER NOT NULL DEFAULT 1,
+      unique_installs_json TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      target_intent TEXT NOT NULL DEFAULT '',
+      target_amount_str TEXT NOT NULL DEFAULT '',
+      target_sender_str TEXT NOT NULL DEFAULT '',
+      trained_model_version TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`
+  ).run();
+  await addColumnIfMissing(env, "feedback_reports", "trained_model_version", "ALTER TABLE feedback_reports ADD COLUMN trained_model_version TEXT NOT NULL DEFAULT ''");
+  feedbackTablesReady = true;
+}
+
+async function ensureFeedbackArchiveTable(env) {
+  if (feedbackArchiveReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS feedback_trained_archive (
+      original_id INTEGER PRIMARY KEY,
+      fingerprint TEXT NOT NULL UNIQUE,
+      report_type TEXT NOT NULL,
+      sub_reason TEXT NOT NULL,
+      source TEXT NOT NULL,
+      source_identifier TEXT NOT NULL,
+      app_name TEXT NOT NULL,
+      message_text TEXT NOT NULL,
+      detected_amount_paise INTEGER NOT NULL DEFAULT 0,
+      expected_amount_paise INTEGER NOT NULL DEFAULT 0,
+      model_version TEXT NOT NULL DEFAULT '',
+      occurrence_count INTEGER NOT NULL DEFAULT 1,
+      unique_install_count INTEGER NOT NULL DEFAULT 0,
+      target_intent TEXT NOT NULL DEFAULT '',
+      target_amount_str TEXT NOT NULL DEFAULT '',
+      target_sender_str TEXT NOT NULL DEFAULT '',
+      trained_model_version TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      archived_at INTEGER NOT NULL
+    )`
+  ).run();
+  feedbackArchiveReady = true;
+}
+
+async function purgeExpiredData(env) {
+  if (!env.FEEDBACK_DB) return { purged: false };
+  await Promise.all([
+    ensureActionCountsTable(env),
+    ensureAppAnalyticsTable(env),
+    ensureMerchantStatsTable(env),
+    ensureAdHealthTable(env),
+    ensureFeedbackTables(env),
+    ensureProLeaseTable(env),
+    ensureRateLimitTable(env),
+    ensurePairCodeTable(env),
+  ]);
+  const nowMs = Date.now();
+  const cutoffDay = istDayKey(nowMs - DATA_RETENTION_DAYS * 86400 * 1000);
+  const cutoffMs = nowMs - DATA_RETENTION_DAYS * 86400 * 1000;
+  const results = await env.FEEDBACK_DB.batch([
+    env.FEEDBACK_DB.prepare("DELETE FROM app_action_counts_daily WHERE day_key < ?").bind(cutoffDay),
+    env.FEEDBACK_DB.prepare("DELETE FROM app_analytics_daily WHERE day_key < ?").bind(cutoffDay),
+    env.FEEDBACK_DB.prepare("DELETE FROM merchant_daily_stats WHERE day_key < ?").bind(cutoffDay),
+    env.FEEDBACK_DB.prepare("DELETE FROM ad_health_daily WHERE day_key < ?").bind(cutoffDay),
+    env.FEEDBACK_DB.prepare("DELETE FROM feedback_reports WHERE updated_at < ? AND status IN ('PENDING', 'REJECTED')").bind(cutoffMs),
+    env.FEEDBACK_DB.prepare("DELETE FROM pro_device_leases WHERE updated_at < ?").bind(cutoffMs),
+    env.FEEDBACK_DB.prepare("DELETE FROM api_rate_limits WHERE window_start < ?").bind(nowMs - 2 * 60 * 60 * 1000),
+    env.FEEDBACK_DB.prepare("DELETE FROM shop_pair_codes WHERE expires_at < ?").bind(nowMs),
+  ]);
+  return { purged: true, cutoff_day: cutoffDay, changes: results.map((r) => r?.meta?.changes || 0) };
+}
+
+async function getFeedbackStatusCounts(env) {
+  await Promise.all([ensureFeedbackTables(env), ensureFeedbackArchiveTable(env)]);
+  const [activeRes, archRow] = await Promise.all([
+    env.FEEDBACK_DB.prepare("SELECT status, COUNT(*) AS cnt FROM feedback_reports GROUP BY status").all(),
+    env.FEEDBACK_DB.prepare("SELECT COUNT(*) AS cnt FROM feedback_trained_archive").first(),
+  ]);
+  const counts = { PENDING: 0, APPROVED: 0, REJECTED: 0, TRAINED: 0, TRAINED_AND_PUBLISHED: 0, ARCHIVED: Number(archRow?.cnt || 0) };
+  for (const r of activeRes?.results || []) {
+    counts[String(r.status || "UNKNOWN")] = Number(r.cnt || 0);
+  }
+  return counts;
+}
+
+async function handleAdminPrivacyInventory(env) {
+  await Promise.all([
+    ensureRateLimitTable(env),
+    ensurePairCodeTable(env),
+    ensureProLeaseTable(env),
+    ensureMerchantStatsTable(env),
+    ensureAppAnalyticsTable(env),
+    ensureActionCountsTable(env),
+    ensureAdHealthTable(env),
+    ensureFeedbackTables(env),
+    ensureFeedbackArchiveTable(env),
+  ]);
+  const safeStat = async (sql) => {
+    try {
+      return (await env.FEEDBACK_DB.prepare(sql).first()) || { cnt: 0, oldest: null };
+    } catch {
+      return { cnt: 0, oldest: null };
+    }
+  };
+  const [rl, pair, lease, merch, ops, act, adh, fb, fba] = await Promise.all([
+    safeStat("SELECT COUNT(*) AS cnt, MIN(window_start) AS oldest FROM api_rate_limits"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(expires_at) AS oldest FROM shop_pair_codes"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(updated_at) AS oldest FROM pro_device_leases"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(day_key) AS oldest FROM merchant_daily_stats"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(day_key) AS oldest FROM app_analytics_daily"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(day_key) AS oldest FROM app_action_counts_daily"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(day_key) AS oldest FROM ad_health_daily"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(created_at) AS oldest FROM feedback_reports"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(archived_at) AS oldest FROM feedback_trained_archive"),
+  ]);
+  const fmtOld = (v) => (v == null ? "—" : typeof v === "number" ? new Date(v).toISOString().slice(0, 10) : String(v));
+  return {
+    ok: true,
+    generated_at: Date.now(),
+    cron_schedule: "Daily 09:00 IST (03:30 UTC)",
+    tables: [
+      { name: "app_analytics_daily", mode: "Always-on (minimal)", retention_days: 90, rows: Number(ops.cnt || 0), oldest: fmtOld(ops.oldest), fields: "day_key, hashed install_id, app_opens, ad_impressions, ad_rewards, ad_load_failed, ad_network splits, user pincode (never IP), city/region (location_source), voice_lang, voice_pack_id, plan_tier, pass_status, app_version, channel", pii_note: "Zero AD_ID, zero IP pincode, zero raw SMS, zero phone/GPS. Play Test Lab bots skipped." },
+      { name: "ad_health_daily", mode: "Always-on (aggregate)", retention_days: 90, rows: Number(adh.cnt || 0), oldest: fmtOld(adh.oldest), fields: "day_key, stage (preload/on_demand/show/timeout/sync_throw), fail_code, net_type, app_version, channel, count", pii_note: "Zero install_id, zero IP, zero location." },
+      { name: "merchant_daily_stats", mode: "Opt-in only", retention_days: 90, rows: Number(merch.cnt || 0), oldest: fmtOld(merch.oldest), fields: "day_key, hashed install_id, daily credit/debit totals & counts, user pincode (never IP), city/region (location_source), voice_lang, plan_tier", pii_note: "Strictly gated on Improve detection toggle; zero individual transactions or sender names." },
+      { name: "app_action_counts_daily", mode: "Opt-in only", retention_days: 90, rows: Number(act.cnt || 0), oldest: fmtOld(act.oldest), fields: "day_key, allowlisted event_name, dim_key, app_version, channel, voice_lang, plan_tier, os_sdk, oem_bucket, count", pii_note: "Zero install_id, zero location, purged locally immediately on opt-out." },
+      { name: "feedback_reports", mode: "Opt-in / Manual", retention_days: 90, rows: Number(fb.cnt || 0), oldest: fmtOld(fb.oldest), fields: "fingerprint, report_type, sub_reason, source, scrubbed_text, status, target_intent/amount/sender, occurrence_count, hashed unique_installs (cap 50 on new rows)", pii_note: "Device-scrubbed before upload; PENDING/REJECTED purge after 90d (APPROVED retained for training). Trained rows move to feedback_trained_archive." },
+      { name: "feedback_trained_archive", mode: "Log-only (trained)", retention_days: 0, rows: Number(fba.cnt || 0), oldest: fmtOld(fba.oldest), fields: "original_id, fingerprint, report_type, scrubbed_text, target_intent/amount/sender, occurrence_count, unique_install_count, trained_model_version, archived_at", pii_note: "ONLY trained rows move here; raw install_id UUID list stripped (count only)." },
+      { name: "pro_device_leases", mode: "Pro billing only", retention_days: 90, rows: Number(lease.cnt || 0), oldest: fmtOld(lease.oldest), fields: "SHA-256 purchase token_hash, hashed install_id, generic device_hint, plan_id, subscription_state, expiry_time_ms, is_test_purchase, verified_at", pii_note: "Never stores raw purchase token, email, card, or UPI ID." },
+      { name: "api_rate_limits", mode: "Ephemeral security", retention_days: 0, rows: Number(rl.cnt || 0), oldest: fmtOld(rl.oldest), fields: "scope + daily-salted SHA-256(IP), window_start, count", pii_note: "Raw IP never stored; expires after 2 hours." },
+      { name: "shop_pair_codes", mode: "Ephemeral relay", retention_days: 0, rows: Number(pair.cnt || 0), oldest: fmtOld(pair.oldest), fields: "6-digit code, shop_id, expires_at", pii_note: "Single-use; expires after 10 minutes." },
+    ],
+  };
 }
 
 async function ensureActionCountsTable(env) {
@@ -2008,16 +2233,26 @@ async function handleAnalyticsEventPost(request, env) {
 
   const cf = request.cf || {};
   const rawPin = String(body?.pincode || "").replace(/\D/g, "").slice(0, 10);
-  const pincode = rawPin || String(cf.postalCode || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 10);
-  const city = String(body?.city || "").trim().slice(0, 48) || String(cf.city || "").trim().slice(0, 48);
+  const rawUserCity = normalizeCityName(body?.city || "");
+  const cfCity = normalizeCityName(cf.city || "");
+  const pincode = rawPin; // NEVER store IP-derived cf.postalCode as pincode
+  const city = rawUserCity || cfCity;
   const region = String(cf.region || "").trim().slice(0, 48);
   const country = String(cf.country || "IN").trim().slice(0, 8);
+  // Only mark city provenance 'user' when the user actually supplied a city name!
+  const locationSource = rawUserCity ? "user" : (cfCity || region ? "ip" : "none");
   const voiceLang = String(body?.voice_lang || "en").trim().toLowerCase().slice(0, 8);
+  const voicePackId = String(body?.voice_pack_id || "").trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40);
   const planTier = body?.plan_tier === "pro" ? "pro" : "free";
   const passStatus = String(body?.pass_status || "UNKNOWN").trim().toUpperCase().slice(0, 28);
   const appVersion = String(body?.app_version || "").trim().slice(0, 24);
   const channel = body?.channel === "directApk" ? "directApk" : "playStore";
   const adNet = String(body?.ad_network || "").trim().toLowerCase();
+  const rawStage = String(body?.fail_stage || "").trim().toLowerCase();
+  const failStage = VALID_AD_STAGES.has(rawStage) ? rawStage : "";
+  const failCode = String(body?.fail_code || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
+  const rawNet = String(body?.net_type || "").trim().toLowerCase();
+  const netType = VALID_NET_TYPES.has(rawNet) ? rawNet : "other";
 
   const incOpens = eventType === "APP_ACTIVE" ? 1 : 0;
   const incImp = eventType === "AD_IMPRESSION" ? 1 : 0;
@@ -2033,9 +2268,9 @@ async function handleAnalyticsEventPost(request, env) {
     `INSERT INTO app_analytics_daily (
       day_key, install_id, app_opens, ad_impressions, ad_rewards_earned, ad_load_failed,
       admob_impressions, inmobi_impressions, other_ad_impressions,
-      pincode, city, region, country, voice_lang, plan_tier, pass_status,
+      pincode, city, region, country, location_source, voice_lang, voice_pack_id, plan_tier, pass_status,
       app_version, channel, first_seen_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(day_key, install_id) DO UPDATE SET
       app_opens = app_analytics_daily.app_opens + excluded.app_opens,
       ad_impressions = app_analytics_daily.ad_impressions + excluded.ad_impressions,
@@ -2044,11 +2279,25 @@ async function handleAnalyticsEventPost(request, env) {
       admob_impressions = app_analytics_daily.admob_impressions + excluded.admob_impressions,
       inmobi_impressions = app_analytics_daily.inmobi_impressions + excluded.inmobi_impressions,
       other_ad_impressions = app_analytics_daily.other_ad_impressions + excluded.other_ad_impressions,
-      pincode = CASE WHEN excluded.pincode != '' THEN excluded.pincode ELSE app_analytics_daily.pincode END,
-      city = CASE WHEN excluded.city != '' THEN excluded.city ELSE app_analytics_daily.city END,
+      pincode = CASE
+        WHEN excluded.pincode != '' THEN excluded.pincode
+        ELSE app_analytics_daily.pincode
+      END,
+      city = CASE
+        WHEN excluded.location_source = 'user' AND excluded.city != '' THEN excluded.city
+        WHEN app_analytics_daily.location_source != 'user' AND excluded.city != '' THEN excluded.city
+        ELSE app_analytics_daily.city
+      END,
       region = CASE WHEN excluded.region != '' THEN excluded.region ELSE app_analytics_daily.region END,
       country = CASE WHEN excluded.country != '' THEN excluded.country ELSE app_analytics_daily.country END,
+      location_source = CASE
+        WHEN excluded.location_source = 'user' THEN 'user'
+        WHEN app_analytics_daily.location_source = 'user' THEN 'user'
+        WHEN excluded.location_source = 'ip' THEN 'ip'
+        ELSE app_analytics_daily.location_source
+      END,
       voice_lang = excluded.voice_lang,
+      voice_pack_id = CASE WHEN excluded.voice_pack_id != '' THEN excluded.voice_pack_id ELSE app_analytics_daily.voice_pack_id END,
       plan_tier = excluded.plan_tier,
       pass_status = excluded.pass_status,
       app_version = CASE WHEN excluded.app_version != '' THEN excluded.app_version ELSE app_analytics_daily.app_version END,
@@ -2069,7 +2318,9 @@ async function handleAnalyticsEventPost(request, env) {
       city,
       region,
       country,
+      locationSource,
       voiceLang,
+      voicePackId,
       planTier,
       passStatus,
       appVersion,
@@ -2078,6 +2329,18 @@ async function handleAnalyticsEventPost(request, env) {
       now
     )
     .run();
+
+  if (eventType === "AD_LOAD_FAIL" && (failStage || failCode)) {
+    await ensureAdHealthTable(env);
+    await env.FEEDBACK_DB.prepare(
+      `INSERT INTO ad_health_daily (day_key, stage, fail_code, net_type, app_version, channel, count, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+       ON CONFLICT(day_key, stage, fail_code, net_type, app_version, channel)
+       DO UPDATE SET count = ad_health_daily.count + 1, updated_at = excluded.updated_at`
+    )
+      .bind(dayKey, failStage || "preload", failCode || "unknown", netType, appVersion, channel, now)
+      .run();
+  }
 
   return Response.json({ ok: true, day_key: dayKey, event_type: eventType });
 }
@@ -2103,10 +2366,14 @@ async function handleMerchantStatsPost(request, env) {
   }
   const cf = request.cf || {};
   const rawPin = String(body?.pincode || "").replace(/\D/g, "").slice(0, 10);
-  const pincode = rawPin || String(cf.postalCode || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 10);
-  const city = String(body?.city || "").trim().slice(0, 48) || String(cf.city || "").trim().slice(0, 48);
+  const rawUserCity = normalizeCityName(body?.city || "");
+  const cfCity = normalizeCityName(cf.city || "");
+  const pincode = rawPin; // NEVER store IP-derived cf.postalCode as pincode
+  const city = rawUserCity || cfCity;
   const region = String(cf.region || "").trim().slice(0, 48);
   const country = String(cf.country || "IN").trim().slice(0, 8);
+  // Only mark city provenance 'user' when the user actually supplied a city name!
+  const locationSource = rawUserCity ? "user" : (cfCity || region ? "ip" : "none");
   const creditCount = Math.max(0, Math.min(100000, Math.trunc(Number(body?.credit_count || 0))));
   const creditPaise = Math.max(0, Math.min(1_000_000_000_000, Math.trunc(Number(body?.credit_paise || 0))));
   const debitCount = Math.max(0, Math.min(100000, Math.trunc(Number(body?.debit_count || 0))));
@@ -2128,10 +2395,10 @@ async function handleMerchantStatsPost(request, env) {
   await Promise.all([ensureMerchantStatsTable(env), ensureAppAnalyticsTable(env)]);
   await env.FEEDBACK_DB.prepare(
     `INSERT OR REPLACE INTO merchant_daily_stats (
-      day_key, install_id, pincode, city, region, country,
+      day_key, install_id, pincode, city, region, country, location_source,
       credit_count, credit_paise, debit_count, debit_paise,
       voice_lang, plan_tier, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       dayKey,
@@ -2140,6 +2407,7 @@ async function handleMerchantStatsPost(request, env) {
       city,
       region,
       country,
+      locationSource,
       creditCount,
       creditPaise,
       debitCount,
@@ -2155,9 +2423,9 @@ async function handleMerchantStatsPost(request, env) {
     `INSERT INTO app_analytics_daily (
       day_key, install_id, app_opens, ad_impressions, ad_rewards_earned, ad_load_failed,
       admob_impressions, inmobi_impressions, other_ad_impressions,
-      pincode, city, region, country, voice_lang, plan_tier, pass_status,
+      pincode, city, region, country, location_source, voice_lang, voice_pack_id, plan_tier, pass_status,
       app_version, channel, first_seen_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
     ON CONFLICT(day_key, install_id) DO UPDATE SET
       app_opens = MAX(app_analytics_daily.app_opens, excluded.app_opens),
       ad_impressions = MAX(app_analytics_daily.ad_impressions, excluded.ad_impressions),
@@ -2166,10 +2434,23 @@ async function handleMerchantStatsPost(request, env) {
       admob_impressions = MAX(app_analytics_daily.admob_impressions, excluded.admob_impressions),
       inmobi_impressions = MAX(app_analytics_daily.inmobi_impressions, excluded.inmobi_impressions),
       other_ad_impressions = MAX(app_analytics_daily.other_ad_impressions, excluded.other_ad_impressions),
-      pincode = CASE WHEN excluded.pincode != '' THEN excluded.pincode ELSE app_analytics_daily.pincode END,
-      city = CASE WHEN excluded.city != '' THEN excluded.city ELSE app_analytics_daily.city END,
+      pincode = CASE
+        WHEN excluded.pincode != '' THEN excluded.pincode
+        ELSE app_analytics_daily.pincode
+      END,
+      city = CASE
+        WHEN excluded.location_source = 'user' AND excluded.city != '' THEN excluded.city
+        WHEN app_analytics_daily.location_source != 'user' AND excluded.city != '' THEN excluded.city
+        ELSE app_analytics_daily.city
+      END,
       region = CASE WHEN excluded.region != '' THEN excluded.region ELSE app_analytics_daily.region END,
       country = CASE WHEN excluded.country != '' THEN excluded.country ELSE app_analytics_daily.country END,
+      location_source = CASE
+        WHEN excluded.location_source = 'user' THEN 'user'
+        WHEN app_analytics_daily.location_source = 'user' THEN 'user'
+        WHEN excluded.location_source = 'ip' THEN 'ip'
+        ELSE app_analytics_daily.location_source
+      END,
       voice_lang = excluded.voice_lang,
       plan_tier = excluded.plan_tier,
       pass_status = CASE WHEN excluded.pass_status != 'UNKNOWN' THEN excluded.pass_status ELSE app_analytics_daily.pass_status END,
@@ -2191,6 +2472,7 @@ async function handleMerchantStatsPost(request, env) {
       city,
       region,
       country,
+      locationSource,
       voiceLang,
       planTier,
       passStatus,
@@ -2201,7 +2483,7 @@ async function handleMerchantStatsPost(request, env) {
     )
     .run();
 
-  return Response.json({ ok: true, day_key: dayKey, city, pincode });
+  return Response.json({ ok: true, day_key: dayKey, city, pincode, location_source: locationSource });
 }
 
 async function handleAdminAnalyticsOverview(env, days) {
@@ -2209,6 +2491,9 @@ async function handleAdminAnalyticsOverview(env, days) {
     ensureAppAnalyticsTable(env),
     ensureMerchantStatsTable(env),
     ensureProLeaseTable(env),
+    ensureAdHealthTable(env),
+    ensureFeedbackTables(env),
+    ensureFeedbackArchiveTable(env),
   ]);
 
   const nowMs = Date.now();
@@ -2228,7 +2513,8 @@ async function handleAdminAnalyticsOverview(env, days) {
     rangeOpsRows,
     rangeMerchRows,
     proLeaseRows,
-    reportStatsRows,
+    reportCounts,
+    adHealthRes,
   ] = await Promise.all([
     env.FEEDBACK_DB.prepare(
       `SELECT COUNT(DISTINCT install_id) AS cnt FROM (
@@ -2286,16 +2572,25 @@ async function handleAdminAnalyticsOverview(env, days) {
       .bind(rangeStartKey)
       .all(),
     env.FEEDBACK_DB.prepare(
-      `SELECT token_hash, install_id, device_hint, plan_id, updated_at
+      `SELECT token_hash, install_id, device_hint, plan_id, updated_at,
+              expiry_time_ms, auto_renewing, subscription_state, is_test_purchase, verified_at
        FROM pro_device_leases
        WHERE updated_at >= ?
        ORDER BY updated_at DESC LIMIT 200`
     )
       .bind(leaseFreshCutoff)
       .all(),
+    getFeedbackStatusCounts(env),
     env.FEEDBACK_DB.prepare(
-      `SELECT status, COUNT(*) AS cnt FROM feedback_reports GROUP BY status`
-    ).all(),
+      `SELECT stage, fail_code, net_type, SUM(count) AS total
+       FROM ad_health_daily
+       WHERE day_key >= ?
+       GROUP BY stage, fail_code, net_type
+       ORDER BY total DESC
+       LIMIT 60`
+    )
+      .bind(rangeStartKey)
+      .all(),
   ]);
 
   const opsList = rangeOpsRows?.results || [];
@@ -2317,10 +2612,12 @@ async function handleAdminAnalyticsOverview(env, days) {
       inmobi_impressions: Number(r.inmobi_impressions || 0),
       other_ad_impressions: Number(r.other_ad_impressions || 0),
       pincode: r.pincode || "",
-      city: r.city || "",
+      city: normalizeCityName(r.city || ""),
       region: r.region || "",
       country: r.country || "IN",
+      location_source: r.location_source || "unknown",
       voice_lang: r.voice_lang || "en",
+      voice_pack_id: r.voice_pack_id || "",
       plan_tier: r.plan_tier === "pro" ? "pro" : "free",
       pass_status: r.pass_status || "UNKNOWN",
       app_version: r.app_version || "",
@@ -2335,6 +2632,7 @@ async function handleAdminAnalyticsOverview(env, days) {
   }
   for (const m of merchList) {
     const k = `${m.day_key}|${m.install_id}`;
+    const mCity = normalizeCityName(m.city || "");
     const existing = combinedByDayUser.get(k);
     if (existing) {
       existing.credit_count = Number(m.credit_count || 0);
@@ -2342,7 +2640,12 @@ async function handleAdminAnalyticsOverview(env, days) {
       existing.debit_count = Number(m.debit_count || 0);
       existing.debit_paise = Number(m.debit_paise || 0);
       existing.has_merch = true;
-      if (!existing.city && m.city) existing.city = m.city;
+      if (m.location_source === "user" && mCity) {
+        existing.city = mCity;
+        existing.location_source = "user";
+      } else if (!existing.city && mCity) {
+        existing.city = mCity;
+      }
       if (!existing.pincode && m.pincode) existing.pincode = m.pincode;
       if (!existing.region && m.region) existing.region = m.region;
       if (m.plan_tier === "pro") existing.plan_tier = "pro";
@@ -2359,10 +2662,12 @@ async function handleAdminAnalyticsOverview(env, days) {
         inmobi_impressions: 0,
         other_ad_impressions: 0,
         pincode: m.pincode || "",
-        city: m.city || "",
+        city: mCity,
         region: m.region || "",
         country: m.country || "IN",
+        location_source: m.location_source || "unknown",
         voice_lang: m.voice_lang || "en",
+        voice_pack_id: "",
         plan_tier: m.plan_tier === "pro" ? "pro" : "free",
         pass_status: m.plan_tier === "pro" ? "PRO_ACTIVE" : "ACTIVE",
         app_version: "",
@@ -2456,8 +2761,11 @@ async function handleAdminAnalyticsOverview(env, days) {
         city: rec.city || "Unknown",
         pincode: rec.pincode || "—",
         region: rec.region || "",
+        country: rec.country || "IN",
+        location_source: rec.location_source || "unknown",
         plan_tier: rec.plan_tier,
         voice_lang: rec.voice_lang,
+        voice_pack_id: rec.voice_pack_id || "",
         app_version: rec.app_version || "—",
         channel: rec.channel,
         pass_status: rec.pass_status,
@@ -2489,11 +2797,19 @@ async function handleAdminAnalyticsOverview(env, days) {
     if (rec.day_key >= u.last_seen_day) {
       u.last_seen_day = rec.day_key;
       u.last_updated_at = Math.max(u.last_updated_at, rec.updated_at);
-      if (rec.city) u.city = rec.city;
-      if (rec.pincode) u.pincode = rec.pincode;
-      if (rec.region) u.region = rec.region;
+      if (rec.location_source === "user" && rec.city) {
+        u.city = rec.city;
+        u.location_source = "user";
+      } else if (u.location_source !== "user" && rec.city) {
+        u.city = rec.city;
+        u.location_source = rec.location_source || u.location_source;
+      }
+      if (rec.pincode && (rec.location_source === "user" || u.pincode === "—")) u.pincode = rec.pincode;
+      if (rec.region && u.location_source !== "user") u.region = rec.region;
+      if (rec.country) u.country = rec.country;
       u.plan_tier = rec.plan_tier;
       u.voice_lang = rec.voice_lang;
+      if (rec.voice_pack_id) u.voice_pack_id = rec.voice_pack_id;
       if (rec.app_version) u.app_version = rec.app_version;
       u.channel = rec.channel;
       if (rec.pass_status && rec.pass_status !== "UNKNOWN") u.pass_status = rec.pass_status;
@@ -2509,6 +2825,7 @@ async function handleAdminAnalyticsOverview(env, days) {
         city: areaCity,
         pincode: areaPin,
         region: areaRegion,
+        location_source: rec.location_source || "unknown",
         users: new Set(),
         shops: new Set(),
         shop_days: 0,
@@ -2520,6 +2837,7 @@ async function handleAdminAnalyticsOverview(env, days) {
       };
       areaMap.set(areaKey, a);
     }
+    if (rec.location_source === "user") a.location_source = "user";
     a.users.add(rec.install_id);
     a.user_days += 1;
     a.ad_impressions += rec.ad_impressions;
@@ -2534,6 +2852,7 @@ async function handleAdminAnalyticsOverview(env, days) {
 
   // Latest-state breakdowns by unique user
   const langCounts = {};
+  const voicePackCounts = {};
   const tierCounts = { free: 0, pro: 0 };
   const channelCounts = {};
   const versionCounts = {};
@@ -2542,6 +2861,8 @@ async function handleAdminAnalyticsOverview(env, days) {
 
   const usersOut = Array.from(userMap.values()).map((u) => {
     langCounts[u.voice_lang] = (langCounts[u.voice_lang] || 0) + 1;
+    const packKey = u.voice_pack_id || `legacy_${u.voice_lang}`;
+    voicePackCounts[packKey] = (voicePackCounts[packKey] || 0) + 1;
     tierCounts[u.plan_tier] = (tierCounts[u.plan_tier] || 0) + 1;
     channelCounts[u.channel] = (channelCounts[u.channel] || 0) + 1;
     const vKey = u.app_version || "unknown";
@@ -2549,14 +2870,20 @@ async function handleAdminAnalyticsOverview(env, days) {
     passCounts[u.pass_status] = (passCounts[u.pass_status] || 0) + 1;
     if (u.total_impressions > 0) uniqueAdWatchers += 1;
 
-    const shortId = "usr_" + u.install_id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8);
+    const cleanShortBase = String(u.install_id || "").replace(/^ds_/, "").replace(/[^a-zA-Z0-9]/g, "");
+    const shortId = "usr_" + cleanShortBase.slice(0, 8);
+    const isUsTestBot = u.country === "US" && US_TEST_LAB_REGIONS.has(u.region) && u.active_days <= 1 && u.total_impressions === 0 && u.credit_count === 0;
     return {
       user_id_short: shortId,
+      is_scoped_device_id: String(u.install_id || "").startsWith("ds_"),
+      is_us_test_candidate: isUsTestBot,
       city: u.city,
       pincode: u.pincode,
       region: u.region,
+      location_source: u.location_source,
       plan_tier: u.plan_tier,
       voice_lang: u.voice_lang,
+      voice_pack_id: u.voice_pack_id || "",
       app_version: u.app_version,
       channel: u.channel,
       pass_status: u.pass_status,
@@ -2587,6 +2914,7 @@ async function handleAdminAnalyticsOverview(env, days) {
         city: a.city,
         pincode: a.pincode,
         region: a.region,
+        location_source: a.location_source,
         active_users: a.users.size,
         reporting_shops: a.shops.size,
         total_ad_impressions: a.ad_impressions,
@@ -2618,12 +2946,14 @@ async function handleAdminAnalyticsOverview(env, days) {
     };
   });
 
-  const repCounts = { PENDING: 0, APPROVED: 0, REJECTED: 0 };
-  let totalReports = 0;
-  for (const r of reportStatsRows?.results || []) {
-    const c = Number(r.cnt || 0);
-    repCounts[r.status] = c;
-    totalReports += c;
+  const repCounts = reportCounts || { PENDING: 0, APPROVED: 0, REJECTED: 0, TRAINED: 0, TRAINED_AND_PUBLISHED: 0, ARCHIVED: 0 };
+  const totalReports = (repCounts.PENDING || 0) + (repCounts.APPROVED || 0) + (repCounts.REJECTED || 0) + (repCounts.TRAINED || 0) + (repCounts.TRAINED_AND_PUBLISHED || 0);
+  const proLeaseStates = {};
+  for (const l of leases) {
+    const k = Number(l.verified_at || 0) > 0
+      ? (Number(l.is_test_purchase || 0) === 1 ? "TEST" : String(l.subscription_state || "VERIFIED").replace("SUBSCRIPTION_STATE_", ""))
+      : "UNVERIFIED";
+    proLeaseStates[k] = (proLeaseStates[k] || 0) + 1;
   }
 
   const dauToday = Number(dauRow?.cnt || 0);
@@ -2641,6 +2971,7 @@ async function handleAdminAnalyticsOverview(env, days) {
       wau_7d: wau7d,
       mau_30d: mau30d,
       active_users_in_range: userMap.size,
+      users_returned_capped: usersOut.length > 200,
       total_known_users: Number(knownUsersRow?.cnt || 0),
       stickiness_pct: mau30d > 0 ? Number(((dauToday / mau30d) * 100).toFixed(1)) : 0,
       today_ad_impressions: Number(todayAdsRow?.imp || 0),
@@ -2657,6 +2988,7 @@ async function handleAdminAnalyticsOverview(env, days) {
       ad_completion_rate_pct: totalImp > 0 ? Number(((totalRew / totalImp) * 100).toFixed(1)) : 0,
       ad_fill_failure_rate_pct: totalImp + totalFail > 0 ? Number(((totalFail / (totalImp + totalFail)) * 100).toFixed(1)) : 0,
       pro_active_leases: leases.length,
+      pro_lease_states: proLeaseStates,
       pro_active_users: tierCounts.pro || 0,
       free_active_users: tierCounts.free || 0,
       total_app_opens: totalOpens,
@@ -2669,13 +3001,23 @@ async function handleAdminAnalyticsOverview(env, days) {
       avg_daily_txns_per_shop: merchShopDays > 0 ? Number((totalCreditCount / merchShopDays).toFixed(1)) : 0,
       pending_reports: repCounts.PENDING || 0,
       approved_reports: repCounts.APPROVED || 0,
+      rejected_reports: repCounts.REJECTED || 0,
+      trained_reports: (repCounts.TRAINED || 0) + (repCounts.TRAINED_AND_PUBLISHED || 0),
+      archived_reports: repCounts.ARCHIVED || 0,
       total_reports: totalReports,
     },
     daily_series: dailySeries,
     users: usersOut.slice(0, 200),
     areas: areasOut,
+    ad_health: (adHealthRes?.results || []).map((r) => ({
+      stage: r.stage,
+      fail_code: r.fail_code,
+      net_type: r.net_type,
+      count: Number(r.total || 0),
+    })),
     breakdowns: {
       by_language: langCounts,
+      by_voice_pack: voicePackCounts,
       by_plan_tier: tierCounts,
       by_channel: channelCounts,
       by_app_version: versionCounts,
@@ -2690,7 +3032,12 @@ async function handleAdminAnalyticsOverview(env, days) {
       device_hint: l.device_hint || "Android Device",
       plan_id: l.plan_id || "pro",
       token_prefix: String(l.token_hash || "").slice(0, 10),
-      user_short_id: "usr_" + String(l.install_id || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8),
+      user_short_id: "usr_" + String(l.install_id || "").replace(/^ds_/, "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8),
+      subscription_state: String(l.subscription_state || ""),
+      expiry_time_ms: Number(l.expiry_time_ms || 0),
+      auto_renewing: Number(l.verified_at || 0) > 0 ? Boolean(l.auto_renewing) : null,
+      is_test_purchase: Number(l.is_test_purchase || 0) === 1,
+      verified_at: Number(l.verified_at || 0),
       updated_at: Number(l.updated_at || 0),
     })),
   };
@@ -2741,7 +3088,10 @@ async function handleFeedbackPost(request, env) {
   const expectedSender = scrubText(body.expected_sender).slice(0, 60);
   const modelVersion = String(body.model_version || "unknown").slice(0, 32);
   const fp = await structuralFingerprint(reportType, source, cleanedText, subReason, sourceIdentifier);
+  const installHash = installId ? (await sha256Hex(`ps_fb_v1:${installId}`)).slice(0, 16) : "";
   const now = Date.now();
+
+  await Promise.all([ensureFeedbackTables(env), ensureFeedbackArchiveTable(env)]);
 
   const existing = await env.FEEDBACK_DB.prepare(
     "SELECT id, occurrence_count, unique_installs_json, status FROM feedback_reports WHERE fingerprint = ?"
@@ -2751,12 +3101,12 @@ async function handleFeedbackPost(request, env) {
 
   if (existing) {
     const installs = new Set(JSON.parse(existing.unique_installs_json || "[]"));
-    if (installId) installs.add(installId);
+    if (installHash && installs.size < 50) installs.add(installHash);
     const newCount = Number(existing.occurrence_count || 1) + 1;
     await env.FEEDBACK_DB.prepare(
       "UPDATE feedback_reports SET occurrence_count = ?, unique_installs_json = ?, updated_at = ? WHERE id = ?"
     )
-      .bind(newCount, JSON.stringify([...installs].sort()), now, existing.id)
+      .bind(newCount, JSON.stringify([...installs].sort().slice(0, 50)), now, existing.id)
       .run();
     return Response.json({
       ok: true,
@@ -2767,10 +3117,31 @@ async function handleFeedbackPost(request, env) {
     });
   }
 
-  const suggested = suggestIntent(reportType, subReason);
+  const archived = await env.FEEDBACK_DB.prepare(
+    "SELECT original_id, occurrence_count FROM feedback_trained_archive WHERE fingerprint = ?"
+  )
+    .bind(fp)
+    .first();
+  if (archived) {
+    const newArchCount = Number(archived.occurrence_count || 1) + 1;
+    await env.FEEDBACK_DB.prepare(
+      "UPDATE feedback_trained_archive SET occurrence_count = ?, updated_at = ? WHERE original_id = ?"
+    )
+      .bind(newArchCount, now, archived.original_id)
+      .run();
+    return Response.json({
+      ok: true,
+      id: archived.original_id,
+      deduplicated: true,
+      occurrence_count: newArchCount,
+      status: "TRAINED_ARCHIVED",
+    });
+  }
+
+  const suggested = suggestIntent(reportType, subReason, cleanedText);
   const expectedAmtStr =
     expectedPaise > 0 ? (expectedPaise / 100).toFixed(2).replace(/\.?0+$/, "") : "";
-  const installsJson = JSON.stringify(installId ? [installId] : []);
+  const installsJson = JSON.stringify(installHash ? [installHash] : []);
 
   let inserted;
   try {
@@ -2810,12 +3181,12 @@ async function handleFeedbackPost(request, env) {
       .first();
     if (!raceRow) throw insertErr;
     const installs = new Set(JSON.parse(raceRow.unique_installs_json || "[]"));
-    if (installId) installs.add(installId);
+    if (installHash && installs.size < 50) installs.add(installHash);
     const newCount = Number(raceRow.occurrence_count || 1) + 1;
     await env.FEEDBACK_DB.prepare(
       "UPDATE feedback_reports SET occurrence_count = ?, unique_installs_json = ?, updated_at = ? WHERE id = ?"
     )
-      .bind(newCount, JSON.stringify([...installs].sort()), now, raceRow.id)
+      .bind(newCount, JSON.stringify([...installs].sort().slice(0, 50)), now, raceRow.id)
       .run();
     return Response.json({
       ok: true,
@@ -2833,220 +3204,6 @@ async function handleFeedbackPost(request, env) {
     occurrence_count: 1,
     status: "PENDING",
   });
-}
-
-function adminHtml(passwordModeEnabled = false) {
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PaySpeak Admin Console</title>
-<link rel="icon" type="image/svg+xml" href="https://payspeak.in/assets/favicon.svg" />
-<style>
-body{font-family:system-ui,-apple-system,sans-serif;max-width:1080px;margin:20px auto;padding:0 16px;color:#191c1e;background:#f4f7f6}
-.card{background:#fff;border:1px solid #d8dde3;border-radius:12px;padding:16px;margin-bottom:14px}
-button{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
-.primary{background:#006c49;color:#fff}.danger{background:#ba1a1a;color:#fff}.muted{background:#e6e8ea;color:#191c1e}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.tab{background:#e6e8ea;color:#191c1e}.tab.active{background:#006c49;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:#fff;border:1px solid #d8dde3;border-radius:12px;padding:12px}
-.kpi .val{font-size:24px;font-weight:700;color:#006c49}.kpi .lbl{font-size:12px;color:#555a60}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e6e8ea}
-pre{background:#f2f4f6;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:13px}
-input,select{padding:7px 9px;border:1px solid #c6c6cd;border-radius:6px;margin-right:6px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e6f7f0;color:#006c49}
-.hidden{display:none!important}
-</style></head><body>
-<div class="row" style="justify-content:space-between;margin-bottom:10px">
-  <h2 style="margin:0">PaySpeak Admin Console</h2>
-  <div class="row" style="margin:0">
-    <select id="days" onchange="refreshAll()" class="hidden">
-      <option value="7">Last 7 days</option>
-      <option value="30" selected>Last 30 days</option>
-      <option value="90">Last 90 days</option>
-    </select>
-    <button id="btnLogout" class="muted hidden" onclick="logout()">Sign out</button>
-  </div>
-</div>
-<div id="loginCard" class="card">
-  <div id="pwLoginWrap" class="${passwordModeEnabled ? "" : "hidden"}">
-    <div style="font-weight:600;margin-bottom:8px">Sign in with Admin Login ID &amp; Password</div>
-    <div class="row">
-      <input id="loginId" type="text" autocomplete="username" placeholder="Admin Login ID">
-      <input id="loginPw" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')signIn()">
-      <button class="primary" onclick="signIn()">Sign in</button>
-    </div>
-  </div>
-  <details ${passwordModeEnabled ? "" : "open"} style="margin-top:10px">
-    <summary style="cursor:pointer;font-size:13px;color:#45464d">${passwordModeEnabled ? "Fallback: sign in with Admin API Key" : "Sign in with Admin API Key (set ADMIN_LOGIN_ID &amp; ADMIN_PASSWORD_HASH to enable ID/Password)"}</summary>
-    <div class="row">
-      <input id="adminKey" type="password" placeholder="Admin API Key" onkeydown="if(event.key==='Enter')signInWithKey()">
-      <button class="primary" onclick="signInWithKey()">Sign in with Key</button>
-    </div>
-  </details>
-  <div id="status" style="margin-top:10px;font-size:13px;color:#45464d"></div>
-</div>
-<div id="appWrap" class="hidden">
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('analytics', this)">Overview &amp; Funnels</button>
-    <button class="tab" onclick="showTab('manifest', this)">OTA Manifest</button>
-    <button class="tab" onclick="showTab('areas', this)">Area Shop Stats</button>
-    <button class="tab" onclick="showTab('reports', this)">Feedback Reports</button>
-    <button class="muted" onclick="refreshAll()" style="margin-left:auto">Refresh</button>
-  </div>
-  <div id="tab_analytics">
-    <div id="kpis" class="grid"></div>
-    <div id="funnels"></div>
-  </div>
-  <div id="tab_manifest" class="hidden"><div id="manifest"></div></div>
-  <div id="tab_areas" class="hidden"><div id="areas"></div></div>
-  <div id="tab_reports" class="hidden"><div id="reports"></div></div>
-</div>
-<script>
-const H = () => ({'Content-Type':'application/json'});
-function esc(v){
-  return String(v==null?'':v)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-function showTab(name, btn){
-  ['analytics','manifest','areas','reports'].forEach(t => document.getElementById('tab_'+t).classList.toggle('hidden', t!==name));
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-}
-function setSignedIn(yes){
-  document.getElementById('loginCard').classList.toggle('hidden', yes);
-  document.getElementById('appWrap').classList.toggle('hidden', !yes);
-  document.getElementById('btnLogout').classList.toggle('hidden', !yes);
-  document.getElementById('days').classList.toggle('hidden', !yes);
-}
-async function signIn(){
-  const res = await fetch('/admin/auth/login',{method:'POST',headers:H(),credentials:'same-origin',body:JSON.stringify({
-    login_id:document.getElementById('loginId').value,
-    password:document.getElementById('loginPw').value
-  })});
-  if(!res.ok){const d=await res.json().catch(()=>({}));document.getElementById('status').innerText=d.error||'Sign in failed';return;}
-  document.getElementById('loginPw').value='';
-  setSignedIn(true); refreshAll();
-}
-async function signInWithKey(){
-  const res = await fetch('/admin/auth/login',{method:'POST',headers:H(),credentials:'same-origin',body:JSON.stringify({
-    admin_key:document.getElementById('adminKey').value
-  })});
-  if(!res.ok){const d=await res.json().catch(()=>({}));document.getElementById('status').innerText=d.error||'Invalid key';return;}
-  document.getElementById('adminKey').value='';
-  setSignedIn(true); refreshAll();
-}
-async function logout(){
-  await fetch('/admin/auth/logout',{method:'POST',credentials:'same-origin'});
-  setSignedIn(false);
-  document.getElementById('status').innerText='Signed out.';
-}
-function renderKvTable(title, rows){
-  if(!rows||!rows.length) return '<div class="card"><strong>'+esc(title)+'</strong><div style="color:#555a60;font-size:13px;margin-top:6px">No events recorded in this period yet.</div></div>';
-  return '<div class="card"><strong>'+esc(title)+'</strong><table><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody>'+
-    rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+Number(v||0).toLocaleString('en-IN')+'</td></tr>').join('')+'</tbody></table></div>';
-}
-async function refreshAll(){
-  const days = document.getElementById('days').value || '30';
-  const [ovRes, actRes, repRes, manRes, areaRes] = await Promise.all([
-    fetch('/admin/analytics/overview?days='+days,{credentials:'same-origin'}),
-    fetch('/admin/analytics/actions?days='+days,{credentials:'same-origin'}),
-    fetch('/admin/reports',{credentials:'same-origin'}),
-    fetch('/models/manifest.json'),
-    fetch('/admin/stats/areas?days='+days,{credentials:'same-origin'})
-  ]);
-  if(repRes.status===401 || ovRes.status===401 || actRes.status===401 || areaRes.status===401){setSignedIn(false);return;}
-  setSignedIn(true);
-  const ov = ovRes.ok ? await ovRes.json() : {};
-  const ovSum = ov.summary || {};
-  const act = actRes.ok ? await actRes.json() : {totals:{},dims:{},by_voice_lang:[],oem_sdk_health:[]};
-  const rep = repRes.ok ? await repRes.json() : {reports:[]};
-  const man = manRes.ok ? await manRes.json() : {artifacts:{}};
-  const areaData = areaRes.ok ? await areaRes.json() : {areas:[]};
-  const t = act.totals || {};
-  const arts = Object.entries(man.artifacts || {});
-  const kpiList = [
-    ['DAU (Today)', ovSum.dau_today ?? 0],
-    ['WAU (7d)', ovSum.wau_7d ?? 0],
-    ['MAU (30d)', ovSum.mau_30d ?? 0],
-    ['Alerts Spoken', t.alert_spoken || 0],
-    ['Alerts Dropped', t.alert_dropped || 0],
-    ['Onboard Done', t.onb_complete || 0],
-    ['Ad Rewards', ovSum.today_ad_rewards ?? 0],
-    ['OTA Artifacts', arts.length],
-  ];
-  document.getElementById('kpis').innerHTML = kpiList.map(([l,v])=>'<div class="kpi"><div class="val">'+Number(v||0).toLocaleString('en-IN')+'</div><div class="lbl">'+esc(l)+'</div></div>').join('');
-  const oemRows = (act.oem_sdk_health||[]).map(r=>'<tr><td>'+esc(r.oem)+'</td><td>API '+Number(r.os_sdk||0)+'</td><td>'+Number(r.spoken||0)+'</td><td>'+Number(r.dropped||0)+'</td><td>'+Number(r.nls_disc||0)+'</td></tr>').join('');
-  document.getElementById('funnels').innerHTML =
-    renderKvTable('Onboarding & Consent Funnel', [
-      ['Consent Allowed / Skipped', (t.onb_consent_choice||0)],
-      ['Onboarding Completed', (t.onb_complete||0)],
-      ['Permission Guide Opened', (t.perm_guide_open||0)],
-      ['Permission Granted', (t.perm_grant||0)],
-      ...((act.dims?.onb_consent_choice||[]).map(x=>['Consent: '+x.dim, x.count]))
-    ]) +
-    renderKvTable('Alert Health & Latency', [
-      ['Alerts Spoken', t.alert_spoken||0],
-      ['Alerts Skipped', t.alert_skipped||0],
-      ['Alerts Dropped', t.alert_dropped||0],
-      ['NLS Disconnected', t.nls_disconnected||0],
-      ['NLS Rebind OK / Fail', (t.nls_rebind_ok||0)+' / '+(t.nls_rebind_fail||0)],
-      ...((act.dims?.alert_latency_ms||[]).map(x=>['Latency '+x.dim+' ms', x.count]))
-    ]) +
-    renderKvTable('Voice, Ads & Feature Usage', [
-      ['Voice Language Switch', t.voice_lang_switch||0],
-      ['Voice Download OK / Fail', (t.voice_download_ok||0)+' / '+(t.voice_download_fail||0)],
-      ['Voice Previews', t.voice_preview||0],
-      ['Replay Last Tap', t.replay_last||0],
-      ['Daily Summary Tap', t.daily_summary_tap||0],
-      ['Ad Dismissed (No Reward)', t.ad_dismiss_no_reward||0],
-      ['Pro Screen / Purchased / Cancel', (t.pro_screen_open||0)+' / '+(t.pro_purchase_ok||0)+' / '+(t.pro_purchase_cancel||0)],
-      ...((act.by_voice_lang||[]).map(x=>['Voice lang: '+x.voice_lang, x.count]))
-    ]) +
-    '<div class="card"><strong>OEM / Android SDK Reliability</strong>'+(oemRows?'<table><thead><tr><th>Brand</th><th>OS</th><th>Spoken</th><th>Dropped</th><th>NLS Disc</th></tr></thead><tbody>'+oemRows+'</tbody></table>':'<div style="color:#555a60;font-size:13px;margin-top:6px">No data yet.</div>')+'</div>';
-  document.getElementById('manifest').innerHTML = arts.map(([id,a]) =>
-    '<div class="card"><strong>'+esc(id)+'</strong> <span class="badge">'+esc(a.version)+'</span> · '+(Number(a.sizeBytes||0)/1048576).toFixed(2)+' MB · <code>'+esc(a.url)+'</code></div>'
-  ).join('') || '<div class="card">No OTA manifest uploaded yet.</div>';
-  document.getElementById('areas').innerHTML = (areaData.areas||[]).map(a =>
-    '<div class="card"><strong>'+esc(a.city)+'</strong> ('+esc(a.pincode)+') '+esc(a.region)+' · <span class="badge">'+Number(a.active_shops)+' active shops</span> · Avg ₹'+Number(a.avg_daily_credit_rupees_per_shop).toLocaleString('en-IN')+'/day/shop · Avg '+Number(a.avg_daily_txn_per_shop)+' txns/day/shop</div>'
-  ).join('') || '<div class="card">No daily shop stats reported yet.</div>';
-  document.getElementById('reports').innerHTML = (rep.reports||[]).map(r => {
-    const rid = Number.parseInt(String(r.id), 10) || 0;
-    const occ = Number.parseInt(String(r.occurrence_count || 1), 10) || 1;
-    return \`<div class="card">
-      <div><strong>#\${rid}</strong> <span class="badge">\${esc(r.status)}</span> <strong>\${esc(r.report_type)}</strong> (\${esc(r.sub_reason)}) · \${esc(r.source)} · \${esc(r.app_name)} · <code>\${esc(r.source_identifier || '')}</code> · Seen \${occ}x</div>
-      <pre>\${esc(r.message_text)}</pre>
-      <div class="row">
-        <select id="intent_\${rid}">
-          \${['GENUINE_CREDIT','DEBIT','COLLECT_REQUEST','OTP_OR_INFO','SPAM_OR_PROMO'].map(i=>\`<option value="\${i}" \${r.target_intent===i?'selected':''}>\${i}</option>\`).join('')}
-        </select>
-        <input id="amt_\${rid}" placeholder="Amount (e.g. 500)" value="\${esc(r.target_amount_str)}">
-        <input id="snd_\${rid}" placeholder="Sender (optional)" value="\${esc(r.target_sender_str)}">
-        <button class="primary" onclick="approve(\${rid})">Approve</button>
-        <button class="danger" onclick="reject(\${rid})">Reject</button>
-      </div>
-    </div>\`;
-  }).join('') || '<div class="card">No reports submitted yet.</div>';
-}
-async function approve(id){
-  const r = await fetch('/admin/reports/'+id+'/approve',{method:'POST',headers:H(),credentials:'same-origin',body:JSON.stringify({
-    target_intent:document.getElementById('intent_'+id).value,
-    target_amount_str:document.getElementById('amt_'+id).value,
-    target_sender_str:document.getElementById('snd_'+id).value
-  })});
-  if(!r.ok){alert('Approve failed ('+r.status+')');return;}
-  refreshAll();
-}
-async function reject(id){
-  const r = await fetch('/admin/reports/'+id+'/reject',{method:'POST',headers:H(),credentials:'same-origin'});
-  if(!r.ok){alert('Reject failed ('+r.status+')');return;}
-  refreshAll();
-}
-// Auto-resume active HttpOnly session cookie if valid
-refreshAll().catch(()=>{});
-</script></body></html>`;
 }
 
 export default {
@@ -3174,15 +3331,12 @@ export default {
         return res;
       }
 
-      if (request.method === "GET" && path === "/admin") {
-        return new Response(adminHtml(hasPasswordAuthConfigured(env)), {
+      if (request.method === "GET" && (path === "/admin" || path === "/admin/")) {
+        return new Response(null, {
+          status: 302,
           headers: {
-            "Content-Type": "text/html; charset=utf-8",
+            Location: "https://payspeak.in/ps-console",
             "Cache-Control": "no-store",
-            "X-Frame-Options": "DENY",
-            "X-Content-Type-Options": "nosniff",
-            "Referrer-Policy": "no-referrer",
-            "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://payspeak.in data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'",
           },
         });
       }
@@ -3304,15 +3458,24 @@ export default {
           );
         }
 
+        if (request.method === "GET" && path === "/admin/privacy/inventory") {
+          const inv = await handleAdminPrivacyInventory(env);
+          return withCors(
+            request,
+            Response.json(inv, { headers: { "Cache-Control": "no-store" } })
+          );
+        }
+
         if (request.method === "GET" && path === "/admin/stats/areas") {
           await ensureMerchantStatsTable(env);
           const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "30", 10) || 30));
-          const cutoffDate = new Date(Date.now() - days * 86400 * 1000).toISOString().slice(0, 10);
+          const cutoffDate = istDayKey(Date.now() - Math.max(0, days - 1) * 86400 * 1000);
           const { results } = await env.FEEDBACK_DB.prepare(
             `SELECT
               COALESCE(NULLIF(pincode, ''), 'UNSPECIFIED') AS pincode,
               COALESCE(NULLIF(city, ''), 'Unknown') AS city,
               COALESCE(NULLIF(region, ''), '') AS region,
+              location_source,
               COUNT(DISTINCT install_id) AS active_shops,
               COUNT(*) AS shop_days,
               SUM(credit_count) AS total_credit_count,
@@ -3321,7 +3484,7 @@ export default {
               SUM(debit_paise) AS total_debit_paise
             FROM merchant_daily_stats
             WHERE day_key >= ?
-            GROUP BY pincode, city, region
+            GROUP BY pincode, city, region, location_source
             ORDER BY active_shops DESC, total_credit_paise DESC
             LIMIT 200`
           )
@@ -3333,8 +3496,9 @@ export default {
             const totalCreditCount = Number(r.total_credit_count || 0);
             return {
               pincode: r.pincode,
-              city: r.city,
+              city: normalizeCityName(r.city),
               region: r.region,
+              location_source: r.location_source || "unknown",
               active_shops: Number(r.active_shops || 0),
               shop_days: shopDays,
               total_credit_count: totalCreditCount,
@@ -3347,23 +3511,148 @@ export default {
         }
 
         if (request.method === "GET" && path === "/admin/reports") {
-          const statusFilter = url.searchParams.get("status");
-          const stmt = statusFilter
-            ? env.FEEDBACK_DB.prepare(
-                "SELECT * FROM feedback_reports WHERE status = ? ORDER BY occurrence_count DESC, updated_at DESC LIMIT 100"
-              ).bind(statusFilter.toUpperCase())
-            : env.FEEDBACK_DB.prepare(
-                "SELECT * FROM feedback_reports ORDER BY CASE status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, occurrence_count DESC, updated_at DESC LIMIT 100"
-              );
-          const { results } = await stmt.all();
-          return withCors(request, Response.json({ reports: results || [] }));
+          await Promise.all([ensureFeedbackTables(env), ensureFeedbackArchiveTable(env)]);
+          const rawStatus = String(url.searchParams.get("status") || "ALL").toUpperCase().trim();
+          const statusFilter = VALID_REPORT_STATUSES.has(rawStatus) ? rawStatus : "ALL";
+          const limit = Math.max(1, Math.min(200, Number.parseInt(url.searchParams.get("limit") || "100", 10) || 100));
+          const offset = Math.max(0, Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0);
+          const counts = await getFeedbackStatusCounts(env);
+
+          let results;
+          let total;
+          if (statusFilter === "ARCHIVED") {
+            const res = await env.FEEDBACK_DB.prepare(
+              `SELECT original_id AS id, fingerprint, report_type, sub_reason, source, source_identifier,
+                      app_name, message_text, detected_amount_paise, expected_amount_paise, model_version,
+                      occurrence_count, unique_install_count, 'ARCHIVED' AS status, target_intent,
+                      target_amount_str, target_sender_str, trained_model_version, created_at, updated_at, archived_at
+               FROM feedback_trained_archive
+               ORDER BY archived_at DESC
+               LIMIT ? OFFSET ?`
+            ).bind(limit, offset).all();
+            results = res?.results || [];
+            total = counts.ARCHIVED || 0;
+          } else if (statusFilter === "ALL") {
+            const res = await env.FEEDBACK_DB.prepare(
+              `SELECT * FROM feedback_reports
+               ORDER BY CASE status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 WHEN 'TRAINED_AND_PUBLISHED' THEN 2 WHEN 'TRAINED' THEN 2 ELSE 3 END,
+                        occurrence_count DESC, updated_at DESC
+               LIMIT ? OFFSET ?`
+            ).bind(limit, offset).all();
+            results = res?.results || [];
+            total = (counts.PENDING || 0) + (counts.APPROVED || 0) + (counts.REJECTED || 0) + (counts.TRAINED || 0) + (counts.TRAINED_AND_PUBLISHED || 0);
+          } else {
+            const res = await env.FEEDBACK_DB.prepare(
+              "SELECT * FROM feedback_reports WHERE status = ? ORDER BY occurrence_count DESC, updated_at DESC LIMIT ? OFFSET ?"
+            ).bind(statusFilter, limit, offset).all();
+            results = res?.results || [];
+            total = counts[statusFilter] || 0;
+          }
+          return withCors(
+            request,
+            Response.json({ reports: results, total, counts, status: statusFilter }, { headers: { "Cache-Control": "no-store" } })
+          );
         }
 
         if (request.method === "GET" && path === "/admin/reports/export") {
+          await Promise.all([ensureFeedbackTables(env), ensureFeedbackArchiveTable(env)]);
+          const includeArchived = url.searchParams.get("include_archived") === "1";
           const { results } = await env.FEEDBACK_DB.prepare(
-            "SELECT * FROM feedback_reports WHERE status IN ('APPROVED', 'TRAINED_AND_PUBLISHED') ORDER BY id ASC"
+            "SELECT * FROM feedback_reports WHERE status IN ('APPROVED', 'TRAINED', 'TRAINED_AND_PUBLISHED') ORDER BY id ASC"
           ).all();
-          return withCors(request, Response.json({ reports: results || [] }));
+          const out = (results || []).map((r) => ({ ...r, archived: false }));
+          if (includeArchived) {
+            const arch = await env.FEEDBACK_DB.prepare(
+              `SELECT original_id AS id, fingerprint, report_type, sub_reason, source, source_identifier,
+                      app_name, message_text, detected_amount_paise, expected_amount_paise, model_version,
+                      occurrence_count, unique_install_count, 'TRAINED_AND_PUBLISHED' AS status,
+                      target_intent, target_amount_str, target_sender_str, trained_model_version,
+                      created_at, updated_at, archived_at
+               FROM feedback_trained_archive ORDER BY original_id ASC`
+            ).all();
+            for (const r of arch?.results || []) {
+              out.push({ ...r, archived: true });
+            }
+          }
+          return withCors(request, Response.json({ reports: out }));
+        }
+
+        if (request.method === "POST" && path === "/admin/reports/mark-trained") {
+          await ensureFeedbackTables(env);
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return withCors(request, Response.json({ error: "Invalid JSON" }, { status: 400 }));
+          }
+          const rawIds = Array.isArray(body?.ids) ? body.ids : [];
+          const ids = [...new Set(rawIds.map((x) => Number.parseInt(String(x), 10)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 200);
+          if (!ids.length) {
+            return withCors(request, Response.json({ error: "Provide 1..200 valid approved report IDs" }, { status: 400 }));
+          }
+          const trainedVer = String(body?.trained_model_version || "manual").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 32);
+          const now = Date.now();
+          const placeholders = ids.map(() => "?").join(",");
+          const upd = await env.FEEDBACK_DB.prepare(
+            `UPDATE feedback_reports
+             SET status = 'TRAINED_AND_PUBLISHED', trained_model_version = ?, updated_at = ?
+             WHERE status = 'APPROVED' AND id IN (${placeholders})`
+          ).bind(trainedVer, now, ...ids).run();
+          const counts = await getFeedbackStatusCounts(env);
+          return withCors(request, Response.json({ ok: true, marked_count: upd?.meta?.changes || 0, counts }));
+        }
+
+        if (request.method === "POST" && path === "/admin/reports/archive-trained") {
+          await Promise.all([ensureFeedbackTables(env), ensureFeedbackArchiveTable(env)]);
+          let body = {};
+          try {
+            const txt = await request.text();
+            if (txt.trim()) body = JSON.parse(txt);
+          } catch {
+            body = {};
+          }
+          const fallbackVer = String(body?.trained_model_version || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 32);
+          const now = Date.now();
+          const eligibleRow = await env.FEEDBACK_DB.prepare(
+            "SELECT COUNT(*) AS cnt FROM feedback_reports WHERE status IN ('TRAINED', 'TRAINED_AND_PUBLISHED')"
+          ).first();
+          const eligibleCount = Number(eligibleRow?.cnt || 0);
+          if (eligibleCount === 0) {
+            const counts = await getFeedbackStatusCounts(env);
+            return withCors(request, Response.json({ ok: true, archived_count: 0, remaining_counts: counts }));
+          }
+          // Atomic move strictly of TRAINED / TRAINED_AND_PUBLISHED rows — NEVER touches PENDING/APPROVED/REJECTED!
+          const [, delRes] = await env.FEEDBACK_DB.batch([
+            env.FEEDBACK_DB.prepare(
+              `INSERT OR IGNORE INTO feedback_trained_archive (
+                 original_id, fingerprint, report_type, sub_reason, source, source_identifier,
+                 app_name, message_text, detected_amount_paise, expected_amount_paise, model_version,
+                 occurrence_count, unique_install_count, target_intent, target_amount_str,
+                 target_sender_str, trained_model_version, created_at, updated_at, archived_at
+               )
+               SELECT
+                 id, fingerprint, report_type, sub_reason, source, source_identifier,
+                 app_name, message_text, detected_amount_paise, expected_amount_paise, model_version,
+                 occurrence_count,
+                 CASE WHEN json_valid(unique_installs_json) THEN json_array_length(unique_installs_json) ELSE 0 END,
+                 target_intent, target_amount_str, target_sender_str,
+                 CASE WHEN COALESCE(trained_model_version, '') != '' THEN trained_model_version ELSE ? END,
+                 created_at, updated_at, ?
+               FROM feedback_reports
+               WHERE status IN ('TRAINED', 'TRAINED_AND_PUBLISHED')`
+            ).bind(fallbackVer, now),
+            env.FEEDBACK_DB.prepare(
+              `DELETE FROM feedback_reports
+               WHERE status IN ('TRAINED', 'TRAINED_AND_PUBLISHED')
+                 AND id IN (SELECT original_id FROM feedback_trained_archive)`
+            ),
+          ]);
+          const counts = await getFeedbackStatusCounts(env);
+          return withCors(request, Response.json({
+            ok: true,
+            archived_count: delRes?.meta?.changes || 0,
+            remaining_counts: counts,
+          }));
         }
 
         const approveMatch = path.match(/^\/admin\/reports\/(\d+)\/approve$/);
@@ -3424,5 +3713,13 @@ export default {
       );
       return Response.json({ error: "Internal server error" }, { status: 500 });
     }
+  },
+
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(
+      purgeExpiredData(env)
+        .then((res) => console.log(JSON.stringify({ event: "cron_retention_purge", ...res })))
+        .catch((err) => console.error(JSON.stringify({ event: "cron_retention_error", error: String(err) })))
+    );
   },
 };

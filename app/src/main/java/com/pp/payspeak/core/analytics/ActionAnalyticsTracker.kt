@@ -130,7 +130,9 @@ object ActionAnalyticsTracker {
     }
 
     internal fun formatDayKey(epochMs: Long = System.currentTimeMillis()): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(epochMs))
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        }.format(Date(epochMs))
 
     internal fun rollupKey(dayKey: String, eventName: String, dimKey: String): String =
         "$dayKey|$eventName|$dimKey"
@@ -214,6 +216,7 @@ object ActionAnalyticsTracker {
         val appCtx = context.applicationContext
         scope.launch {
             runCatching {
+                if (PreferenceManager.isTestLabDevice(appCtx)) return@launch
                 val now = System.currentTimeMillis()
                 val day = formatDayKey(now)
                 synchronized(fileLock) {
@@ -243,6 +246,7 @@ object ActionAnalyticsTracker {
     /** Uploads queued action counts in batches of <= 50 items. Returns true when queue is clean/empty. */
     fun flushSync(context: Context): Boolean {
         val appCtx = context.applicationContext
+        if (PreferenceManager.isTestLabDevice(appCtx)) return true
         val prefs = PreferenceManager(appCtx)
         if (!prefs.isImproveDetectionEnabled()) {
             clear(appCtx)

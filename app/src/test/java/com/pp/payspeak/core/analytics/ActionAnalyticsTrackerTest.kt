@@ -59,4 +59,15 @@ class ActionAnalyticsTrackerTest {
         }
         assertEquals(200, entries.size)
     }
+
+    @Test
+    fun `hashAppScopedDeviceId is deterministic, salted, prefixed, and never raw`() {
+        val h1 = com.pp.payspeak.utils.PreferenceManager.hashAppScopedDeviceId("a1b2c3d4e5f60708")
+        val h2 = com.pp.payspeak.utils.PreferenceManager.hashAppScopedDeviceId("a1b2c3d4e5f60708")
+        val h3 = com.pp.payspeak.utils.PreferenceManager.hashAppScopedDeviceId("1111222233334444")
+        assertEquals(h1, h2)
+        assertTrue(h1.startsWith("ds_") && h1.length == 35)
+        assertFalse(h1 == h3)
+        assertFalse(h1.contains("a1b2c3d4"))
+    }
 }

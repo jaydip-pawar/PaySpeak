@@ -58,7 +58,9 @@ object OperationalMetricsClient {
     }
 
     fun formatDayKey(epochMs: Long = System.currentTimeMillis()): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(epochMs))
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        }.format(Date(epochMs))
 
     fun recordDailyAppActiveIfNeeded(context: Context) {
         val appCtx = context.applicationContext
@@ -88,11 +90,24 @@ object OperationalMetricsClient {
         dispatchEventAsync(appCtx, today, EVENT_AD_REWARD_EARNED, adNetwork = network)
     }
 
-    fun recordAdLoadFailed(context: Context) {
+    fun recordAdLoadFailed(
+        context: Context,
+        failStage: String = "",
+        failCode: String = "",
+        netType: String = ""
+    ) {
         val appCtx = context.applicationContext
         val today = formatDayKey()
         incrementCounter(appCtx, today, "ad_load_failed")
-        dispatchEventAsync(appCtx, today, EVENT_AD_LOAD_FAIL, adNetwork = "")
+        dispatchEventAsync(
+            appCtx = appCtx,
+            dayKey = today,
+            eventType = EVENT_AD_LOAD_FAIL,
+            adNetwork = "",
+            failStage = failStage,
+            failCode = failCode,
+            netType = netType
+        )
     }
 
     fun readDailyCounters(context: Context, dayKey: String): DailyLocalMetrics {
@@ -150,8 +165,12 @@ object OperationalMetricsClient {
         planTier: String,
         passStatus: String,
         city: String,
-        pincode: String
-    ): String = buildString(256) {
+        pincode: String,
+        voicePackId: String = "",
+        failStage: String = "",
+        failCode: String = "",
+        netType: String = ""
+    ): String = buildString(320) {
         append("{\"day_key\":\"").append(escapeJson(dayKey))
         append("\",\"install_id\":\"").append(escapeJson(installId))
         append("\",\"event_type\":\"").append(escapeJson(eventType))
@@ -159,10 +178,14 @@ object OperationalMetricsClient {
         append("\",\"app_version\":\"").append(escapeJson(appVersion))
         append("\",\"channel\":\"").append(escapeJson(channel))
         append("\",\"voice_lang\":\"").append(escapeJson(voiceLang))
+        append("\",\"voice_pack_id\":\"").append(escapeJson(voicePackId))
         append("\",\"plan_tier\":\"").append(escapeJson(planTier))
         append("\",\"pass_status\":\"").append(escapeJson(passStatus))
         append("\",\"city\":\"").append(escapeJson(city))
         append("\",\"pincode\":\"").append(escapeJson(pincode))
+        if (failStage.isNotEmpty()) append("\",\"fail_stage\":\"").append(escapeJson(failStage))
+        if (failCode.isNotEmpty()) append("\",\"fail_code\":\"").append(escapeJson(failCode))
+        if (netType.isNotEmpty()) append("\",\"net_type\":\"").append(escapeJson(netType))
         append("\"}")
     }
 
@@ -176,7 +199,10 @@ object OperationalMetricsClient {
         appCtx: Context,
         dayKey: String,
         eventType: String,
-        adNetwork: String
+        adNetwork: String,
+        failStage: String = "",
+        failCode: String = "",
+        netType: String = ""
     ) {
         val urlStr = "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/v1/analytics/event"
         if (!urlStr.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) return
@@ -184,22 +210,34 @@ object OperationalMetricsClient {
         scope.launch {
             var conn: HttpURLConnection? = null
             try {
+                if (PreferenceManager.isTestLabDevice(appCtx)) return@launch
                 val prefs = PreferenceManager(appCtx)
+                val langCode = prefs.getLanguage().code
+                val activePackId = if (FeatureFlags.usesSarvamVoicePack(langCode)) {
+                    com.pp.payspeak.core.models.ModelCatalog.voicePackForLanguage(langCode)?.id.orEmpty()
+                } else {
+                    prefs.getVoicePackId(langCode)
+                        ?: com.pp.payspeak.core.models.ModelCatalog.voicePackForLanguage(langCode)?.id.orEmpty()
+                }
                 val passStatus = runCatching {
                     PassTimeManager.getInstance(appCtx).getSnapshot().status.name
                 }.getOrDefault("UNKNOWN")
                 val payload = buildEventPayloadJson(
                     dayKey = dayKey,
-                    installId = prefs.getOrCreateAnonymousInstallId(),
+                    installId = prefs.getOrCreateAnalyticsDeviceId(),
                     eventType = eventType,
                     adNetwork = adNetwork,
                     appVersion = BuildConfig.VERSION_NAME,
                     channel = BuildConfig.DISTRIBUTION_CHANNEL,
-                    voiceLang = prefs.getLanguage().code,
+                    voiceLang = langCode,
                     planTier = if (FeatureFlags.hasProAccess(prefs)) "pro" else "free",
                     passStatus = passStatus,
                     city = prefs.getShopCity(),
-                    pincode = prefs.getShopPincode()
+                    pincode = prefs.getShopPincode(),
+                    voicePackId = activePackId,
+                    failStage = failStage,
+                    failCode = failCode,
+                    netType = netType
                 )
                 conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"

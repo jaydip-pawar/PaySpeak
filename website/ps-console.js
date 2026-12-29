@@ -22,13 +22,18 @@
   // 2. State
   let selectedDays = 30;
   let activeChartMetric = "impressions";
-  let activeDetailTab = "users";
+  let activeDetailTab = "overview";
+  let activeUsersSub = "devices";
+  let activeAudience = "all";
+  let activeReportStatus = "ALL";
   let lastOverview = null;
   let lastActions = null;
   let lastHealth = null;
   let lastManifest = null;
   let lastRemoteConfig = null;
   let lastReports = [];
+  let lastReportCounts = {};
+  let lastInventory = null;
 
   const LANG_NAMES = {
     en: "English",
@@ -224,15 +229,16 @@
       refreshBtn.textContent = "Loading…";
     }
     try {
-      const [ovRes, actRes, repRes, healthRes, manRes, rcRes] = await Promise.all([
+      const [ovRes, actRes, repRes, invRes, healthRes, manRes, rcRes] = await Promise.all([
         fetch(`${API_BASE}/admin/analytics/overview?days=${selectedDays}`, { headers: authHeaders() }),
         fetch(`${API_BASE}/admin/analytics/actions?days=${selectedDays}`, { headers: authHeaders() }),
-        fetch(`${API_BASE}/admin/reports`, { headers: authHeaders() }),
+        fetch(`${API_BASE}/admin/reports?status=${encodeURIComponent(activeReportStatus)}`, { headers: authHeaders() }),
+        fetch(`${API_BASE}/admin/privacy/inventory`, { headers: authHeaders() }),
         fetch(`${API_BASE}/health`),
         fetch(`${API_BASE}/models/manifest.json`),
         fetch(`${API_BASE}/models/remote_config.json`, { cache: "no-store" }),
       ]);
-      if (ovRes.status === 401 || repRes.status === 401 || actRes.status === 401) {
+      if (ovRes.status === 401 || repRes.status === 401 || actRes.status === 401 || invRes.status === 401) {
         clearSession();
         showLogin("Session expired or unauthorized. Please sign in again.");
         return;
@@ -243,7 +249,15 @@
       }
       lastOverview = await ovRes.json();
       lastActions = actRes.ok ? await actRes.json() : null;
-      lastReports = repRes.ok ? (await repRes.json()).reports || [] : [];
+      if (repRes.ok) {
+        const repJson = await repRes.json();
+        lastReports = repJson.reports || [];
+        lastReportCounts = repJson.counts || {};
+      } else {
+        lastReports = [];
+        lastReportCounts = {};
+      }
+      lastInventory = invRes.ok ? await invRes.json() : null;
       lastHealth = healthRes.ok ? await healthRes.json() : null;
       lastManifest = manRes.ok ? await manRes.json() : null;
       lastRemoteConfig = rcRes.ok ? await rcRes.json() : null;
@@ -258,23 +272,58 @@
     }
   }
 
+  function getFilteredUsers() {
+    const raw = [...(lastOverview?.users || [])];
+    if (activeAudience === "real") return raw.filter((u) => Number(u.active_days || 0) >= 2 && !u.is_us_test_candidate);
+    if (activeAudience === "no_us_bots") return raw.filter((u) => !u.is_us_test_candidate);
+    return raw;
+  }
+
+  function locBadge(src) {
+    if (src === "user") return `<span class="tag ok">User Entered</span>`;
+    if (src === "ip") return `<span class="tag ip">Approx IP</span>`;
+    return `<span class="tag">Legacy</span>`;
+  }
+
   // 5. Render Executive KPIs
   function renderKpis() {
     const s = lastOverview?.summary || {};
+    const allUsers = lastOverview?.users || [];
+    const filteredUsers = getFilteredUsers();
+    const botCount = allUsers.filter((u) => u.is_us_test_candidate).length;
+    const realCount = allUsers.filter((u) => Number(u.active_days || 0) >= 2 && !u.is_us_test_candidate).length;
+    const scopedCount = allUsers.filter((u) => u.is_scoped_device_id).length;
+    const audNote = document.getElementById("audienceSummaryNote");
+    if (audNote) {
+      const capTag = s.users_returned_capped ? " (first 200 loaded)" : "";
+      audNote.textContent = `Showing ${filteredUsers.length} of ${allUsers.length} IDs${capTag} · Real (2+d): ${realCount} · US bot candidates: ${botCount} · App-scoped IDs: ${scopedCount}`;
+    }
+    const navBadge = document.getElementById("navRepBadge");
+    if (navBadge) {
+      const pend = Number(lastReportCounts.PENDING ?? s.pending_reports ?? 0);
+      navBadge.textContent = pend > 0 ? `(${pend})` : "";
+    }
     const activeNer = lastHealth?.active_ner_version || "v1";
     const otaCount = lastHealth?.ota_artifact_count || 0;
     const sub = document.getElementById("dashSubtitle");
     if (sub) {
       sub.textContent = `IST Today: ${s.today_key || "—"} · Range: Last ${s.days || selectedDays} day(s) · Updated ${fmtTime(lastOverview?.generated_at)}`;
     }
+    const leaseStatesStr = Object.entries(s.pro_lease_states || {}).map(([k, v]) => `${k}: ${v}`).join(" · ") || "None";
+
+    const fImp = filteredUsers.reduce((acc, u) => acc + Number(u.total_impressions || 0), 0);
+    const fRew = filteredUsers.reduce((acc, u) => acc + Number(u.total_rewards || 0), 0);
+    const fFail = filteredUsers.reduce((acc, u) => acc + Number(u.ad_load_failed || 0), 0);
+    const fCred = filteredUsers.reduce((acc, u) => acc + Number(u.credit_rupees || 0), 0);
+    const isFilt = activeAudience !== "all";
 
     const cards = [
       {
-        label: "Active Users (DAU)",
-        chip: `Stickiness ${s.stickiness_pct || 0}%`,
-        chipGreen: (s.stickiness_pct || 0) >= 20,
-        val: fmtInt(s.dau_today),
-        sub: `WAU (7d): <b>${fmtInt(s.wau_7d)}</b> · MAU (30d): <b>${fmtInt(s.mau_30d)}</b><br/>Range Active: <b>${fmtInt(s.active_users_in_range)}</b> · Known Devices: <b>${fmtInt(s.total_known_users)}</b>`,
+        label: isFilt ? "Filtered Devices" : "Active Users (DAU)",
+        chip: isFilt ? `Raw ${fmtInt(s.total_known_users)}` : `Stickiness ${s.stickiness_pct || 0}%`,
+        chipGreen: isFilt ? true : (s.stickiness_pct || 0) >= 20,
+        val: isFilt ? fmtInt(filteredUsers.length) : fmtInt(s.dau_today),
+        sub: `WAU (7d): <b>${fmtInt(s.wau_7d)}</b> · MAU (30d): <b>${fmtInt(s.mau_30d)}</b><br/>Real (2+d): <b>${fmtInt(realCount)}</b> · US bot-like: <b>${fmtInt(botCount)}</b>`,
       },
       {
         label: "Today's Ad Impressions",
@@ -287,8 +336,8 @@
         label: `Total Impressions (${s.days || selectedDays}d)`,
         chip: `Avg ${s.avg_daily_impressions || 0}/day`,
         chipGreen: false,
-        val: fmtInt(s.total_ad_impressions),
-        sub: `Avg/active day: <b>${s.avg_daily_impressions || 0}</b> · Calendar avg: <b>${s.avg_daily_impressions_calendar || 0}/day</b><br/>Total rewards granted: <b>${fmtInt(s.total_ad_rewards)}</b>`,
+        val: fmtInt(isFilt ? fImp : s.total_ad_impressions),
+        sub: `Avg/active day: <b>${s.avg_daily_impressions || 0}</b> · Calendar avg: <b>${s.avg_daily_impressions_calendar || 0}/day</b><br/>Total rewards granted: <b>${fmtInt(isFilt ? fRew : s.total_ad_rewards)}</b>`,
       },
       {
         label: "Avg Daily Imp / User",
@@ -302,28 +351,28 @@
         chip: `Fail ${s.ad_fill_failure_rate_pct || 0}%`,
         chipGreen: (s.ad_completion_rate_pct || 0) >= 75,
         val: `${s.ad_completion_rate_pct || 0}%`,
-        sub: `Rewards / Impressions: <b>${fmtInt(s.total_ad_rewards)} / ${fmtInt(s.total_ad_impressions)}</b><br/>Load/Show failures: <b>${fmtInt(s.total_ad_load_failed)}</b>`,
+        sub: `Rewards / Impressions: <b>${fmtInt(isFilt ? fRew : s.total_ad_rewards)} / ${fmtInt(isFilt ? fImp : s.total_ad_impressions)}</b><br/>Failures: <b>${fmtInt(isFilt ? fFail : s.total_ad_load_failed)}</b> (see Health tab)`,
       },
       {
         label: "Pro & Free Split",
         chip: `${fmtInt(s.pro_active_leases)} Leases`,
         chipGreen: true,
         val: `${fmtInt(s.pro_active_users)} Pro`,
-        sub: `Free active (${s.days || selectedDays}d): <b>${fmtInt(s.free_active_users)}</b><br/>Total app opens recorded: <b>${fmtInt(s.total_app_opens)}</b>`,
+        sub: `Free active: <b>${fmtInt(s.free_active_users)}</b> · Opens: <b>${fmtInt(s.total_app_opens)}</b><br/>Lease states: <b>${esc(leaseStatesStr)}</b>`,
       },
       {
         label: "Merchant Volume (INR)",
         chip: `${fmtInt(s.reporting_shops)} shops`,
         chipGreen: true,
-        val: fmtInr(s.total_credit_rupees),
-        sub: `Avg <b>${fmtInr(s.avg_daily_credit_rupees_per_shop)}/day/shop</b> · <b>${s.avg_daily_txns_per_shop || 0} txns/day/shop</b><br/>Total credits: <b>${fmtInt(s.total_credit_count)}</b> · Debits: <b>${fmtInt(s.total_debit_count)}</b>`,
+        val: fmtInr(isFilt ? fCred : s.total_credit_rupees),
+        sub: `Avg <b>${fmtInr(s.avg_daily_credit_rupees_per_shop)}/day/shop</b> · <b>${s.avg_daily_txns_per_shop || 0} txns/day/shop</b><br/>Credits: <b>${fmtInt(s.total_credit_count)}</b> · Debits: <b>${fmtInt(s.total_debit_count)}</b>`,
       },
       {
-        label: "Edge Model & Reports",
-        chip: `${otaCount} OTA files`,
+        label: "Feedback & Archive",
+        chip: `${otaCount} OTA · ${esc(activeNer)}`,
         chipGreen: (s.pending_reports || 0) === 0,
-        val: `ONNX ${esc(activeNer)}`,
-        sub: `Pending feedback: <b>${fmtInt(s.pending_reports)}</b> · Approved: <b>${fmtInt(s.approved_reports)}</b><br/>Total reports in D1: <b>${fmtInt(s.total_reports)}</b>`,
+        val: `${fmtInt(s.pending_reports)} Pending`,
+        sub: `Approved: <b>${fmtInt(s.approved_reports)}</b> · Rejected: <b>${fmtInt(s.rejected_reports)}</b><br/>Trained: <b>${fmtInt(s.trained_reports)}</b> · Archived: <b>${fmtInt(s.archived_reports)}</b>`,
       },
     ];
 
@@ -519,11 +568,11 @@
     const tier = document.getElementById("userTierFilter")?.value || "all";
     const sortBy = document.getElementById("userSort")?.value || "total_impressions";
 
-    let list = [...(lastOverview?.users || [])];
+    let list = getFilteredUsers();
     if (tier !== "all") list = list.filter((u) => u.plan_tier === tier);
     if (q) {
       list = list.filter((u) =>
-        [u.user_id_short, u.city, u.pincode, u.region, u.voice_lang, u.plan_tier, u.app_version, u.channel]
+        [u.user_id_short, u.city, u.pincode, u.region, u.voice_lang, u.voice_pack_id, u.plan_tier, u.app_version, u.channel, u.location_source]
           .join(" ")
           .toLowerCase()
           .includes(q)
@@ -540,13 +589,13 @@
       .map(
         (u) => `
       <tr>
-        <td><code>${esc(u.user_id_short)}</code></td>
-        <td><b>${esc(u.city)}</b> <span style="color:var(--muted)">(${esc(u.pincode)})</span></td>
+        <td><code>${esc(u.user_id_short)}</code> ${u.is_scoped_device_id ? `<span class="tag ok" title="App-scoped SHA-256 ID">ID✓</span>` : ""} ${u.is_us_test_candidate ? `<span class="tag warn" title="Single-day US zero-activity test-lab bot candidate">BOT?</span>` : ""}</td>
+        <td><b>${esc(u.city)}</b> ${locBadge(u.location_source)} <span style="color:var(--muted)">(${esc(u.pincode)})</span></td>
         <td>
           <span class="tag ${u.plan_tier === "pro" ? "pro" : ""}">${esc(u.plan_tier.toUpperCase())}</span>
           <span class="tag">${esc(u.pass_status)}</span>
         </td>
-        <td><span class="tag">${esc(u.voice_lang.toUpperCase())}</span> <span style="color:var(--muted)">v${esc(u.app_version)} · ${esc(u.channel)}</span></td>
+        <td><span class="tag">${esc(u.voice_lang.toUpperCase())}</span> <span style="color:var(--muted)">${esc(u.voice_pack_id || "legacy")} · v${esc(u.app_version)}</span></td>
         <td class="num">${fmtInt(u.active_days)}</td>
         <td class="num">${fmtInt(u.today_impressions)}</td>
         <td class="num"><b>${fmtInt(u.total_impressions)}</b></td>
@@ -572,7 +621,7 @@
       );
     }
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No area-wise insights collected yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="empty-state">No area-wise insights collected yet.</td></tr>`;
       return;
     }
     tbody.innerHTML = list
@@ -580,6 +629,7 @@
         (a) => `
       <tr>
         <td><b>${esc(a.city)}</b></td>
+        <td>${locBadge(a.location_source)}</td>
         <td><code>${esc(a.pincode)}</code></td>
         <td>${esc(a.region || "—")}</td>
         <td class="num"><b>${fmtInt(a.active_users)}</b></td>
@@ -621,24 +671,60 @@
       .join("");
   }
 
+  function renderPrivacyInventory() {
+    const meta = document.getElementById("privacyInvMeta");
+    const tbody = document.getElementById("privacyInvTbody");
+    if (!tbody) return;
+    const inv = lastInventory;
+    if (!inv || !inv.tables) {
+      if (meta) meta.textContent = "Inventory unavailable.";
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Could not load privacy inventory.</td></tr>`;
+      return;
+    }
+    if (meta) {
+      meta.textContent = `Auto-retention Cron: ${inv.cron_schedule || "Daily"} · Updated ${fmtTime(inv.generated_at)}`;
+    }
+    tbody.innerHTML = inv.tables
+      .map((t) => {
+        const retLabel = Number(t.retention_days || 0) > 0 ? `${t.retention_days} days` : (t.name === "feedback_trained_archive" ? "Log-only" : t.name === "api_rate_limits" ? "2 hours" : "10 min");
+        const modeCls = t.mode.includes("Opt-in") ? "ok" : t.mode.includes("Log-only") ? "pro" : "";
+        return `
+        <tr>
+          <td><code>${esc(t.name)}</code></td>
+          <td><span class="tag ${modeCls}">${esc(t.mode)}</span></td>
+          <td class="num">${fmtInt(t.rows)}</td>
+          <td>${esc(t.oldest || "—")}</td>
+          <td>${esc(retLabel)}</td>
+          <td style="white-space:normal;max-width:440px;font-size:12px;line-height:1.45;"><b>Fields:</b> ${esc(t.fields)}<br/><span style="color:var(--muted)"><b>Safeguard:</b> ${esc(t.pii_note)}</span></td>
+        </tr>`;
+      })
+      .join("");
+  }
+
   function renderOtaAndLeases() {
+    renderPrivacyInventory();
     const leasesTbody = document.getElementById("leasesTbody");
     const leases = lastOverview?.pro_leases || [];
     if (leasesTbody) {
       leasesTbody.innerHTML = leases.length
         ? leases
-            .map(
-              (l) => `
+            .map((l) => {
+              const st = l.is_test_purchase ? "TEST" : (l.subscription_state ? l.subscription_state.replace("SUBSCRIPTION_STATE_", "") : "UNVERIFIED");
+              const exp = Number(l.expiry_time_ms || 0) > 0 ? fmtTime(l.expiry_time_ms) : "—";
+              const ver = Number(l.verified_at || 0) > 0 ? fmtTime(l.verified_at) : fmtTime(l.updated_at);
+              return `
           <tr>
             <td><code>${esc(l.user_short_id)}</code></td>
             <td><b>${esc(l.device_hint)}</b></td>
             <td><span class="tag pro">${esc(l.plan_id)}</span></td>
+            <td><span class="tag ${st === "ACTIVE" ? "ok" : st === "TEST" ? "warn" : ""}">${esc(st)}</span></td>
+            <td>${esc(exp)}</td>
             <td><code>${esc(l.token_prefix)}…</code></td>
-            <td>${esc(fmtTime(l.updated_at))}</td>
-          </tr>`
-            )
+            <td>${esc(ver)}</td>
+          </tr>`;
+            })
             .join("")
-        : `<tr><td colspan="5" class="empty-state">No active Pro device leases yet.</td></tr>`;
+        : `<tr><td colspan="7" class="empty-state">No active Pro device leases yet.</td></tr>`;
     }
 
     const otaTbody = document.getElementById("otaTbody");
@@ -720,34 +806,63 @@
   function renderReports() {
     const wrap = document.getElementById("reportsList");
     if (!wrap) return;
+    const c = lastReportCounts || {};
+    document.querySelectorAll("#reportStatusPills .range-pill").forEach((b) => {
+      const st = b.dataset.rstatus || "ALL";
+      const labelMap = {
+        ALL: `All Active (${(c.PENDING || 0) + (c.APPROVED || 0) + (c.REJECTED || 0) + (c.TRAINED || 0) + (c.TRAINED_AND_PUBLISHED || 0)})`,
+        PENDING: `Pending (${c.PENDING || 0})`,
+        APPROVED: `Approved (${c.APPROVED || 0})`,
+        REJECTED: `Rejected (${c.REJECTED || 0})`,
+        TRAINED_AND_PUBLISHED: `Trained (${(c.TRAINED || 0) + (c.TRAINED_AND_PUBLISHED || 0)})`,
+        ARCHIVED: `Log-Only Archive (${c.ARCHIVED || 0})`,
+      };
+      b.textContent = labelMap[st] || st;
+      b.classList.toggle("active", st === activeReportStatus);
+    });
+    const archBtn = document.getElementById("btnArchiveTrained");
+    if (archBtn) {
+      const trainedCnt = (c.TRAINED || 0) + (c.TRAINED_AND_PUBLISHED || 0);
+      archBtn.textContent = `📦 Archive Trained Rows (${trainedCnt})`;
+      archBtn.disabled = trainedCnt === 0;
+    }
+
     if (!lastReports.length) {
-      wrap.innerHTML = `<div class="empty-state">No feedback reports submitted yet.</div>`;
+      wrap.innerHTML = `<div class="empty-state">No feedback reports in <b>${esc(activeReportStatus)}</b>.</div>`;
       return;
     }
     const intents = ["GENUINE_CREDIT", "DEBIT", "COLLECT_REQUEST", "OTP_OR_INFO", "SPAM_OR_PROMO"];
+    const isArchiveView = activeReportStatus === "ARCHIVED";
     wrap.innerHTML = lastReports
       .map((r) => {
         const rid = Number.parseInt(String(r.id), 10) || 0;
         const occ = Number.parseInt(String(r.occurrence_count || 1), 10) || 1;
-        const tagClass = r.status === "APPROVED" ? "ok" : r.status === "PENDING" ? "warn" : "";
+        const tagClass = r.status === "APPROVED" ? "ok" : r.status === "PENDING" ? "warn" : r.status === "ARCHIVED" || r.status === "TRAINED_AND_PUBLISHED" ? "pro" : "";
+        const extraMeta = isArchiveView
+          ? ` · Trained model: <code>${esc(r.trained_model_version || "—")}</code> · Archived: ${esc(fmtTime(r.archived_at))} · Unique devices: ${fmtInt(r.unique_install_count || 0)}`
+          : (r.trained_model_version ? ` · Trained: <code>${esc(r.trained_model_version)}</code>` : "");
+        const actionsHtml = isArchiveView
+          ? `<div class="ops-meta">Read-only archive record · Label: <b>${esc(r.target_intent || "—")}</b> ${r.target_amount_str ? `· Amount: ${esc(r.target_amount_str)}` : ""}</div>`
+          : `<div class="rep-actions">
+              <select class="ops-select" id="rep_intent_${rid}">
+                ${intents.map((it) => `<option value="${it}" ${r.target_intent === it ? "selected" : ""}>${it}</option>`).join("")}
+              </select>
+              <input class="ops-input" id="rep_amt_${rid}" placeholder="Amount" value="${esc(r.target_amount_str || "")}" />
+              <input class="ops-input" id="rep_snd_${rid}" placeholder="Sender" value="${esc(r.target_sender_str || "")}" />
+              <button class="btn btn-primary btn-sm" data-approve="${rid}" type="button">Approve</button>
+              <button class="btn btn-danger btn-sm" data-reject="${rid}" type="button">Reject</button>
+              ${r.status === "APPROVED" ? `<button class="btn btn-secondary btn-sm" data-mark-trained="${rid}" type="button">Mark Trained</button>` : ""}
+            </div>`;
         return `
         <div class="rep-card">
           <div>
             <b>#${rid}</b>
             <span class="tag ${tagClass}">${esc(r.status)}</span>
             <b>${esc(r.report_type)}</b> (${esc(r.sub_reason)}) · ${esc(r.source)} · ${esc(r.app_name)} ·
-            <code>${esc(r.source_identifier || "")}</code> · Seen ${occ}× · ${esc(r.model_version || "")}
+            <code>${esc(r.source_identifier || "")}</code> · Seen ${occ}× · ${esc(r.model_version || "")}${extraMeta}
           </div>
           <pre class="rep-pre">${esc(r.message_text)}</pre>
-          <div class="rep-actions">
-            <select class="ops-select" id="rep_intent_${rid}">
-              ${intents.map((it) => `<option value="${it}" ${r.target_intent === it ? "selected" : ""}>${it}</option>`).join("")}
-            </select>
-            <input class="ops-input" id="rep_amt_${rid}" placeholder="Amount" value="${esc(r.target_amount_str || "")}" />
-            <input class="ops-input" id="rep_snd_${rid}" placeholder="Sender" value="${esc(r.target_sender_str || "")}" />
-            <button class="btn btn-primary btn-sm" data-approve="${rid}" type="button">Approve</button>
-            <button class="btn btn-danger btn-sm" data-reject="${rid}" type="button">Reject</button>
-          </div>
+          ${actionsHtml}
         </div>`;
       })
       .join("");
@@ -777,6 +892,24 @@
           method: "POST",
           headers: authHeaders(),
         });
+        await loadAllData();
+      });
+    });
+
+    wrap.querySelectorAll("[data-mark-trained]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = Number.parseInt(btn.getAttribute("data-mark-trained") || "0", 10);
+        const ver = window.prompt("Enter the published model version this report was trained into:", lastHealth?.active_ner_version || "v1");
+        if (!ver) return;
+        btn.disabled = true;
+        const res = await fetch(`${API_BASE}/admin/reports/mark-trained`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ ids: [id], trained_model_version: ver.trim() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const msg = document.getElementById("reportActionMsg");
+        if (msg) msg.textContent = res.ok ? `Marked #${id} as TRAINED_AND_PUBLISHED (${ver.trim()}). Click Archive Trained Rows to move it to log-only storage.` : (data.error || "Failed to mark trained.");
         await loadAllData();
       });
     });
@@ -811,9 +944,25 @@
     const notice = totalCount === 0
       ? `<div class="rep-card" style="margin-bottom:16px;font-size:13px;color:var(--muted);">No opt-in action funnel events received yet in the last ${selectedDays} day(s). Events populate automatically once users install the latest app build and opt in to <b>Improve detection</b>.</div>`
       : "";
+    const adHealthRows = (lastOverview?.ad_health || []).map((r) => `
+      <tr>
+        <td><span class="tag">${esc(r.stage)}</span></td>
+        <td><code>${esc(r.fail_code)}</code></td>
+        <td>${esc(r.net_type)}</td>
+        <td class="num">${fmtInt(r.count)}</td>
+      </tr>`).join("");
+    const voicePackEntries = Object.entries(lastOverview?.breakdowns?.by_voice_pack || {}).sort((a, b) => b[1] - a[1]);
     el.innerHTML = notice +
       `<div class="breakdowns-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">` +
+      `<div class="bd-card" style="margin-bottom:14px;"><h3>Ad Failure Diagnostics (Always-On)</h3>` +
+      (adHealthRows
+        ? `<div class="table-scroll"><table class="ops-table"><thead><tr><th>Stage</th><th>Code</th><th>Network</th><th class="num">Count</th></tr></thead><tbody>${adHealthRows}</tbody></table></div>`
+        : `<div class="empty-state" style="padding:18px 8px;">No detailed ad failure codes yet (populates from next app release).</div>`) +
+      `</div>` +
+      kvCard("Voice Pack Adoption (Sarvam vs Legacy)", voicePackEntries.length ? voicePackEntries : [["No data yet", 0]]) +
       kvCard("Onboarding & Consent Funnel", [
+        ["Language Picked", fmtInt(t.onb_lang_pick)],
+        ["Step Views", fmtInt(t.onb_step_view)],
         ["Consent Events", fmtInt(t.onb_consent_choice)],
         ["Onboarding Completed", fmtInt(t.onb_complete)],
         ["Permission Guide Opened", fmtInt(t.perm_guide_open)],
@@ -832,11 +981,12 @@
         ["Voice Language Switches", fmtInt(t.voice_lang_switch)],
         ["Voice Downloads OK / Fail", `${fmtInt(t.voice_download_ok)} / ${fmtInt(t.voice_download_fail)}`],
         ["Voice Previews", fmtInt(t.voice_preview)],
+        ["Watch Ad CTA Taps", fmtInt(t.ad_cta_tap)],
+        ["Ad Dismissed (No Reward)", fmtInt(t.ad_dismiss_no_reward)],
         ["Replay Last Tap", fmtInt(t.replay_last)],
         ["Daily Summary Tap", fmtInt(t.daily_summary_tap)],
-        ["Ad Dismissed (No Reward)", fmtInt(t.ad_dismiss_no_reward)],
         ["Pro Screen / OK / Cancel", `${fmtInt(t.pro_screen_open)} / ${fmtInt(t.pro_purchase_ok)} / ${fmtInt(t.pro_purchase_cancel)}`],
-        ...((act.by_voice_lang || []).map((x) => [`Voice lang: ${x.voice_lang}`, fmtInt(x.count)])),
+        ...((act.dims?.voice_download_fail || []).map((x) => [`DL Fail: ${x.dim}`, fmtInt(x.count)])),
       ]) +
       `</div>` +
       `<div class="bd-card"><h3>OEM / Android SDK Reliability</h3>` +
@@ -874,12 +1024,13 @@
   }
 
   document.getElementById("btnExportUsers")?.addEventListener("click", () => {
-    const users = lastOverview?.users || [];
+    const users = getFilteredUsers();
     downloadCsv(
-      `payspeak_users_${selectedDays}d.csv`,
-      ["Anon User", "City", "Pincode", "Region", "Tier", "Pass Status", "Language", "App Version", "Channel", "Active Days", "Today Imp", "Total Imp", "Avg Daily Imp", "Rewards", "Load Fails", "App Opens", "Payments", "Credit INR", "Last Seen"],
+      `payspeak_users_${activeAudience}_${selectedDays}d.csv`,
+      ["Anon User", "Scoped Device ID", "US Bot Candidate", "City", "Location Source", "Pincode", "Region", "Tier", "Pass Status", "Language", "Voice Pack", "App Version", "Channel", "Active Days", "Today Imp", "Total Imp", "Avg Daily Imp", "Rewards", "Load Fails", "App Opens", "Payments", "Credit INR", "Last Seen"],
       users.map((u) => [
-        u.user_id_short, u.city, u.pincode, u.region, u.plan_tier, u.pass_status, u.voice_lang, u.app_version,
+        u.user_id_short, u.is_scoped_device_id ? "yes" : "legacy", u.is_us_test_candidate ? "yes" : "no",
+        u.city, u.location_source || "unknown", u.pincode, u.region, u.plan_tier, u.pass_status, u.voice_lang, u.voice_pack_id || "", u.app_version,
         u.channel, u.active_days, u.today_impressions, u.total_impressions, u.avg_daily_impressions,
         u.total_rewards, u.ad_load_failed, u.app_opens, u.credit_count, u.credit_rupees, u.last_seen_day,
       ])
@@ -890,9 +1041,9 @@
     const areas = lastOverview?.areas || [];
     downloadCsv(
       `payspeak_area_insights_${selectedDays}d.csv`,
-      ["City", "Pincode", "Region", "Active Users", "Reporting Shops", "Area Ad Impressions", "Avg Daily Imp / User", "Avg Daily INR / Shop", "Avg Daily Txns / Shop", "Total Credit INR"],
+      ["City", "Location Source", "Pincode", "Region", "Active Users", "Reporting Shops", "Area Ad Impressions", "Avg Daily Imp / User", "Avg Daily INR / Shop", "Avg Daily Txns / Shop", "Total Credit INR"],
       areas.map((a) => [
-        a.city, a.pincode, a.region, a.active_users, a.reporting_shops, a.total_ad_impressions,
+        a.city, a.location_source || "unknown", a.pincode, a.region, a.active_users, a.reporting_shops, a.total_ad_impressions,
         a.avg_daily_impressions_per_user, a.avg_daily_credit_rupees_per_shop, a.avg_daily_txns_per_shop, a.total_credit_rupees,
       ])
     );
@@ -918,11 +1069,60 @@
   document.getElementById("detailTabs")?.addEventListener("click", (ev) => {
     const btn = ev.target.closest(".tab-btn");
     if (!btn) return;
-    activeDetailTab = btn.dataset.tab || "users";
+    activeDetailTab = btn.dataset.tab || "overview";
     document.querySelectorAll("#detailTabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    ["users", "actions", "areas", "daily", "ota", "reports"].forEach((t) => {
+    ["overview", "actions", "users", "reports", "ota"].forEach((t) => {
       document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== activeDetailTab);
     });
+    if (activeDetailTab === "overview") renderChart();
+  });
+
+  document.getElementById("usersSubTabs")?.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".tab-btn");
+    if (!btn) return;
+    activeUsersSub = btn.dataset.sub || "devices";
+    document.querySelectorAll("#usersSubTabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    ["devices", "areas", "daily"].forEach((s) => {
+      document.getElementById(`sub-${s}`)?.classList.toggle("hidden", s !== activeUsersSub);
+    });
+  });
+
+  document.getElementById("audienceFilterPills")?.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".range-pill");
+    if (!btn) return;
+    activeAudience = btn.dataset.aud || "all";
+    document.querySelectorAll("#audienceFilterPills .range-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    renderKpis();
+    renderUsersTable();
+  });
+
+  document.getElementById("reportStatusPills")?.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".range-pill");
+    if (!btn) return;
+    activeReportStatus = btn.dataset.rstatus || "ALL";
+    document.querySelectorAll("#reportStatusPills .range-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    loadAllData();
+  });
+
+  document.getElementById("btnArchiveTrained")?.addEventListener("click", async () => {
+    const trainedCnt = (lastReportCounts.TRAINED || 0) + (lastReportCounts.TRAINED_AND_PUBLISHED || 0);
+    if (trainedCnt === 0) return;
+    if (!window.confirm(`Move ONLY the ${trainedCnt} trained report(s) into the log-only archive table?\n\nPENDING, APPROVED, and REJECTED reports will NOT be touched.`)) return;
+    const btn = document.getElementById("btnArchiveTrained");
+    const msg = document.getElementById("reportActionMsg");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(`${API_BASE}/admin/reports/archive-trained`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (msg) msg.textContent = res.ok ? `Archived ${data.archived_count || 0} trained report(s) into log-only storage.` : (data.error || "Archive failed.");
+      await loadAllData();
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   document.getElementById("btnRefresh")?.addEventListener("click", () => loadAllData());
