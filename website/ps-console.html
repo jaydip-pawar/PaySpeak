@@ -183,17 +183,31 @@
       </div>
       <h1>Admin Sign In</h1>
       <p>Authenticate against Cloudflare Edge to access live active users, ad impressions, area sales insights, OTA status, and feedback moderation.</p>
-      <form id="loginForm" autocomplete="off">
-        <label class="field-label" for="adminKeyInput">Admin Access Key</label>
+      <form id="loginForm" autocomplete="on">
+        <label class="field-label" for="adminLoginIdInput">Admin Login ID</label>
+        <input id="adminLoginIdInput" class="ops-input" type="text" placeholder="Enter your Admin Login ID" autocomplete="username" style="margin-bottom:12px;" />
+        <label class="field-label" for="adminPasswordInput">Password</label>
         <div class="input-wrap">
-          <input id="adminKeyInput" class="ops-input" type="password" placeholder="Enter Cloudflare Admin Key" required autocomplete="current-password" style="padding-right:42px;" />
-          <button id="btnToggleKey" class="eye-btn" type="button" aria-label="Show or hide key">👁️</button>
+          <input id="adminPasswordInput" class="ops-input" type="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right:42px;" />
+          <button id="btnTogglePw" class="eye-btn" type="button" aria-label="Show or hide password">👁️</button>
         </div>
         <button id="btnLoginSubmit" class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;">
-          Unlock Analytics Dashboard
+          Sign In to Analytics Dashboard
         </button>
-        <div id="loginError" class="err-banner"></div>
       </form>
+      <details style="margin-top:14px;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);">Fallback: sign in with Admin Access Key</summary>
+        <form id="keyLoginForm" autocomplete="off" style="margin-top:10px;">
+          <div class="input-wrap">
+            <input id="adminKeyInput" class="ops-input" type="password" placeholder="Enter Cloudflare Admin Key" autocomplete="off" style="padding-right:42px;" />
+            <button id="btnToggleKey" class="eye-btn" type="button" aria-label="Show or hide key">👁️</button>
+          </div>
+          <button id="btnKeyLoginSubmit" class="btn btn-secondary" type="submit" style="width:100%;margin-top:10px;">
+            Unlock with Admin Key
+          </button>
+        </form>
+      </details>
+      <div id="loginError" class="err-banner"></div>
     </section>
   </main>
 
@@ -268,6 +282,7 @@
       <div class="panel-head">
         <div class="tab-bar" id="detailTabs">
           <button class="tab-btn active" data-tab="users" type="button">Impressions by User</button>
+          <button class="tab-btn" data-tab="actions" type="button">Action Funnels &amp; Health</button>
           <button class="tab-btn" data-tab="areas" type="button">Area Sales Insights</button>
           <button class="tab-btn" data-tab="daily" type="button">Daily Log Table</button>
           <button class="tab-btn" data-tab="ota" type="button">Pro Leases &amp; OTA</button>
@@ -315,6 +330,11 @@
             <tbody id="usersTbody"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Tab: Action Funnels & Reliability Health -->
+      <div id="tab-actions" class="hidden">
+        <div id="actionsContent"></div>
       </div>
 
       <!-- Tab 2: Area-Wise Merchant Insights -->

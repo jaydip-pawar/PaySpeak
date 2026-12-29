@@ -24,6 +24,7 @@
   let activeChartMetric = "impressions";
   let activeDetailTab = "users";
   let lastOverview = null;
+  let lastActions = null;
   let lastHealth = null;
   let lastManifest = null;
   let lastRemoteConfig = null;
@@ -131,18 +132,19 @@
   }
 
   // 3. Login & Logout Handlers
+  document.getElementById("btnTogglePw")?.addEventListener("click", () => {
+    const inp = document.getElementById("adminPasswordInput");
+    if (!inp) return;
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+
   document.getElementById("btnToggleKey")?.addEventListener("click", () => {
     const inp = document.getElementById("adminKeyInput");
     if (!inp) return;
     inp.type = inp.type === "password" ? "text" : "password";
   });
 
-  document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const inp = document.getElementById("adminKeyInput");
-    const btn = document.getElementById("btnLoginSubmit");
-    const key = (inp?.value || "").trim();
-    if (!key) return;
+  async function submitLoginPayload(payload, btn, defaultLabel, clearFn) {
     btn.disabled = true;
     btn.textContent = "Verifying…";
     document.getElementById("loginError").style.display = "none";
@@ -150,28 +152,62 @@
       const res = await fetch(`${API_BASE}/admin/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ admin_key: key }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) {
-        showLogin(data.error || "Invalid admin key. Please check and try again.");
+        showLogin(data.error || "Invalid admin credentials. Please check and try again.");
         return;
       }
       saveSession(data.token, data.expires_at);
-      if (inp) inp.value = "";
+      clearFn();
       showDashboard();
       await loadAllData();
     } catch {
       showLogin("Unable to reach PaySpeak Edge API. Check your internet connection.");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Unlock Analytics Dashboard";
+      btn.textContent = defaultLabel;
     }
+  }
+
+  document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const idInp = document.getElementById("adminLoginIdInput");
+    const pwInp = document.getElementById("adminPasswordInput");
+    const btn = document.getElementById("btnLoginSubmit");
+    const loginId = (idInp?.value || "").trim();
+    const password = pwInp?.value || "";
+    if (!loginId || !password) {
+      showLogin("Enter both your Admin Login ID and Password.");
+      return;
+    }
+    await submitLoginPayload(
+      { login_id: loginId, password },
+      btn,
+      "Sign In to Analytics Dashboard",
+      () => { if (pwInp) pwInp.value = ""; }
+    );
+  });
+
+  document.getElementById("keyLoginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("adminKeyInput");
+    const btn = document.getElementById("btnKeyLoginSubmit");
+    const key = (inp?.value || "").trim();
+    if (!key) return;
+    await submitLoginPayload(
+      { admin_key: key },
+      btn,
+      "Unlock with Admin Key",
+      () => { if (inp) inp.value = ""; }
+    );
   });
 
   document.getElementById("btnLogout")?.addEventListener("click", () => {
     clearSession();
     lastOverview = null;
+    lastActions = null;
     showLogin();
   });
 
@@ -188,14 +224,15 @@
       refreshBtn.textContent = "Loading…";
     }
     try {
-      const [ovRes, repRes, healthRes, manRes, rcRes] = await Promise.all([
+      const [ovRes, actRes, repRes, healthRes, manRes, rcRes] = await Promise.all([
         fetch(`${API_BASE}/admin/analytics/overview?days=${selectedDays}`, { headers: authHeaders() }),
+        fetch(`${API_BASE}/admin/analytics/actions?days=${selectedDays}`, { headers: authHeaders() }),
         fetch(`${API_BASE}/admin/reports`, { headers: authHeaders() }),
         fetch(`${API_BASE}/health`),
         fetch(`${API_BASE}/models/manifest.json`),
         fetch(`${API_BASE}/models/remote_config.json`, { cache: "no-store" }),
       ]);
-      if (ovRes.status === 401 || repRes.status === 401) {
+      if (ovRes.status === 401 || repRes.status === 401 || actRes.status === 401) {
         clearSession();
         showLogin("Session expired or unauthorized. Please sign in again.");
         return;
@@ -205,6 +242,7 @@
         return;
       }
       lastOverview = await ovRes.json();
+      lastActions = actRes.ok ? await actRes.json() : null;
       lastReports = repRes.ok ? (await repRes.json()).reports || [] : [];
       lastHealth = healthRes.ok ? await healthRes.json() : null;
       lastManifest = manRes.ok ? await manRes.json() : null;
@@ -744,11 +782,76 @@
     });
   }
 
+  function renderActionFunnels() {
+    const el = document.getElementById("actionsContent");
+    if (!el) return;
+    const act = lastActions || { totals: {}, dims: {}, by_voice_lang: [], oem_sdk_health: [] };
+    const t = act.totals || {};
+    const totalCount = Object.values(t).reduce((a, b) => a + Number(b || 0), 0);
+    const kvCard = (title, rows) => `
+      <div class="bd-card" style="margin-bottom:14px;">
+        <h3>${esc(title)}</h3>
+        <div class="table-scroll">
+          <table class="ops-table">
+            <thead><tr><th>Metric</th><th class="num">Count</th></tr></thead>
+            <tbody>
+              ${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${esc(String(v))}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    const oemRows = (act.oem_sdk_health || []).map((r) => `
+      <tr>
+        <td>${esc(r.oem)}</td>
+        <td>API ${Number(r.os_sdk || 0)}</td>
+        <td class="num">${fmtInt(r.spoken)}</td>
+        <td class="num">${fmtInt(r.dropped)}</td>
+        <td class="num">${fmtInt(r.nls_disc)}</td>
+      </tr>`).join("");
+    const notice = totalCount === 0
+      ? `<div class="rep-card" style="margin-bottom:16px;font-size:13px;color:var(--muted);">No opt-in action funnel events received yet in the last ${selectedDays} day(s). Events populate automatically once users install the latest app build and opt in to <b>Improve detection</b>.</div>`
+      : "";
+    el.innerHTML = notice +
+      `<div class="breakdowns-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">` +
+      kvCard("Onboarding & Consent Funnel", [
+        ["Consent Events", fmtInt(t.onb_consent_choice)],
+        ["Onboarding Completed", fmtInt(t.onb_complete)],
+        ["Permission Guide Opened", fmtInt(t.perm_guide_open)],
+        ["Permission Granted", fmtInt(t.perm_grant)],
+        ...((act.dims?.onb_consent_choice || []).map((x) => [`Consent: ${x.dim}`, fmtInt(x.count)])),
+      ]) +
+      kvCard("Alert Health & Latency Buckets", [
+        ["Alerts Spoken", fmtInt(t.alert_spoken)],
+        ["Alerts Skipped", fmtInt(t.alert_skipped)],
+        ["Alerts Dropped", fmtInt(t.alert_dropped)],
+        ["NLS Disconnected", fmtInt(t.nls_disconnected)],
+        ["NLS Rebind OK / Fail", `${fmtInt(t.nls_rebind_ok)} / ${fmtInt(t.nls_rebind_fail)}`],
+        ...((act.dims?.alert_latency_ms || []).map((x) => [`Latency ${x.dim} ms`, fmtInt(x.count)])),
+      ]) +
+      kvCard("Voice, Ads & Feature Usage", [
+        ["Voice Language Switches", fmtInt(t.voice_lang_switch)],
+        ["Voice Downloads OK / Fail", `${fmtInt(t.voice_download_ok)} / ${fmtInt(t.voice_download_fail)}`],
+        ["Voice Previews", fmtInt(t.voice_preview)],
+        ["Replay Last Tap", fmtInt(t.replay_last)],
+        ["Daily Summary Tap", fmtInt(t.daily_summary_tap)],
+        ["Ad Dismissed (No Reward)", fmtInt(t.ad_dismiss_no_reward)],
+        ["Pro Screen / OK / Cancel", `${fmtInt(t.pro_screen_open)} / ${fmtInt(t.pro_purchase_ok)} / ${fmtInt(t.pro_purchase_cancel)}`],
+        ...((act.by_voice_lang || []).map((x) => [`Voice lang: ${x.voice_lang}`, fmtInt(x.count)])),
+      ]) +
+      `</div>` +
+      `<div class="bd-card"><h3>OEM / Android SDK Reliability</h3>` +
+      (oemRows
+        ? `<div class="table-scroll"><table class="ops-table"><thead><tr><th>Brand</th><th>OS</th><th class="num">Spoken</th><th class="num">Dropped</th><th class="num">NLS Disc</th></tr></thead><tbody>${oemRows}</tbody></table></div>`
+        : `<div class="empty-state">No OEM/SDK reliability samples yet.</div>`) +
+      `</div>`;
+  }
+
   function renderAll() {
     renderKpis();
     renderChart();
     renderBreakdowns();
     renderUsersTable();
+    renderActionFunnels();
     renderAreasTable();
     renderDailyTable();
     renderOtaAndLeases();
@@ -817,7 +920,7 @@
     if (!btn) return;
     activeDetailTab = btn.dataset.tab || "users";
     document.querySelectorAll("#detailTabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    ["users", "areas", "daily", "ota", "reports"].forEach((t) => {
+    ["users", "actions", "areas", "daily", "ota", "reports"].forEach((t) => {
       document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== activeDetailTab);
     });
   });

@@ -1642,9 +1642,15 @@ function isValidCalendarDateKey(dayKey) {
 }
 
 function isSameOriginOrNonBrowser(request) {
+  const origin = request.headers.get("Origin") || "";
+  if (origin && ALLOWED_ADMIN_ORIGINS.has(origin)) {
+    const auth = request.headers.get("Authorization") || "";
+    const hasKey = Boolean(request.headers.get("X-Admin-Key"));
+    const isLogin = new URL(request.url).pathname === "/admin/auth/login";
+    if (isLogin || auth.startsWith("Bearer ") || hasKey) return true;
+  }
   const fetchSite = (request.headers.get("Sec-Fetch-Site") || "").toLowerCase();
   if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
-  const origin = request.headers.get("Origin") || "";
   if (!origin) return true;
   try {
     return new URL(origin).origin === new URL(request.url).origin || ALLOWED_ADMIN_ORIGINS.has(origin);
