@@ -4,7 +4,7 @@ import com.pp.payspeak.core.extraction.PaymentExtractionEngine
 import com.pp.payspeak.core.models.ModelSyncPolicy
 import com.pp.payspeak.core.parser.SmsSenderTrustGate
 import com.pp.payspeak.core.shop.Rfc6455WebSocket
-import com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter
+import com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter
 import com.pp.payspeak.core.speech.voicepack.VoicePackPlayer
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentSource
@@ -48,9 +48,9 @@ class CrossDeviceCompatRegressionTest {
             assertEquals(5_000L, outcome.event!!.amount)
             assertEquals(PaymentApp.BANK_SMS, outcome.event!!.appName)
 
-            // MarathiVoicePackFormatter with I-containing enum & display name
-            assertEquals("BANK_ICICI_CREDIT", MarathiVoicePackFormatter.resolveTailClipId("ICICI_IMOBILE", false))
-            assertEquals("APP_BHIM_CREDIT", MarathiVoicePackFormatter.resolveTailClipId("BHIM", false))
+            // SarvamVoicePackFormatter with I-containing enum & display name
+            assertEquals("BANK_ICICI_CREDIT", SarvamVoicePackFormatter.resolveTailClipId("ICICI_IMOBILE", false))
+            assertEquals("APP_BHIM_CREDIT", SarvamVoicePackFormatter.resolveTailClipId("BHIM", false))
 
             // OemAutoStartHelper with INFINIX (contains I)
             val infinixSpecs = OemAutoStartHelper.autostartIntentSpecs("INFINIX", "com.pp.payspeak")

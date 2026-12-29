@@ -1132,7 +1132,7 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun isReady(): Boolean = !isReleased && (
-        (FeatureFlags.usesSarvamVoicePack(Language.MARATHI.code) && isSarvamVoicePackReady(Language.MARATHI.code)) ||
+        FeatureFlags.USE_SARVAM_VOICE_PACK_LANGS.any { isSarvamVoicePackReady(it) } ||
             neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
         )
     fun setSpeechRate(rate: Float) { speechRate = rate.coerceIn(0.5f, 2.0f) }

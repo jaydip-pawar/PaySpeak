@@ -76,6 +76,7 @@ android {
 
     androidResources {
         localeFilters += listOf("en", "hi", "mr", "gu", "bn", "kn", "te")
+        noCompress += "psvp"
     }
 
     bundle {

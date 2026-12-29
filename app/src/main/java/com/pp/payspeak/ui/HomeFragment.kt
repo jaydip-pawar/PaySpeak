@@ -549,6 +549,10 @@ class HomeFragment : Fragment() {
                 Toast.makeText(requireContext(), R.string.home_quick_no_payments, Toast.LENGTH_SHORT).show()
             } else {
                 announcer.replayRecordedPayment(last)
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    requireContext(),
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_REPLAY_LAST
+                )
             }
         }
 
@@ -563,6 +567,10 @@ class HomeFragment : Fragment() {
                 val debitPaise = dao.getTodayDebitTotalPaiseSnapshot(startOfDay)
                 val debitCount = dao.getTodayDebitCountSnapshot(startOfDay)
                 announcer.speakDailySummary(creditPaise, creditCount, debitPaise, debitCount)
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    ctx,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_DAILY_SUMMARY_TAP
+                )
             }
         }
 

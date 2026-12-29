@@ -36,6 +36,22 @@ const VALID_TXN_TYPES = new Set(["CREDIT", "DEBIT"]);
 const VALID_CURRENCIES = new Set(["INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY"]);
 const VALID_LEGAL_DOCS = new Set(["terms", "privacy", "refund", "supported_apps"]);
 const VALID_ANALYTICS_EVENTS = new Set(["APP_ACTIVE", "AD_IMPRESSION", "AD_REWARD_EARNED", "AD_LOAD_FAIL"]);
+const VALID_ACTION_EVENTS = new Set([
+  "onb_step_view", "onb_lang_pick", "perm_guide_open", "perm_grant",
+  "onb_consent_choice", "onb_complete",
+  "alert_spoken", "alert_skipped", "alert_dropped", "alert_latency_ms",
+  "nls_disconnected", "nls_rebind_ok", "nls_rebind_fail",
+  "voice_lang_switch", "voice_download_ok", "voice_download_fail",
+  "voice_preview", "setting_changed",
+  "ad_cta_tap", "ad_dismiss_no_reward", "pro_screen_open",
+  "pro_plan_select", "pro_purchase_ok", "pro_purchase_cancel",
+  "replay_last", "daily_summary_tap", "history_export",
+  "history_search", "staff_link_open", "staff_link_ok", "feedback_submit",
+]);
+const ACTION_DIM_KEY_RE = /^[A-Za-z0-9._-]{0,40}$/;
+const ACTION_OEM_BUCKETS = new Set(["xiaomi", "samsung", "vivo", "oppo", "realme", "oneplus", "motorola", "google", "nokia", "transsion", "other"]);
+const ADMIN_SESSION_COOKIE_NAME = "ps_admin_sess";
+const ACTION_RETENTION_DAYS = 90;
 const ALLOWED_ADMIN_ORIGINS = new Set(["https://payspeak.in", "https://www.payspeak.in"]);
 const VALID_SHOP_ID_RE = /^shop_[0-9a-f]{20}$/;
 const PAIR_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -57,6 +73,7 @@ let rateLimitTableReady = false;
 let proLeaseTableReady = false;
 let merchantStatsTableReady = false;
 let appAnalyticsTableReady = false;
+let actionCountsTableReady = false;
 // Isolate-local plain-primitive caches ONLY (never store cross-request in-flight I/O Promises!)
 let cachedPlaySigningKey = null; // { keyId: string, cryptoKey: CryptoKey }
 let cachedPlayOAuth = null; // { keyId: string, accessToken: string, expiresAtMs: number }
@@ -215,23 +232,103 @@ async function hmacSha256Hex(secret, message) {
     .join("");
 }
 
+function adminSigningSecret(env) {
+  return env.ADMIN_API_KEY || env.ADMIN_PASSWORD_HASH || "";
+}
+
 async function createAdminSessionToken(env) {
+  const secret = adminSigningSecret(env);
+  if (!secret) throw new Error("Admin signing secret missing");
   const expiresAt = Date.now() + ADMIN_SESSION_TTL_MS;
   const nonce = randomHex(12);
   const payload = `v1.${expiresAt}.${nonce}`;
-  const sig = await hmacSha256Hex(`ps_admin_sess:${env.ADMIN_API_KEY}`, payload);
+  const sig = await hmacSha256Hex(`ps_admin_sess:${secret}`, payload);
   return { token: `${payload}.${sig}`, expiresAt };
 }
 
 async function verifyAdminSessionToken(token, env) {
-  if (!token || !env.ADMIN_API_KEY) return false;
+  const secret = adminSigningSecret(env);
+  if (!token || !secret) return false;
   const parts = token.split(".");
   if (parts.length !== 4 || parts[0] !== "v1") return false;
   const expMs = Number.parseInt(parts[1], 10);
   if (!Number.isFinite(expMs) || expMs <= Date.now()) return false;
   const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
-  const expectedSig = await hmacSha256Hex(`ps_admin_sess:${env.ADMIN_API_KEY}`, payload);
+  const expectedSig = await hmacSha256Hex(`ps_admin_sess:${secret}`, payload);
   return timingSafeEqualsHex(parts[3], expectedSig);
+}
+
+function readCookie(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  if (!raw) return "";
+  for (const part of raw.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) continue;
+    if (part.slice(0, eq).trim() === name) {
+      return part.slice(eq + 1).trim();
+    }
+  }
+  return "";
+}
+
+function buildAdminCookieHeader(token, maxAgeSec) {
+  return `${ADMIN_SESSION_COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=Strict; Path=/admin; Max-Age=${maxAgeSec}`;
+}
+
+function hexToBytes(hex) {
+  if (!hex || hex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hex)) return null;
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function hasPasswordAuthConfigured(env) {
+  return Boolean(env.ADMIN_LOGIN_ID && env.ADMIN_PASSWORD_HASH);
+}
+
+async function verifyAdminPasswordPbkdf2(password, storedHash) {
+  if (!password || !storedHash) return false;
+  const parts = String(storedHash).split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") return false;
+  const iterations = Number.parseInt(parts[1], 10);
+  if (!Number.isFinite(iterations) || iterations < 10_000 || iterations > 100_000) return false;
+  const saltBytes = hexToBytes(parts[2]);
+  const expectedHex = parts[3].toLowerCase();
+  if (!saltBytes || saltBytes.length < 8 || expectedHex.length !== 64) return false;
+
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
+    keyMaterial,
+    256
+  );
+  const derivedHex = Array.from(new Uint8Array(bits))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return timingSafeEqualsHex(derivedHex, expectedHex);
+}
+
+async function verifyAdminLoginId(providedId, env) {
+  const expected = String(env.ADMIN_LOGIN_ID || "");
+  if (!expected || !providedId) return false;
+  const enc = new TextEncoder();
+  const [h1, h2] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(String(providedId).trim())),
+    crypto.subtle.digest("SHA-256", enc.encode(expected.trim())),
+  ]);
+  return crypto.subtle.timingSafeEqual(h1, h2);
+}
+
+async function verifyAdminCredentials(loginId, password, env) {
+  // Always evaluate both checks before combining to avoid login-ID timing leaks.
+  const [idOk, pwOk] = await Promise.all([
+    verifyAdminLoginId(loginId, env),
+    verifyAdminPasswordPbkdf2(password, env.ADMIN_PASSWORD_HASH),
+  ]);
+  return idOk && pwOk;
 }
 
 async function verifyAdminKeyRaw(provided, env) {
@@ -246,7 +343,9 @@ async function verifyAdminKeyRaw(provided, env) {
 }
 
 async function verifyAdmin(request, env) {
-  if (!env.ADMIN_API_KEY) return false;
+  if (!adminSigningSecret(env)) return false;
+  const cookieToken = readCookie(request, ADMIN_SESSION_COOKIE_NAME);
+  if (cookieToken && (await verifyAdminSessionToken(cookieToken, env))) return true;
   const auth = request.headers.get("Authorization") || "";
   if (auth.startsWith("Bearer ")) {
     const bearer = auth.slice(7).trim();
@@ -1509,6 +1608,215 @@ async function ensureAppAnalyticsTable(env) {
   appAnalyticsTableReady = true;
 }
 
+async function ensureActionCountsTable(env) {
+  if (actionCountsTableReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS app_action_counts_daily (
+      day_key TEXT NOT NULL,
+      event_name TEXT NOT NULL,
+      dim_key TEXT NOT NULL DEFAULT '',
+      app_version TEXT NOT NULL DEFAULT '',
+      channel TEXT NOT NULL DEFAULT 'playStore',
+      voice_lang TEXT NOT NULL DEFAULT 'en',
+      plan_tier TEXT NOT NULL DEFAULT 'free',
+      os_sdk INTEGER NOT NULL DEFAULT 0,
+      oem_bucket TEXT NOT NULL DEFAULT 'other',
+      count INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (day_key, event_name, dim_key, app_version, channel, voice_lang, plan_tier, os_sdk, oem_bucket)
+    )`
+  ).run();
+  actionCountsTableReady = true;
+}
+
+async function purgeExpiredActionCounts(env) {
+  if (!env.FEEDBACK_DB) return;
+  const cutoff = istDayKey(Date.now() - ACTION_RETENTION_DAYS * 86400 * 1000);
+  await env.FEEDBACK_DB.prepare("DELETE FROM app_action_counts_daily WHERE day_key < ?").bind(cutoff).run();
+}
+
+function isValidCalendarDateKey(dayKey) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return false;
+  const d = new Date(`${dayKey}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dayKey;
+}
+
+function isSameOriginOrNonBrowser(request) {
+  const fetchSite = (request.headers.get("Sec-Fetch-Site") || "").toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
+  const origin = request.headers.get("Origin") || "";
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin || ALLOWED_ADMIN_ORIGINS.has(origin);
+  } catch {
+    return false;
+  }
+}
+
+async function handleAnalyticsBatchPost(request, env, ctx) {
+  const rl = await checkRateLimit(request, env, "analytics_batch", 60, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 120) } }
+    );
+  }
+  const contentLen = Number(request.headers.get("Content-Length") || "0");
+  if (contentLen > 32_768) {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
+  }
+  let rawText;
+  try {
+    rawText = await request.text();
+  } catch {
+    return Response.json({ error: "Invalid body" }, { status: 400 });
+  }
+  if (rawText.length > 32_768) {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
+  }
+  let body;
+  try {
+    body = JSON.parse(rawText);
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const events = Array.isArray(body?.events) ? body.events : null;
+  if (!events || events.length === 0 || events.length > 50) {
+    return Response.json({ error: "events must contain 1..50 items" }, { status: 400 });
+  }
+
+  const appVersion = String(body?.app_version || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 24);
+  const channel = body?.channel === "directApk" ? "directApk" : "playStore";
+  const voiceLang = String(body?.voice_lang || "en").trim().toLowerCase().replace(/[^a-z_-]/g, "").slice(0, 8) || "en";
+  const planTier = body?.plan_tier === "pro" ? "pro" : "free";
+  const rawSdk = Number(body?.os_sdk);
+  const osSdk = Number.isInteger(rawSdk) ? Math.max(0, Math.min(99, rawSdk)) : 0;
+  const rawOem = String(body?.oem_bucket || "other").trim().toLowerCase();
+  const oemBucket = ACTION_OEM_BUCKETS.has(rawOem) ? rawOem : "other";
+
+  const minDay = istDayKey(Date.now() - 8 * 86400 * 1000);
+  const maxDay = istDayKey(Date.now() + 86400 * 1000);
+  const now = Date.now();
+  const stmts = [];
+
+  await ensureActionCountsTable(env);
+  for (const item of events) {
+    const dayKey = String(item?.day_key || "").trim();
+    const eventName = String(item?.event_name || "").trim();
+    const dimKey = String(item?.dim_key || "").trim();
+    const rawCount = Number(item?.count);
+    if (!isValidCalendarDateKey(dayKey) || dayKey < minDay || dayKey > maxDay) continue;
+    if (!VALID_ACTION_EVENTS.has(eventName)) continue;
+    if (!ACTION_DIM_KEY_RE.test(dimKey)) continue;
+    if (!Number.isInteger(rawCount) || rawCount <= 0) continue;
+    const count = Math.min(500, rawCount);
+
+    stmts.push(
+      env.FEEDBACK_DB.prepare(
+        `INSERT INTO app_action_counts_daily (
+           day_key, event_name, dim_key, app_version, channel, voice_lang, plan_tier, os_sdk, oem_bucket, count, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(day_key, event_name, dim_key, app_version, channel, voice_lang, plan_tier, os_sdk, oem_bucket)
+         DO UPDATE SET count = app_action_counts_daily.count + excluded.count, updated_at = excluded.updated_at`
+      ).bind(dayKey, eventName, dimKey, appVersion, channel, voiceLang, planTier, osSdk, oemBucket, count, now)
+    );
+  }
+  if (stmts.length === 0) {
+    return Response.json({ error: "No valid events in batch" }, { status: 400 });
+  }
+  await env.FEEDBACK_DB.batch(stmts);
+  if ((now & 63) === 0) {
+    const purgePromise = purgeExpiredActionCounts(env).catch(() => {});
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(purgePromise);
+    } else {
+      await purgePromise;
+    }
+  }
+  return Response.json({ ok: true, accepted: stmts.length });
+}
+
+async function handleAdminAnalyticsActions(env, days) {
+  await ensureActionCountsTable(env);
+  await purgeExpiredActionCounts(env);
+  const cutoff = istDayKey(Date.now() - Math.max(0, days - 1) * 86400 * 1000);
+
+  const [byEventRes, byEventDimRes, byLangRes, byOemRes, byDayRes] = await Promise.all([
+    env.FEEDBACK_DB.prepare(
+      `SELECT event_name, SUM(count) AS total
+       FROM app_action_counts_daily
+       WHERE day_key >= ?
+       GROUP BY event_name`
+    ).bind(cutoff).all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT event_name, dim_key, SUM(count) AS total
+       FROM app_action_counts_daily
+       WHERE day_key >= ?
+       GROUP BY event_name, dim_key
+       ORDER BY total DESC
+       LIMIT 150`
+    ).bind(cutoff).all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT voice_lang, SUM(count) AS total
+       FROM app_action_counts_daily
+       WHERE day_key >= ? AND event_name IN ('alert_spoken', 'voice_lang_switch', 'voice_preview')
+       GROUP BY voice_lang
+       ORDER BY total DESC`
+    ).bind(cutoff).all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT oem_bucket, os_sdk,
+              SUM(CASE WHEN event_name = 'alert_spoken' THEN count ELSE 0 END) AS spoken,
+              SUM(CASE WHEN event_name = 'alert_dropped' THEN count ELSE 0 END) AS dropped,
+              SUM(CASE WHEN event_name = 'nls_disconnected' THEN count ELSE 0 END) AS nls_disc
+       FROM app_action_counts_daily
+       WHERE day_key >= ?
+       GROUP BY oem_bucket, os_sdk
+       ORDER BY (spoken + dropped + nls_disc) DESC
+       LIMIT 40`
+    ).bind(cutoff).all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT day_key,
+              SUM(CASE WHEN event_name = 'alert_spoken' THEN count ELSE 0 END) AS spoken,
+              SUM(CASE WHEN event_name = 'onb_complete' THEN count ELSE 0 END) AS onb_done,
+              SUM(CASE WHEN event_name = 'ad_dismiss_no_reward' THEN count ELSE 0 END) AS ad_abort
+       FROM app_action_counts_daily
+       WHERE day_key >= ?
+       GROUP BY day_key
+       ORDER BY day_key ASC`
+    ).bind(cutoff).all(),
+  ]);
+
+  const totals = {};
+  for (const r of byEventRes.results || []) {
+    totals[r.event_name] = Number(r.total || 0);
+  }
+  const dims = {};
+  for (const r of byEventDimRes.results || []) {
+    if (!dims[r.event_name]) dims[r.event_name] = [];
+    dims[r.event_name].push({ dim: r.dim_key || "(none)", count: Number(r.total || 0) });
+  }
+  return {
+    days,
+    since_day: cutoff,
+    totals,
+    dims,
+    by_voice_lang: (byLangRes.results || []).map((r) => ({ voice_lang: r.voice_lang, count: Number(r.total || 0) })),
+    oem_sdk_health: (byOemRes.results || []).map((r) => ({
+      oem: r.oem_bucket,
+      os_sdk: Number(r.os_sdk || 0),
+      spoken: Number(r.spoken || 0),
+      dropped: Number(r.dropped || 0),
+      nls_disc: Number(r.nls_disc || 0),
+    })),
+    daily: (byDayRes.results || []).map((r) => ({
+      day_key: r.day_key,
+      spoken: Number(r.spoken || 0),
+      onb_done: Number(r.onb_done || 0),
+      ad_abort: Number(r.ad_abort || 0),
+    })),
+  };
+}
+
 async function handleProLeasePost(request, env) {
   const rl = await checkRateLimit(request, env, "pro_lease", 60, 60 * 60 * 1000);
   if (!rl.allowed) {
@@ -2521,54 +2829,177 @@ async function handleFeedbackPost(request, env) {
   });
 }
 
-function adminHtml() {
+function adminHtml(passwordModeEnabled = false) {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>PaySpeak Cloudflare OTA &amp; Feedback Console</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaySpeak Admin Console</title>
 <link rel="icon" type="image/svg+xml" href="https://payspeak.in/assets/favicon.svg" />
 <style>
-body{font-family:system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#191c1e;background:#f7f9fb}
+body{font-family:system-ui,-apple-system,sans-serif;max-width:1080px;margin:20px auto;padding:0 16px;color:#191c1e;background:#f4f7f6}
 .card{background:#fff;border:1px solid #d8dde3;border-radius:12px;padding:16px;margin-bottom:14px}
 button{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
 .primary{background:#006c49;color:#fff}.danger{background:#ba1a1a;color:#fff}.muted{background:#e6e8ea;color:#191c1e}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{background:#e6e8ea;color:#191c1e}.tab.active{background:#006c49;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #d8dde3;border-radius:12px;padding:12px}
+.kpi .val{font-size:24px;font-weight:700;color:#006c49}.kpi .lbl{font-size:12px;color:#555a60}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e6e8ea}
 pre{background:#f2f4f6;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:13px}
-input,select{padding:6px 8px;border:1px solid #c6c6cd;border-radius:6px;margin-right:6px}
+input,select{padding:7px 9px;border:1px solid #c6c6cd;border-radius:6px;margin-right:6px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e6f7f0;color:#006c49}
+.hidden{display:none!important}
 </style></head><body>
-<h2>PaySpeak Cloudflare Edge Console (R2 + D1 + Durable Objects)</h2>
-<div class="card">
-  <div class="row">
-    <label>Admin Key: <input id="key" type="password" placeholder="Enter your Admin Key"></label>
-    <button class="primary" onclick="refreshAll()">Load Console</button>
+<div class="row" style="justify-content:space-between;margin-bottom:10px">
+  <h2 style="margin:0">PaySpeak Admin Console</h2>
+  <div class="row" style="margin:0">
+    <select id="days" onchange="refreshAll()" class="hidden">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+    </select>
+    <button id="btnLogout" class="muted hidden" onclick="logout()">Sign out</button>
   </div>
-  <div id="status" style="margin-top:10px;font-size:13px;color:#45464d">Enter your Admin Key to view reports &amp; OTA artifacts.</div>
 </div>
-<h3>Live R2 OTA Manifest</h3>
-<div id="manifest"></div>
-<h3>Area-Wise Shop Activity (Last 30 Days · Zero-PII)</h3>
-<div id="areas"></div>
-<h3>User Feedback Reports (D1)</h3>
-<div id="reports"></div>
+<div id="loginCard" class="card">
+  <div id="pwLoginWrap" class="${passwordModeEnabled ? "" : "hidden"}">
+    <div style="font-weight:600;margin-bottom:8px">Sign in with Admin Login ID &amp; Password</div>
+    <div class="row">
+      <input id="loginId" type="text" autocomplete="username" placeholder="Admin Login ID">
+      <input id="loginPw" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')signIn()">
+      <button class="primary" onclick="signIn()">Sign in</button>
+    </div>
+  </div>
+  <details ${passwordModeEnabled ? "" : "open"} style="margin-top:10px">
+    <summary style="cursor:pointer;font-size:13px;color:#45464d">${passwordModeEnabled ? "Fallback: sign in with Admin API Key" : "Sign in with Admin API Key (set ADMIN_LOGIN_ID &amp; ADMIN_PASSWORD_HASH to enable ID/Password)"}</summary>
+    <div class="row">
+      <input id="adminKey" type="password" placeholder="Admin API Key" onkeydown="if(event.key==='Enter')signInWithKey()">
+      <button class="primary" onclick="signInWithKey()">Sign in with Key</button>
+    </div>
+  </details>
+  <div id="status" style="margin-top:10px;font-size:13px;color:#45464d"></div>
+</div>
+<div id="appWrap" class="hidden">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('analytics', this)">Overview &amp; Funnels</button>
+    <button class="tab" onclick="showTab('manifest', this)">OTA Manifest</button>
+    <button class="tab" onclick="showTab('areas', this)">Area Shop Stats</button>
+    <button class="tab" onclick="showTab('reports', this)">Feedback Reports</button>
+    <button class="muted" onclick="refreshAll()" style="margin-left:auto">Refresh</button>
+  </div>
+  <div id="tab_analytics">
+    <div id="kpis" class="grid"></div>
+    <div id="funnels"></div>
+  </div>
+  <div id="tab_manifest" class="hidden"><div id="manifest"></div></div>
+  <div id="tab_areas" class="hidden"><div id="areas"></div></div>
+  <div id="tab_reports" class="hidden"><div id="reports"></div></div>
+</div>
 <script>
-const H = () => ({'Content-Type':'application/json','X-Admin-Key':document.getElementById('key').value});
+const H = () => ({'Content-Type':'application/json'});
 function esc(v){
   return String(v==null?'':v)
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;')
-    .replace(/'/g,'&#39;');
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function showTab(name, btn){
+  ['analytics','manifest','areas','reports'].forEach(t => document.getElementById('tab_'+t).classList.toggle('hidden', t!==name));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+function setSignedIn(yes){
+  document.getElementById('loginCard').classList.toggle('hidden', yes);
+  document.getElementById('appWrap').classList.toggle('hidden', !yes);
+  document.getElementById('btnLogout').classList.toggle('hidden', !yes);
+  document.getElementById('days').classList.toggle('hidden', !yes);
+}
+async function signIn(){
+  const res = await fetch('/admin/auth/login',{method:'POST',headers:H(),credentials:'same-origin',body:JSON.stringify({
+    login_id:document.getElementById('loginId').value,
+    password:document.getElementById('loginPw').value
+  })});
+  if(!res.ok){const d=await res.json().catch(()=>({}));document.getElementById('status').innerText=d.error||'Sign in failed';return;}
+  document.getElementById('loginPw').value='';
+  setSignedIn(true); refreshAll();
+}
+async function signInWithKey(){
+  const res = await fetch('/admin/auth/login',{method:'POST',headers:H(),credentials:'same-origin',body:JSON.stringify({
+    admin_key:document.getElementById('adminKey').value
+  })});
+  if(!res.ok){const d=await res.json().catch(()=>({}));document.getElementById('status').innerText=d.error||'Invalid key';return;}
+  document.getElementById('adminKey').value='';
+  setSignedIn(true); refreshAll();
+}
+async function logout(){
+  await fetch('/admin/auth/logout',{method:'POST',credentials:'same-origin'});
+  setSignedIn(false);
+  document.getElementById('status').innerText='Signed out.';
+}
+function renderKvTable(title, rows){
+  if(!rows||!rows.length) return '<div class="card"><strong>'+esc(title)+'</strong><div style="color:#555a60;font-size:13px;margin-top:6px">No events recorded in this period yet.</div></div>';
+  return '<div class="card"><strong>'+esc(title)+'</strong><table><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody>'+
+    rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+Number(v||0).toLocaleString('en-IN')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 async function refreshAll(){
-  const [repRes, manRes, areaRes] = await Promise.all([
-    fetch('/admin/reports',{headers:H()}), fetch('/models/manifest.json'), fetch('/admin/stats/areas?days=30',{headers:H()})
+  const days = document.getElementById('days').value || '30';
+  const [ovRes, actRes, repRes, manRes, areaRes] = await Promise.all([
+    fetch('/admin/analytics/overview?days='+days,{credentials:'same-origin'}),
+    fetch('/admin/analytics/actions?days='+days,{credentials:'same-origin'}),
+    fetch('/admin/reports',{credentials:'same-origin'}),
+    fetch('/models/manifest.json'),
+    fetch('/admin/stats/areas?days='+days,{credentials:'same-origin'})
   ]);
-  if(!repRes.ok){document.getElementById('status').innerText='Unauthorized — check Admin Key.';return;}
-  const rep = await repRes.json();
+  if(repRes.status===401 || ovRes.status===401 || actRes.status===401 || areaRes.status===401){setSignedIn(false);return;}
+  setSignedIn(true);
+  const ov = ovRes.ok ? await ovRes.json() : {};
+  const ovSum = ov.summary || {};
+  const act = actRes.ok ? await actRes.json() : {totals:{},dims:{},by_voice_lang:[],oem_sdk_health:[]};
+  const rep = repRes.ok ? await repRes.json() : {reports:[]};
   const man = manRes.ok ? await manRes.json() : {artifacts:{}};
   const areaData = areaRes.ok ? await areaRes.json() : {areas:[]};
+  const t = act.totals || {};
   const arts = Object.entries(man.artifacts || {});
-  document.getElementById('status').innerText = 'Live OTA artifacts: ' + arts.length + ' | Active areas: ' + (areaData.areas||[]).length + ' | Total feedback reports: ' + (rep.reports||[]).length;
+  const kpiList = [
+    ['DAU (Today)', ovSum.dau_today ?? 0],
+    ['WAU (7d)', ovSum.wau_7d ?? 0],
+    ['MAU (30d)', ovSum.mau_30d ?? 0],
+    ['Alerts Spoken', t.alert_spoken || 0],
+    ['Alerts Dropped', t.alert_dropped || 0],
+    ['Onboard Done', t.onb_complete || 0],
+    ['Ad Rewards', ovSum.today_ad_rewards ?? 0],
+    ['OTA Artifacts', arts.length],
+  ];
+  document.getElementById('kpis').innerHTML = kpiList.map(([l,v])=>'<div class="kpi"><div class="val">'+Number(v||0).toLocaleString('en-IN')+'</div><div class="lbl">'+esc(l)+'</div></div>').join('');
+  const oemRows = (act.oem_sdk_health||[]).map(r=>'<tr><td>'+esc(r.oem)+'</td><td>API '+Number(r.os_sdk||0)+'</td><td>'+Number(r.spoken||0)+'</td><td>'+Number(r.dropped||0)+'</td><td>'+Number(r.nls_disc||0)+'</td></tr>').join('');
+  document.getElementById('funnels').innerHTML =
+    renderKvTable('Onboarding & Consent Funnel', [
+      ['Consent Allowed / Skipped', (t.onb_consent_choice||0)],
+      ['Onboarding Completed', (t.onb_complete||0)],
+      ['Permission Guide Opened', (t.perm_guide_open||0)],
+      ['Permission Granted', (t.perm_grant||0)],
+      ...((act.dims?.onb_consent_choice||[]).map(x=>['Consent: '+x.dim, x.count]))
+    ]) +
+    renderKvTable('Alert Health & Latency', [
+      ['Alerts Spoken', t.alert_spoken||0],
+      ['Alerts Skipped', t.alert_skipped||0],
+      ['Alerts Dropped', t.alert_dropped||0],
+      ['NLS Disconnected', t.nls_disconnected||0],
+      ['NLS Rebind OK / Fail', (t.nls_rebind_ok||0)+' / '+(t.nls_rebind_fail||0)],
+      ...((act.dims?.alert_latency_ms||[]).map(x=>['Latency '+x.dim+' ms', x.count]))
+    ]) +
+    renderKvTable('Voice, Ads & Feature Usage', [
+      ['Voice Language Switch', t.voice_lang_switch||0],
+      ['Voice Download OK / Fail', (t.voice_download_ok||0)+' / '+(t.voice_download_fail||0)],
+      ['Voice Previews', t.voice_preview||0],
+      ['Replay Last Tap', t.replay_last||0],
+      ['Daily Summary Tap', t.daily_summary_tap||0],
+      ['Ad Dismissed (No Reward)', t.ad_dismiss_no_reward||0],
+      ['Pro Screen / Purchased / Cancel', (t.pro_screen_open||0)+' / '+(t.pro_purchase_ok||0)+' / '+(t.pro_purchase_cancel||0)],
+      ...((act.by_voice_lang||[]).map(x=>['Voice lang: '+x.voice_lang, x.count]))
+    ]) +
+    '<div class="card"><strong>OEM / Android SDK Reliability</strong>'+(oemRows?'<table><thead><tr><th>Brand</th><th>OS</th><th>Spoken</th><th>Dropped</th><th>NLS Disc</th></tr></thead><tbody>'+oemRows+'</tbody></table>':'<div style="color:#555a60;font-size:13px;margin-top:6px">No data yet.</div>')+'</div>';
   document.getElementById('manifest').innerHTML = arts.map(([id,a]) =>
     '<div class="card"><strong>'+esc(id)+'</strong> <span class="badge">'+esc(a.version)+'</span> · '+(Number(a.sizeBytes||0)/1048576).toFixed(2)+' MB · <code>'+esc(a.url)+'</code></div>'
   ).join('') || '<div class="card">No OTA manifest uploaded yet.</div>';
@@ -2578,8 +3009,7 @@ async function refreshAll(){
   document.getElementById('reports').innerHTML = (rep.reports||[]).map(r => {
     const rid = Number.parseInt(String(r.id), 10) || 0;
     const occ = Number.parseInt(String(r.occurrence_count || 1), 10) || 1;
-    return \`
-    <div class="card">
+    return \`<div class="card">
       <div><strong>#\${rid}</strong> <span class="badge">\${esc(r.status)}</span> <strong>\${esc(r.report_type)}</strong> (\${esc(r.sub_reason)}) · \${esc(r.source)} · \${esc(r.app_name)} · <code>\${esc(r.source_identifier || '')}</code> · Seen \${occ}x</div>
       <pre>\${esc(r.message_text)}</pre>
       <div class="row">
@@ -2595,13 +3025,21 @@ async function refreshAll(){
   }).join('') || '<div class="card">No reports submitted yet.</div>';
 }
 async function approve(id){
-  await fetch('/admin/reports/'+id+'/approve',{method:'POST',headers:H(),body:JSON.stringify({
+  const r = await fetch('/admin/reports/'+id+'/approve',{method:'POST',headers:H(),credentials:'same-origin',body:JSON.stringify({
     target_intent:document.getElementById('intent_'+id).value,
     target_amount_str:document.getElementById('amt_'+id).value,
     target_sender_str:document.getElementById('snd_'+id).value
-  })}); refreshAll();
+  })});
+  if(!r.ok){alert('Approve failed ('+r.status+')');return;}
+  refreshAll();
 }
-async function reject(id){ await fetch('/admin/reports/'+id+'/reject',{method:'POST',headers:H()}); refreshAll(); }
+async function reject(id){
+  const r = await fetch('/admin/reports/'+id+'/reject',{method:'POST',headers:H(),credentials:'same-origin'});
+  if(!r.ok){alert('Reject failed ('+r.status+')');return;}
+  refreshAll();
+}
+// Auto-resume active HttpOnly session cookie if valid
+refreshAll().catch(()=>{});
 </script></body></html>`;
 }
 
@@ -2683,6 +3121,10 @@ export default {
         return await handleMerchantStatsPost(request, env);
       }
 
+      if (request.method === "POST" && path === "/api/v1/analytics/batch") {
+        return await handleAnalyticsBatchPost(request, env, ctx);
+      }
+
       if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/models/")) {
         const key = path.slice("/models/".length);
         return withCors(request, await handleModelGet(request, env, key));
@@ -2727,12 +3169,40 @@ export default {
       }
 
       if (request.method === "GET" && path === "/admin") {
-        return new Response(adminHtml(), {
-          headers: { "Content-Type": "text/html; charset=utf-8" },
+        return new Response(adminHtml(hasPasswordAuthConfigured(env)), {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+            "X-Frame-Options": "DENY",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://payspeak.in data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'",
+          },
         });
       }
 
+      if (request.method === "POST" && path === "/admin/auth/logout") {
+        if (!isSameOriginOrNonBrowser(request)) {
+          return withCors(request, Response.json({ error: "Forbidden origin" }, { status: 403 }));
+        }
+        return withCors(
+          request,
+          Response.json(
+            { ok: true },
+            {
+              headers: {
+                "Cache-Control": "no-store",
+                "Set-Cookie": buildAdminCookieHeader("", 0),
+              },
+            }
+          )
+        );
+      }
+
       if (request.method === "POST" && path === "/admin/auth/login") {
+        if (!isSameOriginOrNonBrowser(request)) {
+          return withCors(request, Response.json({ error: "Forbidden origin" }, { status: 403 }));
+        }
         const rl = await checkRateLimit(request, env, "admin_login", 5, 15 * 60 * 1000);
         if (!rl.allowed) {
           return withCors(
@@ -2749,23 +3219,52 @@ export default {
         } catch {
           return withCors(request, Response.json({ error: "Invalid JSON" }, { status: 400 }));
         }
-        const provided = String(body?.admin_key || "");
-        if (!(await verifyAdminKeyRaw(provided, env))) {
+        let ok = false;
+        if (typeof body?.login_id === "string" || typeof body?.password === "string") {
+          if (!hasPasswordAuthConfigured(env)) {
+            return withCors(
+              request,
+              Response.json({ error: "ID/Password login is not configured yet" }, { status: 400 })
+            );
+          }
+          ok = await verifyAdminCredentials(body?.login_id || "", body?.password || "", env);
+        } else if (typeof body?.admin_key === "string" && body.admin_key) {
+          ok = await verifyAdminKeyRaw(body.admin_key, env);
+        }
+        if (!ok) {
           return withCors(request, Response.json({ error: "Invalid admin credentials" }, { status: 401 }));
         }
         const session = await createAdminSessionToken(env);
+        const maxAgeSec = Math.floor(ADMIN_SESSION_TTL_MS / 1000);
         return withCors(
           request,
           Response.json(
             { ok: true, token: session.token, expires_at: session.expiresAt },
-            { headers: { "Cache-Control": "no-store" } }
+            {
+              headers: {
+                "Cache-Control": "no-store",
+                "Set-Cookie": buildAdminCookieHeader(session.token, maxAgeSec),
+              },
+            }
           )
         );
       }
 
       if (path.startsWith("/admin/")) {
+        if (request.method !== "GET" && request.method !== "HEAD" && !isSameOriginOrNonBrowser(request)) {
+          return withCors(request, Response.json({ error: "Forbidden origin" }, { status: 403 }));
+        }
         if (!(await verifyAdmin(request, env))) {
           return withCors(request, Response.json({ error: "Unauthorized" }, { status: 401 }));
+        }
+
+        if (request.method === "GET" && path === "/admin/analytics/actions") {
+          const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "30", 10) || 30));
+          const actions = await handleAdminAnalyticsActions(env, days);
+          return withCors(
+            request,
+            Response.json(actions, { headers: { "Cache-Control": "no-store" } })
+          );
         }
 
         if (request.method === "GET" && path === "/admin/analytics/overview") {

@@ -58,6 +58,7 @@ class VoicePackPlayer(
     @Volatile private var loadedPackId: String? = null
     @Volatile private var loadedVersion: String? = null
     @Volatile private var loadedSha: String? = null
+    @Volatile private var loadedPackKey: String? = null
     @Volatile private var index: VoicePackIndex? = null
     @Volatile private var mappedFile: MappedByteBuffer? = null
     @Volatile private var opusHandle: Long = 0L
@@ -119,6 +120,7 @@ class VoicePackPlayer(
             loadedPackId = null
             loadedVersion = null
             loadedSha = null
+            loadedPackKey = null
             warmedPackKey = null
             index = null
             mappedFile = null
@@ -174,10 +176,7 @@ class VoicePackPlayer(
         }
     }
 
-    private fun currentPackKeyLocked(): String? {
-        val id = loadedPackId ?: return null
-        return "$id:${loadedVersion.orEmpty()}:${loadedSha.orEmpty()}"
-    }
+    private fun currentPackKeyLocked(): String? = loadedPackKey
 
     fun getAvailableClipIds(languageCode: String): Set<String>? {
         if (!ensureLoaded(languageCode)) return null
@@ -292,7 +291,8 @@ class VoicePackPlayer(
                     aborted = true
                     break
                 }
-                val cached = synchronized(pcmCache) { pcmCache[id] }
+                val cacheKey = "${currentPackKeyLocked().orEmpty()}:$id"
+                val cached = synchronized(pcmCache) { pcmCache[cacheKey] }
                 val pcm = if (cached != null) {
                     hits++
                     cached
@@ -425,6 +425,7 @@ class VoicePackPlayer(
                 loadedPackId = pack.id
                 loadedVersion = ver
                 loadedSha = sha
+                loadedPackKey = "${pack.id}:$ver:$sha"
                 true
             }.onFailure { err ->
                 DebugLogger.logError("VoicePackPlayer", "Failed loading voice pack (${err.javaClass.simpleName})", err)
@@ -432,20 +433,26 @@ class VoicePackPlayer(
                 index = null
                 mappedFile = null
                 loadedPackId = null
+                loadedPackKey = null
                 warmedPackKey = null
             }.getOrDefault(false)
         }
     }
 
     private fun decodeOrGetCached(clipId: String, expectedPackKey: String? = null): ShortArray? {
-        synchronized(pcmCache) {
-            pcmCache[clipId]?.let { return it }
+        val fastKey = currentPackKeyLocked()?.let { "$it:$clipId" }
+        if (fastKey != null) {
+            synchronized(pcmCache) {
+                pcmCache[fastKey]?.let { return it }
+            }
         }
         return synchronized(loadLock) {
             if (released) return null
-            if (expectedPackKey != null && currentPackKeyLocked() != expectedPackKey) return null
+            val activeKey = currentPackKeyLocked() ?: return null
+            if (expectedPackKey != null && activeKey != expectedPackKey) return null
+            val cacheKey = "$activeKey:$clipId"
             synchronized(pcmCache) {
-                pcmCache[clipId]?.let { return it }
+                pcmCache[cacheKey]?.let { return it }
             }
             val idx = index ?: return null
             val mapped = mappedFile ?: return null
@@ -468,9 +475,9 @@ class VoicePackPlayer(
             } else {
                 pcm
             }
-            // Insert inside loadLock so concurrent invalidate() can never leave stale-pack PCM cached.
+            // Insert inside loadLock keyed by pack+clipId so concurrent reloads never collide.
             synchronized(pcmCache) {
-                pcmCache[clipId] = resampled
+                pcmCache[cacheKey] = resampled
             }
             resampled
         }
@@ -579,6 +586,21 @@ class VoicePackPlayer(
                 "VOICE_PACK_PLAY",
                 "clips=$clipCount hits=$cacheHits decMs=$decodeMs joinMs=$joinMs firstMs=$firstSampleMs spd=${"%.2f".format(speed)} vol=${"%.2f".format(volume)} boostMb=$appliedBoostMb sr=$sampleRateHz gapMs=$CLAUSE_GAP_LOG_MS sonic=$sonicApplied"
             )
+            val normalizedSrc = traceSource.uppercase(java.util.Locale.US)
+            if (normalizedSrc == "SMS" || normalizedSrc == "NOTIF" || normalizedSrc == "NOTIFICATION" || normalizedSrc == "RELAY") {
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    context,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ALERT_SPOKEN,
+                    normalizedSrc.lowercase(java.util.Locale.US).take(20)
+                )
+                if (e2eVoiceMs >= 0L) {
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                        context,
+                        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ALERT_LATENCY_MS,
+                        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.latencyBucket(e2eVoiceMs)
+                    )
+                }
+            }
 
             var offset = 0
             var zeroWrites = 0
@@ -765,7 +787,7 @@ class VoicePackPlayer(
             val gaps = IntArray((parts.size - 1).coerceAtLeast(0)) { i ->
                 val prevId = clipIds.getOrElse(i) { "" }
                 val nextId = clipIds.getOrElse(i + 1) { "" }
-                val gapMs = MarathiVoicePackFormatter.pauseAfterClipMs(prevId, nextId)
+                val gapMs = SarvamVoicePackFormatter.pauseAfterClipMs(prevId, nextId)
                 (safeRate * gapMs) / 1000
             }
             var totalLen = leadSamples

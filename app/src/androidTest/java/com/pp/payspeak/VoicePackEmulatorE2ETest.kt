@@ -17,7 +17,7 @@ import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.core.speech.ChimeSound
 import com.pp.payspeak.core.speech.PaymentChimePlayer
 import com.pp.payspeak.core.speech.SpeechEngine
-import com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter
+import com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter
 import com.pp.payspeak.core.speech.voicepack.OpusNativeDecoder
 import com.pp.payspeak.core.speech.voicepack.VoicePackIndex
 import com.pp.payspeak.core.speech.voicepack.VoicePackPlayer
@@ -179,15 +179,15 @@ class VoicePackEmulatorE2ETest {
             )
             var uttSeq = 100L
             for (c in cases) {
-                val res = MarathiVoicePackFormatter.formatAmountPaise(
+                val res = SarvamVoicePackFormatter.formatAmountPaise(
                     amountPaise = c.paise,
                     currency = c.currency,
                     isDebit = c.debit,
                     tailAppOrLabel = c.app,
                     availableClipIds = availableIds
                 )
-                assertTrue("Expected Clips for ${c.label}: $res", res is MarathiVoicePackFormatter.FormatResult.Clips)
-                val ids = (res as MarathiVoicePackFormatter.FormatResult.Clips).clipIds
+                assertTrue("Expected Clips for ${c.label}: $res", res is SarvamVoicePackFormatter.FormatResult.Clips)
+                val ids = (res as SarvamVoicePackFormatter.FormatResult.Clips).clipIds
                 val tStart = SystemClock.elapsedRealtime()
                 val ok = player.playClipSequence(
                     languageCode = "mr",
@@ -226,19 +226,19 @@ class VoicePackEmulatorE2ETest {
 
             // Edge cases that MUST fall back cleanly (never crash, never play partial)
             assertEquals(
-                MarathiVoicePackFormatter.FormatResult.Fallback(MarathiVoicePackFormatter.FallbackReason.OUT_OF_RANGE),
-                MarathiVoicePackFormatter.formatAmountPaise(0L, "INR", false, "PHONEPE", availableIds)
+                SarvamVoicePackFormatter.FormatResult.Fallback(SarvamVoicePackFormatter.FallbackReason.OUT_OF_RANGE),
+                SarvamVoicePackFormatter.formatAmountPaise(0L, "INR", false, "PHONEPE", availableIds)
             )
             assertEquals(
-                MarathiVoicePackFormatter.FormatResult.Fallback(MarathiVoicePackFormatter.FallbackReason.OUT_OF_RANGE),
-                MarathiVoicePackFormatter.formatAmountPaise(1_000_000_000L, "INR", false, "PHONEPE", availableIds)
+                SarvamVoicePackFormatter.FormatResult.Fallback(SarvamVoicePackFormatter.FallbackReason.OUT_OF_RANGE),
+                SarvamVoicePackFormatter.formatAmountPaise(1_000_000_000L, "INR", false, "PHONEPE", availableIds)
             )
             assertEquals(
-                MarathiVoicePackFormatter.FormatResult.Fallback(MarathiVoicePackFormatter.FallbackReason.UNSUPPORTED_CURRENCY),
-                MarathiVoicePackFormatter.formatAmountPaise(50000L, "XYZ", false, "PHONEPE", availableIds)
+                SarvamVoicePackFormatter.FormatResult.Fallback(SarvamVoicePackFormatter.FallbackReason.UNSUPPORTED_CURRENCY),
+                SarvamVoicePackFormatter.formatAmountPaise(50000L, "XYZ", false, "PHONEPE", availableIds)
             )
-            val rounded = MarathiVoicePackFormatter.formatDecimalString("1250.256", "INR", false, "PHONEPE", availableIds)
-            assertTrue(rounded is MarathiVoicePackFormatter.FormatResult.Clips && rounded.rounded)
+            val rounded = SarvamVoicePackFormatter.formatDecimalString("1250.256", "INR", false, "PHONEPE", availableIds)
+            assertTrue(rounded is SarvamVoicePackFormatter.FormatResult.Clips && rounded.rounded)
             val missingOk = player.playClipSequence(
                 languageCode = "mr", clipIds = listOf("F500c", "NONEXISTENT_CLIP_XYZ"), speed = 1.0f, volume = 0.85f,
                 audioAttributes = attrs, chime = ChimeSound.NONE, utteranceId = uttSeq++,

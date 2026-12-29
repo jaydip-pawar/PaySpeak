@@ -263,6 +263,10 @@ class RewardedAdManager private constructor(private val appContext: Context) {
                     if (earned) {
                         onEarnedReward()
                     } else {
+                        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                            appContext,
+                            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_AD_DISMISS_NO_REWARD
+                        )
                         onDismissedWithoutReward()
                     }
                 }

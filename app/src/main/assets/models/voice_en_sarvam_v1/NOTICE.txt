@@ -1,0 +1,4 @@
+PaySpeak English (India) Voice Pack (voice_en_sarvam_v1)
+- Audio generated under PaySpeak's commercial Sarvam AI account (Bulbul v4 Flash).
+- For use inside PaySpeak only; redistribution as standalone audio files is prohibited.
+- Encoded with libopus (BSD-3-Clause) and decoded with libopus (BSD-3-Clause) + Sonic (Apache-2.0).

@@ -146,6 +146,27 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def max_internal_silence_ms(y: np.ndarray, thresh_db: float = -42.0) -> int:
+    win = max(1, int(SR * 0.01))
+    thresh = 10.0 ** (thresh_db / 20.0)
+    frames = range(0, max(1, len(y) - win), win)
+    sil = [math.sqrt(float(np.mean(y[i:i + win] ** 2)) + 1e-12) < thresh for i in frames]
+    active_idx = [idx for idx, is_sil in enumerate(sil) if not is_sil]
+    if len(active_idx) < 2:
+        return 0
+    first, last = active_idx[0], active_idx[-1]
+    best = 0
+    cur = 0
+    for idx in range(first, last):
+        if sil[idx]:
+            cur += 10
+            if cur > best:
+                best = cur
+        else:
+            cur = 0
+    return best
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", default="mr")
@@ -172,6 +193,7 @@ def main() -> None:
     total_ogg_bytes = 0
     total_raw_bytes = 0
     silent_or_bad = []
+    gap_warnings = []
 
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
@@ -183,6 +205,10 @@ def main() -> None:
             y, peak, rms_db = trim_and_normalize(pcm)
             if peak < 0.05 or rms_db < -35.0 or len(y) < 1200:
                 silent_or_bad.append((cid, peak, rms_db, len(y)))
+            max_gap = max_internal_silence_ms(y)
+            gap_limit = 420 if cid.startswith("SENT_") else 240
+            if max_gap > gap_limit:
+                gap_warnings.append((cid, max_gap))
             rms_list.append(rms_db)
             durs_s.append(len(y) / SR)
 
@@ -208,9 +234,11 @@ def main() -> None:
 
     if silent_or_bad:
         print(f"WARNING: {len(silent_or_bad)} quiet/short clips:", silent_or_bad[:10])
+    if gap_warnings:
+        print(f"WARNING: {len(gap_warnings)} clips with long internal silence gaps:", sorted(gap_warnings, key=lambda x: -x[1])[:15])
 
     psvp_path = dist_dir / "voice.psvp"
-    pack_psvp(psvp_path, spec["language_code"], speaker[:23], clip_records)
+    pack_psvp(psvp_path, spec["language_code"], speaker[:24], clip_records)
     psvp_sha = sha256_file(psvp_path)
 
     meta = {
@@ -231,14 +259,17 @@ def main() -> None:
         "rms_db_min": round(min(rms_list), 2),
         "rms_db_max": round(max(rms_list), 2),
         "rms_db_spread": round(max(rms_list) - min(rms_list), 2),
+        "internal_gap_warning_count": len(gap_warnings),
         "psvp_bytes": psvp_path.stat().st_size,
         "psvp_sha256": psvp_sha,
         "raw_vs_ogg_saved_bytes": total_ogg_bytes - total_raw_bytes,
     }
     (dist_dir / "voice_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    lang_names = {"mr-IN": "Marathi", "hi-IN": "Hindi", "en-IN": "English (India)", "gu-IN": "Gujarati"}
+    lang_label = lang_names.get(spec["language_code"], spec["language_code"])
     notice = (
-        "PaySpeak Marathi Voice Pack (voice_mr_sarvam_v1)\n"
+        f"PaySpeak {lang_label} Voice Pack ({args.artifact_id})\n"
         "- Audio generated under PaySpeak's commercial Sarvam AI account (Bulbul v4 Flash).\n"
         "- For use inside PaySpeak only; redistribution as standalone audio files is prohibited.\n"
         "- Encoded with libopus (BSD-3-Clause) and decoded with libopus (BSD-3-Clause) + Sonic (Apache-2.0).\n"

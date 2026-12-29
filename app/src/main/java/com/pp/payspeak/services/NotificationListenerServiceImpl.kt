@@ -97,6 +97,10 @@ class NotificationListenerServiceImpl : NotificationListenerService() {
         if (activeInstance === this || activeInstance == null) {
             _isConnectedFlow.value = false
             ListenerHealthTracker.recordNlsDisconnected(applicationContext)
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                applicationContext,
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_NLS_DISCONNECTED
+            )
         }
         DebugLogger.logServiceStop("NotificationListener:DISCONNECTED")
         NotificationListenerBinding.ensureBound(applicationContext, "DISCONNECT", forceRebind = true)

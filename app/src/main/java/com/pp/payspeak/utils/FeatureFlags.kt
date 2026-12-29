@@ -17,7 +17,7 @@ object FeatureFlags {
     const val PRO_PAYWALL_ENFORCED = true
     const val FREE_PASS_ENFORCED = true
 
-    val USE_SARVAM_VOICE_PACK_LANGS: Set<String> = setOf("mr")
+    val USE_SARVAM_VOICE_PACK_LANGS: Set<String> = setOf("mr", "hi", "gu", "en")
 
     fun hasProAccess(prefs: PreferenceManager): Boolean =
         !PRO_PAYWALL_ENFORCED || prefs.isProActive()

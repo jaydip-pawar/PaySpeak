@@ -79,7 +79,7 @@ class VoiceFragment : Fragment() {
         val isPro = FeatureFlags.hasProAccess(prefs)
         val savedPack = ModelCatalog.resolveVoicePack(savedLang.code, prefs.getVoicePackId(savedLang.code), isPro)
         activeLanguageFlow = MutableStateFlow(savedLang)
-        activePackIdFlow = MutableStateFlow(savedPack?.id ?: ModelCatalog.VOICE_EN_ID)
+        activePackIdFlow = MutableStateFlow(savedPack?.id ?: ModelCatalog.VOICE_EN_SARVAM_ID)
 
         wavePreview = view.findViewById(R.id.waveVoicePreview)
         tvTestSample = view.findViewById(R.id.tvVoiceTestSample)
@@ -337,7 +337,6 @@ class VoiceFragment : Fragment() {
     ): String {
         if (artifact == null) return lang.displayName
         val variant = when {
-            artifact.id == ModelCatalog.VOICE_EN_INDIAN_ID -> getString(R.string.voice_pack_variant_indian_en)
             artifact.id.endsWith("_male_v1") -> getString(R.string.voice_pack_variant_male_hd)
             else -> null
         }
@@ -348,6 +347,11 @@ class VoiceFragment : Fragment() {
         announcePills.forEach { (mode, pill) ->
             pill.setOnClickListener {
                 prefs.setAnnouncementMode(mode)
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    requireContext(),
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_SETTING_CHANGED,
+                    "mode_${mode.name.lowercase(java.util.Locale.US)}"
+                )
                 updateAnnounceModeUi()
                 updatePreviewText()
             }

@@ -4,17 +4,18 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**
- * Pure-Kotlin Marathi voice-pack clip sequence formatter (zero Android dependencies).
+ * Pure-Kotlin multi-language Sarvam voice-pack clip sequence formatter (zero Android dependencies).
  *
- * Matches `tools/voicepack/grammar/mr.json` (schema v3, Single Mode, amount-first):
- *   - Cap: ₹0.01 to ₹99,99,999.99 (and matching major/minor range for USD/EUR/GBP/AED/SGD/AUD/CAD/JPY)
+ * Matches `tools/voicepack/grammar/{mr,hi,en,gu}.json` (schema v3, Single Mode, amount-first):
+ *   - Cap: 0.01 to 99,99,999.99 (Indian numbering: thousand, lakh)
  *   - INR uses continuing rupee/paisa clips (`F*c`, `T*c`, `T*p`, `L*c`, `L*p`, `PA*`, `PO*`)
  *   - Non-INR supported currencies compose bare numbers (`L*c`, `T*c`, `H1..H9`, `N1..N100`) + `CURR_*` clips
+ *     (using plural `CURR_*_PL` units automatically when present, e.g. English `2 dollars`, `5 cents`)
  *   - Followed by an app/bank/generic final tail clip.
  *   - Never returns partial clip sequences; any unsupported input or missing clip ID
- *     returns [FormatResult.Fallback] so the caller can speak a safe Marathi no-amount tail.
+ *     returns [FormatResult.Fallback] so the caller can speak a safe no-amount tail.
  */
-object MarathiVoicePackFormatter {
+object SarvamVoicePackFormatter {
 
     const val MAX_RUPEES = 9_999_999L
     private const val MAX_PAISE = 999_999_999L // ₹99,99,999.99
@@ -319,7 +320,8 @@ object MarathiVoicePackFormatter {
         currency: String = "INR",
         isDebit: Boolean = false,
         tailAppOrLabel: String? = null,
-        availableClipIds: Set<String>? = null
+        availableClipIds: Set<String>? = null,
+        languageCode: String = "mr"
     ): FormatResult {
         val cleaned = rawAmount
             .replace("₹", "")
@@ -341,25 +343,43 @@ object MarathiVoicePackFormatter {
             isDebit = isDebit,
             tailAppOrLabel = tailAppOrLabel,
             availableClipIds = availableClipIds,
-            rounded = rounded
+            rounded = rounded,
+            languageCode = languageCode
         )
     }
 
     private data class ForeignCurrencyClips(
         val majorClip: String,
-        val minorClip: String?
+        val majorPluralClip: String?,
+        val minorClip: String?,
+        val minorPluralClip: String?
     )
 
     private val FOREIGN_CURRENCY_CLIPS: Map<String, ForeignCurrencyClips> = mapOf(
-        "USD" to ForeignCurrencyClips("CURR_USD", "CURR_CENT"),
-        "EUR" to ForeignCurrencyClips("CURR_EUR", "CURR_CENT"),
-        "GBP" to ForeignCurrencyClips("CURR_GBP", "CURR_PENCE"),
-        "AED" to ForeignCurrencyClips("CURR_AED", "CURR_FILS"),
-        "SGD" to ForeignCurrencyClips("CURR_SGD", "CURR_CENT"),
-        "AUD" to ForeignCurrencyClips("CURR_AUD", "CURR_CENT"),
-        "CAD" to ForeignCurrencyClips("CURR_CAD", "CURR_CENT"),
-        "JPY" to ForeignCurrencyClips("CURR_JPY", null)
+        "USD" to ForeignCurrencyClips("CURR_USD", "CURR_USD_PL", "CURR_CENT", "CURR_CENT_PL"),
+        "EUR" to ForeignCurrencyClips("CURR_EUR", "CURR_EUR_PL", "CURR_CENT", "CURR_CENT_PL"),
+        "GBP" to ForeignCurrencyClips("CURR_GBP", "CURR_GBP_PL", "CURR_PENCE", null),
+        "AED" to ForeignCurrencyClips("CURR_AED", "CURR_AED_PL", "CURR_FILS", null),
+        "SGD" to ForeignCurrencyClips("CURR_SGD", "CURR_SGD_PL", "CURR_CENT", "CURR_CENT_PL"),
+        "AUD" to ForeignCurrencyClips("CURR_AUD", "CURR_AUD_PL", "CURR_CENT", "CURR_CENT_PL"),
+        "CAD" to ForeignCurrencyClips("CURR_CAD", "CURR_CAD_PL", "CURR_CENT", "CURR_CENT_PL"),
+        "JPY" to ForeignCurrencyClips("CURR_JPY", null, null, null)
     )
+
+    private fun pickCurrencyClip(
+        singular: String,
+        plural: String?,
+        value: Long,
+        useEnglishPlurals: Boolean,
+        availableClipIds: Set<String>?
+    ): String {
+        if (useEnglishPlurals && value != 1L && plural != null &&
+            (availableClipIds == null || availableClipIds.contains(plural))
+        ) {
+            return plural
+        }
+        return singular
+    }
 
     /** Formats an integer minor-unit value (1..999_999_999, i.e. ×100) into Single Mode amount-first clip IDs. */
     fun formatAmountPaise(
@@ -369,7 +389,8 @@ object MarathiVoicePackFormatter {
         tailAppOrLabel: String? = null,
         availableClipIds: Set<String>? = null,
         rounded: Boolean = false,
-        appendClipIds: List<String> = emptyList()
+        appendClipIds: List<String> = emptyList(),
+        languageCode: String = "mr"
     ): FormatResult {
         val code = currency.trim().uppercase(java.util.Locale.US).ifEmpty { "INR" }
         val isInr = code == "INR"
@@ -382,6 +403,7 @@ object MarathiVoicePackFormatter {
         }
         val major = amountPaise / 100L
         val minor = (amountPaise % 100L).toInt()
+        val useEnPlurals = languageCode.trim().lowercase(java.util.Locale.US).startsWith("en")
         val ids = ArrayList<String>(10)
         if (isInr) {
             appendNumberClips(major, minor, ids)
@@ -392,15 +414,15 @@ object MarathiVoicePackFormatter {
             }
             if (major > 0L) {
                 appendBareNumberClips(major, ids)
-                ids.add(spec.majorClip)
+                ids.add(pickCurrencyClip(spec.majorClip, spec.majorPluralClip, major, useEnPlurals, availableClipIds))
                 if (spec.minorClip != null && minor > 0) {
                     ids.add("CURR_AND")
                     appendBareNumberClips(minor.toLong(), ids)
-                    ids.add(spec.minorClip)
+                    ids.add(pickCurrencyClip(spec.minorClip, spec.minorPluralClip, minor.toLong(), useEnPlurals, availableClipIds))
                 }
             } else if (spec.minorClip != null && minor > 0) {
                 appendBareNumberClips(minor.toLong(), ids)
-                ids.add(spec.minorClip)
+                ids.add(pickCurrencyClip(spec.minorClip, spec.minorPluralClip, minor.toLong(), useEnPlurals, availableClipIds))
             }
         }
 
@@ -427,7 +449,7 @@ object MarathiVoicePackFormatter {
     }
 
     /**
-     * Resolves a no-amount Marathi payment clip (e.g. for ₹1 Cr+ or currencies not yet in the pack)
+     * Resolves a no-amount payment clip (e.g. for ₹1 Cr+ or currencies not yet in the pack)
      * so we speak "payment received / debited" in our own voice instead of falling back to System TTS.
      */
     fun formatNoAmountTail(
@@ -440,9 +462,8 @@ object MarathiVoicePackFormatter {
     }
 
     /**
-     * Builds a Marathi daily summary clip sequence using only clips inside `voice.psvp`
-     * (whole-rupee amount clips + `SENT_DAILY_SUMMARY_*`). Omits transaction count because
-     * bare count clips without "रुपये" are not yet in `voice_mr_sarvam_v1`.
+     * Builds a daily summary clip sequence using only clips inside `voice.psvp`
+     * (whole-rupee amount clips + `SENT_DAILY_SUMMARY_*`).
      */
     fun formatDailySummaryClips(
         creditPaise: Long,
@@ -467,7 +488,7 @@ object MarathiVoicePackFormatter {
         return out
     }
 
-    /** Clean complete Marathi expiring-soon prompt (avoids missing bare hour/minute number clips). */
+    /** Clean complete expiring-soon prompt (avoids missing bare hour/minute number clips). */
     fun formatExpiringSoonClips(): List<String> = listOf("SENT_GREETING_EXPIRING_SUFFIX")
 
     /**

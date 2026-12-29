@@ -143,11 +143,15 @@ class PreferenceManager(context: Context) {
     fun getVoicePackId(languageCode: String): String? {
         val code = languageCode.lowercase(java.util.Locale.ROOT)
         val stored = prefs.getString(KEY_VOICE_PACK_PREFIX + code, null)?.takeIf { it.isNotBlank() }
-        // In-place upgrade hygiene: migrate legacy Marathi ONNX pack selection to Sarvam pack ID.
-        if (code == "mr" && FeatureFlags.usesSarvamVoicePack("mr") &&
-            (stored == "voice_mr_in_v1" || stored == "voice_mr_male_v1")
-        ) {
-            val migrated = com.pp.payspeak.core.models.ModelCatalog.VOICE_MR_SARVAM_ID
+        // In-place upgrade hygiene: migrate legacy ONNX pack selections to Sarvam pack IDs.
+        val migrated = when (code) {
+            "mr" -> if (stored == "voice_mr_in_v1" || stored == "voice_mr_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_MR_SARVAM_ID else null
+            "hi" -> if (stored == "voice_hi_in_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_HI_SARVAM_ID else null
+            "gu" -> if (stored == "voice_gu_in_v1" || stored == "voice_gu_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_GU_SARVAM_ID else null
+            "en" -> if (stored == "voice_en_in_v1" || stored == "voice_en_indian_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_EN_SARVAM_ID else null
+            else -> null
+        }
+        if (migrated != null && FeatureFlags.usesSarvamVoicePack(code)) {
             setVoicePackId(code, migrated)
             return migrated
         }

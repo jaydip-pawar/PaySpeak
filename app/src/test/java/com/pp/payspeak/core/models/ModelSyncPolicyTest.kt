@@ -127,7 +127,10 @@ class ModelSyncPolicyTest {
             activeArtifactIds = activeIds,
             activeDownloadIds = setOf("voice_future_active")
         )
-        assertEquals(listOf("voice_mr_in_v1", "voice_mr_male_v1"), obsolete)
+        assertEquals(
+            listOf("voice_mr_in_v1", "voice_mr_male_v1", "voice_en_in_v1", "voice_hi_in_v1"),
+            obsolete
+        )
     }
 
     @Test

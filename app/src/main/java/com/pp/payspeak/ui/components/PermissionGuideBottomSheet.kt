@@ -327,7 +327,7 @@ object PermissionGuideBottomSheet {
             }
             val token = speakSeq.incrementAndGet()
             setListenVisual(true)
-            val mrClip = if (selectedLang == Language.MARATHI) {
+            val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(selectedLang.code)) {
                 when (type.spokenGuideRes) {
                     R.string.perm_guide_sms_spoken -> listOf("SENT_PERM_GUIDE_SMS_SPOKEN")
                     R.string.perm_guide_post_notif_spoken -> listOf("SENT_PERM_GUIDE_POST_NOTIF_SPOKEN")
@@ -344,7 +344,7 @@ object PermissionGuideBottomSheet {
                 languageCode = voiceLangCode,
                 englishFallbackText = type.englishSpokenFallback,
                 playChime = false,
-                voicePackClips = mrClip
+                voicePackClips = vpClip
             ) {
                 if (speakSeq.get() == token) {
                     setListenVisual(false)

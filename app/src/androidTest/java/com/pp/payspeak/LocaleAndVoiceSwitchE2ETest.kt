@@ -163,17 +163,17 @@ class LocaleAndVoiceSwitchE2ETest {
 
         try {
             dm.refreshRemoteManifest()
-            assertTrue("voice_hi_in_v1 must download from R2", dm.syncOtaModel(ModelCatalog.VOICE_HI_ID, skipManifestRefresh = true))
+            assertTrue("voice_hi_sarvam_v1 must download from R2", dm.isInstalled(ModelCatalog.VOICE_HI_SARVAM_ID) || dm.syncOtaModel(ModelCatalog.VOICE_HI_SARVAM_ID, skipManifestRefresh = true))
             assertTrue("voice_mr_sarvam_v1 must be installed", dm.isInstalled(ModelCatalog.VOICE_MR_SARVAM_ID) || dm.syncOtaModel(ModelCatalog.VOICE_MR_SARVAM_ID, skipManifestRefresh = true))
 
             val controller = PaymentAnnouncerController.getInstance(ctx)
             // Rapid A -> B -> C -> A switches (must never leave languageManager stuck on prior language)
             val switches = listOf(
-                Language.ENGLISH to ModelCatalog.VOICE_EN_ID,
-                Language.HINDI to ModelCatalog.VOICE_HI_ID,
+                Language.ENGLISH to ModelCatalog.VOICE_EN_SARVAM_ID,
+                Language.HINDI to ModelCatalog.VOICE_HI_SARVAM_ID,
                 Language.MARATHI to ModelCatalog.VOICE_MR_SARVAM_ID,
-                Language.ENGLISH to ModelCatalog.VOICE_EN_ID,
-                Language.HINDI to ModelCatalog.VOICE_HI_ID
+                Language.ENGLISH to ModelCatalog.VOICE_EN_SARVAM_ID,
+                Language.HINDI to ModelCatalog.VOICE_HI_SARVAM_ID
             )
             for ((lang, packId) in switches) {
                 prefs.setVoicePackId(lang.code, packId)
@@ -189,7 +189,7 @@ class LocaleAndVoiceSwitchE2ETest {
                 engine.announcePayment(
                     announcement = "Test",
                     language = Language.ENGLISH.code,
-                    packId = ModelCatalog.VOICE_EN_ID,
+                    packId = ModelCatalog.VOICE_EN_SARVAM_ID,
                     playChime = true,
                     interruptPrevious = true,
                     isPreview = true
@@ -200,7 +200,7 @@ class LocaleAndVoiceSwitchE2ETest {
                 engine.announcePayment(
                     announcement = "",
                     language = Language.ENGLISH.code,
-                    packId = ModelCatalog.VOICE_EN_ID,
+                    packId = ModelCatalog.VOICE_EN_SARVAM_ID,
                     playChime = true,
                     interruptPrevious = false,
                     isPreview = true,

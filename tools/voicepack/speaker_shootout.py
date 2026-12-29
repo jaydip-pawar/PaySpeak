@@ -1,7 +1,7 @@
-"""Low-cost A/B speaker shootout across all 9 Marathi speakers on Sarvam bulbul:v4-flash.
+"""Multi-language low-cost A/B speaker shootout for Sarvam bulbul:v4-flash.
 
-Generates 4 tricky Marathi phrases per speaker (36 clips, ~909 chars, ~INR 1.82 ex-GST)
-so the user can listen side-by-side and choose the most genuinely Marathi voice.
+Tests candidate speakers for hi-IN, en-IN, or gu-IN with tricky amounts, bank acronyms,
+UPI app names, and an onboarding sentence (also measuring internal silence gaps!).
 Reads SARVAM_API_KEY from repo-root .env (never prints or logs it).
 """
 
@@ -21,29 +21,62 @@ from sarvamai import SarvamAI
 
 ROOT = Path(__file__).resolve().parent
 REPO_ROOT = ROOT.parents[1]
-OUT_DIR = ROOT / "pilot" / "speaker_shootout"
 SR = 24000
 MODEL = "bulbul:v4-flash"
-LANG = "mr-IN"
 
-SPEAKERS = [
-    "ishita_mr_conversational",
-    "mrunal_mr_narration",
-    "neha_mr_narration",
-    "nilesh_mr_conversation",
-    "ritu_mr_insurance",
-    "ritu_mr_narration",
-    "rupali_mr_stories",
-    "soham_mr_narration",
-    "mukul_mr_stories",
-]
-
-PHRASES = [
-    ("74", "चौऱ्याहत्तर रुपये,"),
-    ("94", "चौऱ्याण्णव रुपये,"),
-    ("13L_74_jama", "तेरा लाख चौऱ्याहत्तर रुपये आपल्या खात्यात जमा झाले."),
-    ("500_phonepe", "पाचशे रुपये फोन पे वर प्राप्त झाले."),
-]
+LANG_CONFIGS = {
+    "hi": {
+        "language_code": "hi-IN",
+        "speakers": [
+            "ishita_hi_banking",
+            "ishita_hi_numbers",
+            "sanchita_hi_banking",
+            "ritu_hi_banking",
+            "kavya_hi_conversational",
+            "shubh_hi_customer",
+        ],
+        "phrases": [
+            ("1_rs", "एक रुपया,"),
+            ("79_rs", "उनासी रुपये,"),
+            ("13L_47_jama", "तेरह लाख सैंतालीस रुपये और पचास पैसे आपके खाते में जमा हुए।"),
+            ("500_phonepe", "पांच सौ रुपये फोन पे पर प्राप्त हुए।"),
+            ("hdfc_onboard", "एच डी एफ सी बैंक खाते में जमा हुए। शुरू करने के लिए नीचे आगे बढ़ें दबाएँ।"),
+        ],
+    },
+    "en": {
+        "language_code": "en-IN",
+        "speakers": [
+            "ishita_en_numbers",
+            "ishita_en_customer",
+            "simran_en_customer",
+            "roopa_en_conversational",
+            "shalini_en_customer",
+            "shubh_en_numbers",
+        ],
+        "phrases": [
+            ("1_rs", "one rupee,"),
+            ("1L_25k_paise", "one lakh twenty five thousand three hundred and forty two rupees and fifty paise received in your account."),
+            ("500_phonepe", "five hundred rupees received on PhonePe."),
+            ("hdfc_onboard", "received in your H D F C Bank account. Tap Continue below to set up your phone."),
+        ],
+    },
+    "gu": {
+        "language_code": "gu-IN",
+        "speakers": [
+            "pooja_gu_conversational",
+            "pooja_gu_customer",
+            "bhavik_gu_conversation",
+            "ishita_hi_banking",
+        ],
+        "phrases": [
+            ("1_rs", "એક રૂપિયો,"),
+            ("274_rs", "બસો ચુમોતેર રૂપિયા,"),
+            ("13L_jama", "તેર લાખ ચુમોતેર રૂપિયા અને પચાસ પૈસા તમારા ખાતામાં જમા થયા."),
+            ("500_phonepe", "પાંચસો રૂપિયા ફોન પે પર પ્રાપ્ત થયા."),
+            ("hdfc_onboard", "એચ ડી એફ સી બેંક ખાતામાં જમા થયા. શરૂ કરવા નીચે આગળ વધો દબાવો."),
+        ],
+    },
+}
 
 
 def load_dotenv(path: Path) -> None:
@@ -63,12 +96,31 @@ def analyze_wav(path: Path) -> dict:
         sr = w.getframerate()
     x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
     dur = len(x) / sr
-    half = len(x) // 2
+    half = max(1, len(x) // 2)
     r1 = math.sqrt(float(np.mean(x[:half] ** 2)) + 1e-12)
     r2 = math.sqrt(float(np.mean(x[half:] ** 2)) + 1e-12)
     shift_db = 20.0 * math.log10(r2 / r1)
     peak = float(np.max(np.abs(x)))
-    return {"dur_s": round(dur, 2), "peak": round(peak, 3), "half_shift_db": round(shift_db, 1)}
+
+    win = max(1, int(sr * 0.01))
+    thresh = 10.0 ** (-42.0 / 20.0)
+    sil = [math.sqrt(float(np.mean(x[i:i + win] ** 2)) + 1e-12) < thresh for i in range(0, max(1, len(x) - win), win)]
+    active_idx = [idx for idx, is_sil in enumerate(sil) if not is_sil]
+    max_gap_ms = 0
+    if len(active_idx) >= 2:
+        cur = 0
+        for idx in range(active_idx[0], active_idx[-1]):
+            if sil[idx]:
+                cur += 10
+                max_gap_ms = max(max_gap_ms, cur)
+            else:
+                cur = 0
+    return {
+        "dur_s": round(dur, 2),
+        "peak": round(peak, 3),
+        "half_shift_db": round(shift_db, 1),
+        "max_gap_ms": max_gap_ms,
+    }
 
 
 def concat_with_gap(wav_paths: list[Path], out_path: Path, gap_ms: int = 450) -> None:
@@ -77,7 +129,6 @@ def concat_with_gap(wav_paths: list[Path], out_path: Path, gap_ms: int = 450) ->
     for idx, p in enumerate(wav_paths):
         with wave.open(str(p), "rb") as w:
             x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
-        # Normalize each phrase cleanly to -16 dBFS active RMS (no limiter!)
         rms = math.sqrt(float(np.mean(x ** 2)) + 1e-12)
         gain = min(0.14 / max(rms, 1e-6), 0.92 / max(float(np.max(np.abs(x))), 1e-6))
         parts.append(x * gain)
@@ -94,12 +145,19 @@ def concat_with_gap(wav_paths: list[Path], out_path: Path, gap_ms: int = 450) ->
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", choices=["hi", "en", "gu"], required=True)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    total_chars = sum(len(t) for _, t in PHRASES) * len(SPEAKERS)
+    cfg = LANG_CONFIGS[args.lang]
+    speakers = cfg["speakers"]
+    phrases = cfg["phrases"]
+    lang_code = cfg["language_code"]
+    out_dir = ROOT / "pilot" / f"speaker_shootout_{args.lang}"
+
+    total_chars = sum(len(t) for _, t in phrases) * len(speakers)
     est_ex = total_chars * 20.0 / 10000.0
-    print(f"Speakers={len(SPEAKERS)} Phrases={len(PHRASES)} TotalChars={total_chars} EstCost=INR {est_ex:.2f} ex-GST / INR {est_ex*1.18:.2f} incl. GST")
+    print(f"lang={lang_code} speakers={len(speakers)} phrases={len(phrases)} chars={total_chars} est=INR {est_ex:.2f} ex-GST / INR {est_ex*1.18:.2f} incl. GST")
     if args.dry_run:
         return
 
@@ -108,26 +166,26 @@ def main() -> None:
     if not api_key:
         raise SystemExit("SARVAM_API_KEY not set")
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     client = SarvamAI(api_subscription_key=api_key)
 
     report = {}
     last_call = 0.0
-    for sp in SPEAKERS:
-        sp_dir = OUT_DIR / sp
+    for sp in speakers:
+        sp_dir = out_dir / sp
         sp_dir.mkdir(parents=True, exist_ok=True)
         paths = []
         sp_stats = {}
-        for tag, txt in PHRASES:
+        for tag, txt in phrases:
             out_wav = sp_dir / f"{tag}.wav"
             if not (out_wav.is_file() and out_wav.stat().st_size > 100):
-                wait_s = 0.60 - (time.monotonic() - last_call)
+                wait_s = 0.65 - (time.monotonic() - last_call)
                 if wait_s > 0:
                     time.sleep(wait_s)
                 last_call = time.monotonic()
                 resp = client.text_to_speech.convert(
                     text=txt,
-                    language_code=LANG,
+                    language_code=lang_code,
                     model=MODEL,
                     speaker=sp,
                     pace=1.0,
@@ -135,17 +193,16 @@ def main() -> None:
                     speech_sample_rate=SR,
                     output_audio_codec="wav",
                 )
-                audio_b64 = resp.audios[0]
-                out_wav.write_bytes(base64.b64decode(audio_b64))
+                out_wav.write_bytes(base64.b64decode(resp.audios[0]))
             paths.append(out_wav)
             sp_stats[tag] = analyze_wav(out_wav)
-        combined = OUT_DIR / f"{sp}_ALL.wav"
+        combined = out_dir / f"{sp}_ALL.wav"
         concat_with_gap(paths, combined)
         report[sp] = {"combined": str(combined.relative_to(REPO_ROOT)), "phrases": sp_stats}
-        print(f"DONE {sp}: {json.dumps(sp_stats)}", flush=True)
+        print(f"DONE {args.lang}/{sp}: {json.dumps(sp_stats)}", flush=True)
 
-    (OUT_DIR / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Saved report to {OUT_DIR / 'report.json'}")
+    (out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved report to {out_dir / 'report.json'}")
 
 
 if __name__ == "__main__":

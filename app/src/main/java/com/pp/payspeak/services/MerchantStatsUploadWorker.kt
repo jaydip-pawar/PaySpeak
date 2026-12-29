@@ -61,8 +61,12 @@ class MerchantStatsUploadWorker(
         val prefs = PreferenceManager(applicationContext)
         // Strictly respect Play Store opt-in consent
         if (!prefs.isImproveDetectionEnabled()) {
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.clear(applicationContext)
             return@withContext Result.success()
         }
+
+        // Flush any queued zero-PII user action analytics rollups in the same background window.
+        val actionsFlushed = com.pp.payspeak.core.analytics.ActionAnalyticsTracker.flushSync(applicationContext)
 
         val urlStr = "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/v1/stats/daily"
         if (!urlStr.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) {
@@ -85,7 +89,7 @@ class MerchantStatsUploadWorker(
         val yesterdayKey = dayFmt.format(Date(yesterdayStart))
         val todayKey = dayFmt.format(Date(todayStart))
         if (prefs.getLastStatsUploadDay() == yesterdayKey) {
-            return@withContext Result.success()
+            return@withContext if (actionsFlushed) Result.success() else Result.retry()
         }
 
         val dao = PaySpeakDatabase.getInstance(applicationContext).announcedPaymentDao()
@@ -143,7 +147,7 @@ class MerchantStatsUploadWorker(
                     applicationContext,
                     setOf(todayKey, yesterdayKey)
                 )
-                Result.success()
+                if (actionsFlushed) Result.success() else Result.retry()
             } else {
                 Result.retry()
             }

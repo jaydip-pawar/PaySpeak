@@ -465,7 +465,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 else -> baseAnnouncement
             }
             val effectivePack = resolveAllowedPackId(lang.code)
-            val relayedClips = resolveMarathiPaymentClips(
+            val relayedClips = resolveSarvamPaymentClips(
                 lang = lang,
                 passStatus = passSnapshot.status,
                 amountPaise = event.amount,
@@ -659,7 +659,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         inFlight?.complete(true)
     }
 
-    private fun resolveMarathiPaymentClips(
+    private fun resolveSarvamPaymentClips(
         lang: Language,
         passStatus: PassStatus,
         amountPaise: Long,
@@ -668,14 +668,14 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         appEnumName: String?,
         displayApp: String
     ): List<String>? {
-        if (lang != Language.MARATHI || !FeatureFlags.usesSarvamVoicePack(lang.code)) return null
+        if (!FeatureFlags.usesSarvamVoicePack(lang.code)) return null
         if (!speechEngine.isSarvamVoicePackReady(lang.code)) {
             ModelSyncWorker.enqueueImmediate(appContext)
             return null
         }
 
         // Pending-approval shop names stay inactive until the voice-overlay endpoint ships;
-        // never fall back to ONNX or System TTS for Marathi.
+        // never fall back to ONNX or System TTS for Sarvam-migrated languages.
         val appKey = appEnumName?.takeIf {
             it.isNotBlank() && !it.equals("UNKNOWN", true) && !it.equals("BANK_SMS", true)
         } ?: displayApp.takeIf { it.isNotBlank() }
@@ -687,31 +687,33 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             PassStatus.EXPIRED_PAUSED ->
                 listOf(if (isDebit) "SENT_TEASER_DEBIT_1D" else "SENT_TEASER_CREDIT_1D")
             PassStatus.GRACE_PERIOD -> {
-                val r = com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatAmountPaise(
+                val r = com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.formatAmountPaise(
                     amountPaise = amountPaise,
                     currency = currency,
                     isDebit = isDebit,
                     tailAppOrLabel = appKey,
                     availableClipIds = availableIds,
-                    appendClipIds = listOf("SENT_GRACE_TAIL")
+                    appendClipIds = listOf("SENT_GRACE_TAIL"),
+                    languageCode = lang.code
                 )
-                (r as? com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.FormatResult.Clips)?.clipIds
-                    ?: com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatNoAmountTail(
+                (r as? com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.FormatResult.Clips)?.clipIds
+                    ?: com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.formatNoAmountTail(
                         tailAppOrLabel = appKey,
                         isDebit = isDebit,
                         appendClipIds = listOf("SENT_GRACE_TAIL")
                     )
             }
             else -> {
-                val r = com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatAmountPaise(
+                val r = com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.formatAmountPaise(
                     amountPaise = amountPaise,
                     currency = currency,
                     isDebit = isDebit,
                     tailAppOrLabel = appKey,
-                    availableClipIds = availableIds
+                    availableClipIds = availableIds,
+                    languageCode = lang.code
                 )
-                (r as? com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.FormatResult.Clips)?.clipIds
-                    ?: com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatNoAmountTail(
+                (r as? com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.FormatResult.Clips)?.clipIds
+                    ?: com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.formatNoAmountTail(
                         tailAppOrLabel = appKey,
                         isDebit = isDebit
                     )
@@ -754,7 +756,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 else -> baseText
             }
             val effectivePack = resolveAllowedPackId(lang.code)
-            val replayClips = resolveMarathiPaymentClips(
+            val replayClips = resolveSarvamPaymentClips(
                 lang = lang,
                 passStatus = passSnapshot.status,
                 amountPaise = payment.amount,
@@ -880,8 +882,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 }
             }
             val effectivePack = resolveAllowedPackId(lang.code)
-            val summaryClips = if (lang == Language.MARATHI && speechEngine.isSarvamVoicePackReady(lang.code)) {
-                com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatDailySummaryClips(
+            val summaryClips = if (FeatureFlags.usesSarvamVoicePack(lang.code) && speechEngine.isSarvamVoicePackReady(lang.code)) {
+                com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.formatDailySummaryClips(
                     creditPaise = creditPaise,
                     debitPaise = debitPaise,
                     debitCount = debitCount
@@ -911,7 +913,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
             val phrase = buildAdDotPhrase(lang, dotsCompleted, daysAdded, isFirstBonus)
             val effectivePack = resolveAllowedPackId(lang.code)
-            val adClips = if (lang == Language.MARATHI && daysAdded > 0 && speechEngine.isSarvamVoicePackReady(lang.code)) {
+            val adClips = if (FeatureFlags.usesSarvamVoicePack(lang.code) && daysAdded > 0 && speechEngine.isSarvamVoicePackReady(lang.code)) {
                 listOf(if (daysAdded == 7) "SENT_AD_DOT_UNLOCKED_7D" else "SENT_AD_DOT_UNLOCKED_1D")
             } else {
                 null
@@ -1056,13 +1058,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 unitShape = breakdown.unitShape
             )
             val effectivePack = resolveAllowedPackId(lang.code)
-            val greetingClips = if (lang == Language.MARATHI && speechEngine.isSarvamVoicePackReady(lang.code)) {
+            val greetingClips = if (FeatureFlags.usesSarvamVoicePack(lang.code) && speechEngine.isSarvamVoicePackReady(lang.code)) {
                 when (snapshot.status) {
                     PassStatus.NEEDS_FIRST_ACTIVATION -> listOf(
                         if (isReinstalled) "SENT_GREETING_REINSTALL_1D" else "SENT_GREETING_FIRST_ACT"
                     )
                     PassStatus.EXPIRING_SOON ->
-                        com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter.formatExpiringSoonClips()
+                        com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter.formatExpiringSoonClips()
                     else -> listOf(
                         if (isReinstalled) "SENT_GREETING_REINSTALL_1D" else "SENT_GREETING_EXPIRED"
                     )
@@ -1102,7 +1104,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }
             val phrase = buildProActivatedPhrase(lang)
             val effectivePack = resolveAllowedPackId(lang.code)
-            val proClips = if (lang == Language.MARATHI && speechEngine.isSarvamVoicePackReady(lang.code)) {
+            val proClips = if (FeatureFlags.usesSarvamVoicePack(lang.code) && speechEngine.isSarvamVoicePackReady(lang.code)) {
                 listOf("SENT_PRO_ACTIVATED")
             } else {
                 null
@@ -1299,7 +1301,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             event.source == PaymentSource.SMS -> "SMS"
             else -> "NOTIF"
         }
-        val paymentClips = resolveMarathiPaymentClips(
+        val paymentClips = resolveSarvamPaymentClips(
             lang = lang,
             passStatus = passSnapshot.status,
             amountPaise = event.amount,

@@ -244,6 +244,11 @@ object VoiceLanguagesBottomSheet {
                                         // Write pack ID BEFORE language so prefsListener immediately sees the chosen pack.
                                         prefs.setVoicePackId(artifactLang.code, artifact.id)
                                         prefs.setLanguage(artifactLang)
+                                        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                                            context,
+                                            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_LANG_SWITCH,
+                                            artifactLang.code
+                                        )
                                         activeLanguageFlow.value = artifactLang
                                         activePackIdFlow.value = artifact.id
                                         onPackActivated(artifactLang, artifact)
@@ -489,17 +494,17 @@ object VoiceLanguagesBottomSheet {
     }
 
     private fun localizedPackSubtitle(context: Context, pack: ModelArtifact): String = when {
-        pack.id == ModelCatalog.VOICE_EN_ID -> context.getString(R.string.voice_pack_sub_builtin_en)
-        pack.id == ModelCatalog.VOICE_EN_INDIAN_ID -> context.getString(R.string.voice_pack_sub_indian_en_mb, pack.approxSizeMb)
-        pack.id == ModelCatalog.VOICE_MR_SARVAM_ID && !pack.preferredVoiceKey.isNullOrBlank() ->
-            "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)}"
+        FeatureFlags.usesSarvamVoicePack(pack.languageCode) && !pack.preferredVoiceKey.isNullOrBlank() ->
+            if (pack.bundledAssetDir != null) {
+                "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_builtin_en)}"
+            } else {
+                "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)}"
+            }
         pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_sub_male_mb, pack.approxSizeMb)
         else -> context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)
     }
 
     private fun childPackTitle(context: Context, pack: ModelArtifact): String = when {
-        pack.id == ModelCatalog.VOICE_EN_ID -> context.getString(R.string.voice_pack_variant_standard_en)
-        pack.id == ModelCatalog.VOICE_EN_INDIAN_ID -> context.getString(R.string.voice_pack_variant_indian_en)
         pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_variant_male_hd)
         else -> context.getString(R.string.voice_pack_variant_female_hd)
     }
@@ -512,7 +517,18 @@ object VoiceLanguagesBottomSheet {
         val appCtx = context.applicationContext
         downloadManager.enqueueDownload(artifact.id) { ok ->
             val finalState = downloadManager.stateFlowFor(artifact.id).value
-            if (!ok && finalState is ModelInstallState.Failed) {
+            if (ok) {
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    appCtx,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_DOWNLOAD_OK,
+                    artifact.languageCode ?: "other"
+                )
+            } else if (finalState is ModelInstallState.Failed) {
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                    appCtx,
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_VOICE_DOWNLOAD_FAIL,
+                    artifact.languageCode ?: "other"
+                )
                 val locCtx = ContextCompat.getContextForLanguage(appCtx)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     Toast.makeText(locCtx, R.string.pack_download_error_friendly, Toast.LENGTH_SHORT).show()

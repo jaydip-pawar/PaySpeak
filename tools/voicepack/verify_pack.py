@@ -68,6 +68,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", default=str(ROOT / "dist" / "voice_mr_sarvam_v1.zip"))
     ap.add_argument("--manifest", default=str(ROOT / "manifests" / "mr_tier2_single.csv"))
+    ap.add_argument("--lang", default=None)
     args = ap.parse_args()
 
     zp = Path(args.zip)
@@ -92,8 +93,8 @@ def main() -> None:
     assert not extra, f"Extra clip IDs: {sorted(extra)[:10]}"
     assert hashlib.sha256(psvp_bytes).hexdigest() == meta["psvp_sha256"], "PSVP SHA mismatch!"
 
-    # Verify key boundary amounts resolve cleanly
-    for req_id in [
+    # Verify key boundary amounts resolve cleanly across all supported Sarvam languages
+    required_keys = [
         "F1c", "F19c", "F900c", "F919c", "F999c",
         "T1c", "T1p", "L1c", "L1p", "PA1", "PA99", "PO1", "PO99",
         "APP_PHONEPE_CREDIT", "APP_BHIM_CREDIT", "APP_AMAZON_PAY_CREDIT",
@@ -101,11 +102,18 @@ def main() -> None:
         "SENT_AMT_CREDIT_TAIL", "SENT_AMT_DEBIT_TAIL",
         "SENT_GREETING_FIRST_ACT", "SENT_GREETING_REINSTALL_1D",
         "SENT_GREETING_EXPIRED", "SENT_PRO_ACTIVATED",
+        "SENT_ONBOARDING_VOICE_HELP_STEP1", "SENT_PERM_GUIDE_AUTOSTART_SPOKEN",
         "N1", "N19", "N50", "N100", "H1", "H9",
         "CURR_AND", "CURR_USD", "CURR_EUR", "CURR_GBP", "CURR_AED",
         "CURR_SGD", "CURR_AUD", "CURR_CAD", "CURR_JPY",
         "CURR_CENT", "CURR_PENCE", "CURR_FILS",
-    ]:
+    ]
+    if args.lang == "en":
+        required_keys.extend([
+            "CURR_USD_PL", "CURR_EUR_PL", "CURR_GBP_PL", "CURR_AED_PL",
+            "CURR_SGD_PL", "CURR_AUD_PL", "CURR_CAD_PL", "CURR_CENT_PL",
+        ])
+    for req_id in required_keys:
         assert req_id in entries, f"Key clip missing: {req_id}"
 
     print(f"VERIFY PASS: {zp.name}")

@@ -80,6 +80,10 @@ class ProPlanActivity : AppCompatActivity() {
 
         prefs = PreferenceManager(this)
         billingRepo = BillingRepository.getInstance(this)
+        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+            applicationContext,
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_PRO_SCREEN_OPEN
+        )
 
         val hero = findViewById<View>(R.id.llProHero)
         val footer = findViewById<View>(R.id.llProFooter)

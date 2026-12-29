@@ -56,12 +56,10 @@ data class ModelArtifact(
 
 object ModelCatalog {
 
-    const val VOICE_EN_ID = "voice_en_in_v1"
-    const val VOICE_EN_INDIAN_ID = "voice_en_indian_v1"
-    const val VOICE_HI_ID = "voice_hi_in_v1"
+    const val VOICE_EN_SARVAM_ID = "voice_en_sarvam_v1"
+    const val VOICE_HI_SARVAM_ID = "voice_hi_sarvam_v1"
     const val VOICE_MR_SARVAM_ID = "voice_mr_sarvam_v1"
-    const val VOICE_GU_ID = "voice_gu_in_v1"
-    const val VOICE_GU_MALE_ID = "voice_gu_male_v1"
+    const val VOICE_GU_SARVAM_ID = "voice_gu_sarvam_v1"
     const val VOICE_BN_ID = "voice_bn_in_v1"
     const val VOICE_BN_MALE_ID = "voice_bn_male_v1"
     const val VOICE_KN_ID = "voice_kn_in_v1"
@@ -78,75 +76,40 @@ object ModelCatalog {
 
     val defaultArtifacts: List<ModelArtifact> = listOf(
         ModelArtifact(
-            id = VOICE_EN_ID,
+            id = VOICE_EN_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "en",
             displayName = "English",
-            subtitle = "Built-in HD studio voices (10 speakers)",
-            license = ApprovedLicense.APACHE_2_0,
-            licenseNotice = "KittenTTS 2 Nano INT8 ONNX + official Misaki 125k lexicon (Apache-2.0, zero GPL espeak-ng)",
-            version = "v5",
-            bundledAssetDir = "models/$VOICE_EN_ID",
-            downloadFileName = "$VOICE_EN_ID.zip",
-            sha256 = "",
-            approxSizeMb = 22,
-            requiredFiles = listOf("voice.onnx", "vocab.json", "voices.npz", "lexicon.json"),
-            sampleRateHz = 24000,
-            preferredVoiceKey = "serena",
-            personas = listOf(
-                VoicePersona("serena", "Serena", isPro = false),
-                VoicePersona("max", "Max", isPro = false),
-                VoicePersona("eleanor", "Eleanor", isPro = true),
-                VoicePersona("iris", "Iris", isPro = true),
-                VoicePersona("grace", "Grace", isPro = true),
-                VoicePersona("martha", "Martha", isPro = true),
-                VoicePersona("edith", "Edith", isPro = true),
-                VoicePersona("otis", "Otis", isPro = true),
-                VoicePersona("vincent", "Vincent", isPro = true),
-                VoicePersona("danny", "Danny", isPro = true)
-            )
-        ),
-        ModelArtifact(
-            id = VOICE_EN_INDIAN_ID,
-            kind = ModelKind.VOICE_PACK,
-            languageCode = "en",
-            displayName = "English · Indian Studio HD",
-            subtitle = "Indian English natural HD voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Indian English VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            subtitle = "shalini_en_customer · Built-in offline voice pack (~12 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v1",
-            bundledAssetDir = null,
-            downloadFileName = "$VOICE_EN_INDIAN_ID.zip",
-            sha256 = "aefe59f0bda1fa66daf04392f61bbdacd781c978e25e7ac44ff10fcf45e26704",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles,
-            isPro = true
+            bundledAssetDir = "models/$VOICE_EN_SARVAM_ID",
+            downloadFileName = "$VOICE_EN_SARVAM_ID.zip",
+            sha256 = "a3d2ba84719baee12b0e2655f5735b5d92473ac45ae08ff94e10008143beedd2",
+            approxSizeMb = 12,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
+            sampleRateHz = 24000,
+            preferredVoiceKey = "shalini_en_customer",
+            personas = listOf(VoicePersona("shalini_en_customer", "shalini_en_customer", isPro = false))
         ),
         ModelArtifact(
-            id = VOICE_HI_ID,
+            id = VOICE_HI_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "hi",
             displayName = "हिंदी (Hindi)",
-            subtitle = "Studio HD voice (~17 MB)",
-            license = ApprovedLicense.APACHE_2_0,
-            licenseNotice = "KittenTTS 2 Nano Hindi INT8 HD ONNX + pure-Kotlin Devanagari G2P (Apache-2.0, self-hosted OTA)",
-            version = "v3",
+            subtitle = "sanchita_hi_banking · Offline voice pack (~9 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
+            version = "v1",
             bundledAssetDir = null,
-            downloadFileName = "$VOICE_HI_ID.zip",
-            sha256 = "6e57b934c5d91fb2b8e9ff493e64818e971b6654a0b8d61b92ade40f2ef849ab",
-            approxSizeMb = 17,
-            requiredFiles = listOf("voice.onnx", "vocab.json", "voices.npz"),
+            downloadFileName = "$VOICE_HI_SARVAM_ID.zip",
+            sha256 = "869609b9711cc4ef42939ca51635ff652a144c0a7414c8bd2e23b2eb325045c1",
+            approxSizeMb = 9,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
             sampleRateHz = 24000,
-            preferredVoiceKey = "priya",
-            personas = listOf(
-                VoicePersona("priya", "Priya", isPro = false),
-                VoicePersona("arjun", "Arjun", isPro = false),
-                VoicePersona("ananya", "Ananya", isPro = true),
-                VoicePersona("vikram", "Vikram", isPro = true)
-            )
+            preferredVoiceKey = "sanchita_hi_banking",
+            personas = listOf(VoicePersona("sanchita_hi_banking", "sanchita_hi_banking", isPro = false))
         ),
         ModelArtifact(
             id = VOICE_MR_SARVAM_ID,
@@ -167,41 +130,22 @@ object ModelCatalog {
             personas = listOf(VoicePersona("ishita_mr_conversational", "ishita_mr_conversational", isPro = false))
         ),
         ModelArtifact(
-            id = VOICE_GU_ID,
+            id = VOICE_GU_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "gu",
             displayName = "ગુજરાતી (Gujarati)",
-            subtitle = "Studio HD voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Gujarati VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
-            version = "v2",
-            bundledAssetDir = null,
-            downloadFileName = "$VOICE_GU_ID.zip",
-            sha256 = "7567e4dbe6e80a00223b1c03ce86aa82d4f991dd0c6be546614fba8e14b308bc",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles
-        ),
-        ModelArtifact(
-            id = VOICE_GU_MALE_ID,
-            kind = ModelKind.VOICE_PACK,
-            languageCode = "gu",
-            displayName = "ગુજરાતી · Male Studio HD",
-            subtitle = "Gujarati deep male studio voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Gujarati Male VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            subtitle = "pooja_gu_customer · Offline voice pack (~11 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v1",
             bundledAssetDir = null,
-            downloadFileName = "$VOICE_GU_MALE_ID.zip",
-            sha256 = "9cca9c96909feaeaaaeaf65cca1e7b5237ac01d0ba5e0d9e6d6490db12454103",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles,
-            isPro = true
+            downloadFileName = "$VOICE_GU_SARVAM_ID.zip",
+            sha256 = "7bb700f66fa3734da5cfe49fa036fc468513ee1984a47c32a6ae05378254b23d",
+            approxSizeMb = 11,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
+            sampleRateHz = 24000,
+            preferredVoiceKey = "pooja_gu_customer",
+            personas = listOf(VoicePersona("pooja_gu_customer", "pooja_gu_customer", isPro = false))
         ),
         ModelArtifact(
             id = VOICE_BN_ID,

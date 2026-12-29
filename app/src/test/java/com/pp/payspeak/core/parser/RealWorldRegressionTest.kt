@@ -168,27 +168,22 @@ class RealWorldRegressionTest {
     }
 
     @Test
-    fun `bundled Apache-2_0 English neural voice assets and Hindi Devanagari G2P tokenize cleanly`() {
-        val enDir = File("src/main/assets/models/voice_en_in_v1")
-        assertTrue("Missing voice.onnx", File(enDir, "voice.onnx").let { it.isFile && it.length() > 10_000_000L })
-        assertTrue("Missing voices.npz", File(enDir, "voices.npz").let { it.isFile && it.length() > 500_000L })
-        val vocab = PhoneticG2p.loadVocabJsonFile(File(enDir, "vocab.json"))
-        val lexicon = PhoneticG2p.loadLexiconFile(File(enDir, "lexicon.json"))
-        assertTrue("Vocab should load >100 symbols", vocab.size > 100)
-        assertTrue("Lexicon should load >100000 words", lexicon.size > 100_000)
-
-        val enIds = PhoneticG2p.textToTokenIds("Received 500 rupees from Rahul on PhonePe", "en", vocab, lexicon)
-        assertEquals(0L, enIds.first())
-        assertEquals(0L, enIds.last())
-        assertEquals(10L, enIds[enIds.size - 2])
-        assertTrue("Expected rich English phoneme tokens", enIds.size > 20)
+    fun `bundled English Sarvam PSVP voice assets and Hindi Devanagari number words load cleanly`() {
+        val enDir = File("src/main/assets/models/voice_en_sarvam_v1")
+        val psvpFile = File(enDir, "voice.psvp")
+        assertTrue("Missing voice.psvp", psvpFile.let { it.isFile && it.length() > 8_000_000L })
+        assertTrue("Missing voice_meta.json", File(enDir, "voice_meta.json").isFile)
+        assertTrue("Missing NOTICE.txt", File(enDir, "NOTICE.txt").isFile)
+        val idx = com.pp.payspeak.core.speech.voicepack.VoicePackIndex.parse(
+            java.nio.ByteBuffer.wrap(psvpFile.readBytes())
+        )
+        assertEquals("en-IN", idx.langCode)
+        assertEquals(2074, idx.clipCount)
+        assertTrue(idx.contains("F1c"))
+        assertTrue(idx.contains("APP_PHONEPE_CREDIT"))
+        assertTrue(idx.contains("CURR_USD_PL"))
 
         assertEquals("पाँच सौ", PhoneticG2p.numberToHindiWords(500))
         assertEquals("एक लाख पच्चीस हज़ार", PhoneticG2p.numberToHindiWords(125_000))
-        val hiIds = PhoneticG2p.textToTokenIds("फोन पे पर राहुल से 500 रुपये प्राप्त हुए", "hi", vocab)
-        assertEquals(0L, hiIds.first())
-        assertEquals(10L, hiIds[hiIds.size - 2])
-        assertEquals(0L, hiIds.last())
-        assertTrue("Expected rich Hindi IPA tokens", hiIds.size > 25)
     }
 }

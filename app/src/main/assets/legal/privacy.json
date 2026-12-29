@@ -1,8 +1,8 @@
 {
   "docId": "privacy",
-  "version": "2026-12-16",
+  "version": "2026-12-30",
   "title": "Privacy Policy",
-  "effectiveDate": "December 16, 2026",
+  "effectiveDate": "December 30, 2026",
   "webUrl": "https://payspeak.in/privacy",
   "summary": "Zero login, zero UPI PINs, and on-device payment processing. Learn exactly what stays on your phone and what optional anonymous diagnostics help improve PaySpeak.",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "3. Optional Detection Improvement & Area Insights (Opt-In)",
-      "body": "The 'Improve detection' option (explicit opt-in during setup on Google Play, toggleable anytime in Settings → Detection & privacy) helps PaySpeak stay accurate across Indian banks and understand regional merchant activity:\n\n• Masked Structural Templates: When enabled and a payment alert is missed, uncertain, or unrecognized, PaySpeak removes customer names, exact amounts, account balances, account/card numbers, phone numbers, OTPs, and UPI IDs ON YOUR DEVICE before uploading only the anonymized message template over HTTPS. WhatsApp chats and OTPs are never auto-collected. Masked templates are purged after 90 days.\n\n• Aggregated Daily Shop Activity (Zero GPS, Zero PII): When enabled, PaySpeak uploads once-daily anonymous summary counts (daily payment count, daily total volume, voice language, plan tier, and optional shop city/pincode you choose to enter or coarse IP-derived city/region) without GPS location, without individual transaction records, and without any personal identifiers. This aggregated area data helps prioritize bank/language improvements and measure local reach for future local business audio announcements."
+      "body": "The 'Improve detection' option (explicit opt-in during setup on Google Play, toggleable anytime in Settings → Detection & privacy) helps PaySpeak stay accurate across Indian banks and understand regional merchant activity:\n\n• Masked Structural Templates: When enabled and a payment alert is missed, uncertain, or unrecognized, PaySpeak removes customer names, exact amounts, account balances, account/card numbers, phone numbers, OTPs, and UPI IDs ON YOUR DEVICE before uploading only the anonymized message template over HTTPS. WhatsApp chats and OTPs are never auto-collected. Masked templates are purged after 90 days.\n\n• Aggregated Daily Shop Activity (Zero GPS, Zero PII): When enabled, PaySpeak uploads once-daily anonymous summary counts (daily payment count, daily total volume, voice language, plan tier, and optional shop city/pincode you choose to enter or coarse IP-derived city/region) without GPS location, without individual transaction records, and without any personal identifiers. This aggregated area data helps prioritize bank/language improvements and measure local reach for future local business audio announcements.\n\n• Anonymous App Interaction Counts (Same Single Opt-In): When enabled, PaySpeak also records batched anonymous feature counts (such as setup step completion, permission guide usage, alert spoken/skipped/dropped counts, coarse alert speed bucket, voice language switches, phone brand/Android version bucket, and button taps). It never sends amounts, sender names, bank accounts, OTPs, raw message text, or Advertising IDs. Turning off 'Improve detection' immediately deletes any unsent local counts; server interaction counts auto-delete after 90 days."
     },
     {
       "heading": "4. Single-Device Pro Subscription Verification",

@@ -2,7 +2,7 @@ package com.pp.payspeak
 
 import com.pp.payspeak.core.ota.RemoteConfigParser
 import com.pp.payspeak.core.speech.VolumeBoostPolicy
-import com.pp.payspeak.core.speech.voicepack.MarathiVoicePackFormatter
+import com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter
 import com.pp.payspeak.core.speech.voicepack.VoicePackPlayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,19 +20,19 @@ import kotlin.math.abs
 class UpgradeAndMarathiSpeechRegressionTest {
 
     @Test
-    fun marathiPauseTable_separatesIntraAmountAndClauseBoundaries() {
-        assertEquals(55, MarathiVoicePackFormatter.pauseAfterClipMs("L5c", "T12c"))
-        assertEquals(55, MarathiVoicePackFormatter.pauseAfterClipMs("T12c", "F500c"))
-        assertEquals(55, MarathiVoicePackFormatter.pauseAfterClipMs("F500c", "PA50"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("F500c", "APP_PHONEPE_CREDIT"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("F500c", "BANK_PNB_CREDIT"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("F500c", "SENT_AMT_CREDIT_TAIL"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("F500c", "SENT_GRACE_TAIL"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("APP_PHONEPE_CREDIT", "SHOP_GREET_TAIL"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("SENT_DAILY_SUMMARY_PREFIX", "F500c"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("F500c", "SENT_DAILY_SUMMARY_CREDIT_END"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("SENT_DAILY_SUMMARY_CREDIT_END", "SENT_DAILY_SUMMARY_DEBIT_JOINER"))
-        assertEquals(110, MarathiVoicePackFormatter.pauseAfterClipMs("SENT_DAILY_SUMMARY_DEBIT_JOINER", "F100c"))
+    fun sarvamPauseTable_separatesIntraAmountAndClauseBoundaries() {
+        assertEquals(55, SarvamVoicePackFormatter.pauseAfterClipMs("L5c", "T12c"))
+        assertEquals(55, SarvamVoicePackFormatter.pauseAfterClipMs("T12c", "F500c"))
+        assertEquals(55, SarvamVoicePackFormatter.pauseAfterClipMs("F500c", "PA50"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("F500c", "APP_PHONEPE_CREDIT"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("F500c", "BANK_PNB_CREDIT"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("F500c", "SENT_AMT_CREDIT_TAIL"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("F500c", "SENT_GRACE_TAIL"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("APP_PHONEPE_CREDIT", "SHOP_GREET_TAIL"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("SENT_DAILY_SUMMARY_PREFIX", "F500c"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("F500c", "SENT_DAILY_SUMMARY_CREDIT_END"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("SENT_DAILY_SUMMARY_CREDIT_END", "SENT_DAILY_SUMMARY_DEBIT_JOINER"))
+        assertEquals(110, SarvamVoicePackFormatter.pauseAfterClipMs("SENT_DAILY_SUMMARY_DEBIT_JOINER", "F100c"))
     }
 
     @Test

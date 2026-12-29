@@ -30,30 +30,40 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `default English voice pack is bundled with 10 studio speakers and Hindi is INT8 OTA`() {
+    fun `English Sarvam pack is bundled and Hindi Marathi Gujarati use Sarvam OTA PSVP packs`() {
         val en = ModelCatalog.voicePackForLanguage("en")
         assertNotNull(en)
+        assertEquals(ModelCatalog.VOICE_EN_SARVAM_ID, en?.id)
         assertNotNull(en!!.bundledAssetDir)
-        assertEquals(10, en.personas.size)
-        assertEquals(2, en.personas.count { !it.isPro })
-        assertEquals(8, en.personas.count { it.isPro })
+        assertTrue(en.requiredFiles.contains("voice.psvp"))
+        assertEquals("shalini_en_customer", en.preferredVoiceKey)
+        assertEquals(1, ModelCatalog.voicePacksForLanguage("en").size)
 
         val hi = ModelCatalog.voicePackForLanguage("hi")
         assertNotNull(hi)
+        assertEquals(ModelCatalog.VOICE_HI_SARVAM_ID, hi?.id)
         assertTrue(hi!!.bundledAssetDir == null)
-        assertTrue(hi.requiredFiles.contains("voice.onnx"))
+        assertTrue(hi.requiredFiles.contains("voice.psvp"))
+        assertEquals("sanchita_hi_banking", hi.preferredVoiceKey)
+
+        val gu = ModelCatalog.voicePackForLanguage("gu")
+        assertNotNull(gu)
+        assertEquals(ModelCatalog.VOICE_GU_SARVAM_ID, gu?.id)
+        assertTrue(gu!!.bundledAssetDir == null)
+        assertTrue(gu.requiredFiles.contains("voice.psvp"))
+        assertEquals("pooja_gu_customer", gu.preferredVoiceKey)
     }
 
     @Test
     fun `pro HD voice packs resolve only when user has Pro access`() {
-        val enPacks = ModelCatalog.voicePacksForLanguage("en")
-        assertEquals(2, enPacks.size)
+        val bnPacks = ModelCatalog.voicePacksForLanguage("bn")
+        assertEquals(2, bnPacks.size)
 
-        val resolvedFree = ModelCatalog.resolveVoicePack("en", ModelCatalog.VOICE_EN_INDIAN_ID, isProUser = false)
-        assertEquals(ModelCatalog.VOICE_EN_ID, resolvedFree?.id)
+        val resolvedFree = ModelCatalog.resolveVoicePack("bn", ModelCatalog.VOICE_BN_MALE_ID, isProUser = false)
+        assertEquals(ModelCatalog.VOICE_BN_ID, resolvedFree?.id)
 
-        val resolvedPro = ModelCatalog.resolveVoicePack("en", ModelCatalog.VOICE_EN_INDIAN_ID, isProUser = true)
-        assertEquals(ModelCatalog.VOICE_EN_INDIAN_ID, resolvedPro?.id)
+        val resolvedPro = ModelCatalog.resolveVoicePack("bn", ModelCatalog.VOICE_BN_MALE_ID, isProUser = true)
+        assertEquals(ModelCatalog.VOICE_BN_MALE_ID, resolvedPro?.id)
 
         val mr = ModelCatalog.voicePackForLanguage("mr")
         assertNotNull(mr)
@@ -75,7 +85,7 @@ class ModelCatalogTest {
     @Test
     fun `every non-bundled OTA voice pack and model has a valid pinned 64-hex SHA-256`() {
         val otaArtifacts = ModelCatalog.defaultArtifacts.filter { it.bundledAssetDir == null }
-        assertEquals("Expected 11 OTA voice packs + 1 NER model", 12, otaArtifacts.size)
+        assertEquals("Expected 3 Sarvam OTA packs + 6 ONNX packs + 1 NER model", 10, otaArtifacts.size)
         for (artifact in otaArtifacts) {
             assertEquals("SHA-256 length must be 64 for ${artifact.id}", 64, artifact.sha256.length)
             assertTrue(

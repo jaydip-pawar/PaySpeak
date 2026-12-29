@@ -1115,8 +1115,15 @@ class SettingsHomeFragment : Fragment() {
             isChecked = prefs.isImproveDetectionEnabled()
             setOnCheckedChangeListener { _, checked ->
                 prefs.setImproveDetectionEnabled(checked)
-                if (!checked) {
+                if (checked) {
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                        ctx,
+                        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_SETTING_CHANGED,
+                        "improve_on"
+                    )
+                } else {
                     val appCtx = ctx.applicationContext
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.clear(appCtx)
                     kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
                         runCatching {
                             val dao = PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao()

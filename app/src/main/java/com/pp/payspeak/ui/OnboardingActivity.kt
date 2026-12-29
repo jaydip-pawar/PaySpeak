@@ -173,6 +173,11 @@ class OnboardingActivity : AppCompatActivity() {
             when (cur) {
                 STEP_ACCURACY_CONSENT -> {
                     prefs.setImproveDetectionEnabled(true)
+                    com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+                        applicationContext,
+                        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ONB_CONSENT_CHOICE,
+                        "allow"
+                    )
                     viewPager.currentItem = STEP_READY
                 }
                 STEP_READY -> completeOnboardingAndEnterApp()
@@ -184,6 +189,7 @@ class OnboardingActivity : AppCompatActivity() {
             if (viewPager.currentItem == STEP_ACCURACY_CONSENT) {
                 prefs.setImproveDetectionEnabled(false)
                 val appCtx = applicationContext
+                com.pp.payspeak.core.analytics.ActionAnalyticsTracker.clear(appCtx)
                 lifecycleScope.launch(Dispatchers.IO) {
                     runCatching {
                         PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao().deleteAutoTelemetryReports()
@@ -303,7 +309,7 @@ class OnboardingActivity : AppCompatActivity() {
         val text = PermissionGuideBottomSheet.getStringInLanguage(this, resId, langCode)
         val token = listenSpeakSeq.incrementAndGet()
         setListenButtonSpeaking(true)
-        val mrClip = if (selectedLang == Language.MARATHI) {
+        val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(selectedLang.code)) {
             when (resId) {
                 R.string.onboarding_voice_help_step1 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP1")
                 R.string.onboarding_voice_help_step2 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP2")
@@ -319,7 +325,7 @@ class OnboardingActivity : AppCompatActivity() {
             languageCode = langCode,
             englishFallbackText = enFallback,
             playChime = false,
-            voicePackClips = mrClip
+            voicePackClips = vpClip
         ) {
             if (listenSpeakSeq.get() == token) {
                 setListenButtonSpeaking(false)
@@ -336,6 +342,10 @@ class OnboardingActivity : AppCompatActivity() {
         prefs.setOnboardingCompleted(true)
         prefs.setSetupCompleted(true)
         prefs.setSetupDeferred(false)
+        com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
+            applicationContext,
+            com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ONB_COMPLETE
+        )
         val announcer = PaymentAnnouncerController.getInstance(this)
         announcer.stopPreviews()
         announcer.warmUp()
