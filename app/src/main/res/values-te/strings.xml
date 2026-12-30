@@ -115,6 +115,7 @@
     <string name="analytics_breakdown_title">పేమెంట్ వివరాలు</string>
     <string name="analytics_by_source">యాప్ ప్రకారం</string>
     <string name="analytics_payments_word">లావాదేవీలు</string>
+    <string name="analytics_others_label">ఇతర</string>
     <string name="activity_search_hint">పేరు లేదా మొత్తం వెతకండి…</string>
     <string name="activity_filter_all">అన్నీ</string>
     <string name="txn_type_received">వచ్చినవి</string>

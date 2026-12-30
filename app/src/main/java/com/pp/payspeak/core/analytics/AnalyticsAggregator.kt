@@ -45,7 +45,9 @@ data class PeriodAnalyticsSummary(
     val debitCount: Int,
     val averageCreditPaise: Long,
     val buckets: List<BarChartBucket>,
-    val appShares: List<AppShareBreakdown>
+    val appShares: List<AppShareBreakdown>,
+    val shareSourceCount: Int = creditCount + debitCount,
+    val shareIsDebitOnly: Boolean = false
 )
 
 data class ChartAxisLabels(
@@ -121,7 +123,8 @@ object AnalyticsAggregator {
         window: PeriodWindow,
         payments: List<AnnouncedPayment>,
         bankSmsLabel: String,
-        axisLabels: ChartAxisLabels = ChartAxisLabels()
+        axisLabels: ChartAxisLabels = ChartAxisLabels(),
+        othersLabel: String = "Others"
     ): PeriodAnalyticsSummary {
         val valid = payments.filter { !it.reportedFalse && it.timestamp >= window.startMs && it.timestamp < window.endMs }
         val credits = valid.filter { it.resolvedType() == TransactionType.CREDIT }
@@ -132,8 +135,9 @@ object AnalyticsAggregator {
         val avgCredit = if (credits.isNotEmpty()) creditTotal / credits.size else 0L
 
         val buckets = buildBuckets(window, valid, axisLabels)
+        val shareIsDebitOnly = credits.isEmpty() && debits.isNotEmpty()
         val shareSource = if (credits.isNotEmpty()) credits else valid
-        val shares = buildAppShares(shareSource, bankSmsLabel)
+        val shares = buildAppShares(shareSource, bankSmsLabel, othersLabel)
 
         return PeriodAnalyticsSummary(
             window = window,
@@ -144,7 +148,9 @@ object AnalyticsAggregator {
             debitCount = debits.size,
             averageCreditPaise = avgCredit,
             buckets = buckets,
-            appShares = shares
+            appShares = shares,
+            shareSourceCount = shareSource.size,
+            shareIsDebitOnly = shareIsDebitOnly
         )
     }
 
@@ -229,21 +235,46 @@ object AnalyticsAggregator {
         }
     }
 
-    private fun buildAppShares(items: List<AnnouncedPayment>, bankSmsLabel: String): List<AppShareBreakdown> {
+    const val OTHERS_BUCKET_KEY = "OTHERS"
+
+    private fun buildAppShares(
+        items: List<AnnouncedPayment>,
+        bankSmsLabel: String,
+        othersLabel: String
+    ): List<AppShareBreakdown> {
         if (items.isEmpty()) return emptyList()
         val total = items.sumOf { it.amount }.coerceAtLeast(1L)
         val grouped = items.groupBy { normalizeAppBucket(it.appName) }
-        return grouped.entries.map { (key, list) ->
+            .entries
+            .sortedByDescending { (_, list) -> list.sumOf { it.amount } }
+
+        val maxDirectSlices = if (grouped.size > 5) 4 else 5
+        val topEntries = grouped.take(maxDirectSlices)
+        val remainder = grouped.drop(maxDirectSlices)
+
+        val direct = topEntries.map { (key, list) ->
             val sum = list.sumOf { it.amount }
             val pct = ((sum * 100.0) / total).roundToInt().coerceIn(1, 100)
             AppShareBreakdown(
                 appKey = key,
-                displayName = displayNameForBucket(key, bankSmsLabel),
+                displayName = displayNameForBucket(key, bankSmsLabel, othersLabel),
                 amountPaise = sum,
                 count = list.size,
                 percent = pct
             )
-        }.sortedByDescending { it.amountPaise }.take(5)
+        }
+        if (remainder.isEmpty()) return direct
+
+        val otherSum = remainder.sumOf { (_, list) -> list.sumOf { it.amount } }
+        val otherCount = remainder.sumOf { (_, list) -> list.size }
+        val otherPct = (100 - direct.sumOf { it.percent }).coerceAtLeast(1)
+        return direct + AppShareBreakdown(
+            appKey = OTHERS_BUCKET_KEY,
+            displayName = othersLabel,
+            amountPaise = otherSum,
+            count = otherCount,
+            percent = otherPct
+        )
     }
 
     private fun normalizeAppBucket(rawApp: String): String {
@@ -257,12 +288,14 @@ object AnalyticsAggregator {
             up == "BHIM" -> PaymentApp.BHIM.name
             up == "AMAZON_PAY" -> PaymentApp.AMAZON_PAY.name
             up == "CRED" -> PaymentApp.CRED.name
+            up == "SUPER_MONEY" -> PaymentApp.SUPER_MONEY.name
             up.isBlank() || up == "UNKNOWN" || up == "BANK_SMS" -> PaymentApp.BANK_SMS.name
             else -> up
         }
     }
 
-    private fun displayNameForBucket(key: String, bankSmsLabel: String): String = when (key) {
+    private fun displayNameForBucket(key: String, bankSmsLabel: String, othersLabel: String): String = when (key) {
+        OTHERS_BUCKET_KEY -> othersLabel
         PaymentApp.PHONEPE.name -> "PhonePe"
         PaymentApp.GOOGLE_PAY.name -> "Google Pay"
         PaymentApp.PAYTM.name -> "Paytm"
@@ -271,6 +304,21 @@ object AnalyticsAggregator {
         PaymentApp.BHIM.name -> "BHIM"
         PaymentApp.AMAZON_PAY.name -> "Amazon Pay"
         PaymentApp.CRED.name -> "CRED"
+        PaymentApp.SUPER_MONEY.name -> "Super Money"
+        PaymentApp.JUPITER.name -> "Jupiter"
+        PaymentApp.FI_MONEY.name -> "Fi Money"
+        PaymentApp.KIWI.name -> "Kiwi"
+        PaymentApp.SLICE.name -> "Slice"
+        PaymentApp.TATA_NEU.name -> "Tata Neu"
+        PaymentApp.MOBIKWIK.name -> "MobiKwik"
+        PaymentApp.AIRTEL_THANKS.name -> "Airtel Thanks"
+        PaymentApp.FAMPAY.name -> "FamPay"
+        PaymentApp.NAVI.name -> "Navi"
+        PaymentApp.SBI_PAY.name -> "SBI Pay"
+        PaymentApp.HDFC_BANK.name -> "HDFC Bank"
+        PaymentApp.ICICI_IMOBILE.name -> "ICICI iMobile"
+        PaymentApp.AXIS_PAY.name -> "Axis Pay"
+        PaymentApp.KOTAK_BANK.name -> "Kotak Bank"
         PaymentApp.BANK_SMS.name -> bankSmsLabel
         else -> key.replace('_', ' ').lowercase(java.util.Locale.ROOT).replaceFirstChar { it.uppercase(java.util.Locale.ROOT) }
     }

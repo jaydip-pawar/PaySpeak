@@ -453,6 +453,7 @@
                     android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
                     android:maxLines="1"
+                    android:minWidth="64dp"
                     android:minHeight="@dimen/touch_target_min"
                     android:paddingHorizontal="18dp"
                     android:paddingVertical="10dp"

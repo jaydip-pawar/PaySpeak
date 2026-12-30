@@ -131,4 +131,41 @@ class AnalyticsAggregatorTest {
         assertEquals(67, summary.appShares[0].percent)
         assertEquals(33, summary.appShares[1].percent)
     }
+
+    @Test
+    fun `app shares fix HDFC and bank display names, roll remainder into Others, and track credit-only count`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 15, 12, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val window = AnalyticsAggregator.buildWindow(AnalyticsPeriod.YEAR, 0, cal.timeInMillis)
+        val ts = cal.timeInMillis
+        val items = listOf(
+            makePayment(1, 50000L, ts, PaymentApp.HDFC_BANK.name, TransactionType.CREDIT),
+            makePayment(2, 20000L, ts, PaymentApp.PHONEPE.name, TransactionType.CREDIT),
+            makePayment(3, 10000L, ts, PaymentApp.BHARATPE.name, TransactionType.CREDIT),
+            makePayment(4, 10000L, ts, PaymentApp.GOOGLE_PAY.name, TransactionType.CREDIT),
+            makePayment(5, 5000L, ts, PaymentApp.SUPER_MONEY.name, TransactionType.CREDIT),
+            makePayment(6, 5000L, ts, PaymentApp.WHATSAPP.name, TransactionType.CREDIT),
+            makePayment(7, 9000L, ts, PaymentApp.PAYTM.name, TransactionType.DEBIT)
+        )
+        val summary = AnalyticsAggregator.summarize(window, items, bankSmsLabel = "Bank SMS", othersLabel = "Others")
+        assertEquals("HDFC Bank", summary.appShares[0].displayName)
+        assertEquals(5, summary.appShares.size)
+        assertEquals(AnalyticsAggregator.OTHERS_BUCKET_KEY, summary.appShares[4].appKey)
+        assertEquals("Others", summary.appShares[4].displayName)
+        assertEquals(100, summary.appShares.sumOf { it.percent })
+        assertEquals(6, summary.shareSourceCount)
+        assertEquals(false, summary.shareIsDebitOnly)
+        assertEquals(1, summary.debitCount)
+
+        // Debit-only period flags shareIsDebitOnly = true
+        val debitOnly = AnalyticsAggregator.summarize(
+            window,
+            listOf(makePayment(8, 12000L, ts, PaymentApp.PAYTM.name, TransactionType.DEBIT)),
+            bankSmsLabel = "Bank SMS"
+        )
+        assertEquals(1, debitOnly.shareSourceCount)
+        assertEquals(true, debitOnly.shareIsDebitOnly)
+    }
 }

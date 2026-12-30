@@ -115,9 +115,14 @@
 
     <!-- Analytics Series (Dark OLED) -->
     <color name="ps_chart_phonepe">#9B8FFF</color>
-    <color name="ps_chart_gpay">#6FD0D3</color>
+    <color name="ps_chart_gpay">#60A5FA</color>
     <color name="ps_chart_paytm">#4FC3F7</color>
     <color name="ps_chart_whatsapp">#68D39E</color>
+    <color name="ps_chart_bharatpe">#4FD1C5</color>
+    <color name="ps_chart_hdfc">#93C5FD</color>
+    <color name="ps_chart_super">#C4B5FD</color>
+    <color name="ps_chart_amazon">#FBBF24</color>
+    <color name="ps_chart_bhim">#818CF8</color>
     <color name="ps_chart_bank">#FF9366</color>
     <color name="ps_chart_other">#9EB0B1</color>
     <color name="ps_chart_bar_muted">#5D8286</color>

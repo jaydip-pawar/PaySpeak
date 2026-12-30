@@ -308,7 +308,8 @@ class ActivityFragment : Fragment() {
             window = window,
             payments = allPayments,
             bankSmsLabel = getString(R.string.payment_bank_sms),
-            axisLabels = AppLocaleHelper.chartAxisLabels(ctx)
+            axisLabels = AppLocaleHelper.chartAxisLabels(ctx),
+            othersLabel = getString(R.string.analytics_others_label)
         )
         tvCredit.setAmountPaise(summary.creditTotalPaise, prefix = "+", animate = animateCharts)
         tvDebit.setAmountPaise(summary.debitTotalPaise, prefix = "-", animate = animateCharts)
@@ -330,45 +331,65 @@ class ActivityFragment : Fragment() {
             barChart.setData(summary.buckets, animate = animateCharts)
         }
 
-        // Donut chart & legend with real payment app icons
-        val slices = summary.appShares.map { share ->
+        // Donut chart & legend with collision-free brand-harmonized colors
+        val sliceColors = assignSliceColors(summary.appShares)
+        val slices = summary.appShares.mapIndexed { idx, share ->
             DonutSlice(
                 label = share.displayName,
                 amountPaise = share.amountPaise,
                 count = share.count,
-                colorInt = colorForAppKey(share.appKey),
+                colorInt = sliceColors[idx],
                 appKey = share.appKey
             )
         }
-        val totalCount = summary.creditCount + summary.debitCount
+        val centerWordRes = if (summary.shareIsDebitOnly) {
+            R.string.txn_type_sent
+        } else {
+            R.string.txn_type_received
+        }
         donutChart.setData(
             newSlices = slices,
-            primaryText = "$totalCount",
-            secondaryText = getString(R.string.analytics_payments_word),
+            primaryText = "${summary.shareSourceCount}",
+            secondaryText = getString(centerWordRes),
             animate = animateCharts
         )
         cardDonut.visibility = if (slices.isEmpty()) View.GONE else View.VISIBLE
-        renderDonutLegend(summary.appShares)
+        renderDonutLegend(summary.appShares, sliceColors)
 
         renderFilteredList(window.startMs, window.endMs)
     }
 
-    private fun renderDonutLegend(shares: List<com.pp.payspeak.core.analytics.AppShareBreakdown>) {
+    private fun renderDonutLegend(
+        shares: List<com.pp.payspeak.core.analytics.AppShareBreakdown>,
+        sliceColors: List<Int>
+    ) {
         val ctx = requireContext()
         val dp = resources.displayMetrics.density
         llDonutLegend.removeAllViews()
-        for (share in shares) {
+        shares.forEachIndexed { idx, share ->
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
             }
-            row.addView(PaymentAppIconView(ctx).apply {
-                bind(share.appKey)
-                layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
-                    marginEnd = (8 * dp).toInt()
-                }
-            })
+            if (share.appKey == AnalyticsAggregator.OTHERS_BUCKET_KEY) {
+                row.addView(View(ctx).apply {
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(sliceColors[idx])
+                    }
+                    layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
+                        marginEnd = (8 * dp).toInt()
+                    }
+                })
+            } else {
+                row.addView(PaymentAppIconView(ctx).apply {
+                    bind(share.appKey)
+                    layoutParams = LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
+                        marginEnd = (8 * dp).toInt()
+                    }
+                })
+            }
             row.addView(TextView(ctx).apply {
                 text = share.displayName
                 textSize = 13f
@@ -430,15 +451,52 @@ class ActivityFragment : Fragment() {
         llEmpty.visibility = if (empty) View.VISIBLE else View.GONE
     }
 
-    private fun colorForAppKey(appKey: String): Int {
-        val resId = when (appKey) {
-            PaymentApp.PHONEPE.name -> R.color.ps_chart_phonepe
-            PaymentApp.GOOGLE_PAY.name -> R.color.ps_chart_gpay
-            PaymentApp.PAYTM.name -> R.color.ps_chart_paytm
-            PaymentApp.WHATSAPP.name -> R.color.ps_chart_whatsapp
-            PaymentApp.BANK_SMS.name -> R.color.ps_chart_bank
-            else -> R.color.ps_chart_other
+    private fun assignSliceColors(
+        shares: List<com.pp.payspeak.core.analytics.AppShareBreakdown>
+    ): List<Int> {
+        val ctx = requireContext()
+        val paletteRes = listOf(
+            R.color.ps_chart_hdfc,
+            R.color.ps_chart_phonepe,
+            R.color.ps_chart_bharatpe,
+            R.color.ps_chart_bank,
+            R.color.ps_chart_gpay,
+            R.color.ps_chart_super,
+            R.color.ps_chart_whatsapp,
+            R.color.ps_chart_paytm,
+            R.color.ps_chart_amazon,
+            R.color.ps_chart_bhim
+        )
+        val used = mutableSetOf<Int>()
+        return shares.map { share ->
+            if (share.appKey == AnalyticsAggregator.OTHERS_BUCKET_KEY) {
+                ContextCompat.getColor(ctx, R.color.ps_chart_other)
+            } else {
+                val preferredRes = when (share.appKey) {
+                    PaymentApp.PHONEPE.name -> R.color.ps_chart_phonepe
+                    PaymentApp.GOOGLE_PAY.name -> R.color.ps_chart_gpay
+                    PaymentApp.PAYTM.name -> R.color.ps_chart_paytm
+                    PaymentApp.WHATSAPP.name -> R.color.ps_chart_whatsapp
+                    PaymentApp.BHARATPE.name -> R.color.ps_chart_bharatpe
+                    PaymentApp.SUPER_MONEY.name -> R.color.ps_chart_super
+                    PaymentApp.AMAZON_PAY.name -> R.color.ps_chart_amazon
+                    PaymentApp.BHIM.name -> R.color.ps_chart_bhim
+                    PaymentApp.HDFC_BANK.name,
+                    PaymentApp.SBI_PAY.name,
+                    PaymentApp.ICICI_IMOBILE.name,
+                    PaymentApp.AXIS_PAY.name,
+                    PaymentApp.KOTAK_BANK.name -> R.color.ps_chart_hdfc
+                    PaymentApp.BANK_SMS.name -> R.color.ps_chart_bank
+                    else -> null
+                }
+                val chosen = if (preferredRes != null && preferredRes !in used) {
+                    preferredRes
+                } else {
+                    paletteRes.firstOrNull { it !in used } ?: R.color.ps_chart_other
+                }
+                used.add(chosen)
+                ContextCompat.getColor(ctx, chosen)
+            }
         }
-        return ContextCompat.getColor(requireContext(), resId)
     }
 }

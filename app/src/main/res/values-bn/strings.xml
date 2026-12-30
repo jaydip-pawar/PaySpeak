@@ -115,6 +115,7 @@
     <string name="analytics_breakdown_title">পেমেন্ট বিভাজন</string>
     <string name="analytics_by_source">অ্যাপ অনুযায়ী</string>
     <string name="analytics_payments_word">লেনদেন</string>
+    <string name="analytics_others_label">অন্যান্য</string>
     <string name="activity_search_hint">নাম বা টাকা খুঁজুন…</string>
     <string name="activity_filter_all">সব</string>
     <string name="txn_type_received">প্রাপ্ত</string>

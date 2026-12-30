@@ -115,6 +115,7 @@
     <string name="analytics_breakdown_title">पेमेंट विवरण</string>
     <string name="analytics_by_source">ऐप के अनुसार</string>
     <string name="analytics_payments_word">लेनदेन</string>
+    <string name="analytics_others_label">अन्य</string>
     <string name="activity_search_hint">नाम या राशि खोजें…</string>
     <string name="activity_filter_all">सभी</string>
     <string name="txn_type_received">प्राप्त</string>

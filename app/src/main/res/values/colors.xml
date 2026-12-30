@@ -118,9 +118,14 @@
 
     <!-- Analytics Multi-Series Harmonized Palette (AA-legible muted bar!) -->
     <color name="ps_chart_phonepe">#5B4CE2</color>
-    <color name="ps_chart_gpay">#0E4E53</color>
+    <color name="ps_chart_gpay">#2563EB</color>
     <color name="ps_chart_paytm">#0277BD</color>
     <color name="ps_chart_whatsapp">#0E6F47</color>
+    <color name="ps_chart_bharatpe">#0D9488</color>
+    <color name="ps_chart_hdfc">#1E3A8A</color>
+    <color name="ps_chart_super">#7C3AED</color>
+    <color name="ps_chart_amazon">#D97706</color>
+    <color name="ps_chart_bhim">#4338CA</color>
     <color name="ps_chart_bank">#C2410C</color>
     <color name="ps_chart_other">#526060</color>
     <color name="ps_chart_bar_muted">#6E8A8C</color>

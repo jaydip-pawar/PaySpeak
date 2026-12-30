@@ -135,9 +135,13 @@ object AppLocaleHelper {
         val weekDays = weekOrder.map { idx ->
             rawDays.getOrNull(idx)?.takeIf { it.isNotBlank() }?.let { takeGraphemes(it, 3, locale) } ?: ""
         }
-        val rawMonths = dfs.shortMonths
-        val months = (0 until 12).map { m ->
-            rawMonths.getOrNull(m)?.takeIf { it.isNotBlank() }?.let { takeGraphemes(it, 2, locale) } ?: "${m + 1}"
+        val months = if (locale.language.equals("en", ignoreCase = true)) {
+            listOf("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
+        } else {
+            val rawMonths = dfs.shortMonths
+            (0 until 12).map { m ->
+                rawMonths.getOrNull(m)?.takeIf { it.isNotBlank() }?.let { takeGraphemes(it, 1, locale) } ?: "${m + 1}"
+            }
         }
         val weekPrefix = context.getString(R.string.chart_week_prefix)
         return ChartAxisLabels(
