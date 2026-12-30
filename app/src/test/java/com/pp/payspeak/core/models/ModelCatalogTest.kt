@@ -30,7 +30,7 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `English Sarvam pack is bundled and Hindi Marathi Gujarati use Sarvam OTA PSVP packs`() {
+    fun `English Sarvam pack is bundled and all 6 regional languages use Sarvam OTA PSVP packs`() {
         val en = ModelCatalog.voicePackForLanguage("en")
         assertNotNull(en)
         assertEquals(ModelCatalog.VOICE_EN_SARVAM_ID, en?.id)

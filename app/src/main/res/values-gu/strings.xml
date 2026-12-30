@@ -28,7 +28,7 @@
     <string name="onboarding_trust_private" formatted="false">100% ખાનગી</string>
     <string name="onboarding_voice_help_step1">પેસ્પીક માં સ્વાગત છે. દરેક યુપીઆઈ અને બેંક પેમેન્ટ તરત મોટેથી સંભળાશે. શરૂ કરવા નીચે આગળ વધો દબાવો.</string>
     <string name="onboarding_voice_help_step2">બધી જરૂરી પરવાનગીઓ — પેમેન્ટ એલર્ટ, એપ નોટિફિકેશન, બેકગ્રાઉન્ડ અને બેંક SMS — આપો જેથી સ્ક્રીન બંધ હોય ત્યારે પણ કોઈ પેમેન્ટ ન ચૂકે.</string>
-    <string name="onboarding_voice_help_step3">બધું તૈયાર છે! નમૂના પેમેન્ટ સાંભળવા લીલું પ્લે બટન દબાવો અને સાંભળવાનું શરૂ કરો.</string>
+    <string name="onboarding_voice_help_step3">બધું તૈયાર છે! નમૂના પેમેન્ટ સાંભળવા વાદળી પ્લે બટન દબાવો, પછી સાંભળવાનું શરૂ કરો દબાવો.</string>
     <string name="onboarding_voice_help_consent">તમારી બેંક અને પેમેન્ટ એપ્સના એલર્ટ ચોક્કસ રાખવામાં મદદ કરો. જો કોઈ પેમેન્ટ એલર્ટ ચૂકી જાય કે અસ્પષ્ટ હોય, તો PaySpeak નામ, ચોક્કસ રકમ, બેલેન્સ, ખાતા નંબર અને OTP દૂર કરીને માત્ર સુરક્ષિત ફોર્મેટ શેર કરી શકે છે. ચાલુ કરવા માટે મંજૂરી આપો અને આગળ વધો દબાવો, અથવા અત્યારે નહીં પસંદ કરો.</string>
 
     <string name="onboard_perm_title">30 સેકન્ડનું સરળ સેટઅપ</string>
@@ -155,7 +155,6 @@
     <string name="chime_cash_register">કેશ બોક્સ</string>
     <string name="chime_soft_ding">સોફ્ટ ટોન</string>
     <string name="chime_none">બંધ</string>
-    <string name="voice_persona_title">અવાજ પસંદ કરો</string>
     <string name="voice_speed_label">બોલવાની ઝડપ</string>
     <string name="voice_volume_label">અવાજનું વોલ્યુમ</string>
     <string name="voice_percent_format">%1$d%%</string>
@@ -248,7 +247,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_restore">રીસ્ટોર</string>
     <string name="pro_headline">PaySpeak Pro માં અપગ્રેડ કરો</string>
     <string name="pro_subtitle">તમારા ફોનને સંપૂર્ણ સ્માર્ટ બિઝનેસ સાઉન્ડબોક્સ બનાવો.</string>
-    <string name="pro_benefit_1">સ્ટુડિયો HD પુરુષ અને મહિલા અવાજો + લાઉડ સાઉન્ડબોક્સ મોડ</string>
+    <string name="pro_benefit_1">7 ભારતીય ભાષાઓમાં સ્પષ્ટ અને કુદરતી વૉઇસ અલર્ટ</string>
     <string name="pro_benefit_2">માસિક અને વાર્ષિક આવક-જાવક ગ્રાફ અને ચાર્ટ</string>
     <string name="pro_benefit_3">એક ટેપમાં CSV અને WhatsApp સ્ટેટમેન્ટ</string>
     <string name="pro_benefit_4">દુકાન માટે સ્માર્ટ શાંત સમય</string>
@@ -313,10 +312,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="support_whatsapp_prefill">નમસ્તે PaySpeak મદદ</string>
     <string name="onboarding_play_pause_cd">ગાઇડ વિડિઓ ચલાવો અથવા રોકો</string>
     <string name="onboarding_mute_cd">વિડિઓનો અવાજ બંધ કે ચાલુ કરો</string>
-    <string name="voice_style_classic">ક્લાસિક</string>
-    <string name="voice_style_deep">ઘેરો</string>
-    <string name="voice_style_bright">સ્પષ્ટ</string>
-    <string name="voice_style_soundbox">લાઉડ બોક્સ</string>
     <string name="settings_min_amount_title">બોલવા માટે લઘુતમ રકમ</string>
     <string name="settings_min_amount_all">બધા પેમેન્ટ</string>
     <string name="settings_min_amount_above">₹%1$d અને વધુ</string>
@@ -417,11 +412,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_test_checkout_note">ડિબગ ટેસ્ટ પેમેન્ટ — ચકાસણી માટે બધા પ્રો ફીચર્સ તરત ચાલુ થશે.</string>
 
     <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
-    <string name="voice_sound_style_title">સાઉન્ડ સ્ટાઇલ</string>
-    <string name="voice_sound_style_natural">સામાન્ય</string>
-    <string name="voice_sound_style_soundbox">લાઉડ બોક્સ</string>
-    <string name="voice_sound_style_warm">મધુર</string>
-    <string name="voice_sound_style_broadcast">સ્પષ્ટ</string>
     <string name="perm_guide_replay_voice">અવાજમાં સાંભળો</string>
     <string name="perm_guide_open_settings">એપ સેટિંગ્સ ખોલો</string>
     <string name="perm_guide_sms_title">સેટિંગ્સમાં બેંક SMS ચાલુ કરો</string>
@@ -452,11 +442,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">એપ નોટિફિકેશન</string>
     <string name="setup_post_notif_desc">મફત સાઉન્ડબોક્સ સમય પૂરો થતાં પહેલાં સમયસર યાદ અપાવવા ચાલુ કરો.</string>
-    <string name="voice_group_pack_count">%1$d અવાજ પેક · જોવા માટે ટેપ કરો</string>
-    <string name="voice_pack_variant_standard_en">સ્ટુડિયો અવાજો (10 સ્પીકર)</string>
-    <string name="voice_pack_variant_indian_en">ભારતીય સ્ટુડિયો HD</string>
-    <string name="voice_pack_variant_female_hd">મહિલા સ્ટુડિયો HD</string>
-    <string name="voice_pack_variant_male_hd">પુરુષ સ્ટુડિયો HD</string>
 
     <!-- Merchant Quick Actions, Volume Boost, Tile, Widget & Terms -->
     <string name="activity_next_period_cd">આગળનો સમયગાળો</string>
@@ -586,10 +571,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">ભલામણ કરેલ</string>
     <string name="report_invalid_amount_error">કૃપા કરીને ₹ માં સાચી રકમ દાખલ કરો</string>
-    <string name="voice_pack_sub_builtin_en">ઇન-બિલ્ટ HD સ્ટુડિયો અવાજો (10 અવાજ)</string>
-    <string name="voice_pack_sub_indian_en_mb">ભારતીય અંગ્રેજી કુદરતી HD અવાજ (~%1$d MB)</string>
+    <string name="voice_pack_sub_builtin_en">ઇન-બિલ્ટ ઑફલાઇન અવાજ</string>
     <string name="voice_pack_sub_hd_mb">સ્ટુડિયો HD અવાજ (~%1$d MB)</string>
-    <string name="voice_pack_sub_male_mb">પુરુષ સ્ટુડિયો HD અવાજ (~%1$d MB)</string>
     <!-- Multi-Currency, DND Override, Pro Lease, Backup, Legal & Trained Apps -->
     <string name="voice_dnd_override_title">ડૂ નોટ ડિસ્ટર્બ (DND) માં પણ બોલો</string>
     <string name="voice_dnd_override_desc">ફોન ડૂ નોટ ડિસ્ટર્બ મોડમાં હોય ત્યારે પણ અલાર્મ વોલ્યુમથી પેમેન્ટનો અવાજ સંભળાશે</string>

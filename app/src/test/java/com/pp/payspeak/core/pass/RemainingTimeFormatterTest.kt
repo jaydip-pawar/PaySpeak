@@ -1,7 +1,6 @@
 package com.pp.payspeak.core.pass
 
 import com.pp.payspeak.core.language.Language
-import com.pp.payspeak.core.speech.PhoneticG2p
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -187,9 +186,8 @@ class RemainingTimeFormatterTest {
     }
 
     @Test
-    fun `all 7 language spoken phrases are NFC-normalized, abbreviation-free, and safe under VITS chunking`() {
+    fun `all 7 language spoken phrases are NFC-normalized and abbreviation-free`() {
         val abbrevRegex = Regex("""\b(hr|hrs|min|mins)\b|\d[a-zA-Z]""", RegexOption.IGNORE_CASE)
-        val trailingDigitRegex = Regex("""\d$""")
         val testDurations = listOf(
             min,
             59 * min,
@@ -206,19 +204,6 @@ class RemainingTimeFormatterTest {
                 val phrase = RemainingTimeFormatter.buildExpiringSoonPhrase(lang, ms)
                 assertTrue("Phrase must be NFC normalized for $lang: $phrase", Normalizer.isNormalized(phrase, Normalizer.Form.NFC))
                 assertFalse("Abbreviated or glued unit in $lang: $phrase", abbrevRegex.containsMatchIn(phrase))
-                val chunks = PhoneticG2p.splitIntoChunks(
-                    text = phrase,
-                    maxChars = 72,
-                    firstChunkMaxChars = 64,
-                    minChunkChars = 28
-                )
-                assertTrue("Expected non-empty chunks for $lang", chunks.isNotEmpty())
-                for (chunk in chunks) {
-                    assertFalse(
-                        "VITS chunk split right after a digit for $lang (ms=$ms): '$chunk' in '$phrase'",
-                        trailingDigitRegex.containsMatchIn(chunk)
-                    )
-                }
             }
         }
     }

@@ -189,8 +189,6 @@ class ProPlanActivity : AppCompatActivity() {
         refreshProStatusUi()
         observeBilling()
         billingRepo.connectAndQuery()
-        // Pre-synthesize the Pro activation confirmation phrase quietly so it plays with 0ms lag!
-        PaymentAnnouncerController.getInstance(this).preWarmProActivated()
     }
 
     override fun onResume() {

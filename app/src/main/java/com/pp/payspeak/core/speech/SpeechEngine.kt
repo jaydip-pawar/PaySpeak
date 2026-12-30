@@ -140,8 +140,8 @@ object VolumeBoostPolicy {
 /**
  * Pure PaySpeak neural speech engine with unified single-stream soundbox chime + voice.
  *
- * Uses bundled/OTA Apache-2.0 & MIT ONNX neural voice packs via [OnnxNeuralVoiceEngine]
- * and [PaymentChimePlayer] — zero dependency on Android device TTS voice packs.
+ * Uses bundled/OTA Sarvam Bulbul v4 Flash Opus voice packs (`PSVP` v1) via [VoicePackPlayer]
+ * and [PaymentChimePlayer] — zero dependency on Android device TTS or legacy ONNX TTS packs.
  * All queue state, AudioFocus, volume, and WakeLock transitions are strictly serialized under
  * [stateLock] to prevent races between incoming payments and UI preview preemption.
  */
@@ -155,9 +155,6 @@ class SpeechEngine(private val context: Context) {
         val id: Long,
         val text: String,
         val language: String,
-        val speakerKey: String?,
-        val packId: String?,
-        val soundStyle: VoiceSoundStyle,
         val playChime: Boolean,
         val chimeOverride: ChimeSound? = null,
         val isPreview: Boolean = false,
@@ -259,13 +256,10 @@ class SpeechEngine(private val context: Context) {
     @Volatile private var speechRate: Float = 1.0f
     @Volatile private var volume: Float = 0.85f
     @Volatile private var chimeSound: ChimeSound = ChimeSound.BELL
-    @Volatile private var activeSpeakerKey: String? = null
     @Volatile private var activePackId: String? = null
-    @Volatile private var activeSoundStyle: VoiceSoundStyle = VoiceSoundStyle.NATURAL
     @Volatile private var speakInDnd: Boolean = false
     @Volatile private var speakDuringCalls: Boolean = false
     @Volatile private var volumeBoostEnabled: Boolean = true
-    private val neuralVoiceEngine = OnnxNeuralVoiceEngine(context.applicationContext)
     private val chimePlayer = PaymentChimePlayer()
     private val voicePackPlayer: VoicePackPlayer by lazy {
         VoicePackPlayer(context.applicationContext, chimePlayer)
@@ -373,11 +367,9 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun isPackInstalled(packId: String): Boolean {
-        val pack = com.pp.payspeak.core.models.ModelCatalog.findById(packId)
-        if (pack != null && FeatureFlags.usesSarvamVoicePack(pack.languageCode)) {
-            return voicePackPlayer.isPackReady(pack.languageCode ?: "")
-        }
-        return neuralVoiceEngine.isPackInstalled(packId)
+        val pack = com.pp.payspeak.core.models.ModelCatalog.findById(packId) ?: return false
+        return FeatureFlags.usesSarvamVoicePack(pack.languageCode) &&
+            voicePackPlayer.isPackReady(pack.languageCode ?: "")
     }
 
     fun isSarvamVoicePackReady(languageCode: String): Boolean =
@@ -388,11 +380,10 @@ class SpeechEngine(private val context: Context) {
 
     fun invalidateVoiceCache() {
         voicePackPlayer.invalidate()
-        neuralVoiceEngine.invalidateLoadedVoice()
     }
 
     fun trimMemory() {
-        neuralVoiceEngine.trimMemory()
+        // Sarvam PSVP clips are streamed/bounded in VoicePackPlayer's LruCache.
     }
 
     /** Clears pending automatic volume restore (e.g. after user taps 'Tap to Boost' manually). */
@@ -405,88 +396,26 @@ class SpeechEngine(private val context: Context) {
         }
     }
 
-    fun hasVoicePackFor(languageCode: String, preferredPackId: String? = null): Boolean =
-        if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
-            isSarvamVoicePackReady(languageCode)
-        } else {
-            neuralVoiceEngine.hasVoicePackFor(languageCode, preferredPackId)
-        }
+    fun hasVoicePackFor(languageCode: String, @Suppress("UNUSED_PARAMETER") preferredPackId: String? = null): Boolean =
+        isSarvamVoicePackReady(languageCode)
 
-    fun isVoiceLoaded(languageCode: String, preferredPackId: String? = activePackId): Boolean =
-        !isReleased && if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
-            isSarvamVoicePackReady(languageCode)
-        } else {
-            neuralVoiceEngine.isVoiceLoaded(languageCode, preferredPackId)
-        }
+    fun isVoiceLoaded(languageCode: String, @Suppress("UNUSED_PARAMETER") preferredPackId: String? = activePackId): Boolean =
+        !isReleased && isSarvamVoicePackReady(languageCode)
 
-    fun preloadVoice(languageCode: String, preferredPackId: String? = activePackId) {
-        if (isReleased) return
-        if (FeatureFlags.usesSarvamVoicePack(languageCode)) {
-            runCatching {
-                warmUpExecutor.execute {
-                    if (!isReleased) {
-                        runCatching { voicePackPlayer.warmUp(languageCode) }
-                    }
+    fun preloadVoice(languageCode: String, @Suppress("UNUSED_PARAMETER") preferredPackId: String? = activePackId) {
+        if (isReleased || !FeatureFlags.usesSarvamVoicePack(languageCode)) return
+        runCatching {
+            warmUpExecutor.execute {
+                if (!isReleased) {
+                    runCatching { voicePackPlayer.warmUp(languageCode) }
                 }
             }
-            return
         }
-        neuralVoiceEngine.preloadVoice(
-            languageCode = languageCode,
-            preferredPackId = preferredPackId,
-            speakerKey = activeSpeakerKey,
-            soundStyle = activeSoundStyle,
-            speed = speechRate
-        )
-    }
-
-    fun prebakeVoiceBankBlocking(
-        languageCode: String,
-        preferredPackId: String? = activePackId,
-        speakerKey: String? = activeSpeakerKey,
-        soundStyle: VoiceSoundStyle = activeSoundStyle,
-        speed: Float = speechRate,
-        essentialOnly: Boolean = true,
-        respectLiveYield: Boolean = true
-    ): Pair<Int, Int> {
-        if (isReleased) return 0 to 0
-        return neuralVoiceEngine.prebakeVoiceBankBlocking(
-            languageCode = languageCode,
-            preferredPackId = preferredPackId,
-            speakerKey = speakerKey,
-            soundStyle = soundStyle,
-            speed = speed,
-            essentialOnly = essentialOnly,
-            respectLiveYield = respectLiveYield
-        )
-    }
-
-    fun preWarmPhrase(
-        text: String,
-        languageCode: String,
-        speakerKey: String? = activeSpeakerKey,
-        packId: String? = activePackId,
-        soundStyle: VoiceSoundStyle = activeSoundStyle
-    ) {
-        if (isReleased || text.isBlank()) return
-        val idle = synchronized(stateLock) { !isSpeaking && speechQueue.isEmpty() }
-        if (!idle) return
-        neuralVoiceEngine.preSynthesizeToCache(
-            text = text,
-            languageCode = languageCode,
-            speed = speechRate,
-            speakerKey = speakerKey,
-            preferredPackId = packId,
-            soundStyle = soundStyle
-        )
     }
 
     fun announcePayment(
         announcement: String,
         language: String = Language.ENGLISH.code,
-        speakerKey: String? = activeSpeakerKey,
-        packId: String? = activePackId,
-        soundStyle: VoiceSoundStyle = activeSoundStyle,
         playChime: Boolean = true,
         interruptPrevious: Boolean = false,
         isPreview: Boolean = false,
@@ -513,8 +442,6 @@ class SpeechEngine(private val context: Context) {
                 if (!isReleased && cur != null && cur.isPreview &&
                     cur.text == announcement &&
                     cur.language.equals(language, ignoreCase = true) &&
-                    cur.packId == packId &&
-                    cur.speakerKey == speakerKey &&
                     (now - cur.createdAtMs) in 0L until SAME_PREVIEW_DEBOUNCE_MS
                 ) {
                     if (onResult != null || onComplete != null) {
@@ -539,9 +466,6 @@ class SpeechEngine(private val context: Context) {
             id = nextUtteranceSeq.incrementAndGet(),
             text = announcement,
             language = language,
-            speakerKey = speakerKey,
-            packId = packId,
-            soundStyle = soundStyle,
             playChime = playChime,
             isPreview = isPreview,
             traceSource = traceSource,
@@ -565,9 +489,6 @@ class SpeechEngine(private val context: Context) {
             id = nextUtteranceSeq.incrementAndGet(),
             text = "",
             language = Language.ENGLISH.code,
-            speakerKey = null,
-            packId = null,
-            soundStyle = VoiceSoundStyle.NATURAL,
             playChime = true,
             chimeOverride = chime,
             isPreview = true,
@@ -607,7 +528,6 @@ class SpeechEngine(private val context: Context) {
         if (previewToStopId != null) {
             chimePlayer.stop(upToUtteranceId = previewToStopId)
             voicePackPlayer.stopCurrentPlayback()
-            neuralVoiceEngine.stopPlayback(upToUtteranceId = previewToStopId)
             if (BuildConfig.DEBUG) {
                 Log.d("PaySpeak", "[VoicePreempt] prevUttId=$previewToStopId reason=$reason cancelLatencyMs=${System.currentTimeMillis() - t0}")
             }
@@ -760,42 +680,11 @@ class SpeechEngine(private val context: Context) {
                             DebugLogger.logSpeechEvent(task.id, "SARVAM_ONLY_NO_FALLBACK", "lang=${task.language}")
                         }
                     } else {
-                        val hasRequestedPack = neuralVoiceEngine.hasVoicePackFor(task.language, task.packId)
-                        val effectiveLang = if (hasRequestedPack) task.language else Language.ENGLISH.code
-                        val effectivePackId = if (hasRequestedPack) task.packId else null
-                        val hasAnyPack = neuralVoiceEngine.hasVoicePackFor(effectiveLang, effectivePackId)
-                        if (!hasAnyPack) {
-                            DebugLogger.logSpeechEvent(task.id, "VOICE_PACK_MISSING", "lang=${task.language}")
-                            if (effectiveChime != ChimeSound.NONE) {
-                                chimePlayer.play(effectiveChime, playbackGain, playbackAttrs)
-                            }
-                            speechSucceeded = false
-                        } else {
-                            speechSucceeded = neuralVoiceEngine.synthesizeAndPlay(
-                                text = task.text,
-                                languageCode = effectiveLang,
-                                speed = speechRate,
-                                volume = playbackGain,
-                                audioAttributes = playbackAttrs,
-                                speakerKey = task.speakerKey,
-                                chime = effectiveChime,
-                                utteranceId = task.id,
-                                preferredPackId = effectivePackId,
-                                soundStyle = task.soundStyle,
-                                loudnessEnhancerGainMb = enhancerGainMb,
-                                traceSource = task.traceSource,
-                                traceExtractMs = task.traceExtractMs,
-                                traceDedupMs = task.traceDedupMs,
-                                traceDbAsync = task.traceDbAsync,
-                                traceGraceMs = task.traceGraceMs,
-                                traceQueueWaitMs = queueWaitMs,
-                                traceFocusVolMs = focusVolMs,
-                                tracePipelineStartElapsedMs = task.tracePipelineStartElapsedMs
-                            )
-                            if (!speechSucceeded) {
-                                DebugLogger.logSpeechEvent(task.id, "SYNTH_FAIL", "lang=$effectiveLang")
-                            }
+                        if (effectiveChime != ChimeSound.NONE) {
+                            chimePlayer.play(effectiveChime, playbackGain, playbackAttrs, utteranceId = task.id)
                         }
+                        DebugLogger.logSpeechEvent(task.id, "VOICE_PACK_MISSING", "lang=${task.language}")
+                        speechSucceeded = false
                     }
                 } catch (e: Exception) {
                     DebugLogger.logError(TAG, "Neural voice playback error", e)
@@ -824,7 +713,6 @@ class SpeechEngine(private val context: Context) {
                         DebugLogger.logError(TAG, "Speech watchdog timeout — recovering stuck SpeechEngine", null)
                         chimePlayer.stop(upToUtteranceId = taskId)
                         voicePackPlayer.stopCurrentPlayback()
-                        neuralVoiceEngine.stopPlayback(upToUtteranceId = taskId)
                         completeTask(expectedUtteranceId, sessionEpoch, false)
                     }
                 }
@@ -1104,7 +992,6 @@ class SpeechEngine(private val context: Context) {
         }
         chimePlayer.stop(upToUtteranceId = cutoffId)
         voicePackPlayer.stopCurrentPlayback()
-        neuralVoiceEngine.stopPlayback(upToUtteranceId = cutoffId)
         synchronized(audioControlLock) {
             pendingRestoreFuture?.cancel(false)
             pendingRestoreFuture = null
@@ -1128,20 +1015,15 @@ class SpeechEngine(private val context: Context) {
         runCatching { neuralExecutor.shutdownNow() }
         runCatching { recoveryExecutor.shutdownNow() }
         voicePackPlayer.release()
-        neuralVoiceEngine.release()
     }
 
-    fun isReady(): Boolean = !isReleased && (
-        FeatureFlags.USE_SARVAM_VOICE_PACK_LANGS.any { isSarvamVoicePackReady(it) } ||
-            neuralVoiceEngine.hasVoicePackFor(Language.ENGLISH.code)
-        )
+    fun isReady(): Boolean = !isReleased &&
+        FeatureFlags.USE_SARVAM_VOICE_PACK_LANGS.any { isSarvamVoicePackReady(it) }
     fun setSpeechRate(rate: Float) { speechRate = rate.coerceIn(0.5f, 2.0f) }
     fun setVolume(v: Float) { volume = v.coerceIn(0.0f, 1.0f) }
     fun setChimeSound(chime: ChimeSound) { chimeSound = chime }
     fun preWarmChime(chime: ChimeSound) { chimePlayer.preWarm(chime) }
-    fun setVoiceSpeaker(speakerKey: String?) { activeSpeakerKey = speakerKey?.takeIf { it.isNotBlank() } }
     fun setVoicePackId(packId: String?) { activePackId = packId?.takeIf { it.isNotBlank() } }
-    fun setVoiceSoundStyle(style: VoiceSoundStyle) { activeSoundStyle = style }
     fun setSpeakInDndEnabled(enabled: Boolean) { speakInDnd = enabled }
     fun setSpeakDuringCallsEnabled(enabled: Boolean) { speakDuringCalls = enabled }
     fun setVolumeBoostEnabled(enabled: Boolean) { volumeBoostEnabled = enabled }

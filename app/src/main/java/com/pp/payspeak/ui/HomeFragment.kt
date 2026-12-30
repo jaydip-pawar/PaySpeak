@@ -1294,12 +1294,6 @@ class HomeFragment : Fragment() {
             refreshPassUi()
             return
         }
-        // Pre-synthesize the exact next reward congratulation while the 15-30s video ad plays,
-        // so fluent voice feedback starts in 0ms the instant the ad finishes!
-        announcer.preWarmNextAdDotProgress(
-            currentDotsCompleted = preSnap.dotsCompleted,
-            isFirstBonus = !preSnap.firstBonusClaimed
-        )
         stopCtaHighlightPulse()
         com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
             appCtx,

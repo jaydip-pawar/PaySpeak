@@ -6,11 +6,11 @@ import java.math.RoundingMode
 /**
  * Pure-Kotlin multi-language Sarvam voice-pack clip sequence formatter (zero Android dependencies).
  *
- * Matches `tools/voicepack/grammar/{mr,hi,en,gu}.json` (schema v3, Single Mode, amount-first):
+ * Matches `tools/voicepack/grammar/{en,hi,mr,gu,bn,kn,te}.json` (schema v3, Single Mode, amount-first):
  *   - Cap: 0.01 to 99,99,999.99 (Indian numbering: thousand, lakh)
  *   - INR uses continuing rupee/paisa clips (`F*c`, `T*c`, `T*p`, `L*c`, `L*p`, `PA*`, `PO*`)
- *   - Non-INR supported currencies compose bare numbers (`L*c`, `T*c`, `H1..H9`, `N1..N100`) + `CURR_*` clips
- *     (using plural `CURR_*_PL` units automatically when present, e.g. English `2 dollars`, `5 cents`)
+ *   - Non-INR supported currencies compose bare numbers (`L*c`/`L1e`, `T*c`, `H1..H9`, `N1..N100`) + `CURR_*` clips
+ *     (using plural `CURR_*_PL` units automatically when present, e.g. English/Telugu `2 dollars`, `5 cents`)
  *   - Followed by an app/bank/generic final tail clip.
  *   - Never returns partial clip sequences; any unsupported input or missing clip ID
  *     returns [FormatResult.Fallback] so the caller can speak a safe no-amount tail.
@@ -298,8 +298,64 @@ object SarvamVoicePackFormatter {
         "dbs digibank" to "BANK_DBS",
         "citibank" to "BANK_CITI",
         "american express" to "BANK_AMEX",
+        "american express card" to "BANK_AMEX",
+        "amex" to "BANK_AMEX",
         "deutsche bank" to "BANK_DEUTSCHE",
-        "sbm bank" to "BANK_SBM"
+        "sbm bank" to "BANK_SBM",
+        // Previously unmapped 28 banks (all 92 banks in grammar JSONs now resolve cleanly)
+        "sbi card" to "BANK_SBI_CARD",
+        "sbi cards" to "BANK_SBI_CARD",
+        "slice small finance bank" to "BANK_SLICE_SFB",
+        "barclays" to "BANK_BARCLAYS",
+        "barclays bank" to "BANK_BARCLAYS",
+        "bank of america" to "BANK_BOFA",
+        "bofa" to "BANK_BOFA",
+        "gs mahanagar co-op bank" to "BANK_GS_MAHANAGAR",
+        "gs mahanagar" to "BANK_GS_MAHANAGAR",
+        "mahanagar cooperative bank" to "BANK_GS_MAHANAGAR",
+        "mahanagar co-op bank" to "BANK_GS_MAHANAGAR",
+        "janata sahakari bank" to "BANK_JANATA_SAHAKARI",
+        "kalupur bank" to "BANK_KALUPUR",
+        "kalupur commercial co-op bank" to "BANK_KALUPUR",
+        "bharat cooperative bank" to "BANK_BHARAT_COOP",
+        "bharat co-op bank" to "BANK_BHARAT_COOP",
+        "apna sahakari bank" to "BANK_APNA_SAHAKARI",
+        "apna bank" to "BANK_APNA_SAHAKARI",
+        "bassein catholic bank" to "BANK_BASSEIN_CATHOLIC",
+        "vasai catholic bank" to "BANK_BASSEIN_CATHOLIC",
+        "mumbai district central bank" to "BANK_MDCC",
+        "mdcc bank" to "BANK_MDCC",
+        "pune district central bank" to "BANK_PDCC",
+        "pdcc bank" to "BANK_PDCC",
+        "rajkot nagarik sahakari bank" to "BANK_RAJKOT_NAGARIK",
+        "zoroastrian cooperative bank" to "BANK_ZOROASTRIAN",
+        "zoroastrian co-op bank" to "BANK_ZOROASTRIAN",
+        "maharashtra state cooperative bank" to "BANK_MSC_BANK",
+        "msc bank" to "BANK_MSC_BANK",
+        "maharashtra gramin bank" to "BANK_MGB",
+        "mgb" to "BANK_MGB",
+        "vidharbha konkan gramin bank" to "BANK_VKGB",
+        "vkgb" to "BANK_VKGB",
+        "baroda gujarat gramin bank" to "BANK_BGGB",
+        "gujarat gramin bank" to "BANK_BGGB",
+        "bggb" to "BANK_BGGB",
+        "baroda up bank" to "BANK_BUPB",
+        "uttar pradesh gramin bank" to "BANK_BUPB",
+        "bupb" to "BANK_BUPB",
+        "prathama up gramin bank" to "BANK_PRATHAMA_UP",
+        "aryavart bank" to "BANK_ARYAVART",
+        "karnataka gramin bank" to "BANK_KARNATAKA_GB",
+        "karnataka vikas grameena bank" to "BANK_KARNATAKA_GB",
+        "kerala gramin bank" to "BANK_KERALA_GB",
+        "andhra pradesh grameena vikas bank" to "BANK_APGVB",
+        "andhra pradesh grameena bank" to "BANK_APGVB",
+        "apgvb" to "BANK_APGVB",
+        "saptagiri grameena bank" to "BANK_SAPTAGIRI_GB",
+        "telangana grameena bank" to "BANK_TELANGANA_GB",
+        "rajasthan marudhara gramin bank" to "BANK_RMGB",
+        "rajasthan gramin bank" to "BANK_RMGB",
+        "rmgb" to "BANK_RMGB",
+        "punjab gramin bank" to "BANK_PUNJAB_GB"
     )
 
     /** Resolves an app/bank identifier (enum name or catalog display name) to a tail clip ID. */
@@ -370,10 +426,10 @@ object SarvamVoicePackFormatter {
         singular: String,
         plural: String?,
         value: Long,
-        useEnglishPlurals: Boolean,
+        usePlurals: Boolean,
         availableClipIds: Set<String>?
     ): String {
-        if (useEnglishPlurals && value != 1L && plural != null &&
+        if (usePlurals && value != 1L && plural != null &&
             (availableClipIds == null || availableClipIds.contains(plural))
         ) {
             return plural
@@ -403,7 +459,8 @@ object SarvamVoicePackFormatter {
         }
         val major = amountPaise / 100L
         val minor = (amountPaise % 100L).toInt()
-        val useEnPlurals = languageCode.trim().lowercase(java.util.Locale.US).startsWith("en")
+        val normLang = languageCode.trim().lowercase(java.util.Locale.US)
+        val useCurrencyPlurals = normLang.startsWith("en") || normLang.startsWith("te")
         val ids = ArrayList<String>(10)
         if (isInr) {
             appendNumberClips(major, minor, ids)
@@ -413,16 +470,16 @@ object SarvamVoicePackFormatter {
                 return FormatResult.Fallback(FallbackReason.OUT_OF_RANGE)
             }
             if (major > 0L) {
-                appendBareNumberClips(major, ids)
-                ids.add(pickCurrencyClip(spec.majorClip, spec.majorPluralClip, major, useEnPlurals, availableClipIds))
+                appendBareNumberClips(major, ids, availableClipIds)
+                ids.add(pickCurrencyClip(spec.majorClip, spec.majorPluralClip, major, useCurrencyPlurals, availableClipIds))
                 if (spec.minorClip != null && minor > 0) {
                     ids.add("CURR_AND")
-                    appendBareNumberClips(minor.toLong(), ids)
-                    ids.add(pickCurrencyClip(spec.minorClip, spec.minorPluralClip, minor.toLong(), useEnPlurals, availableClipIds))
+                    appendBareNumberClips(minor.toLong(), ids, availableClipIds)
+                    ids.add(pickCurrencyClip(spec.minorClip, spec.minorPluralClip, minor.toLong(), useCurrencyPlurals, availableClipIds))
                 }
             } else if (spec.minorClip != null && minor > 0) {
-                appendBareNumberClips(minor.toLong(), ids)
-                ids.add(pickCurrencyClip(spec.minorClip, spec.minorPluralClip, minor.toLong(), useEnPlurals, availableClipIds))
+                appendBareNumberClips(minor.toLong(), ids, availableClipIds)
+                ids.add(pickCurrencyClip(spec.minorClip, spec.minorPluralClip, minor.toLong(), useCurrencyPlurals, availableClipIds))
             }
         }
 
@@ -549,12 +606,22 @@ object SarvamVoicePackFormatter {
         }
     }
 
-    /** Appends unitless continuing clips for 1..9,999,999 using existing `L*c`/`T*c` plus `H1..H9`/`N1..N100`. */
-    private fun appendBareNumberClips(value: Long, out: MutableList<String>) {
+    /** Appends unitless continuing clips for 1..9,999,999 using existing `L*c`/`L1e`/`T*c` plus `H1..H9`/`N1..N100`. */
+    private fun appendBareNumberClips(
+        value: Long,
+        out: MutableList<String>,
+        availableClipIds: Set<String>? = null
+    ) {
         val lakhs = ((value / 100_000L) % 100L).toInt()
         val thousands = ((value / 1_000L) % 100L).toInt()
         val rem = (value % 1_000L).toInt()
-        if (lakhs > 0) out.add("L${lakhs}c")
+        if (lakhs > 0) {
+            if (lakhs == 1 && thousands == 0 && rem == 0 && availableClipIds?.contains("L1e") == true) {
+                out.add("L1e")
+            } else {
+                out.add("L${lakhs}c")
+            }
+        }
         if (thousands > 0) out.add("T${thousands}c")
         when {
             rem in 1..100 -> out.add("N$rem")

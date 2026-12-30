@@ -22,14 +22,14 @@
     "paise_joiner": "మరియు"
   },
   "currency_units": {
-    "USD": { "major_clip": "CURR_USD", "major": "డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్లు", "has_minor": true },
-    "EUR": { "major_clip": "CURR_EUR", "major": "యూరోలు", "minor_clip": "CURR_CENT", "minor": "సెంట్లు", "has_minor": true },
-    "GBP": { "major_clip": "CURR_GBP", "major": "పౌండ్లు", "minor_clip": "CURR_PENCE", "minor": "పెన్స్", "has_minor": true },
-    "AED": { "major_clip": "CURR_AED", "major": "దిర్హామ్స్", "minor_clip": "CURR_FILS", "minor": "ఫిల్స్", "has_minor": true },
-    "SGD": { "major_clip": "CURR_SGD", "major": "సింగపూర్ డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్లు", "has_minor": true },
-    "AUD": { "major_clip": "CURR_AUD", "major": "ఆస్ట్రేలియన్ డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్లు", "has_minor": true },
-    "CAD": { "major_clip": "CURR_CAD", "major": "కెనడియన్ డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్లు", "has_minor": true },
-    "JPY": { "major_clip": "CURR_JPY", "major": "యెన్", "minor_clip": "", "minor": "", "has_minor": false }
+    "USD": { "major_clip": "CURR_USD", "major": "డాలర్", "major_plural_clip": "CURR_USD_PL", "major_plural": "డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్", "minor_plural_clip": "CURR_CENT_PL", "minor_plural": "సెంట్లు", "has_minor": true },
+    "EUR": { "major_clip": "CURR_EUR", "major": "యూరో", "major_plural_clip": "CURR_EUR_PL", "major_plural": "యూరోలు", "minor_clip": "CURR_CENT", "minor": "సెంట్", "minor_plural_clip": "CURR_CENT_PL", "minor_plural": "సెంట్లు", "has_minor": true },
+    "GBP": { "major_clip": "CURR_GBP", "major": "పౌండ్", "major_plural_clip": "CURR_GBP_PL", "major_plural": "పౌండ్లు", "minor_clip": "CURR_PENCE", "minor": "పెన్స్", "has_minor": true },
+    "AED": { "major_clip": "CURR_AED", "major": "దిర్హామ్", "major_plural_clip": "CURR_AED_PL", "major_plural": "దిర్హామ్స్", "minor_clip": "CURR_FILS", "minor": "ఫిల్స్", "has_minor": true },
+    "SGD": { "major_clip": "CURR_SGD", "major": "సింగపూర్ డాలర్", "major_plural_clip": "CURR_SGD_PL", "major_plural": "సింగపూర్ డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్", "minor_plural_clip": "CURR_CENT_PL", "minor_plural": "సెంట్లు", "has_minor": true },
+    "AUD": { "major_clip": "CURR_AUD", "major": "ఆస్ట్రేలియన్ డాలర్", "major_plural_clip": "CURR_AUD_PL", "major_plural": "ఆస్ట్రేలియన్ డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్", "minor_plural_clip": "CURR_CENT_PL", "minor_plural": "సెంట్లు", "has_minor": true },
+    "CAD": { "major_clip": "CURR_CAD", "major": "కెనడియన్ డాలర్", "major_plural_clip": "CURR_CAD_PL", "major_plural": "కెనడియన్ డాలర్లు", "minor_clip": "CURR_CENT", "minor": "సెంట్", "minor_plural_clip": "CURR_CENT_PL", "minor_plural": "సెంట్లు", "has_minor": true },
+    "JPY": { "major_clip": "CURR_JPY", "major": "యెన్", "major_plural_clip": "CURR_JPY", "major_plural": "యెన్", "minor_clip": "", "minor": "", "has_minor": false }
   },
   "hundreds_suffix": " వందల",
   "hundred_exact": "వంద",
@@ -118,7 +118,7 @@
     "KIWI": "కివీ",
     "SLICE": "స్లైస్",
     "TATA_NEU": "టాటా న్యూ",
-    "PAYZAPP": "పేజాప్",
+    "PAYZAPP": "PayZapp",
     "SHRIRAM_ONE": "శ్రీరామ్ వన్",
     "MONEYVIEW": "మనీవ్యూ",
     "KREDITPE": "క్రెడిట్ పే",

@@ -266,15 +266,11 @@ class VoicePackEmulatorE2ETest {
         }
         assertTrue("voice_mr_sarvam_v1 must be installed", dm.isInstalled(ModelCatalog.VOICE_MR_SARVAM_ID))
 
-        // Check Marathi vs non-Marathi feature flag separation
-        assertTrue(FeatureFlags.usesSarvamVoicePack("mr"))
-        assertFalse(FeatureFlags.usesSarvamVoicePack("en"))
-        assertFalse(FeatureFlags.usesSarvamVoicePack("hi"))
-        assertFalse(FeatureFlags.usesSarvamVoicePack("gu"))
-        assertFalse(FeatureFlags.usesSarvamVoicePack("bn"))
-        assertFalse(FeatureFlags.usesSarvamVoicePack("kn"))
-        assertFalse(FeatureFlags.usesSarvamVoicePack("te"))
-        Log.i(TAG, "PASS lang_flag_isolation=mr_only")
+        // All 7 languages are now served exclusively by Sarvam PSVP voice packs
+        for (lang in listOf("en", "hi", "mr", "gu", "bn", "kn", "te")) {
+            assertTrue("Expected Sarvam pack for $lang", FeatureFlags.usesSarvamVoicePack(lang))
+        }
+        Log.i(TAG, "PASS lang_flag_all_7_sarvam=true")
 
         // Verify SpeechEngine reports Marathi Sarvam pack ready independently of ONNX/System engines
         val probeEngine = SpeechEngine(ctx)

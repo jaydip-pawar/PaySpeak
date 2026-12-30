@@ -284,15 +284,8 @@ def main() -> None:
     )
     (dist_dir / "NOTICE.txt").write_text(notice, encoding="utf-8")
 
-    zip_path = ROOT / "dist" / f"{args.artifact_id}.zip"
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as z:
-        for fn in ("voice.psvp", "voice_meta.json", "NOTICE.txt"):
-            z.write(dist_dir / fn, arcname=fn)
-    zip_sha = sha256_file(zip_path)
-    meta["zip_bytes"] = zip_path.stat().st_size
-    meta["zip_sha256"] = zip_sha
     (dist_dir / "voice_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-    # Update zip with final voice_meta.json
+    zip_path = ROOT / "dist" / f"{args.artifact_id}.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as z:
         for fn in ("voice.psvp", "voice_meta.json", "NOTICE.txt"):
             z.write(dist_dir / fn, arcname=fn)

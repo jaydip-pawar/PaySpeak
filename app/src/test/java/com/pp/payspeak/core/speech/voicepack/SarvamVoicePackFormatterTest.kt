@@ -229,5 +229,57 @@ class SarvamVoicePackFormatterTest {
             SarvamVoicePackFormatter.FormatResult.Fallback(SarvamVoicePackFormatter.FallbackReason.MISSING_CLIP),
             SarvamVoicePackFormatter.formatAmountPaise(2500L, "USD", false, null, v1Only)
         )
+
+        // Telugu exact singular/plural currency & exact L1e lakh clip
+        val teAvail = setOf("N1", "N2", "N50", "CURR_USD", "CURR_USD_PL", "CURR_AND", "CURR_CENT", "CURR_CENT_PL", "L1e", "SENT_AMT_CREDIT_TAIL")
+        assertEquals(
+            SarvamVoicePackFormatter.FormatResult.Clips(listOf("N1", "CURR_USD", "CURR_AND", "N1", "CURR_CENT", "SENT_AMT_CREDIT_TAIL")),
+            SarvamVoicePackFormatter.formatAmountPaise(101L, "USD", false, null, teAvail, languageCode = "te")
+        )
+        assertEquals(
+            SarvamVoicePackFormatter.FormatResult.Clips(listOf("N2", "CURR_USD_PL", "CURR_AND", "N50", "CURR_CENT_PL", "SENT_AMT_CREDIT_TAIL")),
+            SarvamVoicePackFormatter.formatAmountPaise(250L, "USD", false, null, teAvail, languageCode = "te-IN")
+        )
+        assertEquals(
+            SarvamVoicePackFormatter.FormatResult.Clips(listOf("L1e", "CURR_USD_PL", "SENT_AMT_CREDIT_TAIL")),
+            SarvamVoicePackFormatter.formatAmountPaise(10_000_000L, "USD", false, null, teAvail, languageCode = "te")
+        )
+    }
+
+    @Test
+    fun `all 28 previously unmapped banks resolve to dedicated BANK clips`() {
+        val cases = listOf(
+            "SBI Card" to "BANK_SBI_CARD_DEBIT",
+            "Slice Small Finance Bank" to "BANK_SLICE_SFB_DEBIT",
+            "Barclays Bank" to "BANK_BARCLAYS_DEBIT",
+            "Bank of America" to "BANK_BOFA_DEBIT",
+            "GS Mahanagar Co-op Bank" to "BANK_GS_MAHANAGAR_DEBIT",
+            "Janata Sahakari Bank" to "BANK_JANATA_SAHAKARI_DEBIT",
+            "Kalupur Bank" to "BANK_KALUPUR_DEBIT",
+            "Bharat Cooperative Bank" to "BANK_BHARAT_COOP_DEBIT",
+            "Apna Sahakari Bank" to "BANK_APNA_SAHAKARI_DEBIT",
+            "Vasai Catholic Bank" to "BANK_BASSEIN_CATHOLIC_DEBIT",
+            "Mumbai District Central Bank" to "BANK_MDCC_DEBIT",
+            "Pune District Central Bank" to "BANK_PDCC_DEBIT",
+            "Rajkot Nagarik Sahakari Bank" to "BANK_RAJKOT_NAGARIK_DEBIT",
+            "Zoroastrian Cooperative Bank" to "BANK_ZOROASTRIAN_DEBIT",
+            "Maharashtra State Cooperative Bank" to "BANK_MSC_BANK_DEBIT",
+            "Maharashtra Gramin Bank" to "BANK_MGB_DEBIT",
+            "Vidharbha Konkan Gramin Bank" to "BANK_VKGB_DEBIT",
+            "Gujarat Gramin Bank" to "BANK_BGGB_DEBIT",
+            "Uttar Pradesh Gramin Bank" to "BANK_BUPB_DEBIT",
+            "Prathama UP Gramin Bank" to "BANK_PRATHAMA_UP_DEBIT",
+            "Aryavart Bank" to "BANK_ARYAVART_DEBIT",
+            "Karnataka Gramin Bank" to "BANK_KARNATAKA_GB_DEBIT",
+            "Kerala Gramin Bank" to "BANK_KERALA_GB_DEBIT",
+            "Andhra Pradesh Grameena Bank" to "BANK_APGVB_DEBIT",
+            "Saptagiri Grameena Bank" to "BANK_SAPTAGIRI_GB_DEBIT",
+            "Telangana Grameena Bank" to "BANK_TELANGANA_GB_DEBIT",
+            "Rajasthan Gramin Bank" to "BANK_RMGB_DEBIT",
+            "Punjab Gramin Bank" to "BANK_PUNJAB_GB_DEBIT"
+        )
+        for ((label, expected) in cases) {
+            assertEquals("Failed for $label", expected, SarvamVoicePackFormatter.resolveTailClipId(label, isDebit = true))
+        }
     }
 }

@@ -1652,8 +1652,8 @@ APP_SLICE_CREDIT,app_credit,ಸ್ಲೈಸ್ ನಲ್ಲಿ ಬಂದಿದ�
 APP_SLICE_DEBIT,app_debit,ಸ್ಲೈಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
 APP_TATA_NEU_CREDIT,app_credit,ಟಾಟಾ ನ್ಯೂ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,23
 APP_TATA_NEU_DEBIT,app_debit,ಟಾಟಾ ನ್ಯೂ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
-APP_PAYZAPP_CREDIT,app_credit,ಪೇಜ್ಯಾಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
-APP_PAYZAPP_DEBIT,app_debit,ಪೇಜ್ಯಾಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_PAYZAPP_CREDIT,app_credit,PayZapp ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_PAYZAPP_DEBIT,app_debit,PayZapp ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
 APP_SHRIRAM_ONE_CREDIT,app_credit,ಶ್ರೀರಾಮ್ ಒನ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
 APP_SHRIRAM_ONE_DEBIT,app_debit,ಶ್ರೀರಾಮ್ ಒನ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
 APP_MONEYVIEW_CREDIT,app_credit,ಮನಿವ್ಯೂ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
@@ -1898,8 +1898,8 @@ BANK_CITI_CREDIT,bank_credit,ಸಿಟಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗ�
 BANK_CITI_DEBIT,bank_debit,ಸಿಟಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
 BANK_AMEX_CREDIT,bank_credit,ಅಮೆರಿಕನ್ ಎಕ್ಸ್‌ಪ್ರೆಸ್ ಕಾರ್ಡ್ ಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,42
 BANK_AMEX_DEBIT,bank_debit,ಅಮೆರಿಕನ್ ಎಕ್ಸ್‌ಪ್ರೆಸ್ ಕಾರ್ಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,47
-BANK_DEUTSCHE_CREDIT,bank_credit,ಡಾಯ್ಚ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,31
-BANK_DEUTSCHE_DEBIT,bank_debit,ಡಾಯ್ಚ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,36
+BANK_DEUTSCHE_CREDIT,bank_credit,ಡಾಯ್ಷ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,32
+BANK_DEUTSCHE_DEBIT,bank_debit,ಡಾಯ್ಷ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,37
 BANK_SBM_CREDIT,bank_credit,ಎಸ್ ಬಿ ಎಂ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
 BANK_SBM_DEBIT,bank_debit,ಎಸ್ ಬಿ ಎಂ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
 BANK_BARCLAYS_CREDIT,bank_credit,ಬಾರ್ಕ್ಲೇಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,36
@@ -1939,7 +1939,7 @@ SENT_GREETING_EXPIRED,sentence,ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗ�
 SENT_PRO_ACTIVATED,sentence,ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಚಾಲೂ ಆಗಿದೆ. ಈಗ ಯಾವುದೇ ಜಾಹೀರಾತು ಇಲ್ಲದೆ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು ಲಭ್ಯವಿವೆ.,final,1,90
 SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,ಪೇಸ್ಪೀಕ್‌ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿಯೊಂದು ಯು ಪಿ ಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪಾವತಿ ತಕ್ಷಣ ಜೋರಾಗಿ ಕೇಳಿಸುತ್ತದೆ. ಶುರು ಮಾಡಲು ಕೆಳಗೆ ಮುಂದುವರಿಸಿ ಒತ್ತಿ.,final,1,119
 SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ. ಪಾವತಿ ಅಲರ್ಟ್, ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್, ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಿ, ಆಗ ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವ ಪಾವತಿಯೂ ತಪ್ಪುವುದಿಲ್ಲ.",final,1,162
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪಾವತಿ ಆ್ಯಪ್‌ಗಳ ಅಲರ್ಟ್‌ಗಳನ್ನು ಸರಿಯಾಗಿ ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದಾದರೂ ಪಾವತಿ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, ಪೇಸ್ಪೀಕ್ ನಿಮ್ಮ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು ಓ ಟಿ ಪಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿಯನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಬಹುದು. ಇದನ್ನು ಆನ್ ಮಾಡಲು ಅನುಮತಿ ನೀಡಿ ಮುಂದುವರಿಸಿ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆಯ್ಕೆ ಮಾಡಿ.",final,1,324
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪಾವತಿ ಆ್ಯಪ್‌ಗಳ ಅಲರ್ಟ್‌ಗಳನ್ನು ಸರಿಯಾಗಿ ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದಾದರೂ ಪಾವತಿ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, ಪೇಸ್ಪೀಕ್ ನಿಮ್ಮ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು ಓ ಟಿ ಪಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿಯನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಬಹುದು. ಇದನ್ನು ಆನ್ ಮಾಡಲು ಅನುಮತಿಸಿ ಮತ್ತು ಮುಂದುವರಿಸಿ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆಯ್ಕೆ ಮಾಡಿ.",final,1,327
 SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"ಎಲ್ಲಾ ಸಿದ್ಧವಾಗಿದೆ! ಮಾದರಿ ಪಾವತಿ ಕೇಳಲು ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ, ನಂತರ ಕೇಳಲು ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ.",final,1,82
 SENT_PERM_GUIDE_SMS_SPOKEN,sentence,ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ನಂತರ ಅನುಮತಿಗಳಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ ಹಿಂದೆ ಬನ್ನಿ.,final,1,125
 SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,102

@@ -4,7 +4,7 @@
 - **Platform:** Native Android (Kotlin, Material Components, View-based UI, Room, WorkManager, Coroutines)
 - **Package / Application ID:** `com.pp.payspeak`
 - **SDK Targets:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`, Java 21
-- **Core Purpose:** Real-time payment notification/SMS/accessibility detection, deduplication, and multi-language voice announcement (`TextToSpeech`) for merchants and consumers.
+- **Core Purpose:** Real-time payment notification/SMS/accessibility detection, deduplication, and multi-language offline voice announcement (Sarvam Bulbul v4 Flash Opus voice packs) for merchants and consumers.
 - **Key Packages (`app/src/main/java/com/pp/payspeak/`):**
   - `core/` — `parser/`, `extraction/`, `deduplication/`, `language/`, `speech/`
   - `database/` — Room database (`PaySpeakDatabase`), DAOs, schemas exported to `app/schemas/`

@@ -214,10 +214,15 @@ def build_currency_rows(spec: dict) -> list[dict]:
 
     # Bare 1..100 and 100..900 prefixes for composing non-INR currencies (USD/EUR/GBP/AED/SGD/AUD/CAD/JPY)
     # without touching existing INR F*c/PA*/PO* clips. Reuses existing T*c and L*c bare clips.
+    one_mod = spec.get("one_modifier")
     for n in range(1, 101):
-        add(f"N{n}", "bare_num", words[n - 1])
+        add(f"N{n}", "bare_num", one_mod if (n == 1 and one_mod) else words[n - 1])
     for h in range(1, 10):
         add(f"H{h}", "bare_hundred", hundreds[str(h)])
+    gu = spec.get("group_units", {})
+    if gu.get("lakh_singular") and gu.get("lakh_one_more") and gu["lakh_singular"] != gu["lakh_one_more"]:
+        l1_exact = f"{one_mod} {gu['lakh_singular']}" if one_mod else f"{words[0]} {gu['lakh_singular']}"
+        add("L1e", "bare_lakh_exact", l1_exact)
 
     add("CURR_AND", "currency_joiner", joiner)
     seen_clips = {"CURR_AND"}

@@ -2,7 +2,6 @@ package com.pp.payspeak.core.parser
 
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.ml.PaymentNerPostProcessor
-import com.pp.payspeak.core.speech.PhoneticG2p
 import com.pp.payspeak.model.PaymentApp
 import com.pp.payspeak.model.PaymentEvent
 import com.pp.payspeak.model.PaymentSource
@@ -184,8 +183,5 @@ class RealWorldRegressionTest {
         assertTrue(idx.contains("CURR_USD_PL"))
         assertTrue(idx.contains("SENT_GREETING_EXPIRING_UNIT_DAYS_SG"))
         assertTrue(idx.contains("SENT_GREETING_EXPIRING_UNIT_HOURS_SG"))
-
-        assertEquals("पाँच सौ", PhoneticG2p.numberToHindiWords(500))
-        assertEquals("एक लाख पच्चीस हज़ार", PhoneticG2p.numberToHindiWords(125_000))
     }
 }

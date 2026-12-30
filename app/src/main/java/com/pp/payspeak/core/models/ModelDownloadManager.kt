@@ -57,7 +57,14 @@ object ModelSyncPolicy {
     ): Boolean {
         if (minAppVersionCode > currentAppVersionCode) return false
         if (!isInstalled) return true
-        if (installedVersion.isNullOrBlank() || installedVersion != targetVersion) return true
+        if (installedVersion.isNullOrBlank()) return true
+        if (installedVersion != targetVersion) {
+            val instNum = com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(installedVersion)
+            val targetNum = com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(targetVersion)
+            // Guard against accidental remote manifest rollbacks (e.g. v3 -> v2).
+            if (instNum > 0 && targetNum > 0 && targetNum < instNum) return false
+            return true
+        }
         // Hotfix detection: if both local & remote SHA-256 stamps exist and differ, upgrade seamlessly.
         if (!installedSha256.isNullOrBlank() &&
             targetSha256.isNotBlank() &&

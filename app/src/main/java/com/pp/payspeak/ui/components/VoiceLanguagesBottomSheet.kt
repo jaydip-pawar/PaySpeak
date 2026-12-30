@@ -46,11 +46,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * Grouped Expandable Voice Packs Bottom Sheet:
- * - Shows 7 clean Language cards (never duplicates Marathi, English, etc. as separate top-level cards!)
- * - Single-pack languages show their Download / Progress / Activate control directly on the card
- * - Multi-pack languages (e.g., English, Marathi, Gujarati, Bengali, Kannada, Telugu) cleanly expand
- *   on tap to reveal all related Standard + PRO Studio HD voice packs underneath!
+ * Voice Packs Bottom Sheet showing all 7 Sarvam Bulbul v4 Flash language packs
+ * (`en` bundled + `hi`, `mr`, `gu`, `bn`, `kn`, `te` OTA) with download / progress / activate controls.
  */
 object VoiceLanguagesBottomSheet {
 
@@ -387,7 +384,7 @@ object VoiceLanguagesBottomSheet {
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
             val tvGroupSub = TextView(context).apply {
-                text = context.getString(R.string.voice_group_pack_count, packs.size)
+                text = packs.mapNotNull { it.preferredVoiceKey?.takeIf(String::isNotBlank) }.joinToString(", ")
                 textSize = 12f
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             }
@@ -493,21 +490,15 @@ object VoiceLanguagesBottomSheet {
         dialog.show()
     }
 
-    private fun localizedPackSubtitle(context: Context, pack: ModelArtifact): String = when {
-        FeatureFlags.usesSarvamVoicePack(pack.languageCode) && !pack.preferredVoiceKey.isNullOrBlank() ->
-            if (pack.bundledAssetDir != null) {
-                "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_builtin_en)}"
-            } else {
-                "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)}"
-            }
-        pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_sub_male_mb, pack.approxSizeMb)
-        else -> context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)
-    }
+    private fun localizedPackSubtitle(context: Context, pack: ModelArtifact): String =
+        if (pack.bundledAssetDir != null) {
+            "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_builtin_en)}"
+        } else {
+            "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)}"
+        }
 
-    private fun childPackTitle(context: Context, pack: ModelArtifact): String = when {
-        pack.id.endsWith("_male_v1") -> context.getString(R.string.voice_pack_variant_male_hd)
-        else -> context.getString(R.string.voice_pack_variant_female_hd)
-    }
+    private fun childPackTitle(context: Context, pack: ModelArtifact): String =
+        pack.preferredVoiceKey?.takeIf { it.isNotBlank() } ?: pack.displayName
 
     private fun launchDownload(
         context: Context,

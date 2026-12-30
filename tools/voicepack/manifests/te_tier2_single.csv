@@ -1652,8 +1652,8 @@ APP_SLICE_CREDIT,app_credit,స్లైస్ లో వచ్చాయి.,fin
 APP_SLICE_DEBIT,app_debit,స్లైస్ నుండి డెబిట్ అయ్యాయి.,final,1,28
 APP_TATA_NEU_CREDIT,app_credit,టాటా న్యూ లో వచ్చాయి.,final,1,21
 APP_TATA_NEU_DEBIT,app_debit,టాటా న్యూ నుండి డెబిట్ అయ్యాయి.,final,1,31
-APP_PAYZAPP_CREDIT,app_credit,పేజాప్ లో వచ్చాయి.,final,1,18
-APP_PAYZAPP_DEBIT,app_debit,పేజాప్ నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_PAYZAPP_CREDIT,app_credit,PayZapp లో వచ్చాయి.,final,1,19
+APP_PAYZAPP_DEBIT,app_debit,PayZapp నుండి డెబిట్ అయ్యాయి.,final,1,29
 APP_SHRIRAM_ONE_CREDIT,app_credit,శ్రీరామ్ వన్ లో వచ్చాయి.,final,1,24
 APP_SHRIRAM_ONE_DEBIT,app_debit,శ్రీరామ్ వన్ నుండి డెబిట్ అయ్యాయి.,final,1,34
 APP_MONEYVIEW_CREDIT,app_credit,మనీవ్యూ లో వచ్చాయి.,final,1,19
@@ -1947,7 +1947,7 @@ SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"నోటిఫికేషన్ల
 SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"చెల్లింపు ధ్వని వినడానికి క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ ఎంచుకుని, స్విచ్ ఆన్ చేసి, అనుమతి ఇచ్చి వెనక్కి రండి.",final,1,139
 SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. పాప్-అప్‌లో అనుమతించండి, లేదా బ్యాటరీలో నో రెస్ట్రిక్షన్స్ ఎంచుకుని వెనక్కి రండి.",final,1,123
 SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ వెతికి, ఆటోస్టార్ట్ ఆన్ చేసి వెనక్కి రండి.",final,1,102
-N1,bare_num,ఒకటి,continuing,2,4
+N1,bare_num,ఒక,continuing,2,2
 N2,bare_num,రెండు,continuing,2,5
 N3,bare_num,మూడు,continuing,2,4
 N4,bare_num,నాలుగు,continuing,2,6
@@ -2056,15 +2056,24 @@ H6,bare_hundred,ఆరు వందల,continuing,2,8
 H7,bare_hundred,ఏడు వందల,continuing,2,8
 H8,bare_hundred,ఎనిమిది వందల,continuing,2,12
 H9,bare_hundred,తొమ్మిది వందల,continuing,2,13
+L1e,bare_lakh_exact,ఒక లక్ష,continuing,2,7
 CURR_AND,currency_joiner,మరియు,continuing,2,5
-CURR_USD,currency_major,డాలర్లు,continuing,2,7
-CURR_CENT,currency_minor,సెంట్లు,continuing,2,7
-CURR_EUR,currency_major,యూరోలు,continuing,2,6
-CURR_GBP,currency_major,పౌండ్లు,continuing,2,7
+CURR_USD,currency_major,డాలర్,continuing,2,5
+CURR_USD_PL,currency_major_plural,డాలర్లు,continuing,2,7
+CURR_CENT,currency_minor,సెంట్,continuing,2,5
+CURR_CENT_PL,currency_minor_plural,సెంట్లు,continuing,2,7
+CURR_EUR,currency_major,యూరో,continuing,2,4
+CURR_EUR_PL,currency_major_plural,యూరోలు,continuing,2,6
+CURR_GBP,currency_major,పౌండ్,continuing,2,5
+CURR_GBP_PL,currency_major_plural,పౌండ్లు,continuing,2,7
 CURR_PENCE,currency_minor,పెన్స్,continuing,2,6
-CURR_AED,currency_major,దిర్హామ్స్,continuing,2,10
+CURR_AED,currency_major,దిర్హామ్,continuing,2,8
+CURR_AED_PL,currency_major_plural,దిర్హామ్స్,continuing,2,10
 CURR_FILS,currency_minor,ఫిల్స్,continuing,2,6
-CURR_SGD,currency_major,సింగపూర్ డాలర్లు,continuing,2,16
-CURR_AUD,currency_major,ఆస్ట్రేలియన్ డాలర్లు,continuing,2,20
-CURR_CAD,currency_major,కెనడియన్ డాలర్లు,continuing,2,16
+CURR_SGD,currency_major,సింగపూర్ డాలర్,continuing,2,14
+CURR_SGD_PL,currency_major_plural,సింగపూర్ డాలర్లు,continuing,2,16
+CURR_AUD,currency_major,ఆస్ట్రేలియన్ డాలర్,continuing,2,18
+CURR_AUD_PL,currency_major_plural,ఆస్ట్రేలియన్ డాలర్లు,continuing,2,20
+CURR_CAD,currency_major,కెనడియన్ డాలర్,continuing,2,14
+CURR_CAD_PL,currency_major_plural,కెనడియన్ డాలర్లు,continuing,2,16
 CURR_JPY,currency_major,యెన్,continuing,2,4

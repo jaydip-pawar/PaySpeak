@@ -1,6 +1,5 @@
 package com.pp.payspeak.ui
 
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,7 +12,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import com.pp.payspeak.R
@@ -23,7 +21,6 @@ import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.core.speech.ChimeSound
-import com.pp.payspeak.core.speech.VoiceSoundStyle
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.AcousticWaveView
@@ -39,11 +36,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Production Voice & Sound Studio (v4):
- * - Pinned top live Play Test card right above Voice Pack, Speaker, Sound Style, Speed & Volume
- * - 1-tap Voice Packs sheet with all 7 languages + 6 PRO Studio HD voice packs
- * - Multiple selectable speakers (up to 10 English studio voices, 4 Hindi voices, regional styles)
- * - Studio acoustic Sound Styles (Natural + PRO Loud Box / Warm / Clear) across all languages
+ * Voice & Sound Studio:
+ * - Pinned top live Play Test card right above Voice Pack, Announcement Mode, Chime, Speed & Volume
+ * - 1-tap Voice Packs sheet with all 7 Sarvam Bulbul v4 Flash offline language packs
  * - Speaks ONLY app name (notification) + amount + credited/debited — zero sender name spoken
  */
 class VoiceFragment : Fragment() {
@@ -58,10 +53,6 @@ class VoiceFragment : Fragment() {
     private lateinit var tvTestSample: TextView
     private lateinit var tvActiveLanguage: TextView
     private lateinit var tvActiveVoiceStatus: TextView
-    private lateinit var llVoicePersonaSection: LinearLayout
-    private lateinit var chipGroupPersona: ChipGroup
-    private lateinit var llSoundStyleSection: LinearLayout
-    private lateinit var chipGroupSoundStyle: ChipGroup
     private lateinit var announcePills: Map<AnnouncementMode, TextView>
     private val previewToken = java.util.concurrent.atomic.AtomicLong(0L)
 
@@ -85,10 +76,6 @@ class VoiceFragment : Fragment() {
         tvTestSample = view.findViewById(R.id.tvVoiceTestSample)
         tvActiveLanguage = view.findViewById(R.id.tvActiveVoiceLanguage)
         tvActiveVoiceStatus = view.findViewById(R.id.tvActiveVoiceStatus)
-        llVoicePersonaSection = view.findViewById(R.id.llVoicePersonaSection)
-        chipGroupPersona = view.findViewById(R.id.chipGroupPersona)
-        llSoundStyleSection = view.findViewById(R.id.llSoundStyleSection)
-        chipGroupSoundStyle = view.findViewById(R.id.chipGroupSoundStyle)
 
         announcePills = mapOf(
             AnnouncementMode.CREDIT_ONLY to view.findViewById(R.id.pillAnnounceCredit),
@@ -100,14 +87,11 @@ class VoiceFragment : Fragment() {
         setupLanguageSheetTrigger(view)
         setupAnnounceModePills()
         setupChimePicker(view)
-        setupVoicePersonaObserver()
-        setupSoundStylePicker()
         setupVoiceControls(view)
         if (FeatureFlags.usesSarvamVoicePack(savedLang.code)) {
             com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(ctx)
         }
         announcer.preloadVoice(savedLang.code, activePackIdFlow.value)
-        announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(savedLang), savedLang.code)
 
         viewLifecycleOwner.lifecycleScope.launch {
             com.pp.payspeak.core.billing.BillingRepository.getInstance(ctx).entitlement.collectLatest {
@@ -119,8 +103,6 @@ class VoiceFragment : Fragment() {
                 if (resolvedPack != null) {
                     activePackIdFlow.value = resolvedPack.id
                 }
-                renderVoicePersonas(lang, activePackIdFlow.value)
-                setupSoundStylePicker()
                 updatePreviewText()
             }
         }
@@ -138,8 +120,6 @@ class VoiceFragment : Fragment() {
             activePackIdFlow.value = resolvedPack.id
         }
         updateAnnounceModeUi()
-        renderVoicePersonas(lang, activePackIdFlow.value)
-        setupSoundStylePicker()
         updatePreviewText()
     }
 
@@ -228,10 +208,7 @@ class VoiceFragment : Fragment() {
                     val artifact = ModelCatalog.findById(packId)
                         ?: ModelCatalog.voicePackForLanguage(lang.code)
                     announcer.preloadVoice(lang.code, artifact?.id)
-                    announcer.preWarmSamplePhrase(buildCurrentSamplePhrase(lang), lang.code)
-                    val localizedActiveLabel = localizedActiveVoiceTitle(lang, artifact)
-                    llSoundStyleSection.visibility =
-                        if (FeatureFlags.usesSarvamVoicePack(lang.code)) View.GONE else View.VISIBLE
+                    val localizedActiveLabel = lang.displayName
                     if (artifact != null && artifact.bundledAssetDir == null) {
                         downloadManager.stateFlowFor(artifact.id).collectLatest { st ->
                             tvActiveLanguage.text = localizedActiveLabel
@@ -313,36 +290,6 @@ class VoiceFragment : Fragment() {
         Toast.makeText(requireContext(), R.string.voice_preview_paused_in_call, Toast.LENGTH_SHORT).show()
     }
 
-    private fun createPillChip(ctx: android.content.Context, label: String, tagValue: String): Chip =
-        Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-            id = View.generateViewId()
-            text = label
-            textSize = 12f
-            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.inter_semibold)
-            isCheckable = true
-            isCheckedIconVisible = false
-            chipStrokeWidth = 0f
-            shapeAppearanceModel = shapeAppearanceModel
-                .toBuilder()
-                .setAllCornerSizes(999f * resources.displayMetrics.density)
-                .build()
-            chipBackgroundColor = ContextCompat.getColorStateList(context, R.color.chip_emerald_bg_selector)
-            setTextColor(ContextCompat.getColorStateList(context, R.color.chip_emerald_text_selector))
-            tag = tagValue
-        }
-
-    private fun localizedActiveVoiceTitle(
-        lang: Language,
-        artifact: com.pp.payspeak.core.models.ModelArtifact?
-    ): String {
-        if (artifact == null) return lang.displayName
-        val variant = when {
-            artifact.id.endsWith("_male_v1") -> getString(R.string.voice_pack_variant_male_hd)
-            else -> null
-        }
-        return if (variant != null) "${lang.displayName} · $variant" else lang.displayName
-    }
-
     private fun setupAnnounceModePills() {
         announcePills.forEach { (mode, pill) ->
             pill.setOnClickListener {
@@ -399,189 +346,6 @@ class VoiceFragment : Fragment() {
             prefs.setChimeSound(selected)
             if (selected != ChimeSound.NONE) {
                 announcer.previewChime(selected)
-            }
-        }
-    }
-
-    private fun setupVoicePersonaObserver() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            combine(activeLanguageFlow, activePackIdFlow) { lang, packId -> lang to packId }
-                .collectLatest { (lang, packId) ->
-                    renderVoicePersonas(lang, packId)
-                }
-        }
-    }
-
-    private fun renderVoicePersonas(lang: Language, packId: String) {
-        if (!isAdded) return
-        val ctx = requireContext()
-        val isPro = FeatureFlags.hasProAccess(prefs)
-        val artifact = ModelCatalog.findById(packId) ?: ModelCatalog.voicePackForLanguage(lang.code)
-        val personas = artifact?.personas.orEmpty()
-        if (personas.size <= 1) {
-            llVoicePersonaSection.visibility = View.GONE
-            return
-        }
-        llVoicePersonaSection.visibility = View.VISIBLE
-        chipGroupPersona.setOnCheckedStateChangeListener(null)
-        chipGroupPersona.removeAllViews()
-
-        val resolvedPackId = artifact?.id ?: packId
-        val savedKey = prefs.getVoiceSpeakerForPack(resolvedPackId, lang.code)
-        val effectivePersona = personas.firstOrNull {
-            it.key.equals(savedKey, ignoreCase = true) && (!it.isPro || isPro)
-        } ?: personas.firstOrNull { !it.isPro } ?: personas.first()
-
-        var checkedChipId = View.NO_ID
-        val proTag = getString(R.string.pro_badge_short)
-        for (persona in personas) {
-            val baseLabel = when (persona.key.lowercase(java.util.Locale.ROOT)) {
-                "classic" -> getString(R.string.voice_style_classic)
-                "deep" -> getString(R.string.voice_style_deep)
-                "bright" -> getString(R.string.voice_style_bright)
-                "soundbox" -> getString(R.string.voice_style_soundbox)
-                else -> persona.displayName
-            }
-            val label = if (persona.isPro && !isPro) "$baseLabel · $proTag" else baseLabel
-            val chip = createPillChip(ctx = ctx, label = label, tagValue = persona.key)
-            chipGroupPersona.addView(chip)
-            if (persona.key.equals(effectivePersona.key, ignoreCase = true)) {
-                checkedChipId = chip.id
-            }
-        }
-        if (checkedChipId != View.NO_ID) chipGroupPersona.check(checkedChipId)
-        var lastValidChipId = checkedChipId
-        var isRestoringPersona = false
-
-        chipGroupPersona.setOnCheckedStateChangeListener { g, checkedIds ->
-            if (isRestoringPersona) return@setOnCheckedStateChangeListener
-            val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
-            val chosenKey = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
-            val chosenPersona = personas.firstOrNull { it.key.equals(chosenKey, ignoreCase = true) }
-                ?: return@setOnCheckedStateChangeListener
-
-            if (chosenPersona.isPro && !FeatureFlags.hasProAccess(prefs)) {
-                if (lastValidChipId != View.NO_ID) {
-                    isRestoringPersona = true
-                    g.check(lastValidChipId)
-                    isRestoringPersona = false
-                }
-                announcer.stopPreviews()
-                startActivity(Intent(ctx, ProPlanActivity::class.java))
-                return@setOnCheckedStateChangeListener
-            }
-
-            lastValidChipId = cid
-            prefs.setVoiceSpeakerForPack(resolvedPackId, chosenKey)
-            val tok = previewToken.incrementAndGet()
-            val sampleText = buildCurrentSamplePhrase(lang)
-            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
-            viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                if (announcer.hasVoicePackFor(lang.code, resolvedPackId)) {
-                    activity?.runOnUiThread { if (isAdded && previewToken.get() == tok) wavePreview.startAnimating(intense = true) }
-                    announcer.speakPreview(
-                        text = sampleText,
-                        languageCode = lang.code,
-                        englishFallbackText = enFallback,
-                        playChime = false,
-                        voicePackClips = sarvamPreviewClips(lang),
-                        onDeferredInCall = {
-                            activity?.runOnUiThread {
-                                if (isAdded && previewToken.get() == tok) {
-                                    wavePreview.setIdle()
-                                    showInCallPreviewToast()
-                                }
-                            }
-                        }
-                    ) {
-                        activity?.runOnUiThread {
-                            if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun setupSoundStylePicker() {
-        if (!isAdded) return
-        val ctx = requireContext()
-        llSoundStyleSection.visibility =
-            if (FeatureFlags.usesSarvamVoicePack(activeLanguageFlow.value.code)) View.GONE else View.VISIBLE
-        val isPro = FeatureFlags.hasProAccess(prefs)
-        val savedStyle = prefs.getVoiceSoundStyle()
-        val effectiveStyle = if (savedStyle.isPro && !isPro) VoiceSoundStyle.NATURAL else savedStyle
-
-        chipGroupSoundStyle.setOnCheckedStateChangeListener(null)
-        chipGroupSoundStyle.removeAllViews()
-
-        val proTag = getString(R.string.pro_badge_short)
-        var checkedChipId = View.NO_ID
-        for (style in VoiceSoundStyle.entries) {
-            val baseLabel = when (style) {
-                VoiceSoundStyle.NATURAL -> getString(R.string.voice_sound_style_natural)
-                VoiceSoundStyle.SOUNDBOX -> getString(R.string.voice_sound_style_soundbox)
-                VoiceSoundStyle.WARM -> getString(R.string.voice_sound_style_warm)
-                VoiceSoundStyle.BROADCAST -> getString(R.string.voice_sound_style_broadcast)
-            }
-            val label = if (style.isPro && !isPro) "$baseLabel · $proTag" else baseLabel
-            val chip = createPillChip(ctx = ctx, label = label, tagValue = style.id)
-            chipGroupSoundStyle.addView(chip)
-            if (style == effectiveStyle) {
-                checkedChipId = chip.id
-            }
-        }
-        if (checkedChipId != View.NO_ID) chipGroupSoundStyle.check(checkedChipId)
-        var lastValidStyleId = checkedChipId
-        var isRestoringStyle = false
-
-        chipGroupSoundStyle.setOnCheckedStateChangeListener { g, checkedIds ->
-            if (isRestoringStyle) return@setOnCheckedStateChangeListener
-            val cid = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
-            val styleId = g.findViewById<Chip>(cid)?.tag as? String ?: return@setOnCheckedStateChangeListener
-            val chosen = VoiceSoundStyle.fromId(styleId)
-
-            if (chosen.isPro && !FeatureFlags.hasProAccess(prefs)) {
-                if (lastValidStyleId != View.NO_ID) {
-                    isRestoringStyle = true
-                    g.check(lastValidStyleId)
-                    isRestoringStyle = false
-                }
-                announcer.stopPreviews()
-                startActivity(Intent(ctx, ProPlanActivity::class.java))
-                return@setOnCheckedStateChangeListener
-            }
-
-            lastValidStyleId = cid
-            prefs.setVoiceSoundStyle(chosen)
-            val lang = activeLanguageFlow.value
-            val packId = activePackIdFlow.value
-            val tok = previewToken.incrementAndGet()
-            val sampleText = buildCurrentSamplePhrase(lang)
-            val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
-            viewLifecycleOwner.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                if (announcer.hasVoicePackFor(lang.code, packId)) {
-                    activity?.runOnUiThread { if (isAdded && previewToken.get() == tok) wavePreview.startAnimating(intense = true) }
-                    announcer.speakPreview(
-                        text = sampleText,
-                        languageCode = lang.code,
-                        englishFallbackText = enFallback,
-                        playChime = false,
-                        voicePackClips = sarvamPreviewClips(lang),
-                        onDeferredInCall = {
-                            activity?.runOnUiThread {
-                                if (isAdded && previewToken.get() == tok) {
-                                    wavePreview.setIdle()
-                                    showInCallPreviewToast()
-                                }
-                            }
-                        }
-                    ) {
-                        activity?.runOnUiThread {
-                            if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
-                        }
-                    }
-                }
             }
         }
     }

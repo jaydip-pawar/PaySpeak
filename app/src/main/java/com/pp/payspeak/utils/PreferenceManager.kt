@@ -28,9 +28,7 @@ class PreferenceManager(context: Context) {
         private const val KEY_CARD_SNOOZE_PREFIX = "card_snooze_"
         private const val KEY_INSTALL_ID = "anon_install_id"
         private const val KEY_CHIME_SOUND = "chime_sound"
-        private const val KEY_SPEAKER_PREFIX = "voice_speaker_"
         private const val KEY_VOICE_PACK_PREFIX = "voice_pack_"
-        private const val KEY_VOICE_SOUND_STYLE = "voice_sound_style"
         private const val KEY_PERM_RATIONALE_PREFIX = "perm_rationale_"
         private const val KEY_PERM_BLOCKED_PREFIX = "perm_blocked_"
         private const val KEY_THEME_MODE = "theme_mode"
@@ -140,21 +138,6 @@ class PreferenceManager(context: Context) {
         prefs.edit().putString(KEY_CHIME_SOUND, chime.id).apply()
     }
 
-    fun getVoiceSpeaker(languageCode: String): String? =
-        prefs.getString(KEY_SPEAKER_PREFIX + languageCode.lowercase(java.util.Locale.ROOT), null)?.takeIf { it.isNotBlank() }
-
-    fun setVoiceSpeaker(languageCode: String, speakerKey: String) {
-        prefs.edit().putString(KEY_SPEAKER_PREFIX + languageCode.lowercase(java.util.Locale.ROOT), speakerKey).apply()
-    }
-
-    fun getVoiceSpeakerForPack(packId: String, fallbackLanguageCode: String): String? =
-        prefs.getString(KEY_SPEAKER_PREFIX + "pack_" + packId.lowercase(java.util.Locale.ROOT), null)?.takeIf { it.isNotBlank() }
-            ?: getVoiceSpeaker(fallbackLanguageCode)
-
-    fun setVoiceSpeakerForPack(packId: String, speakerKey: String) {
-        prefs.edit().putString(KEY_SPEAKER_PREFIX + "pack_" + packId.lowercase(java.util.Locale.ROOT), speakerKey).apply()
-    }
-
     fun getVoicePackId(languageCode: String): String? {
         val code = languageCode.lowercase(java.util.Locale.ROOT)
         val stored = prefs.getString(KEY_VOICE_PACK_PREFIX + code, null)?.takeIf { it.isNotBlank() }
@@ -178,13 +161,6 @@ class PreferenceManager(context: Context) {
 
     fun setVoicePackId(languageCode: String, packId: String) {
         prefs.edit().putString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(java.util.Locale.ROOT), packId).apply()
-    }
-
-    fun getVoiceSoundStyle(): com.pp.payspeak.core.speech.VoiceSoundStyle =
-        com.pp.payspeak.core.speech.VoiceSoundStyle.fromId(prefs.getString(KEY_VOICE_SOUND_STYLE, "natural"))
-
-    fun setVoiceSoundStyle(style: com.pp.payspeak.core.speech.VoiceSoundStyle) {
-        prefs.edit().putString(KEY_VOICE_SOUND_STYLE, style.id).apply()
     }
 
     fun markPermissionRationaleSeen(permission: String) {

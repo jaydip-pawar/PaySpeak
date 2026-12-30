@@ -1610,12 +1610,12 @@ APP_BHARATPE_CREDIT,app_credit,भारत पे वर प्राप्त 
 APP_BHARATPE_DEBIT,app_debit,भारत पे वरून डेबिट झाले.,final,1,24
 APP_POSTPE_CREDIT,app_credit,पोस्ट पे वर प्राप्त झाले.,final,1,25
 APP_POSTPE_DEBIT,app_debit,पोस्ट पे वरून डेबिट झाले.,final,1,25
-APP_AMAZON_PAY_CREDIT,app_credit,अ‍ॅमेझॉन पे वर प्राप्त झाले.,final,1,28
-APP_AMAZON_PAY_DEBIT,app_debit,अ‍ॅमेझॉन पे वरून डेबिट झाले.,final,1,28
-APP_WHATSAPP_CREDIT,app_credit,व्हॉट्सअ‍ॅप वर प्राप्त झाले.,final,1,28
-APP_WHATSAPP_DEBIT,app_debit,व्हॉट्सअ‍ॅप वरून डेबिट झाले.,final,1,28
-APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हॉट्सअ‍ॅप बिझनेस वर प्राप्त झाले.,final,1,35
-APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हॉट्सअ‍ॅप बिझनेस वरून डेबिट झाले.,final,1,35
+APP_AMAZON_PAY_CREDIT,app_credit,ॲमेझॉन पे वर प्राप्त झाले.,final,1,26
+APP_AMAZON_PAY_DEBIT,app_debit,ॲमेझॉन पे वरून डेबिट झाले.,final,1,26
+APP_WHATSAPP_CREDIT,app_credit,व्हॉट्सॲप वर प्राप्त झाले.,final,1,26
+APP_WHATSAPP_DEBIT,app_debit,व्हॉट्सॲप वरून डेबिट झाले.,final,1,26
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हॉट्सॲप बिझनेस वर प्राप्त झाले.,final,1,33
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हॉट्सॲप बिझनेस वरून डेबिट झाले.,final,1,33
 APP_CRED_CREDIT,app_credit,क्रेड वर प्राप्त झाले.,final,1,22
 APP_CRED_DEBIT,app_debit,क्रेड वरून डेबिट झाले.,final,1,22
 APP_SUPER_MONEY_CREDIT,app_credit,सुपर मनी वर प्राप्त झाले.,final,1,25
@@ -1752,8 +1752,8 @@ BANK_HDFC_CREDIT,bank_credit,एच डी एफ सी बँक खात्�
 BANK_HDFC_DEBIT,bank_debit,एच डी एफ सी बँक खात्यातून डेबिट झाले.,final,1,37
 BANK_ICICI_CREDIT,bank_credit,आय सी आय सी आय बँक खात्यात जमा झाले.,final,1,36
 BANK_ICICI_DEBIT,bank_debit,आय सी आय सी आय बँक खात्यातून डेबिट झाले.,final,1,40
-BANK_AXIS_CREDIT,bank_credit,अ‍ॅक्सिस बँक खात्यात जमा झाले.,final,1,30
-BANK_AXIS_DEBIT,bank_debit,अ‍ॅक्सिस बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_AXIS_CREDIT,bank_credit,ॲक्सिस बँक खात्यात जमा झाले.,final,1,28
+BANK_AXIS_DEBIT,bank_debit,ॲक्सिस बँक खात्यातून डेबिट झाले.,final,1,32
 BANK_KOTAK_CREDIT,bank_credit,कोटक महिंद्रा बँक खात्यात जमा झाले.,final,1,35
 BANK_KOTAK_DEBIT,bank_debit,कोटक महिंद्रा बँक खात्यातून डेबिट झाले.,final,1,39
 BANK_IDFC_FIRST_CREDIT,bank_credit,आय डी एफ सी फर्स्ट बँक खात्यात जमा झाले.,final,1,40
@@ -1941,7 +1941,7 @@ SENT_PRO_ACTIVATED,sentence,अभिनंदन! पेस्पीक प्�
 SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीकमध्ये आपले स्वागत आहे. प्रत्येक यूपीआय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खाली पुढे जा दाबा.,final,1,119
 SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सर्व आवश्यक परवानग्या द्या. पेमेंट अलर्ट, ॲप सूचना, बॅकग्राउंड आणि बँक एस एम एस सुरू करा, म्हणजे स्क्रीन बंद असतानाही पेमेंट चुकणार नाही.",final,1,137
 SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा पेमेंट अलर्ट सुटला किंवा अस्पष्ट असेल, तर पेस्पीक नाव, अचूक रक्कम, बॅलन्स, खाते क्रमांक आणि ओ टी पी काढून फक्त सुरक्षित नमुना शेअर करू शकतो. सुरू करण्यासाठी परवानगी द्या आणि पुढे जा दाबा, किंवा आत्ता नको निवडा.",final,1,275
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी निळे प्ले बटण दाबा आणि ऐकणे सुरू करा.,final,1,76
+SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी निळे प्ले बटण दाबा, मग ऐकणे सुरू करा दाबा.",final,1,81
 SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बँक एस एम एस सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्यामध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.,final,1,123
 SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"सूचना सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.",final,1,81
 SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंटचा आवाज ऐकण्यासाठी, खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.",final,1,114

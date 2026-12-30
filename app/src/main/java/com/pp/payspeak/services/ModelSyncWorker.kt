@@ -35,7 +35,6 @@ class ModelSyncWorker(
     override suspend fun doWork(): Result {
         val manager = ModelDownloadManager.getInstance(applicationContext)
         val prefs = PreferenceManager(applicationContext)
-        val isPro = FeatureFlags.hasProAccess(prefs)
 
         // 1. Refresh OTA manifest once (ETag conditional GET -> 0 body bytes when unchanged)
         val manifestOk = manager.refreshRemoteManifest()
@@ -70,17 +69,9 @@ class ModelSyncWorker(
             DebugLogger.logServiceStart("ModelSyncWorker:UPDATED_${manager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)}")
         }
 
-        // 4. Ensure user's active voice pack (Sarvam for migrated langs, ONNX otherwise) is installed & up-to-date
+        // 4. Ensure user's active Sarvam voice pack is installed & up-to-date
         val preferredLang = prefs.getLanguage()
-        val activePack = if (FeatureFlags.usesSarvamVoicePack(preferredLang.code)) {
-            ModelCatalog.voicePackForLanguage(preferredLang.code)
-        } else {
-            ModelCatalog.resolveVoicePack(
-                languageCode = preferredLang.code,
-                preferredPackId = prefs.getVoicePackId(preferredLang.code),
-                isProUser = isPro
-            )
-        }
+        val activePack = ModelCatalog.voicePackForLanguage(preferredLang.code)
         var anyVoiceUpdated = false
         var activeVoiceReady = true
         var pendingVoiceReady = true

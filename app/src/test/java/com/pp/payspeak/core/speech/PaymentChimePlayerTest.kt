@@ -29,15 +29,14 @@ class PaymentChimePlayerTest {
     }
 
     @Test
-    fun `VITS character encoder interleaves model-specific blank_id cleanly for regional Indic voices`() {
-        val sampleTokens = mapOf("प" to 10L, "ा" to 11L, "च" to 12L, " " to 28L)
-        val encoded = PhoneticG2p.textToVitsCharacterIds(
-            text = "पाच",
-            languageCode = "mr",
-            tokenToId = sampleTokens,
-            addBlank = true,
-            blankId = 145L
-        )
-        assertEquals(listOf(145L, 10L, 145L, 11L, 145L, 12L, 145L), encoded.toList())
+    fun `synthesizes 4 acoustically distinct realistic chimes matching their names`() {
+        val bell = PaymentChimePlayer.synthesizePcm16(ChimeSound.BELL)
+        val coin = PaymentChimePlayer.synthesizePcm16(ChimeSound.COIN)
+        val register = PaymentChimePlayer.synthesizePcm16(ChimeSound.CASH_REGISTER)
+        val soft = PaymentChimePlayer.synthesizePcm16(ChimeSound.SOFT_DING)
+        assertTrue(bell.isNotEmpty() && coin.isNotEmpty() && register.isNotEmpty() && soft.isNotEmpty())
+        assertTrue("Bell and Coin must differ", !bell.contentEquals(coin))
+        assertTrue("Coin and Register must differ", !coin.contentEquals(register))
+        assertTrue("Register and Soft Ding must differ", !register.contentEquals(soft))
     }
 }

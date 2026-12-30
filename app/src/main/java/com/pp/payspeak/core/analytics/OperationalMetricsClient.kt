@@ -213,12 +213,7 @@ object OperationalMetricsClient {
                 if (PreferenceManager.isTestLabDevice(appCtx)) return@launch
                 val prefs = PreferenceManager(appCtx)
                 val langCode = prefs.getLanguage().code
-                val activePackId = if (FeatureFlags.usesSarvamVoicePack(langCode)) {
-                    com.pp.payspeak.core.models.ModelCatalog.voicePackForLanguage(langCode)?.id.orEmpty()
-                } else {
-                    prefs.getVoicePackId(langCode)
-                        ?: com.pp.payspeak.core.models.ModelCatalog.voicePackForLanguage(langCode)?.id.orEmpty()
-                }
+                val activePackId = com.pp.payspeak.core.models.ModelCatalog.voicePackForLanguage(langCode)?.id.orEmpty()
                 val passStatus = runCatching {
                     PassTimeManager.getInstance(appCtx).getSnapshot().status.name
                 }.getOrDefault("UNKNOWN")

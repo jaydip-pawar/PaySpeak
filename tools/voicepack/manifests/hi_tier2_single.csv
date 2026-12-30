@@ -1624,8 +1624,8 @@ APP_MOBIKWIK_CREDIT,app_credit,मोबिक्विक पर प्रा�
 APP_MOBIKWIK_DEBIT,app_debit,मोबिक्विक से डेबिट हुए।,final,1,23
 APP_FREECHARGE_CREDIT,app_credit,फ्रीचार्ज पर प्राप्त हुए।,final,1,25
 APP_FREECHARGE_DEBIT,app_debit,फ्रीचार्ज से डेबिट हुए।,final,1,23
-APP_AIRTEL_THANKS_CREDIT,app_credit,एयरटेल थँक्स पर प्राप्त हुए।,final,1,28
-APP_AIRTEL_THANKS_DEBIT,app_debit,एयरटेल थँक्स से डेबिट हुए।,final,1,26
+APP_AIRTEL_THANKS_CREDIT,app_credit,एयरटेल थॅंक्स पर प्राप्त हुए।,final,1,29
+APP_AIRTEL_THANKS_DEBIT,app_debit,एयरटेल थॅंक्स से डेबिट हुए।,final,1,27
 APP_FAMPAY_CREDIT,app_credit,फॅमपे पर प्राप्त हुए।,final,1,21
 APP_FAMPAY_DEBIT,app_debit,फॅमपे से डेबिट हुए।,final,1,19
 APP_NAVI_CREDIT,app_credit,नावी पर प्राप्त हुए।,final,1,20
@@ -1890,8 +1890,8 @@ BANK_SAPTAGIRI_GB_CREDIT,bank_credit,आंध्र प्रदेश ग्�
 BANK_SAPTAGIRI_GB_DEBIT,bank_debit,आंध्र प्रदेश ग्रामीण बैंक खाते से डेबिट हुए।,final,1,44
 BANK_HSBC_CREDIT,bank_credit,एच एस बी सी बैंक खाते में जमा हुए।,final,1,34
 BANK_HSBC_DEBIT,bank_debit,एच एस बी सी बैंक खाते से डेबिट हुए।,final,1,35
-BANK_SCB_CREDIT,bank_credit,स्टँडर्ड चार्टर्ड बैंक खाते में जमा हुए।,final,1,40
-BANK_SCB_DEBIT,bank_debit,स्टँडर्ड चार्टर्ड बैंक खाते से डेबिट हुए।,final,1,41
+BANK_SCB_CREDIT,bank_credit,स्टॅंडर्ड चार्टर्ड बैंक खाते में जमा हुए।,final,1,41
+BANK_SCB_DEBIT,bank_debit,स्टॅंडर्ड चार्टर्ड बैंक खाते से डेबिट हुए।,final,1,42
 BANK_DBS_CREDIT,bank_credit,डी बी एस बैंक खाते में जमा हुए।,final,1,31
 BANK_DBS_DEBIT,bank_debit,डी बी एस बैंक खाते से डेबिट हुए।,final,1,32
 BANK_CITI_CREDIT,bank_credit,सिटी बैंक खाते में जमा हुए।,final,1,27
@@ -1939,8 +1939,8 @@ SENT_GREETING_EXPIRED,sentence,आपका मुफ़्त समय सम�
 SENT_PRO_ACTIVATED,sentence,बधाई हो! पेस्पीक प्रो शुरू हो गया है। अब बिना किसी विज्ञापन के सभी सुविधाएँ चालू हैं।,final,1,85
 SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीक में आपका स्वागत है। हर यूपीआई और बैंक पेमेंट तुरंत ज़ोर से सुनाई देगा। शुरू करने के लिए नीचे आगे बढ़ें दबाएँ।,final,1,117
 SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सभी ज़रूरी अनुमतियाँ दें। पेमेंट अलर्ट, ऐप नोटिफिकेशन, बैकग्राउंड और बैंक एस एम एस चालू करें, ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।",final,1,140
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"अपने बैंक और पेमेंट ऐप्स की पहचान सटीक रखने में मदद करें। यदि कोई पेमेंट अलर्ट छूट जाए या स्पष्ट न हो, तो पेस्पीक आपका नाम, सही राशि, बैलेंस, खाता नंबर और ओ टी पी हटाकर केवल सुरक्षित फ़ॉर्मैट साझा कर सकता है। इसे चालू करने के लिए अनुमति दें और आगे बढ़ें दबाएँ, या अभी नहीं चुनें।",final,1,279
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"सब तैयार है! सैंपल पेमेंट सुनने के लिए हरा प्ले बटन दबाएँ, फिर सुनना शुरू करें दबाएँ।",final,1,85
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"अपने बैंक और पेमेंट ऐप्स की पहचान सटीक रखने में मदद करें। यदि कोई पेमेंट अलर्ट छूट जाए या स्पष्ट न हो, तो पेस्पीक आपका नाम, सही राशि, बैलेंस, खाता नंबर और ओ टी पी हटाकर केवल सुरक्षित फ़ॉर्मॅट साझा कर सकता है। इसे चालू करने के लिए अनुमति दें और आगे बढ़ें दबाएँ, या अभी नहीं चुनें।",final,1,279
+SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"सब तैयार है! सैंपल पेमेंट सुनने के लिए नीला प्ले बटन दबाएँ, फिर सुनना शुरू करें दबाएँ।",final,1,86
 SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बैंक एस एम एस अलर्ट चालू करने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ। फिर परमिशन में जाकर एस एम एस को अनुमति दें और वापस आएँ।,final,1,122
 SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"नोटिफिकेशन चालू करने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ, नोटिफिकेशन बटन चालू करें और वापस आएँ।",final,1,95
 SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंट की आवाज़ सुनने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ। सूची में पेस्पीक चुनें, बटन चालू करें, अनुमति दें और वापस आएँ।",final,1,121

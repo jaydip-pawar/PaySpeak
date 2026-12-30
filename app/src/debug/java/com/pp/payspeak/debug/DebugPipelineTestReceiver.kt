@@ -81,15 +81,6 @@ class DebugPipelineTestReceiver : BroadcastReceiver() {
                             PaymentAnnouncerController.getInstance(appCtx).warmUp()
                             Log.d("PaySpeak", "[DebugPrep] warmUpRequested nerWarmMs=$tNer lang=$langCode")
                         }
-                        if (intent.getBooleanExtra("prebake_bank", false)) {
-                            val tBake = SystemClock.elapsedRealtime()
-                            val langCode = prefs.getLanguage().code
-                            val essentialOnly = intent.getBooleanExtra("essential_only", true)
-                            val (baked, skipped) = PaymentAnnouncerController.getInstance(appCtx)
-                                .prebakeVoiceBankBlocking(langCode, essentialOnly = essentialOnly)
-                            val bakeMs = SystemClock.elapsedRealtime() - tBake
-                            Log.d("PaySpeak", "[DebugPrep] prebakeBankDone lang=$langCode baked=$baked skipped=$skipped ms=$bakeMs")
-                        }
                         val mgr = ModelDownloadManager.getInstance(appCtx)
                         val installed = ModelCatalog.defaultArtifacts
                             .filter { mgr.isInstalled(it.id) }

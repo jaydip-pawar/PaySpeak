@@ -3,7 +3,6 @@ package com.pp.payspeak.core.backup
 import com.pp.payspeak.core.language.CurrencyFormatter
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.speech.ChimeSound
-import com.pp.payspeak.core.speech.VoiceSoundStyle
 import com.pp.payspeak.core.utils.MiniJson
 import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.AnnouncementMode
@@ -17,7 +16,7 @@ data class MerchantSettingsSnapshot(
     val ttsSpeed: Float = 1.0f,
     val voiceVolume: Int = 85,
     val chimeId: String = ChimeSound.BELL.id,
-    val soundStyleId: String = VoiceSoundStyle.NATURAL.id,
+    val soundStyleId: String = "natural",
     val speakInDnd: Boolean = false,
     val quietHoursEnabled: Boolean = false,
     val quietStartMin: Int = 22 * 60,
@@ -58,7 +57,7 @@ object MerchantBackupManager {
         ttsSpeed = prefs.getTTSSpeed(),
         voiceVolume = prefs.getVoiceVolume(),
         chimeId = prefs.getChimeSound().id,
-        soundStyleId = prefs.getVoiceSoundStyle().id,
+        soundStyleId = "natural",
         speakInDnd = prefs.isSpeakInDndEnabled(),
         quietHoursEnabled = prefs.isQuietHoursEnabled(),
         quietStartMin = prefs.getQuietHoursStartMinutes(),
@@ -76,7 +75,6 @@ object MerchantBackupManager {
         prefs.setTTSSpeed(snapshot.ttsSpeed)
         prefs.setVoiceVolume(snapshot.voiceVolume)
         prefs.setChimeSound(ChimeSound.fromId(snapshot.chimeId))
-        prefs.setVoiceSoundStyle(VoiceSoundStyle.fromId(snapshot.soundStyleId))
         prefs.setSpeakInDndEnabled(snapshot.speakInDnd)
         prefs.setQuietHoursEnabled(snapshot.quietHoursEnabled)
         prefs.setQuietHoursStartMinutes(snapshot.quietStartMin)
@@ -154,7 +152,7 @@ object MerchantBackupManager {
                 ttsSpeed = ((m["ttsSpeed"] as? Number)?.toFloat() ?: 1.0f).coerceIn(0.5f, 2.0f),
                 voiceVolume = ((m["voiceVolume"] as? Number)?.toInt() ?: 85).coerceIn(0, 100),
                 chimeId = (m["chimeId"] as? String) ?: ChimeSound.BELL.id,
-                soundStyleId = (m["soundStyleId"] as? String) ?: VoiceSoundStyle.NATURAL.id,
+                soundStyleId = (m["soundStyleId"] as? String) ?: "natural",
                 speakInDnd = (m["speakInDnd"] as? Boolean) ?: false,
                 quietHoursEnabled = (m["quietHoursEnabled"] as? Boolean) ?: false,
                 quietStartMin = ((m["quietStartMin"] as? Number)?.toInt() ?: (22 * 60)).coerceIn(0, 1439),
