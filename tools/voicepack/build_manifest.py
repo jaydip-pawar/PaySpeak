@@ -26,9 +26,12 @@ def say_1_to_999(n: int, spec: dict) -> str:
         return words[n - 1]
     h, rem = divmod(n, 100)
     custom_prefixes = spec.get("hundreds_prefixes", {})
-    prefix = custom_prefixes.get(str(h), f"{words[h - 1]}{spec['hundreds_suffix']}")
+    exact_map = spec.get("hundreds_exact_map", {})
     if rem == 0:
-        return prefix
+        if str(h) in exact_map:
+            return exact_map[str(h)]
+        return custom_prefixes.get(str(h), f"{words[h - 1]}{spec['hundreds_suffix']}")
+    prefix = custom_prefixes.get(str(h), f"{words[h - 1]}{spec['hundreds_suffix']}")
     h_joiner = spec.get("hundreds_joiner", " ")
     return f"{prefix}{h_joiner}{say_1_to_999(rem, spec)}"
 
@@ -57,9 +60,18 @@ def build_number_rows(spec: dict, mode: str = "single") -> list[dict]:
     p_sg = cur["paisa_plural"] if use_plural_always else cur["paisa_singular"]
     p_pl = cur["paisa_plural"]
     joiner = cur["paise_joiner"]
-    u_th = spec["group_units"]["thousand"]
-    u_lk = spec["group_units"]["lakh"]
-    u_cr = spec["group_units"]["crore"]
+    gu = spec["group_units"]
+    u_th = gu["thousand"]
+    u_th_sg = gu.get("thousand_singular", u_th)
+    u_th_more = gu.get("thousand_more", u_th)
+    u_th_pl = gu.get("thousand_plural", u_th)
+    u_lk = gu["lakh"]
+    u_lk_sg = gu.get("lakh_singular", u_lk)
+    u_lk_one_more = gu.get("lakh_one_more", u_lk)
+    u_lk_more = gu.get("lakh_more", u_lk)
+    u_lk_pl = gu.get("lakh_plural", u_lk)
+    u_cr = gu["crore"]
+    one_mod = spec.get("one_modifier")
 
     rows: list[dict] = []
 
@@ -76,24 +88,29 @@ def build_number_rows(spec: dict, mode: str = "single") -> list[dict]:
 
     for n in range(1, 1000):
         unit = r_sg if n == 1 else r_pl
-        phrase = f"{say_1_to_999(n, spec)} {unit}"
+        num_word = one_mod if (n == 1 and one_mod) else say_1_to_999(n, spec)
+        phrase = f"{num_word} {unit}"
         if mode == "both":
             add(f"F{n}f", "final_end", phrase, "final", 1)
         add(f"F{n}c", "final_cont", phrase, "continuing", 1)
 
     for n in range(1, 100):
-        w = say_1_to_999(n, spec)
-        add(f"T{n}c", "thousand_more", f"{w} {u_th}", "continuing", 1)
+        w = one_mod if (n == 1 and one_mod) else say_1_to_999(n, spec)
+        th_more_u = u_th_sg if n == 1 else u_th_more
+        th_rupee_u = u_th_sg if n == 1 else u_th_pl
+        add(f"T{n}c", "thousand_more", f"{w} {th_more_u}", "continuing", 1)
         if mode == "both":
-            add(f"T{n}f", "thousand_end", f"{w} {u_th} {r_pl}", "final", 1)
-        add(f"T{n}p", "thousand_rupees", f"{w} {u_th} {r_pl}", "continuing", 1)
+            add(f"T{n}f", "thousand_end", f"{w} {th_rupee_u} {r_pl}", "final", 1)
+        add(f"T{n}p", "thousand_rupees", f"{w} {th_rupee_u} {r_pl}", "continuing", 1)
 
     for n in range(1, 100):
-        w = say_1_to_999(n, spec)
-        add(f"L{n}c", "lakh_more", f"{w} {u_lk}", "continuing", 2)
+        w = one_mod if (n == 1 and one_mod) else say_1_to_999(n, spec)
+        lk_more_u = u_lk_one_more if n == 1 else u_lk_more
+        lk_rupee_u = u_lk_sg if n == 1 else u_lk_pl
+        add(f"L{n}c", "lakh_more", f"{w} {lk_more_u}", "continuing", 2)
         if mode == "both":
-            add(f"L{n}f", "lakh_end", f"{w} {u_lk} {r_pl}", "final", 2)
-        add(f"L{n}p", "lakh_rupees", f"{w} {u_lk} {r_pl}", "continuing", 2)
+            add(f"L{n}f", "lakh_end", f"{w} {lk_rupee_u} {r_pl}", "final", 2)
+        add(f"L{n}p", "lakh_rupees", f"{w} {lk_rupee_u} {r_pl}", "continuing", 2)
 
     if spec.get("crore_tier_enabled"):
         for n in range(1, 100):
@@ -105,7 +122,7 @@ def build_number_rows(spec: dict, mode: str = "single") -> list[dict]:
 
     for n in range(1, 100):
         unit = p_sg if n == 1 else p_pl
-        w = say_1_to_999(n, spec)
+        w = one_mod if (n == 1 and one_mod) else say_1_to_999(n, spec)
         # Always followed by the app/bank tail clip -> continuing intonation prevents mid-sentence drop!
         add(f"PA{n}", "paise_after", f"{joiner} {w} {unit}", "continuing", 2)
         add(f"PO{n}", "paise_only", f"{w} {unit}", "continuing", 2)

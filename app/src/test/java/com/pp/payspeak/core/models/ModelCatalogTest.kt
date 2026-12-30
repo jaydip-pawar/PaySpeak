@@ -55,15 +55,27 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `pro HD voice packs resolve only when user has Pro access`() {
-        val bnPacks = ModelCatalog.voicePacksForLanguage("bn")
-        assertEquals(2, bnPacks.size)
+    fun `all 7 languages use Sarvam PSVP packs with English bundled and 6 OTA packs`() {
+        val bn = ModelCatalog.voicePackForLanguage("bn")
+        assertNotNull(bn)
+        assertEquals(ModelCatalog.VOICE_BN_SARVAM_ID, bn?.id)
+        assertTrue(bn!!.requiredFiles.contains("voice.psvp"))
+        assertEquals("roopa_bn_conversational", bn.preferredVoiceKey)
+        assertEquals(1, ModelCatalog.voicePacksForLanguage("bn").size)
 
-        val resolvedFree = ModelCatalog.resolveVoicePack("bn", ModelCatalog.VOICE_BN_MALE_ID, isProUser = false)
-        assertEquals(ModelCatalog.VOICE_BN_ID, resolvedFree?.id)
+        val kn = ModelCatalog.voicePackForLanguage("kn")
+        assertNotNull(kn)
+        assertEquals(ModelCatalog.VOICE_KN_SARVAM_ID, kn?.id)
+        assertTrue(kn!!.requiredFiles.contains("voice.psvp"))
+        assertEquals("chaitra_kn_conversation", kn.preferredVoiceKey)
+        assertEquals(1, ModelCatalog.voicePacksForLanguage("kn").size)
 
-        val resolvedPro = ModelCatalog.resolveVoicePack("bn", ModelCatalog.VOICE_BN_MALE_ID, isProUser = true)
-        assertEquals(ModelCatalog.VOICE_BN_MALE_ID, resolvedPro?.id)
+        val te = ModelCatalog.voicePackForLanguage("te")
+        assertNotNull(te)
+        assertEquals(ModelCatalog.VOICE_TE_SARVAM_ID, te?.id)
+        assertTrue(te!!.requiredFiles.contains("voice.psvp"))
+        assertEquals("kavitha_te_conversation", te.preferredVoiceKey)
+        assertEquals(1, ModelCatalog.voicePacksForLanguage("te").size)
 
         val mr = ModelCatalog.voicePackForLanguage("mr")
         assertNotNull(mr)
@@ -85,7 +97,7 @@ class ModelCatalogTest {
     @Test
     fun `every non-bundled OTA voice pack and model has a valid pinned 64-hex SHA-256`() {
         val otaArtifacts = ModelCatalog.defaultArtifacts.filter { it.bundledAssetDir == null }
-        assertEquals("Expected 3 Sarvam OTA packs + 6 ONNX packs + 1 NER model", 10, otaArtifacts.size)
+        assertEquals("Expected 6 Sarvam OTA packs + 1 NER model", 7, otaArtifacts.size)
         for (artifact in otaArtifacts) {
             assertEquals("SHA-256 length must be 64 for ${artifact.id}", 64, artifact.sha256.length)
             assertTrue(

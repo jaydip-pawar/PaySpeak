@@ -164,6 +164,9 @@ class PreferenceManager(context: Context) {
             "hi" -> if (stored == "voice_hi_in_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_HI_SARVAM_ID else null
             "gu" -> if (stored == "voice_gu_in_v1" || stored == "voice_gu_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_GU_SARVAM_ID else null
             "en" -> if (stored == "voice_en_in_v1" || stored == "voice_en_indian_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_EN_SARVAM_ID else null
+            "bn" -> if (stored == "voice_bn_in_v1" || stored == "voice_bn_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_BN_SARVAM_ID else null
+            "kn" -> if (stored == "voice_kn_in_v1" || stored == "voice_kn_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_KN_SARVAM_ID else null
+            "te" -> if (stored == "voice_te_in_v1" || stored == "voice_te_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_TE_SARVAM_ID else null
             else -> null
         }
         if (migrated != null && FeatureFlags.usesSarvamVoicePack(code)) {

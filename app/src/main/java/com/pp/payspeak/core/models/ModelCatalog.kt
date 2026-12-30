@@ -60,19 +60,10 @@ object ModelCatalog {
     const val VOICE_HI_SARVAM_ID = "voice_hi_sarvam_v1"
     const val VOICE_MR_SARVAM_ID = "voice_mr_sarvam_v1"
     const val VOICE_GU_SARVAM_ID = "voice_gu_sarvam_v1"
-    const val VOICE_BN_ID = "voice_bn_in_v1"
-    const val VOICE_BN_MALE_ID = "voice_bn_male_v1"
-    const val VOICE_KN_ID = "voice_kn_in_v1"
-    const val VOICE_KN_MALE_ID = "voice_kn_male_v1"
-    const val VOICE_TE_ID = "voice_te_in_v1"
-    const val VOICE_TE_MALE_ID = "voice_te_male_v1"
+    const val VOICE_BN_SARVAM_ID = "voice_bn_sarvam_v1"
+    const val VOICE_KN_SARVAM_ID = "voice_kn_sarvam_v1"
+    const val VOICE_TE_SARVAM_ID = "voice_te_sarvam_v1"
     const val NER_PAYMENT_ID = "ner_payment_intent_v1"
-
-    private val regionalVoiceStyles: List<VoicePersona> = listOf(
-        VoicePersona("classic", "Classic", isPro = false),
-        VoicePersona("deep", "Deep", isPro = true),
-        VoicePersona("bright", "Bright", isPro = true)
-    )
 
     val defaultArtifacts: List<ModelArtifact> = listOf(
         ModelArtifact(
@@ -148,115 +139,58 @@ object ModelCatalog {
             personas = listOf(VoicePersona("pooja_gu_customer", "pooja_gu_customer", isPro = false))
         ),
         ModelArtifact(
-            id = VOICE_BN_ID,
+            id = VOICE_BN_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "bn",
             displayName = "বাংলা (Bengali)",
-            subtitle = "Studio HD voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Bengali VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
-            version = "v2",
-            bundledAssetDir = null,
-            downloadFileName = "$VOICE_BN_ID.zip",
-            sha256 = "f57029fcb385004d18c76315cea561814f9635bd237e5e5d0da504cf397d1f23",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles
-        ),
-        ModelArtifact(
-            id = VOICE_BN_MALE_ID,
-            kind = ModelKind.VOICE_PACK,
-            languageCode = "bn",
-            displayName = "বাংলা · Male Studio HD",
-            subtitle = "Bengali deep male studio voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Bengali Male VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            subtitle = "roopa_bn_conversational · Offline voice pack (~10 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v1",
             bundledAssetDir = null,
-            downloadFileName = "$VOICE_BN_MALE_ID.zip",
-            sha256 = "324b3c469a4ae3e3c3ae1904412d43724bcd2308ef45360e569aa6cc7be60794",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles,
-            isPro = true
+            downloadFileName = "$VOICE_BN_SARVAM_ID.zip",
+            sha256 = "db9137627b37a43369b516e6761b9b3bee847ddbd12be46dbb99b87e37277a1c",
+            approxSizeMb = 10,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
+            sampleRateHz = 24000,
+            preferredVoiceKey = "roopa_bn_conversational",
+            personas = listOf(VoicePersona("roopa_bn_conversational", "roopa_bn_conversational", isPro = false))
         ),
         ModelArtifact(
-            id = VOICE_KN_ID,
+            id = VOICE_KN_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "kn",
             displayName = "ಕನ್ನಡ (Kannada)",
-            subtitle = "Studio HD voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Kannada VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
-            version = "v2",
-            bundledAssetDir = null,
-            downloadFileName = "$VOICE_KN_ID.zip",
-            sha256 = "5cdba1d2a72335b0b48cca5691f2a19d905d56aa4557629afedfb4897933c973",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles
-        ),
-        ModelArtifact(
-            id = VOICE_KN_MALE_ID,
-            kind = ModelKind.VOICE_PACK,
-            languageCode = "kn",
-            displayName = "ಕನ್ನಡ · Male Studio HD",
-            subtitle = "Kannada deep male studio voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Kannada Male VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            subtitle = "chaitra_kn_conversation · Offline voice pack (~11 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v1",
             bundledAssetDir = null,
-            downloadFileName = "$VOICE_KN_MALE_ID.zip",
-            sha256 = "02768310de02372ba9e245fdf5577ccc085ee23d8bd7773ce39f7532b1816233",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles,
-            isPro = true
+            downloadFileName = "$VOICE_KN_SARVAM_ID.zip",
+            sha256 = "7da5501518b40c90eb5f8b44bfe1e9c38ccac5e151f1679dde3200d1ab151f60",
+            approxSizeMb = 11,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
+            sampleRateHz = 24000,
+            preferredVoiceKey = "chaitra_kn_conversation",
+            personas = listOf(VoicePersona("chaitra_kn_conversation", "chaitra_kn_conversation", isPro = false))
         ),
         ModelArtifact(
-            id = VOICE_TE_ID,
+            id = VOICE_TE_SARVAM_ID,
             kind = ModelKind.VOICE_PACK,
             languageCode = "te",
             displayName = "తెలుగు (Telugu)",
-            subtitle = "Studio HD voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Telugu VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
-            version = "v2",
-            bundledAssetDir = null,
-            downloadFileName = "$VOICE_TE_ID.zip",
-            sha256 = "ee27110322bb83230864b2ef0754185d14c5e120e4e6522d288cd7782276f097",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles
-        ),
-        ModelArtifact(
-            id = VOICE_TE_MALE_ID,
-            kind = ModelKind.VOICE_PACK,
-            languageCode = "te",
-            displayName = "తెలుగు · Male Studio HD",
-            subtitle = "Telugu deep male studio voice (~60 MB)",
-            license = ApprovedLicense.MIT,
-            licenseNotice = "IISc Bengaluru SYSPIN Telugu Male VITS FP32-Vocoder ONNX (MIT weights / CC-BY-4.0 corpus, self-hosted OTA)",
+            subtitle = "kavitha_te_conversation · Offline voice pack (~14 MB)",
+            license = ApprovedLicense.BSD_3_CLAUSE,
+            licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v1",
             bundledAssetDir = null,
-            downloadFileName = "$VOICE_TE_MALE_ID.zip",
-            sha256 = "1cbc286374c5130c4720e636700d9efa45a50522b1c27fe4a1e38c364cfb10b7",
-            approxSizeMb = 60,
-            requiredFiles = listOf("voice.int8.onnx", "tokens.txt", "voice_meta.json"),
-            sampleRateHz = 22050,
-            preferredVoiceKey = "classic",
-            personas = regionalVoiceStyles,
-            isPro = true
+            downloadFileName = "$VOICE_TE_SARVAM_ID.zip",
+            sha256 = "a9ee4d89c5c8bd361a3380b4579f3721cce72540a29d6b2c05cba28b16f733e6",
+            approxSizeMb = 14,
+            requiredFiles = listOf("voice.psvp", "voice_meta.json", "NOTICE.txt"),
+            sampleRateHz = 24000,
+            preferredVoiceKey = "kavitha_te_conversation",
+            personas = listOf(VoicePersona("kavitha_te_conversation", "kavitha_te_conversation", isPro = false))
         ),
         ModelArtifact(
             id = NER_PAYMENT_ID,

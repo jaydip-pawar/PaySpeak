@@ -1,0 +1,2070 @@
+clip_id,role,text,intonation,tier,chars
+F1c,final_cont,ఒక రూపాయి,continuing,1,9
+F2c,final_cont,రెండు రూపాయలు,continuing,1,13
+F3c,final_cont,మూడు రూపాయలు,continuing,1,12
+F4c,final_cont,నాలుగు రూపాయలు,continuing,1,14
+F5c,final_cont,ఐదు రూపాయలు,continuing,1,11
+F6c,final_cont,ఆరు రూపాయలు,continuing,1,11
+F7c,final_cont,ఏడు రూపాయలు,continuing,1,11
+F8c,final_cont,ఎనిమిది రూపాయలు,continuing,1,15
+F9c,final_cont,తొమ్మిది రూపాయలు,continuing,1,16
+F10c,final_cont,పది రూపాయలు,continuing,1,11
+F11c,final_cont,పదకొండు రూపాయలు,continuing,1,15
+F12c,final_cont,పన్నెండు రూపాయలు,continuing,1,16
+F13c,final_cont,పదమూడు రూపాయలు,continuing,1,14
+F14c,final_cont,పద్నాలుగు రూపాయలు,continuing,1,17
+F15c,final_cont,పదిహేను రూపాయలు,continuing,1,15
+F16c,final_cont,పదహారు రూపాయలు,continuing,1,14
+F17c,final_cont,పదిహేడు రూపాయలు,continuing,1,15
+F18c,final_cont,పద్దెనిమిది రూపాయలు,continuing,1,19
+F19c,final_cont,పందొమ్మిది రూపాయలు,continuing,1,18
+F20c,final_cont,ఇరవై రూపాయలు,continuing,1,12
+F21c,final_cont,ఇరవై ఒకటి రూపాయలు,continuing,1,17
+F22c,final_cont,ఇరవై రెండు రూపాయలు,continuing,1,18
+F23c,final_cont,ఇరవై మూడు రూపాయలు,continuing,1,17
+F24c,final_cont,ఇరవై నాలుగు రూపాయలు,continuing,1,19
+F25c,final_cont,ఇరవై ఐదు రూపాయలు,continuing,1,16
+F26c,final_cont,ఇరవై ఆరు రూపాయలు,continuing,1,16
+F27c,final_cont,ఇరవై ఏడు రూపాయలు,continuing,1,16
+F28c,final_cont,ఇరవై ఎనిమిది రూపాయలు,continuing,1,20
+F29c,final_cont,ఇరవై తొమ్మిది రూపాయలు,continuing,1,21
+F30c,final_cont,ముప్పై రూపాయలు,continuing,1,14
+F31c,final_cont,ముప్పై ఒకటి రూపాయలు,continuing,1,19
+F32c,final_cont,ముప్పై రెండు రూపాయలు,continuing,1,20
+F33c,final_cont,ముప్పై మూడు రూపాయలు,continuing,1,19
+F34c,final_cont,ముప్పై నాలుగు రూపాయలు,continuing,1,21
+F35c,final_cont,ముప్పై ఐదు రూపాయలు,continuing,1,18
+F36c,final_cont,ముప్పై ఆరు రూపాయలు,continuing,1,18
+F37c,final_cont,ముప్పై ఏడు రూపాయలు,continuing,1,18
+F38c,final_cont,ముప్పై ఎనిమిది రూపాయలు,continuing,1,22
+F39c,final_cont,ముప్పై తొమ్మిది రూపాయలు,continuing,1,23
+F40c,final_cont,నలభై రూపాయలు,continuing,1,12
+F41c,final_cont,నలభై ఒకటి రూపాయలు,continuing,1,17
+F42c,final_cont,నలభై రెండు రూపాయలు,continuing,1,18
+F43c,final_cont,నలభై మూడు రూపాయలు,continuing,1,17
+F44c,final_cont,నలభై నాలుగు రూపాయలు,continuing,1,19
+F45c,final_cont,నలభై ఐదు రూపాయలు,continuing,1,16
+F46c,final_cont,నలభై ఆరు రూపాయలు,continuing,1,16
+F47c,final_cont,నలభై ఏడు రూపాయలు,continuing,1,16
+F48c,final_cont,నలభై ఎనిమిది రూపాయలు,continuing,1,20
+F49c,final_cont,నలభై తొమ్మిది రూపాయలు,continuing,1,21
+F50c,final_cont,యాభై రూపాయలు,continuing,1,12
+F51c,final_cont,యాభై ఒకటి రూపాయలు,continuing,1,17
+F52c,final_cont,యాభై రెండు రూపాయలు,continuing,1,18
+F53c,final_cont,యాభై మూడు రూపాయలు,continuing,1,17
+F54c,final_cont,యాభై నాలుగు రూపాయలు,continuing,1,19
+F55c,final_cont,యాభై ఐదు రూపాయలు,continuing,1,16
+F56c,final_cont,యాభై ఆరు రూపాయలు,continuing,1,16
+F57c,final_cont,యాభై ఏడు రూపాయలు,continuing,1,16
+F58c,final_cont,యాభై ఎనిమిది రూపాయలు,continuing,1,20
+F59c,final_cont,యాభై తొమ్మిది రూపాయలు,continuing,1,21
+F60c,final_cont,అరవై రూపాయలు,continuing,1,12
+F61c,final_cont,అరవై ఒకటి రూపాయలు,continuing,1,17
+F62c,final_cont,అరవై రెండు రూపాయలు,continuing,1,18
+F63c,final_cont,అరవై మూడు రూపాయలు,continuing,1,17
+F64c,final_cont,అరవై నాలుగు రూపాయలు,continuing,1,19
+F65c,final_cont,అరవై ఐదు రూపాయలు,continuing,1,16
+F66c,final_cont,అరవై ఆరు రూపాయలు,continuing,1,16
+F67c,final_cont,అరవై ఏడు రూపాయలు,continuing,1,16
+F68c,final_cont,అరవై ఎనిమిది రూపాయలు,continuing,1,20
+F69c,final_cont,అరవై తొమ్మిది రూపాయలు,continuing,1,21
+F70c,final_cont,డెబ్బై రూపాయలు,continuing,1,14
+F71c,final_cont,డెబ్బై ఒకటి రూపాయలు,continuing,1,19
+F72c,final_cont,డెబ్బై రెండు రూపాయలు,continuing,1,20
+F73c,final_cont,డెబ్బై మూడు రూపాయలు,continuing,1,19
+F74c,final_cont,డెబ్బై నాలుగు రూపాయలు,continuing,1,21
+F75c,final_cont,డెబ్బై ఐదు రూపాయలు,continuing,1,18
+F76c,final_cont,డెబ్బై ఆరు రూపాయలు,continuing,1,18
+F77c,final_cont,డెబ్బై ఏడు రూపాయలు,continuing,1,18
+F78c,final_cont,డెబ్బై ఎనిమిది రూపాయలు,continuing,1,22
+F79c,final_cont,డెబ్బై తొమ్మిది రూపాయలు,continuing,1,23
+F80c,final_cont,ఎనభై రూపాయలు,continuing,1,12
+F81c,final_cont,ఎనభై ఒకటి రూపాయలు,continuing,1,17
+F82c,final_cont,ఎనభై రెండు రూపాయలు,continuing,1,18
+F83c,final_cont,ఎనభై మూడు రూపాయలు,continuing,1,17
+F84c,final_cont,ఎనభై నాలుగు రూపాయలు,continuing,1,19
+F85c,final_cont,ఎనభై ఐదు రూపాయలు,continuing,1,16
+F86c,final_cont,ఎనభై ఆరు రూపాయలు,continuing,1,16
+F87c,final_cont,ఎనభై ఏడు రూపాయలు,continuing,1,16
+F88c,final_cont,ఎనభై ఎనిమిది రూపాయలు,continuing,1,20
+F89c,final_cont,ఎనభై తొమ్మిది రూపాయలు,continuing,1,21
+F90c,final_cont,తొంభై రూపాయలు,continuing,1,13
+F91c,final_cont,తొంభై ఒకటి రూపాయలు,continuing,1,18
+F92c,final_cont,తొంభై రెండు రూపాయలు,continuing,1,19
+F93c,final_cont,తొంభై మూడు రూపాయలు,continuing,1,18
+F94c,final_cont,తొంభై నాలుగు రూపాయలు,continuing,1,20
+F95c,final_cont,తొంభై ఐదు రూపాయలు,continuing,1,17
+F96c,final_cont,తొంభై ఆరు రూపాయలు,continuing,1,17
+F97c,final_cont,తొంభై ఏడు రూపాయలు,continuing,1,17
+F98c,final_cont,తొంభై ఎనిమిది రూపాయలు,continuing,1,21
+F99c,final_cont,తొంభై తొమ్మిది రూపాయలు,continuing,1,22
+F100c,final_cont,వంద రూపాయలు,continuing,1,11
+F101c,final_cont,నూట ఒకటి రూపాయలు,continuing,1,16
+F102c,final_cont,నూట రెండు రూపాయలు,continuing,1,17
+F103c,final_cont,నూట మూడు రూపాయలు,continuing,1,16
+F104c,final_cont,నూట నాలుగు రూపాయలు,continuing,1,18
+F105c,final_cont,నూట ఐదు రూపాయలు,continuing,1,15
+F106c,final_cont,నూట ఆరు రూపాయలు,continuing,1,15
+F107c,final_cont,నూట ఏడు రూపాయలు,continuing,1,15
+F108c,final_cont,నూట ఎనిమిది రూపాయలు,continuing,1,19
+F109c,final_cont,నూట తొమ్మిది రూపాయలు,continuing,1,20
+F110c,final_cont,నూట పది రూపాయలు,continuing,1,15
+F111c,final_cont,నూట పదకొండు రూపాయలు,continuing,1,19
+F112c,final_cont,నూట పన్నెండు రూపాయలు,continuing,1,20
+F113c,final_cont,నూట పదమూడు రూపాయలు,continuing,1,18
+F114c,final_cont,నూట పద్నాలుగు రూపాయలు,continuing,1,21
+F115c,final_cont,నూట పదిహేను రూపాయలు,continuing,1,19
+F116c,final_cont,నూట పదహారు రూపాయలు,continuing,1,18
+F117c,final_cont,నూట పదిహేడు రూపాయలు,continuing,1,19
+F118c,final_cont,నూట పద్దెనిమిది రూపాయలు,continuing,1,23
+F119c,final_cont,నూట పందొమ్మిది రూపాయలు,continuing,1,22
+F120c,final_cont,నూట ఇరవై రూపాయలు,continuing,1,16
+F121c,final_cont,నూట ఇరవై ఒకటి రూపాయలు,continuing,1,21
+F122c,final_cont,నూట ఇరవై రెండు రూపాయలు,continuing,1,22
+F123c,final_cont,నూట ఇరవై మూడు రూపాయలు,continuing,1,21
+F124c,final_cont,నూట ఇరవై నాలుగు రూపాయలు,continuing,1,23
+F125c,final_cont,నూట ఇరవై ఐదు రూపాయలు,continuing,1,20
+F126c,final_cont,నూట ఇరవై ఆరు రూపాయలు,continuing,1,20
+F127c,final_cont,నూట ఇరవై ఏడు రూపాయలు,continuing,1,20
+F128c,final_cont,నూట ఇరవై ఎనిమిది రూపాయలు,continuing,1,24
+F129c,final_cont,నూట ఇరవై తొమ్మిది రూపాయలు,continuing,1,25
+F130c,final_cont,నూట ముప్పై రూపాయలు,continuing,1,18
+F131c,final_cont,నూట ముప్పై ఒకటి రూపాయలు,continuing,1,23
+F132c,final_cont,నూట ముప్పై రెండు రూపాయలు,continuing,1,24
+F133c,final_cont,నూట ముప్పై మూడు రూపాయలు,continuing,1,23
+F134c,final_cont,నూట ముప్పై నాలుగు రూపాయలు,continuing,1,25
+F135c,final_cont,నూట ముప్పై ఐదు రూపాయలు,continuing,1,22
+F136c,final_cont,నూట ముప్పై ఆరు రూపాయలు,continuing,1,22
+F137c,final_cont,నూట ముప్పై ఏడు రూపాయలు,continuing,1,22
+F138c,final_cont,నూట ముప్పై ఎనిమిది రూపాయలు,continuing,1,26
+F139c,final_cont,నూట ముప్పై తొమ్మిది రూపాయలు,continuing,1,27
+F140c,final_cont,నూట నలభై రూపాయలు,continuing,1,16
+F141c,final_cont,నూట నలభై ఒకటి రూపాయలు,continuing,1,21
+F142c,final_cont,నూట నలభై రెండు రూపాయలు,continuing,1,22
+F143c,final_cont,నూట నలభై మూడు రూపాయలు,continuing,1,21
+F144c,final_cont,నూట నలభై నాలుగు రూపాయలు,continuing,1,23
+F145c,final_cont,నూట నలభై ఐదు రూపాయలు,continuing,1,20
+F146c,final_cont,నూట నలభై ఆరు రూపాయలు,continuing,1,20
+F147c,final_cont,నూట నలభై ఏడు రూపాయలు,continuing,1,20
+F148c,final_cont,నూట నలభై ఎనిమిది రూపాయలు,continuing,1,24
+F149c,final_cont,నూట నలభై తొమ్మిది రూపాయలు,continuing,1,25
+F150c,final_cont,నూట యాభై రూపాయలు,continuing,1,16
+F151c,final_cont,నూట యాభై ఒకటి రూపాయలు,continuing,1,21
+F152c,final_cont,నూట యాభై రెండు రూపాయలు,continuing,1,22
+F153c,final_cont,నూట యాభై మూడు రూపాయలు,continuing,1,21
+F154c,final_cont,నూట యాభై నాలుగు రూపాయలు,continuing,1,23
+F155c,final_cont,నూట యాభై ఐదు రూపాయలు,continuing,1,20
+F156c,final_cont,నూట యాభై ఆరు రూపాయలు,continuing,1,20
+F157c,final_cont,నూట యాభై ఏడు రూపాయలు,continuing,1,20
+F158c,final_cont,నూట యాభై ఎనిమిది రూపాయలు,continuing,1,24
+F159c,final_cont,నూట యాభై తొమ్మిది రూపాయలు,continuing,1,25
+F160c,final_cont,నూట అరవై రూపాయలు,continuing,1,16
+F161c,final_cont,నూట అరవై ఒకటి రూపాయలు,continuing,1,21
+F162c,final_cont,నూట అరవై రెండు రూపాయలు,continuing,1,22
+F163c,final_cont,నూట అరవై మూడు రూపాయలు,continuing,1,21
+F164c,final_cont,నూట అరవై నాలుగు రూపాయలు,continuing,1,23
+F165c,final_cont,నూట అరవై ఐదు రూపాయలు,continuing,1,20
+F166c,final_cont,నూట అరవై ఆరు రూపాయలు,continuing,1,20
+F167c,final_cont,నూట అరవై ఏడు రూపాయలు,continuing,1,20
+F168c,final_cont,నూట అరవై ఎనిమిది రూపాయలు,continuing,1,24
+F169c,final_cont,నూట అరవై తొమ్మిది రూపాయలు,continuing,1,25
+F170c,final_cont,నూట డెబ్బై రూపాయలు,continuing,1,18
+F171c,final_cont,నూట డెబ్బై ఒకటి రూపాయలు,continuing,1,23
+F172c,final_cont,నూట డెబ్బై రెండు రూపాయలు,continuing,1,24
+F173c,final_cont,నూట డెబ్బై మూడు రూపాయలు,continuing,1,23
+F174c,final_cont,నూట డెబ్బై నాలుగు రూపాయలు,continuing,1,25
+F175c,final_cont,నూట డెబ్బై ఐదు రూపాయలు,continuing,1,22
+F176c,final_cont,నూట డెబ్బై ఆరు రూపాయలు,continuing,1,22
+F177c,final_cont,నూట డెబ్బై ఏడు రూపాయలు,continuing,1,22
+F178c,final_cont,నూట డెబ్బై ఎనిమిది రూపాయలు,continuing,1,26
+F179c,final_cont,నూట డెబ్బై తొమ్మిది రూపాయలు,continuing,1,27
+F180c,final_cont,నూట ఎనభై రూపాయలు,continuing,1,16
+F181c,final_cont,నూట ఎనభై ఒకటి రూపాయలు,continuing,1,21
+F182c,final_cont,నూట ఎనభై రెండు రూపాయలు,continuing,1,22
+F183c,final_cont,నూట ఎనభై మూడు రూపాయలు,continuing,1,21
+F184c,final_cont,నూట ఎనభై నాలుగు రూపాయలు,continuing,1,23
+F185c,final_cont,నూట ఎనభై ఐదు రూపాయలు,continuing,1,20
+F186c,final_cont,నూట ఎనభై ఆరు రూపాయలు,continuing,1,20
+F187c,final_cont,నూట ఎనభై ఏడు రూపాయలు,continuing,1,20
+F188c,final_cont,నూట ఎనభై ఎనిమిది రూపాయలు,continuing,1,24
+F189c,final_cont,నూట ఎనభై తొమ్మిది రూపాయలు,continuing,1,25
+F190c,final_cont,నూట తొంభై రూపాయలు,continuing,1,17
+F191c,final_cont,నూట తొంభై ఒకటి రూపాయలు,continuing,1,22
+F192c,final_cont,నూట తొంభై రెండు రూపాయలు,continuing,1,23
+F193c,final_cont,నూట తొంభై మూడు రూపాయలు,continuing,1,22
+F194c,final_cont,నూట తొంభై నాలుగు రూపాయలు,continuing,1,24
+F195c,final_cont,నూట తొంభై ఐదు రూపాయలు,continuing,1,21
+F196c,final_cont,నూట తొంభై ఆరు రూపాయలు,continuing,1,21
+F197c,final_cont,నూట తొంభై ఏడు రూపాయలు,continuing,1,21
+F198c,final_cont,నూట తొంభై ఎనిమిది రూపాయలు,continuing,1,25
+F199c,final_cont,నూట తొంభై తొమ్మిది రూపాయలు,continuing,1,26
+F200c,final_cont,రెండు వందల రూపాయలు,continuing,1,18
+F201c,final_cont,రెండు వందల ఒకటి రూపాయలు,continuing,1,23
+F202c,final_cont,రెండు వందల రెండు రూపాయలు,continuing,1,24
+F203c,final_cont,రెండు వందల మూడు రూపాయలు,continuing,1,23
+F204c,final_cont,రెండు వందల నాలుగు రూపాయలు,continuing,1,25
+F205c,final_cont,రెండు వందల ఐదు రూపాయలు,continuing,1,22
+F206c,final_cont,రెండు వందల ఆరు రూపాయలు,continuing,1,22
+F207c,final_cont,రెండు వందల ఏడు రూపాయలు,continuing,1,22
+F208c,final_cont,రెండు వందల ఎనిమిది రూపాయలు,continuing,1,26
+F209c,final_cont,రెండు వందల తొమ్మిది రూపాయలు,continuing,1,27
+F210c,final_cont,రెండు వందల పది రూపాయలు,continuing,1,22
+F211c,final_cont,రెండు వందల పదకొండు రూపాయలు,continuing,1,26
+F212c,final_cont,రెండు వందల పన్నెండు రూపాయలు,continuing,1,27
+F213c,final_cont,రెండు వందల పదమూడు రూపాయలు,continuing,1,25
+F214c,final_cont,రెండు వందల పద్నాలుగు రూపాయలు,continuing,1,28
+F215c,final_cont,రెండు వందల పదిహేను రూపాయలు,continuing,1,26
+F216c,final_cont,రెండు వందల పదహారు రూపాయలు,continuing,1,25
+F217c,final_cont,రెండు వందల పదిహేడు రూపాయలు,continuing,1,26
+F218c,final_cont,రెండు వందల పద్దెనిమిది రూపాయలు,continuing,1,30
+F219c,final_cont,రెండు వందల పందొమ్మిది రూపాయలు,continuing,1,29
+F220c,final_cont,రెండు వందల ఇరవై రూపాయలు,continuing,1,23
+F221c,final_cont,రెండు వందల ఇరవై ఒకటి రూపాయలు,continuing,1,28
+F222c,final_cont,రెండు వందల ఇరవై రెండు రూపాయలు,continuing,1,29
+F223c,final_cont,రెండు వందల ఇరవై మూడు రూపాయలు,continuing,1,28
+F224c,final_cont,రెండు వందల ఇరవై నాలుగు రూపాయలు,continuing,1,30
+F225c,final_cont,రెండు వందల ఇరవై ఐదు రూపాయలు,continuing,1,27
+F226c,final_cont,రెండు వందల ఇరవై ఆరు రూపాయలు,continuing,1,27
+F227c,final_cont,రెండు వందల ఇరవై ఏడు రూపాయలు,continuing,1,27
+F228c,final_cont,రెండు వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,31
+F229c,final_cont,రెండు వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,32
+F230c,final_cont,రెండు వందల ముప్పై రూపాయలు,continuing,1,25
+F231c,final_cont,రెండు వందల ముప్పై ఒకటి రూపాయలు,continuing,1,30
+F232c,final_cont,రెండు వందల ముప్పై రెండు రూపాయలు,continuing,1,31
+F233c,final_cont,రెండు వందల ముప్పై మూడు రూపాయలు,continuing,1,30
+F234c,final_cont,రెండు వందల ముప్పై నాలుగు రూపాయలు,continuing,1,32
+F235c,final_cont,రెండు వందల ముప్పై ఐదు రూపాయలు,continuing,1,29
+F236c,final_cont,రెండు వందల ముప్పై ఆరు రూపాయలు,continuing,1,29
+F237c,final_cont,రెండు వందల ముప్పై ఏడు రూపాయలు,continuing,1,29
+F238c,final_cont,రెండు వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,33
+F239c,final_cont,రెండు వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,34
+F240c,final_cont,రెండు వందల నలభై రూపాయలు,continuing,1,23
+F241c,final_cont,రెండు వందల నలభై ఒకటి రూపాయలు,continuing,1,28
+F242c,final_cont,రెండు వందల నలభై రెండు రూపాయలు,continuing,1,29
+F243c,final_cont,రెండు వందల నలభై మూడు రూపాయలు,continuing,1,28
+F244c,final_cont,రెండు వందల నలభై నాలుగు రూపాయలు,continuing,1,30
+F245c,final_cont,రెండు వందల నలభై ఐదు రూపాయలు,continuing,1,27
+F246c,final_cont,రెండు వందల నలభై ఆరు రూపాయలు,continuing,1,27
+F247c,final_cont,రెండు వందల నలభై ఏడు రూపాయలు,continuing,1,27
+F248c,final_cont,రెండు వందల నలభై ఎనిమిది రూపాయలు,continuing,1,31
+F249c,final_cont,రెండు వందల నలభై తొమ్మిది రూపాయలు,continuing,1,32
+F250c,final_cont,రెండు వందల యాభై రూపాయలు,continuing,1,23
+F251c,final_cont,రెండు వందల యాభై ఒకటి రూపాయలు,continuing,1,28
+F252c,final_cont,రెండు వందల యాభై రెండు రూపాయలు,continuing,1,29
+F253c,final_cont,రెండు వందల యాభై మూడు రూపాయలు,continuing,1,28
+F254c,final_cont,రెండు వందల యాభై నాలుగు రూపాయలు,continuing,1,30
+F255c,final_cont,రెండు వందల యాభై ఐదు రూపాయలు,continuing,1,27
+F256c,final_cont,రెండు వందల యాభై ఆరు రూపాయలు,continuing,1,27
+F257c,final_cont,రెండు వందల యాభై ఏడు రూపాయలు,continuing,1,27
+F258c,final_cont,రెండు వందల యాభై ఎనిమిది రూపాయలు,continuing,1,31
+F259c,final_cont,రెండు వందల యాభై తొమ్మిది రూపాయలు,continuing,1,32
+F260c,final_cont,రెండు వందల అరవై రూపాయలు,continuing,1,23
+F261c,final_cont,రెండు వందల అరవై ఒకటి రూపాయలు,continuing,1,28
+F262c,final_cont,రెండు వందల అరవై రెండు రూపాయలు,continuing,1,29
+F263c,final_cont,రెండు వందల అరవై మూడు రూపాయలు,continuing,1,28
+F264c,final_cont,రెండు వందల అరవై నాలుగు రూపాయలు,continuing,1,30
+F265c,final_cont,రెండు వందల అరవై ఐదు రూపాయలు,continuing,1,27
+F266c,final_cont,రెండు వందల అరవై ఆరు రూపాయలు,continuing,1,27
+F267c,final_cont,రెండు వందల అరవై ఏడు రూపాయలు,continuing,1,27
+F268c,final_cont,రెండు వందల అరవై ఎనిమిది రూపాయలు,continuing,1,31
+F269c,final_cont,రెండు వందల అరవై తొమ్మిది రూపాయలు,continuing,1,32
+F270c,final_cont,రెండు వందల డెబ్బై రూపాయలు,continuing,1,25
+F271c,final_cont,రెండు వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,30
+F272c,final_cont,రెండు వందల డెబ్బై రెండు రూపాయలు,continuing,1,31
+F273c,final_cont,రెండు వందల డెబ్బై మూడు రూపాయలు,continuing,1,30
+F274c,final_cont,రెండు వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,32
+F275c,final_cont,రెండు వందల డెబ్బై ఐదు రూపాయలు,continuing,1,29
+F276c,final_cont,రెండు వందల డెబ్బై ఆరు రూపాయలు,continuing,1,29
+F277c,final_cont,రెండు వందల డెబ్బై ఏడు రూపాయలు,continuing,1,29
+F278c,final_cont,రెండు వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,33
+F279c,final_cont,రెండు వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,34
+F280c,final_cont,రెండు వందల ఎనభై రూపాయలు,continuing,1,23
+F281c,final_cont,రెండు వందల ఎనభై ఒకటి రూపాయలు,continuing,1,28
+F282c,final_cont,రెండు వందల ఎనభై రెండు రూపాయలు,continuing,1,29
+F283c,final_cont,రెండు వందల ఎనభై మూడు రూపాయలు,continuing,1,28
+F284c,final_cont,రెండు వందల ఎనభై నాలుగు రూపాయలు,continuing,1,30
+F285c,final_cont,రెండు వందల ఎనభై ఐదు రూపాయలు,continuing,1,27
+F286c,final_cont,రెండు వందల ఎనభై ఆరు రూపాయలు,continuing,1,27
+F287c,final_cont,రెండు వందల ఎనభై ఏడు రూపాయలు,continuing,1,27
+F288c,final_cont,రెండు వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,31
+F289c,final_cont,రెండు వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,32
+F290c,final_cont,రెండు వందల తొంభై రూపాయలు,continuing,1,24
+F291c,final_cont,రెండు వందల తొంభై ఒకటి రూపాయలు,continuing,1,29
+F292c,final_cont,రెండు వందల తొంభై రెండు రూపాయలు,continuing,1,30
+F293c,final_cont,రెండు వందల తొంభై మూడు రూపాయలు,continuing,1,29
+F294c,final_cont,రెండు వందల తొంభై నాలుగు రూపాయలు,continuing,1,31
+F295c,final_cont,రెండు వందల తొంభై ఐదు రూపాయలు,continuing,1,28
+F296c,final_cont,రెండు వందల తొంభై ఆరు రూపాయలు,continuing,1,28
+F297c,final_cont,రెండు వందల తొంభై ఏడు రూపాయలు,continuing,1,28
+F298c,final_cont,రెండు వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,32
+F299c,final_cont,రెండు వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,33
+F300c,final_cont,మూడు వందల రూపాయలు,continuing,1,17
+F301c,final_cont,మూడు వందల ఒకటి రూపాయలు,continuing,1,22
+F302c,final_cont,మూడు వందల రెండు రూపాయలు,continuing,1,23
+F303c,final_cont,మూడు వందల మూడు రూపాయలు,continuing,1,22
+F304c,final_cont,మూడు వందల నాలుగు రూపాయలు,continuing,1,24
+F305c,final_cont,మూడు వందల ఐదు రూపాయలు,continuing,1,21
+F306c,final_cont,మూడు వందల ఆరు రూపాయలు,continuing,1,21
+F307c,final_cont,మూడు వందల ఏడు రూపాయలు,continuing,1,21
+F308c,final_cont,మూడు వందల ఎనిమిది రూపాయలు,continuing,1,25
+F309c,final_cont,మూడు వందల తొమ్మిది రూపాయలు,continuing,1,26
+F310c,final_cont,మూడు వందల పది రూపాయలు,continuing,1,21
+F311c,final_cont,మూడు వందల పదకొండు రూపాయలు,continuing,1,25
+F312c,final_cont,మూడు వందల పన్నెండు రూపాయలు,continuing,1,26
+F313c,final_cont,మూడు వందల పదమూడు రూపాయలు,continuing,1,24
+F314c,final_cont,మూడు వందల పద్నాలుగు రూపాయలు,continuing,1,27
+F315c,final_cont,మూడు వందల పదిహేను రూపాయలు,continuing,1,25
+F316c,final_cont,మూడు వందల పదహారు రూపాయలు,continuing,1,24
+F317c,final_cont,మూడు వందల పదిహేడు రూపాయలు,continuing,1,25
+F318c,final_cont,మూడు వందల పద్దెనిమిది రూపాయలు,continuing,1,29
+F319c,final_cont,మూడు వందల పందొమ్మిది రూపాయలు,continuing,1,28
+F320c,final_cont,మూడు వందల ఇరవై రూపాయలు,continuing,1,22
+F321c,final_cont,మూడు వందల ఇరవై ఒకటి రూపాయలు,continuing,1,27
+F322c,final_cont,మూడు వందల ఇరవై రెండు రూపాయలు,continuing,1,28
+F323c,final_cont,మూడు వందల ఇరవై మూడు రూపాయలు,continuing,1,27
+F324c,final_cont,మూడు వందల ఇరవై నాలుగు రూపాయలు,continuing,1,29
+F325c,final_cont,మూడు వందల ఇరవై ఐదు రూపాయలు,continuing,1,26
+F326c,final_cont,మూడు వందల ఇరవై ఆరు రూపాయలు,continuing,1,26
+F327c,final_cont,మూడు వందల ఇరవై ఏడు రూపాయలు,continuing,1,26
+F328c,final_cont,మూడు వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,30
+F329c,final_cont,మూడు వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,31
+F330c,final_cont,మూడు వందల ముప్పై రూపాయలు,continuing,1,24
+F331c,final_cont,మూడు వందల ముప్పై ఒకటి రూపాయలు,continuing,1,29
+F332c,final_cont,మూడు వందల ముప్పై రెండు రూపాయలు,continuing,1,30
+F333c,final_cont,మూడు వందల ముప్పై మూడు రూపాయలు,continuing,1,29
+F334c,final_cont,మూడు వందల ముప్పై నాలుగు రూపాయలు,continuing,1,31
+F335c,final_cont,మూడు వందల ముప్పై ఐదు రూపాయలు,continuing,1,28
+F336c,final_cont,మూడు వందల ముప్పై ఆరు రూపాయలు,continuing,1,28
+F337c,final_cont,మూడు వందల ముప్పై ఏడు రూపాయలు,continuing,1,28
+F338c,final_cont,మూడు వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,32
+F339c,final_cont,మూడు వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,33
+F340c,final_cont,మూడు వందల నలభై రూపాయలు,continuing,1,22
+F341c,final_cont,మూడు వందల నలభై ఒకటి రూపాయలు,continuing,1,27
+F342c,final_cont,మూడు వందల నలభై రెండు రూపాయలు,continuing,1,28
+F343c,final_cont,మూడు వందల నలభై మూడు రూపాయలు,continuing,1,27
+F344c,final_cont,మూడు వందల నలభై నాలుగు రూపాయలు,continuing,1,29
+F345c,final_cont,మూడు వందల నలభై ఐదు రూపాయలు,continuing,1,26
+F346c,final_cont,మూడు వందల నలభై ఆరు రూపాయలు,continuing,1,26
+F347c,final_cont,మూడు వందల నలభై ఏడు రూపాయలు,continuing,1,26
+F348c,final_cont,మూడు వందల నలభై ఎనిమిది రూపాయలు,continuing,1,30
+F349c,final_cont,మూడు వందల నలభై తొమ్మిది రూపాయలు,continuing,1,31
+F350c,final_cont,మూడు వందల యాభై రూపాయలు,continuing,1,22
+F351c,final_cont,మూడు వందల యాభై ఒకటి రూపాయలు,continuing,1,27
+F352c,final_cont,మూడు వందల యాభై రెండు రూపాయలు,continuing,1,28
+F353c,final_cont,మూడు వందల యాభై మూడు రూపాయలు,continuing,1,27
+F354c,final_cont,మూడు వందల యాభై నాలుగు రూపాయలు,continuing,1,29
+F355c,final_cont,మూడు వందల యాభై ఐదు రూపాయలు,continuing,1,26
+F356c,final_cont,మూడు వందల యాభై ఆరు రూపాయలు,continuing,1,26
+F357c,final_cont,మూడు వందల యాభై ఏడు రూపాయలు,continuing,1,26
+F358c,final_cont,మూడు వందల యాభై ఎనిమిది రూపాయలు,continuing,1,30
+F359c,final_cont,మూడు వందల యాభై తొమ్మిది రూపాయలు,continuing,1,31
+F360c,final_cont,మూడు వందల అరవై రూపాయలు,continuing,1,22
+F361c,final_cont,మూడు వందల అరవై ఒకటి రూపాయలు,continuing,1,27
+F362c,final_cont,మూడు వందల అరవై రెండు రూపాయలు,continuing,1,28
+F363c,final_cont,మూడు వందల అరవై మూడు రూపాయలు,continuing,1,27
+F364c,final_cont,మూడు వందల అరవై నాలుగు రూపాయలు,continuing,1,29
+F365c,final_cont,మూడు వందల అరవై ఐదు రూపాయలు,continuing,1,26
+F366c,final_cont,మూడు వందల అరవై ఆరు రూపాయలు,continuing,1,26
+F367c,final_cont,మూడు వందల అరవై ఏడు రూపాయలు,continuing,1,26
+F368c,final_cont,మూడు వందల అరవై ఎనిమిది రూపాయలు,continuing,1,30
+F369c,final_cont,మూడు వందల అరవై తొమ్మిది రూపాయలు,continuing,1,31
+F370c,final_cont,మూడు వందల డెబ్బై రూపాయలు,continuing,1,24
+F371c,final_cont,మూడు వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,29
+F372c,final_cont,మూడు వందల డెబ్బై రెండు రూపాయలు,continuing,1,30
+F373c,final_cont,మూడు వందల డెబ్బై మూడు రూపాయలు,continuing,1,29
+F374c,final_cont,మూడు వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,31
+F375c,final_cont,మూడు వందల డెబ్బై ఐదు రూపాయలు,continuing,1,28
+F376c,final_cont,మూడు వందల డెబ్బై ఆరు రూపాయలు,continuing,1,28
+F377c,final_cont,మూడు వందల డెబ్బై ఏడు రూపాయలు,continuing,1,28
+F378c,final_cont,మూడు వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,32
+F379c,final_cont,మూడు వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,33
+F380c,final_cont,మూడు వందల ఎనభై రూపాయలు,continuing,1,22
+F381c,final_cont,మూడు వందల ఎనభై ఒకటి రూపాయలు,continuing,1,27
+F382c,final_cont,మూడు వందల ఎనభై రెండు రూపాయలు,continuing,1,28
+F383c,final_cont,మూడు వందల ఎనభై మూడు రూపాయలు,continuing,1,27
+F384c,final_cont,మూడు వందల ఎనభై నాలుగు రూపాయలు,continuing,1,29
+F385c,final_cont,మూడు వందల ఎనభై ఐదు రూపాయలు,continuing,1,26
+F386c,final_cont,మూడు వందల ఎనభై ఆరు రూపాయలు,continuing,1,26
+F387c,final_cont,మూడు వందల ఎనభై ఏడు రూపాయలు,continuing,1,26
+F388c,final_cont,మూడు వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,30
+F389c,final_cont,మూడు వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,31
+F390c,final_cont,మూడు వందల తొంభై రూపాయలు,continuing,1,23
+F391c,final_cont,మూడు వందల తొంభై ఒకటి రూపాయలు,continuing,1,28
+F392c,final_cont,మూడు వందల తొంభై రెండు రూపాయలు,continuing,1,29
+F393c,final_cont,మూడు వందల తొంభై మూడు రూపాయలు,continuing,1,28
+F394c,final_cont,మూడు వందల తొంభై నాలుగు రూపాయలు,continuing,1,30
+F395c,final_cont,మూడు వందల తొంభై ఐదు రూపాయలు,continuing,1,27
+F396c,final_cont,మూడు వందల తొంభై ఆరు రూపాయలు,continuing,1,27
+F397c,final_cont,మూడు వందల తొంభై ఏడు రూపాయలు,continuing,1,27
+F398c,final_cont,మూడు వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,31
+F399c,final_cont,మూడు వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,32
+F400c,final_cont,నాలుగు వందల రూపాయలు,continuing,1,19
+F401c,final_cont,నాలుగు వందల ఒకటి రూపాయలు,continuing,1,24
+F402c,final_cont,నాలుగు వందల రెండు రూపాయలు,continuing,1,25
+F403c,final_cont,నాలుగు వందల మూడు రూపాయలు,continuing,1,24
+F404c,final_cont,నాలుగు వందల నాలుగు రూపాయలు,continuing,1,26
+F405c,final_cont,నాలుగు వందల ఐదు రూపాయలు,continuing,1,23
+F406c,final_cont,నాలుగు వందల ఆరు రూపాయలు,continuing,1,23
+F407c,final_cont,నాలుగు వందల ఏడు రూపాయలు,continuing,1,23
+F408c,final_cont,నాలుగు వందల ఎనిమిది రూపాయలు,continuing,1,27
+F409c,final_cont,నాలుగు వందల తొమ్మిది రూపాయలు,continuing,1,28
+F410c,final_cont,నాలుగు వందల పది రూపాయలు,continuing,1,23
+F411c,final_cont,నాలుగు వందల పదకొండు రూపాయలు,continuing,1,27
+F412c,final_cont,నాలుగు వందల పన్నెండు రూపాయలు,continuing,1,28
+F413c,final_cont,నాలుగు వందల పదమూడు రూపాయలు,continuing,1,26
+F414c,final_cont,నాలుగు వందల పద్నాలుగు రూపాయలు,continuing,1,29
+F415c,final_cont,నాలుగు వందల పదిహేను రూపాయలు,continuing,1,27
+F416c,final_cont,నాలుగు వందల పదహారు రూపాయలు,continuing,1,26
+F417c,final_cont,నాలుగు వందల పదిహేడు రూపాయలు,continuing,1,27
+F418c,final_cont,నాలుగు వందల పద్దెనిమిది రూపాయలు,continuing,1,31
+F419c,final_cont,నాలుగు వందల పందొమ్మిది రూపాయలు,continuing,1,30
+F420c,final_cont,నాలుగు వందల ఇరవై రూపాయలు,continuing,1,24
+F421c,final_cont,నాలుగు వందల ఇరవై ఒకటి రూపాయలు,continuing,1,29
+F422c,final_cont,నాలుగు వందల ఇరవై రెండు రూపాయలు,continuing,1,30
+F423c,final_cont,నాలుగు వందల ఇరవై మూడు రూపాయలు,continuing,1,29
+F424c,final_cont,నాలుగు వందల ఇరవై నాలుగు రూపాయలు,continuing,1,31
+F425c,final_cont,నాలుగు వందల ఇరవై ఐదు రూపాయలు,continuing,1,28
+F426c,final_cont,నాలుగు వందల ఇరవై ఆరు రూపాయలు,continuing,1,28
+F427c,final_cont,నాలుగు వందల ఇరవై ఏడు రూపాయలు,continuing,1,28
+F428c,final_cont,నాలుగు వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,32
+F429c,final_cont,నాలుగు వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,33
+F430c,final_cont,నాలుగు వందల ముప్పై రూపాయలు,continuing,1,26
+F431c,final_cont,నాలుగు వందల ముప్పై ఒకటి రూపాయలు,continuing,1,31
+F432c,final_cont,నాలుగు వందల ముప్పై రెండు రూపాయలు,continuing,1,32
+F433c,final_cont,నాలుగు వందల ముప్పై మూడు రూపాయలు,continuing,1,31
+F434c,final_cont,నాలుగు వందల ముప్పై నాలుగు రూపాయలు,continuing,1,33
+F435c,final_cont,నాలుగు వందల ముప్పై ఐదు రూపాయలు,continuing,1,30
+F436c,final_cont,నాలుగు వందల ముప్పై ఆరు రూపాయలు,continuing,1,30
+F437c,final_cont,నాలుగు వందల ముప్పై ఏడు రూపాయలు,continuing,1,30
+F438c,final_cont,నాలుగు వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,34
+F439c,final_cont,నాలుగు వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,35
+F440c,final_cont,నాలుగు వందల నలభై రూపాయలు,continuing,1,24
+F441c,final_cont,నాలుగు వందల నలభై ఒకటి రూపాయలు,continuing,1,29
+F442c,final_cont,నాలుగు వందల నలభై రెండు రూపాయలు,continuing,1,30
+F443c,final_cont,నాలుగు వందల నలభై మూడు రూపాయలు,continuing,1,29
+F444c,final_cont,నాలుగు వందల నలభై నాలుగు రూపాయలు,continuing,1,31
+F445c,final_cont,నాలుగు వందల నలభై ఐదు రూపాయలు,continuing,1,28
+F446c,final_cont,నాలుగు వందల నలభై ఆరు రూపాయలు,continuing,1,28
+F447c,final_cont,నాలుగు వందల నలభై ఏడు రూపాయలు,continuing,1,28
+F448c,final_cont,నాలుగు వందల నలభై ఎనిమిది రూపాయలు,continuing,1,32
+F449c,final_cont,నాలుగు వందల నలభై తొమ్మిది రూపాయలు,continuing,1,33
+F450c,final_cont,నాలుగు వందల యాభై రూపాయలు,continuing,1,24
+F451c,final_cont,నాలుగు వందల యాభై ఒకటి రూపాయలు,continuing,1,29
+F452c,final_cont,నాలుగు వందల యాభై రెండు రూపాయలు,continuing,1,30
+F453c,final_cont,నాలుగు వందల యాభై మూడు రూపాయలు,continuing,1,29
+F454c,final_cont,నాలుగు వందల యాభై నాలుగు రూపాయలు,continuing,1,31
+F455c,final_cont,నాలుగు వందల యాభై ఐదు రూపాయలు,continuing,1,28
+F456c,final_cont,నాలుగు వందల యాభై ఆరు రూపాయలు,continuing,1,28
+F457c,final_cont,నాలుగు వందల యాభై ఏడు రూపాయలు,continuing,1,28
+F458c,final_cont,నాలుగు వందల యాభై ఎనిమిది రూపాయలు,continuing,1,32
+F459c,final_cont,నాలుగు వందల యాభై తొమ్మిది రూపాయలు,continuing,1,33
+F460c,final_cont,నాలుగు వందల అరవై రూపాయలు,continuing,1,24
+F461c,final_cont,నాలుగు వందల అరవై ఒకటి రూపాయలు,continuing,1,29
+F462c,final_cont,నాలుగు వందల అరవై రెండు రూపాయలు,continuing,1,30
+F463c,final_cont,నాలుగు వందల అరవై మూడు రూపాయలు,continuing,1,29
+F464c,final_cont,నాలుగు వందల అరవై నాలుగు రూపాయలు,continuing,1,31
+F465c,final_cont,నాలుగు వందల అరవై ఐదు రూపాయలు,continuing,1,28
+F466c,final_cont,నాలుగు వందల అరవై ఆరు రూపాయలు,continuing,1,28
+F467c,final_cont,నాలుగు వందల అరవై ఏడు రూపాయలు,continuing,1,28
+F468c,final_cont,నాలుగు వందల అరవై ఎనిమిది రూపాయలు,continuing,1,32
+F469c,final_cont,నాలుగు వందల అరవై తొమ్మిది రూపాయలు,continuing,1,33
+F470c,final_cont,నాలుగు వందల డెబ్బై రూపాయలు,continuing,1,26
+F471c,final_cont,నాలుగు వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,31
+F472c,final_cont,నాలుగు వందల డెబ్బై రెండు రూపాయలు,continuing,1,32
+F473c,final_cont,నాలుగు వందల డెబ్బై మూడు రూపాయలు,continuing,1,31
+F474c,final_cont,నాలుగు వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,33
+F475c,final_cont,నాలుగు వందల డెబ్బై ఐదు రూపాయలు,continuing,1,30
+F476c,final_cont,నాలుగు వందల డెబ్బై ఆరు రూపాయలు,continuing,1,30
+F477c,final_cont,నాలుగు వందల డెబ్బై ఏడు రూపాయలు,continuing,1,30
+F478c,final_cont,నాలుగు వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,34
+F479c,final_cont,నాలుగు వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,35
+F480c,final_cont,నాలుగు వందల ఎనభై రూపాయలు,continuing,1,24
+F481c,final_cont,నాలుగు వందల ఎనభై ఒకటి రూపాయలు,continuing,1,29
+F482c,final_cont,నాలుగు వందల ఎనభై రెండు రూపాయలు,continuing,1,30
+F483c,final_cont,నాలుగు వందల ఎనభై మూడు రూపాయలు,continuing,1,29
+F484c,final_cont,నాలుగు వందల ఎనభై నాలుగు రూపాయలు,continuing,1,31
+F485c,final_cont,నాలుగు వందల ఎనభై ఐదు రూపాయలు,continuing,1,28
+F486c,final_cont,నాలుగు వందల ఎనభై ఆరు రూపాయలు,continuing,1,28
+F487c,final_cont,నాలుగు వందల ఎనభై ఏడు రూపాయలు,continuing,1,28
+F488c,final_cont,నాలుగు వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,32
+F489c,final_cont,నాలుగు వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,33
+F490c,final_cont,నాలుగు వందల తొంభై రూపాయలు,continuing,1,25
+F491c,final_cont,నాలుగు వందల తొంభై ఒకటి రూపాయలు,continuing,1,30
+F492c,final_cont,నాలుగు వందల తొంభై రెండు రూపాయలు,continuing,1,31
+F493c,final_cont,నాలుగు వందల తొంభై మూడు రూపాయలు,continuing,1,30
+F494c,final_cont,నాలుగు వందల తొంభై నాలుగు రూపాయలు,continuing,1,32
+F495c,final_cont,నాలుగు వందల తొంభై ఐదు రూపాయలు,continuing,1,29
+F496c,final_cont,నాలుగు వందల తొంభై ఆరు రూపాయలు,continuing,1,29
+F497c,final_cont,నాలుగు వందల తొంభై ఏడు రూపాయలు,continuing,1,29
+F498c,final_cont,నాలుగు వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,33
+F499c,final_cont,నాలుగు వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,34
+F500c,final_cont,ఐదు వందల రూపాయలు,continuing,1,16
+F501c,final_cont,ఐదు వందల ఒకటి రూపాయలు,continuing,1,21
+F502c,final_cont,ఐదు వందల రెండు రూపాయలు,continuing,1,22
+F503c,final_cont,ఐదు వందల మూడు రూపాయలు,continuing,1,21
+F504c,final_cont,ఐదు వందల నాలుగు రూపాయలు,continuing,1,23
+F505c,final_cont,ఐదు వందల ఐదు రూపాయలు,continuing,1,20
+F506c,final_cont,ఐదు వందల ఆరు రూపాయలు,continuing,1,20
+F507c,final_cont,ఐదు వందల ఏడు రూపాయలు,continuing,1,20
+F508c,final_cont,ఐదు వందల ఎనిమిది రూపాయలు,continuing,1,24
+F509c,final_cont,ఐదు వందల తొమ్మిది రూపాయలు,continuing,1,25
+F510c,final_cont,ఐదు వందల పది రూపాయలు,continuing,1,20
+F511c,final_cont,ఐదు వందల పదకొండు రూపాయలు,continuing,1,24
+F512c,final_cont,ఐదు వందల పన్నెండు రూపాయలు,continuing,1,25
+F513c,final_cont,ఐదు వందల పదమూడు రూపాయలు,continuing,1,23
+F514c,final_cont,ఐదు వందల పద్నాలుగు రూపాయలు,continuing,1,26
+F515c,final_cont,ఐదు వందల పదిహేను రూపాయలు,continuing,1,24
+F516c,final_cont,ఐదు వందల పదహారు రూపాయలు,continuing,1,23
+F517c,final_cont,ఐదు వందల పదిహేడు రూపాయలు,continuing,1,24
+F518c,final_cont,ఐదు వందల పద్దెనిమిది రూపాయలు,continuing,1,28
+F519c,final_cont,ఐదు వందల పందొమ్మిది రూపాయలు,continuing,1,27
+F520c,final_cont,ఐదు వందల ఇరవై రూపాయలు,continuing,1,21
+F521c,final_cont,ఐదు వందల ఇరవై ఒకటి రూపాయలు,continuing,1,26
+F522c,final_cont,ఐదు వందల ఇరవై రెండు రూపాయలు,continuing,1,27
+F523c,final_cont,ఐదు వందల ఇరవై మూడు రూపాయలు,continuing,1,26
+F524c,final_cont,ఐదు వందల ఇరవై నాలుగు రూపాయలు,continuing,1,28
+F525c,final_cont,ఐదు వందల ఇరవై ఐదు రూపాయలు,continuing,1,25
+F526c,final_cont,ఐదు వందల ఇరవై ఆరు రూపాయలు,continuing,1,25
+F527c,final_cont,ఐదు వందల ఇరవై ఏడు రూపాయలు,continuing,1,25
+F528c,final_cont,ఐదు వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,29
+F529c,final_cont,ఐదు వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,30
+F530c,final_cont,ఐదు వందల ముప్పై రూపాయలు,continuing,1,23
+F531c,final_cont,ఐదు వందల ముప్పై ఒకటి రూపాయలు,continuing,1,28
+F532c,final_cont,ఐదు వందల ముప్పై రెండు రూపాయలు,continuing,1,29
+F533c,final_cont,ఐదు వందల ముప్పై మూడు రూపాయలు,continuing,1,28
+F534c,final_cont,ఐదు వందల ముప్పై నాలుగు రూపాయలు,continuing,1,30
+F535c,final_cont,ఐదు వందల ముప్పై ఐదు రూపాయలు,continuing,1,27
+F536c,final_cont,ఐదు వందల ముప్పై ఆరు రూపాయలు,continuing,1,27
+F537c,final_cont,ఐదు వందల ముప్పై ఏడు రూపాయలు,continuing,1,27
+F538c,final_cont,ఐదు వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,31
+F539c,final_cont,ఐదు వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,32
+F540c,final_cont,ఐదు వందల నలభై రూపాయలు,continuing,1,21
+F541c,final_cont,ఐదు వందల నలభై ఒకటి రూపాయలు,continuing,1,26
+F542c,final_cont,ఐదు వందల నలభై రెండు రూపాయలు,continuing,1,27
+F543c,final_cont,ఐదు వందల నలభై మూడు రూపాయలు,continuing,1,26
+F544c,final_cont,ఐదు వందల నలభై నాలుగు రూపాయలు,continuing,1,28
+F545c,final_cont,ఐదు వందల నలభై ఐదు రూపాయలు,continuing,1,25
+F546c,final_cont,ఐదు వందల నలభై ఆరు రూపాయలు,continuing,1,25
+F547c,final_cont,ఐదు వందల నలభై ఏడు రూపాయలు,continuing,1,25
+F548c,final_cont,ఐదు వందల నలభై ఎనిమిది రూపాయలు,continuing,1,29
+F549c,final_cont,ఐదు వందల నలభై తొమ్మిది రూపాయలు,continuing,1,30
+F550c,final_cont,ఐదు వందల యాభై రూపాయలు,continuing,1,21
+F551c,final_cont,ఐదు వందల యాభై ఒకటి రూపాయలు,continuing,1,26
+F552c,final_cont,ఐదు వందల యాభై రెండు రూపాయలు,continuing,1,27
+F553c,final_cont,ఐదు వందల యాభై మూడు రూపాయలు,continuing,1,26
+F554c,final_cont,ఐదు వందల యాభై నాలుగు రూపాయలు,continuing,1,28
+F555c,final_cont,ఐదు వందల యాభై ఐదు రూపాయలు,continuing,1,25
+F556c,final_cont,ఐదు వందల యాభై ఆరు రూపాయలు,continuing,1,25
+F557c,final_cont,ఐదు వందల యాభై ఏడు రూపాయలు,continuing,1,25
+F558c,final_cont,ఐదు వందల యాభై ఎనిమిది రూపాయలు,continuing,1,29
+F559c,final_cont,ఐదు వందల యాభై తొమ్మిది రూపాయలు,continuing,1,30
+F560c,final_cont,ఐదు వందల అరవై రూపాయలు,continuing,1,21
+F561c,final_cont,ఐదు వందల అరవై ఒకటి రూపాయలు,continuing,1,26
+F562c,final_cont,ఐదు వందల అరవై రెండు రూపాయలు,continuing,1,27
+F563c,final_cont,ఐదు వందల అరవై మూడు రూపాయలు,continuing,1,26
+F564c,final_cont,ఐదు వందల అరవై నాలుగు రూపాయలు,continuing,1,28
+F565c,final_cont,ఐదు వందల అరవై ఐదు రూపాయలు,continuing,1,25
+F566c,final_cont,ఐదు వందల అరవై ఆరు రూపాయలు,continuing,1,25
+F567c,final_cont,ఐదు వందల అరవై ఏడు రూపాయలు,continuing,1,25
+F568c,final_cont,ఐదు వందల అరవై ఎనిమిది రూపాయలు,continuing,1,29
+F569c,final_cont,ఐదు వందల అరవై తొమ్మిది రూపాయలు,continuing,1,30
+F570c,final_cont,ఐదు వందల డెబ్బై రూపాయలు,continuing,1,23
+F571c,final_cont,ఐదు వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,28
+F572c,final_cont,ఐదు వందల డెబ్బై రెండు రూపాయలు,continuing,1,29
+F573c,final_cont,ఐదు వందల డెబ్బై మూడు రూపాయలు,continuing,1,28
+F574c,final_cont,ఐదు వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,30
+F575c,final_cont,ఐదు వందల డెబ్బై ఐదు రూపాయలు,continuing,1,27
+F576c,final_cont,ఐదు వందల డెబ్బై ఆరు రూపాయలు,continuing,1,27
+F577c,final_cont,ఐదు వందల డెబ్బై ఏడు రూపాయలు,continuing,1,27
+F578c,final_cont,ఐదు వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,31
+F579c,final_cont,ఐదు వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,32
+F580c,final_cont,ఐదు వందల ఎనభై రూపాయలు,continuing,1,21
+F581c,final_cont,ఐదు వందల ఎనభై ఒకటి రూపాయలు,continuing,1,26
+F582c,final_cont,ఐదు వందల ఎనభై రెండు రూపాయలు,continuing,1,27
+F583c,final_cont,ఐదు వందల ఎనభై మూడు రూపాయలు,continuing,1,26
+F584c,final_cont,ఐదు వందల ఎనభై నాలుగు రూపాయలు,continuing,1,28
+F585c,final_cont,ఐదు వందల ఎనభై ఐదు రూపాయలు,continuing,1,25
+F586c,final_cont,ఐదు వందల ఎనభై ఆరు రూపాయలు,continuing,1,25
+F587c,final_cont,ఐదు వందల ఎనభై ఏడు రూపాయలు,continuing,1,25
+F588c,final_cont,ఐదు వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,29
+F589c,final_cont,ఐదు వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,30
+F590c,final_cont,ఐదు వందల తొంభై రూపాయలు,continuing,1,22
+F591c,final_cont,ఐదు వందల తొంభై ఒకటి రూపాయలు,continuing,1,27
+F592c,final_cont,ఐదు వందల తొంభై రెండు రూపాయలు,continuing,1,28
+F593c,final_cont,ఐదు వందల తొంభై మూడు రూపాయలు,continuing,1,27
+F594c,final_cont,ఐదు వందల తొంభై నాలుగు రూపాయలు,continuing,1,29
+F595c,final_cont,ఐదు వందల తొంభై ఐదు రూపాయలు,continuing,1,26
+F596c,final_cont,ఐదు వందల తొంభై ఆరు రూపాయలు,continuing,1,26
+F597c,final_cont,ఐదు వందల తొంభై ఏడు రూపాయలు,continuing,1,26
+F598c,final_cont,ఐదు వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,30
+F599c,final_cont,ఐదు వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,31
+F600c,final_cont,ఆరు వందల రూపాయలు,continuing,1,16
+F601c,final_cont,ఆరు వందల ఒకటి రూపాయలు,continuing,1,21
+F602c,final_cont,ఆరు వందల రెండు రూపాయలు,continuing,1,22
+F603c,final_cont,ఆరు వందల మూడు రూపాయలు,continuing,1,21
+F604c,final_cont,ఆరు వందల నాలుగు రూపాయలు,continuing,1,23
+F605c,final_cont,ఆరు వందల ఐదు రూపాయలు,continuing,1,20
+F606c,final_cont,ఆరు వందల ఆరు రూపాయలు,continuing,1,20
+F607c,final_cont,ఆరు వందల ఏడు రూపాయలు,continuing,1,20
+F608c,final_cont,ఆరు వందల ఎనిమిది రూపాయలు,continuing,1,24
+F609c,final_cont,ఆరు వందల తొమ్మిది రూపాయలు,continuing,1,25
+F610c,final_cont,ఆరు వందల పది రూపాయలు,continuing,1,20
+F611c,final_cont,ఆరు వందల పదకొండు రూపాయలు,continuing,1,24
+F612c,final_cont,ఆరు వందల పన్నెండు రూపాయలు,continuing,1,25
+F613c,final_cont,ఆరు వందల పదమూడు రూపాయలు,continuing,1,23
+F614c,final_cont,ఆరు వందల పద్నాలుగు రూపాయలు,continuing,1,26
+F615c,final_cont,ఆరు వందల పదిహేను రూపాయలు,continuing,1,24
+F616c,final_cont,ఆరు వందల పదహారు రూపాయలు,continuing,1,23
+F617c,final_cont,ఆరు వందల పదిహేడు రూపాయలు,continuing,1,24
+F618c,final_cont,ఆరు వందల పద్దెనిమిది రూపాయలు,continuing,1,28
+F619c,final_cont,ఆరు వందల పందొమ్మిది రూపాయలు,continuing,1,27
+F620c,final_cont,ఆరు వందల ఇరవై రూపాయలు,continuing,1,21
+F621c,final_cont,ఆరు వందల ఇరవై ఒకటి రూపాయలు,continuing,1,26
+F622c,final_cont,ఆరు వందల ఇరవై రెండు రూపాయలు,continuing,1,27
+F623c,final_cont,ఆరు వందల ఇరవై మూడు రూపాయలు,continuing,1,26
+F624c,final_cont,ఆరు వందల ఇరవై నాలుగు రూపాయలు,continuing,1,28
+F625c,final_cont,ఆరు వందల ఇరవై ఐదు రూపాయలు,continuing,1,25
+F626c,final_cont,ఆరు వందల ఇరవై ఆరు రూపాయలు,continuing,1,25
+F627c,final_cont,ఆరు వందల ఇరవై ఏడు రూపాయలు,continuing,1,25
+F628c,final_cont,ఆరు వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,29
+F629c,final_cont,ఆరు వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,30
+F630c,final_cont,ఆరు వందల ముప్పై రూపాయలు,continuing,1,23
+F631c,final_cont,ఆరు వందల ముప్పై ఒకటి రూపాయలు,continuing,1,28
+F632c,final_cont,ఆరు వందల ముప్పై రెండు రూపాయలు,continuing,1,29
+F633c,final_cont,ఆరు వందల ముప్పై మూడు రూపాయలు,continuing,1,28
+F634c,final_cont,ఆరు వందల ముప్పై నాలుగు రూపాయలు,continuing,1,30
+F635c,final_cont,ఆరు వందల ముప్పై ఐదు రూపాయలు,continuing,1,27
+F636c,final_cont,ఆరు వందల ముప్పై ఆరు రూపాయలు,continuing,1,27
+F637c,final_cont,ఆరు వందల ముప్పై ఏడు రూపాయలు,continuing,1,27
+F638c,final_cont,ఆరు వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,31
+F639c,final_cont,ఆరు వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,32
+F640c,final_cont,ఆరు వందల నలభై రూపాయలు,continuing,1,21
+F641c,final_cont,ఆరు వందల నలభై ఒకటి రూపాయలు,continuing,1,26
+F642c,final_cont,ఆరు వందల నలభై రెండు రూపాయలు,continuing,1,27
+F643c,final_cont,ఆరు వందల నలభై మూడు రూపాయలు,continuing,1,26
+F644c,final_cont,ఆరు వందల నలభై నాలుగు రూపాయలు,continuing,1,28
+F645c,final_cont,ఆరు వందల నలభై ఐదు రూపాయలు,continuing,1,25
+F646c,final_cont,ఆరు వందల నలభై ఆరు రూపాయలు,continuing,1,25
+F647c,final_cont,ఆరు వందల నలభై ఏడు రూపాయలు,continuing,1,25
+F648c,final_cont,ఆరు వందల నలభై ఎనిమిది రూపాయలు,continuing,1,29
+F649c,final_cont,ఆరు వందల నలభై తొమ్మిది రూపాయలు,continuing,1,30
+F650c,final_cont,ఆరు వందల యాభై రూపాయలు,continuing,1,21
+F651c,final_cont,ఆరు వందల యాభై ఒకటి రూపాయలు,continuing,1,26
+F652c,final_cont,ఆరు వందల యాభై రెండు రూపాయలు,continuing,1,27
+F653c,final_cont,ఆరు వందల యాభై మూడు రూపాయలు,continuing,1,26
+F654c,final_cont,ఆరు వందల యాభై నాలుగు రూపాయలు,continuing,1,28
+F655c,final_cont,ఆరు వందల యాభై ఐదు రూపాయలు,continuing,1,25
+F656c,final_cont,ఆరు వందల యాభై ఆరు రూపాయలు,continuing,1,25
+F657c,final_cont,ఆరు వందల యాభై ఏడు రూపాయలు,continuing,1,25
+F658c,final_cont,ఆరు వందల యాభై ఎనిమిది రూపాయలు,continuing,1,29
+F659c,final_cont,ఆరు వందల యాభై తొమ్మిది రూపాయలు,continuing,1,30
+F660c,final_cont,ఆరు వందల అరవై రూపాయలు,continuing,1,21
+F661c,final_cont,ఆరు వందల అరవై ఒకటి రూపాయలు,continuing,1,26
+F662c,final_cont,ఆరు వందల అరవై రెండు రూపాయలు,continuing,1,27
+F663c,final_cont,ఆరు వందల అరవై మూడు రూపాయలు,continuing,1,26
+F664c,final_cont,ఆరు వందల అరవై నాలుగు రూపాయలు,continuing,1,28
+F665c,final_cont,ఆరు వందల అరవై ఐదు రూపాయలు,continuing,1,25
+F666c,final_cont,ఆరు వందల అరవై ఆరు రూపాయలు,continuing,1,25
+F667c,final_cont,ఆరు వందల అరవై ఏడు రూపాయలు,continuing,1,25
+F668c,final_cont,ఆరు వందల అరవై ఎనిమిది రూపాయలు,continuing,1,29
+F669c,final_cont,ఆరు వందల అరవై తొమ్మిది రూపాయలు,continuing,1,30
+F670c,final_cont,ఆరు వందల డెబ్బై రూపాయలు,continuing,1,23
+F671c,final_cont,ఆరు వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,28
+F672c,final_cont,ఆరు వందల డెబ్బై రెండు రూపాయలు,continuing,1,29
+F673c,final_cont,ఆరు వందల డెబ్బై మూడు రూపాయలు,continuing,1,28
+F674c,final_cont,ఆరు వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,30
+F675c,final_cont,ఆరు వందల డెబ్బై ఐదు రూపాయలు,continuing,1,27
+F676c,final_cont,ఆరు వందల డెబ్బై ఆరు రూపాయలు,continuing,1,27
+F677c,final_cont,ఆరు వందల డెబ్బై ఏడు రూపాయలు,continuing,1,27
+F678c,final_cont,ఆరు వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,31
+F679c,final_cont,ఆరు వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,32
+F680c,final_cont,ఆరు వందల ఎనభై రూపాయలు,continuing,1,21
+F681c,final_cont,ఆరు వందల ఎనభై ఒకటి రూపాయలు,continuing,1,26
+F682c,final_cont,ఆరు వందల ఎనభై రెండు రూపాయలు,continuing,1,27
+F683c,final_cont,ఆరు వందల ఎనభై మూడు రూపాయలు,continuing,1,26
+F684c,final_cont,ఆరు వందల ఎనభై నాలుగు రూపాయలు,continuing,1,28
+F685c,final_cont,ఆరు వందల ఎనభై ఐదు రూపాయలు,continuing,1,25
+F686c,final_cont,ఆరు వందల ఎనభై ఆరు రూపాయలు,continuing,1,25
+F687c,final_cont,ఆరు వందల ఎనభై ఏడు రూపాయలు,continuing,1,25
+F688c,final_cont,ఆరు వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,29
+F689c,final_cont,ఆరు వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,30
+F690c,final_cont,ఆరు వందల తొంభై రూపాయలు,continuing,1,22
+F691c,final_cont,ఆరు వందల తొంభై ఒకటి రూపాయలు,continuing,1,27
+F692c,final_cont,ఆరు వందల తొంభై రెండు రూపాయలు,continuing,1,28
+F693c,final_cont,ఆరు వందల తొంభై మూడు రూపాయలు,continuing,1,27
+F694c,final_cont,ఆరు వందల తొంభై నాలుగు రూపాయలు,continuing,1,29
+F695c,final_cont,ఆరు వందల తొంభై ఐదు రూపాయలు,continuing,1,26
+F696c,final_cont,ఆరు వందల తొంభై ఆరు రూపాయలు,continuing,1,26
+F697c,final_cont,ఆరు వందల తొంభై ఏడు రూపాయలు,continuing,1,26
+F698c,final_cont,ఆరు వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,30
+F699c,final_cont,ఆరు వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,31
+F700c,final_cont,ఏడు వందల రూపాయలు,continuing,1,16
+F701c,final_cont,ఏడు వందల ఒకటి రూపాయలు,continuing,1,21
+F702c,final_cont,ఏడు వందల రెండు రూపాయలు,continuing,1,22
+F703c,final_cont,ఏడు వందల మూడు రూపాయలు,continuing,1,21
+F704c,final_cont,ఏడు వందల నాలుగు రూపాయలు,continuing,1,23
+F705c,final_cont,ఏడు వందల ఐదు రూపాయలు,continuing,1,20
+F706c,final_cont,ఏడు వందల ఆరు రూపాయలు,continuing,1,20
+F707c,final_cont,ఏడు వందల ఏడు రూపాయలు,continuing,1,20
+F708c,final_cont,ఏడు వందల ఎనిమిది రూపాయలు,continuing,1,24
+F709c,final_cont,ఏడు వందల తొమ్మిది రూపాయలు,continuing,1,25
+F710c,final_cont,ఏడు వందల పది రూపాయలు,continuing,1,20
+F711c,final_cont,ఏడు వందల పదకొండు రూపాయలు,continuing,1,24
+F712c,final_cont,ఏడు వందల పన్నెండు రూపాయలు,continuing,1,25
+F713c,final_cont,ఏడు వందల పదమూడు రూపాయలు,continuing,1,23
+F714c,final_cont,ఏడు వందల పద్నాలుగు రూపాయలు,continuing,1,26
+F715c,final_cont,ఏడు వందల పదిహేను రూపాయలు,continuing,1,24
+F716c,final_cont,ఏడు వందల పదహారు రూపాయలు,continuing,1,23
+F717c,final_cont,ఏడు వందల పదిహేడు రూపాయలు,continuing,1,24
+F718c,final_cont,ఏడు వందల పద్దెనిమిది రూపాయలు,continuing,1,28
+F719c,final_cont,ఏడు వందల పందొమ్మిది రూపాయలు,continuing,1,27
+F720c,final_cont,ఏడు వందల ఇరవై రూపాయలు,continuing,1,21
+F721c,final_cont,ఏడు వందల ఇరవై ఒకటి రూపాయలు,continuing,1,26
+F722c,final_cont,ఏడు వందల ఇరవై రెండు రూపాయలు,continuing,1,27
+F723c,final_cont,ఏడు వందల ఇరవై మూడు రూపాయలు,continuing,1,26
+F724c,final_cont,ఏడు వందల ఇరవై నాలుగు రూపాయలు,continuing,1,28
+F725c,final_cont,ఏడు వందల ఇరవై ఐదు రూపాయలు,continuing,1,25
+F726c,final_cont,ఏడు వందల ఇరవై ఆరు రూపాయలు,continuing,1,25
+F727c,final_cont,ఏడు వందల ఇరవై ఏడు రూపాయలు,continuing,1,25
+F728c,final_cont,ఏడు వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,29
+F729c,final_cont,ఏడు వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,30
+F730c,final_cont,ఏడు వందల ముప్పై రూపాయలు,continuing,1,23
+F731c,final_cont,ఏడు వందల ముప్పై ఒకటి రూపాయలు,continuing,1,28
+F732c,final_cont,ఏడు వందల ముప్పై రెండు రూపాయలు,continuing,1,29
+F733c,final_cont,ఏడు వందల ముప్పై మూడు రూపాయలు,continuing,1,28
+F734c,final_cont,ఏడు వందల ముప్పై నాలుగు రూపాయలు,continuing,1,30
+F735c,final_cont,ఏడు వందల ముప్పై ఐదు రూపాయలు,continuing,1,27
+F736c,final_cont,ఏడు వందల ముప్పై ఆరు రూపాయలు,continuing,1,27
+F737c,final_cont,ఏడు వందల ముప్పై ఏడు రూపాయలు,continuing,1,27
+F738c,final_cont,ఏడు వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,31
+F739c,final_cont,ఏడు వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,32
+F740c,final_cont,ఏడు వందల నలభై రూపాయలు,continuing,1,21
+F741c,final_cont,ఏడు వందల నలభై ఒకటి రూపాయలు,continuing,1,26
+F742c,final_cont,ఏడు వందల నలభై రెండు రూపాయలు,continuing,1,27
+F743c,final_cont,ఏడు వందల నలభై మూడు రూపాయలు,continuing,1,26
+F744c,final_cont,ఏడు వందల నలభై నాలుగు రూపాయలు,continuing,1,28
+F745c,final_cont,ఏడు వందల నలభై ఐదు రూపాయలు,continuing,1,25
+F746c,final_cont,ఏడు వందల నలభై ఆరు రూపాయలు,continuing,1,25
+F747c,final_cont,ఏడు వందల నలభై ఏడు రూపాయలు,continuing,1,25
+F748c,final_cont,ఏడు వందల నలభై ఎనిమిది రూపాయలు,continuing,1,29
+F749c,final_cont,ఏడు వందల నలభై తొమ్మిది రూపాయలు,continuing,1,30
+F750c,final_cont,ఏడు వందల యాభై రూపాయలు,continuing,1,21
+F751c,final_cont,ఏడు వందల యాభై ఒకటి రూపాయలు,continuing,1,26
+F752c,final_cont,ఏడు వందల యాభై రెండు రూపాయలు,continuing,1,27
+F753c,final_cont,ఏడు వందల యాభై మూడు రూపాయలు,continuing,1,26
+F754c,final_cont,ఏడు వందల యాభై నాలుగు రూపాయలు,continuing,1,28
+F755c,final_cont,ఏడు వందల యాభై ఐదు రూపాయలు,continuing,1,25
+F756c,final_cont,ఏడు వందల యాభై ఆరు రూపాయలు,continuing,1,25
+F757c,final_cont,ఏడు వందల యాభై ఏడు రూపాయలు,continuing,1,25
+F758c,final_cont,ఏడు వందల యాభై ఎనిమిది రూపాయలు,continuing,1,29
+F759c,final_cont,ఏడు వందల యాభై తొమ్మిది రూపాయలు,continuing,1,30
+F760c,final_cont,ఏడు వందల అరవై రూపాయలు,continuing,1,21
+F761c,final_cont,ఏడు వందల అరవై ఒకటి రూపాయలు,continuing,1,26
+F762c,final_cont,ఏడు వందల అరవై రెండు రూపాయలు,continuing,1,27
+F763c,final_cont,ఏడు వందల అరవై మూడు రూపాయలు,continuing,1,26
+F764c,final_cont,ఏడు వందల అరవై నాలుగు రూపాయలు,continuing,1,28
+F765c,final_cont,ఏడు వందల అరవై ఐదు రూపాయలు,continuing,1,25
+F766c,final_cont,ఏడు వందల అరవై ఆరు రూపాయలు,continuing,1,25
+F767c,final_cont,ఏడు వందల అరవై ఏడు రూపాయలు,continuing,1,25
+F768c,final_cont,ఏడు వందల అరవై ఎనిమిది రూపాయలు,continuing,1,29
+F769c,final_cont,ఏడు వందల అరవై తొమ్మిది రూపాయలు,continuing,1,30
+F770c,final_cont,ఏడు వందల డెబ్బై రూపాయలు,continuing,1,23
+F771c,final_cont,ఏడు వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,28
+F772c,final_cont,ఏడు వందల డెబ్బై రెండు రూపాయలు,continuing,1,29
+F773c,final_cont,ఏడు వందల డెబ్బై మూడు రూపాయలు,continuing,1,28
+F774c,final_cont,ఏడు వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,30
+F775c,final_cont,ఏడు వందల డెబ్బై ఐదు రూపాయలు,continuing,1,27
+F776c,final_cont,ఏడు వందల డెబ్బై ఆరు రూపాయలు,continuing,1,27
+F777c,final_cont,ఏడు వందల డెబ్బై ఏడు రూపాయలు,continuing,1,27
+F778c,final_cont,ఏడు వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,31
+F779c,final_cont,ఏడు వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,32
+F780c,final_cont,ఏడు వందల ఎనభై రూపాయలు,continuing,1,21
+F781c,final_cont,ఏడు వందల ఎనభై ఒకటి రూపాయలు,continuing,1,26
+F782c,final_cont,ఏడు వందల ఎనభై రెండు రూపాయలు,continuing,1,27
+F783c,final_cont,ఏడు వందల ఎనభై మూడు రూపాయలు,continuing,1,26
+F784c,final_cont,ఏడు వందల ఎనభై నాలుగు రూపాయలు,continuing,1,28
+F785c,final_cont,ఏడు వందల ఎనభై ఐదు రూపాయలు,continuing,1,25
+F786c,final_cont,ఏడు వందల ఎనభై ఆరు రూపాయలు,continuing,1,25
+F787c,final_cont,ఏడు వందల ఎనభై ఏడు రూపాయలు,continuing,1,25
+F788c,final_cont,ఏడు వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,29
+F789c,final_cont,ఏడు వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,30
+F790c,final_cont,ఏడు వందల తొంభై రూపాయలు,continuing,1,22
+F791c,final_cont,ఏడు వందల తొంభై ఒకటి రూపాయలు,continuing,1,27
+F792c,final_cont,ఏడు వందల తొంభై రెండు రూపాయలు,continuing,1,28
+F793c,final_cont,ఏడు వందల తొంభై మూడు రూపాయలు,continuing,1,27
+F794c,final_cont,ఏడు వందల తొంభై నాలుగు రూపాయలు,continuing,1,29
+F795c,final_cont,ఏడు వందల తొంభై ఐదు రూపాయలు,continuing,1,26
+F796c,final_cont,ఏడు వందల తొంభై ఆరు రూపాయలు,continuing,1,26
+F797c,final_cont,ఏడు వందల తొంభై ఏడు రూపాయలు,continuing,1,26
+F798c,final_cont,ఏడు వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,30
+F799c,final_cont,ఏడు వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,31
+F800c,final_cont,ఎనిమిది వందల రూపాయలు,continuing,1,20
+F801c,final_cont,ఎనిమిది వందల ఒకటి రూపాయలు,continuing,1,25
+F802c,final_cont,ఎనిమిది వందల రెండు రూపాయలు,continuing,1,26
+F803c,final_cont,ఎనిమిది వందల మూడు రూపాయలు,continuing,1,25
+F804c,final_cont,ఎనిమిది వందల నాలుగు రూపాయలు,continuing,1,27
+F805c,final_cont,ఎనిమిది వందల ఐదు రూపాయలు,continuing,1,24
+F806c,final_cont,ఎనిమిది వందల ఆరు రూపాయలు,continuing,1,24
+F807c,final_cont,ఎనిమిది వందల ఏడు రూపాయలు,continuing,1,24
+F808c,final_cont,ఎనిమిది వందల ఎనిమిది రూపాయలు,continuing,1,28
+F809c,final_cont,ఎనిమిది వందల తొమ్మిది రూపాయలు,continuing,1,29
+F810c,final_cont,ఎనిమిది వందల పది రూపాయలు,continuing,1,24
+F811c,final_cont,ఎనిమిది వందల పదకొండు రూపాయలు,continuing,1,28
+F812c,final_cont,ఎనిమిది వందల పన్నెండు రూపాయలు,continuing,1,29
+F813c,final_cont,ఎనిమిది వందల పదమూడు రూపాయలు,continuing,1,27
+F814c,final_cont,ఎనిమిది వందల పద్నాలుగు రూపాయలు,continuing,1,30
+F815c,final_cont,ఎనిమిది వందల పదిహేను రూపాయలు,continuing,1,28
+F816c,final_cont,ఎనిమిది వందల పదహారు రూపాయలు,continuing,1,27
+F817c,final_cont,ఎనిమిది వందల పదిహేడు రూపాయలు,continuing,1,28
+F818c,final_cont,ఎనిమిది వందల పద్దెనిమిది రూపాయలు,continuing,1,32
+F819c,final_cont,ఎనిమిది వందల పందొమ్మిది రూపాయలు,continuing,1,31
+F820c,final_cont,ఎనిమిది వందల ఇరవై రూపాయలు,continuing,1,25
+F821c,final_cont,ఎనిమిది వందల ఇరవై ఒకటి రూపాయలు,continuing,1,30
+F822c,final_cont,ఎనిమిది వందల ఇరవై రెండు రూపాయలు,continuing,1,31
+F823c,final_cont,ఎనిమిది వందల ఇరవై మూడు రూపాయలు,continuing,1,30
+F824c,final_cont,ఎనిమిది వందల ఇరవై నాలుగు రూపాయలు,continuing,1,32
+F825c,final_cont,ఎనిమిది వందల ఇరవై ఐదు రూపాయలు,continuing,1,29
+F826c,final_cont,ఎనిమిది వందల ఇరవై ఆరు రూపాయలు,continuing,1,29
+F827c,final_cont,ఎనిమిది వందల ఇరవై ఏడు రూపాయలు,continuing,1,29
+F828c,final_cont,ఎనిమిది వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,33
+F829c,final_cont,ఎనిమిది వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,34
+F830c,final_cont,ఎనిమిది వందల ముప్పై రూపాయలు,continuing,1,27
+F831c,final_cont,ఎనిమిది వందల ముప్పై ఒకటి రూపాయలు,continuing,1,32
+F832c,final_cont,ఎనిమిది వందల ముప్పై రెండు రూపాయలు,continuing,1,33
+F833c,final_cont,ఎనిమిది వందల ముప్పై మూడు రూపాయలు,continuing,1,32
+F834c,final_cont,ఎనిమిది వందల ముప్పై నాలుగు రూపాయలు,continuing,1,34
+F835c,final_cont,ఎనిమిది వందల ముప్పై ఐదు రూపాయలు,continuing,1,31
+F836c,final_cont,ఎనిమిది వందల ముప్పై ఆరు రూపాయలు,continuing,1,31
+F837c,final_cont,ఎనిమిది వందల ముప్పై ఏడు రూపాయలు,continuing,1,31
+F838c,final_cont,ఎనిమిది వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,35
+F839c,final_cont,ఎనిమిది వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,36
+F840c,final_cont,ఎనిమిది వందల నలభై రూపాయలు,continuing,1,25
+F841c,final_cont,ఎనిమిది వందల నలభై ఒకటి రూపాయలు,continuing,1,30
+F842c,final_cont,ఎనిమిది వందల నలభై రెండు రూపాయలు,continuing,1,31
+F843c,final_cont,ఎనిమిది వందల నలభై మూడు రూపాయలు,continuing,1,30
+F844c,final_cont,ఎనిమిది వందల నలభై నాలుగు రూపాయలు,continuing,1,32
+F845c,final_cont,ఎనిమిది వందల నలభై ఐదు రూపాయలు,continuing,1,29
+F846c,final_cont,ఎనిమిది వందల నలభై ఆరు రూపాయలు,continuing,1,29
+F847c,final_cont,ఎనిమిది వందల నలభై ఏడు రూపాయలు,continuing,1,29
+F848c,final_cont,ఎనిమిది వందల నలభై ఎనిమిది రూపాయలు,continuing,1,33
+F849c,final_cont,ఎనిమిది వందల నలభై తొమ్మిది రూపాయలు,continuing,1,34
+F850c,final_cont,ఎనిమిది వందల యాభై రూపాయలు,continuing,1,25
+F851c,final_cont,ఎనిమిది వందల యాభై ఒకటి రూపాయలు,continuing,1,30
+F852c,final_cont,ఎనిమిది వందల యాభై రెండు రూపాయలు,continuing,1,31
+F853c,final_cont,ఎనిమిది వందల యాభై మూడు రూపాయలు,continuing,1,30
+F854c,final_cont,ఎనిమిది వందల యాభై నాలుగు రూపాయలు,continuing,1,32
+F855c,final_cont,ఎనిమిది వందల యాభై ఐదు రూపాయలు,continuing,1,29
+F856c,final_cont,ఎనిమిది వందల యాభై ఆరు రూపాయలు,continuing,1,29
+F857c,final_cont,ఎనిమిది వందల యాభై ఏడు రూపాయలు,continuing,1,29
+F858c,final_cont,ఎనిమిది వందల యాభై ఎనిమిది రూపాయలు,continuing,1,33
+F859c,final_cont,ఎనిమిది వందల యాభై తొమ్మిది రూపాయలు,continuing,1,34
+F860c,final_cont,ఎనిమిది వందల అరవై రూపాయలు,continuing,1,25
+F861c,final_cont,ఎనిమిది వందల అరవై ఒకటి రూపాయలు,continuing,1,30
+F862c,final_cont,ఎనిమిది వందల అరవై రెండు రూపాయలు,continuing,1,31
+F863c,final_cont,ఎనిమిది వందల అరవై మూడు రూపాయలు,continuing,1,30
+F864c,final_cont,ఎనిమిది వందల అరవై నాలుగు రూపాయలు,continuing,1,32
+F865c,final_cont,ఎనిమిది వందల అరవై ఐదు రూపాయలు,continuing,1,29
+F866c,final_cont,ఎనిమిది వందల అరవై ఆరు రూపాయలు,continuing,1,29
+F867c,final_cont,ఎనిమిది వందల అరవై ఏడు రూపాయలు,continuing,1,29
+F868c,final_cont,ఎనిమిది వందల అరవై ఎనిమిది రూపాయలు,continuing,1,33
+F869c,final_cont,ఎనిమిది వందల అరవై తొమ్మిది రూపాయలు,continuing,1,34
+F870c,final_cont,ఎనిమిది వందల డెబ్బై రూపాయలు,continuing,1,27
+F871c,final_cont,ఎనిమిది వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,32
+F872c,final_cont,ఎనిమిది వందల డెబ్బై రెండు రూపాయలు,continuing,1,33
+F873c,final_cont,ఎనిమిది వందల డెబ్బై మూడు రూపాయలు,continuing,1,32
+F874c,final_cont,ఎనిమిది వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,34
+F875c,final_cont,ఎనిమిది వందల డెబ్బై ఐదు రూపాయలు,continuing,1,31
+F876c,final_cont,ఎనిమిది వందల డెబ్బై ఆరు రూపాయలు,continuing,1,31
+F877c,final_cont,ఎనిమిది వందల డెబ్బై ఏడు రూపాయలు,continuing,1,31
+F878c,final_cont,ఎనిమిది వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,35
+F879c,final_cont,ఎనిమిది వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,36
+F880c,final_cont,ఎనిమిది వందల ఎనభై రూపాయలు,continuing,1,25
+F881c,final_cont,ఎనిమిది వందల ఎనభై ఒకటి రూపాయలు,continuing,1,30
+F882c,final_cont,ఎనిమిది వందల ఎనభై రెండు రూపాయలు,continuing,1,31
+F883c,final_cont,ఎనిమిది వందల ఎనభై మూడు రూపాయలు,continuing,1,30
+F884c,final_cont,ఎనిమిది వందల ఎనభై నాలుగు రూపాయలు,continuing,1,32
+F885c,final_cont,ఎనిమిది వందల ఎనభై ఐదు రూపాయలు,continuing,1,29
+F886c,final_cont,ఎనిమిది వందల ఎనభై ఆరు రూపాయలు,continuing,1,29
+F887c,final_cont,ఎనిమిది వందల ఎనభై ఏడు రూపాయలు,continuing,1,29
+F888c,final_cont,ఎనిమిది వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,33
+F889c,final_cont,ఎనిమిది వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,34
+F890c,final_cont,ఎనిమిది వందల తొంభై రూపాయలు,continuing,1,26
+F891c,final_cont,ఎనిమిది వందల తొంభై ఒకటి రూపాయలు,continuing,1,31
+F892c,final_cont,ఎనిమిది వందల తొంభై రెండు రూపాయలు,continuing,1,32
+F893c,final_cont,ఎనిమిది వందల తొంభై మూడు రూపాయలు,continuing,1,31
+F894c,final_cont,ఎనిమిది వందల తొంభై నాలుగు రూపాయలు,continuing,1,33
+F895c,final_cont,ఎనిమిది వందల తొంభై ఐదు రూపాయలు,continuing,1,30
+F896c,final_cont,ఎనిమిది వందల తొంభై ఆరు రూపాయలు,continuing,1,30
+F897c,final_cont,ఎనిమిది వందల తొంభై ఏడు రూపాయలు,continuing,1,30
+F898c,final_cont,ఎనిమిది వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,34
+F899c,final_cont,ఎనిమిది వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,35
+F900c,final_cont,తొమ్మిది వందల రూపాయలు,continuing,1,21
+F901c,final_cont,తొమ్మిది వందల ఒకటి రూపాయలు,continuing,1,26
+F902c,final_cont,తొమ్మిది వందల రెండు రూపాయలు,continuing,1,27
+F903c,final_cont,తొమ్మిది వందల మూడు రూపాయలు,continuing,1,26
+F904c,final_cont,తొమ్మిది వందల నాలుగు రూపాయలు,continuing,1,28
+F905c,final_cont,తొమ్మిది వందల ఐదు రూపాయలు,continuing,1,25
+F906c,final_cont,తొమ్మిది వందల ఆరు రూపాయలు,continuing,1,25
+F907c,final_cont,తొమ్మిది వందల ఏడు రూపాయలు,continuing,1,25
+F908c,final_cont,తొమ్మిది వందల ఎనిమిది రూపాయలు,continuing,1,29
+F909c,final_cont,తొమ్మిది వందల తొమ్మిది రూపాయలు,continuing,1,30
+F910c,final_cont,తొమ్మిది వందల పది రూపాయలు,continuing,1,25
+F911c,final_cont,తొమ్మిది వందల పదకొండు రూపాయలు,continuing,1,29
+F912c,final_cont,తొమ్మిది వందల పన్నెండు రూపాయలు,continuing,1,30
+F913c,final_cont,తొమ్మిది వందల పదమూడు రూపాయలు,continuing,1,28
+F914c,final_cont,తొమ్మిది వందల పద్నాలుగు రూపాయలు,continuing,1,31
+F915c,final_cont,తొమ్మిది వందల పదిహేను రూపాయలు,continuing,1,29
+F916c,final_cont,తొమ్మిది వందల పదహారు రూపాయలు,continuing,1,28
+F917c,final_cont,తొమ్మిది వందల పదిహేడు రూపాయలు,continuing,1,29
+F918c,final_cont,తొమ్మిది వందల పద్దెనిమిది రూపాయలు,continuing,1,33
+F919c,final_cont,తొమ్మిది వందల పందొమ్మిది రూపాయలు,continuing,1,32
+F920c,final_cont,తొమ్మిది వందల ఇరవై రూపాయలు,continuing,1,26
+F921c,final_cont,తొమ్మిది వందల ఇరవై ఒకటి రూపాయలు,continuing,1,31
+F922c,final_cont,తొమ్మిది వందల ఇరవై రెండు రూపాయలు,continuing,1,32
+F923c,final_cont,తొమ్మిది వందల ఇరవై మూడు రూపాయలు,continuing,1,31
+F924c,final_cont,తొమ్మిది వందల ఇరవై నాలుగు రూపాయలు,continuing,1,33
+F925c,final_cont,తొమ్మిది వందల ఇరవై ఐదు రూపాయలు,continuing,1,30
+F926c,final_cont,తొమ్మిది వందల ఇరవై ఆరు రూపాయలు,continuing,1,30
+F927c,final_cont,తొమ్మిది వందల ఇరవై ఏడు రూపాయలు,continuing,1,30
+F928c,final_cont,తొమ్మిది వందల ఇరవై ఎనిమిది రూపాయలు,continuing,1,34
+F929c,final_cont,తొమ్మిది వందల ఇరవై తొమ్మిది రూపాయలు,continuing,1,35
+F930c,final_cont,తొమ్మిది వందల ముప్పై రూపాయలు,continuing,1,28
+F931c,final_cont,తొమ్మిది వందల ముప్పై ఒకటి రూపాయలు,continuing,1,33
+F932c,final_cont,తొమ్మిది వందల ముప్పై రెండు రూపాయలు,continuing,1,34
+F933c,final_cont,తొమ్మిది వందల ముప్పై మూడు రూపాయలు,continuing,1,33
+F934c,final_cont,తొమ్మిది వందల ముప్పై నాలుగు రూపాయలు,continuing,1,35
+F935c,final_cont,తొమ్మిది వందల ముప్పై ఐదు రూపాయలు,continuing,1,32
+F936c,final_cont,తొమ్మిది వందల ముప్పై ఆరు రూపాయలు,continuing,1,32
+F937c,final_cont,తొమ్మిది వందల ముప్పై ఏడు రూపాయలు,continuing,1,32
+F938c,final_cont,తొమ్మిది వందల ముప్పై ఎనిమిది రూపాయలు,continuing,1,36
+F939c,final_cont,తొమ్మిది వందల ముప్పై తొమ్మిది రూపాయలు,continuing,1,37
+F940c,final_cont,తొమ్మిది వందల నలభై రూపాయలు,continuing,1,26
+F941c,final_cont,తొమ్మిది వందల నలభై ఒకటి రూపాయలు,continuing,1,31
+F942c,final_cont,తొమ్మిది వందల నలభై రెండు రూపాయలు,continuing,1,32
+F943c,final_cont,తొమ్మిది వందల నలభై మూడు రూపాయలు,continuing,1,31
+F944c,final_cont,తొమ్మిది వందల నలభై నాలుగు రూపాయలు,continuing,1,33
+F945c,final_cont,తొమ్మిది వందల నలభై ఐదు రూపాయలు,continuing,1,30
+F946c,final_cont,తొమ్మిది వందల నలభై ఆరు రూపాయలు,continuing,1,30
+F947c,final_cont,తొమ్మిది వందల నలభై ఏడు రూపాయలు,continuing,1,30
+F948c,final_cont,తొమ్మిది వందల నలభై ఎనిమిది రూపాయలు,continuing,1,34
+F949c,final_cont,తొమ్మిది వందల నలభై తొమ్మిది రూపాయలు,continuing,1,35
+F950c,final_cont,తొమ్మిది వందల యాభై రూపాయలు,continuing,1,26
+F951c,final_cont,తొమ్మిది వందల యాభై ఒకటి రూపాయలు,continuing,1,31
+F952c,final_cont,తొమ్మిది వందల యాభై రెండు రూపాయలు,continuing,1,32
+F953c,final_cont,తొమ్మిది వందల యాభై మూడు రూపాయలు,continuing,1,31
+F954c,final_cont,తొమ్మిది వందల యాభై నాలుగు రూపాయలు,continuing,1,33
+F955c,final_cont,తొమ్మిది వందల యాభై ఐదు రూపాయలు,continuing,1,30
+F956c,final_cont,తొమ్మిది వందల యాభై ఆరు రూపాయలు,continuing,1,30
+F957c,final_cont,తొమ్మిది వందల యాభై ఏడు రూపాయలు,continuing,1,30
+F958c,final_cont,తొమ్మిది వందల యాభై ఎనిమిది రూపాయలు,continuing,1,34
+F959c,final_cont,తొమ్మిది వందల యాభై తొమ్మిది రూపాయలు,continuing,1,35
+F960c,final_cont,తొమ్మిది వందల అరవై రూపాయలు,continuing,1,26
+F961c,final_cont,తొమ్మిది వందల అరవై ఒకటి రూపాయలు,continuing,1,31
+F962c,final_cont,తొమ్మిది వందల అరవై రెండు రూపాయలు,continuing,1,32
+F963c,final_cont,తొమ్మిది వందల అరవై మూడు రూపాయలు,continuing,1,31
+F964c,final_cont,తొమ్మిది వందల అరవై నాలుగు రూపాయలు,continuing,1,33
+F965c,final_cont,తొమ్మిది వందల అరవై ఐదు రూపాయలు,continuing,1,30
+F966c,final_cont,తొమ్మిది వందల అరవై ఆరు రూపాయలు,continuing,1,30
+F967c,final_cont,తొమ్మిది వందల అరవై ఏడు రూపాయలు,continuing,1,30
+F968c,final_cont,తొమ్మిది వందల అరవై ఎనిమిది రూపాయలు,continuing,1,34
+F969c,final_cont,తొమ్మిది వందల అరవై తొమ్మిది రూపాయలు,continuing,1,35
+F970c,final_cont,తొమ్మిది వందల డెబ్బై రూపాయలు,continuing,1,28
+F971c,final_cont,తొమ్మిది వందల డెబ్బై ఒకటి రూపాయలు,continuing,1,33
+F972c,final_cont,తొమ్మిది వందల డెబ్బై రెండు రూపాయలు,continuing,1,34
+F973c,final_cont,తొమ్మిది వందల డెబ్బై మూడు రూపాయలు,continuing,1,33
+F974c,final_cont,తొమ్మిది వందల డెబ్బై నాలుగు రూపాయలు,continuing,1,35
+F975c,final_cont,తొమ్మిది వందల డెబ్బై ఐదు రూపాయలు,continuing,1,32
+F976c,final_cont,తొమ్మిది వందల డెబ్బై ఆరు రూపాయలు,continuing,1,32
+F977c,final_cont,తొమ్మిది వందల డెబ్బై ఏడు రూపాయలు,continuing,1,32
+F978c,final_cont,తొమ్మిది వందల డెబ్బై ఎనిమిది రూపాయలు,continuing,1,36
+F979c,final_cont,తొమ్మిది వందల డెబ్బై తొమ్మిది రూపాయలు,continuing,1,37
+F980c,final_cont,తొమ్మిది వందల ఎనభై రూపాయలు,continuing,1,26
+F981c,final_cont,తొమ్మిది వందల ఎనభై ఒకటి రూపాయలు,continuing,1,31
+F982c,final_cont,తొమ్మిది వందల ఎనభై రెండు రూపాయలు,continuing,1,32
+F983c,final_cont,తొమ్మిది వందల ఎనభై మూడు రూపాయలు,continuing,1,31
+F984c,final_cont,తొమ్మిది వందల ఎనభై నాలుగు రూపాయలు,continuing,1,33
+F985c,final_cont,తొమ్మిది వందల ఎనభై ఐదు రూపాయలు,continuing,1,30
+F986c,final_cont,తొమ్మిది వందల ఎనభై ఆరు రూపాయలు,continuing,1,30
+F987c,final_cont,తొమ్మిది వందల ఎనభై ఏడు రూపాయలు,continuing,1,30
+F988c,final_cont,తొమ్మిది వందల ఎనభై ఎనిమిది రూపాయలు,continuing,1,34
+F989c,final_cont,తొమ్మిది వందల ఎనభై తొమ్మిది రూపాయలు,continuing,1,35
+F990c,final_cont,తొమ్మిది వందల తొంభై రూపాయలు,continuing,1,27
+F991c,final_cont,తొమ్మిది వందల తొంభై ఒకటి రూపాయలు,continuing,1,32
+F992c,final_cont,తొమ్మిది వందల తొంభై రెండు రూపాయలు,continuing,1,33
+F993c,final_cont,తొమ్మిది వందల తొంభై మూడు రూపాయలు,continuing,1,32
+F994c,final_cont,తొమ్మిది వందల తొంభై నాలుగు రూపాయలు,continuing,1,34
+F995c,final_cont,తొమ్మిది వందల తొంభై ఐదు రూపాయలు,continuing,1,31
+F996c,final_cont,తొమ్మిది వందల తొంభై ఆరు రూపాయలు,continuing,1,31
+F997c,final_cont,తొమ్మిది వందల తొంభై ఏడు రూపాయలు,continuing,1,31
+F998c,final_cont,తొమ్మిది వందల తొంభై ఎనిమిది రూపాయలు,continuing,1,35
+F999c,final_cont,తొమ్మిది వందల తొంభై తొమ్మిది రూపాయలు,continuing,1,36
+T1c,thousand_more,ఒక వెయ్యి,continuing,1,9
+T1p,thousand_rupees,ఒక వెయ్యి రూపాయలు,continuing,1,17
+T2c,thousand_more,రెండు వేల,continuing,1,9
+T2p,thousand_rupees,రెండు వేల రూపాయలు,continuing,1,17
+T3c,thousand_more,మూడు వేల,continuing,1,8
+T3p,thousand_rupees,మూడు వేల రూపాయలు,continuing,1,16
+T4c,thousand_more,నాలుగు వేల,continuing,1,10
+T4p,thousand_rupees,నాలుగు వేల రూపాయలు,continuing,1,18
+T5c,thousand_more,ఐదు వేల,continuing,1,7
+T5p,thousand_rupees,ఐదు వేల రూపాయలు,continuing,1,15
+T6c,thousand_more,ఆరు వేల,continuing,1,7
+T6p,thousand_rupees,ఆరు వేల రూపాయలు,continuing,1,15
+T7c,thousand_more,ఏడు వేల,continuing,1,7
+T7p,thousand_rupees,ఏడు వేల రూపాయలు,continuing,1,15
+T8c,thousand_more,ఎనిమిది వేల,continuing,1,11
+T8p,thousand_rupees,ఎనిమిది వేల రూపాయలు,continuing,1,19
+T9c,thousand_more,తొమ్మిది వేల,continuing,1,12
+T9p,thousand_rupees,తొమ్మిది వేల రూపాయలు,continuing,1,20
+T10c,thousand_more,పది వేల,continuing,1,7
+T10p,thousand_rupees,పది వేల రూపాయలు,continuing,1,15
+T11c,thousand_more,పదకొండు వేల,continuing,1,11
+T11p,thousand_rupees,పదకొండు వేల రూపాయలు,continuing,1,19
+T12c,thousand_more,పన్నెండు వేల,continuing,1,12
+T12p,thousand_rupees,పన్నెండు వేల రూపాయలు,continuing,1,20
+T13c,thousand_more,పదమూడు వేల,continuing,1,10
+T13p,thousand_rupees,పదమూడు వేల రూపాయలు,continuing,1,18
+T14c,thousand_more,పద్నాలుగు వేల,continuing,1,13
+T14p,thousand_rupees,పద్నాలుగు వేల రూపాయలు,continuing,1,21
+T15c,thousand_more,పదిహేను వేల,continuing,1,11
+T15p,thousand_rupees,పదిహేను వేల రూపాయలు,continuing,1,19
+T16c,thousand_more,పదహారు వేల,continuing,1,10
+T16p,thousand_rupees,పదహారు వేల రూపాయలు,continuing,1,18
+T17c,thousand_more,పదిహేడు వేల,continuing,1,11
+T17p,thousand_rupees,పదిహేడు వేల రూపాయలు,continuing,1,19
+T18c,thousand_more,పద్దెనిమిది వేల,continuing,1,15
+T18p,thousand_rupees,పద్దెనిమిది వేల రూపాయలు,continuing,1,23
+T19c,thousand_more,పందొమ్మిది వేల,continuing,1,14
+T19p,thousand_rupees,పందొమ్మిది వేల రూపాయలు,continuing,1,22
+T20c,thousand_more,ఇరవై వేల,continuing,1,8
+T20p,thousand_rupees,ఇరవై వేల రూపాయలు,continuing,1,16
+T21c,thousand_more,ఇరవై ఒకటి వేల,continuing,1,13
+T21p,thousand_rupees,ఇరవై ఒకటి వేల రూపాయలు,continuing,1,21
+T22c,thousand_more,ఇరవై రెండు వేల,continuing,1,14
+T22p,thousand_rupees,ఇరవై రెండు వేల రూపాయలు,continuing,1,22
+T23c,thousand_more,ఇరవై మూడు వేల,continuing,1,13
+T23p,thousand_rupees,ఇరవై మూడు వేల రూపాయలు,continuing,1,21
+T24c,thousand_more,ఇరవై నాలుగు వేల,continuing,1,15
+T24p,thousand_rupees,ఇరవై నాలుగు వేల రూపాయలు,continuing,1,23
+T25c,thousand_more,ఇరవై ఐదు వేల,continuing,1,12
+T25p,thousand_rupees,ఇరవై ఐదు వేల రూపాయలు,continuing,1,20
+T26c,thousand_more,ఇరవై ఆరు వేల,continuing,1,12
+T26p,thousand_rupees,ఇరవై ఆరు వేల రూపాయలు,continuing,1,20
+T27c,thousand_more,ఇరవై ఏడు వేల,continuing,1,12
+T27p,thousand_rupees,ఇరవై ఏడు వేల రూపాయలు,continuing,1,20
+T28c,thousand_more,ఇరవై ఎనిమిది వేల,continuing,1,16
+T28p,thousand_rupees,ఇరవై ఎనిమిది వేల రూపాయలు,continuing,1,24
+T29c,thousand_more,ఇరవై తొమ్మిది వేల,continuing,1,17
+T29p,thousand_rupees,ఇరవై తొమ్మిది వేల రూపాయలు,continuing,1,25
+T30c,thousand_more,ముప్పై వేల,continuing,1,10
+T30p,thousand_rupees,ముప్పై వేల రూపాయలు,continuing,1,18
+T31c,thousand_more,ముప్పై ఒకటి వేల,continuing,1,15
+T31p,thousand_rupees,ముప్పై ఒకటి వేల రూపాయలు,continuing,1,23
+T32c,thousand_more,ముప్పై రెండు వేల,continuing,1,16
+T32p,thousand_rupees,ముప్పై రెండు వేల రూపాయలు,continuing,1,24
+T33c,thousand_more,ముప్పై మూడు వేల,continuing,1,15
+T33p,thousand_rupees,ముప్పై మూడు వేల రూపాయలు,continuing,1,23
+T34c,thousand_more,ముప్పై నాలుగు వేల,continuing,1,17
+T34p,thousand_rupees,ముప్పై నాలుగు వేల రూపాయలు,continuing,1,25
+T35c,thousand_more,ముప్పై ఐదు వేల,continuing,1,14
+T35p,thousand_rupees,ముప్పై ఐదు వేల రూపాయలు,continuing,1,22
+T36c,thousand_more,ముప్పై ఆరు వేల,continuing,1,14
+T36p,thousand_rupees,ముప్పై ఆరు వేల రూపాయలు,continuing,1,22
+T37c,thousand_more,ముప్పై ఏడు వేల,continuing,1,14
+T37p,thousand_rupees,ముప్పై ఏడు వేల రూపాయలు,continuing,1,22
+T38c,thousand_more,ముప్పై ఎనిమిది వేల,continuing,1,18
+T38p,thousand_rupees,ముప్పై ఎనిమిది వేల రూపాయలు,continuing,1,26
+T39c,thousand_more,ముప్పై తొమ్మిది వేల,continuing,1,19
+T39p,thousand_rupees,ముప్పై తొమ్మిది వేల రూపాయలు,continuing,1,27
+T40c,thousand_more,నలభై వేల,continuing,1,8
+T40p,thousand_rupees,నలభై వేల రూపాయలు,continuing,1,16
+T41c,thousand_more,నలభై ఒకటి వేల,continuing,1,13
+T41p,thousand_rupees,నలభై ఒకటి వేల రూపాయలు,continuing,1,21
+T42c,thousand_more,నలభై రెండు వేల,continuing,1,14
+T42p,thousand_rupees,నలభై రెండు వేల రూపాయలు,continuing,1,22
+T43c,thousand_more,నలభై మూడు వేల,continuing,1,13
+T43p,thousand_rupees,నలభై మూడు వేల రూపాయలు,continuing,1,21
+T44c,thousand_more,నలభై నాలుగు వేల,continuing,1,15
+T44p,thousand_rupees,నలభై నాలుగు వేల రూపాయలు,continuing,1,23
+T45c,thousand_more,నలభై ఐదు వేల,continuing,1,12
+T45p,thousand_rupees,నలభై ఐదు వేల రూపాయలు,continuing,1,20
+T46c,thousand_more,నలభై ఆరు వేల,continuing,1,12
+T46p,thousand_rupees,నలభై ఆరు వేల రూపాయలు,continuing,1,20
+T47c,thousand_more,నలభై ఏడు వేల,continuing,1,12
+T47p,thousand_rupees,నలభై ఏడు వేల రూపాయలు,continuing,1,20
+T48c,thousand_more,నలభై ఎనిమిది వేల,continuing,1,16
+T48p,thousand_rupees,నలభై ఎనిమిది వేల రూపాయలు,continuing,1,24
+T49c,thousand_more,నలభై తొమ్మిది వేల,continuing,1,17
+T49p,thousand_rupees,నలభై తొమ్మిది వేల రూపాయలు,continuing,1,25
+T50c,thousand_more,యాభై వేల,continuing,1,8
+T50p,thousand_rupees,యాభై వేల రూపాయలు,continuing,1,16
+T51c,thousand_more,యాభై ఒకటి వేల,continuing,1,13
+T51p,thousand_rupees,యాభై ఒకటి వేల రూపాయలు,continuing,1,21
+T52c,thousand_more,యాభై రెండు వేల,continuing,1,14
+T52p,thousand_rupees,యాభై రెండు వేల రూపాయలు,continuing,1,22
+T53c,thousand_more,యాభై మూడు వేల,continuing,1,13
+T53p,thousand_rupees,యాభై మూడు వేల రూపాయలు,continuing,1,21
+T54c,thousand_more,యాభై నాలుగు వేల,continuing,1,15
+T54p,thousand_rupees,యాభై నాలుగు వేల రూపాయలు,continuing,1,23
+T55c,thousand_more,యాభై ఐదు వేల,continuing,1,12
+T55p,thousand_rupees,యాభై ఐదు వేల రూపాయలు,continuing,1,20
+T56c,thousand_more,యాభై ఆరు వేల,continuing,1,12
+T56p,thousand_rupees,యాభై ఆరు వేల రూపాయలు,continuing,1,20
+T57c,thousand_more,యాభై ఏడు వేల,continuing,1,12
+T57p,thousand_rupees,యాభై ఏడు వేల రూపాయలు,continuing,1,20
+T58c,thousand_more,యాభై ఎనిమిది వేల,continuing,1,16
+T58p,thousand_rupees,యాభై ఎనిమిది వేల రూపాయలు,continuing,1,24
+T59c,thousand_more,యాభై తొమ్మిది వేల,continuing,1,17
+T59p,thousand_rupees,యాభై తొమ్మిది వేల రూపాయలు,continuing,1,25
+T60c,thousand_more,అరవై వేల,continuing,1,8
+T60p,thousand_rupees,అరవై వేల రూపాయలు,continuing,1,16
+T61c,thousand_more,అరవై ఒకటి వేల,continuing,1,13
+T61p,thousand_rupees,అరవై ఒకటి వేల రూపాయలు,continuing,1,21
+T62c,thousand_more,అరవై రెండు వేల,continuing,1,14
+T62p,thousand_rupees,అరవై రెండు వేల రూపాయలు,continuing,1,22
+T63c,thousand_more,అరవై మూడు వేల,continuing,1,13
+T63p,thousand_rupees,అరవై మూడు వేల రూపాయలు,continuing,1,21
+T64c,thousand_more,అరవై నాలుగు వేల,continuing,1,15
+T64p,thousand_rupees,అరవై నాలుగు వేల రూపాయలు,continuing,1,23
+T65c,thousand_more,అరవై ఐదు వేల,continuing,1,12
+T65p,thousand_rupees,అరవై ఐదు వేల రూపాయలు,continuing,1,20
+T66c,thousand_more,అరవై ఆరు వేల,continuing,1,12
+T66p,thousand_rupees,అరవై ఆరు వేల రూపాయలు,continuing,1,20
+T67c,thousand_more,అరవై ఏడు వేల,continuing,1,12
+T67p,thousand_rupees,అరవై ఏడు వేల రూపాయలు,continuing,1,20
+T68c,thousand_more,అరవై ఎనిమిది వేల,continuing,1,16
+T68p,thousand_rupees,అరవై ఎనిమిది వేల రూపాయలు,continuing,1,24
+T69c,thousand_more,అరవై తొమ్మిది వేల,continuing,1,17
+T69p,thousand_rupees,అరవై తొమ్మిది వేల రూపాయలు,continuing,1,25
+T70c,thousand_more,డెబ్బై వేల,continuing,1,10
+T70p,thousand_rupees,డెబ్బై వేల రూపాయలు,continuing,1,18
+T71c,thousand_more,డెబ్బై ఒకటి వేల,continuing,1,15
+T71p,thousand_rupees,డెబ్బై ఒకటి వేల రూపాయలు,continuing,1,23
+T72c,thousand_more,డెబ్బై రెండు వేల,continuing,1,16
+T72p,thousand_rupees,డెబ్బై రెండు వేల రూపాయలు,continuing,1,24
+T73c,thousand_more,డెబ్బై మూడు వేల,continuing,1,15
+T73p,thousand_rupees,డెబ్బై మూడు వేల రూపాయలు,continuing,1,23
+T74c,thousand_more,డెబ్బై నాలుగు వేల,continuing,1,17
+T74p,thousand_rupees,డెబ్బై నాలుగు వేల రూపాయలు,continuing,1,25
+T75c,thousand_more,డెబ్బై ఐదు వేల,continuing,1,14
+T75p,thousand_rupees,డెబ్బై ఐదు వేల రూపాయలు,continuing,1,22
+T76c,thousand_more,డెబ్బై ఆరు వేల,continuing,1,14
+T76p,thousand_rupees,డెబ్బై ఆరు వేల రూపాయలు,continuing,1,22
+T77c,thousand_more,డెబ్బై ఏడు వేల,continuing,1,14
+T77p,thousand_rupees,డెబ్బై ఏడు వేల రూపాయలు,continuing,1,22
+T78c,thousand_more,డెబ్బై ఎనిమిది వేల,continuing,1,18
+T78p,thousand_rupees,డెబ్బై ఎనిమిది వేల రూపాయలు,continuing,1,26
+T79c,thousand_more,డెబ్బై తొమ్మిది వేల,continuing,1,19
+T79p,thousand_rupees,డెబ్బై తొమ్మిది వేల రూపాయలు,continuing,1,27
+T80c,thousand_more,ఎనభై వేల,continuing,1,8
+T80p,thousand_rupees,ఎనభై వేల రూపాయలు,continuing,1,16
+T81c,thousand_more,ఎనభై ఒకటి వేల,continuing,1,13
+T81p,thousand_rupees,ఎనభై ఒకటి వేల రూపాయలు,continuing,1,21
+T82c,thousand_more,ఎనభై రెండు వేల,continuing,1,14
+T82p,thousand_rupees,ఎనభై రెండు వేల రూపాయలు,continuing,1,22
+T83c,thousand_more,ఎనభై మూడు వేల,continuing,1,13
+T83p,thousand_rupees,ఎనభై మూడు వేల రూపాయలు,continuing,1,21
+T84c,thousand_more,ఎనభై నాలుగు వేల,continuing,1,15
+T84p,thousand_rupees,ఎనభై నాలుగు వేల రూపాయలు,continuing,1,23
+T85c,thousand_more,ఎనభై ఐదు వేల,continuing,1,12
+T85p,thousand_rupees,ఎనభై ఐదు వేల రూపాయలు,continuing,1,20
+T86c,thousand_more,ఎనభై ఆరు వేల,continuing,1,12
+T86p,thousand_rupees,ఎనభై ఆరు వేల రూపాయలు,continuing,1,20
+T87c,thousand_more,ఎనభై ఏడు వేల,continuing,1,12
+T87p,thousand_rupees,ఎనభై ఏడు వేల రూపాయలు,continuing,1,20
+T88c,thousand_more,ఎనభై ఎనిమిది వేల,continuing,1,16
+T88p,thousand_rupees,ఎనభై ఎనిమిది వేల రూపాయలు,continuing,1,24
+T89c,thousand_more,ఎనభై తొమ్మిది వేల,continuing,1,17
+T89p,thousand_rupees,ఎనభై తొమ్మిది వేల రూపాయలు,continuing,1,25
+T90c,thousand_more,తొంభై వేల,continuing,1,9
+T90p,thousand_rupees,తొంభై వేల రూపాయలు,continuing,1,17
+T91c,thousand_more,తొంభై ఒకటి వేల,continuing,1,14
+T91p,thousand_rupees,తొంభై ఒకటి వేల రూపాయలు,continuing,1,22
+T92c,thousand_more,తొంభై రెండు వేల,continuing,1,15
+T92p,thousand_rupees,తొంభై రెండు వేల రూపాయలు,continuing,1,23
+T93c,thousand_more,తొంభై మూడు వేల,continuing,1,14
+T93p,thousand_rupees,తొంభై మూడు వేల రూపాయలు,continuing,1,22
+T94c,thousand_more,తొంభై నాలుగు వేల,continuing,1,16
+T94p,thousand_rupees,తొంభై నాలుగు వేల రూపాయలు,continuing,1,24
+T95c,thousand_more,తొంభై ఐదు వేల,continuing,1,13
+T95p,thousand_rupees,తొంభై ఐదు వేల రూపాయలు,continuing,1,21
+T96c,thousand_more,తొంభై ఆరు వేల,continuing,1,13
+T96p,thousand_rupees,తొంభై ఆరు వేల రూపాయలు,continuing,1,21
+T97c,thousand_more,తొంభై ఏడు వేల,continuing,1,13
+T97p,thousand_rupees,తొంభై ఏడు వేల రూపాయలు,continuing,1,21
+T98c,thousand_more,తొంభై ఎనిమిది వేల,continuing,1,17
+T98p,thousand_rupees,తొంభై ఎనిమిది వేల రూపాయలు,continuing,1,25
+T99c,thousand_more,తొంభై తొమ్మిది వేల,continuing,1,18
+T99p,thousand_rupees,తొంభై తొమ్మిది వేల రూపాయలు,continuing,1,26
+L1c,lakh_more,ఒక లక్షా,continuing,2,8
+L1p,lakh_rupees,ఒక లక్ష రూపాయలు,continuing,2,15
+L2c,lakh_more,రెండు లక్షల,continuing,2,11
+L2p,lakh_rupees,రెండు లక్షల రూపాయలు,continuing,2,19
+L3c,lakh_more,మూడు లక్షల,continuing,2,10
+L3p,lakh_rupees,మూడు లక్షల రూపాయలు,continuing,2,18
+L4c,lakh_more,నాలుగు లక్షల,continuing,2,12
+L4p,lakh_rupees,నాలుగు లక్షల రూపాయలు,continuing,2,20
+L5c,lakh_more,ఐదు లక్షల,continuing,2,9
+L5p,lakh_rupees,ఐదు లక్షల రూపాయలు,continuing,2,17
+L6c,lakh_more,ఆరు లక్షల,continuing,2,9
+L6p,lakh_rupees,ఆరు లక్షల రూపాయలు,continuing,2,17
+L7c,lakh_more,ఏడు లక్షల,continuing,2,9
+L7p,lakh_rupees,ఏడు లక్షల రూపాయలు,continuing,2,17
+L8c,lakh_more,ఎనిమిది లక్షల,continuing,2,13
+L8p,lakh_rupees,ఎనిమిది లక్షల రూపాయలు,continuing,2,21
+L9c,lakh_more,తొమ్మిది లక్షల,continuing,2,14
+L9p,lakh_rupees,తొమ్మిది లక్షల రూపాయలు,continuing,2,22
+L10c,lakh_more,పది లక్షల,continuing,2,9
+L10p,lakh_rupees,పది లక్షల రూపాయలు,continuing,2,17
+L11c,lakh_more,పదకొండు లక్షల,continuing,2,13
+L11p,lakh_rupees,పదకొండు లక్షల రూపాయలు,continuing,2,21
+L12c,lakh_more,పన్నెండు లక్షల,continuing,2,14
+L12p,lakh_rupees,పన్నెండు లక్షల రూపాయలు,continuing,2,22
+L13c,lakh_more,పదమూడు లక్షల,continuing,2,12
+L13p,lakh_rupees,పదమూడు లక్షల రూపాయలు,continuing,2,20
+L14c,lakh_more,పద్నాలుగు లక్షల,continuing,2,15
+L14p,lakh_rupees,పద్నాలుగు లక్షల రూపాయలు,continuing,2,23
+L15c,lakh_more,పదిహేను లక్షల,continuing,2,13
+L15p,lakh_rupees,పదిహేను లక్షల రూపాయలు,continuing,2,21
+L16c,lakh_more,పదహారు లక్షల,continuing,2,12
+L16p,lakh_rupees,పదహారు లక్షల రూపాయలు,continuing,2,20
+L17c,lakh_more,పదిహేడు లక్షల,continuing,2,13
+L17p,lakh_rupees,పదిహేడు లక్షల రూపాయలు,continuing,2,21
+L18c,lakh_more,పద్దెనిమిది లక్షల,continuing,2,17
+L18p,lakh_rupees,పద్దెనిమిది లక్షల రూపాయలు,continuing,2,25
+L19c,lakh_more,పందొమ్మిది లక్షల,continuing,2,16
+L19p,lakh_rupees,పందొమ్మిది లక్షల రూపాయలు,continuing,2,24
+L20c,lakh_more,ఇరవై లక్షల,continuing,2,10
+L20p,lakh_rupees,ఇరవై లక్షల రూపాయలు,continuing,2,18
+L21c,lakh_more,ఇరవై ఒకటి లక్షల,continuing,2,15
+L21p,lakh_rupees,ఇరవై ఒకటి లక్షల రూపాయలు,continuing,2,23
+L22c,lakh_more,ఇరవై రెండు లక్షల,continuing,2,16
+L22p,lakh_rupees,ఇరవై రెండు లక్షల రూపాయలు,continuing,2,24
+L23c,lakh_more,ఇరవై మూడు లక్షల,continuing,2,15
+L23p,lakh_rupees,ఇరవై మూడు లక్షల రూపాయలు,continuing,2,23
+L24c,lakh_more,ఇరవై నాలుగు లక్షల,continuing,2,17
+L24p,lakh_rupees,ఇరవై నాలుగు లక్షల రూపాయలు,continuing,2,25
+L25c,lakh_more,ఇరవై ఐదు లక్షల,continuing,2,14
+L25p,lakh_rupees,ఇరవై ఐదు లక్షల రూపాయలు,continuing,2,22
+L26c,lakh_more,ఇరవై ఆరు లక్షల,continuing,2,14
+L26p,lakh_rupees,ఇరవై ఆరు లక్షల రూపాయలు,continuing,2,22
+L27c,lakh_more,ఇరవై ఏడు లక్షల,continuing,2,14
+L27p,lakh_rupees,ఇరవై ఏడు లక్షల రూపాయలు,continuing,2,22
+L28c,lakh_more,ఇరవై ఎనిమిది లక్షల,continuing,2,18
+L28p,lakh_rupees,ఇరవై ఎనిమిది లక్షల రూపాయలు,continuing,2,26
+L29c,lakh_more,ఇరవై తొమ్మిది లక్షల,continuing,2,19
+L29p,lakh_rupees,ఇరవై తొమ్మిది లక్షల రూపాయలు,continuing,2,27
+L30c,lakh_more,ముప్పై లక్షల,continuing,2,12
+L30p,lakh_rupees,ముప్పై లక్షల రూపాయలు,continuing,2,20
+L31c,lakh_more,ముప్పై ఒకటి లక్షల,continuing,2,17
+L31p,lakh_rupees,ముప్పై ఒకటి లక్షల రూపాయలు,continuing,2,25
+L32c,lakh_more,ముప్పై రెండు లక్షల,continuing,2,18
+L32p,lakh_rupees,ముప్పై రెండు లక్షల రూపాయలు,continuing,2,26
+L33c,lakh_more,ముప్పై మూడు లక్షల,continuing,2,17
+L33p,lakh_rupees,ముప్పై మూడు లక్షల రూపాయలు,continuing,2,25
+L34c,lakh_more,ముప్పై నాలుగు లక్షల,continuing,2,19
+L34p,lakh_rupees,ముప్పై నాలుగు లక్షల రూపాయలు,continuing,2,27
+L35c,lakh_more,ముప్పై ఐదు లక్షల,continuing,2,16
+L35p,lakh_rupees,ముప్పై ఐదు లక్షల రూపాయలు,continuing,2,24
+L36c,lakh_more,ముప్పై ఆరు లక్షల,continuing,2,16
+L36p,lakh_rupees,ముప్పై ఆరు లక్షల రూపాయలు,continuing,2,24
+L37c,lakh_more,ముప్పై ఏడు లక్షల,continuing,2,16
+L37p,lakh_rupees,ముప్పై ఏడు లక్షల రూపాయలు,continuing,2,24
+L38c,lakh_more,ముప్పై ఎనిమిది లక్షల,continuing,2,20
+L38p,lakh_rupees,ముప్పై ఎనిమిది లక్షల రూపాయలు,continuing,2,28
+L39c,lakh_more,ముప్పై తొమ్మిది లక్షల,continuing,2,21
+L39p,lakh_rupees,ముప్పై తొమ్మిది లక్షల రూపాయలు,continuing,2,29
+L40c,lakh_more,నలభై లక్షల,continuing,2,10
+L40p,lakh_rupees,నలభై లక్షల రూపాయలు,continuing,2,18
+L41c,lakh_more,నలభై ఒకటి లక్షల,continuing,2,15
+L41p,lakh_rupees,నలభై ఒకటి లక్షల రూపాయలు,continuing,2,23
+L42c,lakh_more,నలభై రెండు లక్షల,continuing,2,16
+L42p,lakh_rupees,నలభై రెండు లక్షల రూపాయలు,continuing,2,24
+L43c,lakh_more,నలభై మూడు లక్షల,continuing,2,15
+L43p,lakh_rupees,నలభై మూడు లక్షల రూపాయలు,continuing,2,23
+L44c,lakh_more,నలభై నాలుగు లక్షల,continuing,2,17
+L44p,lakh_rupees,నలభై నాలుగు లక్షల రూపాయలు,continuing,2,25
+L45c,lakh_more,నలభై ఐదు లక్షల,continuing,2,14
+L45p,lakh_rupees,నలభై ఐదు లక్షల రూపాయలు,continuing,2,22
+L46c,lakh_more,నలభై ఆరు లక్షల,continuing,2,14
+L46p,lakh_rupees,నలభై ఆరు లక్షల రూపాయలు,continuing,2,22
+L47c,lakh_more,నలభై ఏడు లక్షల,continuing,2,14
+L47p,lakh_rupees,నలభై ఏడు లక్షల రూపాయలు,continuing,2,22
+L48c,lakh_more,నలభై ఎనిమిది లక్షల,continuing,2,18
+L48p,lakh_rupees,నలభై ఎనిమిది లక్షల రూపాయలు,continuing,2,26
+L49c,lakh_more,నలభై తొమ్మిది లక్షల,continuing,2,19
+L49p,lakh_rupees,నలభై తొమ్మిది లక్షల రూపాయలు,continuing,2,27
+L50c,lakh_more,యాభై లక్షల,continuing,2,10
+L50p,lakh_rupees,యాభై లక్షల రూపాయలు,continuing,2,18
+L51c,lakh_more,యాభై ఒకటి లక్షల,continuing,2,15
+L51p,lakh_rupees,యాభై ఒకటి లక్షల రూపాయలు,continuing,2,23
+L52c,lakh_more,యాభై రెండు లక్షల,continuing,2,16
+L52p,lakh_rupees,యాభై రెండు లక్షల రూపాయలు,continuing,2,24
+L53c,lakh_more,యాభై మూడు లక్షల,continuing,2,15
+L53p,lakh_rupees,యాభై మూడు లక్షల రూపాయలు,continuing,2,23
+L54c,lakh_more,యాభై నాలుగు లక్షల,continuing,2,17
+L54p,lakh_rupees,యాభై నాలుగు లక్షల రూపాయలు,continuing,2,25
+L55c,lakh_more,యాభై ఐదు లక్షల,continuing,2,14
+L55p,lakh_rupees,యాభై ఐదు లక్షల రూపాయలు,continuing,2,22
+L56c,lakh_more,యాభై ఆరు లక్షల,continuing,2,14
+L56p,lakh_rupees,యాభై ఆరు లక్షల రూపాయలు,continuing,2,22
+L57c,lakh_more,యాభై ఏడు లక్షల,continuing,2,14
+L57p,lakh_rupees,యాభై ఏడు లక్షల రూపాయలు,continuing,2,22
+L58c,lakh_more,యాభై ఎనిమిది లక్షల,continuing,2,18
+L58p,lakh_rupees,యాభై ఎనిమిది లక్షల రూపాయలు,continuing,2,26
+L59c,lakh_more,యాభై తొమ్మిది లక్షల,continuing,2,19
+L59p,lakh_rupees,యాభై తొమ్మిది లక్షల రూపాయలు,continuing,2,27
+L60c,lakh_more,అరవై లక్షల,continuing,2,10
+L60p,lakh_rupees,అరవై లక్షల రూపాయలు,continuing,2,18
+L61c,lakh_more,అరవై ఒకటి లక్షల,continuing,2,15
+L61p,lakh_rupees,అరవై ఒకటి లక్షల రూపాయలు,continuing,2,23
+L62c,lakh_more,అరవై రెండు లక్షల,continuing,2,16
+L62p,lakh_rupees,అరవై రెండు లక్షల రూపాయలు,continuing,2,24
+L63c,lakh_more,అరవై మూడు లక్షల,continuing,2,15
+L63p,lakh_rupees,అరవై మూడు లక్షల రూపాయలు,continuing,2,23
+L64c,lakh_more,అరవై నాలుగు లక్షల,continuing,2,17
+L64p,lakh_rupees,అరవై నాలుగు లక్షల రూపాయలు,continuing,2,25
+L65c,lakh_more,అరవై ఐదు లక్షల,continuing,2,14
+L65p,lakh_rupees,అరవై ఐదు లక్షల రూపాయలు,continuing,2,22
+L66c,lakh_more,అరవై ఆరు లక్షల,continuing,2,14
+L66p,lakh_rupees,అరవై ఆరు లక్షల రూపాయలు,continuing,2,22
+L67c,lakh_more,అరవై ఏడు లక్షల,continuing,2,14
+L67p,lakh_rupees,అరవై ఏడు లక్షల రూపాయలు,continuing,2,22
+L68c,lakh_more,అరవై ఎనిమిది లక్షల,continuing,2,18
+L68p,lakh_rupees,అరవై ఎనిమిది లక్షల రూపాయలు,continuing,2,26
+L69c,lakh_more,అరవై తొమ్మిది లక్షల,continuing,2,19
+L69p,lakh_rupees,అరవై తొమ్మిది లక్షల రూపాయలు,continuing,2,27
+L70c,lakh_more,డెబ్బై లక్షల,continuing,2,12
+L70p,lakh_rupees,డెబ్బై లక్షల రూపాయలు,continuing,2,20
+L71c,lakh_more,డెబ్బై ఒకటి లక్షల,continuing,2,17
+L71p,lakh_rupees,డెబ్బై ఒకటి లక్షల రూపాయలు,continuing,2,25
+L72c,lakh_more,డెబ్బై రెండు లక్షల,continuing,2,18
+L72p,lakh_rupees,డెబ్బై రెండు లక్షల రూపాయలు,continuing,2,26
+L73c,lakh_more,డెబ్బై మూడు లక్షల,continuing,2,17
+L73p,lakh_rupees,డెబ్బై మూడు లక్షల రూపాయలు,continuing,2,25
+L74c,lakh_more,డెబ్బై నాలుగు లక్షల,continuing,2,19
+L74p,lakh_rupees,డెబ్బై నాలుగు లక్షల రూపాయలు,continuing,2,27
+L75c,lakh_more,డెబ్బై ఐదు లక్షల,continuing,2,16
+L75p,lakh_rupees,డెబ్బై ఐదు లక్షల రూపాయలు,continuing,2,24
+L76c,lakh_more,డెబ్బై ఆరు లక్షల,continuing,2,16
+L76p,lakh_rupees,డెబ్బై ఆరు లక్షల రూపాయలు,continuing,2,24
+L77c,lakh_more,డెబ్బై ఏడు లక్షల,continuing,2,16
+L77p,lakh_rupees,డెబ్బై ఏడు లక్షల రూపాయలు,continuing,2,24
+L78c,lakh_more,డెబ్బై ఎనిమిది లక్షల,continuing,2,20
+L78p,lakh_rupees,డెబ్బై ఎనిమిది లక్షల రూపాయలు,continuing,2,28
+L79c,lakh_more,డెబ్బై తొమ్మిది లక్షల,continuing,2,21
+L79p,lakh_rupees,డెబ్బై తొమ్మిది లక్షల రూపాయలు,continuing,2,29
+L80c,lakh_more,ఎనభై లక్షల,continuing,2,10
+L80p,lakh_rupees,ఎనభై లక్షల రూపాయలు,continuing,2,18
+L81c,lakh_more,ఎనభై ఒకటి లక్షల,continuing,2,15
+L81p,lakh_rupees,ఎనభై ఒకటి లక్షల రూపాయలు,continuing,2,23
+L82c,lakh_more,ఎనభై రెండు లక్షల,continuing,2,16
+L82p,lakh_rupees,ఎనభై రెండు లక్షల రూపాయలు,continuing,2,24
+L83c,lakh_more,ఎనభై మూడు లక్షల,continuing,2,15
+L83p,lakh_rupees,ఎనభై మూడు లక్షల రూపాయలు,continuing,2,23
+L84c,lakh_more,ఎనభై నాలుగు లక్షల,continuing,2,17
+L84p,lakh_rupees,ఎనభై నాలుగు లక్షల రూపాయలు,continuing,2,25
+L85c,lakh_more,ఎనభై ఐదు లక్షల,continuing,2,14
+L85p,lakh_rupees,ఎనభై ఐదు లక్షల రూపాయలు,continuing,2,22
+L86c,lakh_more,ఎనభై ఆరు లక్షల,continuing,2,14
+L86p,lakh_rupees,ఎనభై ఆరు లక్షల రూపాయలు,continuing,2,22
+L87c,lakh_more,ఎనభై ఏడు లక్షల,continuing,2,14
+L87p,lakh_rupees,ఎనభై ఏడు లక్షల రూపాయలు,continuing,2,22
+L88c,lakh_more,ఎనభై ఎనిమిది లక్షల,continuing,2,18
+L88p,lakh_rupees,ఎనభై ఎనిమిది లక్షల రూపాయలు,continuing,2,26
+L89c,lakh_more,ఎనభై తొమ్మిది లక్షల,continuing,2,19
+L89p,lakh_rupees,ఎనభై తొమ్మిది లక్షల రూపాయలు,continuing,2,27
+L90c,lakh_more,తొంభై లక్షల,continuing,2,11
+L90p,lakh_rupees,తొంభై లక్షల రూపాయలు,continuing,2,19
+L91c,lakh_more,తొంభై ఒకటి లక్షల,continuing,2,16
+L91p,lakh_rupees,తొంభై ఒకటి లక్షల రూపాయలు,continuing,2,24
+L92c,lakh_more,తొంభై రెండు లక్షల,continuing,2,17
+L92p,lakh_rupees,తొంభై రెండు లక్షల రూపాయలు,continuing,2,25
+L93c,lakh_more,తొంభై మూడు లక్షల,continuing,2,16
+L93p,lakh_rupees,తొంభై మూడు లక్షల రూపాయలు,continuing,2,24
+L94c,lakh_more,తొంభై నాలుగు లక్షల,continuing,2,18
+L94p,lakh_rupees,తొంభై నాలుగు లక్షల రూపాయలు,continuing,2,26
+L95c,lakh_more,తొంభై ఐదు లక్షల,continuing,2,15
+L95p,lakh_rupees,తొంభై ఐదు లక్షల రూపాయలు,continuing,2,23
+L96c,lakh_more,తొంభై ఆరు లక్షల,continuing,2,15
+L96p,lakh_rupees,తొంభై ఆరు లక్షల రూపాయలు,continuing,2,23
+L97c,lakh_more,తొంభై ఏడు లక్షల,continuing,2,15
+L97p,lakh_rupees,తొంభై ఏడు లక్షల రూపాయలు,continuing,2,23
+L98c,lakh_more,తొంభై ఎనిమిది లక్షల,continuing,2,19
+L98p,lakh_rupees,తొంభై ఎనిమిది లక్షల రూపాయలు,continuing,2,27
+L99c,lakh_more,తొంభై తొమ్మిది లక్షల,continuing,2,20
+L99p,lakh_rupees,తొంభై తొమ్మిది లక్షల రూపాయలు,continuing,2,28
+PA1,paise_after,మరియు ఒక పైసా,continuing,2,13
+PO1,paise_only,ఒక పైసా,continuing,2,7
+PA2,paise_after,మరియు రెండు పైసలు,continuing,2,17
+PO2,paise_only,రెండు పైసలు,continuing,2,11
+PA3,paise_after,మరియు మూడు పైసలు,continuing,2,16
+PO3,paise_only,మూడు పైసలు,continuing,2,10
+PA4,paise_after,మరియు నాలుగు పైసలు,continuing,2,18
+PO4,paise_only,నాలుగు పైసలు,continuing,2,12
+PA5,paise_after,మరియు ఐదు పైసలు,continuing,2,15
+PO5,paise_only,ఐదు పైసలు,continuing,2,9
+PA6,paise_after,మరియు ఆరు పైసలు,continuing,2,15
+PO6,paise_only,ఆరు పైసలు,continuing,2,9
+PA7,paise_after,మరియు ఏడు పైసలు,continuing,2,15
+PO7,paise_only,ఏడు పైసలు,continuing,2,9
+PA8,paise_after,మరియు ఎనిమిది పైసలు,continuing,2,19
+PO8,paise_only,ఎనిమిది పైసలు,continuing,2,13
+PA9,paise_after,మరియు తొమ్మిది పైసలు,continuing,2,20
+PO9,paise_only,తొమ్మిది పైసలు,continuing,2,14
+PA10,paise_after,మరియు పది పైసలు,continuing,2,15
+PO10,paise_only,పది పైసలు,continuing,2,9
+PA11,paise_after,మరియు పదకొండు పైసలు,continuing,2,19
+PO11,paise_only,పదకొండు పైసలు,continuing,2,13
+PA12,paise_after,మరియు పన్నెండు పైసలు,continuing,2,20
+PO12,paise_only,పన్నెండు పైసలు,continuing,2,14
+PA13,paise_after,మరియు పదమూడు పైసలు,continuing,2,18
+PO13,paise_only,పదమూడు పైసలు,continuing,2,12
+PA14,paise_after,మరియు పద్నాలుగు పైసలు,continuing,2,21
+PO14,paise_only,పద్నాలుగు పైసలు,continuing,2,15
+PA15,paise_after,మరియు పదిహేను పైసలు,continuing,2,19
+PO15,paise_only,పదిహేను పైసలు,continuing,2,13
+PA16,paise_after,మరియు పదహారు పైసలు,continuing,2,18
+PO16,paise_only,పదహారు పైసలు,continuing,2,12
+PA17,paise_after,మరియు పదిహేడు పైసలు,continuing,2,19
+PO17,paise_only,పదిహేడు పైసలు,continuing,2,13
+PA18,paise_after,మరియు పద్దెనిమిది పైసలు,continuing,2,23
+PO18,paise_only,పద్దెనిమిది పైసలు,continuing,2,17
+PA19,paise_after,మరియు పందొమ్మిది పైసలు,continuing,2,22
+PO19,paise_only,పందొమ్మిది పైసలు,continuing,2,16
+PA20,paise_after,మరియు ఇరవై పైసలు,continuing,2,16
+PO20,paise_only,ఇరవై పైసలు,continuing,2,10
+PA21,paise_after,మరియు ఇరవై ఒకటి పైసలు,continuing,2,21
+PO21,paise_only,ఇరవై ఒకటి పైసలు,continuing,2,15
+PA22,paise_after,మరియు ఇరవై రెండు పైసలు,continuing,2,22
+PO22,paise_only,ఇరవై రెండు పైసలు,continuing,2,16
+PA23,paise_after,మరియు ఇరవై మూడు పైసలు,continuing,2,21
+PO23,paise_only,ఇరవై మూడు పైసలు,continuing,2,15
+PA24,paise_after,మరియు ఇరవై నాలుగు పైసలు,continuing,2,23
+PO24,paise_only,ఇరవై నాలుగు పైసలు,continuing,2,17
+PA25,paise_after,మరియు ఇరవై ఐదు పైసలు,continuing,2,20
+PO25,paise_only,ఇరవై ఐదు పైసలు,continuing,2,14
+PA26,paise_after,మరియు ఇరవై ఆరు పైసలు,continuing,2,20
+PO26,paise_only,ఇరవై ఆరు పైసలు,continuing,2,14
+PA27,paise_after,మరియు ఇరవై ఏడు పైసలు,continuing,2,20
+PO27,paise_only,ఇరవై ఏడు పైసలు,continuing,2,14
+PA28,paise_after,మరియు ఇరవై ఎనిమిది పైసలు,continuing,2,24
+PO28,paise_only,ఇరవై ఎనిమిది పైసలు,continuing,2,18
+PA29,paise_after,మరియు ఇరవై తొమ్మిది పైసలు,continuing,2,25
+PO29,paise_only,ఇరవై తొమ్మిది పైసలు,continuing,2,19
+PA30,paise_after,మరియు ముప్పై పైసలు,continuing,2,18
+PO30,paise_only,ముప్పై పైసలు,continuing,2,12
+PA31,paise_after,మరియు ముప్పై ఒకటి పైసలు,continuing,2,23
+PO31,paise_only,ముప్పై ఒకటి పైసలు,continuing,2,17
+PA32,paise_after,మరియు ముప్పై రెండు పైసలు,continuing,2,24
+PO32,paise_only,ముప్పై రెండు పైసలు,continuing,2,18
+PA33,paise_after,మరియు ముప్పై మూడు పైసలు,continuing,2,23
+PO33,paise_only,ముప్పై మూడు పైసలు,continuing,2,17
+PA34,paise_after,మరియు ముప్పై నాలుగు పైసలు,continuing,2,25
+PO34,paise_only,ముప్పై నాలుగు పైసలు,continuing,2,19
+PA35,paise_after,మరియు ముప్పై ఐదు పైసలు,continuing,2,22
+PO35,paise_only,ముప్పై ఐదు పైసలు,continuing,2,16
+PA36,paise_after,మరియు ముప్పై ఆరు పైసలు,continuing,2,22
+PO36,paise_only,ముప్పై ఆరు పైసలు,continuing,2,16
+PA37,paise_after,మరియు ముప్పై ఏడు పైసలు,continuing,2,22
+PO37,paise_only,ముప్పై ఏడు పైసలు,continuing,2,16
+PA38,paise_after,మరియు ముప్పై ఎనిమిది పైసలు,continuing,2,26
+PO38,paise_only,ముప్పై ఎనిమిది పైసలు,continuing,2,20
+PA39,paise_after,మరియు ముప్పై తొమ్మిది పైసలు,continuing,2,27
+PO39,paise_only,ముప్పై తొమ్మిది పైసలు,continuing,2,21
+PA40,paise_after,మరియు నలభై పైసలు,continuing,2,16
+PO40,paise_only,నలభై పైసలు,continuing,2,10
+PA41,paise_after,మరియు నలభై ఒకటి పైసలు,continuing,2,21
+PO41,paise_only,నలభై ఒకటి పైసలు,continuing,2,15
+PA42,paise_after,మరియు నలభై రెండు పైసలు,continuing,2,22
+PO42,paise_only,నలభై రెండు పైసలు,continuing,2,16
+PA43,paise_after,మరియు నలభై మూడు పైసలు,continuing,2,21
+PO43,paise_only,నలభై మూడు పైసలు,continuing,2,15
+PA44,paise_after,మరియు నలభై నాలుగు పైసలు,continuing,2,23
+PO44,paise_only,నలభై నాలుగు పైసలు,continuing,2,17
+PA45,paise_after,మరియు నలభై ఐదు పైసలు,continuing,2,20
+PO45,paise_only,నలభై ఐదు పైసలు,continuing,2,14
+PA46,paise_after,మరియు నలభై ఆరు పైసలు,continuing,2,20
+PO46,paise_only,నలభై ఆరు పైసలు,continuing,2,14
+PA47,paise_after,మరియు నలభై ఏడు పైసలు,continuing,2,20
+PO47,paise_only,నలభై ఏడు పైసలు,continuing,2,14
+PA48,paise_after,మరియు నలభై ఎనిమిది పైసలు,continuing,2,24
+PO48,paise_only,నలభై ఎనిమిది పైసలు,continuing,2,18
+PA49,paise_after,మరియు నలభై తొమ్మిది పైసలు,continuing,2,25
+PO49,paise_only,నలభై తొమ్మిది పైసలు,continuing,2,19
+PA50,paise_after,మరియు యాభై పైసలు,continuing,2,16
+PO50,paise_only,యాభై పైసలు,continuing,2,10
+PA51,paise_after,మరియు యాభై ఒకటి పైసలు,continuing,2,21
+PO51,paise_only,యాభై ఒకటి పైసలు,continuing,2,15
+PA52,paise_after,మరియు యాభై రెండు పైసలు,continuing,2,22
+PO52,paise_only,యాభై రెండు పైసలు,continuing,2,16
+PA53,paise_after,మరియు యాభై మూడు పైసలు,continuing,2,21
+PO53,paise_only,యాభై మూడు పైసలు,continuing,2,15
+PA54,paise_after,మరియు యాభై నాలుగు పైసలు,continuing,2,23
+PO54,paise_only,యాభై నాలుగు పైసలు,continuing,2,17
+PA55,paise_after,మరియు యాభై ఐదు పైసలు,continuing,2,20
+PO55,paise_only,యాభై ఐదు పైసలు,continuing,2,14
+PA56,paise_after,మరియు యాభై ఆరు పైసలు,continuing,2,20
+PO56,paise_only,యాభై ఆరు పైసలు,continuing,2,14
+PA57,paise_after,మరియు యాభై ఏడు పైసలు,continuing,2,20
+PO57,paise_only,యాభై ఏడు పైసలు,continuing,2,14
+PA58,paise_after,మరియు యాభై ఎనిమిది పైసలు,continuing,2,24
+PO58,paise_only,యాభై ఎనిమిది పైసలు,continuing,2,18
+PA59,paise_after,మరియు యాభై తొమ్మిది పైసలు,continuing,2,25
+PO59,paise_only,యాభై తొమ్మిది పైసలు,continuing,2,19
+PA60,paise_after,మరియు అరవై పైసలు,continuing,2,16
+PO60,paise_only,అరవై పైసలు,continuing,2,10
+PA61,paise_after,మరియు అరవై ఒకటి పైసలు,continuing,2,21
+PO61,paise_only,అరవై ఒకటి పైసలు,continuing,2,15
+PA62,paise_after,మరియు అరవై రెండు పైసలు,continuing,2,22
+PO62,paise_only,అరవై రెండు పైసలు,continuing,2,16
+PA63,paise_after,మరియు అరవై మూడు పైసలు,continuing,2,21
+PO63,paise_only,అరవై మూడు పైసలు,continuing,2,15
+PA64,paise_after,మరియు అరవై నాలుగు పైసలు,continuing,2,23
+PO64,paise_only,అరవై నాలుగు పైసలు,continuing,2,17
+PA65,paise_after,మరియు అరవై ఐదు పైసలు,continuing,2,20
+PO65,paise_only,అరవై ఐదు పైసలు,continuing,2,14
+PA66,paise_after,మరియు అరవై ఆరు పైసలు,continuing,2,20
+PO66,paise_only,అరవై ఆరు పైసలు,continuing,2,14
+PA67,paise_after,మరియు అరవై ఏడు పైసలు,continuing,2,20
+PO67,paise_only,అరవై ఏడు పైసలు,continuing,2,14
+PA68,paise_after,మరియు అరవై ఎనిమిది పైసలు,continuing,2,24
+PO68,paise_only,అరవై ఎనిమిది పైసలు,continuing,2,18
+PA69,paise_after,మరియు అరవై తొమ్మిది పైసలు,continuing,2,25
+PO69,paise_only,అరవై తొమ్మిది పైసలు,continuing,2,19
+PA70,paise_after,మరియు డెబ్బై పైసలు,continuing,2,18
+PO70,paise_only,డెబ్బై పైసలు,continuing,2,12
+PA71,paise_after,మరియు డెబ్బై ఒకటి పైసలు,continuing,2,23
+PO71,paise_only,డెబ్బై ఒకటి పైసలు,continuing,2,17
+PA72,paise_after,మరియు డెబ్బై రెండు పైసలు,continuing,2,24
+PO72,paise_only,డెబ్బై రెండు పైసలు,continuing,2,18
+PA73,paise_after,మరియు డెబ్బై మూడు పైసలు,continuing,2,23
+PO73,paise_only,డెబ్బై మూడు పైసలు,continuing,2,17
+PA74,paise_after,మరియు డెబ్బై నాలుగు పైసలు,continuing,2,25
+PO74,paise_only,డెబ్బై నాలుగు పైసలు,continuing,2,19
+PA75,paise_after,మరియు డెబ్బై ఐదు పైసలు,continuing,2,22
+PO75,paise_only,డెబ్బై ఐదు పైసలు,continuing,2,16
+PA76,paise_after,మరియు డెబ్బై ఆరు పైసలు,continuing,2,22
+PO76,paise_only,డెబ్బై ఆరు పైసలు,continuing,2,16
+PA77,paise_after,మరియు డెబ్బై ఏడు పైసలు,continuing,2,22
+PO77,paise_only,డెబ్బై ఏడు పైసలు,continuing,2,16
+PA78,paise_after,మరియు డెబ్బై ఎనిమిది పైసలు,continuing,2,26
+PO78,paise_only,డెబ్బై ఎనిమిది పైసలు,continuing,2,20
+PA79,paise_after,మరియు డెబ్బై తొమ్మిది పైసలు,continuing,2,27
+PO79,paise_only,డెబ్బై తొమ్మిది పైసలు,continuing,2,21
+PA80,paise_after,మరియు ఎనభై పైసలు,continuing,2,16
+PO80,paise_only,ఎనభై పైసలు,continuing,2,10
+PA81,paise_after,మరియు ఎనభై ఒకటి పైసలు,continuing,2,21
+PO81,paise_only,ఎనభై ఒకటి పైసలు,continuing,2,15
+PA82,paise_after,మరియు ఎనభై రెండు పైసలు,continuing,2,22
+PO82,paise_only,ఎనభై రెండు పైసలు,continuing,2,16
+PA83,paise_after,మరియు ఎనభై మూడు పైసలు,continuing,2,21
+PO83,paise_only,ఎనభై మూడు పైసలు,continuing,2,15
+PA84,paise_after,మరియు ఎనభై నాలుగు పైసలు,continuing,2,23
+PO84,paise_only,ఎనభై నాలుగు పైసలు,continuing,2,17
+PA85,paise_after,మరియు ఎనభై ఐదు పైసలు,continuing,2,20
+PO85,paise_only,ఎనభై ఐదు పైసలు,continuing,2,14
+PA86,paise_after,మరియు ఎనభై ఆరు పైసలు,continuing,2,20
+PO86,paise_only,ఎనభై ఆరు పైసలు,continuing,2,14
+PA87,paise_after,మరియు ఎనభై ఏడు పైసలు,continuing,2,20
+PO87,paise_only,ఎనభై ఏడు పైసలు,continuing,2,14
+PA88,paise_after,మరియు ఎనభై ఎనిమిది పైసలు,continuing,2,24
+PO88,paise_only,ఎనభై ఎనిమిది పైసలు,continuing,2,18
+PA89,paise_after,మరియు ఎనభై తొమ్మిది పైసలు,continuing,2,25
+PO89,paise_only,ఎనభై తొమ్మిది పైసలు,continuing,2,19
+PA90,paise_after,మరియు తొంభై పైసలు,continuing,2,17
+PO90,paise_only,తొంభై పైసలు,continuing,2,11
+PA91,paise_after,మరియు తొంభై ఒకటి పైసలు,continuing,2,22
+PO91,paise_only,తొంభై ఒకటి పైసలు,continuing,2,16
+PA92,paise_after,మరియు తొంభై రెండు పైసలు,continuing,2,23
+PO92,paise_only,తొంభై రెండు పైసలు,continuing,2,17
+PA93,paise_after,మరియు తొంభై మూడు పైసలు,continuing,2,22
+PO93,paise_only,తొంభై మూడు పైసలు,continuing,2,16
+PA94,paise_after,మరియు తొంభై నాలుగు పైసలు,continuing,2,24
+PO94,paise_only,తొంభై నాలుగు పైసలు,continuing,2,18
+PA95,paise_after,మరియు తొంభై ఐదు పైసలు,continuing,2,21
+PO95,paise_only,తొంభై ఐదు పైసలు,continuing,2,15
+PA96,paise_after,మరియు తొంభై ఆరు పైసలు,continuing,2,21
+PO96,paise_only,తొంభై ఆరు పైసలు,continuing,2,15
+PA97,paise_after,మరియు తొంభై ఏడు పైసలు,continuing,2,21
+PO97,paise_only,తొంభై ఏడు పైసలు,continuing,2,15
+PA98,paise_after,మరియు తొంభై ఎనిమిది పైసలు,continuing,2,25
+PO98,paise_only,తొంభై ఎనిమిది పైసలు,continuing,2,19
+PA99,paise_after,మరియు తొంభై తొమ్మిది పైసలు,continuing,2,26
+PO99,paise_only,తొంభై తొమ్మిది పైసలు,continuing,2,20
+APP_PHONEPE_CREDIT,app_credit,ఫోన్ పే లో వచ్చాయి.,final,1,19
+APP_PHONEPE_DEBIT,app_debit,ఫోన్ పే నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_PHONEPE_BUSINESS_CREDIT,app_credit,ఫోన్ పే బిజినెస్ లో వచ్చాయి.,final,1,28
+APP_PHONEPE_BUSINESS_DEBIT,app_debit,ఫోన్ పే బిజినెస్ నుండి డెబిట్ అయ్యాయి.,final,1,38
+APP_GOOGLE_PAY_CREDIT,app_credit,గూగుల్ పే లో వచ్చాయి.,final,1,21
+APP_GOOGLE_PAY_DEBIT,app_debit,గూగుల్ పే నుండి డెబిట్ అయ్యాయి.,final,1,31
+APP_GOOGLE_PAY_BUSINESS_CREDIT,app_credit,గూగుల్ పే బిజినెస్ లో వచ్చాయి.,final,1,30
+APP_GOOGLE_PAY_BUSINESS_DEBIT,app_debit,గూగుల్ పే బిజినెస్ నుండి డెబిట్ అయ్యాయి.,final,1,40
+APP_PAYTM_CREDIT,app_credit,పేటీఎం లో వచ్చాయి.,final,1,18
+APP_PAYTM_DEBIT,app_debit,పేటీఎం నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_PAYTM_BUSINESS_CREDIT,app_credit,పేటీఎం బిజినెస్ లో వచ్చాయి.,final,1,27
+APP_PAYTM_BUSINESS_DEBIT,app_debit,పేటీఎం బిజినెస్ నుండి డెబిట్ అయ్యాయి.,final,1,37
+APP_BHIM_CREDIT,app_credit,భీమ్ యూ పీ ఐ లో వచ్చాయి.,final,1,24
+APP_BHIM_DEBIT,app_debit,భీమ్ యూ పీ ఐ నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_BHARATPE_CREDIT,app_credit,భారత్ పే లో వచ్చాయి.,final,1,20
+APP_BHARATPE_DEBIT,app_debit,భారత్ పే నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_POSTPE_CREDIT,app_credit,పోస్ట్ పే లో వచ్చాయి.,final,1,21
+APP_POSTPE_DEBIT,app_debit,పోస్ట్ పే నుండి డెబిట్ అయ్యాయి.,final,1,31
+APP_AMAZON_PAY_CREDIT,app_credit,అమెజాన్ పే లో వచ్చాయి.,final,1,22
+APP_AMAZON_PAY_DEBIT,app_debit,అమెజాన్ పే నుండి డెబిట్ అయ్యాయి.,final,1,32
+APP_WHATSAPP_CREDIT,app_credit,వాట్సాప్ లో వచ్చాయి.,final,1,20
+APP_WHATSAPP_DEBIT,app_debit,వాట్సాప్ నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,వాట్సాప్ బిజినెస్ లో వచ్చాయి.,final,1,29
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,వాట్సాప్ బిజినెస్ నుండి డెబిట్ అయ్యాయి.,final,1,39
+APP_CRED_CREDIT,app_credit,క్రెడ్ లో వచ్చాయి.,final,1,18
+APP_CRED_DEBIT,app_debit,క్రెడ్ నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_SUPER_MONEY_CREDIT,app_credit,సూపర్ మనీ లో వచ్చాయి.,final,1,21
+APP_SUPER_MONEY_DEBIT,app_debit,సూపర్ మనీ నుండి డెబిట్ అయ్యాయి.,final,1,31
+APP_MOBIKWIK_CREDIT,app_credit,మొబిక్విక్ లో వచ్చాయి.,final,1,22
+APP_MOBIKWIK_DEBIT,app_debit,మొబిక్విక్ నుండి డెబిట్ అయ్యాయి.,final,1,32
+APP_FREECHARGE_CREDIT,app_credit,ఫ్రీఛార్జ్ లో వచ్చాయి.,final,1,22
+APP_FREECHARGE_DEBIT,app_debit,ఫ్రీఛార్జ్ నుండి డెబిట్ అయ్యాయి.,final,1,32
+APP_AIRTEL_THANKS_CREDIT,app_credit,ఎయిర్‌టెల్ థ్యాంక్స్ లో వచ్చాయి.,final,1,32
+APP_AIRTEL_THANKS_DEBIT,app_debit,ఎయిర్‌టెల్ థ్యాంక్స్ నుండి డెబిట్ అయ్యాయి.,final,1,42
+APP_FAMPAY_CREDIT,app_credit,ఫ్యామ్‌పే లో వచ్చాయి.,final,1,21
+APP_FAMPAY_DEBIT,app_debit,ఫ్యామ్‌పే నుండి డెబిట్ అయ్యాయి.,final,1,31
+APP_NAVI_CREDIT,app_credit,నావి లో వచ్చాయి.,final,1,16
+APP_NAVI_DEBIT,app_debit,నావి నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_GROWW_CREDIT,app_credit,గ్రో లో వచ్చాయి.,final,1,16
+APP_GROWW_DEBIT,app_debit,గ్రో నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_POP_CREDIT,app_credit,పాప్ లో వచ్చాయి.,final,1,16
+APP_POP_DEBIT,app_debit,పాప్ నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_BAJAJ_PAY_CREDIT,app_credit,బజాజ్ పే లో వచ్చాయి.,final,1,20
+APP_BAJAJ_PAY_DEBIT,app_debit,బజాజ్ పే నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_JIO_PAY_CREDIT,app_credit,జియో పే లో వచ్చాయి.,final,1,19
+APP_JIO_PAY_DEBIT,app_debit,జియో పే నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_SAMSUNG_WALLET_CREDIT,app_credit,శామ్‌సంగ్ వాలెట్ లో వచ్చాయి.,final,1,28
+APP_SAMSUNG_WALLET_DEBIT,app_debit,శామ్‌సంగ్ వాలెట్ నుండి డెబిట్ అయ్యాయి.,final,1,38
+APP_FLIPKART_CREDIT,app_credit,ఫ్లిప్‌కార్ట్ లో వచ్చాయి.,final,1,25
+APP_FLIPKART_DEBIT,app_debit,ఫ్లిప్‌కార్ట్ నుండి డెబిట్ అయ్యాయి.,final,1,35
+APP_JUPITER_CREDIT,app_credit,జూపిటర్ లో వచ్చాయి.,final,1,19
+APP_JUPITER_DEBIT,app_debit,జూపిటర్ నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_FI_MONEY_CREDIT,app_credit,ఫై మనీ లో వచ్చాయి.,final,1,18
+APP_FI_MONEY_DEBIT,app_debit,ఫై మనీ నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_KIWI_CREDIT,app_credit,కివీ లో వచ్చాయి.,final,1,16
+APP_KIWI_DEBIT,app_debit,కివీ నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_SLICE_CREDIT,app_credit,స్లైస్ లో వచ్చాయి.,final,1,18
+APP_SLICE_DEBIT,app_debit,స్లైస్ నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_TATA_NEU_CREDIT,app_credit,టాటా న్యూ లో వచ్చాయి.,final,1,21
+APP_TATA_NEU_DEBIT,app_debit,టాటా న్యూ నుండి డెబిట్ అయ్యాయి.,final,1,31
+APP_PAYZAPP_CREDIT,app_credit,పేజాప్ లో వచ్చాయి.,final,1,18
+APP_PAYZAPP_DEBIT,app_debit,పేజాప్ నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_SHRIRAM_ONE_CREDIT,app_credit,శ్రీరామ్ వన్ లో వచ్చాయి.,final,1,24
+APP_SHRIRAM_ONE_DEBIT,app_debit,శ్రీరామ్ వన్ నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_MONEYVIEW_CREDIT,app_credit,మనీవ్యూ లో వచ్చాయి.,final,1,19
+APP_MONEYVIEW_DEBIT,app_debit,మనీవ్యూ నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_KREDITPE_CREDIT,app_credit,క్రెడిట్ పే లో వచ్చాయి.,final,1,23
+APP_KREDITPE_DEBIT,app_debit,క్రెడిట్ పే నుండి డెబిట్ అయ్యాయి.,final,1,33
+APP_FREO_CREDIT,app_credit,ఫ్రీయో లో వచ్చాయి.,final,1,18
+APP_FREO_DEBIT,app_debit,ఫ్రీయో నుండి డెబిట్ అయ్యాయి.,final,1,28
+APP_SALARYSE_CREDIT,app_credit,శాలరీ సే యాప్ లో వచ్చాయి.,final,1,25
+APP_SALARYSE_DEBIT,app_debit,శాలరీ సే యాప్ నుండి డెబిట్ అయ్యాయి.,final,1,35
+APP_CURIE_MONEY_CREDIT,app_credit,క్యూరీ మనీ లో వచ్చాయి.,final,1,22
+APP_CURIE_MONEY_DEBIT,app_debit,క్యూరీ మనీ నుండి డెబిట్ అయ్యాయి.,final,1,32
+APP_ZET_CREDIT,app_credit,జెట్ లో వచ్చాయి.,final,1,16
+APP_ZET_DEBIT,app_debit,జెట్ నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_SCAPIA_CREDIT,app_credit,స్కాపియా లో వచ్చాయి.,final,1,20
+APP_SCAPIA_DEBIT,app_debit,స్కాపియా నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_SNAPMINT_CREDIT,app_credit,స్నాప్‌మింట్ లో వచ్చాయి.,final,1,24
+APP_SNAPMINT_DEBIT,app_debit,స్నాప్‌మింట్ నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_LXME_CREDIT,app_credit,లక్ష్మి లో వచ్చాయి.,final,1,19
+APP_LXME_DEBIT,app_debit,లక్ష్మి నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_OMNICARD_CREDIT,app_credit,ఓమ్నీ కార్డ్ లో వచ్చాయి.,final,1,24
+APP_OMNICARD_DEBIT,app_debit,ఓమ్నీ కార్డ్ నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_CTRLPAY_CREDIT,app_credit,కంట్రోల్ పే లో వచ్చాయి.,final,1,23
+APP_CTRLPAY_DEBIT,app_debit,కంట్రోల్ పే నుండి డెబిట్ అయ్యాయి.,final,1,33
+APP_DIGIKHATA_CREDIT,app_credit,డిజీఖాతా లో వచ్చాయి.,final,1,20
+APP_DIGIKHATA_DEBIT,app_debit,డిజీఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_TIMEPAY_CREDIT,app_credit,టైమ్ పే లో వచ్చాయి.,final,1,19
+APP_TIMEPAY_DEBIT,app_debit,టైమ్ పే నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_INDMONEY_CREDIT,app_credit,ఐ ఎన్ డి మనీ లో వచ్చాయి.,final,1,24
+APP_INDMONEY_DEBIT,app_debit,ఐ ఎన్ డి మనీ నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_ONECARD_CREDIT,app_credit,వన్ కార్డ్ లో వచ్చాయి.,final,1,22
+APP_ONECARD_DEBIT,app_debit,వన్ కార్డ్ నుండి డెబిట్ అయ్యాయి.,final,1,32
+APP_NIYO_CREDIT,app_credit,నియో లో వచ్చాయి.,final,1,16
+APP_NIYO_DEBIT,app_debit,నియో నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_HERO_FINCORP_CREDIT,app_credit,హీరో ఫిన్‌కార్ప్ లో వచ్చాయి.,final,1,28
+APP_HERO_FINCORP_DEBIT,app_debit,హీరో ఫిన్‌కార్ప్ నుండి డెబిట్ అయ్యాయి.,final,1,38
+APP_CHEQ_CREDIT,app_credit,చెక్ యాప్ లో వచ్చాయి.,final,1,21
+APP_CHEQ_DEBIT,app_debit,చెక్ యాప్ నుండి డెబిట్ అయ్యాయి.,final,1,31
+APP_RIO_CREDIT,app_credit,రియో లో వచ్చాయి.,final,1,16
+APP_RIO_DEBIT,app_debit,రియో నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_KHATABOOK_CREDIT,app_credit,ఖాతాబుక్ లో వచ్చాయి.,final,1,20
+APP_KHATABOOK_DEBIT,app_debit,ఖాతాబుక్ నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_OKCREDIT_CREDIT,app_credit,ఓకే క్రెడిట్ లో వచ్చాయి.,final,1,24
+APP_OKCREDIT_DEBIT,app_debit,ఓకే క్రెడిట్ నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_RAZORPAY_CREDIT,app_credit,రేజర్ పే లో వచ్చాయి.,final,1,20
+APP_RAZORPAY_DEBIT,app_debit,రేజర్ పే నుండి డెబిట్ అయ్యాయి.,final,1,30
+APP_PAYU_CREDIT,app_credit,పే యు లో వచ్చాయి.,final,1,17
+APP_PAYU_DEBIT,app_debit,పే యు నుండి డెబిట్ అయ్యాయి.,final,1,27
+APP_CASHFREE_CREDIT,app_credit,క్యాష్‌ఫ్రీ లో వచ్చాయి.,final,1,23
+APP_CASHFREE_DEBIT,app_debit,క్యాష్‌ఫ్రీ నుండి డెబిట్ అయ్యాయి.,final,1,33
+APP_INSTAMOJO_CREDIT,app_credit,ఇన్‌స్టామోజో లో వచ్చాయి.,final,1,24
+APP_INSTAMOJO_DEBIT,app_debit,ఇన్‌స్టామోజో నుండి డెబిట్ అయ్యాయి.,final,1,34
+APP_TIDE_CREDIT,app_credit,టైడ్ లో వచ్చాయి.,final,1,16
+APP_TIDE_DEBIT,app_debit,టైడ్ నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_FAVE_CREDIT,app_credit,ఫేవ్ లో వచ్చాయి.,final,1,16
+APP_FAVE_DEBIT,app_debit,ఫేవ్ నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_ULTRACASH_CREDIT,app_credit,అల్ట్రాక్యాష్ లో వచ్చాయి.,final,1,25
+APP_ULTRACASH_DEBIT,app_debit,అల్ట్రాక్యాష్ నుండి డెబిట్ అయ్యాయి.,final,1,35
+APP_TVAM_CREDIT,app_credit,త్వం లో వచ్చాయి.,final,1,16
+APP_TVAM_DEBIT,app_debit,త్వం నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_WIZELY_CREDIT,app_credit,వైజ్‌లీ లో వచ్చాయి.,final,1,19
+APP_WIZELY_DEBIT,app_debit,వైజ్‌లీ నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_DAKPAY_CREDIT,app_credit,డాక్ పే లో వచ్చాయి.,final,1,19
+APP_DAKPAY_DEBIT,app_debit,డాక్ పే నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_LAZYPAY_CREDIT,app_credit,లేజీ పే లో వచ్చాయి.,final,1,19
+APP_LAZYPAY_DEBIT,app_debit,లేజీ పే నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_SIMPL_CREDIT,app_credit,సింపుల్ లో వచ్చాయి.,final,1,19
+APP_SIMPL_DEBIT,app_debit,సింపుల్ నుండి డెబిట్ అయ్యాయి.,final,1,29
+APP_PLUXEE_CREDIT,app_credit,ప్లక్సీ లో వచ్చాయి.,final,1,19
+APP_PLUXEE_DEBIT,app_debit,ప్లక్సీ నుండి డెబిట్ అయ్యాయి.,final,1,29
+BANK_SBI_CREDIT,bank_credit,స్టేట్ బ్యాంక్ ఆఫ్ ఇండియా ఖాతాలో జమ అయ్యాయి.,final,1,44
+BANK_SBI_DEBIT,bank_debit,స్టేట్ బ్యాంక్ ఆఫ్ ఇండియా ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,52
+BANK_PNB_CREDIT,bank_credit,పంజాబ్ నేషనల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,40
+BANK_PNB_DEBIT,bank_debit,పంజాబ్ నేషనల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,48
+BANK_BOB_CREDIT,bank_credit,బ్యాంక్ ఆఫ్ బరోడా ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_BOB_DEBIT,bank_debit,బ్యాంక్ ఆఫ్ బరోడా ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_CANARA_CREDIT,bank_credit,కెనరా బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,32
+BANK_CANARA_DEBIT,bank_debit,కెనరా బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,40
+BANK_UNION_BANK_CREDIT,bank_credit,యూనియన్ బ్యాంక్ ఆఫ్ ఇండియా ఖాతాలో జమ అయ్యాయి.,final,1,45
+BANK_UNION_BANK_DEBIT,bank_debit,యూనియన్ బ్యాంక్ ఆఫ్ ఇండియా ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,53
+BANK_BOI_CREDIT,bank_credit,బ్యాంక్ ఆఫ్ ఇండియా ఖాతాలో జమ అయ్యాయి.,final,1,37
+BANK_BOI_DEBIT,bank_debit,బ్యాంక్ ఆఫ్ ఇండియా ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,45
+BANK_INDIAN_BANK_CREDIT,bank_credit,ఇండియన్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,34
+BANK_INDIAN_BANK_DEBIT,bank_debit,ఇండియన్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,42
+BANK_IOB_CREDIT,bank_credit,ఇండియన్ ఓవర్సీస్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,43
+BANK_IOB_DEBIT,bank_debit,ఇండియన్ ఓవర్సీస్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,51
+BANK_CENTRAL_BANK_CREDIT,bank_credit,సెంట్రల్ బ్యాంక్ ఆఫ్ ఇండియా ఖాతాలో జమ అయ్యాయి.,final,1,46
+BANK_CENTRAL_BANK_DEBIT,bank_debit,సెంట్రల్ బ్యాంక్ ఆఫ్ ఇండియా ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,54
+BANK_UCO_CREDIT,bank_credit,యూకో బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,31
+BANK_UCO_DEBIT,bank_debit,యూకో బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,39
+BANK_BOM_CREDIT,bank_credit,బ్యాంక్ ఆఫ్ మహారాష్ట్ర ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_BOM_DEBIT,bank_debit,బ్యాంక్ ఆఫ్ మహారాష్ట్ర ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_PSB_CREDIT,bank_credit,పంజాబ్ అండ్ సింధ్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,44
+BANK_PSB_DEBIT,bank_debit,పంజాబ్ అండ్ సింధ్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,52
+BANK_HDFC_CREDIT,bank_credit,హెచ్ డి ఎఫ్ సి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_HDFC_DEBIT,bank_debit,హెచ్ డి ఎఫ్ సి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_ICICI_CREDIT,bank_credit,ఐ సి ఐ సి ఐ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,38
+BANK_ICICI_DEBIT,bank_debit,ఐ సి ఐ సి ఐ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,46
+BANK_AXIS_CREDIT,bank_credit,యాక్సిస్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,35
+BANK_AXIS_DEBIT,bank_debit,యాక్సిస్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,43
+BANK_KOTAK_CREDIT,bank_credit,కోటక్ మహీంద్రా బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_KOTAK_DEBIT,bank_debit,కోటక్ మహీంద్రా బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_IDFC_FIRST_CREDIT,bank_credit,ఐ డి ఎఫ్ సి ఫస్ట్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,44
+BANK_IDFC_FIRST_DEBIT,bank_debit,ఐ డి ఎఫ్ సి ఫస్ట్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,52
+BANK_INDUSIND_CREDIT,bank_credit,ఇండస్‌ఇండ్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,37
+BANK_INDUSIND_DEBIT,bank_debit,ఇండస్‌ఇండ్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,45
+BANK_YES_BANK_CREDIT,bank_credit,యెస్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,31
+BANK_YES_BANK_DEBIT,bank_debit,యెస్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,39
+BANK_FEDERAL_CREDIT,bank_credit,ఫెడరల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,33
+BANK_FEDERAL_DEBIT,bank_debit,ఫెడరల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,41
+BANK_RBL_CREDIT,bank_credit,ఆర్ బి ఎల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,37
+BANK_RBL_DEBIT,bank_debit,ఆర్ బి ఎల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,45
+BANK_IDBI_CREDIT,bank_credit,ఐ డి బి ఐ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_IDBI_DEBIT,bank_debit,ఐ డి బి ఐ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_BANDHAN_CREDIT,bank_credit,బంధన్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,32
+BANK_BANDHAN_DEBIT,bank_debit,బంధన్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,40
+BANK_SOUTH_INDIAN_CREDIT,bank_credit,సౌత్ ఇండియన్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,39
+BANK_SOUTH_INDIAN_DEBIT,bank_debit,సౌత్ ఇండియన్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,47
+BANK_KVB_CREDIT,bank_credit,కరూర్ వైశ్య బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,38
+BANK_KVB_DEBIT,bank_debit,కరూర్ వైశ్య బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,46
+BANK_CUB_CREDIT,bank_credit,సిటీ యూనియన్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,39
+BANK_CUB_DEBIT,bank_debit,సిటీ యూనియన్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,47
+BANK_KARNATAKA_CREDIT,bank_credit,కర్ణాటక బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,34
+BANK_KARNATAKA_DEBIT,bank_debit,కర్ణాటక బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,42
+BANK_DCB_CREDIT,bank_credit,డి సి బి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,35
+BANK_DCB_DEBIT,bank_debit,డి సి బి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,43
+BANK_TMB_CREDIT,bank_credit,తమిళనాడు మర్కంటైల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,45
+BANK_TMB_DEBIT,bank_debit,తమిళనాడు మర్కంటైల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,53
+BANK_CSB_CREDIT,bank_credit,సి ఎస్ బి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_CSB_DEBIT,bank_debit,సి ఎస్ బి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_JK_BANK_CREDIT,bank_credit,జమ్మూ అండ్ కాశ్మీర్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,46
+BANK_JK_BANK_DEBIT,bank_debit,జమ్మూ అండ్ కాశ్మీర్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,54
+BANK_DHANLAXMI_CREDIT,bank_credit,ధనలక్ష్మి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_DHANLAXMI_DEBIT,bank_debit,ధనలక్ష్మి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_NAINITAL_CREDIT,bank_credit,నైనిటాల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,35
+BANK_NAINITAL_DEBIT,bank_debit,నైనిటాల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,43
+BANK_AU_SFB_CREDIT,bank_credit,ఏ యూ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,47
+BANK_AU_SFB_DEBIT,bank_debit,ఏ యూ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,55
+BANK_EQUITAS_SFB_CREDIT,bank_credit,ఈక్విటాస్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,52
+BANK_EQUITAS_SFB_DEBIT,bank_debit,ఈక్విటాస్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,60
+BANK_UJJIVAN_SFB_CREDIT,bank_credit,ఉజ్జీవన్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,51
+BANK_UJJIVAN_SFB_DEBIT,bank_debit,ఉజ్జీవన్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,59
+BANK_JANA_SFB_CREDIT,bank_credit,జనా స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,46
+BANK_JANA_SFB_DEBIT,bank_debit,జనా స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,54
+BANK_SURYODAY_SFB_CREDIT,bank_credit,సూర్యోదయ్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,52
+BANK_SURYODAY_SFB_DEBIT,bank_debit,సూర్యోదయ్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,60
+BANK_UTKARSH_SFB_CREDIT,bank_credit,ఉత్కర్ష్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,51
+BANK_UTKARSH_SFB_DEBIT,bank_debit,ఉత్కర్ష్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,59
+BANK_ESAF_SFB_CREDIT,bank_credit,ఇ ఎస్ ఎ ఎఫ్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,54
+BANK_ESAF_SFB_DEBIT,bank_debit,ఇ ఎస్ ఎ ఎఫ్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,62
+BANK_UNITY_SFB_CREDIT,bank_credit,యూనిటీ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,49
+BANK_UNITY_SFB_DEBIT,bank_debit,యూనిటీ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,57
+BANK_SHIVALIK_SFB_CREDIT,bank_credit,శివాలిక్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,51
+BANK_SHIVALIK_SFB_DEBIT,bank_debit,శివాలిక్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,59
+BANK_CAPITAL_SFB_CREDIT,bank_credit,క్యాపిటల్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,52
+BANK_CAPITAL_SFB_DEBIT,bank_debit,క్యాపిటల్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,60
+BANK_NORTH_EAST_SFB_CREDIT,bank_credit,నార్త్ ఈస్ట్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,55
+BANK_NORTH_EAST_SFB_DEBIT,bank_debit,నార్త్ ఈస్ట్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,63
+BANK_SLICE_SFB_CREDIT,bank_credit,స్లైస్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,49
+BANK_SLICE_SFB_DEBIT,bank_debit,స్లైస్ స్మాల్ ఫైనాన్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,57
+BANK_IPPB_CREDIT,bank_credit,ఇండియా పోస్ట్ పేమెంట్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,50
+BANK_IPPB_DEBIT,bank_debit,ఇండియా పోస్ట్ పేమెంట్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,58
+BANK_AIRTEL_PB_CREDIT,bank_credit,ఎయిర్‌టెల్ పేమెంట్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,47
+BANK_AIRTEL_PB_DEBIT,bank_debit,ఎయిర్‌టెల్ పేమెంట్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,55
+BANK_JIO_PB_CREDIT,bank_credit,జియో పేమెంట్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_JIO_PB_DEBIT,bank_debit,జియో పేమెంట్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_FINO_PB_CREDIT,bank_credit,ఫినో పేమెంట్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_FINO_PB_DEBIT,bank_debit,ఫినో పేమెంట్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_NSDL_PB_CREDIT,bank_credit,ఎన్ ఎస్ డి ఎల్ పేమెంట్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,51
+BANK_NSDL_PB_DEBIT,bank_debit,ఎన్ ఎస్ డి ఎల్ పేమెంట్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,59
+BANK_PAYTM_PB_CREDIT,bank_credit,పేటీఎం పేమెంట్స్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,43
+BANK_PAYTM_PB_DEBIT,bank_debit,పేటీఎం పేమెంట్స్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,51
+BANK_SARASWAT_CREDIT,bank_credit,సారస్వత్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,35
+BANK_SARASWAT_DEBIT,bank_debit,సారస్వత్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,43
+BANK_COSMOS_CREDIT,bank_credit,కాస్మోస్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,35
+BANK_COSMOS_DEBIT,bank_debit,కాస్మోస్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,43
+BANK_TJSB_CREDIT,bank_credit,టి జె ఎస్ బి సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,46
+BANK_TJSB_DEBIT,bank_debit,టి జె ఎస్ బి సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,54
+BANK_SVC_CREDIT,bank_credit,ఎస్ వి సి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_SVC_DEBIT,bank_debit,ఎస్ వి సి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_ABHYUDAYA_CREDIT,bank_credit,అభ్యుదయ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,34
+BANK_ABHYUDAYA_DEBIT,bank_debit,అభ్యుదయ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,42
+BANK_GS_MAHANAGAR_CREDIT,bank_credit,మహానగర్ సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_GS_MAHANAGAR_DEBIT,bank_debit,మహానగర్ సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_JANATA_SAHAKARI_CREDIT,bank_credit,జనతా సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,38
+BANK_JANATA_SAHAKARI_DEBIT,bank_debit,జనతా సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,46
+BANK_MEHSANA_CREDIT,bank_credit,మెహసానా అర్బన్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_MEHSANA_DEBIT,bank_debit,మెహసానా అర్బన్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_NKGSB_CREDIT,bank_credit,ఎన్ కె జి ఎస్ బి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,43
+BANK_NKGSB_DEBIT,bank_debit,ఎన్ కె జి ఎస్ బి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,51
+BANK_KALUPUR_CREDIT,bank_credit,కలుపూర్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,34
+BANK_KALUPUR_DEBIT,bank_debit,కలుపూర్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,42
+BANK_BHARAT_COOP_CREDIT,bank_credit,భారత్ సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,39
+BANK_BHARAT_COOP_DEBIT,bank_debit,భారత్ సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,47
+BANK_APNA_SAHAKARI_CREDIT,bank_credit,అప్నా సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,39
+BANK_APNA_SAHAKARI_DEBIT,bank_debit,అప్నా సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,47
+BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,వసాయి క్యాథలిక్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,42
+BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,వసాయి క్యాథలిక్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,50
+BANK_MDCC_CREDIT,bank_credit,ముంబై జిల్లా సెంట్రల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,48
+BANK_MDCC_DEBIT,bank_debit,ముంబై జిల్లా సెంట్రల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,56
+BANK_PDCC_CREDIT,bank_credit,పూణే జిల్లా సెంట్రల్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,47
+BANK_PDCC_DEBIT,bank_debit,పూణే జిల్లా సెంట్రల్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,55
+BANK_RAJKOT_NAGARIK_CREDIT,bank_credit,రాజ్‌కోట్ నాగరిక్ సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,51
+BANK_RAJKOT_NAGARIK_DEBIT,bank_debit,రాజ్‌కోట్ నాగరిక్ సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,59
+BANK_ZOROASTRIAN_CREDIT,bank_credit,జొరాస్ట్రియన్ సహకారి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,47
+BANK_ZOROASTRIAN_DEBIT,bank_debit,జొరాస్ట్రియన్ సహకారి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,55
+BANK_MSC_BANK_CREDIT,bank_credit,మహారాష్ట్ర స్టేట్ కోఆపరేటివ్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,55
+BANK_MSC_BANK_DEBIT,bank_debit,మహారాష్ట్ర స్టేట్ కోఆపరేటివ్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,63
+BANK_MGB_CREDIT,bank_credit,మహారాష్ట్ర గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,45
+BANK_MGB_DEBIT,bank_debit,మహారాష్ట్ర గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,53
+BANK_VKGB_CREDIT,bank_credit,మహారాష్ట్ర గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,45
+BANK_VKGB_DEBIT,bank_debit,మహారాష్ట్ర గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,53
+BANK_BGGB_CREDIT,bank_credit,గుజరాత్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,42
+BANK_BGGB_DEBIT,bank_debit,గుజరాత్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,50
+BANK_BUPB_CREDIT,bank_credit,ఉత్తర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,48
+BANK_BUPB_DEBIT,bank_debit,ఉత్తర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,56
+BANK_PRATHAMA_UP_CREDIT,bank_credit,ఉత్తర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,48
+BANK_PRATHAMA_UP_DEBIT,bank_debit,ఉత్తర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,56
+BANK_ARYAVART_CREDIT,bank_credit,ఉత్తర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,48
+BANK_ARYAVART_DEBIT,bank_debit,ఉత్తర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,56
+BANK_KARNATAKA_GB_CREDIT,bank_credit,కర్ణాటక గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,42
+BANK_KARNATAKA_GB_DEBIT,bank_debit,కర్ణాటక గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,50
+BANK_KERALA_GB_CREDIT,bank_credit,కేరళ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,39
+BANK_KERALA_GB_DEBIT,bank_debit,కేరళ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,47
+BANK_APGVB_CREDIT,bank_credit,ఆంధ్ర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,48
+BANK_APGVB_DEBIT,bank_debit,ఆంధ్ర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,56
+BANK_TELANGANA_GB_CREDIT,bank_credit,తెలంగాణ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,42
+BANK_TELANGANA_GB_DEBIT,bank_debit,తెలంగాణ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,50
+BANK_RMGB_CREDIT,bank_credit,రాజస్థాన్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,44
+BANK_RMGB_DEBIT,bank_debit,రాజస్థాన్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,52
+BANK_PUNJAB_GB_CREDIT,bank_credit,పంజాబ్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_PUNJAB_GB_DEBIT,bank_debit,పంజాబ్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_SAPTAGIRI_GB_CREDIT,bank_credit,ఆంధ్ర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,48
+BANK_SAPTAGIRI_GB_DEBIT,bank_debit,ఆంధ్ర ప్రదేశ్ గ్రామీణ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,56
+BANK_HSBC_CREDIT,bank_credit,హెచ్ ఎస్ బి సి బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,41
+BANK_HSBC_DEBIT,bank_debit,హెచ్ ఎస్ బి సి బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,49
+BANK_SCB_CREDIT,bank_credit,స్టాండర్డ్ చార్టర్డ్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,47
+BANK_SCB_DEBIT,bank_debit,స్టాండర్డ్ చార్టర్డ్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,55
+BANK_DBS_CREDIT,bank_credit,డి బి ఎస్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_DBS_DEBIT,bank_debit,డి బి ఎస్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_CITI_CREDIT,bank_credit,సిటీ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,31
+BANK_CITI_DEBIT,bank_debit,సిటీ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,39
+BANK_AMEX_CREDIT,bank_credit,అమెరికన్ ఎక్స్‌ప్రెస్ కార్డ్ లో జమ అయ్యాయి.,final,1,43
+BANK_AMEX_DEBIT,bank_debit,అమెరికన్ ఎక్స్‌ప్రెస్ కార్డ్ నుండి డెబిట్ అయ్యాయి.,final,1,50
+BANK_DEUTSCHE_CREDIT,bank_credit,డాయిష్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,33
+BANK_DEUTSCHE_DEBIT,bank_debit,డాయిష్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,41
+BANK_SBM_CREDIT,bank_credit,ఎస్ బి ఎం బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,36
+BANK_SBM_DEBIT,bank_debit,ఎస్ బి ఎం బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,44
+BANK_BARCLAYS_CREDIT,bank_credit,బార్క్లేస్ బ్యాంక్ ఖాతాలో జమ అయ్యాయి.,final,1,37
+BANK_BARCLAYS_DEBIT,bank_debit,బార్క్లేస్ బ్యాంక్ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,45
+BANK_BOFA_CREDIT,bank_credit,బ్యాంక్ ఆఫ్ అమెరికా ఖాతాలో జమ అయ్యాయి.,final,1,38
+BANK_BOFA_DEBIT,bank_debit,బ్యాంక్ ఆఫ్ అమెరికా ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,46
+BANK_SBI_CARD_CREDIT,bank_credit,ఎస్ బి ఐ కార్డ్ లో జమ అయ్యాయి.,final,1,30
+BANK_SBI_CARD_DEBIT,bank_debit,ఎస్ బి ఐ కార్డ్ నుండి డెబిట్ అయ్యాయి.,final,1,37
+SENT_AMT_CREDIT_TAIL,sentence,మీ ఖాతాలో జమ అయ్యాయి.,final,1,21
+SENT_AMT_DEBIT_TAIL,sentence,మీ ఖాతా నుండి డెబిట్ అయ్యాయి.,final,1,29
+SENT_GRACE_TAIL,sentence,మీ ఉచిత సమయం ముగిసింది. యాప్ తెరిచి ఒక వీడియో ప్రకటన చూసి ఒక రోజు ఉచితంగా పొందండి.,final,1,82
+SENT_TEASER_CREDIT_7D,sentence,కొత్త చెల్లింపు వచ్చింది. మొత్తం వినడానికి పేస్పీక్ తెరిచి ఒక వీడియో ప్రకటన చూసి ఏడు రోజులు ఉచితంగా పొందండి.,final,1,108
+SENT_TEASER_CREDIT_1D,sentence,కొత్త చెల్లింపు వచ్చింది. మొత్తం వినడానికి పేస్పీక్ తెరిచి ఒక వీడియో ప్రకటన చూసి ఒక రోజు ఉచితంగా పొందండి.,final,1,105
+SENT_TEASER_DEBIT_7D,sentence,కొత్త చెల్లింపు పంపబడింది. మొత్తం వినడానికి పేస్పీక్ తెరిచి ఒక వీడియో ప్రకటన చూసి ఏడు రోజులు ఉచితంగా పొందండి.,final,1,109
+SENT_TEASER_DEBIT_1D,sentence,కొత్త చెల్లింపు పంపబడింది. మొత్తం వినడానికి పేస్పీక్ తెరిచి ఒక వీడియో ప్రకటన చూసి ఒక రోజు ఉచితంగా పొందండి.,final,1,106
+SENT_TEASER_APP_LEAD_CREDIT_SUFFIX,sentence,లో చెల్లింపు వచ్చింది.,final,1,22
+SENT_TEASER_APP_LEAD_DEBIT_SUFFIX,sentence,నుండి చెల్లింపు పంపబడింది.,final,1,26
+SENT_DAILY_SUMMARY_PREFIX,sentence,ఈరోజు,continuing,1,5
+SENT_DAILY_SUMMARY_TX_JOINER,sentence,చెల్లింపులలో మొత్తం,continuing,1,19
+SENT_DAILY_SUMMARY_CREDIT_END,sentence,వచ్చాయి.,final,1,8
+SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,మరియు,continuing,1,5
+SENT_DAILY_SUMMARY_DEBIT_END,sentence,పంపబడ్డాయి.,final,1,11
+SENT_AD_DOT_UNLOCKED_7D,sentence,అభినందనలు! మీకు ఏడు రోజులు పూర్తిగా ఉచితంగా లభించాయి.,final,1,53
+SENT_AD_DOT_UNLOCKED_1D,sentence,అభినందనలు! మీకు ఒక పూర్తి రోజు ఉచితంగా జోడించబడింది.,final,1,52
+SENT_GREETING_FIRST_ACT,sentence,నమస్కారం! ఏడు రోజులు ఉచితంగా పొందడానికి బటన్ నొక్కి ఒక చిన్న వీడియో ప్రకటన చూడండి.,final,1,82
+SENT_GREETING_REINSTALL_1D,sentence,మళ్ళీ స్వాగతం! ఒక రోజు ఉచితంగా పొందడానికి బటన్ నొక్కి ఒక చిన్న వీడియో ప్రకటన చూడండి.,final,1,84
+SENT_GREETING_EXPIRING_PREFIX,sentence,"మీ ఉచిత సమయం త్వరలో ముగియనుంది, కేవలం",continuing,1,37
+SENT_GREETING_EXPIRING_UNIT_DAYS_SG,sentence,రోజు,continuing,1,4
+SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,రోజులు,continuing,1,6
+SENT_GREETING_EXPIRING_UNIT_HOURS_SG,sentence,గంట,continuing,1,3
+SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,గంటలు,continuing,1,5
+SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,నిమిషం,continuing,1,6
+SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,నిమిషాలు,continuing,1,8
+SENT_GREETING_EXPIRING_VERB_SG,sentence,మిగిలి ఉంది,final,1,11
+SENT_GREETING_EXPIRING_VERB_PL,sentence,మిగిలి ఉన్నాయి,final,1,14
+SENT_GREETING_EXPIRING_SUFFIX,sentence,బటన్ నొక్కి ఒక వీడియో ప్రకటన చూసి ఒక రోజు పెంచుకోండి.,final,1,53
+SENT_GREETING_EXPIRED,sentence,మీ ఉచిత సమయం ముగిసింది. బటన్ నొక్కి ఒక వీడియో ప్రకటన చూసి ఒక పూర్తి రోజు ఉచితంగా పొందండి.,final,1,89
+SENT_PRO_ACTIVATED,sentence,అభినందనలు! పేస్పీక్ ప్రో యాక్టివేట్ అయింది. ఇకపై ప్రకటనలు లేకుండా అన్ని ఫీచర్లు ఉపయోగించండి.,final,1,92
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,పేస్పీక్‌కు స్వాగతం. ప్రతి యూ పీ ఐ మరియు బ్యాంక్ చెల్లింపు వెంటనే బిగ్గరగా వినిపిస్తుంది. ప్రారంభించడానికి క్రింద కొనసాగండి నొక్కండి.,final,1,133
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"అవసరమైన అనుమతులు ఇవ్వండి. పేమెంట్ అలర్ట్, యాప్ నోటిఫికేషన్లు, బ్యాక్‌గ్రౌండ్ మరియు బ్యాంక్ ఎస్ ఎం ఎస్ ఆన్ చేయండి, అప్పుడు స్క్రీన్ ఆఫ్ ఉన్నా ఏ చెల్లింపూ మిస్ అవ్వదు.",final,1,165
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"మీ బ్యాంక్ మరియు పేమెంట్ యాప్ అలర్ట్‌లను ఖచ్చితంగా గుర్తించడంలో సహాయపడండి. ఏదైనా చెల్లింపు అలర్ట్ మిస్ అయితే లేదా అస్పష్టంగా ఉంటే, పేస్పీక్ మీ పేరు, ఖచ్చితమైన మొత్తం, బ్యాలెన్స్, ఖాతా నంబర్ మరియు ఓ టి పి తీసివేసి సురక్షిత ఫార్మాట్ మాత్రమే షేర్ చేయగలదు. దీన్ని ఆన్ చేయడానికి అనుమతించి కొనసాగండి నొక్కండి, లేదా ఇప్పుడు వద్దు ఎంచుకోండి.",final,1,333
+SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"అంతా సిద్ధమైంది! నమూనా చెల్లింపు వినడానికి ప్లే బటన్ నొక్కండి, తర్వాత వినడం ప్రారంభించండి నొక్కండి.",final,1,99
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,బ్యాంక్ ఎస్ ఎం ఎస్ ఆన్ చేయడానికి క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. ఆపై అనుమతులలో ఎస్ ఎం ఎస్ కు అనుమతి ఇచ్చి వెనక్కి రండి.,final,1,129
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"నోటిఫికేషన్లు ఆన్ చేయడానికి క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి, నోటిఫికేషన్ స్విచ్ ఆన్ చేసి వెనక్కి రండి.",final,1,111
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"చెల్లింపు ధ్వని వినడానికి క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ ఎంచుకుని, స్విచ్ ఆన్ చేసి, అనుమతి ఇచ్చి వెనక్కి రండి.",final,1,139
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. పాప్-అప్‌లో అనుమతించండి, లేదా బ్యాటరీలో నో రెస్ట్రిక్షన్స్ ఎంచుకుని వెనక్కి రండి.",final,1,123
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"క్రింద యాప్ సెట్టింగ్స్ తెరవండి నొక్కండి. జాబితాలో పేస్పీక్ వెతికి, ఆటోస్టార్ట్ ఆన్ చేసి వెనక్కి రండి.",final,1,102
+N1,bare_num,ఒకటి,continuing,2,4
+N2,bare_num,రెండు,continuing,2,5
+N3,bare_num,మూడు,continuing,2,4
+N4,bare_num,నాలుగు,continuing,2,6
+N5,bare_num,ఐదు,continuing,2,3
+N6,bare_num,ఆరు,continuing,2,3
+N7,bare_num,ఏడు,continuing,2,3
+N8,bare_num,ఎనిమిది,continuing,2,7
+N9,bare_num,తొమ్మిది,continuing,2,8
+N10,bare_num,పది,continuing,2,3
+N11,bare_num,పదకొండు,continuing,2,7
+N12,bare_num,పన్నెండు,continuing,2,8
+N13,bare_num,పదమూడు,continuing,2,6
+N14,bare_num,పద్నాలుగు,continuing,2,9
+N15,bare_num,పదిహేను,continuing,2,7
+N16,bare_num,పదహారు,continuing,2,6
+N17,bare_num,పదిహేడు,continuing,2,7
+N18,bare_num,పద్దెనిమిది,continuing,2,11
+N19,bare_num,పందొమ్మిది,continuing,2,10
+N20,bare_num,ఇరవై,continuing,2,4
+N21,bare_num,ఇరవై ఒకటి,continuing,2,9
+N22,bare_num,ఇరవై రెండు,continuing,2,10
+N23,bare_num,ఇరవై మూడు,continuing,2,9
+N24,bare_num,ఇరవై నాలుగు,continuing,2,11
+N25,bare_num,ఇరవై ఐదు,continuing,2,8
+N26,bare_num,ఇరవై ఆరు,continuing,2,8
+N27,bare_num,ఇరవై ఏడు,continuing,2,8
+N28,bare_num,ఇరవై ఎనిమిది,continuing,2,12
+N29,bare_num,ఇరవై తొమ్మిది,continuing,2,13
+N30,bare_num,ముప్పై,continuing,2,6
+N31,bare_num,ముప్పై ఒకటి,continuing,2,11
+N32,bare_num,ముప్పై రెండు,continuing,2,12
+N33,bare_num,ముప్పై మూడు,continuing,2,11
+N34,bare_num,ముప్పై నాలుగు,continuing,2,13
+N35,bare_num,ముప్పై ఐదు,continuing,2,10
+N36,bare_num,ముప్పై ఆరు,continuing,2,10
+N37,bare_num,ముప్పై ఏడు,continuing,2,10
+N38,bare_num,ముప్పై ఎనిమిది,continuing,2,14
+N39,bare_num,ముప్పై తొమ్మిది,continuing,2,15
+N40,bare_num,నలభై,continuing,2,4
+N41,bare_num,నలభై ఒకటి,continuing,2,9
+N42,bare_num,నలభై రెండు,continuing,2,10
+N43,bare_num,నలభై మూడు,continuing,2,9
+N44,bare_num,నలభై నాలుగు,continuing,2,11
+N45,bare_num,నలభై ఐదు,continuing,2,8
+N46,bare_num,నలభై ఆరు,continuing,2,8
+N47,bare_num,నలభై ఏడు,continuing,2,8
+N48,bare_num,నలభై ఎనిమిది,continuing,2,12
+N49,bare_num,నలభై తొమ్మిది,continuing,2,13
+N50,bare_num,యాభై,continuing,2,4
+N51,bare_num,యాభై ఒకటి,continuing,2,9
+N52,bare_num,యాభై రెండు,continuing,2,10
+N53,bare_num,యాభై మూడు,continuing,2,9
+N54,bare_num,యాభై నాలుగు,continuing,2,11
+N55,bare_num,యాభై ఐదు,continuing,2,8
+N56,bare_num,యాభై ఆరు,continuing,2,8
+N57,bare_num,యాభై ఏడు,continuing,2,8
+N58,bare_num,యాభై ఎనిమిది,continuing,2,12
+N59,bare_num,యాభై తొమ్మిది,continuing,2,13
+N60,bare_num,అరవై,continuing,2,4
+N61,bare_num,అరవై ఒకటి,continuing,2,9
+N62,bare_num,అరవై రెండు,continuing,2,10
+N63,bare_num,అరవై మూడు,continuing,2,9
+N64,bare_num,అరవై నాలుగు,continuing,2,11
+N65,bare_num,అరవై ఐదు,continuing,2,8
+N66,bare_num,అరవై ఆరు,continuing,2,8
+N67,bare_num,అరవై ఏడు,continuing,2,8
+N68,bare_num,అరవై ఎనిమిది,continuing,2,12
+N69,bare_num,అరవై తొమ్మిది,continuing,2,13
+N70,bare_num,డెబ్బై,continuing,2,6
+N71,bare_num,డెబ్బై ఒకటి,continuing,2,11
+N72,bare_num,డెబ్బై రెండు,continuing,2,12
+N73,bare_num,డెబ్బై మూడు,continuing,2,11
+N74,bare_num,డెబ్బై నాలుగు,continuing,2,13
+N75,bare_num,డెబ్బై ఐదు,continuing,2,10
+N76,bare_num,డెబ్బై ఆరు,continuing,2,10
+N77,bare_num,డెబ్బై ఏడు,continuing,2,10
+N78,bare_num,డెబ్బై ఎనిమిది,continuing,2,14
+N79,bare_num,డెబ్బై తొమ్మిది,continuing,2,15
+N80,bare_num,ఎనభై,continuing,2,4
+N81,bare_num,ఎనభై ఒకటి,continuing,2,9
+N82,bare_num,ఎనభై రెండు,continuing,2,10
+N83,bare_num,ఎనభై మూడు,continuing,2,9
+N84,bare_num,ఎనభై నాలుగు,continuing,2,11
+N85,bare_num,ఎనభై ఐదు,continuing,2,8
+N86,bare_num,ఎనభై ఆరు,continuing,2,8
+N87,bare_num,ఎనభై ఏడు,continuing,2,8
+N88,bare_num,ఎనభై ఎనిమిది,continuing,2,12
+N89,bare_num,ఎనభై తొమ్మిది,continuing,2,13
+N90,bare_num,తొంభై,continuing,2,5
+N91,bare_num,తొంభై ఒకటి,continuing,2,10
+N92,bare_num,తొంభై రెండు,continuing,2,11
+N93,bare_num,తొంభై మూడు,continuing,2,10
+N94,bare_num,తొంభై నాలుగు,continuing,2,12
+N95,bare_num,తొంభై ఐదు,continuing,2,9
+N96,bare_num,తొంభై ఆరు,continuing,2,9
+N97,bare_num,తొంభై ఏడు,continuing,2,9
+N98,bare_num,తొంభై ఎనిమిది,continuing,2,13
+N99,bare_num,తొంభై తొమ్మిది,continuing,2,14
+N100,bare_num,వంద,continuing,2,3
+H1,bare_hundred,నూట,continuing,2,3
+H2,bare_hundred,రెండు వందల,continuing,2,10
+H3,bare_hundred,మూడు వందల,continuing,2,9
+H4,bare_hundred,నాలుగు వందల,continuing,2,11
+H5,bare_hundred,ఐదు వందల,continuing,2,8
+H6,bare_hundred,ఆరు వందల,continuing,2,8
+H7,bare_hundred,ఏడు వందల,continuing,2,8
+H8,bare_hundred,ఎనిమిది వందల,continuing,2,12
+H9,bare_hundred,తొమ్మిది వందల,continuing,2,13
+CURR_AND,currency_joiner,మరియు,continuing,2,5
+CURR_USD,currency_major,డాలర్లు,continuing,2,7
+CURR_CENT,currency_minor,సెంట్లు,continuing,2,7
+CURR_EUR,currency_major,యూరోలు,continuing,2,6
+CURR_GBP,currency_major,పౌండ్లు,continuing,2,7
+CURR_PENCE,currency_minor,పెన్స్,continuing,2,6
+CURR_AED,currency_major,దిర్హామ్స్,continuing,2,10
+CURR_FILS,currency_minor,ఫిల్స్,continuing,2,6
+CURR_SGD,currency_major,సింగపూర్ డాలర్లు,continuing,2,16
+CURR_AUD,currency_major,ఆస్ట్రేలియన్ డాలర్లు,continuing,2,20
+CURR_CAD,currency_major,కెనడియన్ డాలర్లు,continuing,2,16
+CURR_JPY,currency_major,యెన్,continuing,2,4

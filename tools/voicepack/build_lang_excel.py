@@ -42,6 +42,9 @@ LANG_OUT_NAMES = {
     "en": "english_voice_review.xlsx",
     "gu": "gujarati_voice_review.xlsx",
     "mr": "marathi_voice_review_generated.xlsx",
+    "bn": "bengali_voice_review.xlsx",
+    "kn": "kannada_voice_review.xlsx",
+    "te": "telugu_voice_review.xlsx",
 }
 
 

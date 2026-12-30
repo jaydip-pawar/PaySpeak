@@ -266,7 +266,15 @@ def main() -> None:
     }
     (dist_dir / "voice_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    lang_names = {"mr-IN": "Marathi", "hi-IN": "Hindi", "en-IN": "English (India)", "gu-IN": "Gujarati"}
+    lang_names = {
+        "mr-IN": "Marathi",
+        "hi-IN": "Hindi",
+        "en-IN": "English (India)",
+        "gu-IN": "Gujarati",
+        "bn-IN": "Bengali",
+        "kn-IN": "Kannada",
+        "te-IN": "Telugu",
+    }
     lang_label = lang_names.get(spec["language_code"], spec["language_code"])
     notice = (
         f"PaySpeak {lang_label} Voice Pack ({args.artifact_id})\n"

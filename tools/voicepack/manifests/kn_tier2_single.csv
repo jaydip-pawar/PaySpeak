@@ -1,0 +1,2069 @@
+clip_id,role,text,intonation,tier,chars
+F1c,final_cont,ಒಂದು ರೂಪಾಯಿ,continuing,1,11
+F2c,final_cont,ಎರಡು ರೂಪಾಯಿ,continuing,1,11
+F3c,final_cont,ಮೂರು ರೂಪಾಯಿ,continuing,1,11
+F4c,final_cont,ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,13
+F5c,final_cont,ಐದು ರೂಪಾಯಿ,continuing,1,10
+F6c,final_cont,ಆರು ರೂಪಾಯಿ,continuing,1,10
+F7c,final_cont,ಏಳು ರೂಪಾಯಿ,continuing,1,10
+F8c,final_cont,ಎಂಟು ರೂಪಾಯಿ,continuing,1,11
+F9c,final_cont,ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,14
+F10c,final_cont,ಹತ್ತು ರೂಪಾಯಿ,continuing,1,12
+F11c,final_cont,ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,15
+F12c,final_cont,ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,15
+F13c,final_cont,ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,14
+F14c,final_cont,ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,16
+F15c,final_cont,ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,14
+F16c,final_cont,ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,14
+F17c,final_cont,ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,14
+F18c,final_cont,ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,15
+F19c,final_cont,ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F20c,final_cont,ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,15
+F21c,final_cont,ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,18
+F22c,final_cont,ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,18
+F23c,final_cont,ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F24c,final_cont,ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F25c,final_cont,ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,17
+F26c,final_cont,ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,17
+F27c,final_cont,ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,17
+F28c,final_cont,ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,18
+F29c,final_cont,ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F30c,final_cont,ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,14
+F31c,final_cont,ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,17
+F32c,final_cont,ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,17
+F33c,final_cont,ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,17
+F34c,final_cont,ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,19
+F35c,final_cont,ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,16
+F36c,final_cont,ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,16
+F37c,final_cont,ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,16
+F38c,final_cont,ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,17
+F39c,final_cont,ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F40c,final_cont,ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,14
+F41c,final_cont,ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,17
+F42c,final_cont,ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,17
+F43c,final_cont,ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,17
+F44c,final_cont,ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,19
+F45c,final_cont,ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,16
+F46c,final_cont,ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,16
+F47c,final_cont,ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,16
+F48c,final_cont,ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,17
+F49c,final_cont,ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F50c,final_cont,ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,13
+F51c,final_cont,ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,16
+F52c,final_cont,ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,16
+F53c,final_cont,ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,16
+F54c,final_cont,ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,18
+F55c,final_cont,ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,15
+F56c,final_cont,ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,15
+F57c,final_cont,ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,15
+F58c,final_cont,ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,16
+F59c,final_cont,ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F60c,final_cont,ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,14
+F61c,final_cont,ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,17
+F62c,final_cont,ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,17
+F63c,final_cont,ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,17
+F64c,final_cont,ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,19
+F65c,final_cont,ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,16
+F66c,final_cont,ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,16
+F67c,final_cont,ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,16
+F68c,final_cont,ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,17
+F69c,final_cont,ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F70c,final_cont,ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,15
+F71c,final_cont,ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,18
+F72c,final_cont,ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,18
+F73c,final_cont,ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F74c,final_cont,ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F75c,final_cont,ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,17
+F76c,final_cont,ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,17
+F77c,final_cont,ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,17
+F78c,final_cont,ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,18
+F79c,final_cont,ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F80c,final_cont,ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,14
+F81c,final_cont,ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,17
+F82c,final_cont,ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,17
+F83c,final_cont,ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,17
+F84c,final_cont,ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,19
+F85c,final_cont,ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,16
+F86c,final_cont,ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,16
+F87c,final_cont,ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,16
+F88c,final_cont,ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,17
+F89c,final_cont,ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F90c,final_cont,ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,15
+F91c,final_cont,ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,18
+F92c,final_cont,ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,18
+F93c,final_cont,ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F94c,final_cont,ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F95c,final_cont,ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,17
+F96c,final_cont,ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,17
+F97c,final_cont,ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,17
+F98c,final_cont,ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,18
+F99c,final_cont,ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F100c,final_cont,ನೂರು ರೂಪಾಯಿ,continuing,1,11
+F101c,final_cont,ನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,15
+F102c,final_cont,ನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,15
+F103c,final_cont,ನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,15
+F104c,final_cont,ನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,17
+F105c,final_cont,ನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,14
+F106c,final_cont,ನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,14
+F107c,final_cont,ನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,14
+F108c,final_cont,ನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,15
+F109c,final_cont,ನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F110c,final_cont,ನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,16
+F111c,final_cont,ನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,19
+F112c,final_cont,ನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,19
+F113c,final_cont,ನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F114c,final_cont,ನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F115c,final_cont,ನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,18
+F116c,final_cont,ನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,18
+F117c,final_cont,ನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,18
+F118c,final_cont,ನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,19
+F119c,final_cont,ನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F120c,final_cont,ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F121c,final_cont,ನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F122c,final_cont,ನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F123c,final_cont,ನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F124c,final_cont,ನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F125c,final_cont,ನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F126c,final_cont,ನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F127c,final_cont,ನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F128c,final_cont,ನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F129c,final_cont,ನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F130c,final_cont,ನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F131c,final_cont,ನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,21
+F132c,final_cont,ನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,21
+F133c,final_cont,ನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F134c,final_cont,ನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F135c,final_cont,ನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,20
+F136c,final_cont,ನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,20
+F137c,final_cont,ನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,20
+F138c,final_cont,ನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,21
+F139c,final_cont,ನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F140c,final_cont,ನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F141c,final_cont,ನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,21
+F142c,final_cont,ನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,21
+F143c,final_cont,ನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F144c,final_cont,ನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F145c,final_cont,ನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,20
+F146c,final_cont,ನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,20
+F147c,final_cont,ನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,20
+F148c,final_cont,ನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,21
+F149c,final_cont,ನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F150c,final_cont,ನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,17
+F151c,final_cont,ನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,20
+F152c,final_cont,ನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,20
+F153c,final_cont,ನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,20
+F154c,final_cont,ನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,22
+F155c,final_cont,ನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,19
+F156c,final_cont,ನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,19
+F157c,final_cont,ನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,19
+F158c,final_cont,ನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,20
+F159c,final_cont,ನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F160c,final_cont,ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F161c,final_cont,ನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,21
+F162c,final_cont,ನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,21
+F163c,final_cont,ನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F164c,final_cont,ನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F165c,final_cont,ನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,20
+F166c,final_cont,ನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,20
+F167c,final_cont,ನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,20
+F168c,final_cont,ನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,21
+F169c,final_cont,ನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F170c,final_cont,ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F171c,final_cont,ನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F172c,final_cont,ನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F173c,final_cont,ನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F174c,final_cont,ನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F175c,final_cont,ನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F176c,final_cont,ನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F177c,final_cont,ನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F178c,final_cont,ನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F179c,final_cont,ನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F180c,final_cont,ನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F181c,final_cont,ನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,21
+F182c,final_cont,ನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,21
+F183c,final_cont,ನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F184c,final_cont,ನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F185c,final_cont,ನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,20
+F186c,final_cont,ನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,20
+F187c,final_cont,ನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,20
+F188c,final_cont,ನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,21
+F189c,final_cont,ನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F190c,final_cont,ನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F191c,final_cont,ನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F192c,final_cont,ನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F193c,final_cont,ನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F194c,final_cont,ನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F195c,final_cont,ನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F196c,final_cont,ನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F197c,final_cont,ನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F198c,final_cont,ನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F199c,final_cont,ನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F200c,final_cont,ಇನ್ನೂರು ರೂಪಾಯಿ,continuing,1,14
+F201c,final_cont,ಇನ್ನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,18
+F202c,final_cont,ಇನ್ನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,18
+F203c,final_cont,ಇನ್ನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F204c,final_cont,ಇನ್ನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F205c,final_cont,ಇನ್ನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,17
+F206c,final_cont,ಇನ್ನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,17
+F207c,final_cont,ಇನ್ನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,17
+F208c,final_cont,ಇನ್ನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,18
+F209c,final_cont,ಇನ್ನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F210c,final_cont,ಇನ್ನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F211c,final_cont,ಇನ್ನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F212c,final_cont,ಇನ್ನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F213c,final_cont,ಇನ್ನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F214c,final_cont,ಇನ್ನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F215c,final_cont,ಇನ್ನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,21
+F216c,final_cont,ಇನ್ನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,21
+F217c,final_cont,ಇನ್ನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,21
+F218c,final_cont,ಇನ್ನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F219c,final_cont,ಇನ್ನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F220c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F221c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F222c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F223c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F224c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F225c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F226c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F227c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F228c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F229c,final_cont,ಇನ್ನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F230c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F231c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F232c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F233c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F234c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F235c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F236c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F237c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F238c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F239c,final_cont,ಇನ್ನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F240c,final_cont,ಇನ್ನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F241c,final_cont,ಇನ್ನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F242c,final_cont,ಇನ್ನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F243c,final_cont,ಇನ್ನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F244c,final_cont,ಇನ್ನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F245c,final_cont,ಇನ್ನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F246c,final_cont,ಇನ್ನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F247c,final_cont,ಇನ್ನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F248c,final_cont,ಇನ್ನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F249c,final_cont,ಇನ್ನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F250c,final_cont,ಇನ್ನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F251c,final_cont,ಇನ್ನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F252c,final_cont,ಇನ್ನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F253c,final_cont,ಇನ್ನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,23
+F254c,final_cont,ಇನ್ನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,25
+F255c,final_cont,ಇನ್ನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,22
+F256c,final_cont,ಇನ್ನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,22
+F257c,final_cont,ಇನ್ನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,22
+F258c,final_cont,ಇನ್ನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F259c,final_cont,ಇನ್ನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F260c,final_cont,ಇನ್ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F261c,final_cont,ಇನ್ನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F262c,final_cont,ಇನ್ನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F263c,final_cont,ಇನ್ನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F264c,final_cont,ಇನ್ನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F265c,final_cont,ಇನ್ನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F266c,final_cont,ಇನ್ನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F267c,final_cont,ಇನ್ನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F268c,final_cont,ಇನ್ನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F269c,final_cont,ಇನ್ನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F270c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F271c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F272c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F273c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F274c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F275c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F276c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F277c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F278c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F279c,final_cont,ಇನ್ನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F280c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F281c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F282c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F283c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F284c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F285c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F286c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F287c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F288c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F289c,final_cont,ಇನ್ನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F290c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F291c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F292c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F293c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F294c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F295c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F296c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F297c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F298c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F299c,final_cont,ಇನ್ನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F300c,final_cont,ಮುನ್ನೂರು ರೂಪಾಯಿ,continuing,1,15
+F301c,final_cont,ಮುನ್ನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,19
+F302c,final_cont,ಮುನ್ನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,19
+F303c,final_cont,ಮುನ್ನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,19
+F304c,final_cont,ಮುನ್ನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,21
+F305c,final_cont,ಮುನ್ನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,18
+F306c,final_cont,ಮುನ್ನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,18
+F307c,final_cont,ಮುನ್ನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,18
+F308c,final_cont,ಮುನ್ನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,19
+F309c,final_cont,ಮುನ್ನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F310c,final_cont,ಮುನ್ನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F311c,final_cont,ಮುನ್ನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F312c,final_cont,ಮುನ್ನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F313c,final_cont,ಮುನ್ನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F314c,final_cont,ಮುನ್ನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F315c,final_cont,ಮುನ್ನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,22
+F316c,final_cont,ಮುನ್ನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,22
+F317c,final_cont,ಮುನ್ನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,22
+F318c,final_cont,ಮುನ್ನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F319c,final_cont,ಮುನ್ನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F320c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F321c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F322c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F323c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F324c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F325c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F326c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F327c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F328c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F329c,final_cont,ಮುನ್ನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F330c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F331c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F332c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F333c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F334c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F335c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F336c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F337c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F338c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F339c,final_cont,ಮುನ್ನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F340c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F341c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F342c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F343c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F344c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F345c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F346c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F347c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F348c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F349c,final_cont,ಮುನ್ನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F350c,final_cont,ಮುನ್ನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F351c,final_cont,ಮುನ್ನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F352c,final_cont,ಮುನ್ನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F353c,final_cont,ಮುನ್ನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F354c,final_cont,ಮುನ್ನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F355c,final_cont,ಮುನ್ನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F356c,final_cont,ಮುನ್ನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F357c,final_cont,ಮುನ್ನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F358c,final_cont,ಮುನ್ನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F359c,final_cont,ಮುನ್ನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F360c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F361c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F362c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F363c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F364c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F365c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F366c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F367c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F368c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F369c,final_cont,ಮುನ್ನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F370c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F371c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F372c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F373c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F374c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F375c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F376c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F377c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F378c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F379c,final_cont,ಮುನ್ನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F380c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F381c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F382c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F383c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F384c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F385c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F386c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F387c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F388c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F389c,final_cont,ಮುನ್ನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F390c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F391c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F392c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F393c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F394c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F395c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F396c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F397c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F398c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F399c,final_cont,ಮುನ್ನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F400c,final_cont,ನಾಲ್ಕುನೂರು ರೂಪಾಯಿ,continuing,1,17
+F401c,final_cont,ನಾಲ್ಕುನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,21
+F402c,final_cont,ನಾಲ್ಕುನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,21
+F403c,final_cont,ನಾಲ್ಕುನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F404c,final_cont,ನಾಲ್ಕುನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F405c,final_cont,ನಾಲ್ಕುನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,20
+F406c,final_cont,ನಾಲ್ಕುನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,20
+F407c,final_cont,ನಾಲ್ಕುನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,20
+F408c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,21
+F409c,final_cont,ನಾಲ್ಕುನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F410c,final_cont,ನಾಲ್ಕುನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F411c,final_cont,ನಾಲ್ಕುನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F412c,final_cont,ನಾಲ್ಕುನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F413c,final_cont,ನಾಲ್ಕುನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F414c,final_cont,ನಾಲ್ಕುನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F415c,final_cont,ನಾಲ್ಕುನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,24
+F416c,final_cont,ನಾಲ್ಕುನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,24
+F417c,final_cont,ನಾಲ್ಕುನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,24
+F418c,final_cont,ನಾಲ್ಕುನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F419c,final_cont,ನಾಲ್ಕುನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F420c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F421c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,28
+F422c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,28
+F423c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,28
+F424c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,30
+F425c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,27
+F426c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,27
+F427c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,27
+F428c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,28
+F429c,final_cont,ನಾಲ್ಕುನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,31
+F430c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F431c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,27
+F432c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,27
+F433c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,27
+F434c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,29
+F435c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,26
+F436c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,26
+F437c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,26
+F438c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,27
+F439c,final_cont,ನಾಲ್ಕುನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,30
+F440c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F441c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,27
+F442c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,27
+F443c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,27
+F444c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,29
+F445c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,26
+F446c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,26
+F447c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,26
+F448c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,27
+F449c,final_cont,ನಾಲ್ಕುನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,30
+F450c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F451c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F452c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F453c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F454c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F455c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F456c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F457c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F458c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F459c,final_cont,ನಾಲ್ಕುನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F460c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F461c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,27
+F462c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,27
+F463c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,27
+F464c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,29
+F465c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,26
+F466c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,26
+F467c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,26
+F468c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,27
+F469c,final_cont,ನಾಲ್ಕುನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,30
+F470c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F471c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,28
+F472c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,28
+F473c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,28
+F474c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,30
+F475c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,27
+F476c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,27
+F477c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,27
+F478c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,28
+F479c,final_cont,ನಾಲ್ಕುನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,31
+F480c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F481c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,27
+F482c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,27
+F483c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,27
+F484c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,29
+F485c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,26
+F486c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,26
+F487c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,26
+F488c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,27
+F489c,final_cont,ನಾಲ್ಕುನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,30
+F490c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F491c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,28
+F492c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,28
+F493c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,28
+F494c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,30
+F495c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,27
+F496c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,27
+F497c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,27
+F498c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,28
+F499c,final_cont,ನಾಲ್ಕುನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,31
+F500c,final_cont,ಐನೂರು ರೂಪಾಯಿ,continuing,1,12
+F501c,final_cont,ಐನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,16
+F502c,final_cont,ಐನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,16
+F503c,final_cont,ಐನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,16
+F504c,final_cont,ಐನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,18
+F505c,final_cont,ಐನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,15
+F506c,final_cont,ಐನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,15
+F507c,final_cont,ಐನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,15
+F508c,final_cont,ಐನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,16
+F509c,final_cont,ಐನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F510c,final_cont,ಐನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,17
+F511c,final_cont,ಐನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,20
+F512c,final_cont,ಐನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,20
+F513c,final_cont,ಐನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,19
+F514c,final_cont,ಐನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,21
+F515c,final_cont,ಐನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,19
+F516c,final_cont,ಐನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,19
+F517c,final_cont,ಐನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,19
+F518c,final_cont,ಐನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,20
+F519c,final_cont,ಐನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F520c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F521c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F522c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F523c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,23
+F524c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,25
+F525c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,22
+F526c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,22
+F527c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,22
+F528c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F529c,final_cont,ಐನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F530c,final_cont,ಐನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F531c,final_cont,ಐನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F532c,final_cont,ಐನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F533c,final_cont,ಐನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F534c,final_cont,ಐನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F535c,final_cont,ಐನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F536c,final_cont,ಐನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F537c,final_cont,ಐನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F538c,final_cont,ಐನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F539c,final_cont,ಐನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F540c,final_cont,ಐನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F541c,final_cont,ಐನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F542c,final_cont,ಐನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F543c,final_cont,ಐನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F544c,final_cont,ಐನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F545c,final_cont,ಐನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F546c,final_cont,ಐನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F547c,final_cont,ಐನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F548c,final_cont,ಐನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F549c,final_cont,ಐನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F550c,final_cont,ಐನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,18
+F551c,final_cont,ಐನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,21
+F552c,final_cont,ಐನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,21
+F553c,final_cont,ಐನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F554c,final_cont,ಐನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F555c,final_cont,ಐನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,20
+F556c,final_cont,ಐನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,20
+F557c,final_cont,ಐನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,20
+F558c,final_cont,ಐನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,21
+F559c,final_cont,ಐನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,24
+F560c,final_cont,ಐನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F561c,final_cont,ಐನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F562c,final_cont,ಐನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F563c,final_cont,ಐನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F564c,final_cont,ಐನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F565c,final_cont,ಐನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F566c,final_cont,ಐನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F567c,final_cont,ಐನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F568c,final_cont,ಐನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F569c,final_cont,ಐನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F570c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F571c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F572c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F573c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,23
+F574c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,25
+F575c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,22
+F576c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,22
+F577c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,22
+F578c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F579c,final_cont,ಐನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F580c,final_cont,ಐನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F581c,final_cont,ಐನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F582c,final_cont,ಐನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F583c,final_cont,ಐನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F584c,final_cont,ಐನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F585c,final_cont,ಐನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,21
+F586c,final_cont,ಐನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,21
+F587c,final_cont,ಐನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,21
+F588c,final_cont,ಐನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F589c,final_cont,ಐನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F590c,final_cont,ಐನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F591c,final_cont,ಐನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F592c,final_cont,ಐನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F593c,final_cont,ಐನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,23
+F594c,final_cont,ಐನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,25
+F595c,final_cont,ಐನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,22
+F596c,final_cont,ಐನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,22
+F597c,final_cont,ಐನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,22
+F598c,final_cont,ಐನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F599c,final_cont,ಐನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F600c,final_cont,ಆರುನೂರು ರೂಪಾಯಿ,continuing,1,14
+F601c,final_cont,ಆರುನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,18
+F602c,final_cont,ಆರುನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,18
+F603c,final_cont,ಆರುನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F604c,final_cont,ಆರುನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F605c,final_cont,ಆರುನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,17
+F606c,final_cont,ಆರುನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,17
+F607c,final_cont,ಆರುನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,17
+F608c,final_cont,ಆರುನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,18
+F609c,final_cont,ಆರುನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F610c,final_cont,ಆರುನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F611c,final_cont,ಆರುನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F612c,final_cont,ಆರುನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F613c,final_cont,ಆರುನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F614c,final_cont,ಆರುನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F615c,final_cont,ಆರುನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,21
+F616c,final_cont,ಆರುನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,21
+F617c,final_cont,ಆರುನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,21
+F618c,final_cont,ಆರುನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F619c,final_cont,ಆರುನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F620c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F621c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F622c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F623c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F624c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F625c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F626c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F627c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F628c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F629c,final_cont,ಆರುನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F630c,final_cont,ಆರುನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F631c,final_cont,ಆರುನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F632c,final_cont,ಆರುನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F633c,final_cont,ಆರುನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F634c,final_cont,ಆರುನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F635c,final_cont,ಆರುನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F636c,final_cont,ಆರುನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F637c,final_cont,ಆರುನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F638c,final_cont,ಆರುನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F639c,final_cont,ಆರುನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F640c,final_cont,ಆರುನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F641c,final_cont,ಆರುನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F642c,final_cont,ಆರುನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F643c,final_cont,ಆರುನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F644c,final_cont,ಆರುನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F645c,final_cont,ಆರುನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F646c,final_cont,ಆರುನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F647c,final_cont,ಆರುನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F648c,final_cont,ಆರುನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F649c,final_cont,ಆರುನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F650c,final_cont,ಆರುನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F651c,final_cont,ಆರುನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F652c,final_cont,ಆರುನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F653c,final_cont,ಆರುನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,23
+F654c,final_cont,ಆರುನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,25
+F655c,final_cont,ಆರುನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,22
+F656c,final_cont,ಆರುನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,22
+F657c,final_cont,ಆರುನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,22
+F658c,final_cont,ಆರುನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F659c,final_cont,ಆರುನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F660c,final_cont,ಆರುನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F661c,final_cont,ಆರುನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F662c,final_cont,ಆರುನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F663c,final_cont,ಆರುನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F664c,final_cont,ಆರುನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F665c,final_cont,ಆರುನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F666c,final_cont,ಆರುನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F667c,final_cont,ಆರುನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F668c,final_cont,ಆರುನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F669c,final_cont,ಆರುನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F670c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F671c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F672c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F673c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F674c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F675c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F676c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F677c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F678c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F679c,final_cont,ಆರುನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F680c,final_cont,ಆರುನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F681c,final_cont,ಆರುನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F682c,final_cont,ಆರುನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F683c,final_cont,ಆರುನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F684c,final_cont,ಆರುನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F685c,final_cont,ಆರುನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F686c,final_cont,ಆರುನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F687c,final_cont,ಆರುನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F688c,final_cont,ಆರುನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F689c,final_cont,ಆರುನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F690c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F691c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F692c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F693c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F694c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F695c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F696c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F697c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F698c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F699c,final_cont,ಆರುನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F700c,final_cont,ಏಳುನೂರು ರೂಪಾಯಿ,continuing,1,14
+F701c,final_cont,ಏಳುನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,18
+F702c,final_cont,ಏಳುನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,18
+F703c,final_cont,ಏಳುನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,18
+F704c,final_cont,ಏಳುನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,20
+F705c,final_cont,ಏಳುನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,17
+F706c,final_cont,ಏಳುನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,17
+F707c,final_cont,ಏಳುನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,17
+F708c,final_cont,ಏಳುನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,18
+F709c,final_cont,ಏಳುನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F710c,final_cont,ಏಳುನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,19
+F711c,final_cont,ಏಳುನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,22
+F712c,final_cont,ಏಳುನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,22
+F713c,final_cont,ಏಳುನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,21
+F714c,final_cont,ಏಳುನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,23
+F715c,final_cont,ಏಳುನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,21
+F716c,final_cont,ಏಳುನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,21
+F717c,final_cont,ಏಳುನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,21
+F718c,final_cont,ಏಳುನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,22
+F719c,final_cont,ಏಳುನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,25
+F720c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F721c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F722c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F723c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F724c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F725c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F726c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F727c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F728c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F729c,final_cont,ಏಳುನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F730c,final_cont,ಏಳುನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F731c,final_cont,ಏಳುನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F732c,final_cont,ಏಳುನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F733c,final_cont,ಏಳುನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F734c,final_cont,ಏಳುನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F735c,final_cont,ಏಳುನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F736c,final_cont,ಏಳುನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F737c,final_cont,ಏಳುನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F738c,final_cont,ಏಳುನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F739c,final_cont,ಏಳುನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F740c,final_cont,ಏಳುನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F741c,final_cont,ಏಳುನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F742c,final_cont,ಏಳುನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F743c,final_cont,ಏಳುನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F744c,final_cont,ಏಳುನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F745c,final_cont,ಏಳುನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F746c,final_cont,ಏಳುನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F747c,final_cont,ಏಳುನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F748c,final_cont,ಏಳುನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F749c,final_cont,ಏಳುನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F750c,final_cont,ಏಳುನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F751c,final_cont,ಏಳುನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F752c,final_cont,ಏಳುನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F753c,final_cont,ಏಳುನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,23
+F754c,final_cont,ಏಳುನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,25
+F755c,final_cont,ಏಳುನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,22
+F756c,final_cont,ಏಳುನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,22
+F757c,final_cont,ಏಳುನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,22
+F758c,final_cont,ಏಳುನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F759c,final_cont,ಏಳುನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F760c,final_cont,ಏಳುನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F761c,final_cont,ಏಳುನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F762c,final_cont,ಏಳುನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F763c,final_cont,ಏಳುನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F764c,final_cont,ಏಳುನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F765c,final_cont,ಏಳುನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F766c,final_cont,ಏಳುನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F767c,final_cont,ಏಳುನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F768c,final_cont,ಏಳುನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F769c,final_cont,ಏಳುನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F770c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F771c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F772c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F773c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F774c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F775c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F776c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F777c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F778c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F779c,final_cont,ಏಳುನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F780c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F781c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F782c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F783c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F784c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F785c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F786c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F787c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F788c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F789c,final_cont,ಏಳುನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F790c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F791c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F792c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F793c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F794c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F795c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F796c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F797c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F798c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F799c,final_cont,ಏಳುನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F800c,final_cont,ಎಂಟುನೂರು ರೂಪಾಯಿ,continuing,1,15
+F801c,final_cont,ಎಂಟುನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,19
+F802c,final_cont,ಎಂಟುನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,19
+F803c,final_cont,ಎಂಟುನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,19
+F804c,final_cont,ಎಂಟುನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,21
+F805c,final_cont,ಎಂಟುನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,18
+F806c,final_cont,ಎಂಟುನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,18
+F807c,final_cont,ಎಂಟುನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,18
+F808c,final_cont,ಎಂಟುನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,19
+F809c,final_cont,ಎಂಟುನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F810c,final_cont,ಎಂಟುನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F811c,final_cont,ಎಂಟುನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F812c,final_cont,ಎಂಟುನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F813c,final_cont,ಎಂಟುನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F814c,final_cont,ಎಂಟುನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F815c,final_cont,ಎಂಟುನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,22
+F816c,final_cont,ಎಂಟುನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,22
+F817c,final_cont,ಎಂಟುನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,22
+F818c,final_cont,ಎಂಟುನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F819c,final_cont,ಎಂಟುನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F820c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F821c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F822c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F823c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F824c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F825c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F826c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F827c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F828c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F829c,final_cont,ಎಂಟುನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F830c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F831c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F832c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F833c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F834c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F835c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F836c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F837c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F838c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F839c,final_cont,ಎಂಟುನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F840c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F841c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F842c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F843c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F844c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F845c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F846c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F847c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F848c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F849c,final_cont,ಎಂಟುನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F850c,final_cont,ಎಂಟುನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F851c,final_cont,ಎಂಟುನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F852c,final_cont,ಎಂಟುನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F853c,final_cont,ಎಂಟುನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F854c,final_cont,ಎಂಟುನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F855c,final_cont,ಎಂಟುನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F856c,final_cont,ಎಂಟುನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F857c,final_cont,ಎಂಟುನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F858c,final_cont,ಎಂಟುನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F859c,final_cont,ಎಂಟುನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F860c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F861c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F862c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F863c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F864c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F865c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F866c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F867c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F868c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F869c,final_cont,ಎಂಟುನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F870c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F871c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F872c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F873c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F874c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F875c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F876c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F877c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F878c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F879c,final_cont,ಎಂಟುನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F880c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F881c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F882c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F883c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F884c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F885c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F886c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F887c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F888c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F889c,final_cont,ಎಂಟುನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F890c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F891c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F892c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F893c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F894c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F895c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F896c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F897c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F898c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F899c,final_cont,ಎಂಟುನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F900c,final_cont,ಒಂಬೈನೂರು ರೂಪಾಯಿ,continuing,1,15
+F901c,final_cont,ಒಂಬೈನೂರ ಒಂದು ರೂಪಾಯಿ,continuing,1,19
+F902c,final_cont,ಒಂಬೈನೂರ ಎರಡು ರೂಪಾಯಿ,continuing,1,19
+F903c,final_cont,ಒಂಬೈನೂರ ಮೂರು ರೂಪಾಯಿ,continuing,1,19
+F904c,final_cont,ಒಂಬೈನೂರ ನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,21
+F905c,final_cont,ಒಂಬೈನೂರ ಐದು ರೂಪಾಯಿ,continuing,1,18
+F906c,final_cont,ಒಂಬೈನೂರ ಆರು ರೂಪಾಯಿ,continuing,1,18
+F907c,final_cont,ಒಂಬೈನೂರ ಏಳು ರೂಪಾಯಿ,continuing,1,18
+F908c,final_cont,ಒಂಬೈನೂರ ಎಂಟು ರೂಪಾಯಿ,continuing,1,19
+F909c,final_cont,ಒಂಬೈನೂರ ಒಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F910c,final_cont,ಒಂಬೈನೂರ ಹತ್ತು ರೂಪಾಯಿ,continuing,1,20
+F911c,final_cont,ಒಂಬೈನೂರ ಹನ್ನೊಂದು ರೂಪಾಯಿ,continuing,1,23
+F912c,final_cont,ಒಂಬೈನೂರ ಹನ್ನೆರಡು ರೂಪಾಯಿ,continuing,1,23
+F913c,final_cont,ಒಂಬೈನೂರ ಹದಿಮೂರು ರೂಪಾಯಿ,continuing,1,22
+F914c,final_cont,ಒಂಬೈನೂರ ಹದಿನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,24
+F915c,final_cont,ಒಂಬೈನೂರ ಹದಿನೈದು ರೂಪಾಯಿ,continuing,1,22
+F916c,final_cont,ಒಂಬೈನೂರ ಹದಿನಾರು ರೂಪಾಯಿ,continuing,1,22
+F917c,final_cont,ಒಂಬೈನೂರ ಹದಿನೇಳು ರೂಪಾಯಿ,continuing,1,22
+F918c,final_cont,ಒಂಬೈನೂರ ಹದಿನೆಂಟು ರೂಪಾಯಿ,continuing,1,23
+F919c,final_cont,ಒಂಬೈನೂರ ಹತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,26
+F920c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F921c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F922c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F923c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F924c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F925c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F926c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F927c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F928c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F929c,final_cont,ಒಂಬೈನೂರ ಇಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F930c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F931c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F932c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F933c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F934c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F935c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F936c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F937c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F938c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F939c,final_cont,ಒಂಬೈನೂರ ಮೂವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F940c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F941c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F942c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F943c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F944c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F945c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F946c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F947c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F948c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F949c,final_cont,ಒಂಬೈನೂರ ನಲವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F950c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತು ರೂಪಾಯಿ,continuing,1,21
+F951c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,24
+F952c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,24
+F953c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,24
+F954c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,26
+F955c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,23
+F956c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,23
+F957c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,23
+F958c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,24
+F959c,final_cont,ಒಂಬೈನೂರ ಐವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,27
+F960c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F961c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F962c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F963c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F964c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F965c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F966c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F967c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F968c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F969c,final_cont,ಒಂಬೈನೂರ ಅರವತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F970c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F971c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F972c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F973c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F974c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F975c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F976c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F977c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F978c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F979c,final_cont,ಒಂಬೈನೂರ ಎಪ್ಪತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+F980c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,22
+F981c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,25
+F982c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,25
+F983c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,25
+F984c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,27
+F985c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,24
+F986c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,24
+F987c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,24
+F988c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,25
+F989c,final_cont,ಒಂಬೈನೂರ ಎಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,28
+F990c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,23
+F991c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತೊಂದು ರೂಪಾಯಿ,continuing,1,26
+F992c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತೆರಡು ರೂಪಾಯಿ,continuing,1,26
+F993c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ,continuing,1,26
+F994c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,continuing,1,28
+F995c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತೈದು ರೂಪಾಯಿ,continuing,1,25
+F996c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತಾರು ರೂಪಾಯಿ,continuing,1,25
+F997c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತೇಳು ರೂಪಾಯಿ,continuing,1,25
+F998c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತೆಂಟು ರೂಪಾಯಿ,continuing,1,26
+F999c,final_cont,ಒಂಬೈನೂರ ತೊಂಬತ್ತೊಂಬತ್ತು ರೂಪಾಯಿ,continuing,1,29
+T1c,thousand_more,ಒಂದು ಸಾವಿರ,continuing,1,10
+T1p,thousand_rupees,ಒಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,17
+T2c,thousand_more,ಎರಡು ಸಾವಿರ,continuing,1,10
+T2p,thousand_rupees,ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,17
+T3c,thousand_more,ಮೂರು ಸಾವಿರ,continuing,1,10
+T3p,thousand_rupees,ಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,17
+T4c,thousand_more,ನಾಲ್ಕು ಸಾವಿರ,continuing,1,12
+T4p,thousand_rupees,ನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,19
+T5c,thousand_more,ಐದು ಸಾವಿರ,continuing,1,9
+T5p,thousand_rupees,ಐದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,16
+T6c,thousand_more,ಆರು ಸಾವಿರ,continuing,1,9
+T6p,thousand_rupees,ಆರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,16
+T7c,thousand_more,ಏಳು ಸಾವಿರ,continuing,1,9
+T7p,thousand_rupees,ಏಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,16
+T8c,thousand_more,ಎಂಟು ಸಾವಿರ,continuing,1,10
+T8p,thousand_rupees,ಎಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,17
+T9c,thousand_more,ಒಂಬತ್ತು ಸಾವಿರ,continuing,1,13
+T9p,thousand_rupees,ಒಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T10c,thousand_more,ಹತ್ತು ಸಾವಿರ,continuing,1,11
+T10p,thousand_rupees,ಹತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,18
+T11c,thousand_more,ಹನ್ನೊಂದು ಸಾವಿರ,continuing,1,14
+T11p,thousand_rupees,ಹನ್ನೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T12c,thousand_more,ಹನ್ನೆರಡು ಸಾವಿರ,continuing,1,14
+T12p,thousand_rupees,ಹನ್ನೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T13c,thousand_more,ಹದಿಮೂರು ಸಾವಿರ,continuing,1,13
+T13p,thousand_rupees,ಹದಿಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T14c,thousand_more,ಹದಿನಾಲ್ಕು ಸಾವಿರ,continuing,1,15
+T14p,thousand_rupees,ಹದಿನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T15c,thousand_more,ಹದಿನೈದು ಸಾವಿರ,continuing,1,13
+T15p,thousand_rupees,ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T16c,thousand_more,ಹದಿನಾರು ಸಾವಿರ,continuing,1,13
+T16p,thousand_rupees,ಹದಿನಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T17c,thousand_more,ಹದಿನೇಳು ಸಾವಿರ,continuing,1,13
+T17p,thousand_rupees,ಹದಿನೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T18c,thousand_more,ಹದಿನೆಂಟು ಸಾವಿರ,continuing,1,14
+T18p,thousand_rupees,ಹದಿನೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T19c,thousand_more,ಹತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,17
+T19p,thousand_rupees,ಹತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T20c,thousand_more,ಇಪ್ಪತ್ತು ಸಾವಿರ,continuing,1,14
+T20p,thousand_rupees,ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T21c,thousand_more,ಇಪ್ಪತ್ತೊಂದು ಸಾವಿರ,continuing,1,17
+T21p,thousand_rupees,ಇಪ್ಪತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T22c,thousand_more,ಇಪ್ಪತ್ತೆರಡು ಸಾವಿರ,continuing,1,17
+T22p,thousand_rupees,ಇಪ್ಪತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T23c,thousand_more,ಇಪ್ಪತ್ತಮೂರು ಸಾವಿರ,continuing,1,17
+T23p,thousand_rupees,ಇಪ್ಪತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T24c,thousand_more,ಇಪ್ಪತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,19
+T24p,thousand_rupees,ಇಪ್ಪತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T25c,thousand_more,ಇಪ್ಪತ್ತೈದು ಸಾವಿರ,continuing,1,16
+T25p,thousand_rupees,ಇಪ್ಪತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T26c,thousand_more,ಇಪ್ಪತ್ತಾರು ಸಾವಿರ,continuing,1,16
+T26p,thousand_rupees,ಇಪ್ಪತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T27c,thousand_more,ಇಪ್ಪತ್ತೇಳು ಸಾವಿರ,continuing,1,16
+T27p,thousand_rupees,ಇಪ್ಪತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T28c,thousand_more,ಇಪ್ಪತ್ತೆಂಟು ಸಾವಿರ,continuing,1,17
+T28p,thousand_rupees,ಇಪ್ಪತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T29c,thousand_more,ಇಪ್ಪತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,20
+T29p,thousand_rupees,ಇಪ್ಪತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,27
+T30c,thousand_more,ಮೂವತ್ತು ಸಾವಿರ,continuing,1,13
+T30p,thousand_rupees,ಮೂವತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T31c,thousand_more,ಮೂವತ್ತೊಂದು ಸಾವಿರ,continuing,1,16
+T31p,thousand_rupees,ಮೂವತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T32c,thousand_more,ಮೂವತ್ತೆರಡು ಸಾವಿರ,continuing,1,16
+T32p,thousand_rupees,ಮೂವತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T33c,thousand_more,ಮೂವತ್ತಮೂರು ಸಾವಿರ,continuing,1,16
+T33p,thousand_rupees,ಮೂವತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T34c,thousand_more,ಮೂವತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,18
+T34p,thousand_rupees,ಮೂವತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,25
+T35c,thousand_more,ಮೂವತ್ತೈದು ಸಾವಿರ,continuing,1,15
+T35p,thousand_rupees,ಮೂವತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T36c,thousand_more,ಮೂವತ್ತಾರು ಸಾವಿರ,continuing,1,15
+T36p,thousand_rupees,ಮೂವತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T37c,thousand_more,ಮೂವತ್ತೇಳು ಸಾವಿರ,continuing,1,15
+T37p,thousand_rupees,ಮೂವತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T38c,thousand_more,ಮೂವತ್ತೆಂಟು ಸಾವಿರ,continuing,1,16
+T38p,thousand_rupees,ಮೂವತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T39c,thousand_more,ಮೂವತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,19
+T39p,thousand_rupees,ಮೂವತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T40c,thousand_more,ನಲವತ್ತು ಸಾವಿರ,continuing,1,13
+T40p,thousand_rupees,ನಲವತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T41c,thousand_more,ನಲವತ್ತೊಂದು ಸಾವಿರ,continuing,1,16
+T41p,thousand_rupees,ನಲವತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T42c,thousand_more,ನಲವತ್ತೆರಡು ಸಾವಿರ,continuing,1,16
+T42p,thousand_rupees,ನಲವತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T43c,thousand_more,ನಲವತ್ತಮೂರು ಸಾವಿರ,continuing,1,16
+T43p,thousand_rupees,ನಲವತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T44c,thousand_more,ನಲವತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,18
+T44p,thousand_rupees,ನಲವತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,25
+T45c,thousand_more,ನಲವತ್ತೈದು ಸಾವಿರ,continuing,1,15
+T45p,thousand_rupees,ನಲವತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T46c,thousand_more,ನಲವತ್ತಾರು ಸಾವಿರ,continuing,1,15
+T46p,thousand_rupees,ನಲವತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T47c,thousand_more,ನಲವತ್ತೇಳು ಸಾವಿರ,continuing,1,15
+T47p,thousand_rupees,ನಲವತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T48c,thousand_more,ನಲವತ್ತೆಂಟು ಸಾವಿರ,continuing,1,16
+T48p,thousand_rupees,ನಲವತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T49c,thousand_more,ನಲವತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,19
+T49p,thousand_rupees,ನಲವತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T50c,thousand_more,ಐವತ್ತು ಸಾವಿರ,continuing,1,12
+T50p,thousand_rupees,ಐವತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,19
+T51c,thousand_more,ಐವತ್ತೊಂದು ಸಾವಿರ,continuing,1,15
+T51p,thousand_rupees,ಐವತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T52c,thousand_more,ಐವತ್ತೆರಡು ಸಾವಿರ,continuing,1,15
+T52p,thousand_rupees,ಐವತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T53c,thousand_more,ಐವತ್ತಮೂರು ಸಾವಿರ,continuing,1,15
+T53p,thousand_rupees,ಐವತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T54c,thousand_more,ಐವತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,17
+T54p,thousand_rupees,ಐವತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T55c,thousand_more,ಐವತ್ತೈದು ಸಾವಿರ,continuing,1,14
+T55p,thousand_rupees,ಐವತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T56c,thousand_more,ಐವತ್ತಾರು ಸಾವಿರ,continuing,1,14
+T56p,thousand_rupees,ಐವತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T57c,thousand_more,ಐವತ್ತೇಳು ಸಾವಿರ,continuing,1,14
+T57p,thousand_rupees,ಐವತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T58c,thousand_more,ಐವತ್ತೆಂಟು ಸಾವಿರ,continuing,1,15
+T58p,thousand_rupees,ಐವತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T59c,thousand_more,ಐವತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,18
+T59p,thousand_rupees,ಐವತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,25
+T60c,thousand_more,ಅರವತ್ತು ಸಾವಿರ,continuing,1,13
+T60p,thousand_rupees,ಅರವತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T61c,thousand_more,ಅರವತ್ತೊಂದು ಸಾವಿರ,continuing,1,16
+T61p,thousand_rupees,ಅರವತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T62c,thousand_more,ಅರವತ್ತೆರಡು ಸಾವಿರ,continuing,1,16
+T62p,thousand_rupees,ಅರವತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T63c,thousand_more,ಅರವತ್ತಮೂರು ಸಾವಿರ,continuing,1,16
+T63p,thousand_rupees,ಅರವತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T64c,thousand_more,ಅರವತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,18
+T64p,thousand_rupees,ಅರವತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,25
+T65c,thousand_more,ಅರವತ್ತೈದು ಸಾವಿರ,continuing,1,15
+T65p,thousand_rupees,ಅರವತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T66c,thousand_more,ಅರವತ್ತಾರು ಸಾವಿರ,continuing,1,15
+T66p,thousand_rupees,ಅರವತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T67c,thousand_more,ಅರವತ್ತೇಳು ಸಾವಿರ,continuing,1,15
+T67p,thousand_rupees,ಅರವತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T68c,thousand_more,ಅರವತ್ತೆಂಟು ಸಾವಿರ,continuing,1,16
+T68p,thousand_rupees,ಅರವತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T69c,thousand_more,ಅರವತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,19
+T69p,thousand_rupees,ಅರವತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T70c,thousand_more,ಎಪ್ಪತ್ತು ಸಾವಿರ,continuing,1,14
+T70p,thousand_rupees,ಎಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T71c,thousand_more,ಎಪ್ಪತ್ತೊಂದು ಸಾವಿರ,continuing,1,17
+T71p,thousand_rupees,ಎಪ್ಪತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T72c,thousand_more,ಎಪ್ಪತ್ತೆರಡು ಸಾವಿರ,continuing,1,17
+T72p,thousand_rupees,ಎಪ್ಪತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T73c,thousand_more,ಎಪ್ಪತ್ತಮೂರು ಸಾವಿರ,continuing,1,17
+T73p,thousand_rupees,ಎಪ್ಪತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T74c,thousand_more,ಎಪ್ಪತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,19
+T74p,thousand_rupees,ಎಪ್ಪತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T75c,thousand_more,ಎಪ್ಪತ್ತೈದು ಸಾವಿರ,continuing,1,16
+T75p,thousand_rupees,ಎಪ್ಪತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T76c,thousand_more,ಎಪ್ಪತ್ತಾರು ಸಾವಿರ,continuing,1,16
+T76p,thousand_rupees,ಎಪ್ಪತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T77c,thousand_more,ಎಪ್ಪತ್ತೇಳು ಸಾವಿರ,continuing,1,16
+T77p,thousand_rupees,ಎಪ್ಪತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T78c,thousand_more,ಎಪ್ಪತ್ತೆಂಟು ಸಾವಿರ,continuing,1,17
+T78p,thousand_rupees,ಎಪ್ಪತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T79c,thousand_more,ಎಪ್ಪತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,20
+T79p,thousand_rupees,ಎಪ್ಪತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,27
+T80c,thousand_more,ಎಂಬತ್ತು ಸಾವಿರ,continuing,1,13
+T80p,thousand_rupees,ಎಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,20
+T81c,thousand_more,ಎಂಬತ್ತೊಂದು ಸಾವಿರ,continuing,1,16
+T81p,thousand_rupees,ಎಂಬತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T82c,thousand_more,ಎಂಬತ್ತೆರಡು ಸಾವಿರ,continuing,1,16
+T82p,thousand_rupees,ಎಂಬತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T83c,thousand_more,ಎಂಬತ್ತಮೂರು ಸಾವಿರ,continuing,1,16
+T83p,thousand_rupees,ಎಂಬತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T84c,thousand_more,ಎಂಬತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,18
+T84p,thousand_rupees,ಎಂಬತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,25
+T85c,thousand_more,ಎಂಬತ್ತೈದು ಸಾವಿರ,continuing,1,15
+T85p,thousand_rupees,ಎಂಬತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T86c,thousand_more,ಎಂಬತ್ತಾರು ಸಾವಿರ,continuing,1,15
+T86p,thousand_rupees,ಎಂಬತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T87c,thousand_more,ಎಂಬತ್ತೇಳು ಸಾವಿರ,continuing,1,15
+T87p,thousand_rupees,ಎಂಬತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,22
+T88c,thousand_more,ಎಂಬತ್ತೆಂಟು ಸಾವಿರ,continuing,1,16
+T88p,thousand_rupees,ಎಂಬತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T89c,thousand_more,ಎಂಬತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,19
+T89p,thousand_rupees,ಎಂಬತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T90c,thousand_more,ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,14
+T90p,thousand_rupees,ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,21
+T91c,thousand_more,ತೊಂಬತ್ತೊಂದು ಸಾವಿರ,continuing,1,17
+T91p,thousand_rupees,ತೊಂಬತ್ತೊಂದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T92c,thousand_more,ತೊಂಬತ್ತೆರಡು ಸಾವಿರ,continuing,1,17
+T92p,thousand_rupees,ತೊಂಬತ್ತೆರಡು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T93c,thousand_more,ತೊಂಬತ್ತಮೂರು ಸಾವಿರ,continuing,1,17
+T93p,thousand_rupees,ತೊಂಬತ್ತಮೂರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T94c,thousand_more,ತೊಂಬತ್ತನಾಲ್ಕು ಸಾವಿರ,continuing,1,19
+T94p,thousand_rupees,ತೊಂಬತ್ತನಾಲ್ಕು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,26
+T95c,thousand_more,ತೊಂಬತ್ತೈದು ಸಾವಿರ,continuing,1,16
+T95p,thousand_rupees,ತೊಂಬತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T96c,thousand_more,ತೊಂಬತ್ತಾರು ಸಾವಿರ,continuing,1,16
+T96p,thousand_rupees,ತೊಂಬತ್ತಾರು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T97c,thousand_more,ತೊಂಬತ್ತೇಳು ಸಾವಿರ,continuing,1,16
+T97p,thousand_rupees,ತೊಂಬತ್ತೇಳು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,23
+T98c,thousand_more,ತೊಂಬತ್ತೆಂಟು ಸಾವಿರ,continuing,1,17
+T98p,thousand_rupees,ತೊಂಬತ್ತೆಂಟು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,24
+T99c,thousand_more,ತೊಂಬತ್ತೊಂಬತ್ತು ಸಾವಿರ,continuing,1,20
+T99p,thousand_rupees,ತೊಂಬತ್ತೊಂಬತ್ತು ಸಾವಿರ ರೂಪಾಯಿ,continuing,1,27
+L1c,lakh_more,ಒಂದು ಲಕ್ಷ,continuing,2,9
+L1p,lakh_rupees,ಒಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,16
+L2c,lakh_more,ಎರಡು ಲಕ್ಷ,continuing,2,9
+L2p,lakh_rupees,ಎರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,16
+L3c,lakh_more,ಮೂರು ಲಕ್ಷ,continuing,2,9
+L3p,lakh_rupees,ಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,16
+L4c,lakh_more,ನಾಲ್ಕು ಲಕ್ಷ,continuing,2,11
+L4p,lakh_rupees,ನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,18
+L5c,lakh_more,ಐದು ಲಕ್ಷ,continuing,2,8
+L5p,lakh_rupees,ಐದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,15
+L6c,lakh_more,ಆರು ಲಕ್ಷ,continuing,2,8
+L6p,lakh_rupees,ಆರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,15
+L7c,lakh_more,ಏಳು ಲಕ್ಷ,continuing,2,8
+L7p,lakh_rupees,ಏಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,15
+L8c,lakh_more,ಎಂಟು ಲಕ್ಷ,continuing,2,9
+L8p,lakh_rupees,ಎಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,16
+L9c,lakh_more,ಒಂಬತ್ತು ಲಕ್ಷ,continuing,2,12
+L9p,lakh_rupees,ಒಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L10c,lakh_more,ಹತ್ತು ಲಕ್ಷ,continuing,2,10
+L10p,lakh_rupees,ಹತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,17
+L11c,lakh_more,ಹನ್ನೊಂದು ಲಕ್ಷ,continuing,2,13
+L11p,lakh_rupees,ಹನ್ನೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L12c,lakh_more,ಹನ್ನೆರಡು ಲಕ್ಷ,continuing,2,13
+L12p,lakh_rupees,ಹನ್ನೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L13c,lakh_more,ಹದಿಮೂರು ಲಕ್ಷ,continuing,2,12
+L13p,lakh_rupees,ಹದಿಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L14c,lakh_more,ಹದಿನಾಲ್ಕು ಲಕ್ಷ,continuing,2,14
+L14p,lakh_rupees,ಹದಿನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L15c,lakh_more,ಹದಿನೈದು ಲಕ್ಷ,continuing,2,12
+L15p,lakh_rupees,ಹದಿನೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L16c,lakh_more,ಹದಿನಾರು ಲಕ್ಷ,continuing,2,12
+L16p,lakh_rupees,ಹದಿನಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L17c,lakh_more,ಹದಿನೇಳು ಲಕ್ಷ,continuing,2,12
+L17p,lakh_rupees,ಹದಿನೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L18c,lakh_more,ಹದಿನೆಂಟು ಲಕ್ಷ,continuing,2,13
+L18p,lakh_rupees,ಹದಿನೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L19c,lakh_more,ಹತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,16
+L19p,lakh_rupees,ಹತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L20c,lakh_more,ಇಪ್ಪತ್ತು ಲಕ್ಷ,continuing,2,13
+L20p,lakh_rupees,ಇಪ್ಪತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L21c,lakh_more,ಇಪ್ಪತ್ತೊಂದು ಲಕ್ಷ,continuing,2,16
+L21p,lakh_rupees,ಇಪ್ಪತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L22c,lakh_more,ಇಪ್ಪತ್ತೆರಡು ಲಕ್ಷ,continuing,2,16
+L22p,lakh_rupees,ಇಪ್ಪತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L23c,lakh_more,ಇಪ್ಪತ್ತಮೂರು ಲಕ್ಷ,continuing,2,16
+L23p,lakh_rupees,ಇಪ್ಪತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L24c,lakh_more,ಇಪ್ಪತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,18
+L24p,lakh_rupees,ಇಪ್ಪತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L25c,lakh_more,ಇಪ್ಪತ್ತೈದು ಲಕ್ಷ,continuing,2,15
+L25p,lakh_rupees,ಇಪ್ಪತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L26c,lakh_more,ಇಪ್ಪತ್ತಾರು ಲಕ್ಷ,continuing,2,15
+L26p,lakh_rupees,ಇಪ್ಪತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L27c,lakh_more,ಇಪ್ಪತ್ತೇಳು ಲಕ್ಷ,continuing,2,15
+L27p,lakh_rupees,ಇಪ್ಪತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L28c,lakh_more,ಇಪ್ಪತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,16
+L28p,lakh_rupees,ಇಪ್ಪತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L29c,lakh_more,ಇಪ್ಪತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,19
+L29p,lakh_rupees,ಇಪ್ಪತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,26
+L30c,lakh_more,ಮೂವತ್ತು ಲಕ್ಷ,continuing,2,12
+L30p,lakh_rupees,ಮೂವತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L31c,lakh_more,ಮೂವತ್ತೊಂದು ಲಕ್ಷ,continuing,2,15
+L31p,lakh_rupees,ಮೂವತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L32c,lakh_more,ಮೂವತ್ತೆರಡು ಲಕ್ಷ,continuing,2,15
+L32p,lakh_rupees,ಮೂವತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L33c,lakh_more,ಮೂವತ್ತಮೂರು ಲಕ್ಷ,continuing,2,15
+L33p,lakh_rupees,ಮೂವತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L34c,lakh_more,ಮೂವತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,17
+L34p,lakh_rupees,ಮೂವತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,24
+L35c,lakh_more,ಮೂವತ್ತೈದು ಲಕ್ಷ,continuing,2,14
+L35p,lakh_rupees,ಮೂವತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L36c,lakh_more,ಮೂವತ್ತಾರು ಲಕ್ಷ,continuing,2,14
+L36p,lakh_rupees,ಮೂವತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L37c,lakh_more,ಮೂವತ್ತೇಳು ಲಕ್ಷ,continuing,2,14
+L37p,lakh_rupees,ಮೂವತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L38c,lakh_more,ಮೂವತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,15
+L38p,lakh_rupees,ಮೂವತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L39c,lakh_more,ಮೂವತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,18
+L39p,lakh_rupees,ಮೂವತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L40c,lakh_more,ನಲವತ್ತು ಲಕ್ಷ,continuing,2,12
+L40p,lakh_rupees,ನಲವತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L41c,lakh_more,ನಲವತ್ತೊಂದು ಲಕ್ಷ,continuing,2,15
+L41p,lakh_rupees,ನಲವತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L42c,lakh_more,ನಲವತ್ತೆರಡು ಲಕ್ಷ,continuing,2,15
+L42p,lakh_rupees,ನಲವತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L43c,lakh_more,ನಲವತ್ತಮೂರು ಲಕ್ಷ,continuing,2,15
+L43p,lakh_rupees,ನಲವತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L44c,lakh_more,ನಲವತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,17
+L44p,lakh_rupees,ನಲವತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,24
+L45c,lakh_more,ನಲವತ್ತೈದು ಲಕ್ಷ,continuing,2,14
+L45p,lakh_rupees,ನಲವತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L46c,lakh_more,ನಲವತ್ತಾರು ಲಕ್ಷ,continuing,2,14
+L46p,lakh_rupees,ನಲವತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L47c,lakh_more,ನಲವತ್ತೇಳು ಲಕ್ಷ,continuing,2,14
+L47p,lakh_rupees,ನಲವತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L48c,lakh_more,ನಲವತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,15
+L48p,lakh_rupees,ನಲವತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L49c,lakh_more,ನಲವತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,18
+L49p,lakh_rupees,ನಲವತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L50c,lakh_more,ಐವತ್ತು ಲಕ್ಷ,continuing,2,11
+L50p,lakh_rupees,ಐವತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,18
+L51c,lakh_more,ಐವತ್ತೊಂದು ಲಕ್ಷ,continuing,2,14
+L51p,lakh_rupees,ಐವತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L52c,lakh_more,ಐವತ್ತೆರಡು ಲಕ್ಷ,continuing,2,14
+L52p,lakh_rupees,ಐವತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L53c,lakh_more,ಐವತ್ತಮೂರು ಲಕ್ಷ,continuing,2,14
+L53p,lakh_rupees,ಐವತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L54c,lakh_more,ಐವತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,16
+L54p,lakh_rupees,ಐವತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L55c,lakh_more,ಐವತ್ತೈದು ಲಕ್ಷ,continuing,2,13
+L55p,lakh_rupees,ಐವತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L56c,lakh_more,ಐವತ್ತಾರು ಲಕ್ಷ,continuing,2,13
+L56p,lakh_rupees,ಐವತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L57c,lakh_more,ಐವತ್ತೇಳು ಲಕ್ಷ,continuing,2,13
+L57p,lakh_rupees,ಐವತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L58c,lakh_more,ಐವತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,14
+L58p,lakh_rupees,ಐವತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L59c,lakh_more,ಐವತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,17
+L59p,lakh_rupees,ಐವತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,24
+L60c,lakh_more,ಅರವತ್ತು ಲಕ್ಷ,continuing,2,12
+L60p,lakh_rupees,ಅರವತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L61c,lakh_more,ಅರವತ್ತೊಂದು ಲಕ್ಷ,continuing,2,15
+L61p,lakh_rupees,ಅರವತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L62c,lakh_more,ಅರವತ್ತೆರಡು ಲಕ್ಷ,continuing,2,15
+L62p,lakh_rupees,ಅರವತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L63c,lakh_more,ಅರವತ್ತಮೂರು ಲಕ್ಷ,continuing,2,15
+L63p,lakh_rupees,ಅರವತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L64c,lakh_more,ಅರವತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,17
+L64p,lakh_rupees,ಅರವತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,24
+L65c,lakh_more,ಅರವತ್ತೈದು ಲಕ್ಷ,continuing,2,14
+L65p,lakh_rupees,ಅರವತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L66c,lakh_more,ಅರವತ್ತಾರು ಲಕ್ಷ,continuing,2,14
+L66p,lakh_rupees,ಅರವತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L67c,lakh_more,ಅರವತ್ತೇಳು ಲಕ್ಷ,continuing,2,14
+L67p,lakh_rupees,ಅರವತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L68c,lakh_more,ಅರವತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,15
+L68p,lakh_rupees,ಅರವತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L69c,lakh_more,ಅರವತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,18
+L69p,lakh_rupees,ಅರವತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L70c,lakh_more,ಎಪ್ಪತ್ತು ಲಕ್ಷ,continuing,2,13
+L70p,lakh_rupees,ಎಪ್ಪತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L71c,lakh_more,ಎಪ್ಪತ್ತೊಂದು ಲಕ್ಷ,continuing,2,16
+L71p,lakh_rupees,ಎಪ್ಪತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L72c,lakh_more,ಎಪ್ಪತ್ತೆರಡು ಲಕ್ಷ,continuing,2,16
+L72p,lakh_rupees,ಎಪ್ಪತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L73c,lakh_more,ಎಪ್ಪತ್ತಮೂರು ಲಕ್ಷ,continuing,2,16
+L73p,lakh_rupees,ಎಪ್ಪತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L74c,lakh_more,ಎಪ್ಪತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,18
+L74p,lakh_rupees,ಎಪ್ಪತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L75c,lakh_more,ಎಪ್ಪತ್ತೈದು ಲಕ್ಷ,continuing,2,15
+L75p,lakh_rupees,ಎಪ್ಪತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L76c,lakh_more,ಎಪ್ಪತ್ತಾರು ಲಕ್ಷ,continuing,2,15
+L76p,lakh_rupees,ಎಪ್ಪತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L77c,lakh_more,ಎಪ್ಪತ್ತೇಳು ಲಕ್ಷ,continuing,2,15
+L77p,lakh_rupees,ಎಪ್ಪತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L78c,lakh_more,ಎಪ್ಪತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,16
+L78p,lakh_rupees,ಎಪ್ಪತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L79c,lakh_more,ಎಪ್ಪತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,19
+L79p,lakh_rupees,ಎಪ್ಪತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,26
+L80c,lakh_more,ಎಂಬತ್ತು ಲಕ್ಷ,continuing,2,12
+L80p,lakh_rupees,ಎಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,19
+L81c,lakh_more,ಎಂಬತ್ತೊಂದು ಲಕ್ಷ,continuing,2,15
+L81p,lakh_rupees,ಎಂಬತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L82c,lakh_more,ಎಂಬತ್ತೆರಡು ಲಕ್ಷ,continuing,2,15
+L82p,lakh_rupees,ಎಂಬತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L83c,lakh_more,ಎಂಬತ್ತಮೂರು ಲಕ್ಷ,continuing,2,15
+L83p,lakh_rupees,ಎಂಬತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L84c,lakh_more,ಎಂಬತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,17
+L84p,lakh_rupees,ಎಂಬತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,24
+L85c,lakh_more,ಎಂಬತ್ತೈದು ಲಕ್ಷ,continuing,2,14
+L85p,lakh_rupees,ಎಂಬತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L86c,lakh_more,ಎಂಬತ್ತಾರು ಲಕ್ಷ,continuing,2,14
+L86p,lakh_rupees,ಎಂಬತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L87c,lakh_more,ಎಂಬತ್ತೇಳು ಲಕ್ಷ,continuing,2,14
+L87p,lakh_rupees,ಎಂಬತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,21
+L88c,lakh_more,ಎಂಬತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,15
+L88p,lakh_rupees,ಎಂಬತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L89c,lakh_more,ಎಂಬತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,18
+L89p,lakh_rupees,ಎಂಬತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L90c,lakh_more,ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,13
+L90p,lakh_rupees,ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,20
+L91c,lakh_more,ತೊಂಬತ್ತೊಂದು ಲಕ್ಷ,continuing,2,16
+L91p,lakh_rupees,ತೊಂಬತ್ತೊಂದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L92c,lakh_more,ತೊಂಬತ್ತೆರಡು ಲಕ್ಷ,continuing,2,16
+L92p,lakh_rupees,ತೊಂಬತ್ತೆರಡು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L93c,lakh_more,ತೊಂಬತ್ತಮೂರು ಲಕ್ಷ,continuing,2,16
+L93p,lakh_rupees,ತೊಂಬತ್ತಮೂರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L94c,lakh_more,ತೊಂಬತ್ತನಾಲ್ಕು ಲಕ್ಷ,continuing,2,18
+L94p,lakh_rupees,ತೊಂಬತ್ತನಾಲ್ಕು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,25
+L95c,lakh_more,ತೊಂಬತ್ತೈದು ಲಕ್ಷ,continuing,2,15
+L95p,lakh_rupees,ತೊಂಬತ್ತೈದು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L96c,lakh_more,ತೊಂಬತ್ತಾರು ಲಕ್ಷ,continuing,2,15
+L96p,lakh_rupees,ತೊಂಬತ್ತಾರು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L97c,lakh_more,ತೊಂಬತ್ತೇಳು ಲಕ್ಷ,continuing,2,15
+L97p,lakh_rupees,ತೊಂಬತ್ತೇಳು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,22
+L98c,lakh_more,ತೊಂಬತ್ತೆಂಟು ಲಕ್ಷ,continuing,2,16
+L98p,lakh_rupees,ತೊಂಬತ್ತೆಂಟು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,23
+L99c,lakh_more,ತೊಂಬತ್ತೊಂಬತ್ತು ಲಕ್ಷ,continuing,2,19
+L99p,lakh_rupees,ತೊಂಬತ್ತೊಂಬತ್ತು ಲಕ್ಷ ರೂಪಾಯಿ,continuing,2,26
+PA1,paise_after,ಮತ್ತು ಒಂದು ಪೈಸೆ,continuing,2,15
+PO1,paise_only,ಒಂದು ಪೈಸೆ,continuing,2,9
+PA2,paise_after,ಮತ್ತು ಎರಡು ಪೈಸೆ,continuing,2,15
+PO2,paise_only,ಎರಡು ಪೈಸೆ,continuing,2,9
+PA3,paise_after,ಮತ್ತು ಮೂರು ಪೈಸೆ,continuing,2,15
+PO3,paise_only,ಮೂರು ಪೈಸೆ,continuing,2,9
+PA4,paise_after,ಮತ್ತು ನಾಲ್ಕು ಪೈಸೆ,continuing,2,17
+PO4,paise_only,ನಾಲ್ಕು ಪೈಸೆ,continuing,2,11
+PA5,paise_after,ಮತ್ತು ಐದು ಪೈಸೆ,continuing,2,14
+PO5,paise_only,ಐದು ಪೈಸೆ,continuing,2,8
+PA6,paise_after,ಮತ್ತು ಆರು ಪೈಸೆ,continuing,2,14
+PO6,paise_only,ಆರು ಪೈಸೆ,continuing,2,8
+PA7,paise_after,ಮತ್ತು ಏಳು ಪೈಸೆ,continuing,2,14
+PO7,paise_only,ಏಳು ಪೈಸೆ,continuing,2,8
+PA8,paise_after,ಮತ್ತು ಎಂಟು ಪೈಸೆ,continuing,2,15
+PO8,paise_only,ಎಂಟು ಪೈಸೆ,continuing,2,9
+PA9,paise_after,ಮತ್ತು ಒಂಬತ್ತು ಪೈಸೆ,continuing,2,18
+PO9,paise_only,ಒಂಬತ್ತು ಪೈಸೆ,continuing,2,12
+PA10,paise_after,ಮತ್ತು ಹತ್ತು ಪೈಸೆ,continuing,2,16
+PO10,paise_only,ಹತ್ತು ಪೈಸೆ,continuing,2,10
+PA11,paise_after,ಮತ್ತು ಹನ್ನೊಂದು ಪೈಸೆ,continuing,2,19
+PO11,paise_only,ಹನ್ನೊಂದು ಪೈಸೆ,continuing,2,13
+PA12,paise_after,ಮತ್ತು ಹನ್ನೆರಡು ಪೈಸೆ,continuing,2,19
+PO12,paise_only,ಹನ್ನೆರಡು ಪೈಸೆ,continuing,2,13
+PA13,paise_after,ಮತ್ತು ಹದಿಮೂರು ಪೈಸೆ,continuing,2,18
+PO13,paise_only,ಹದಿಮೂರು ಪೈಸೆ,continuing,2,12
+PA14,paise_after,ಮತ್ತು ಹದಿನಾಲ್ಕು ಪೈಸೆ,continuing,2,20
+PO14,paise_only,ಹದಿನಾಲ್ಕು ಪೈಸೆ,continuing,2,14
+PA15,paise_after,ಮತ್ತು ಹದಿನೈದು ಪೈಸೆ,continuing,2,18
+PO15,paise_only,ಹದಿನೈದು ಪೈಸೆ,continuing,2,12
+PA16,paise_after,ಮತ್ತು ಹದಿನಾರು ಪೈಸೆ,continuing,2,18
+PO16,paise_only,ಹದಿನಾರು ಪೈಸೆ,continuing,2,12
+PA17,paise_after,ಮತ್ತು ಹದಿನೇಳು ಪೈಸೆ,continuing,2,18
+PO17,paise_only,ಹದಿನೇಳು ಪೈಸೆ,continuing,2,12
+PA18,paise_after,ಮತ್ತು ಹದಿನೆಂಟು ಪೈಸೆ,continuing,2,19
+PO18,paise_only,ಹದಿನೆಂಟು ಪೈಸೆ,continuing,2,13
+PA19,paise_after,ಮತ್ತು ಹತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,22
+PO19,paise_only,ಹತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,16
+PA20,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತು ಪೈಸೆ,continuing,2,19
+PO20,paise_only,ಇಪ್ಪತ್ತು ಪೈಸೆ,continuing,2,13
+PA21,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತೊಂದು ಪೈಸೆ,continuing,2,22
+PO21,paise_only,ಇಪ್ಪತ್ತೊಂದು ಪೈಸೆ,continuing,2,16
+PA22,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತೆರಡು ಪೈಸೆ,continuing,2,22
+PO22,paise_only,ಇಪ್ಪತ್ತೆರಡು ಪೈಸೆ,continuing,2,16
+PA23,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತಮೂರು ಪೈಸೆ,continuing,2,22
+PO23,paise_only,ಇಪ್ಪತ್ತಮೂರು ಪೈಸೆ,continuing,2,16
+PA24,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,24
+PO24,paise_only,ಇಪ್ಪತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,18
+PA25,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತೈದು ಪೈಸೆ,continuing,2,21
+PO25,paise_only,ಇಪ್ಪತ್ತೈದು ಪೈಸೆ,continuing,2,15
+PA26,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತಾರು ಪೈಸೆ,continuing,2,21
+PO26,paise_only,ಇಪ್ಪತ್ತಾರು ಪೈಸೆ,continuing,2,15
+PA27,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತೇಳು ಪೈಸೆ,continuing,2,21
+PO27,paise_only,ಇಪ್ಪತ್ತೇಳು ಪೈಸೆ,continuing,2,15
+PA28,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತೆಂಟು ಪೈಸೆ,continuing,2,22
+PO28,paise_only,ಇಪ್ಪತ್ತೆಂಟು ಪೈಸೆ,continuing,2,16
+PA29,paise_after,ಮತ್ತು ಇಪ್ಪತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,25
+PO29,paise_only,ಇಪ್ಪತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,19
+PA30,paise_after,ಮತ್ತು ಮೂವತ್ತು ಪೈಸೆ,continuing,2,18
+PO30,paise_only,ಮೂವತ್ತು ಪೈಸೆ,continuing,2,12
+PA31,paise_after,ಮತ್ತು ಮೂವತ್ತೊಂದು ಪೈಸೆ,continuing,2,21
+PO31,paise_only,ಮೂವತ್ತೊಂದು ಪೈಸೆ,continuing,2,15
+PA32,paise_after,ಮತ್ತು ಮೂವತ್ತೆರಡು ಪೈಸೆ,continuing,2,21
+PO32,paise_only,ಮೂವತ್ತೆರಡು ಪೈಸೆ,continuing,2,15
+PA33,paise_after,ಮತ್ತು ಮೂವತ್ತಮೂರು ಪೈಸೆ,continuing,2,21
+PO33,paise_only,ಮೂವತ್ತಮೂರು ಪೈಸೆ,continuing,2,15
+PA34,paise_after,ಮತ್ತು ಮೂವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,23
+PO34,paise_only,ಮೂವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,17
+PA35,paise_after,ಮತ್ತು ಮೂವತ್ತೈದು ಪೈಸೆ,continuing,2,20
+PO35,paise_only,ಮೂವತ್ತೈದು ಪೈಸೆ,continuing,2,14
+PA36,paise_after,ಮತ್ತು ಮೂವತ್ತಾರು ಪೈಸೆ,continuing,2,20
+PO36,paise_only,ಮೂವತ್ತಾರು ಪೈಸೆ,continuing,2,14
+PA37,paise_after,ಮತ್ತು ಮೂವತ್ತೇಳು ಪೈಸೆ,continuing,2,20
+PO37,paise_only,ಮೂವತ್ತೇಳು ಪೈಸೆ,continuing,2,14
+PA38,paise_after,ಮತ್ತು ಮೂವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,21
+PO38,paise_only,ಮೂವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,15
+PA39,paise_after,ಮತ್ತು ಮೂವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,24
+PO39,paise_only,ಮೂವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,18
+PA40,paise_after,ಮತ್ತು ನಲವತ್ತು ಪೈಸೆ,continuing,2,18
+PO40,paise_only,ನಲವತ್ತು ಪೈಸೆ,continuing,2,12
+PA41,paise_after,ಮತ್ತು ನಲವತ್ತೊಂದು ಪೈಸೆ,continuing,2,21
+PO41,paise_only,ನಲವತ್ತೊಂದು ಪೈಸೆ,continuing,2,15
+PA42,paise_after,ಮತ್ತು ನಲವತ್ತೆರಡು ಪೈಸೆ,continuing,2,21
+PO42,paise_only,ನಲವತ್ತೆರಡು ಪೈಸೆ,continuing,2,15
+PA43,paise_after,ಮತ್ತು ನಲವತ್ತಮೂರು ಪೈಸೆ,continuing,2,21
+PO43,paise_only,ನಲವತ್ತಮೂರು ಪೈಸೆ,continuing,2,15
+PA44,paise_after,ಮತ್ತು ನಲವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,23
+PO44,paise_only,ನಲವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,17
+PA45,paise_after,ಮತ್ತು ನಲವತ್ತೈದು ಪೈಸೆ,continuing,2,20
+PO45,paise_only,ನಲವತ್ತೈದು ಪೈಸೆ,continuing,2,14
+PA46,paise_after,ಮತ್ತು ನಲವತ್ತಾರು ಪೈಸೆ,continuing,2,20
+PO46,paise_only,ನಲವತ್ತಾರು ಪೈಸೆ,continuing,2,14
+PA47,paise_after,ಮತ್ತು ನಲವತ್ತೇಳು ಪೈಸೆ,continuing,2,20
+PO47,paise_only,ನಲವತ್ತೇಳು ಪೈಸೆ,continuing,2,14
+PA48,paise_after,ಮತ್ತು ನಲವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,21
+PO48,paise_only,ನಲವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,15
+PA49,paise_after,ಮತ್ತು ನಲವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,24
+PO49,paise_only,ನಲವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,18
+PA50,paise_after,ಮತ್ತು ಐವತ್ತು ಪೈಸೆ,continuing,2,17
+PO50,paise_only,ಐವತ್ತು ಪೈಸೆ,continuing,2,11
+PA51,paise_after,ಮತ್ತು ಐವತ್ತೊಂದು ಪೈಸೆ,continuing,2,20
+PO51,paise_only,ಐವತ್ತೊಂದು ಪೈಸೆ,continuing,2,14
+PA52,paise_after,ಮತ್ತು ಐವತ್ತೆರಡು ಪೈಸೆ,continuing,2,20
+PO52,paise_only,ಐವತ್ತೆರಡು ಪೈಸೆ,continuing,2,14
+PA53,paise_after,ಮತ್ತು ಐವತ್ತಮೂರು ಪೈಸೆ,continuing,2,20
+PO53,paise_only,ಐವತ್ತಮೂರು ಪೈಸೆ,continuing,2,14
+PA54,paise_after,ಮತ್ತು ಐವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,22
+PO54,paise_only,ಐವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,16
+PA55,paise_after,ಮತ್ತು ಐವತ್ತೈದು ಪೈಸೆ,continuing,2,19
+PO55,paise_only,ಐವತ್ತೈದು ಪೈಸೆ,continuing,2,13
+PA56,paise_after,ಮತ್ತು ಐವತ್ತಾರು ಪೈಸೆ,continuing,2,19
+PO56,paise_only,ಐವತ್ತಾರು ಪೈಸೆ,continuing,2,13
+PA57,paise_after,ಮತ್ತು ಐವತ್ತೇಳು ಪೈಸೆ,continuing,2,19
+PO57,paise_only,ಐವತ್ತೇಳು ಪೈಸೆ,continuing,2,13
+PA58,paise_after,ಮತ್ತು ಐವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,20
+PO58,paise_only,ಐವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,14
+PA59,paise_after,ಮತ್ತು ಐವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,23
+PO59,paise_only,ಐವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,17
+PA60,paise_after,ಮತ್ತು ಅರವತ್ತು ಪೈಸೆ,continuing,2,18
+PO60,paise_only,ಅರವತ್ತು ಪೈಸೆ,continuing,2,12
+PA61,paise_after,ಮತ್ತು ಅರವತ್ತೊಂದು ಪೈಸೆ,continuing,2,21
+PO61,paise_only,ಅರವತ್ತೊಂದು ಪೈಸೆ,continuing,2,15
+PA62,paise_after,ಮತ್ತು ಅರವತ್ತೆರಡು ಪೈಸೆ,continuing,2,21
+PO62,paise_only,ಅರವತ್ತೆರಡು ಪೈಸೆ,continuing,2,15
+PA63,paise_after,ಮತ್ತು ಅರವತ್ತಮೂರು ಪೈಸೆ,continuing,2,21
+PO63,paise_only,ಅರವತ್ತಮೂರು ಪೈಸೆ,continuing,2,15
+PA64,paise_after,ಮತ್ತು ಅರವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,23
+PO64,paise_only,ಅರವತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,17
+PA65,paise_after,ಮತ್ತು ಅರವತ್ತೈದು ಪೈಸೆ,continuing,2,20
+PO65,paise_only,ಅರವತ್ತೈದು ಪೈಸೆ,continuing,2,14
+PA66,paise_after,ಮತ್ತು ಅರವತ್ತಾರು ಪೈಸೆ,continuing,2,20
+PO66,paise_only,ಅರವತ್ತಾರು ಪೈಸೆ,continuing,2,14
+PA67,paise_after,ಮತ್ತು ಅರವತ್ತೇಳು ಪೈಸೆ,continuing,2,20
+PO67,paise_only,ಅರವತ್ತೇಳು ಪೈಸೆ,continuing,2,14
+PA68,paise_after,ಮತ್ತು ಅರವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,21
+PO68,paise_only,ಅರವತ್ತೆಂಟು ಪೈಸೆ,continuing,2,15
+PA69,paise_after,ಮತ್ತು ಅರವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,24
+PO69,paise_only,ಅರವತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,18
+PA70,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತು ಪೈಸೆ,continuing,2,19
+PO70,paise_only,ಎಪ್ಪತ್ತು ಪೈಸೆ,continuing,2,13
+PA71,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತೊಂದು ಪೈಸೆ,continuing,2,22
+PO71,paise_only,ಎಪ್ಪತ್ತೊಂದು ಪೈಸೆ,continuing,2,16
+PA72,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತೆರಡು ಪೈಸೆ,continuing,2,22
+PO72,paise_only,ಎಪ್ಪತ್ತೆರಡು ಪೈಸೆ,continuing,2,16
+PA73,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತಮೂರು ಪೈಸೆ,continuing,2,22
+PO73,paise_only,ಎಪ್ಪತ್ತಮೂರು ಪೈಸೆ,continuing,2,16
+PA74,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,24
+PO74,paise_only,ಎಪ್ಪತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,18
+PA75,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತೈದು ಪೈಸೆ,continuing,2,21
+PO75,paise_only,ಎಪ್ಪತ್ತೈದು ಪೈಸೆ,continuing,2,15
+PA76,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತಾರು ಪೈಸೆ,continuing,2,21
+PO76,paise_only,ಎಪ್ಪತ್ತಾರು ಪೈಸೆ,continuing,2,15
+PA77,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತೇಳು ಪೈಸೆ,continuing,2,21
+PO77,paise_only,ಎಪ್ಪತ್ತೇಳು ಪೈಸೆ,continuing,2,15
+PA78,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತೆಂಟು ಪೈಸೆ,continuing,2,22
+PO78,paise_only,ಎಪ್ಪತ್ತೆಂಟು ಪೈಸೆ,continuing,2,16
+PA79,paise_after,ಮತ್ತು ಎಪ್ಪತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,25
+PO79,paise_only,ಎಪ್ಪತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,19
+PA80,paise_after,ಮತ್ತು ಎಂಬತ್ತು ಪೈಸೆ,continuing,2,18
+PO80,paise_only,ಎಂಬತ್ತು ಪೈಸೆ,continuing,2,12
+PA81,paise_after,ಮತ್ತು ಎಂಬತ್ತೊಂದು ಪೈಸೆ,continuing,2,21
+PO81,paise_only,ಎಂಬತ್ತೊಂದು ಪೈಸೆ,continuing,2,15
+PA82,paise_after,ಮತ್ತು ಎಂಬತ್ತೆರಡು ಪೈಸೆ,continuing,2,21
+PO82,paise_only,ಎಂಬತ್ತೆರಡು ಪೈಸೆ,continuing,2,15
+PA83,paise_after,ಮತ್ತು ಎಂಬತ್ತಮೂರು ಪೈಸೆ,continuing,2,21
+PO83,paise_only,ಎಂಬತ್ತಮೂರು ಪೈಸೆ,continuing,2,15
+PA84,paise_after,ಮತ್ತು ಎಂಬತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,23
+PO84,paise_only,ಎಂಬತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,17
+PA85,paise_after,ಮತ್ತು ಎಂಬತ್ತೈದು ಪೈಸೆ,continuing,2,20
+PO85,paise_only,ಎಂಬತ್ತೈದು ಪೈಸೆ,continuing,2,14
+PA86,paise_after,ಮತ್ತು ಎಂಬತ್ತಾರು ಪೈಸೆ,continuing,2,20
+PO86,paise_only,ಎಂಬತ್ತಾರು ಪೈಸೆ,continuing,2,14
+PA87,paise_after,ಮತ್ತು ಎಂಬತ್ತೇಳು ಪೈಸೆ,continuing,2,20
+PO87,paise_only,ಎಂಬತ್ತೇಳು ಪೈಸೆ,continuing,2,14
+PA88,paise_after,ಮತ್ತು ಎಂಬತ್ತೆಂಟು ಪೈಸೆ,continuing,2,21
+PO88,paise_only,ಎಂಬತ್ತೆಂಟು ಪೈಸೆ,continuing,2,15
+PA89,paise_after,ಮತ್ತು ಎಂಬತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,24
+PO89,paise_only,ಎಂಬತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,18
+PA90,paise_after,ಮತ್ತು ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,19
+PO90,paise_only,ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,13
+PA91,paise_after,ಮತ್ತು ತೊಂಬತ್ತೊಂದು ಪೈಸೆ,continuing,2,22
+PO91,paise_only,ತೊಂಬತ್ತೊಂದು ಪೈಸೆ,continuing,2,16
+PA92,paise_after,ಮತ್ತು ತೊಂಬತ್ತೆರಡು ಪೈಸೆ,continuing,2,22
+PO92,paise_only,ತೊಂಬತ್ತೆರಡು ಪೈಸೆ,continuing,2,16
+PA93,paise_after,ಮತ್ತು ತೊಂಬತ್ತಮೂರು ಪೈಸೆ,continuing,2,22
+PO93,paise_only,ತೊಂಬತ್ತಮೂರು ಪೈಸೆ,continuing,2,16
+PA94,paise_after,ಮತ್ತು ತೊಂಬತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,24
+PO94,paise_only,ತೊಂಬತ್ತನಾಲ್ಕು ಪೈಸೆ,continuing,2,18
+PA95,paise_after,ಮತ್ತು ತೊಂಬತ್ತೈದು ಪೈಸೆ,continuing,2,21
+PO95,paise_only,ತೊಂಬತ್ತೈದು ಪೈಸೆ,continuing,2,15
+PA96,paise_after,ಮತ್ತು ತೊಂಬತ್ತಾರು ಪೈಸೆ,continuing,2,21
+PO96,paise_only,ತೊಂಬತ್ತಾರು ಪೈಸೆ,continuing,2,15
+PA97,paise_after,ಮತ್ತು ತೊಂಬತ್ತೇಳು ಪೈಸೆ,continuing,2,21
+PO97,paise_only,ತೊಂಬತ್ತೇಳು ಪೈಸೆ,continuing,2,15
+PA98,paise_after,ಮತ್ತು ತೊಂಬತ್ತೆಂಟು ಪೈಸೆ,continuing,2,22
+PO98,paise_only,ತೊಂಬತ್ತೆಂಟು ಪೈಸೆ,continuing,2,16
+PA99,paise_after,ಮತ್ತು ತೊಂಬತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,25
+PO99,paise_only,ತೊಂಬತ್ತೊಂಬತ್ತು ಪೈಸೆ,continuing,2,19
+APP_PHONEPE_CREDIT,app_credit,ಫೋನ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_PHONEPE_DEBIT,app_debit,ಫೋನ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_PHONEPE_BUSINESS_CREDIT,app_credit,ಫೋನ್ ಪೇ ಬಿಸಿನೆಸ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,30
+APP_PHONEPE_BUSINESS_DEBIT,app_debit,ಫೋನ್ ಪೇ ಬಿಸಿನೆಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
+APP_GOOGLE_PAY_CREDIT,app_credit,ಗೂಗಲ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_GOOGLE_PAY_DEBIT,app_debit,ಗೂಗಲ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_GOOGLE_PAY_BUSINESS_CREDIT,app_credit,ಗೂಗಲ್ ಪೇ ಬಿಸಿನೆಸ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,31
+APP_GOOGLE_PAY_BUSINESS_DEBIT,app_debit,ಗೂಗಲ್ ಪೇ ಬಿಸಿನೆಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,36
+APP_PAYTM_CREDIT,app_credit,ಪೇಟಿಎಂ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,20
+APP_PAYTM_DEBIT,app_debit,ಪೇಟಿಎಂ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
+APP_PAYTM_BUSINESS_CREDIT,app_credit,ಪೇಟಿಎಂ ಬಿಸಿನೆಸ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,29
+APP_PAYTM_BUSINESS_DEBIT,app_debit,ಪೇಟಿಎಂ ಬಿಸಿನೆಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,34
+APP_BHIM_CREDIT,app_credit,ಭೀಮ್ ಯು ಪಿ ಐ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
+APP_BHIM_DEBIT,app_debit,ಭೀಮ್ ಯು ಪಿ ಐ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
+APP_BHARATPE_CREDIT,app_credit,ಭಾರತ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_BHARATPE_DEBIT,app_debit,ಭಾರತ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_POSTPE_CREDIT,app_credit,ಪೋಸ್ಟ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,23
+APP_POSTPE_DEBIT,app_debit,ಪೋಸ್ಟ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
+APP_AMAZON_PAY_CREDIT,app_credit,ಅಮೆಜಾನ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_AMAZON_PAY_DEBIT,app_debit,ಅಮೆಜಾನ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_WHATSAPP_CREDIT,app_credit,ವಾಟ್ಸಾಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_WHATSAPP_DEBIT,app_debit,ವಾಟ್ಸಾಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,ವಾಟ್ಸಾಪ್ ಬಿಸಿನೆಸ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,31
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,ವಾಟ್ಸಾಪ್ ಬಿಸಿನೆಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,36
+APP_CRED_CREDIT,app_credit,ಕ್ರೆಡ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,20
+APP_CRED_DEBIT,app_debit,ಕ್ರೆಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
+APP_SUPER_MONEY_CREDIT,app_credit,ಸೂಪರ್ ಮನಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,23
+APP_SUPER_MONEY_DEBIT,app_debit,ಸೂಪರ್ ಮನಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
+APP_MOBIKWIK_CREDIT,app_credit,ಮೊಬಿಕ್ವಿಕ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_MOBIKWIK_DEBIT,app_debit,ಮೊಬಿಕ್ವಿಕ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_FREECHARGE_CREDIT,app_credit,ಫ್ರೀಚಾರ್ಜ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_FREECHARGE_DEBIT,app_debit,ಫ್ರೀಚಾರ್ಜ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_AIRTEL_THANKS_CREDIT,app_credit,ಏರ್‌ಟೆಲ್ ಥ್ಯಾಂಕ್ಸ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,32
+APP_AIRTEL_THANKS_DEBIT,app_debit,ಏರ್‌ಟೆಲ್ ಥ್ಯಾಂಕ್ಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,37
+APP_FAMPAY_CREDIT,app_credit,ಫ್ಯಾಮ್‌ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,23
+APP_FAMPAY_DEBIT,app_debit,ಫ್ಯಾಮ್‌ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
+APP_NAVI_CREDIT,app_credit,ನಾವಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_NAVI_DEBIT,app_debit,ನಾವಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_GROWW_CREDIT,app_credit,ಗ್ರೋ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_GROWW_DEBIT,app_debit,ಗ್ರೋ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_POP_CREDIT,app_credit,ಪಾಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_POP_DEBIT,app_debit,ಪಾಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_BAJAJ_PAY_CREDIT,app_credit,ಬಜಾಜ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_BAJAJ_PAY_DEBIT,app_debit,ಬಜಾಜ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_JIO_PAY_CREDIT,app_credit,ಜಿಯೋ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_JIO_PAY_DEBIT,app_debit,ಜಿಯೋ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_SAMSUNG_WALLET_CREDIT,app_credit,ಸ್ಯಾಮ್‌ಸಂಗ್ ವಾಲೆಟ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,32
+APP_SAMSUNG_WALLET_DEBIT,app_debit,ಸ್ಯಾಮ್‌ಸಂಗ್ ವಾಲೆಟ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,37
+APP_FLIPKART_CREDIT,app_credit,ಫ್ಲಿಪ್‌ಕಾರ್ಟ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,27
+APP_FLIPKART_DEBIT,app_debit,ಫ್ಲಿಪ್‌ಕಾರ್ಟ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,32
+APP_JUPITER_CREDIT,app_credit,ಜುಪಿಟರ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_JUPITER_DEBIT,app_debit,ಜುಪಿಟರ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_FI_MONEY_CREDIT,app_credit,ಫೈ ಮನಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,20
+APP_FI_MONEY_DEBIT,app_debit,ಫೈ ಮನಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
+APP_KIWI_CREDIT,app_credit,ಕಿವಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_KIWI_DEBIT,app_debit,ಕಿವಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_SLICE_CREDIT,app_credit,ಸ್ಲೈಸ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,20
+APP_SLICE_DEBIT,app_debit,ಸ್ಲೈಸ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
+APP_TATA_NEU_CREDIT,app_credit,ಟಾಟಾ ನ್ಯೂ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,23
+APP_TATA_NEU_DEBIT,app_debit,ಟಾಟಾ ನ್ಯೂ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
+APP_PAYZAPP_CREDIT,app_credit,ಪೇಜ್ಯಾಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_PAYZAPP_DEBIT,app_debit,ಪೇಜ್ಯಾಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_SHRIRAM_ONE_CREDIT,app_credit,ಶ್ರೀರಾಮ್ ಒನ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
+APP_SHRIRAM_ONE_DEBIT,app_debit,ಶ್ರೀರಾಮ್ ಒನ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
+APP_MONEYVIEW_CREDIT,app_credit,ಮನಿವ್ಯೂ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_MONEYVIEW_DEBIT,app_debit,ಮನಿವ್ಯೂ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_KREDITPE_CREDIT,app_credit,ಕ್ರೆಡಿಟ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,25
+APP_KREDITPE_DEBIT,app_debit,ಕ್ರೆಡಿಟ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,30
+APP_FREO_CREDIT,app_credit,ಫ್ರೀಯೋ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,20
+APP_FREO_DEBIT,app_debit,ಫ್ರೀಯೋ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
+APP_SALARYSE_CREDIT,app_credit,ಸ್ಯಾಲರಿ ಸೇ ಆ್ಯಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,30
+APP_SALARYSE_DEBIT,app_debit,ಸ್ಯಾಲರಿ ಸೇ ಆ್ಯಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
+APP_CURIE_MONEY_CREDIT,app_credit,ಕ್ಯೂರಿ ಮನಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_CURIE_MONEY_DEBIT,app_debit,ಕ್ಯೂರಿ ಮನಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_ZET_CREDIT,app_credit,ಜೆಟ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_ZET_DEBIT,app_debit,ಜೆಟ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_SCAPIA_CREDIT,app_credit,ಸ್ಕ್ಯಾಪಿಯಾ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_SCAPIA_DEBIT,app_debit,ಸ್ಕ್ಯಾಪಿಯಾ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_SNAPMINT_CREDIT,app_credit,ಸ್ನ್ಯಾಪ್‌ಮಿಂಟ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,28
+APP_SNAPMINT_DEBIT,app_debit,ಸ್ನ್ಯಾಪ್‌ಮಿಂಟ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,33
+APP_LXME_CREDIT,app_credit,ಲಕ್ಷ್ಮಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_LXME_DEBIT,app_debit,ಲಕ್ಷ್ಮಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_OMNICARD_CREDIT,app_credit,ಓಮ್ನಿ ಕಾರ್ಡ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
+APP_OMNICARD_DEBIT,app_debit,ಓಮ್ನಿ ಕಾರ್ಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
+APP_CTRLPAY_CREDIT,app_credit,ಕಂಟ್ರೋಲ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,25
+APP_CTRLPAY_DEBIT,app_debit,ಕಂಟ್ರೋಲ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,30
+APP_DIGIKHATA_CREDIT,app_credit,ಡಿಜಿಖಾತಾ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_DIGIKHATA_DEBIT,app_debit,ಡಿಜಿಖಾತಾ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_TIMEPAY_CREDIT,app_credit,ಟೈಮ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_TIMEPAY_DEBIT,app_debit,ಟೈಮ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_INDMONEY_CREDIT,app_credit,ಐ ಎನ್ ಡಿ ಮನಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
+APP_INDMONEY_DEBIT,app_debit,ಐ ಎನ್ ಡಿ ಮನಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
+APP_ONECARD_CREDIT,app_credit,ಒನ್ ಕಾರ್ಡ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_ONECARD_DEBIT,app_debit,ಒನ್ ಕಾರ್ಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_NIYO_CREDIT,app_credit,ನಿಯೋ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_NIYO_DEBIT,app_debit,ನಿಯೋ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_HERO_FINCORP_CREDIT,app_credit,ಹೀರೋ ಫಿನ್‌ಕಾರ್ಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,30
+APP_HERO_FINCORP_DEBIT,app_debit,ಹೀರೋ ಫಿನ್‌ಕಾರ್ಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
+APP_CHEQ_CREDIT,app_credit,ಚೆಕ್ ಆ್ಯಪ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,24
+APP_CHEQ_DEBIT,app_debit,ಚೆಕ್ ಆ್ಯಪ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,29
+APP_RIO_CREDIT,app_credit,ರಿಯೋ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_RIO_DEBIT,app_debit,ರಿಯೋ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_KHATABOOK_CREDIT,app_credit,ಖಾತಾಬುಕ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_KHATABOOK_DEBIT,app_debit,ಖಾತಾಬುಕ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_OKCREDIT_CREDIT,app_credit,ಓಕೆ ಕ್ರೆಡಿಟ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
+APP_OKCREDIT_DEBIT,app_debit,ಓಕೆ ಕ್ರೆಡಿಟ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
+APP_RAZORPAY_CREDIT,app_credit,ರೇಜರ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,22
+APP_RAZORPAY_DEBIT,app_debit,ರೇಜರ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,27
+APP_PAYU_CREDIT,app_credit,ಪೇ ಯು ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,19
+APP_PAYU_DEBIT,app_debit,ಪೇ ಯು ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,24
+APP_CASHFREE_CREDIT,app_credit,ಕ್ಯಾಶ್‌ಫ್ರೀ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,25
+APP_CASHFREE_DEBIT,app_debit,ಕ್ಯಾಶ್‌ಫ್ರೀ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,30
+APP_INSTAMOJO_CREDIT,app_credit,ಇನ್‌ಸ್ಟಾಮೋಜೋ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,26
+APP_INSTAMOJO_DEBIT,app_debit,ಇನ್‌ಸ್ಟಾಮೋಜೋ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,31
+APP_TIDE_CREDIT,app_credit,ಟೈಡ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_TIDE_DEBIT,app_debit,ಟೈಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_FAVE_CREDIT,app_credit,ಫೇವ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_FAVE_DEBIT,app_debit,ಫೇವ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_ULTRACASH_CREDIT,app_credit,ಅಲ್ಟ್ರಾಕ್ಯಾಶ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,27
+APP_ULTRACASH_DEBIT,app_debit,ಅಲ್ಟ್ರಾಕ್ಯಾಶ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,32
+APP_TVAM_CREDIT,app_credit,ತ್ವಂ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,18
+APP_TVAM_DEBIT,app_debit,ತ್ವಂ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,23
+APP_WIZELY_CREDIT,app_credit,ವೈಸ್‌ಲಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_WIZELY_DEBIT,app_debit,ವೈಸ್‌ಲಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_DAKPAY_CREDIT,app_credit,ಡಾಕ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_DAKPAY_DEBIT,app_debit,ಡಾಕ್ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_LAZYPAY_CREDIT,app_credit,ಲೇಜಿ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_LAZYPAY_DEBIT,app_debit,ಲೇಜಿ ಪೇ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+APP_SIMPL_CREDIT,app_credit,ಸಿಂಪಲ್ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,20
+APP_SIMPL_DEBIT,app_debit,ಸಿಂಪಲ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,25
+APP_PLUXEE_CREDIT,app_credit,ಪ್ಲಕ್ಸಿ ನಲ್ಲಿ ಬಂದಿದೆ.,final,1,21
+APP_PLUXEE_DEBIT,app_debit,ಪ್ಲಕ್ಸಿ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,26
+BANK_SBI_CREDIT,bank_credit,ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,43
+BANK_SBI_DEBIT,bank_debit,ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,48
+BANK_PNB_CREDIT,bank_credit,ಪಂಜಾಬ್ ನ್ಯಾಷನಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,41
+BANK_PNB_DEBIT,bank_debit,ಪಂಜಾಬ್ ನ್ಯಾಷನಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,46
+BANK_BOB_CREDIT,bank_credit,ಬ್ಯಾಂಕ್ ಆಫ್ ಬರೋಡಾ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_BOB_DEBIT,bank_debit,ಬ್ಯಾಂಕ್ ಆಫ್ ಬರೋಡಾ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_CANARA_CREDIT,bank_credit,ಕೆನರಾ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,31
+BANK_CANARA_DEBIT,bank_debit,ಕೆನರಾ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,36
+BANK_UNION_BANK_CREDIT,bank_credit,ಯೂನಿಯನ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,44
+BANK_UNION_BANK_DEBIT,bank_debit,ಯೂನಿಯನ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,49
+BANK_BOI_CREDIT,bank_credit,ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,36
+BANK_BOI_DEBIT,bank_debit,ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,41
+BANK_INDIAN_BANK_CREDIT,bank_credit,ಇಂಡಿಯನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,33
+BANK_INDIAN_BANK_DEBIT,bank_debit,ಇಂಡಿಯನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,38
+BANK_IOB_CREDIT,bank_credit,ಇಂಡಿಯನ್ ಓವರ್‌ಸೀಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,43
+BANK_IOB_DEBIT,bank_debit,ಇಂಡಿಯನ್ ಓವರ್‌ಸೀಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,48
+BANK_CENTRAL_BANK_CREDIT,bank_credit,ಸೆಂಟ್ರಲ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,45
+BANK_CENTRAL_BANK_DEBIT,bank_debit,ಸೆಂಟ್ರಲ್ ಬ್ಯಾಂಕ್ ಆಫ್ ಇಂಡಿಯಾ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,50
+BANK_UCO_CREDIT,bank_credit,ಯುಕೋ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,30
+BANK_UCO_DEBIT,bank_debit,ಯುಕೋ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
+BANK_BOM_CREDIT,bank_credit,ಬ್ಯಾಂಕ್ ಆಫ್ ಮಹಾರಾಷ್ಟ್ರ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,40
+BANK_BOM_DEBIT,bank_debit,ಬ್ಯಾಂಕ್ ಆಫ್ ಮಹಾರಾಷ್ಟ್ರ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,45
+BANK_PSB_CREDIT,bank_credit,ಪಂಜಾಬ್ ಅಂಡ್ ಸಿಂಧ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,43
+BANK_PSB_DEBIT,bank_debit,ಪಂಜಾಬ್ ಅಂಡ್ ಸಿಂಧ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,48
+BANK_HDFC_CREDIT,bank_credit,ಎಚ್ ಡಿ ಎಫ್ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,39
+BANK_HDFC_DEBIT,bank_debit,ಎಚ್ ಡಿ ಎಫ್ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,44
+BANK_ICICI_CREDIT,bank_credit,ಐ ಸಿ ಐ ಸಿ ಐ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,37
+BANK_ICICI_DEBIT,bank_debit,ಐ ಸಿ ಐ ಸಿ ಐ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,42
+BANK_AXIS_CREDIT,bank_credit,ಆ್ಯಕ್ಸಿಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_AXIS_DEBIT,bank_debit,ಆ್ಯಕ್ಸಿಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_KOTAK_CREDIT,bank_credit,ಕೋಟಕ್ ಮಹೀಂದ್ರಾ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,40
+BANK_KOTAK_DEBIT,bank_debit,ಕೋಟಕ್ ಮಹೀಂದ್ರಾ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,45
+BANK_IDFC_FIRST_CREDIT,bank_credit,ಐ ಡಿ ಎಫ್ ಸಿ ಫಸ್ಟ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,43
+BANK_IDFC_FIRST_DEBIT,bank_debit,ಐ ಡಿ ಎಫ್ ಸಿ ಫಸ್ಟ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,48
+BANK_INDUSIND_CREDIT,bank_credit,ಇಂಡಸ್‌ಇಂಡ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,36
+BANK_INDUSIND_DEBIT,bank_debit,ಇಂಡಸ್‌ಇಂಡ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,41
+BANK_YES_BANK_CREDIT,bank_credit,ಯೆಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,30
+BANK_YES_BANK_DEBIT,bank_debit,ಯೆಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
+BANK_FEDERAL_CREDIT,bank_credit,ಫೆಡರಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,32
+BANK_FEDERAL_DEBIT,bank_debit,ಫೆಡರಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,37
+BANK_RBL_CREDIT,bank_credit,ಆರ್ ಬಿ ಎಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,36
+BANK_RBL_DEBIT,bank_debit,ಆರ್ ಬಿ ಎಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,41
+BANK_IDBI_CREDIT,bank_credit,ಐ ಡಿ ಬಿ ಐ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_IDBI_DEBIT,bank_debit,ಐ ಡಿ ಬಿ ಐ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_BANDHAN_CREDIT,bank_credit,ಬಂಧನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,31
+BANK_BANDHAN_DEBIT,bank_debit,ಬಂಧನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,36
+BANK_SOUTH_INDIAN_CREDIT,bank_credit,ಸೌತ್ ಇಂಡಿಯನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,38
+BANK_SOUTH_INDIAN_DEBIT,bank_debit,ಸೌತ್ ಇಂಡಿಯನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,43
+BANK_KVB_CREDIT,bank_credit,ಕರೂರು ವೈಶ್ಯ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,37
+BANK_KVB_DEBIT,bank_debit,ಕರೂರು ವೈಶ್ಯ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,42
+BANK_CUB_CREDIT,bank_credit,ಸಿಟಿ ಯೂನಿಯನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,38
+BANK_CUB_DEBIT,bank_debit,ಸಿಟಿ ಯೂನಿಯನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,43
+BANK_KARNATAKA_CREDIT,bank_credit,ಕರ್ನಾಟಕ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,33
+BANK_KARNATAKA_DEBIT,bank_debit,ಕರ್ನಾಟಕ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,38
+BANK_DCB_CREDIT,bank_credit,ಡಿ ಸಿ ಬಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,34
+BANK_DCB_DEBIT,bank_debit,ಡಿ ಸಿ ಬಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,39
+BANK_TMB_CREDIT,bank_credit,ತಮಿಳುನಾಡು ಮರ್ಕಂಟೈಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,45
+BANK_TMB_DEBIT,bank_debit,ತಮಿಳುನಾಡು ಮರ್ಕಂಟೈಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,50
+BANK_CSB_CREDIT,bank_credit,ಸಿ ಎಸ್ ಬಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_CSB_DEBIT,bank_debit,ಸಿ ಎಸ್ ಬಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_JK_BANK_CREDIT,bank_credit,ಜಮ್ಮು ಅಂಡ್ ಕಾಶ್ಮೀರ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,44
+BANK_JK_BANK_DEBIT,bank_debit,ಜಮ್ಮು ಅಂಡ್ ಕಾಶ್ಮೀರ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,49
+BANK_DHANLAXMI_CREDIT,bank_credit,ಧನಲಕ್ಷ್ಮಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_DHANLAXMI_DEBIT,bank_debit,ಧನಲಕ್ಷ್ಮಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_NAINITAL_CREDIT,bank_credit,ನೈನಿತಾಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,34
+BANK_NAINITAL_DEBIT,bank_debit,ನೈನಿತಾಲ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,39
+BANK_AU_SFB_CREDIT,bank_credit,ಎ ಯು ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_AU_SFB_DEBIT,bank_debit,ಎ ಯು ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_EQUITAS_SFB_CREDIT,bank_credit,ಇಕ್ವಿಟಾಸ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,51
+BANK_EQUITAS_SFB_DEBIT,bank_debit,ಇಕ್ವಿಟಾಸ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,56
+BANK_UJJIVAN_SFB_CREDIT,bank_credit,ಉಜ್ಜೀವನ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,50
+BANK_UJJIVAN_SFB_DEBIT,bank_debit,ಉಜ್ಜೀವನ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,55
+BANK_JANA_SFB_CREDIT,bank_credit,ಜನಾ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,45
+BANK_JANA_SFB_DEBIT,bank_debit,ಜನಾ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,50
+BANK_SURYODAY_SFB_CREDIT,bank_credit,ಸೂರ್ಯೋದಯ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,50
+BANK_SURYODAY_SFB_DEBIT,bank_debit,ಸೂರ್ಯೋದಯ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,55
+BANK_UTKARSH_SFB_CREDIT,bank_credit,ಉತ್ಕರ್ಷ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,49
+BANK_UTKARSH_SFB_DEBIT,bank_debit,ಉತ್ಕರ್ಷ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,54
+BANK_ESAF_SFB_CREDIT,bank_credit,ಇ ಎಸ್ ಎ ಎಫ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,53
+BANK_ESAF_SFB_DEBIT,bank_debit,ಇ ಎಸ್ ಎ ಎಫ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,58
+BANK_UNITY_SFB_CREDIT,bank_credit,ಯೂನಿಟಿ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,48
+BANK_UNITY_SFB_DEBIT,bank_debit,ಯೂನಿಟಿ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,53
+BANK_SHIVALIK_SFB_CREDIT,bank_credit,ಶಿವಾಲಿಕ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,50
+BANK_SHIVALIK_SFB_DEBIT,bank_debit,ಶಿವಾಲಿಕ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,55
+BANK_CAPITAL_SFB_CREDIT,bank_credit,ಕ್ಯಾಪಿಟಲ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,51
+BANK_CAPITAL_SFB_DEBIT,bank_debit,ಕ್ಯಾಪಿಟಲ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,56
+BANK_NORTH_EAST_SFB_CREDIT,bank_credit,ನಾರ್ತ್ ಈಸ್ಟ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,54
+BANK_NORTH_EAST_SFB_DEBIT,bank_debit,ನಾರ್ತ್ ಈಸ್ಟ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,59
+BANK_SLICE_SFB_CREDIT,bank_credit,ಸ್ಲೈಸ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,48
+BANK_SLICE_SFB_DEBIT,bank_debit,ಸ್ಲೈಸ್ ಸ್ಮಾಲ್ ಫೈನಾನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,53
+BANK_IPPB_CREDIT,bank_credit,ಇಂಡಿಯಾ ಪೋಸ್ಟ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,49
+BANK_IPPB_DEBIT,bank_debit,ಇಂಡಿಯಾ ಪೋಸ್ಟ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,54
+BANK_AIRTEL_PB_CREDIT,bank_credit,ಏರ್‌ಟೆಲ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,44
+BANK_AIRTEL_PB_DEBIT,bank_debit,ಏರ್‌ಟೆಲ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,49
+BANK_JIO_PB_CREDIT,bank_credit,ಜಿಯೋ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,40
+BANK_JIO_PB_DEBIT,bank_debit,ಜಿಯೋ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,45
+BANK_FINO_PB_CREDIT,bank_credit,ಫಿನೋ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,40
+BANK_FINO_PB_DEBIT,bank_debit,ಫಿನೋ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,45
+BANK_NSDL_PB_CREDIT,bank_credit,ಎನ್ ಎಸ್ ಡಿ ಎಲ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,50
+BANK_NSDL_PB_DEBIT,bank_debit,ಎನ್ ಎಸ್ ಡಿ ಎಲ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,55
+BANK_PAYTM_PB_CREDIT,bank_credit,ಪೇಟಿಎಂ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,42
+BANK_PAYTM_PB_DEBIT,bank_debit,ಪೇಟಿಎಂ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,47
+BANK_SARASWAT_CREDIT,bank_credit,ಸಾರಸ್ವತ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,34
+BANK_SARASWAT_DEBIT,bank_debit,ಸಾರಸ್ವತ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,39
+BANK_COSMOS_CREDIT,bank_credit,ಕಾಸ್ಮೋಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,34
+BANK_COSMOS_DEBIT,bank_debit,ಕಾಸ್ಮೋಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,39
+BANK_TJSB_CREDIT,bank_credit,ಟಿ ಜೆ ಎಸ್ ಬಿ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,45
+BANK_TJSB_DEBIT,bank_debit,ಟಿ ಜೆ ಎಸ್ ಬಿ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,50
+BANK_SVC_CREDIT,bank_credit,ಎಸ್ ವಿ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_SVC_DEBIT,bank_debit,ಎಸ್ ವಿ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_ABHYUDAYA_CREDIT,bank_credit,ಅಭ್ಯುದಯ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,33
+BANK_ABHYUDAYA_DEBIT,bank_debit,ಅಭ್ಯುದಯ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,38
+BANK_GS_MAHANAGAR_CREDIT,bank_credit,ಮಹಾನಗರ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,39
+BANK_GS_MAHANAGAR_DEBIT,bank_debit,ಮಹಾನಗರ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,44
+BANK_JANATA_SAHAKARI_CREDIT,bank_credit,ಜನತಾ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,37
+BANK_JANATA_SAHAKARI_DEBIT,bank_debit,ಜನತಾ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,42
+BANK_MEHSANA_CREDIT,bank_credit,ಮೆಹ್ಸಾನಾ ಅರ್ಬನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,41
+BANK_MEHSANA_DEBIT,bank_debit,ಮೆಹ್ಸಾನಾ ಅರ್ಬನ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,46
+BANK_NKGSB_CREDIT,bank_credit,ಎನ್ ಕೆ ಜಿ ಎಸ್ ಬಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,42
+BANK_NKGSB_DEBIT,bank_debit,ಎನ್ ಕೆ ಜಿ ಎಸ್ ಬಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,47
+BANK_KALUPUR_CREDIT,bank_credit,ಕಲುಪುರ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,33
+BANK_KALUPUR_DEBIT,bank_debit,ಕಲುಪುರ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,38
+BANK_BHARAT_COOP_CREDIT,bank_credit,ಭಾರತ್ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,38
+BANK_BHARAT_COOP_DEBIT,bank_debit,ಭಾರತ್ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,43
+BANK_APNA_SAHAKARI_CREDIT,bank_credit,ಅಪ್ನಾ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,38
+BANK_APNA_SAHAKARI_DEBIT,bank_debit,ಅಪ್ನಾ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,43
+BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,ವಸಾಯಿ ಕ್ಯಾಥೊಲಿಕ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,42
+BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,ವಸಾಯಿ ಕ್ಯಾಥೊಲಿಕ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,47
+BANK_MDCC_CREDIT,bank_credit,ಮುಂಬೈ ಜಿಲ್ಲಾ ಕೇಂದ್ರ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,45
+BANK_MDCC_DEBIT,bank_debit,ಮುಂಬೈ ಜಿಲ್ಲಾ ಕೇಂದ್ರ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,50
+BANK_PDCC_CREDIT,bank_credit,ಪುಣೆ ಜಿಲ್ಲಾ ಕೇಂದ್ರ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,44
+BANK_PDCC_DEBIT,bank_debit,ಪುಣೆ ಜಿಲ್ಲಾ ಕೇಂದ್ರ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,49
+BANK_RAJKOT_NAGARIK_CREDIT,bank_credit,ರಾಜ್‌ಕೋಟ್ ನಾಗರಿಕ್ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,50
+BANK_RAJKOT_NAGARIK_DEBIT,bank_debit,ರಾಜ್‌ಕೋಟ್ ನಾಗರಿಕ್ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,55
+BANK_ZOROASTRIAN_CREDIT,bank_credit,ಜೋರಾಸ್ಟ್ರಿಯನ್ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_ZOROASTRIAN_DEBIT,bank_debit,ಜೋರಾಸ್ಟ್ರಿಯನ್ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_MSC_BANK_CREDIT,bank_credit,ಮಹಾರಾಷ್ಟ್ರ ರಾಜ್ಯ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,49
+BANK_MSC_BANK_DEBIT,bank_debit,ಮಹಾರಾಷ್ಟ್ರ ರಾಜ್ಯ ಸಹಕಾರಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,54
+BANK_MGB_CREDIT,bank_credit,ಮಹಾರಾಷ್ಟ್ರ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,44
+BANK_MGB_DEBIT,bank_debit,ಮಹಾರಾಷ್ಟ್ರ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,49
+BANK_VKGB_CREDIT,bank_credit,ಮಹಾರಾಷ್ಟ್ರ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,44
+BANK_VKGB_DEBIT,bank_debit,ಮಹಾರಾಷ್ಟ್ರ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,49
+BANK_BGGB_CREDIT,bank_credit,ಗುಜರಾತ್ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,41
+BANK_BGGB_DEBIT,bank_debit,ಗುಜರಾತ್ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,46
+BANK_BUPB_CREDIT,bank_credit,ಉತ್ತರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_BUPB_DEBIT,bank_debit,ಉತ್ತರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_PRATHAMA_UP_CREDIT,bank_credit,ಉತ್ತರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_PRATHAMA_UP_DEBIT,bank_debit,ಉತ್ತರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_ARYAVART_CREDIT,bank_credit,ಉತ್ತರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_ARYAVART_DEBIT,bank_debit,ಉತ್ತರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_KARNATAKA_GB_CREDIT,bank_credit,ಕರ್ನಾಟಕ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,41
+BANK_KARNATAKA_GB_DEBIT,bank_debit,ಕರ್ನಾಟಕ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,46
+BANK_KERALA_GB_CREDIT,bank_credit,ಕೇರಳ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,38
+BANK_KERALA_GB_DEBIT,bank_debit,ಕೇರಳ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,43
+BANK_APGVB_CREDIT,bank_credit,ಆಂಧ್ರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_APGVB_DEBIT,bank_debit,ಆಂಧ್ರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_TELANGANA_GB_CREDIT,bank_credit,ತೆಲಂಗಾಣ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,41
+BANK_TELANGANA_GB_DEBIT,bank_debit,ತೆಲಂಗಾಣ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,46
+BANK_RMGB_CREDIT,bank_credit,ರಾಜಸ್ಥಾನ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,42
+BANK_RMGB_DEBIT,bank_debit,ರಾಜಸ್ಥಾನ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,47
+BANK_PUNJAB_GB_CREDIT,bank_credit,ಪಂಜಾಬ್ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,40
+BANK_PUNJAB_GB_DEBIT,bank_debit,ಪಂಜಾಬ್ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,45
+BANK_SAPTAGIRI_GB_CREDIT,bank_credit,ಆಂಧ್ರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,46
+BANK_SAPTAGIRI_GB_DEBIT,bank_debit,ಆಂಧ್ರ ಪ್ರದೇಶ ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,51
+BANK_HSBC_CREDIT,bank_credit,ಎಚ್ ಎಸ್ ಬಿ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,39
+BANK_HSBC_DEBIT,bank_debit,ಎಚ್ ಎಸ್ ಬಿ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,44
+BANK_SCB_CREDIT,bank_credit,ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಚಾರ್ಟರ್ಡ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,48
+BANK_SCB_DEBIT,bank_debit,ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಚಾರ್ಟರ್ಡ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,53
+BANK_DBS_CREDIT,bank_credit,ಡಿ ಬಿ ಎಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_DBS_DEBIT,bank_debit,ಡಿ ಬಿ ಎಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_CITI_CREDIT,bank_credit,ಸಿಟಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,30
+BANK_CITI_DEBIT,bank_debit,ಸಿಟಿ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,35
+BANK_AMEX_CREDIT,bank_credit,ಅಮೆರಿಕನ್ ಎಕ್ಸ್‌ಪ್ರೆಸ್ ಕಾರ್ಡ್ ಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,42
+BANK_AMEX_DEBIT,bank_debit,ಅಮೆರಿಕನ್ ಎಕ್ಸ್‌ಪ್ರೆಸ್ ಕಾರ್ಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,47
+BANK_DEUTSCHE_CREDIT,bank_credit,ಡಾಯ್ಚ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,31
+BANK_DEUTSCHE_DEBIT,bank_debit,ಡಾಯ್ಚ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,36
+BANK_SBM_CREDIT,bank_credit,ಎಸ್ ಬಿ ಎಂ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,35
+BANK_SBM_DEBIT,bank_debit,ಎಸ್ ಬಿ ಎಂ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,40
+BANK_BARCLAYS_CREDIT,bank_credit,ಬಾರ್ಕ್ಲೇಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,36
+BANK_BARCLAYS_DEBIT,bank_debit,ಬಾರ್ಕ್ಲೇಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,41
+BANK_BOFA_CREDIT,bank_credit,ಬ್ಯಾಂಕ್ ಆಫ್ ಅಮೆರಿಕಾ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,37
+BANK_BOFA_DEBIT,bank_debit,ಬ್ಯಾಂಕ್ ಆಫ್ ಅಮೆರಿಕಾ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,42
+BANK_SBI_CARD_CREDIT,bank_credit,ಎಸ್ ಬಿ ಐ ಕಾರ್ಡ್ ಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,29
+BANK_SBI_CARD_DEBIT,bank_debit,ಎಸ್ ಬಿ ಐ ಕಾರ್ಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,34
+SENT_AMT_CREDIT_TAIL,sentence,ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,23
+SENT_AMT_DEBIT_TAIL,sentence,ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
+SENT_GRACE_TAIL,sentence,ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,98
+SENT_TEASER_CREDIT_7D,sentence,ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಏಳು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,105
+SENT_TEASER_CREDIT_1D,sentence,ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,106
+SENT_TEASER_DEBIT_7D,sentence,ಹೊಸ ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಏಳು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,111
+SENT_TEASER_DEBIT_1D,sentence,ಹೊಸ ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,112
+SENT_TEASER_APP_LEAD_CREDIT_SUFFIX,sentence,ನಲ್ಲಿ ಪಾವತಿ ಬಂದಿದೆ.,final,1,19
+SENT_TEASER_APP_LEAD_DEBIT_SUFFIX,sentence,ನಿಂದ ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ.,final,1,24
+SENT_DAILY_SUMMARY_PREFIX,sentence,ಇಂದು,continuing,1,4
+SENT_DAILY_SUMMARY_TX_JOINER,sentence,ಪಾವತಿಗಳಿಂದ ಒಟ್ಟು,continuing,1,16
+SENT_DAILY_SUMMARY_CREDIT_END,sentence,ಬಂದಿದೆ.,final,1,7
+SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,ಮತ್ತು,continuing,1,5
+SENT_DAILY_SUMMARY_DEBIT_END,sentence,ಕಳುಹಿಸಲಾಗಿದೆ.,final,1,13
+SENT_AD_DOT_UNLOCKED_7D,sentence,ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ಏಳು ದಿನಗಳು ಸಂಪೂರ್ಣ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿವೆ.,final,1,56
+SENT_AD_DOT_UNLOCKED_1D,sentence,ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ಇನ್ನೊಂದು ದಿನ ಉಚಿತವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ.,final,1,53
+SENT_GREETING_FIRST_ACT,sentence,ನಮಸ್ಕಾರ! ಏಳು ದಿನಗಳ ಉಚಿತ ಸಮಯ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.,final,1,81
+SENT_GREETING_REINSTALL_1D,sentence,ಮತ್ತೆ ಸ್ವಾಗತ! ಒಂದು ದಿನದ ಉಚಿತ ಸಮಯ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.,final,1,86
+SENT_GREETING_EXPIRING_PREFIX,sentence,"ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಶೀಘ್ರದಲ್ಲೇ ಮುಗಿಯುತ್ತದೆ, ಕೇವಲ",continuing,1,43
+SENT_GREETING_EXPIRING_UNIT_DAYS_SG,sentence,ದಿನ,continuing,1,3
+SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,ದಿನ,continuing,1,3
+SENT_GREETING_EXPIRING_UNIT_HOURS_SG,sentence,ಗಂಟೆ,continuing,1,4
+SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,ಗಂಟೆ,continuing,1,4
+SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,ನಿಮಿಷ,continuing,1,5
+SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,ನಿಮಿಷ,continuing,1,5
+SENT_GREETING_EXPIRING_VERB_SG,sentence,ಬಾಕಿ ಇದೆ,final,1,8
+SENT_GREETING_EXPIRING_SUFFIX,sentence,ಬಟನ್ ಒತ್ತಿ ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಇನ್ನೊಂದು ದಿನ ಸೇರಿಸಿ.,final,1,57
+SENT_GREETING_EXPIRED,sentence,ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಬಟನ್ ಒತ್ತಿ ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,88
+SENT_PRO_ACTIVATED,sentence,ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಚಾಲೂ ಆಗಿದೆ. ಈಗ ಯಾವುದೇ ಜಾಹೀರಾತು ಇಲ್ಲದೆ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು ಲಭ್ಯವಿವೆ.,final,1,90
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,ಪೇಸ್ಪೀಕ್‌ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿಯೊಂದು ಯು ಪಿ ಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪಾವತಿ ತಕ್ಷಣ ಜೋರಾಗಿ ಕೇಳಿಸುತ್ತದೆ. ಶುರು ಮಾಡಲು ಕೆಳಗೆ ಮುಂದುವರಿಸಿ ಒತ್ತಿ.,final,1,119
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ. ಪಾವತಿ ಅಲರ್ಟ್, ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್, ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಿ, ಆಗ ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವ ಪಾವತಿಯೂ ತಪ್ಪುವುದಿಲ್ಲ.",final,1,162
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪಾವತಿ ಆ್ಯಪ್‌ಗಳ ಅಲರ್ಟ್‌ಗಳನ್ನು ಸರಿಯಾಗಿ ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದಾದರೂ ಪಾವತಿ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, ಪೇಸ್ಪೀಕ್ ನಿಮ್ಮ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು ಓ ಟಿ ಪಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿಯನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಬಹುದು. ಇದನ್ನು ಆನ್ ಮಾಡಲು ಅನುಮತಿ ನೀಡಿ ಮುಂದುವರಿಸಿ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆಯ್ಕೆ ಮಾಡಿ.",final,1,324
+SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"ಎಲ್ಲಾ ಸಿದ್ಧವಾಗಿದೆ! ಮಾದರಿ ಪಾವತಿ ಕೇಳಲು ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ, ನಂತರ ಕೇಳಲು ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ.",final,1,82
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ನಂತರ ಅನುಮತಿಗಳಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ ಹಿಂದೆ ಬನ್ನಿ.,final,1,125
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,102
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"ಪಾವತಿ ಧ್ವನಿ ಕೇಳಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆ ಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅನುಮತಿ ನೀಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,131
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,128
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಹುಡುಕಿ, ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,101
+N1,bare_num,ಒಂದು,continuing,2,4
+N2,bare_num,ಎರಡು,continuing,2,4
+N3,bare_num,ಮೂರು,continuing,2,4
+N4,bare_num,ನಾಲ್ಕು,continuing,2,6
+N5,bare_num,ಐದು,continuing,2,3
+N6,bare_num,ಆರು,continuing,2,3
+N7,bare_num,ಏಳು,continuing,2,3
+N8,bare_num,ಎಂಟು,continuing,2,4
+N9,bare_num,ಒಂಬತ್ತು,continuing,2,7
+N10,bare_num,ಹತ್ತು,continuing,2,5
+N11,bare_num,ಹನ್ನೊಂದು,continuing,2,8
+N12,bare_num,ಹನ್ನೆರಡು,continuing,2,8
+N13,bare_num,ಹದಿಮೂರು,continuing,2,7
+N14,bare_num,ಹದಿನಾಲ್ಕು,continuing,2,9
+N15,bare_num,ಹದಿನೈದು,continuing,2,7
+N16,bare_num,ಹದಿನಾರು,continuing,2,7
+N17,bare_num,ಹದಿನೇಳು,continuing,2,7
+N18,bare_num,ಹದಿನೆಂಟು,continuing,2,8
+N19,bare_num,ಹತ್ತೊಂಬತ್ತು,continuing,2,11
+N20,bare_num,ಇಪ್ಪತ್ತು,continuing,2,8
+N21,bare_num,ಇಪ್ಪತ್ತೊಂದು,continuing,2,11
+N22,bare_num,ಇಪ್ಪತ್ತೆರಡು,continuing,2,11
+N23,bare_num,ಇಪ್ಪತ್ತಮೂರು,continuing,2,11
+N24,bare_num,ಇಪ್ಪತ್ತನಾಲ್ಕು,continuing,2,13
+N25,bare_num,ಇಪ್ಪತ್ತೈದು,continuing,2,10
+N26,bare_num,ಇಪ್ಪತ್ತಾರು,continuing,2,10
+N27,bare_num,ಇಪ್ಪತ್ತೇಳು,continuing,2,10
+N28,bare_num,ಇಪ್ಪತ್ತೆಂಟು,continuing,2,11
+N29,bare_num,ಇಪ್ಪತ್ತೊಂಬತ್ತು,continuing,2,14
+N30,bare_num,ಮೂವತ್ತು,continuing,2,7
+N31,bare_num,ಮೂವತ್ತೊಂದು,continuing,2,10
+N32,bare_num,ಮೂವತ್ತೆರಡು,continuing,2,10
+N33,bare_num,ಮೂವತ್ತಮೂರು,continuing,2,10
+N34,bare_num,ಮೂವತ್ತನಾಲ್ಕು,continuing,2,12
+N35,bare_num,ಮೂವತ್ತೈದು,continuing,2,9
+N36,bare_num,ಮೂವತ್ತಾರು,continuing,2,9
+N37,bare_num,ಮೂವತ್ತೇಳು,continuing,2,9
+N38,bare_num,ಮೂವತ್ತೆಂಟು,continuing,2,10
+N39,bare_num,ಮೂವತ್ತೊಂಬತ್ತು,continuing,2,13
+N40,bare_num,ನಲವತ್ತು,continuing,2,7
+N41,bare_num,ನಲವತ್ತೊಂದು,continuing,2,10
+N42,bare_num,ನಲವತ್ತೆರಡು,continuing,2,10
+N43,bare_num,ನಲವತ್ತಮೂರು,continuing,2,10
+N44,bare_num,ನಲವತ್ತನಾಲ್ಕು,continuing,2,12
+N45,bare_num,ನಲವತ್ತೈದು,continuing,2,9
+N46,bare_num,ನಲವತ್ತಾರು,continuing,2,9
+N47,bare_num,ನಲವತ್ತೇಳು,continuing,2,9
+N48,bare_num,ನಲವತ್ತೆಂಟು,continuing,2,10
+N49,bare_num,ನಲವತ್ತೊಂಬತ್ತು,continuing,2,13
+N50,bare_num,ಐವತ್ತು,continuing,2,6
+N51,bare_num,ಐವತ್ತೊಂದು,continuing,2,9
+N52,bare_num,ಐವತ್ತೆರಡು,continuing,2,9
+N53,bare_num,ಐವತ್ತಮೂರು,continuing,2,9
+N54,bare_num,ಐವತ್ತನಾಲ್ಕು,continuing,2,11
+N55,bare_num,ಐವತ್ತೈದು,continuing,2,8
+N56,bare_num,ಐವತ್ತಾರು,continuing,2,8
+N57,bare_num,ಐವತ್ತೇಳು,continuing,2,8
+N58,bare_num,ಐವತ್ತೆಂಟು,continuing,2,9
+N59,bare_num,ಐವತ್ತೊಂಬತ್ತು,continuing,2,12
+N60,bare_num,ಅರವತ್ತು,continuing,2,7
+N61,bare_num,ಅರವತ್ತೊಂದು,continuing,2,10
+N62,bare_num,ಅರವತ್ತೆರಡು,continuing,2,10
+N63,bare_num,ಅರವತ್ತಮೂರು,continuing,2,10
+N64,bare_num,ಅರವತ್ತನಾಲ್ಕು,continuing,2,12
+N65,bare_num,ಅರವತ್ತೈದು,continuing,2,9
+N66,bare_num,ಅರವತ್ತಾರು,continuing,2,9
+N67,bare_num,ಅರವತ್ತೇಳು,continuing,2,9
+N68,bare_num,ಅರವತ್ತೆಂಟು,continuing,2,10
+N69,bare_num,ಅರವತ್ತೊಂಬತ್ತು,continuing,2,13
+N70,bare_num,ಎಪ್ಪತ್ತು,continuing,2,8
+N71,bare_num,ಎಪ್ಪತ್ತೊಂದು,continuing,2,11
+N72,bare_num,ಎಪ್ಪತ್ತೆರಡು,continuing,2,11
+N73,bare_num,ಎಪ್ಪತ್ತಮೂರು,continuing,2,11
+N74,bare_num,ಎಪ್ಪತ್ತನಾಲ್ಕು,continuing,2,13
+N75,bare_num,ಎಪ್ಪತ್ತೈದು,continuing,2,10
+N76,bare_num,ಎಪ್ಪತ್ತಾರು,continuing,2,10
+N77,bare_num,ಎಪ್ಪತ್ತೇಳು,continuing,2,10
+N78,bare_num,ಎಪ್ಪತ್ತೆಂಟು,continuing,2,11
+N79,bare_num,ಎಪ್ಪತ್ತೊಂಬತ್ತು,continuing,2,14
+N80,bare_num,ಎಂಬತ್ತು,continuing,2,7
+N81,bare_num,ಎಂಬತ್ತೊಂದು,continuing,2,10
+N82,bare_num,ಎಂಬತ್ತೆರಡು,continuing,2,10
+N83,bare_num,ಎಂಬತ್ತಮೂರು,continuing,2,10
+N84,bare_num,ಎಂಬತ್ತನಾಲ್ಕು,continuing,2,12
+N85,bare_num,ಎಂಬತ್ತೈದು,continuing,2,9
+N86,bare_num,ಎಂಬತ್ತಾರು,continuing,2,9
+N87,bare_num,ಎಂಬತ್ತೇಳು,continuing,2,9
+N88,bare_num,ಎಂಬತ್ತೆಂಟು,continuing,2,10
+N89,bare_num,ಎಂಬತ್ತೊಂಬತ್ತು,continuing,2,13
+N90,bare_num,ತೊಂಬತ್ತು,continuing,2,8
+N91,bare_num,ತೊಂಬತ್ತೊಂದು,continuing,2,11
+N92,bare_num,ತೊಂಬತ್ತೆರಡು,continuing,2,11
+N93,bare_num,ತೊಂಬತ್ತಮೂರು,continuing,2,11
+N94,bare_num,ತೊಂಬತ್ತನಾಲ್ಕು,continuing,2,13
+N95,bare_num,ತೊಂಬತ್ತೈದು,continuing,2,10
+N96,bare_num,ತೊಂಬತ್ತಾರು,continuing,2,10
+N97,bare_num,ತೊಂಬತ್ತೇಳು,continuing,2,10
+N98,bare_num,ತೊಂಬತ್ತೆಂಟು,continuing,2,11
+N99,bare_num,ತೊಂಬತ್ತೊಂಬತ್ತು,continuing,2,14
+N100,bare_num,ನೂರು,continuing,2,4
+H1,bare_hundred,ನೂರ,continuing,2,3
+H2,bare_hundred,ಇನ್ನೂರ,continuing,2,6
+H3,bare_hundred,ಮುನ್ನೂರ,continuing,2,7
+H4,bare_hundred,ನಾಲ್ಕುನೂರ,continuing,2,9
+H5,bare_hundred,ಐನೂರ,continuing,2,4
+H6,bare_hundred,ಆರುನೂರ,continuing,2,6
+H7,bare_hundred,ಏಳುನೂರ,continuing,2,6
+H8,bare_hundred,ಎಂಟುನೂರ,continuing,2,7
+H9,bare_hundred,ಒಂಬೈನೂರ,continuing,2,7
+CURR_AND,currency_joiner,ಮತ್ತು,continuing,2,5
+CURR_USD,currency_major,ಡಾಲರ್,continuing,2,5
+CURR_CENT,currency_minor,ಸೆಂಟ್,continuing,2,5
+CURR_EUR,currency_major,ಯೂರೋ,continuing,2,4
+CURR_GBP,currency_major,ಪೌಂಡ್,continuing,2,5
+CURR_PENCE,currency_minor,ಪೆನ್ಸ್,continuing,2,6
+CURR_AED,currency_major,ದಿರ್ಹಮ್,continuing,2,7
+CURR_FILS,currency_minor,ಫಿಲ್ಸ್,continuing,2,6
+CURR_SGD,currency_major,ಸಿಂಗಾಪುರ್ ಡಾಲರ್,continuing,2,15
+CURR_AUD,currency_major,ಆಸ್ಟ್ರೇಲಿಯನ್ ಡಾಲರ್,continuing,2,18
+CURR_CAD,currency_major,ಕೆನಡಿಯನ್ ಡಾಲರ್,continuing,2,14
+CURR_JPY,currency_major,ಯೆನ್,continuing,2,4

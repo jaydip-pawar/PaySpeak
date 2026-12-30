@@ -76,6 +76,50 @@ LANG_CONFIGS = {
             ("hdfc_onboard", "એચ ડી એફ સી બેંક ખાતામાં જમા થયા. શરૂ કરવા નીચે આગળ વધો દબાવો."),
         ],
     },
+    "bn": {
+        "language_code": "bn-IN",
+        "speakers": [
+            "roopa_bn_conversational",
+            "arnab_bn_conversation",
+            "bimal_bn_suspense",
+        ],
+        "phrases": [
+            ("1_rs", "এক টাকা,"),
+            ("74_79_rs", "চুয়াত্তর টাকা, উনাশি টাকা,"),
+            ("50_50_phonepe", "পঞ্চাশ টাকা আর পঞ্চাশ পয়সা ফোন পে-তে প্রাপ্ত হয়েছে।"),
+            ("hdfc_onboard", "এইচ ডি এফ সি ব্যাঙ্ক অ্যাকাউন্টে জমা হয়েছে। শুরু করতে নিচে এগিয়ে যান ট্যাপ করুন।"),
+        ],
+    },
+    "kn": {
+        "language_code": "kn-IN",
+        "speakers": [
+            "chaitra_kn_conversation",
+            "chaitra_kn_narration",
+            "suchitra_kn_narration",
+            "chetan_kn_conversation",
+        ],
+        "phrases": [
+            ("1_rs", "ಒಂದು ರೂಪಾಯಿ,"),
+            ("274_rs", "ಇನ್ನೂರ ಎಪ್ಪತ್ತನಾಲ್ಕು ರೂಪಾಯಿ,"),
+            ("50_50_phonepe", "ಐವತ್ತು ರೂಪಾಯಿ ಮತ್ತು ಐವತ್ತು ಪೈಸೆ ಫೋನ್ ಪೇ ನಲ್ಲಿ ಬಂದಿದೆ."),
+            ("hdfc_onboard", "ಎಚ್ ಡಿ ಎಫ್ ಸಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ. ಶುರು ಮಾಡಲು ಕೆಳಗೆ ಮುಂದುವರಿಸಿ ಒತ್ತಿ."),
+        ],
+    },
+    "te": {
+        "language_code": "te-IN",
+        "speakers": [
+            "kavitha_te_conversation",
+            "kavitha_te_narration",
+            "pooja_te_conversation",
+            "tarun_te_narration",
+        ],
+        "phrases": [
+            ("1_rs", "ఒక రూపాయి,"),
+            ("274_rs", "రెండు వందల డెబ్బై నాలుగు రూపాయలు,"),
+            ("50_50_phonepe", "యాభై రూపాయలు మరియు యాభై పైసలు ఫోన్ పే లో వచ్చాయి."),
+            ("hdfc_onboard", "హెచ్ డి ఎఫ్ సి బ్యాంక్ ఖాతాలో జమ అయ్యాయి. ప్రారంభించడానికి క్రింద కొనసాగండి నొక్కండి."),
+        ],
+    },
 }
 
 
@@ -145,7 +189,7 @@ def concat_with_gap(wav_paths: list[Path], out_path: Path, gap_ms: int = 450) ->
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", choices=["hi", "en", "gu"], required=True)
+    ap.add_argument("--lang", choices=["hi", "en", "gu", "bn", "kn", "te"], required=True)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
