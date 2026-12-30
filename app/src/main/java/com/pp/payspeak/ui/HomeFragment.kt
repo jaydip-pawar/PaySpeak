@@ -1,7 +1,6 @@
 package com.pp.payspeak.ui
 
 import android.Manifest
-import android.animation.ArgbEvaluator
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
@@ -52,8 +51,11 @@ import com.pp.payspeak.model.AnnouncedPayment
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.ui.components.AcousticWaveView
 import com.pp.payspeak.ui.components.CelebrationFireworksView
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions
+import com.pp.payspeak.ui.components.MotionExtensions.springPop
 import com.pp.payspeak.ui.widget.PaySpeakWidgetProvider
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
@@ -85,6 +87,7 @@ class HomeFragment : Fragment() {
     private lateinit var announcer: PaymentAnnouncerController
 
     private lateinit var cardSoundboxStatus: MaterialCardView
+    private lateinit var waveHomeSoundbox: AcousticWaveView
     private lateinit var vPulseHalo: View
     private lateinit var vPulseRipple: View
     private lateinit var vPulseCore: View
@@ -162,8 +165,6 @@ class HomeFragment : Fragment() {
 
     private var pulseAnimator: ObjectAnimator? = null
     private var pulseHaloAnimator: ObjectAnimator? = null
-    private var statusCardGlowAnimator: ValueAnimator? = null
-    private var ctaHighlightAnimator: ObjectAnimator? = null
     private var lastRenderedPassStatus: PassStatus? = null
     private var pendingOemAck = false
     private val keyPendingOemAck = "pending_oem_ack"
@@ -366,7 +367,11 @@ class HomeFragment : Fragment() {
             }
         }
 
-        view.findViewById<LinearLayout>(R.id.llHomeRoot).staggerVisibleChildren(stepDelayMs = 45L)
+        view.findViewById<LinearLayout>(R.id.llHomeRoot).let { root ->
+            val maxW = if (resources.configuration.smallestScreenWidthDp >= 600) 1040 else 640
+            InsetsHelper.applyReadableMaxWidth(root, maxWidthDp = maxW)
+            root.staggerVisibleChildren(stepDelayMs = 45L)
+        }
     }
 
     override fun onResume() {
@@ -413,7 +418,6 @@ class HomeFragment : Fragment() {
         proRecheckExpiryMs = 0L
         proRecheckAttempts = 0
         stopPulseAnimation()
-        stopCtaHighlightPulse()
         super.onPause()
     }
 
@@ -426,7 +430,6 @@ class HomeFragment : Fragment() {
         proRecheckExpiryMs = 0L
         proRecheckAttempts = 0
         stopPulseAnimation()
-        stopCtaHighlightPulse()
         if (::fireworksOverlay.isInitialized) {
             fireworksOverlay.cancel()
         }
@@ -435,6 +438,8 @@ class HomeFragment : Fragment() {
 
     private fun bindViews(v: View) {
         cardSoundboxStatus = v.findViewById(R.id.cardSoundboxStatus)
+        waveHomeSoundbox = v.findViewById(R.id.waveHomeSoundbox)
+        waveHomeSoundbox.setBarColor(ContextCompat.getColor(requireContext(), R.color.ps_soundbox_on_face))
         vPulseHalo = v.findViewById(R.id.vPulseHalo)
         vPulseRipple = v.findViewById(R.id.vPulseRipple)
         vPulseCore = v.findViewById(R.id.vPulseCore)
@@ -548,6 +553,10 @@ class HomeFragment : Fragment() {
             if (last == null) {
                 Toast.makeText(requireContext(), R.string.home_quick_no_payments, Toast.LENGTH_SHORT).show()
             } else {
+                waveHomeSoundbox.startAnimating(intense = true)
+                uiHandler.postDelayed({
+                    if (isAdded && ::waveHomeSoundbox.isInitialized) waveHomeSoundbox.setIdle()
+                }, 2_200L)
                 announcer.replayRecordedPayment(last)
                 com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
                     requireContext(),
@@ -559,6 +568,10 @@ class HomeFragment : Fragment() {
         btnQuickTodayTotal.applySpringPress(scaleDown = 0.96f)
         btnQuickTodayTotal.setOnClickListener {
             val ctx = requireContext()
+            waveHomeSoundbox.startAnimating(intense = true)
+            uiHandler.postDelayed({
+                if (isAdded && ::waveHomeSoundbox.isInitialized) waveHomeSoundbox.setIdle()
+            }, 2_400L)
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
                 val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
                 val startOfDay = CurrencyFormatter.startOfTodayMillis()
@@ -717,10 +730,16 @@ class HomeFragment : Fragment() {
                 ContextCompat.getColor(
                     ctx,
                     when {
-                        activelySpeaking -> R.color.md_theme_secondary
-                        !voiceEnabled -> R.color.md_theme_outline
-                        else -> R.color.ps_warn_amber
+                        activelySpeaking -> R.color.ps_soundbox_dot_active
+                        !voiceEnabled -> R.color.ps_soundbox_on_face_muted
+                        else -> R.color.ps_pro_gold_bright
                     }
+                )
+            )
+            waveHomeSoundbox.setBarColor(
+                ContextCompat.getColor(
+                    ctx,
+                    if (activelySpeaking) R.color.ps_soundbox_dot_active else R.color.ps_soundbox_on_face_muted
                 )
             )
             chipServiceNotifications.visibility = View.GONE
@@ -774,10 +793,16 @@ class HomeFragment : Fragment() {
             ContextCompat.getColor(
                 ctx,
                 when {
-                    activelySpeaking -> R.color.md_theme_secondary
-                    !voiceEnabled -> R.color.md_theme_outline
-                    else -> R.color.ps_warn_amber
+                    activelySpeaking -> R.color.ps_soundbox_dot_active
+                    !voiceEnabled -> R.color.ps_soundbox_on_face_muted
+                    else -> R.color.ps_pro_gold_bright
                 }
+            )
+        )
+        waveHomeSoundbox.setBarColor(
+            ContextCompat.getColor(
+                ctx,
+                if (activelySpeaking) R.color.ps_soundbox_dot_active else R.color.ps_soundbox_on_face_muted
             )
         )
         updateStatusCardGlow(activelySpeaking)
@@ -943,7 +968,6 @@ class HomeFragment : Fragment() {
             android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         if (snap.status == PassStatus.PRO_ACTIVE) {
-            stopCtaHighlightPulse()
             stylePassCardBorder(highlighted = false)
             llPassHeaderBand.visibility = View.VISIBLE
             llPassActiveHero.visibility = View.GONE
@@ -960,10 +984,10 @@ class HomeFragment : Fragment() {
             } else {
                 getString(R.string.pro_plan_yearly)
             }
-            llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_secondarySurface))
-            flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondaryContainer))
+            llPassHeaderBand.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_pro_gold_bg))
             ivPassHeaderIcon.setImageResource(R.drawable.ic_crown_star)
-            ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
+            ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_pro_gold))
             tvPassTimeRemaining.text = when {
                 ent.isInGracePeriod -> getString(R.string.pro_status_grace_active)
                 ent.isCancelledButActive -> getString(R.string.pro_status_cancelled_active)
@@ -1013,9 +1037,8 @@ class HomeFragment : Fragment() {
         llProActiveBody.visibility = View.GONE
         com.pp.payspeak.utils.DebugLogger.logHomeCtaRender(snap.status.name, "REWARD_CTA", isDarkMode)
 
-        // Active Free Pass layout: show countdown hero & collapse activation CTA into compact small bar
+        // Active Free Pass layout: open editorial countdown hero + compact top-up strip
         if (snap.status == PassStatus.ACTIVE) {
-            stopCtaHighlightPulse()
             stylePassCardBorder(highlighted = false)
             llPassHeaderBand.visibility = View.GONE
             llPassActiveHero.visibility = View.VISIBLE
@@ -1111,8 +1134,8 @@ class HomeFragment : Fragment() {
                 tvPassTimeRemaining.text = getString(R.string.pass_time_left_fmt, timeStr)
                 tvPassTimerNote.text = getString(R.string.pass_expiring_soon_note)
                 tvPassStatusBadge.text = getString(R.string.pass_badge_low)
-                llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber_bg))
-                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerLowest))
+                llPassHeaderBand.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber_bg))
                 ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
                 tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
                 tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber_on_badge))
@@ -1121,19 +1144,19 @@ class HomeFragment : Fragment() {
                 tvPassTimeRemaining.text = getString(R.string.pass_first_title)
                 tvPassTimerNote.text = getString(R.string.pass_first_sub)
                 tvPassStatusBadge.text = getString(R.string.pass_badge_bonus_7d)
-                llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_secondarySurface))
+                llPassHeaderBand.setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondaryContainer))
-                ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-                tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
-                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSecondary))
+                ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_primary))
+                tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_primary))
+                tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onPrimary))
             }
             PassStatus.GRACE_PERIOD -> {
                 val graceLeft = (snap.maxGracePayments - snap.gracePaymentsUsed).coerceAtLeast(0)
                 tvPassTimeRemaining.text = getString(R.string.pass_ended_title)
                 tvPassTimerNote.text = getString(R.string.pass_grace_note, graceLeft)
                 tvPassStatusBadge.text = getString(R.string.pass_badge_grace)
-                llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber_bg))
-                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerLowest))
+                llPassHeaderBand.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber_bg))
                 ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
                 tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_warn_amber))
                 tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ps_warn_amber_on_badge))
@@ -1142,8 +1165,8 @@ class HomeFragment : Fragment() {
                 tvPassTimeRemaining.text = getString(R.string.pass_ended_title)
                 tvPassTimerNote.text = getString(R.string.pass_expired_note)
                 tvPassStatusBadge.text = getString(R.string.pass_badge_ended)
-                llPassHeaderBand.setBackgroundColor(ContextCompat.getColor(ctx, R.color.md_theme_errorContainer))
-                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_surfaceContainerLowest))
+                llPassHeaderBand.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                flPassHeaderIcon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_errorContainer))
                 ivPassHeaderIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_error))
                 tvPassStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_theme_error))
                 tvPassStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onError))
@@ -1162,7 +1185,6 @@ class HomeFragment : Fragment() {
         when (snap.topUpBlockReason) {
             TopUpBlockReason.DAILY_LIMIT_REACHED -> {
                 tvAdProgressHint.text = getString(R.string.pass_cap_daily_sub, snap.maxDailyTopUpAds)
-                stopCtaHighlightPulse()
                 if (!isAdRequestInFlight) {
                     btnWatchAdTopUp.isEnabled = false
                     btnWatchAdTopUp.alpha = 1.0f
@@ -1175,7 +1197,6 @@ class HomeFragment : Fragment() {
             }
             TopUpBlockReason.MAX_BALANCE_REACHED -> {
                 tvAdProgressHint.text = getString(R.string.pass_cap_max_sub)
-                stopCtaHighlightPulse()
                 if (!isAdRequestInFlight) {
                     btnWatchAdTopUp.isEnabled = false
                     btnWatchAdTopUp.alpha = 1.0f
@@ -1196,47 +1217,14 @@ class HomeFragment : Fragment() {
                     } else {
                         getString(R.string.pass_cta_watch_repeat)
                     }
-                    startCtaHighlightPulse()
-                } else {
-                    stopCtaHighlightPulse()
                 }
             }
         }
     }
 
     private fun stylePassCardBorder(highlighted: Boolean) {
-        val ctx = requireContext()
-        val dp = resources.displayMetrics.density
-        cardFreePassSection.strokeWidth = ((if (highlighted) 2f else 1f) * dp).roundToInt()
-        cardFreePassSection.strokeColor = ContextCompat.getColor(
-            ctx,
-            if (highlighted) R.color.md_theme_secondary else R.color.md_theme_outlineVariant
-        )
-    }
-
-    private fun startCtaHighlightPulse() {
-        if (!MotionExtensions.isMotionEnabled()) return
-        if (ctaHighlightAnimator?.isRunning == true) return
-        ctaHighlightAnimator?.cancel()
-        ctaHighlightAnimator = ObjectAnimator.ofPropertyValuesHolder(
-            btnWatchAdTopUp,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 1.028f, 1.0f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 1.028f, 1.0f)
-        ).apply {
-            duration = 1_500L
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
-        }
-    }
-
-    private fun stopCtaHighlightPulse() {
-        ctaHighlightAnimator?.cancel()
-        ctaHighlightAnimator = null
-        if (::btnWatchAdTopUp.isInitialized) {
-            btnWatchAdTopUp.scaleX = 1.0f
-            btnWatchAdTopUp.scaleY = 1.0f
-        }
+        // Open Chalk layout: zero noisy outer card border; hierarchy comes from typography + CTA contrast
+        cardFreePassSection.strokeWidth = 0
     }
 
     /*
@@ -1294,7 +1282,6 @@ class HomeFragment : Fragment() {
             refreshPassUi()
             return
         }
-        stopCtaHighlightPulse()
         com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
             appCtx,
             com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_AD_CTA_TAP
@@ -1334,16 +1321,7 @@ class HomeFragment : Fragment() {
                         scheduleNextCountdownTick(result.snapshot.remainingMs)
                         if (result.daysAdded > 0) {
                             fireworksOverlay.launchFireworks()
-                            cardFreePassSection.animate()
-                                .scaleX(1.03f).scaleY(1.03f).setDuration(150L)
-                                .withEndAction {
-                                    cardFreePassSection.animate().scaleX(1f).scaleY(1f).setDuration(220L).start()
-                                }.start()
-                            tvPassActiveHeroCountdown.animate()
-                                .scaleX(1.12f).scaleY(1.12f).setDuration(180L)
-                                .withEndAction {
-                                    tvPassActiveHeroCountdown.animate().scaleX(1f).scaleY(1f).setDuration(200L).start()
-                                }.start()
+                            tvPassActiveHeroCountdown.springPop(fromScale = 0.88f)
                             val msg = if (result.isFirstBonus) {
                                 getString(R.string.pass_toast_added_7d)
                             } else {
@@ -1408,37 +1386,11 @@ class HomeFragment : Fragment() {
     }
 
     private fun updateStatusCardGlow(activelySpeaking: Boolean) {
-        val ctx = context ?: return
-        val dp = resources.displayMetrics.density
         if (!activelySpeaking) {
             stopPulseAnimation()
-            cardSoundboxStatus.strokeWidth = (1f * dp).roundToInt()
-            cardSoundboxStatus.strokeColor = ContextCompat.getColor(ctx, R.color.md_theme_outlineVariant)
-            return
-        }
-        cardSoundboxStatus.strokeWidth = (1.75f * dp).roundToInt()
-        if (!MotionExtensions.isMotionEnabled()) {
-            cardSoundboxStatus.strokeColor = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
             return
         }
         startPulseAnimation()
-        if (statusCardGlowAnimator?.isRunning != true) {
-            val softColor = ContextCompat.getColor(ctx, R.color.ps_mint_card_stroke)
-            val brightColor = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
-            statusCardGlowAnimator?.cancel()
-            statusCardGlowAnimator = ValueAnimator.ofObject(ArgbEvaluator(), softColor, brightColor).apply {
-                duration = 1_500L
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.REVERSE
-                interpolator = AccelerateDecelerateInterpolator()
-                addUpdateListener { anim ->
-                    if (isAdded && ::cardSoundboxStatus.isInitialized) {
-                        cardSoundboxStatus.strokeColor = anim.animatedValue as Int
-                    }
-                }
-                start()
-            }
-        }
     }
 
     private fun startPulseAnimation() {
@@ -1447,11 +1399,11 @@ class HomeFragment : Fragment() {
             pulseAnimator?.cancel()
             pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
                 vPulseRipple,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.45f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.45f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.78f, 0f)
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.3f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.3f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.7f, 0f)
             ).apply {
-                duration = 1_500L
+                duration = 1_800L
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.RESTART
                 interpolator = AccelerateDecelerateInterpolator()
@@ -1462,11 +1414,11 @@ class HomeFragment : Fragment() {
             pulseHaloAnimator?.cancel()
             pulseHaloAnimator = ObjectAnimator.ofPropertyValuesHolder(
                 vPulseHalo,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, 1.18f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, 1.18f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.18f, 0.38f)
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.94f, 1.15f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.94f, 1.15f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.16f, 0.34f)
             ).apply {
-                duration = 1_500L
+                duration = 1_800L
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.REVERSE
                 interpolator = AccelerateDecelerateInterpolator()
@@ -1480,8 +1432,6 @@ class HomeFragment : Fragment() {
         pulseAnimator = null
         pulseHaloAnimator?.cancel()
         pulseHaloAnimator = null
-        statusCardGlowAnimator?.cancel()
-        statusCardGlowAnimator = null
         if (::vPulseRipple.isInitialized) {
             vPulseRipple.scaleX = 1f
             vPulseRipple.scaleY = 1f
@@ -1490,7 +1440,7 @@ class HomeFragment : Fragment() {
         if (::vPulseHalo.isInitialized) {
             vPulseHalo.scaleX = 1f
             vPulseHalo.scaleY = 1f
-            vPulseHalo.alpha = 0.26f
+            vPulseHalo.alpha = 0.24f
         }
     }
 }

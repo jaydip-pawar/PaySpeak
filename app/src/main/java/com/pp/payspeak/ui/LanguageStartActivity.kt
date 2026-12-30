@@ -15,8 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
@@ -24,8 +22,10 @@ import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.LanguageManager
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.MotionExtensions.springPop
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.Locale
@@ -101,15 +101,8 @@ class LanguageStartActivity : AppCompatActivity() {
 
         val llContent = findViewById<LinearLayout>(R.id.llLangContent)
         val llBottom = findViewById<LinearLayout>(R.id.llLangBottomBar)
-        val baseTop = llContent.paddingTop
-        val baseBottom = llBottom.paddingBottom
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.langStartRoot)) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            llContent.setPadding(llContent.paddingStart, baseTop + bars.top, llContent.paddingEnd, llContent.paddingBottom)
-            llBottom.setPadding(llBottom.paddingStart, llBottom.paddingTop, llBottom.paddingEnd, baseBottom + bars.bottom)
-            insets
-        }
+        InsetsHelper.applySafePadding(llContent, applyTop = true, applyBottom = false, applyHorizontal = true)
+        InsetsHelper.applySafePadding(llBottom, applyTop = false, applyBottom = true, applyHorizontal = true)
 
         llLanguageGrid = findViewById(R.id.llLanguageGrid)
         tvLangStartTitle = findViewById(R.id.tvLangStartTitle)
@@ -217,10 +210,17 @@ class LanguageStartActivity : AppCompatActivity() {
         cardRefs.clear()
         val dp = resources.displayMetrics.density
         val all = Language.entries
+        val swDp = resources.configuration.smallestScreenWidthDp
+        val cols = when {
+            swDp >= 840 -> 4
+            swDp >= 600 -> 3
+            else -> 2
+        }
 
-        // 3 rows of 2 cards (EN/HI, MR/GU, BN/KN)
         var i = 0
-        while (i + 1 < all.size) {
+        while (i < all.size) {
+            val remaining = all.size - i
+            val rowCount = minOf(cols, remaining)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -228,31 +228,28 @@ class LanguageStartActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = (12 * dp).toInt() }
             }
-            val leftCard = createLanguageTile(all[i], isFullWidth = false).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = (6 * dp).toInt()
+            for (c in 0 until rowCount) {
+                val isSoleLast = rowCount == 1
+                val card = createLanguageTile(all[i + c], isFullWidth = isSoleLast).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (c > 0) marginStart = (6 * dp).toInt()
+                        if (c < rowCount - 1) marginEnd = (6 * dp).toInt()
+                    }
+                }
+                row.addView(card)
+            }
+            // Add invisible spacers when a tablet row isn't completely full so tiles keep uniform width
+            if (rowCount in 2 until cols) {
+                for (s in rowCount until cols) {
+                    row.addView(View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 0, 1f).apply {
+                            marginStart = (6 * dp).toInt()
+                        }
+                    })
                 }
             }
-            val rightCard = createLanguageTile(all[i + 1], isFullWidth = false).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = (6 * dp).toInt()
-                }
-            }
-            row.addView(leftCard)
-            row.addView(rightCard)
             llLanguageGrid.addView(row)
-            i += 2
-        }
-
-        // Balanced full-width 7th card (Telugu)
-        if (i < all.size) {
-            val lastCard = createLanguageTile(all[i], isFullWidth = true).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            }
-            llLanguageGrid.addView(lastCard)
+            i += rowCount
         }
     }
 
@@ -276,7 +273,7 @@ class LanguageStartActivity : AppCompatActivity() {
             text = lang.code.uppercase(java.util.Locale.ROOT)
             textSize = 11f
             gravity = Gravity.CENTER
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
             setBackgroundResource(R.drawable.bg_search_pill)
         }
@@ -291,7 +288,7 @@ class LanguageStartActivity : AppCompatActivity() {
         val tvNative = TextView(this).apply {
             text = lang.displayName
             textSize = 17f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         }
         val tvEnglish = TextView(this).apply {

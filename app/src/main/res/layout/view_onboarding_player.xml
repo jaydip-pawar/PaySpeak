@@ -5,6 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:resize_mode="fit"
-    app:shutter_background_color="@color/ps_navy_start"
+    app:shutter_background_color="@color/ps_soundbox_face"
     app:surface_type="texture_view"
     app:use_controller="false" />

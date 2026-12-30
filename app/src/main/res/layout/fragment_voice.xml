@@ -16,38 +16,38 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="22dp">
+        android:paddingHorizontal="@dimen/screen_horizontal_padding"
+        android:paddingTop="6dp"
+        android:paddingBottom="28dp">
 
-        <!-- Card 1 (PINNED TOP): Live Test Voice Studio Card — ZERO Scrolling! -->
+        <!-- Hero Live Voice Preview Card (Tactile Deep Spruce Soundbox theme!) -->
         <LinearLayout
             android:id="@+id/cardLiveVoiceTest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_mint_soft"
+            android:background="@drawable/bg_soundbox_face"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="13dp">
+            android:padding="@dimen/card_padding_hero">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTestVoice"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
                 android:contentDescription="@string/voice_test_button"
                 android:insetLeft="0dp"
                 android:insetTop="0dp"
                 android:insetRight="0dp"
                 android:insetBottom="0dp"
-                app:backgroundTint="@color/md_theme_secondary"
-                app:cornerRadius="22dp"
+                app:backgroundTint="@color/ps_brand_orange"
+                app:cornerRadius="24dp"
                 app:icon="@drawable/ic_play_arrow"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
-                app:iconSize="22dp"
-                app:iconTint="@color/md_theme_onSecondary" />
+                app:iconSize="24dp"
+                app:iconTint="@color/ps_brand_orange_ink" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -59,8 +59,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/anek_latin_bold"
                     android:text="@string/voice_tap_to_test"
-                    android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium" />
+                    android:textColor="@color/ps_soundbox_on_face"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tvVoiceTestSample"
@@ -68,24 +70,26 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
+                    android:fontFamily="@font/anek_latin_medium"
+                    android:lineSpacingMultiplier="1.3"
                     android:maxLines="3"
-                    android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall"
-                    android:textColor="@color/md_theme_statusSubtitle" />
+                    android:textColor="@color/ps_soundbox_on_face_muted"
+                    android:textSize="12.5sp" />
             </LinearLayout>
 
             <com.pp.payspeak.ui.components.AcousticWaveView
                 android:id="@+id/waveVoicePreview"
-                android:layout_width="38dp"
-                android:layout_height="28dp" />
+                android:layout_width="40dp"
+                android:layout_height="30dp" />
         </LinearLayout>
 
-        <!-- Card 2: Compact Voice Language Selector -> Opens Dedicated 7-Language Downloads Sheet -->
+        <!-- Voice Language Selector Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardVoiceLanguageSelector"
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:clickable="true"
             android:focusable="true"
             app:cardCornerRadius="@dimen/radius_card">
@@ -94,21 +98,22 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
+                android:minHeight="68dp"
                 android:orientation="horizontal"
-                android:padding="13dp">
+                android:padding="@dimen/card_padding">
 
                 <FrameLayout
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_search_pill">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_globe"
-                        app:tint="@color/md_theme_secondary" />
+                        app:tint="@color/md_theme_primary" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -148,34 +153,33 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="38dp"
                     android:background="@drawable/bg_pill_mint"
-                    android:fontFamily="@font/inter_semibold"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
                     android:maxLines="1"
+                    android:minHeight="@dimen/touch_target_min"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/voice_change_languages"
                     android:textColor="@color/md_theme_onSecondaryContainer"
-                    android:textSize="12sp" />
+                    android:textSize="12.5sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 3: Announcement Rules, Notification Sound, Voice Style, Speed & Volume -->
+        <!-- Rules, Chime, Speed, Volume & Sound Overrides Card -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             app:cardCornerRadius="@dimen/radius_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="@dimen/card_padding">
 
-                <!-- Announce Payments For: Received (default) / Sent / Both -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -192,10 +196,10 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="44dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_search_pill"
                     android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
                     android:orientation="horizontal"
                     android:padding="4dp">
 
@@ -203,55 +207,54 @@
                         android:id="@+id/pillAnnounceCredit"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="40dp"
                         android:layout_weight="1"
-                        android:fontFamily="@font/inter_semibold"
+                        android:fontFamily="@font/anek_latin_semibold"
                         android:gravity="center"
                         android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min"
                         android:paddingHorizontal="6dp"
                         android:paddingVertical="8dp"
                         android:text="@string/txn_type_received"
-                        android:textSize="12sp"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="9.5sp"
+                        android:textSize="12.5sp"
+                        app:autoSizeMaxTextSize="12.5sp"
+                        app:autoSizeMinTextSize="10.5sp"
                         app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:id="@+id/pillAnnounceDebit"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="40dp"
                         android:layout_weight="1"
-                        android:fontFamily="@font/inter_semibold"
+                        android:fontFamily="@font/anek_latin_semibold"
                         android:gravity="center"
                         android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min"
                         android:paddingHorizontal="6dp"
                         android:paddingVertical="8dp"
                         android:text="@string/txn_type_sent"
-                        android:textSize="12sp"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="9.5sp"
+                        android:textSize="12.5sp"
+                        app:autoSizeMaxTextSize="12.5sp"
+                        app:autoSizeMinTextSize="10.5sp"
                         app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:id="@+id/pillAnnounceBoth"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="40dp"
                         android:layout_weight="1"
-                        android:fontFamily="@font/inter_semibold"
+                        android:fontFamily="@font/anek_latin_semibold"
                         android:gravity="center"
                         android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min"
                         android:paddingHorizontal="6dp"
                         android:paddingVertical="8dp"
                         android:text="@string/announce_mode_both"
-                        android:textSize="12sp"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="9.5sp"
+                        android:textSize="12.5sp"
+                        app:autoSizeMaxTextSize="12.5sp"
+                        app:autoSizeMinTextSize="10.5sp"
                         app:autoSizeTextType="uniform" />
                 </LinearLayout>
 
-                <!-- Notification Sound Chime -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -259,62 +262,57 @@
                     android:text="@string/voice_chime_title"
                     android:textAppearance="@style/TextAppearance.PaySpeak.LabelLarge" />
 
-                <HorizontalScrollView
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupChime"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:scrollbars="none">
+                    app:chipSpacingHorizontal="6dp"
+                    app:chipSpacingVertical="2dp"
+                    app:selectionRequired="true"
+                    app:singleLine="false"
+                    app:singleSelection="true">
 
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chipGroupChime"
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChimeBell"
+                        style="@style/Widget.PaySpeak.Chip.Choice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleLine="true"
-                        app:singleSelection="true">
+                        android:text="@string/chime_bell" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipChimeBell"
-                            style="@style/Widget.PaySpeak.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/chime_bell" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChimeCoin"
+                        style="@style/Widget.PaySpeak.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chime_coin" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipChimeCoin"
-                            style="@style/Widget.PaySpeak.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/chime_coin" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChimeRegister"
+                        style="@style/Widget.PaySpeak.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chime_cash_register" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipChimeRegister"
-                            style="@style/Widget.PaySpeak.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/chime_cash_register" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChimeSoft"
+                        style="@style/Widget.PaySpeak.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chime_soft_ding" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipChimeSoft"
-                            style="@style/Widget.PaySpeak.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/chime_soft_ding" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChimeNone"
+                        style="@style/Widget.PaySpeak.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chime_none" />
+                </com.google.android.material.chip.ChipGroup>
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipChimeNone"
-                            style="@style/Widget.PaySpeak.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/chime_none" />
-                    </com.google.android.material.chip.ChipGroup>
-                </HorizontalScrollView>
-
-                <!-- Voice Speed -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="16dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -324,7 +322,7 @@
                         android:layout_marginEnd="8dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_speed"
-                        app:tint="@color/md_theme_secondary" />
+                        app:tint="@color/md_theme_primary" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -337,9 +335,10 @@
                         android:id="@+id/tvSpeedValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/manrope_bold"
-                        android:textColor="@color/md_theme_secondary"
-                        android:textSize="13sp" />
+                        android:fontFamily="@font/anek_latin_bold"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/md_theme_primary"
+                        android:textSize="13.5sp" />
                 </LinearLayout>
 
                 <com.google.android.material.slider.Slider
@@ -351,15 +350,14 @@
                     android:valueFrom="5.0"
                     android:valueTo="20.0"
                     app:haloColor="@color/md_theme_secondaryAlpha20"
-                    app:thumbColor="@color/md_theme_secondary"
-                    app:trackColorActive="@color/md_theme_secondary"
+                    app:thumbColor="@color/md_theme_primary"
+                    app:trackColorActive="@color/md_theme_primary"
                     app:trackColorInactive="@color/md_theme_surfaceContainerHighest" />
 
-                <!-- Announcement Volume -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -369,7 +367,7 @@
                         android:layout_marginEnd="8dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_volume_up"
-                        app:tint="@color/md_theme_secondary" />
+                        app:tint="@color/md_theme_primary" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -382,9 +380,10 @@
                         android:id="@+id/tvVolumeValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/manrope_bold"
-                        android:textColor="@color/md_theme_secondary"
-                        android:textSize="13sp" />
+                        android:fontFamily="@font/anek_latin_bold"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/md_theme_primary"
+                        android:textSize="13.5sp" />
                 </LinearLayout>
 
                 <com.google.android.material.slider.Slider
@@ -396,11 +395,10 @@
                     android:valueFrom="10"
                     android:valueTo="100"
                     app:haloColor="@color/md_theme_secondaryAlpha20"
-                    app:thumbColor="@color/md_theme_secondary"
-                    app:trackColorActive="@color/md_theme_secondary"
+                    app:thumbColor="@color/md_theme_primary"
+                    app:trackColorActive="@color/md_theme_primary"
                     app:trackColorInactive="@color/md_theme_surfaceContainerHighest" />
 
-                <!-- Speak Even in Do Not Disturb (Alarm Channel Override) -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -412,6 +410,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -442,7 +441,6 @@
                         android:layout_height="wrap_content" />
                 </LinearLayout>
 
-                <!-- Speak During Active Calls (Optional, Default OFF) -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -454,6 +452,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -484,7 +483,6 @@
                         android:layout_height="wrap_content" />
                 </LinearLayout>
 
-                <!-- Extra Volume Boost (Default ON — loud speaker boost with safe cap) -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -496,6 +494,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -528,6 +527,5 @@
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
     </LinearLayout>
 </ScrollView>

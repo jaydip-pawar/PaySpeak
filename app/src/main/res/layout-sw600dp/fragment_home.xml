@@ -1,0 +1,786 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_theme_background">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/md_theme_background"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <!-- Tablet / Foldable (sw600dp+): Centered side-by-side 52% Soundbox Face | 48% Open Free Access -->
+        <LinearLayout
+            android:id="@+id/llHomeRoot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:baselineAligned="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="top"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/screen_horizontal_padding"
+            android:paddingTop="16dp"
+            android:paddingBottom="32dp">
+
+            <!-- LEFT PANE (52%): Tactile Soundbox Face + Service Status Strip -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="14dp"
+                android:layout_weight="52"
+                android:orientation="vertical">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSoundboxStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/ps_soundbox_face"
+                    app:cardCornerRadius="@dimen/radius_card_hero"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_soundbox_face">
+
+                        <ImageView
+                            android:layout_width="124dp"
+                            android:layout_height="76dp"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginEnd="8dp"
+                            android:alpha="0.45"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitEnd"
+                            android:src="@drawable/bg_soundbox_grille" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/card_padding_hero">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp">
+
+                                    <View
+                                        android:id="@+id/vPulseHalo"
+                                        android:layout_width="22dp"
+                                        android:layout_height="22dp"
+                                        android:layout_gravity="center"
+                                        android:alpha="0.28"
+                                        android:background="@drawable/bg_pulse_ripple" />
+
+                                    <View
+                                        android:id="@+id/vPulseRipple"
+                                        android:layout_width="14dp"
+                                        android:layout_height="14dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/bg_pulse_ripple" />
+
+                                    <View
+                                        android:id="@+id/vPulseCore"
+                                        android:layout_width="10dp"
+                                        android:layout_height="10dp"
+                                        android:layout_gravity="center"
+                                        android:background="@drawable/bg_ad_dot_done" />
+                                </FrameLayout>
+
+                                <View
+                                    android:layout_width="0dp"
+                                    android:layout_height="1dp"
+                                    android:layout_weight="1" />
+
+                                <LinearLayout
+                                    android:id="@+id/llMasterVoicePill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_soundbox_key"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="10dp"
+                                    android:paddingTop="1dp"
+                                    android:paddingEnd="4dp"
+                                    android:paddingBottom="1dp">
+
+                                    <TextView
+                                        android:id="@+id/tvMasterVoiceLabel"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/anek_latin_bold"
+                                        android:text="@string/home_voice_on"
+                                        android:textColor="@color/ps_soundbox_on_face"
+                                        android:textSize="12sp" />
+
+                                    <com.google.android.material.materialswitch.MaterialSwitch
+                                        android:id="@+id/switchMasterVoice"
+                                        style="@style/Widget.PaySpeak.Switch"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="4dp"
+                                        android:checked="true"
+                                        android:contentDescription="@string/home_voice_toggle_cd"
+                                        android:minHeight="@dimen/touch_target_min" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvStatusTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:fontFamily="@font/anek_latin_extrabold"
+                                android:text="@string/home_status_listening"
+                                android:textColor="@color/ps_soundbox_on_face"
+                                android:textSize="22sp" />
+
+                            <TextView
+                                android:id="@+id/tvStatusSubtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/anek_latin_medium"
+                                android:text="@string/home_status_subtitle_credit_only"
+                                android:textColor="@color/ps_soundbox_on_face_muted"
+                                android:textSize="13.5sp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="22dp"
+                                android:layout_marginBottom="22dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <com.pp.payspeak.ui.components.AcousticWaveView
+                                    android:id="@+id/waveHomeSoundbox"
+                                    android:layout_width="64dp"
+                                    android:layout_height="32dp" />
+
+                                <View
+                                    android:layout_width="0dp"
+                                    android:layout_height="1dp"
+                                    android:layout_marginStart="16dp"
+                                    android:layout_weight="1"
+                                    android:background="@color/ps_soundbox_key_stroke" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:id="@+id/btnQuickRepeatLast"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginEnd="6dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/bg_soundbox_key"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:minHeight="@dimen/button_height_hero"
+                                    android:orientation="horizontal"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp">
+
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:layout_marginEnd="8dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_history"
+                                        app:tint="@color/ps_soundbox_on_face" />
+
+                                    <TextView
+                                        android:id="@+id/tvQuickRepeatLast"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:ellipsize="end"
+                                        android:fontFamily="@font/anek_latin_semibold"
+                                        android:fontFeatureSettings="tnum"
+                                        android:gravity="center"
+                                        android:maxLines="2"
+                                        android:text="@string/home_quick_repeat_last"
+                                        android:textColor="@color/ps_soundbox_on_face"
+                                        android:textSize="13.5sp" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/btnQuickTodayTotal"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="6dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/bg_soundbox_key"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:minHeight="@dimen/button_height_hero"
+                                    android:orientation="horizontal"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp">
+
+                                    <ImageView
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:layout_marginEnd="8dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_volume_up"
+                                        app:tint="@color/ps_soundbox_on_face" />
+
+                                    <TextView
+                                        android:id="@+id/tvQuickTodayTotal"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:ellipsize="end"
+                                        android:fontFamily="@font/anek_latin_semibold"
+                                        android:gravity="center"
+                                        android:maxLines="2"
+                                        android:text="@string/home_quick_today_total"
+                                        android:textColor="@color/ps_soundbox_on_face"
+                                        android:textSize="13.5sp" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/chipServiceNotifications"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_pill_mint"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:id="@+id/ivChipNotifIcon"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_notifications_active"
+                                app:tint="@color/md_theme_primary" />
+
+                            <TextView
+                                android:id="@+id/tvChipNotifLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_semibold"
+                                android:text="@string/home_chip_notifications"
+                                android:textColor="@color/md_theme_onSecondaryContainer"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/chipServiceSms"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_pill_mint"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:id="@+id/ivChipSmsIcon"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_sms"
+                                app:tint="@color/md_theme_primary" />
+
+                            <TextView
+                                android:id="@+id/tvChipSmsLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_semibold"
+                                android:text="@string/home_chip_sms"
+                                android:textColor="@color/md_theme_onSecondaryContainer"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/chipServiceBattery"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_search_pill"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_bolt"
+                                app:tint="@color/md_theme_primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_semibold"
+                                android:text="@string/home_chip_battery_fix"
+                                android:textColor="@color/md_theme_primary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/chipShopTeam"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_mint"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                android:id="@+id/ivChipShopTeamIcon"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_person"
+                                app:tint="@color/md_theme_primary" />
+
+                            <TextView
+                                android:id="@+id/tvChipShopTeamLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_semibold"
+                                android:text="@string/home_chip_staff_live"
+                                android:textColor="@color/md_theme_onSecondaryContainer"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <LinearLayout
+                    android:id="@+id/chipLowVolumeWarn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_pill_amber"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_volume_up"
+                        app:tint="@color/ps_warn_amber" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/anek_latin_semibold"
+                        android:text="@string/home_low_volume_warn"
+                        android:textColor="@color/ps_warn_amber"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- RIGHT PANE (48%): Open Chalk Free Access Countdown / Activation Section -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardFreePassSection"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="48"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="@dimen/radius_card"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="4dp">
+
+                    <LinearLayout
+                        android:id="@+id/llPassHeaderBand"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingBottom="14dp">
+
+                        <FrameLayout
+                            android:id="@+id/flPassHeaderIcon"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_pill_mint">
+
+                            <ImageView
+                                android:id="@+id/ivPassHeaderIcon"
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_verified_user"
+                                app:tint="@color/md_theme_primary" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvPassTimeRemaining"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_extrabold"
+                                android:fontFeatureSettings="tnum"
+                                android:text="@string/pass_first_title"
+                                android:textColor="@color/md_theme_onSurface"
+                                android:textSize="20sp" />
+
+                            <TextView
+                                android:id="@+id/tvPassTimerNote"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/pass_timer_runs_always"
+                                android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvPassStatusBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_mint"
+                            android:fontFamily="@font/anek_latin_bold"
+                            android:maxLines="1"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="5dp"
+                            android:text="@string/pass_badge_active"
+                            android:textColor="@color/md_theme_onSecondaryContainer"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llPassActiveHero"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="10dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_mint"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_check_circle"
+                                app:tint="@color/md_theme_primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_semibold"
+                                android:text="@string/pass_active_hero_label"
+                                android:textColor="@color/md_theme_onSecondaryContainer"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvPassActiveHeroCountdown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:fontFamily="@font/anek_latin_extrabold"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:textSize="36sp" />
+
+                        <TextView
+                            android:id="@+id/tvPassActiveValidUntil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/anek_latin_semibold"
+                            android:textColor="@color/md_theme_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvPassActiveConfirmNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/pass_active_confirm_note"
+                            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llCompactAddMoreDays"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="10dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvCompactTopUpTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/anek_latin_semibold"
+                                android:text="@string/pass_compact_add_days"
+                                android:textColor="@color/md_theme_onSurface"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tvCompactTopUpSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/pass_unlimited_note"
+                                android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCompactWatchAd"
+                            style="@style/Widget.PaySpeak.Button.RewardCta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:paddingHorizontal="18dp"
+                            android:text="@string/pass_compact_btn_add"
+                            android:textSize="13sp"
+                            app:cornerRadius="24dp"
+                            app:elevation="0dp"
+                            app:icon="@drawable/ic_play_arrow"
+                            app:iconGravity="textStart"
+                            app:iconPadding="4dp"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/btn_reward_cta_text_tint" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llFreeAdTopUpBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:id="@+id/tvAdProgressHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/anek_latin_medium"
+                            android:lineSpacingMultiplier="1.4"
+                            android:text="@string/pass_first_hint_0"
+                            android:textColor="@color/md_theme_onSurfaceVariant"
+                            android:textSize="15sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWatchAdTopUp"
+                            style="@style/Widget.PaySpeak.Button.RewardCta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:fontFamily="@font/anek_latin_extrabold"
+                            android:minHeight="@dimen/button_height_hero"
+                            android:text="@string/pass_cta_watch_first"
+                            android:textSize="16sp"
+                            app:cornerRadius="28dp"
+                            app:elevation="0dp"
+                            app:icon="@drawable/ic_play_arrow"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="22dp"
+                            app:iconTint="@color/btn_reward_cta_text_tint" />
+
+                        <TextView
+                            android:id="@+id/tvAdRepeatNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center"
+                            android:text="@string/pass_unlimited_note"
+                            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llProActiveBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvHomeProExpiryPill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_pill_mint"
+                            android:fontFamily="@font/anek_latin_semibold"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
+                            android:textColor="@color/md_theme_onSecondaryContainer"
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tvHomeProSummary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/anek_latin_regular"
+                            android:lineSpacingMultiplier="1.38"
+                            android:text="@string/pass_pro_home_desc"
+                            android:textColor="@color/md_theme_onSurfaceVariant"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnManageProHome"
+                            style="@style/Widget.PaySpeak.Button.Tonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="@string/pass_pro_manage_cta" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@color/md_theme_outlineVariant" />
+
+                    <LinearLayout
+                        android:id="@+id/rowGoProPromo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:orientation="horizontal"
+                        android:paddingVertical="12dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_crown_star"
+                            app:tint="@color/ps_pro_gold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="10dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/anek_latin_semibold"
+                            android:text="@string/pass_go_pro_strip"
+                            android:textColor="@color/md_theme_onSurface"
+                            android:textSize="13.5sp" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/md_theme_onSurfaceVariant" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+
+    <com.pp.payspeak.ui.components.CelebrationFireworksView
+        android:id="@+id/fireworksOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

@@ -118,7 +118,7 @@ object VoiceLanguagesBottomSheet {
         outer.addView(TextView(context).apply {
             text = context.getString(R.string.voice_packs_section_title)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding(0, 0, 0, (4 * dp).toInt())
         })
@@ -380,7 +380,7 @@ object VoiceLanguagesBottomSheet {
             titleCol.addView(TextView(context).apply {
                 text = nativeLanguageHeaders[lang] ?: lang.displayName
                 textSize = 15.5f
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
             val tvGroupSub = TextView(context).apply {
@@ -394,7 +394,7 @@ object VoiceLanguagesBottomSheet {
             val tvActiveBadge = TextView(context).apply {
                 text = context.getString(R.string.pack_btn_active)
                 textSize = 11f
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
                 setTextColor(onActiveColor)
                 setBackgroundResource(R.drawable.bg_pill_mint)
                 backgroundTintList = ColorStateList.valueOf(activeColor)

@@ -44,7 +44,7 @@
                     android:maxLines="1"
                     android:text="@string/widget_today_label"
                     android:textColor="@color/md_theme_onSurfaceVariant"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvWidgetCount"
@@ -55,7 +55,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/ps_credit_green"
-                    android:textSize="10.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -68,22 +68,22 @@
                 android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="₹0"
                 android:textColor="@color/md_theme_onSurface"
                 android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="₹1,250" />
         </LinearLayout>
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/btnWidgetReplay"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="6dp"
         android:layout_marginEnd="6dp"
         android:background="@drawable/bg_widget_voice_off"
         android:contentDescription="@string/widget_replay_cd"
-        android:padding="9dp"
+        android:padding="12dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_history"
         android:tint="@color/md_theme_secondary"
@@ -94,7 +94,8 @@
         android:id="@+id/btnWidgetVoiceOn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minHeight="40dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
         android:background="@drawable/bg_widget_voice_on"
         android:contentDescription="@string/widget_voice_toggle_cd"
         android:ellipsize="end"
@@ -104,14 +105,15 @@
         android:paddingVertical="8dp"
         android:text="@string/tile_voice_on"
         android:textColor="@color/md_theme_onSecondary"
-        android:textSize="11.5sp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/btnWidgetVoiceOff"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minHeight="40dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
         android:background="@drawable/bg_widget_voice_off"
         android:contentDescription="@string/widget_voice_toggle_cd"
         android:ellipsize="end"
@@ -121,7 +123,7 @@
         android:paddingVertical="8dp"
         android:text="@string/tile_voice_off"
         android:textColor="@color/md_theme_onSurfaceVariant"
-        android:textSize="11.5sp"
+        android:textSize="12sp"
         android:textStyle="bold"
         android:visibility="gone" />
 </LinearLayout>

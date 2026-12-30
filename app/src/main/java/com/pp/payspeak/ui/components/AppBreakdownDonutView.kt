@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
@@ -33,6 +34,8 @@ class AppBreakdownDonutView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
+    private fun sp(value: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
     private val arcRect = RectF()
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -45,14 +48,14 @@ class AppBreakdownDonutView @JvmOverloads constructor(
     private val centerTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.md_theme_onSurface)
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.manrope_bold) ?: Typeface.DEFAULT_BOLD
-        textSize = 18f * density
+        typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold) ?: Typeface.DEFAULT_BOLD
+        textSize = sp(18f)
     }
     private val centerSubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.inter_medium) ?: Typeface.DEFAULT
-        textSize = 11f * density
+        typeface = ResourcesCompat.getFont(context, R.font.anek_latin_medium) ?: Typeface.DEFAULT
+        textSize = sp(11.5f)
     }
 
     private var slices: List<DonutSlice> = emptyList()
@@ -135,12 +138,12 @@ class AppBreakdownDonutView @JvmOverloads constructor(
             return (2f * sqrt(sq) * 0.92f).coerceAtLeast(18f * density)
         }
 
-        centerTitlePaint.textSize = 18f * density
+        centerTitlePaint.textSize = sp(18f)
         if (centerSecondary.isBlank()) {
             val maxW = chordWidthAt(0f)
             val primaryW = centerTitlePaint.measureText(centerPrimary)
             if (primaryW > maxW) {
-                centerTitlePaint.textSize = (18f * density * (maxW / primaryW)).coerceAtLeast(11f * density)
+                centerTitlePaint.textSize = (sp(18f) * (maxW / primaryW)).coerceAtLeast(sp(11f))
             }
             val centeredY = cy - (centerTitlePaint.descent() + centerTitlePaint.ascent()) / 2f
             canvas.drawText(centerPrimary, cx, centeredY, centerTitlePaint)
@@ -149,17 +152,17 @@ class AppBreakdownDonutView @JvmOverloads constructor(
             val primaryMaxW = chordWidthAt(kotlin.math.abs(primaryBaseline - cy + centerTitlePaint.ascent() * 0.5f))
             val primaryW = centerTitlePaint.measureText(centerPrimary)
             if (primaryW > primaryMaxW) {
-                centerTitlePaint.textSize = (18f * density * (primaryMaxW / primaryW)).coerceAtLeast(11f * density)
+                centerTitlePaint.textSize = (sp(18f) * (primaryMaxW / primaryW)).coerceAtLeast(sp(11f))
             }
             canvas.drawText(centerPrimary, cx, primaryBaseline, centerTitlePaint)
 
-            centerSubPaint.textSize = 11f * density
-            val subBaseline = cy + 14f * density
+            centerSubPaint.textSize = sp(11.5f)
+            val subBaseline = cy + (centerSubPaint.fontMetrics.let { -it.ascent } + 2f * density)
             val subBottomOffset = (subBaseline + centerSubPaint.descent()) - cy
             val subMaxW = chordWidthAt(subBottomOffset)
             val subW = centerSubPaint.measureText(centerSecondary)
             if (subW > subMaxW) {
-                centerSubPaint.textSize = (11f * density * (subMaxW / subW)).coerceAtLeast(7.5f * density)
+                centerSubPaint.textSize = (sp(11.5f) * (subMaxW / subW)).coerceAtLeast(sp(8.5f))
             }
             canvas.drawText(centerSecondary, cx, subBaseline, centerSubPaint)
         }

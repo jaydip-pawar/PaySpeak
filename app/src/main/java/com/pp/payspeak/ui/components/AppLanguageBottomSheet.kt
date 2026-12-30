@@ -93,7 +93,7 @@ object AppLanguageBottomSheet {
         outer.addView(TextView(context).apply {
             text = context.getString(R.string.lang_sheet_title)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding(0, 0, 0, (4 * dp).toInt())
         })
@@ -147,7 +147,7 @@ object AppLanguageBottomSheet {
                 minWidth = (38 * dp).toInt()
                 minHeight = (28 * dp).toInt()
                 setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 gravity = Gravity.CENTER
                 setTextColor(
                     ContextCompat.getColor(
@@ -175,7 +175,7 @@ object AppLanguageBottomSheet {
             textCol.addView(TextView(context).apply {
                 text = lang.displayName
                 textSize = 16f
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
             textCol.addView(TextView(context).apply {

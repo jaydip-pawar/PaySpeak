@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/md_theme_background"
@@ -16,17 +17,17 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="22dp">
+        android:paddingHorizontal="@dimen/screen_horizontal_padding"
+        android:paddingTop="6dp"
+        android:paddingBottom="28dp">
 
-        <!-- Full-Width Period Control Bar: Today / Week / Month / Year (never crushed on Indic scripts!) -->
+        <!-- Full-Width Period Control Bar (>=48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="42dp"
             android:background="@drawable/bg_search_pill"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
             android:orientation="horizontal"
             android:padding="4dp">
 
@@ -34,72 +35,72 @@
                 android:id="@+id/tabPeriodToday"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="36dp"
                 android:layout_weight="1"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
                 android:maxLines="1"
+                android:minHeight="@dimen/touch_target_min"
                 android:paddingHorizontal="4dp"
-                android:paddingVertical="7dp"
+                android:paddingVertical="8dp"
                 android:text="@string/period_today"
-                android:textSize="12sp"
-                app:autoSizeMaxTextSize="12sp"
-                app:autoSizeMinTextSize="9.5sp"
+                android:textSize="12.5sp"
+                app:autoSizeMaxTextSize="12.5sp"
+                app:autoSizeMinTextSize="10.5sp"
                 app:autoSizeTextType="uniform" />
 
             <TextView
                 android:id="@+id/tabPeriodWeek"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="36dp"
                 android:layout_weight="1"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
                 android:maxLines="1"
+                android:minHeight="@dimen/touch_target_min"
                 android:paddingHorizontal="4dp"
-                android:paddingVertical="7dp"
+                android:paddingVertical="8dp"
                 android:text="@string/period_week"
-                android:textSize="12sp"
-                app:autoSizeMaxTextSize="12sp"
-                app:autoSizeMinTextSize="9.5sp"
+                android:textSize="12.5sp"
+                app:autoSizeMaxTextSize="12.5sp"
+                app:autoSizeMinTextSize="10.5sp"
                 app:autoSizeTextType="uniform" />
 
             <TextView
                 android:id="@+id/tabPeriodMonth"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="36dp"
                 android:layout_weight="1"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
                 android:maxLines="1"
+                android:minHeight="@dimen/touch_target_min"
                 android:paddingHorizontal="4dp"
-                android:paddingVertical="7dp"
+                android:paddingVertical="8dp"
                 android:text="@string/period_month"
-                android:textSize="12sp"
-                app:autoSizeMaxTextSize="12sp"
-                app:autoSizeMinTextSize="9.5sp"
+                android:textSize="12.5sp"
+                app:autoSizeMaxTextSize="12.5sp"
+                app:autoSizeMinTextSize="10.5sp"
                 app:autoSizeTextType="uniform" />
 
             <TextView
                 android:id="@+id/tabPeriodYear"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="36dp"
                 android:layout_weight="1"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
                 android:maxLines="1"
+                android:minHeight="@dimen/touch_target_min"
                 android:paddingHorizontal="4dp"
-                android:paddingVertical="7dp"
+                android:paddingVertical="8dp"
                 android:text="@string/period_year"
-                android:textSize="12sp"
-                app:autoSizeMaxTextSize="12sp"
-                app:autoSizeMinTextSize="9.5sp"
+                android:textSize="12.5sp"
+                app:autoSizeMaxTextSize="12.5sp"
+                app:autoSizeMinTextSize="10.5sp"
                 app:autoSizeTextType="uniform" />
         </LinearLayout>
 
-        <!-- Row 2: Date Stepper Pill (< December 2026 >) + Report Missed Payment Pill -->
+        <!-- Date Stepper + Report Missed Payment (>=48dp targets!) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -110,31 +111,30 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="38dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card_surface"
                 android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
                 android:orientation="horizontal"
-                android:paddingHorizontal="4dp">
+                android:paddingHorizontal="2dp">
 
                 <ImageButton
                     android:id="@+id/btnPeriodPrev"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/back"
                     android:src="@drawable/ic_chevron_left"
                     app:tint="@color/md_theme_onSurface" />
 
                 <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_marginStart="4dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_marginEnd="6dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_calendar_today"
-                    app:tint="@color/md_theme_secondary" />
+                    app:tint="@color/md_theme_primary" />
 
                 <TextView
                     android:id="@+id/tvPeriodLabel"
@@ -142,17 +142,17 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:fontFamily="@font/manrope_bold"
+                    android:fontFamily="@font/anek_latin_bold"
                     android:gravity="center"
                     android:maxLines="1"
                     android:paddingEnd="4dp"
                     android:textColor="@color/md_theme_onSurface"
-                    android:textSize="13sp" />
+                    android:textSize="13.5sp" />
 
                 <ImageButton
                     android:id="@+id/btnPeriodNext"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/activity_next_period_cd"
                     android:src="@drawable/ic_chevron_right"
@@ -163,33 +163,33 @@
                 android:id="@+id/btnReportMissedPayment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="38dp"
                 android:background="@drawable/bg_pill_mint"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
                 android:text="@string/action_missed_short"
                 android:textColor="@color/md_theme_onSecondaryContainer"
-                android:textSize="12sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
 
-        <!-- Analytics Card 1: Received / Sent / Net Cashflow + Dual Bar Chart -->
+        <!-- Summary & Bar Chart (clean single card, tabular numerals!) -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             app:cardCornerRadius="@dimen/radius_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="@dimen/card_padding">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -205,10 +205,10 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/inter_semibold"
+                            android:fontFamily="@font/anek_latin_semibold"
                             android:text="@string/analytics_received_upper"
                             android:textColor="@color/ps_credit_green"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
 
                         <com.pp.payspeak.ui.components.AnimatedAmountTextView
                             android:id="@+id/tvAnalyticsCredit"
@@ -217,14 +217,15 @@
                             android:layout_marginTop="2dp"
                             android:layout_marginEnd="6dp"
                             android:ellipsize="end"
-                            android:fontFamily="@font/manrope_extrabold"
+                            android:fontFamily="@font/anek_latin_extrabold"
+                            android:fontFeatureSettings="tnum"
                             android:maxLines="1"
-                            android:text="+₹0"
                             android:textColor="@color/ps_credit_green"
-                            android:textSize="19sp"
-                            app:autoSizeMaxTextSize="19sp"
-                            app:autoSizeMinTextSize="12sp"
-                            app:autoSizeTextType="uniform" />
+                            android:textSize="21sp"
+                            app:autoSizeMaxTextSize="21sp"
+                            app:autoSizeMinTextSize="13sp"
+                            app:autoSizeTextType="uniform"
+                            tools:text="+₹12,450" />
 
                         <TextView
                             android:id="@+id/tvAnalyticsCreditCount"
@@ -243,10 +244,10 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/inter_semibold"
+                            android:fontFamily="@font/anek_latin_semibold"
                             android:text="@string/analytics_sent_upper"
                             android:textColor="@color/ps_debit_coral"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
 
                         <com.pp.payspeak.ui.components.AnimatedAmountTextView
                             android:id="@+id/tvAnalyticsDebit"
@@ -255,15 +256,16 @@
                             android:layout_marginStart="6dp"
                             android:layout_marginTop="2dp"
                             android:ellipsize="end"
-                            android:fontFamily="@font/manrope_extrabold"
+                            android:fontFamily="@font/anek_latin_extrabold"
+                            android:fontFeatureSettings="tnum"
                             android:gravity="end"
                             android:maxLines="1"
-                            android:text="-₹0"
                             android:textColor="@color/ps_debit_coral"
-                            android:textSize="19sp"
-                            app:autoSizeMaxTextSize="19sp"
-                            app:autoSizeMinTextSize="12sp"
-                            app:autoSizeTextType="uniform" />
+                            android:textSize="21sp"
+                            app:autoSizeMaxTextSize="21sp"
+                            app:autoSizeMinTextSize="13sp"
+                            app:autoSizeTextType="uniform"
+                            tools:text="-₹1,200" />
 
                         <TextView
                             android:id="@+id/tvAnalyticsDebitCount"
@@ -273,16 +275,19 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Net Cashflow Strip -->
+                <!-- Quiet Hairline Net Cashflow Row (replaces nested pill!) -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@color/md_theme_outlineVariant" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_search_pill"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="9dp">
+                    android:paddingTop="10dp">
 
                     <TextView
                         android:id="@+id/tvAnalyticsBarHint"
@@ -300,36 +305,36 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_pill_credit"
-                        android:fontFamily="@font/manrope_bold"
+                        android:fontFamily="@font/anek_latin_bold"
+                        android:fontFeatureSettings="tnum"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="3dp"
+                        android:paddingVertical="4dp"
                         android:textColor="@color/ps_credit_green"
-                        android:textSize="12sp" />
+                        android:textSize="12.5sp" />
                 </LinearLayout>
 
-                <!-- Animated Dual Bar Chart -->
                 <com.pp.payspeak.ui.components.RevenueBarChartView
                     android:id="@+id/revenueBarChart"
                     android:layout_width="match_parent"
-                    android:layout_height="136dp"
+                    android:layout_height="144dp"
                     android:layout_marginTop="10dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Analytics Card 2: Circular Donut Chart (Payment Breakdown) -->
+        <!-- Donut Breakdown Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardDonutBreakdown"
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             app:cardCornerRadius="@dimen/radius_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="@dimen/card_padding">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -360,8 +365,8 @@
 
                     <com.pp.payspeak.ui.components.AppBreakdownDonutView
                         android:id="@+id/donutAppBreakdown"
-                        android:layout_width="112dp"
-                        android:layout_height="112dp"
+                        android:layout_width="116dp"
+                        android:layout_height="116dp"
                         android:layout_marginEnd="14dp" />
 
                     <LinearLayout
@@ -374,17 +379,17 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Search Bar (Containerless Pill — expandable height for scaled Indic fonts) -->
+        <!-- Search Bar (>=48dp touch height) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="46dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:background="@drawable/bg_search_pill"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp">
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="4dp">
 
             <ImageView
                 android:layout_width="20dp"
@@ -398,24 +403,25 @@
                 android:id="@+id/etActivitySearch"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="34dp"
                 android:layout_weight="1"
                 android:background="@null"
+                android:fontFamily="@font/anek_latin_regular"
                 android:hint="@string/activity_search_hint"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
+                android:minHeight="40dp"
                 android:textColor="@color/md_theme_onSurface"
                 android:textColorHint="@color/md_theme_onSurfaceVariant"
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- ONLY 3 Simple Cashflow Pills: All / Received / Sent (horizontally scrollable for Indic locales) -->
+        <!-- Cashflow Filter Pills (>=48dp touch target) -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
             android:scrollbars="none">
 
             <LinearLayout
@@ -427,15 +433,15 @@
                     android:id="@+id/pillFilterAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="38dp"
                     android:layout_marginEnd="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/inter_semibold"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="7dp"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/activity_filter_all"
                     android:textSize="13sp" />
 
@@ -443,15 +449,15 @@
                     android:id="@+id/pillFilterReceived"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="38dp"
                     android:layout_marginEnd="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/inter_semibold"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="7dp"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/txn_type_received"
                     android:textSize="13sp" />
 
@@ -459,48 +465,46 @@
                     android:id="@+id/pillFilterSent"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="38dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/inter_semibold"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="7dp"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/txn_type_sent"
                     android:textSize="13sp" />
             </LinearLayout>
         </HorizontalScrollView>
 
-        <!-- Transaction List -->
+        <!-- Open Hairline Payment Ledger -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvActivityPayments"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:nestedScrollingEnabled="false" />
 
-        <!-- Empty State -->
+        <!-- Bespoke Geometric Empty State Illustration -->
         <LinearLayout
             android:id="@+id/llActivityEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingVertical="36dp"
+            android:paddingVertical="32dp"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:alpha="0.4"
+                android:layout_width="140dp"
+                android:layout_height="112dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_receipt_long"
-                app:tint="@color/md_theme_onSurfaceVariant" />
+                android:src="@drawable/ill_empty_activity" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/activity_empty_title"
                 android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium" />
 
@@ -508,6 +512,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:gravity="center"
                 android:text="@string/activity_empty_desc"
                 android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
         </LinearLayout>

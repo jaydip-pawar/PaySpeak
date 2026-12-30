@@ -15,11 +15,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.work.WorkManager
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
+import com.google.android.material.navigationrail.NavigationRailView
 import com.google.android.material.snackbar.Snackbar
 import com.pp.payspeak.R
 import com.pp.payspeak.core.ads.RewardedAdManager
@@ -36,6 +35,8 @@ import com.pp.payspeak.services.PassExpiryWatchdogWorker
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.ServiceWatchdogWorker
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
+import com.pp.payspeak.ui.components.InsetsHelper
+import com.pp.payspeak.ui.components.MotionExtensions.animateSubtleGlintOnce
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.AppLocaleHelper
@@ -50,11 +51,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var preferenceManager: PreferenceManager
     private lateinit var appUpdateEngine: AppUpdateEngine
-    private lateinit var bottomNav: BottomNavigationView
+    private lateinit var bottomNav: NavigationBarView
     private lateinit var tvHeaderTitle: TextView
     private lateinit var tvHeaderLangCode: TextView
     private lateinit var btnHeaderPro: View
     private var currentTabId: Int = R.id.nav_home
+    private var didGlintProCrown = false
 
     /**
      * Activity-scoped greeting flag so swiping PaySpeak from Recents or returning from background
@@ -172,23 +174,17 @@ class MainActivity : AppCompatActivity() {
         appUpdateEngine = PlatformAppUpdateEngine(this)
 
         val appHeader = findViewById<View>(R.id.appHeader)
-        val bottomNavView = findViewById<BottomNavigationView>(R.id.bottomNav)
-        val baseHeaderTop = appHeader.paddingTop
+        val bottomNavView = findViewById<NavigationBarView>(R.id.bottomNav)
+        val fragmentContainer = findViewById<View>(R.id.fragmentContainer)
+        val isRail = bottomNavView is NavigationRailView
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            appHeader.setPadding(
-                appHeader.paddingStart,
-                baseHeaderTop + systemBars.top,
-                appHeader.paddingEnd,
-                appHeader.paddingBottom
-            )
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(bottomNavView) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
-            WindowInsetsCompat.CONSUMED
+        InsetsHelper.applySafePadding(appHeader, applyTop = true, applyBottom = false, applyHorizontal = true)
+        if (isRail) {
+            InsetsHelper.applySafePadding(bottomNavView, applyTop = true, applyBottom = true, applyHorizontal = true)
+            InsetsHelper.applySafePadding(fragmentContainer, applyTop = false, applyBottom = true, applyHorizontal = true)
+        } else {
+            InsetsHelper.applySafePadding(bottomNavView, applyTop = false, applyBottom = true, applyHorizontal = true)
+            InsetsHelper.applySafePadding(fragmentContainer, applyTop = false, applyBottom = false, applyHorizontal = true)
         }
 
         bottomNav = bottomNavView
@@ -196,6 +192,14 @@ class MainActivity : AppCompatActivity() {
         tvHeaderLangCode = findViewById(R.id.tvHeaderLangCode)
         btnHeaderPro = findViewById(R.id.btnHeaderPro)
         val btnHeaderLang = findViewById<View>(R.id.btnHeaderLanguage)
+        if (!didGlintProCrown && savedInstanceState == null) {
+            didGlintProCrown = true
+            btnHeaderPro.post {
+                if (btnHeaderPro.visibility == View.VISIBLE) {
+                    findViewById<View>(R.id.ivHeaderProCrown)?.animateSubtleGlintOnce()
+                }
+            }
+        }
 
         btnHeaderLang.applySpringPress()
         btnHeaderPro.applySpringPress()

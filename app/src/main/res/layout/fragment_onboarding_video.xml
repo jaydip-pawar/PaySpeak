@@ -6,172 +6,165 @@
     android:fillViewport="true"
     android:scrollbars="none">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="@dimen/screen_horizontal_padding"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
 
-        <!-- AI Presenter Video Card -->
+        <!-- Responsive 4:3 / 16:11 video stage (zero fixed 316dp clipping on small phones or tablets!) -->
         <com.pp.payspeak.ui.components.OnboardingVideoCardView
             android:id="@+id/videoPresenterCard"
-            android:layout_width="match_parent"
-            android:layout_height="316dp" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintDimensionRatio="H,4:3.2"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_max="360dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="540dp" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/tvOnboardVideoHeadline"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
             android:text="@string/onboarding_video_headline"
-            android:textAppearance="@style/TextAppearance.PaySpeak.HeadlineMedium" />
+            android:textAppearance="@style/TextAppearance.PaySpeak.HeadlineMedium"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/videoPresenterCard"
+            app:layout_constraintWidth_max="560dp" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/tvOnboardVideoSub"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="@string/onboarding_video_subtitle"
-            android:textAppearance="@style/TextAppearance.PaySpeak.BodyMedium" />
+            android:textAppearance="@style/TextAppearance.PaySpeak.BodyMedium"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvOnboardVideoHeadline"
+            app:layout_constraintWidth_max="560dp" />
 
-        <!-- 3 Simple Visual Trust Pills (equal heights & crisp Indic wrapping on 360dp screens) -->
+        <!-- 3 Simple Open Trust Highlights (zero noisy card-in-card!) -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="20dp"
             android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvOnboardVideoSub"
+            app:layout_constraintWidth_max="560dp">
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.PaySpeak.Card"
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                app:cardCornerRadius="18dp">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="6dp">
 
-                <LinearLayout
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_pill_mint">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_volume_up"
+                        app:tint="@color/md_theme_primary" />
+                </FrameLayout>
+
+                <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="12dp">
+                    android:text="@string/onboarding_trust_loud"
+                    android:textColor="@color/md_theme_onSurface"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-                    <FrameLayout
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:background="@drawable/bg_pill_mint">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_volume_up"
-                            app:tint="@color/md_theme_secondary" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:fontFamily="@font/inter_semibold"
-                        android:gravity="center"
-                        android:text="@string/onboarding_trust_loud"
-                        android:textColor="@color/md_theme_onSurface"
-                        android:textSize="11.5sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.PaySpeak.Card"
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginHorizontal="4dp"
                 android:layout_weight="1"
-                app:cardCornerRadius="18dp">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="6dp">
 
-                <LinearLayout
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_pill_mint">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_person"
+                        app:tint="@color/md_theme_primary" />
+                </FrameLayout>
+
+                <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="12dp">
+                    android:text="@string/onboarding_trust_no_login"
+                    android:textColor="@color/md_theme_onSurface"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-                    <FrameLayout
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:background="@drawable/bg_pill_mint">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_person"
-                            app:tint="@color/md_theme_secondary" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:fontFamily="@font/inter_semibold"
-                        android:gravity="center"
-                        android:text="@string/onboarding_trust_no_login"
-                        android:textColor="@color/md_theme_onSurface"
-                        android:textSize="11.5sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.PaySpeak.Card"
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                app:cardCornerRadius="18dp">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="6dp">
 
-                <LinearLayout
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_pill_mint">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_verified_user"
+                        app:tint="@color/md_theme_primary" />
+                </FrameLayout>
+
+                <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/anek_latin_semibold"
                     android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="12dp">
-
-                    <FrameLayout
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:background="@drawable/bg_pill_mint">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_verified_user"
-                            app:tint="@color/md_theme_secondary" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:fontFamily="@font/inter_semibold"
-                        android:gravity="center"
-                        android:text="@string/onboarding_trust_private"
-                        android:textColor="@color/md_theme_onSurface"
-                        android:textSize="11.5sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+                    android:text="@string/onboarding_trust_private"
+                    android:textColor="@color/md_theme_onSurface"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

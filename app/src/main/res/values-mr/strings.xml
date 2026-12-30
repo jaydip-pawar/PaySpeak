@@ -692,4 +692,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="conn_reason_skipped_chat">सामान्य चॅट संदेश वगळला</string>
     <string name="conn_reason_not_payment">हा पेमेंट अलर्ट नव्हता</string>
     <string name="conn_reason_temp_issue">अलर्ट वाचताना तात्पुरती अडचण</string>
+    <string name="pro_price_monthly_default">₹99</string>
+    <string name="pro_price_yearly_default">₹499</string>
 </resources>

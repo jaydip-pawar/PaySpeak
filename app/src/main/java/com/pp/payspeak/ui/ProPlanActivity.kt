@@ -17,8 +17,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -32,7 +30,9 @@ import com.pp.payspeak.core.billing.ProExpiryVisualState
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.services.PassExpiryNotificationHelper
 import com.pp.payspeak.services.PaymentAnnouncerController
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.MotionExtensions.springPop
 import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.collectLatest
@@ -77,6 +77,8 @@ class ProPlanActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pro_plan)
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            .isAppearanceLightStatusBars = false
 
         prefs = PreferenceManager(this)
         billingRepo = BillingRepository.getInstance(this)
@@ -87,14 +89,8 @@ class ProPlanActivity : AppCompatActivity() {
 
         val hero = findViewById<View>(R.id.llProHero)
         val footer = findViewById<View>(R.id.llProFooter)
-        val baseTop = hero.paddingTop
-        val baseBottom = footer.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.proPlanRoot)) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            hero.setPadding(hero.paddingStart, baseTop + bars.top, hero.paddingEnd, hero.paddingBottom)
-            footer.setPadding(footer.paddingStart, footer.paddingTop, footer.paddingEnd, baseBottom + bars.bottom)
-            insets
-        }
+        InsetsHelper.applySafePadding(hero, applyTop = true, applyBottom = false, applyHorizontal = true)
+        InsetsHelper.applySafePadding(footer, applyTop = false, applyBottom = true, applyHorizontal = true)
 
         cardMonthly = findViewById(R.id.cardPlanMonthly)
         cardYearly = findViewById(R.id.cardPlanYearly)
@@ -137,10 +133,12 @@ class ProPlanActivity : AppCompatActivity() {
         cardMonthly.setOnClickListener {
             selectedPlan = BillingRepository.PLAN_MONTHLY
             updatePlanSelectionUi()
+            cardMonthly.springPop(fromScale = 0.96f)
         }
         cardYearly.setOnClickListener {
             selectedPlan = BillingRepository.PLAN_YEARLY
             updatePlanSelectionUi()
+            cardYearly.springPop(fromScale = 0.96f)
         }
         btnSubscribe.setOnClickListener {
             if (billingRepo.status.value == ProBillingStatus.USED_ON_OTHER_DEVICE && !prefs.isProActive()) {
@@ -268,13 +266,13 @@ class ProPlanActivity : AppCompatActivity() {
         root.addView(TextView(this).apply {
             text = getString(R.string.pro_test_checkout_title)
             textSize = 19f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         })
         root.addView(TextView(this).apply {
             text = planLabel
             textSize = 14f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
             setPadding(0, (4 * dp).toInt(), 0, (14 * dp).toInt())
         })
@@ -368,7 +366,7 @@ class ProPlanActivity : AppCompatActivity() {
             row.addView(TextView(this).apply {
                 text = getString(resId)
                 textSize = 14f
-                typeface = ResourcesCompat.getFont(context, R.font.inter_medium)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_medium)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })

@@ -6,11 +6,8 @@
   <title>Cancellation &amp; Refund Policy — PaySpeak</title>
   <meta name="description" content="How to cancel PaySpeak Pro or your 7-day free trial anytime on Google Play and request eligible refunds." />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0E4E53" />
   <link rel="canonical" href="https://payspeak.in/refund" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://payspeak.in/refund" />
-  <meta property="og:title" content="Cancellation &amp; Refund Policy — PaySpeak" />
-  <meta property="og:image" content="https://payspeak.in/assets/payspeak-icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
@@ -18,27 +15,59 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="readingProgress" class="reading-progress" aria-hidden="true"></div>
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="index.html" aria-label="PaySpeak">
+      <a class="brand" href="/" aria-label="PaySpeak">
         <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
         <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
       </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/supported-apps">Banks &amp; Apps</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
       <div class="nav-actions">
-        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
-        <a class="btn btn-secondary btn-sm" href="index.html">← Back to Home</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="btn btn-secondary btn-sm nav-cta-desktop" href="/">← Back to Home</a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
+  <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-scrim"></div>
+    <div class="mobile-drawer-panel" role="dialog" aria-label="Site navigation">
+      <div class="mobile-drawer-head">
+        <span style="font-weight:800;font-size:18px;">PaySpeak</span>
+        <button id="mobileDrawerClose" class="icon-btn" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/supported-apps">Banks &amp; Apps</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/refund">Refund Policy</a>
+      </nav>
+    </div>
+  </div>
+
   <main class="container">
     <article class="legal-wrap">
       <h1>Cancellation &amp; Refund Policy</h1>
-      <p><b>Effective Date:</b> December 16, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
+      <p><b>Effective Date:</b> December 30, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
 
       <h2>1. PaySpeak Free Tier</h2>
       <p>PaySpeak Free is 100% free via voluntary rewarded video ads and never charges your bank account, UPI, or card. No cancellation or refund is required.</p>
@@ -55,17 +84,31 @@
 
       <h2>3. Refund Eligibility &amp; Process</h2>
       <ul>
-        <li><b>Within 48 Hours of Purchase:</b> Request a refund directly from Google Play via <a href="https://play.google.com/store/account/orderhistory" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;">Google Play Order History</a>.</li>
-        <li><b>Billing Errors or Duplicate Charges (Within 7 Days):</b> Email <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a> with your Google Play Order ID (starts with <code>GPA.</code>). Approved refunds are credited back to your original UPI or card payment method by Google Play within 5–10 business days.</li>
+        <li><b>Within 48 Hours of Purchase:</b> Request a refund directly from Google Play via <a href="https://play.google.com/store/account/orderhistory" target="_blank" rel="noopener">Google Play Order History</a>.</li>
+        <li><b>Billing Errors or Duplicate Charges (Within 7 Days):</b> Email <a href="mailto:support@payspeak.in">support@payspeak.in</a> with your Google Play Order ID (starts with <code>GPA.</code>). Approved refunds are credited back to your original UPI or card payment method by Google Play within 5–10 business days.</li>
       </ul>
 
       <h2>4. Partial Periods &amp; Switching Phones</h2>
       <p>After cancelling, Pro features remain active until the end of your paid cycle; partially used periods are non-refundable unless required by law. If you switch to a new phone, simply sign in with the same Google Play account, install PaySpeak, and tap <b>Use Pro on This Phone</b> to transfer your subscription in one tap.</p>
 
       <h2>5. Need Help?</h2>
-      <p>Email <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a> with your Google Play Order ID and we will assist within 2 business days.</p>
+      <p>Email <a href="mailto:support@payspeak.in">support@payspeak.in</a> with your Google Play Order ID and we will assist within 2 business days.</p>
     </article>
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 PaySpeak · Made in India</span>
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/supported-apps">Banks &amp; Apps</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>

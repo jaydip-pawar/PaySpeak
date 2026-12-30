@@ -7,8 +7,6 @@ import android.widget.ImageButton
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.adapter.FragmentStateAdapter
@@ -22,6 +20,7 @@ import com.pp.payspeak.core.models.ModelInstallState
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.services.ServiceWatchdogWorker
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.ui.onboarding.OnboardingAccuracyConsentFragment
@@ -92,14 +91,9 @@ class OnboardingActivity : AppCompatActivity() {
 
         val topBar = findViewById<View>(R.id.topBar)
         val bottomBar = findViewById<View>(R.id.bottomBar)
-        val baseTop = topBar.paddingTop
-        val baseBottom = bottomBar.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.onboardingRoot)) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            topBar.setPadding(topBar.paddingStart, baseTop + bars.top, topBar.paddingEnd, topBar.paddingBottom)
-            bottomBar.setPadding(bottomBar.paddingStart, bottomBar.paddingTop, bottomBar.paddingEnd, baseBottom + bars.bottom)
-            insets
-        }
+        InsetsHelper.applySafePadding(topBar, applyTop = true, applyBottom = false, applyHorizontal = true)
+        InsetsHelper.applySafePadding(findViewById(R.id.viewPager), applyTop = false, applyBottom = false, applyHorizontal = true)
+        InsetsHelper.applySafePadding(bottomBar, applyTop = false, applyBottom = true, applyHorizontal = true)
 
         viewPager = findViewById(R.id.viewPager)
         btnBack = findViewById(R.id.btnBack)
@@ -231,7 +225,7 @@ class OnboardingActivity : AppCompatActivity() {
         if (position == STEP_PERMISSIONS) {
             val allDone = PermissionStatusHelper.allMandatoryGranted(this)
             btnAction.isEnabled = allDone
-            btnAction.alpha = if (allDone) 1.0f else 0.42f
+            btnAction.alpha = if (allDone) 1.0f else 0.48f
         } else {
             btnAction.isEnabled = true
             btnAction.alpha = 1.0f

@@ -4,7 +4,6 @@
     android:id="@+id/shopTeamRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/md_theme_background"
     android:orientation="vertical">
 
     <!-- Top App Bar -->
@@ -20,8 +19,8 @@
 
         <ImageButton
             android:id="@+id/btnShopBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/back"
             android:src="@drawable/ic_arrow_back"
@@ -32,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:fontFamily="@font/manrope_extrabold"
+            android:fontFamily="@font/anek_latin_extrabold"
             android:text="@string/shop_team_title"
             android:textColor="@color/md_theme_onSurface"
             android:textSize="19sp" />
@@ -109,7 +108,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/manrope_bold"
+                                    android:fontFamily="@font/anek_latin_bold"
                                     android:text="@string/shop_owner_hero_title"
                                     android:textColor="@color/md_theme_onSurface"
                                     android:textSize="16sp" />
@@ -129,7 +128,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:background="@drawable/bg_search_pill"
-                            android:fontFamily="@font/inter_medium"
+                            android:fontFamily="@font/anek_latin_medium"
                             android:paddingHorizontal="12dp"
                             android:paddingVertical="9dp"
                             android:text="@string/shop_owner_privacy_note"
@@ -148,7 +147,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:fontFamily="@font/inter_semibold"
+                                android:fontFamily="@font/anek_latin_semibold"
                                 android:text="@string/shop_owner_relay_toggle"
                                 android:textColor="@color/md_theme_onSurface"
                                 android:textSize="14sp" />
@@ -197,7 +196,7 @@
                             android:id="@+id/tvInviteTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_bold"
+                            android:fontFamily="@font/anek_latin_bold"
                             android:text="@string/shop_invite_ready_title"
                             android:textColor="@color/md_theme_onSurface"
                             android:textSize="16sp" />
@@ -210,12 +209,12 @@
                             android:text="@string/shop_invite_ready_sub"
                             android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
 
-                        <!-- Crisp White Padded QR Container (scannable in both light & dark themes) -->
+                        <!-- Crisp Scalable White QR Container (scannable in Light & Dark!) -->
                         <FrameLayout
-                            android:layout_width="212dp"
-                            android:layout_height="212dp"
+                            android:layout_width="@dimen/qr_size"
+                            android:layout_height="@dimen/qr_size"
                             android:layout_marginTop="14dp"
-                            android:background="#FFFFFF"
+                            android:background="@color/ps_qr_surface"
                             android:padding="10dp">
 
                             <ImageView
@@ -232,7 +231,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:background="@drawable/bg_search_pill"
-                            android:fontFamily="@font/manrope_extrabold"
+                            android:fontFamily="@font/anek_latin_extrabold"
                             android:letterSpacing="0.22"
                             android:paddingHorizontal="20dp"
                             android:paddingVertical="10dp"
@@ -292,11 +291,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/inter_bold"
-                        android:letterSpacing="0.06"
+                        android:fontFamily="@font/anek_latin_bold"
                         android:text="@string/shop_linked_workers_header"
-                        android:textColor="@color/md_theme_onSurfaceVariant"
-                        android:textSize="11.5sp" />
+                        android:textColor="@color/md_theme_primary"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/btnRefreshWorkers"
@@ -304,12 +302,13 @@
                         android:layout_height="wrap_content"
                         android:clickable="true"
                         android:focusable="true"
-                        android:fontFamily="@font/inter_semibold"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
+                        android:fontFamily="@font/anek_latin_semibold"
+                        android:gravity="center"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="12dp"
                         android:text="@string/shop_refresh"
-                        android:textColor="@color/md_theme_secondary"
-                        android:textSize="12sp" />
+                        android:textColor="@color/md_theme_primary"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <com.google.android.material.card.MaterialCardView
@@ -362,7 +361,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_bold"
+                            android:fontFamily="@font/anek_latin_bold"
                             android:text="@string/shop_join_worker_card_title"
                             android:textColor="@color/md_theme_onSurface"
                             android:textSize="15sp" />
@@ -415,7 +414,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_mint"
-                            android:fontFamily="@font/inter_semibold"
+                            android:fontFamily="@font/anek_latin_semibold"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="@string/worker_status_off_duty"
@@ -427,7 +426,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:fontFamily="@font/manrope_extrabold"
+                            android:fontFamily="@font/anek_latin_extrabold"
                             android:textColor="@color/md_theme_onSurface"
                             android:textSize="22sp" />
 
@@ -460,7 +459,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/manrope_bold"
+                                    android:fontFamily="@font/anek_latin_bold"
                                     android:text="@string/worker_on_duty_title"
                                     android:textColor="@color/md_theme_onSurface"
                                     android:textSize="15.5sp" />

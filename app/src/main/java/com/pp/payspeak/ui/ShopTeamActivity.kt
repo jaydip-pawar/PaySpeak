@@ -45,6 +45,7 @@ import com.pp.payspeak.core.shop.ShopWorkerInfo
 import com.pp.payspeak.core.shop.WorkerScope
 import com.pp.payspeak.services.WorkerConnectionState
 import com.pp.payspeak.services.WorkerOnDutyService
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
@@ -77,6 +78,7 @@ class ShopTeamActivity : AppCompatActivity() {
     private lateinit var tvInviteCode: TextView
     private lateinit var btnShareInviteWhatsApp: MaterialButton
     private lateinit var btnCopyInviteCode: MaterialButton
+    private var copyResetRunnable: Runnable? = null
     private lateinit var llWorkersList: LinearLayout
     private lateinit var tvWorkersEmpty: TextView
     private lateinit var btnOpenJoinDialog: MaterialButton
@@ -118,14 +120,8 @@ class ShopTeamActivity : AppCompatActivity() {
 
         val topBar = findViewById<View>(R.id.llShopTopBar)
         val scroll = findViewById<View>(R.id.shopTeamScroll)
-        val baseTop = topBar.paddingTop
-        val baseScrollBottom = scroll.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.shopTeamRoot)) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            topBar.setPadding(topBar.paddingStart, baseTop + bars.top, topBar.paddingEnd, topBar.paddingBottom)
-            scroll.setPadding(scroll.paddingStart, scroll.paddingTop, scroll.paddingEnd, baseScrollBottom + bars.bottom)
-            insets
-        }
+        InsetsHelper.applySafePadding(topBar, applyTop = true, applyBottom = false, applyHorizontal = true)
+        InsetsHelper.applySafePadding(scroll, applyTop = false, applyBottom = true, applyHorizontal = true)
 
         bindViews()
         setupListeners()
@@ -214,6 +210,21 @@ class ShopTeamActivity : AppCompatActivity() {
                 true
             }.getOrDefault(false)
             if (copied) {
+                copyResetRunnable?.let { btnCopyInviteCode.removeCallbacks(it) }
+                val checkAvd = ContextCompat.getDrawable(this, R.drawable.avd_copy_to_check)?.mutate()
+                checkAvd?.setTint(ContextCompat.getColor(this, R.color.md_theme_primary))
+                btnCopyInviteCode.icon = checkAvd
+                (checkAvd as? android.graphics.drawable.AnimatedVectorDrawable)?.start()
+                btnCopyInviteCode.text = getString(R.string.shop_code_copied_toast)
+                val reset = Runnable {
+                    if (!isFinishing && !isDestroyed) {
+                        btnCopyInviteCode.icon = null
+                        btnCopyInviteCode.text = getString(R.string.shop_invite_copy_cta)
+                    }
+                    copyResetRunnable = null
+                }
+                copyResetRunnable = reset
+                btnCopyInviteCode.postDelayed(reset, 1_600L)
                 Toast.makeText(this, R.string.shop_code_copied_toast, Toast.LENGTH_SHORT).show()
             }
         }
@@ -355,7 +366,7 @@ class ShopTeamActivity : AppCompatActivity() {
         root.addView(TextView(this).apply {
             text = getString(R.string.shop_add_worker_cta)
             textSize = 19f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         })
         root.addView(TextView(this).apply {
@@ -500,7 +511,7 @@ class ShopTeamActivity : AppCompatActivity() {
                 textSize = 14.5f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
             val statusStr = when {
@@ -524,7 +535,7 @@ class ShopTeamActivity : AppCompatActivity() {
             val btnToggle = TextView(this).apply {
                 text = getString(if (worker.active) R.string.shop_worker_pause_btn else R.string.shop_worker_resume_btn)
                 textSize = 12f
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
                 setBackgroundResource(R.drawable.bg_search_pill)
                 setPadding((10 * dp).toInt(), (6 * dp).toInt(), (10 * dp).toInt(), (6 * dp).toInt())
@@ -589,7 +600,7 @@ class ShopTeamActivity : AppCompatActivity() {
         root.addView(TextView(this).apply {
             text = getString(R.string.shop_join_sheet_title)
             textSize = 19f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         })
         root.addView(TextView(this).apply {
@@ -607,7 +618,7 @@ class ShopTeamActivity : AppCompatActivity() {
             letterSpacing = 0.25f
             inputType = InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(InputFilter.LengthFilter(6))
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_extrabold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_extrabold)
         }
         root.addView(etCode)
 

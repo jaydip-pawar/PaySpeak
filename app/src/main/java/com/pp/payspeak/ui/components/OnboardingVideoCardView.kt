@@ -231,7 +231,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         tvStageBadge = TextView(context).apply {
             text = demoApps[0]
             textSize = 12f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(context, R.color.ps_on_navy_accent))
         }
         badgeRow.addView(tvStageBadge)
@@ -240,7 +240,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         tvStageAmount = TextView(context).apply {
             text = demoAmounts[0]
             textSize = 30f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_extrabold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_extrabold)
             setTextColor(Color.WHITE)
             setPadding(0, (4 * density).toInt(), 0, (6 * density).toInt())
         }
@@ -290,7 +290,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             ellipsize = TextUtils.TruncateAt.END
             textSize = 14f
             setTextColor(Color.WHITE)
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setShadowLayer(6f, 0f, 2f, ContextCompat.getColor(context, R.color.ps_video_caption_shadow))
         }
         bottomOverlay.addView(tvCaption)
@@ -326,7 +326,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             textSize = 11f
             maxLines = 1
             setTextColor(ContextCompat.getColor(context, R.color.ps_on_navy_secondary))
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
         }
         progressRow.addView(tvTimer)
         bottomOverlay.addView(progressRow)
@@ -347,11 +347,11 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             }
         }
         btnPlayPause = ImageButton(context).apply {
-            layoutParams = LinearLayout.LayoutParams((42 * density).toInt(), (42 * density).toInt())
+            layoutParams = LinearLayout.LayoutParams((48 * density).toInt(), (48 * density).toInt())
             background = circleBg()
             contentDescription = context.getString(R.string.onboarding_play_pause_cd)
             setImageResource(R.drawable.ic_pause)
-            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ps_soundbox_on_face))
             setOnClickListener { togglePlayPause() }
         }
         controlsRow.addView(btnPlayPause)
@@ -361,11 +361,11 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         })
 
         btnMute = ImageButton(context).apply {
-            layoutParams = LinearLayout.LayoutParams((42 * density).toInt(), (42 * density).toInt())
+            layoutParams = LinearLayout.LayoutParams((48 * density).toInt(), (48 * density).toInt())
             background = circleBg()
             contentDescription = context.getString(R.string.onboarding_mute_cd)
             setImageResource(R.drawable.ic_volume_up)
-            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ps_soundbox_on_face))
             setOnClickListener { toggleMute() }
         }
         controlsRow.addView(btnMute)

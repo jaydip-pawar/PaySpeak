@@ -56,7 +56,7 @@ class HelpFaqActivity : AppCompatActivity() {
         topBar.addView(TextView(this).apply {
             text = getString(R.string.settings_help_faq)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding((8 * dp).toInt(), 0, 0, 0)
         })
@@ -100,7 +100,7 @@ class HelpFaqActivity : AppCompatActivity() {
             header.addView(TextView(this).apply {
                 text = getString(qRes)
                 textSize = 15f
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })

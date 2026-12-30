@@ -402,7 +402,7 @@ object PermissionGuideBottomSheet {
             text = context.getString(type.titleRes)
             textSize = 19f
             gravity = Gravity.CENTER
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         })
 
@@ -442,7 +442,7 @@ object PermissionGuideBottomSheet {
         listenPill.addView(TextView(context).apply {
             text = context.getString(R.string.perm_guide_replay_voice)
             textSize = 12.5f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
         })
         root.addView(listenPill)
@@ -471,7 +471,7 @@ object PermissionGuideBottomSheet {
                 minWidth = (26 * dp).toInt()
                 minHeight = (26 * dp).toInt()
                 setPadding((6 * dp).toInt(), (2 * dp).toInt(), (6 * dp).toInt(), (2 * dp).toInt())
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
                 setBackgroundResource(R.drawable.bg_pill_mint)
                 backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
@@ -511,7 +511,7 @@ object PermissionGuideBottomSheet {
             text = context.getString(R.string.perm_guide_open_settings)
             isAllCaps = false
             textSize = 15f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             cornerRadius = (26 * dp).toInt()
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))

@@ -355,7 +355,7 @@ class ActivityFragment : Fragment() {
                 textSize = 13f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                typeface = ResourcesCompat.getFont(ctx, R.font.inter_medium)
+                typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_medium)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     marginEnd = (8 * dp).toInt()
@@ -364,7 +364,7 @@ class ActivityFragment : Fragment() {
             row.addView(TextView(ctx).apply {
                 text = "${share.percent}%"
                 textSize = 13f
-                typeface = ResourcesCompat.getFont(ctx, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
             })
             llDonutLegend.addView(row)

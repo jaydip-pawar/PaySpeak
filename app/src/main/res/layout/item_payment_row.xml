@@ -1,29 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardPaymentRow"
-    style="@style/Widget.PaySpeak.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
+    android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="@dimen/radius_card">
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="64dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="4dp"
         android:paddingVertical="10dp">
 
-        <!-- Real Installed Payment App Icon / Brand Vector Badge -->
         <com.pp.payspeak.ui.components.PaymentAppIconView
             android:id="@+id/ivPaymentAppIcon"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="11dp" />
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="12dp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -60,6 +59,7 @@
                 android:id="@+id/tvPaymentAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:textAppearance="@style/TextAppearance.PaySpeak.AmountRow" />
 
             <TextView
@@ -67,24 +67,28 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:text="@string/txn_type_sent"
                 android:textColor="@color/ps_debit_coral"
-                android:textSize="10sp"
+                android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Single Quiet Report False Icon (ZERO speak/replay icon!) -->
         <ImageButton
             android:id="@+id/btnReportFalse"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_report_false"
-            android:padding="8dp"
+            android:padding="12dp"
             android:src="@drawable/ic_flag"
             app:tint="@color/md_theme_outline" />
-
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="54dp"
+        android:background="@color/md_theme_outlineVariant" />
+</LinearLayout>

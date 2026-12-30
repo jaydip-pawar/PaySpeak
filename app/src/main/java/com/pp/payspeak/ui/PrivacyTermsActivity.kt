@@ -78,7 +78,7 @@ class PrivacyTermsActivity : AppCompatActivity() {
         topBar.addView(TextView(this).apply {
             text = getString(R.string.settings_privacy_terms)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding((8 * dp).toInt(), 0, 0, 0)
         })
@@ -110,7 +110,7 @@ class PrivacyTermsActivity : AppCompatActivity() {
                 textSize = 12f
                 gravity = Gravity.CENTER
                 maxLines = 1
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
                 setPadding((8 * dp).toInt(), (9 * dp).toInt(), (8 * dp).toInt(), (9 * dp).toInt())
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener {
@@ -218,14 +218,14 @@ class PrivacyTermsActivity : AppCompatActivity() {
         headerInner.addView(TextView(this).apply {
             text = doc.title
             textSize = 18f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
         })
         if (doc.effectiveDate.isNotBlank()) {
             headerInner.addView(TextView(this).apply {
                 text = getString(R.string.legal_effective_date_fmt, doc.effectiveDate)
                 textSize = 12f
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
                 setPadding(0, (4 * dp).toInt(), 0, (6 * dp).toInt())
             })
@@ -262,7 +262,7 @@ class PrivacyTermsActivity : AppCompatActivity() {
                 inner.addView(TextView(this).apply {
                     text = section.heading
                     textSize = 14.5f
-                    typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                    typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                     setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
                     setPadding(0, 0, 0, (6 * dp).toInt())
                 })

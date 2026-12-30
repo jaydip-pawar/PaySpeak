@@ -3,11 +3,12 @@ package com.pp.payspeak.ui.components
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.core.content.ContextCompat
+import com.pp.payspeak.R
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -49,12 +50,12 @@ class CelebrationFireworksView @JvmOverloads constructor(
     )
 
     private val palette = intArrayOf(
-        Color.parseColor("#FE6C30"), // PaySpeak Brand Orange
-        Color.parseColor("#0E4E53"), // PaySpeak Deep Teal
-        Color.parseColor("#1A73E8"), // Primary Blue
-        Color.parseColor("#137333"), // Credit Green
-        Color.parseColor("#F9AB00"), // Celebration Gold
-        Color.parseColor("#FF8A5B")  // Warm Coral Highlight
+        ContextCompat.getColor(context, R.color.ps_brand_orange),
+        ContextCompat.getColor(context, R.color.ps_soundbox_face),
+        ContextCompat.getColor(context, R.color.md_theme_primary),
+        ContextCompat.getColor(context, R.color.ps_credit_green),
+        ContextCompat.getColor(context, R.color.ps_pro_gold_bright),
+        ContextCompat.getColor(context, R.color.ps_reward_cta_bg)
     )
 
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }

@@ -4,108 +4,130 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/md_theme_background">
+    android:layout_height="match_parent">
 
-    <!-- Clean Compact Google-Style Top Header -->
+    <!-- Clean Editorial Top Header (>=48dp touch targets, compact optical monogram) -->
     <LinearLayout
         android:id="@+id/appHeader"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/md_theme_background"
         android:gravity="center_vertical"
+        android:minHeight="56dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="8dp"
+        android:paddingHorizontal="@dimen/screen_horizontal_padding"
+        android:paddingTop="6dp"
+        android:paddingBottom="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:id="@+id/ivHeaderLogo"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_brand_logo" />
+            android:src="@drawable/ic_brand_logo_compact" />
 
         <TextView
             android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="9dp"
+            android:layout_marginStart="10dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/manrope_extrabold"
+            android:fontFamily="@font/anek_latin_extrabold"
             android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/md_theme_onSurface"
-            android:textSize="18sp" />
+            android:textSize="20sp" />
 
-        <!-- Compact Quick App Language Pill -->
-        <LinearLayout
+        <!-- Touch-safe 48dp wrapper around crisp Language pill -->
+        <FrameLayout
             android:id="@+id/btnHeaderLanguage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="30dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_search_pill"
+            android:layout_marginEnd="4dp"
             android:clickable="true"
+            android:contentDescription="@string/settings_app_language"
             android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="9dp"
-            android:paddingVertical="4dp">
+            android:minWidth="@dimen/touch_target_min"
+            android:minHeight="@dimen/touch_target_min"
+            android:paddingVertical="8dp">
 
-            <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginEnd="4dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_globe"
-                app:tint="@color/md_theme_secondary" />
-
-            <TextView
-                android:id="@+id/tvHeaderLangCode"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/manrope_bold"
-                android:textColor="@color/md_theme_onSurface"
-                android:textSize="11sp"
-                tools:text="EN" />
-        </LinearLayout>
+                android:layout_gravity="center"
+                android:background="@drawable/bg_search_pill"
+                android:gravity="center_vertical"
+                android:minHeight="32dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp">
 
-        <!-- Compact Gold PRO Pill -->
-        <LinearLayout
+                <ImageView
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_globe"
+                    app:tint="@color/md_theme_primary" />
+
+                <TextView
+                    android:id="@+id/tvHeaderLangCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/anek_latin_bold"
+                    android:textColor="@color/md_theme_onSurface"
+                    android:textSize="12sp"
+                    tools:text="EN" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Touch-safe 48dp wrapper around crisp Pro pill (true 3-point crown!) -->
+        <FrameLayout
             android:id="@+id/btnHeaderPro"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="30dp"
-            android:background="@drawable/bg_pill_gold"
             android:clickable="true"
+            android:contentDescription="@string/pro_badge_short"
             android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="9dp"
-            android:paddingVertical="4dp">
+            android:minWidth="@dimen/touch_target_min"
+            android:minHeight="@dimen/touch_target_min"
+            android:paddingVertical="8dp">
 
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:layout_marginEnd="4dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_crown_star"
-                app:tint="@color/ps_pro_gold" />
-
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/manrope_extrabold"
-                android:text="@string/pro_badge_short"
-                android:textColor="@color/ps_pro_gold_text"
-                android:textSize="10.5sp" />
-        </LinearLayout>
+                android:layout_gravity="center"
+                android:background="@drawable/bg_pill_gold"
+                android:gravity="center_vertical"
+                android:minHeight="32dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:id="@+id/ivHeaderProCrown"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_crown_star"
+                    app:tint="@color/ps_pro_gold_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/anek_latin_extrabold"
+                    android:text="@string/pro_badge_short"
+                    android:textColor="@color/ps_pro_gold_text"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -118,7 +140,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/appHeader" />
 
-    <!-- Crisp Flat 4-Tab Bottom Navigation (Clean hairline top border, zero muddy drop shadow) -->
+    <!-- Crisp Flat 4-Tab Bottom Navigation on phones (<600dp) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="0dp"

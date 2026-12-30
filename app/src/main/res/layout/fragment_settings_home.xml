@@ -16,41 +16,41 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="24dp">
+        android:paddingHorizontal="@dimen/screen_horizontal_padding"
+        android:paddingTop="6dp"
+        android:paddingBottom="28dp">
 
-        <!-- PaySpeak Pro Banner Card (Adapts cleanly: Google Blue in Light Mode / Deep Navy in Dark Mode) -->
+        <!-- PaySpeak Pro Banner Card (Unified Deep Spruce Soundbox Face + AAA bright gold crown) -->
         <LinearLayout
             android:id="@+id/cardSettingsProBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_hero_navy_gradient"
+            android:background="@drawable/bg_soundbox_face"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
+            android:minHeight="68dp"
             android:orientation="horizontal"
-            android:padding="14dp">
+            android:padding="@dimen/card_padding">
 
             <FrameLayout
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_pill_gold"
-                android:backgroundTint="@color/ps_pro_gold_icon_bg">
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_soundbox_key">
 
                 <ImageView
-                    android:layout_width="19dp"
-                    android:layout_height="19dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_crown_star"
-                    app:tint="@color/ps_pro_gold" />
+                    app:tint="@color/ps_pro_gold_bright" />
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="11dp"
+                android:layout_marginHorizontal="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -58,35 +58,36 @@
                     android:id="@+id/tvProBannerTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/manrope_bold"
+                    android:fontFamily="@font/anek_latin_bold"
                     android:text="@string/pro_title_short"
-                    android:textColor="@android:color/white"
-                    android:textSize="15sp" />
+                    android:textColor="@color/ps_soundbox_on_face"
+                    android:textSize="15.5sp" />
 
                 <TextView
                     android:id="@+id/tvProBannerSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:fontFamily="@font/anek_latin_medium"
                     android:text="@string/settings_pro_banner_sub"
-                    android:textColor="@color/ps_on_navy_secondary"
-                    android:textSize="11.5sp" />
+                    android:textColor="@color/ps_soundbox_on_face_muted"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tvProBannerCta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="30dp"
                 android:background="@drawable/bg_pill_mint"
                 android:backgroundTint="@color/ps_pro_banner_cta_bg"
-                android:fontFamily="@font/manrope_bold"
+                android:fontFamily="@font/anek_latin_bold"
                 android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
                 android:text="@string/settings_pro_upgrade_cta"
                 android:textColor="@color/ps_pro_banner_cta_text"
-                android:textSize="11.5sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Dynamic Grouped Settings Menu Sections -->
@@ -104,7 +105,7 @@
             android:id="@+id/tvSettingsFooter"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
 

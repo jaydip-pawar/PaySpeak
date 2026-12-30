@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -41,6 +42,8 @@ class RevenueBarChartView @JvmOverloads constructor(
     var onBucketSelected: ((BarChartBucket?) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
+    private fun sp(value: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
     private val rect = RectF()
     private val barHitRects = mutableListOf<RectF>()
     private var activeHitCount = 0
@@ -56,24 +59,24 @@ class RevenueBarChartView @JvmOverloads constructor(
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
-        textSize = 11f * density
+        textSize = sp(11.5f)
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.inter_medium) ?: Typeface.DEFAULT
+        typeface = ResourcesCompat.getFont(context, R.font.anek_latin_medium) ?: Typeface.DEFAULT
     }
     private val peakLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.ps_credit_green)
-        textSize = 10f * density
+        textSize = sp(10.5f)
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.manrope_bold) ?: Typeface.DEFAULT_BOLD
+        typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold) ?: Typeface.DEFAULT_BOLD
     }
     private val peakPillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.ps_credit_bg)
     }
     private val debitLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.ps_debit_coral)
-        textSize = 10f * density
+        textSize = sp(10.5f)
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.manrope_bold) ?: Typeface.DEFAULT_BOLD
+        typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold) ?: Typeface.DEFAULT_BOLD
     }
     private val debitPillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.ps_debit_bg)
@@ -157,13 +160,13 @@ class RevenueBarChartView @JvmOverloads constructor(
         val slotW = w / n.toFloat()
         val barCorner = 6f * density
 
-        // Dynamically scale X-axis label font so 12-month / multi-char localized labels never collide
-        val baseLabelSize = 11f * density
+        // Dynamically scale X-axis label font (using sp!) so 12-month / scaled Indic labels never collide
+        val baseLabelSize = sp(11.5f)
         labelPaint.textSize = baseLabelSize
         val maxRawLabelW = buckets.maxOfOrNull { labelPaint.measureText(it.label) } ?: 0f
         val maxAllowedLabelW = (slotW - 4f * density).coerceAtLeast(16f * density)
         if (maxRawLabelW > maxAllowedLabelW && maxRawLabelW > 0f) {
-            labelPaint.textSize = (baseLabelSize * (maxAllowedLabelW / maxRawLabelW)).coerceAtLeast(8.5f * density)
+            labelPaint.textSize = (baseLabelSize * (maxAllowedLabelW / maxRawLabelW)).coerceAtLeast(sp(8.5f))
         }
         val labelBaselineY = h - 4f * density - labelPaint.descent()
 

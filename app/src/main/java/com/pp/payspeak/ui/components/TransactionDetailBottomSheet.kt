@@ -110,7 +110,7 @@ object TransactionDetailBottomSheet {
         root.addView(TextView(context).apply {
             text = context.getString(if (isDebit) R.string.txn_type_sent else R.string.txn_type_received)
             textSize = 12f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(context, if (isDebit) R.color.ps_debit_coral else R.color.ps_credit_green))
             setBackgroundResource(if (isDebit) R.drawable.bg_pill_coral else R.drawable.bg_pill_credit)
             setPadding((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (4 * dp).toInt())
@@ -130,7 +130,7 @@ object TransactionDetailBottomSheet {
             text = formattedAmt
             textSize = 34f
             gravity = Gravity.CENTER
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_extrabold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_extrabold)
             setTextColor(ContextCompat.getColor(context, if (isDebit) R.color.ps_debit_coral else R.color.ps_credit_green))
             setPadding(0, 0, 0, (18 * dp).toInt())
         })
@@ -183,7 +183,7 @@ object TransactionDetailBottomSheet {
                 gravity = Gravity.END
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
-                typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })

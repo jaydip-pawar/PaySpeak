@@ -70,7 +70,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
         topBar.addView(TextView(this).apply {
             text = getString(R.string.settings_reliability_guide)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding((8 * dp).toInt(), 0, 0, 0)
         })
@@ -85,7 +85,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
         content.addView(TextView(this).apply {
             text = getString(R.string.reliability_device_banner, brand)
             textSize = 14f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer))
             setBackgroundResource(R.drawable.bg_pill_mint)
             setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
@@ -114,7 +114,7 @@ class ReliabilityGuideActivity : AppCompatActivity() {
             inner.addView(TextView(this).apply {
                 text = title
                 textSize = 16f
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
             inner.addView(TextView(this).apply {

@@ -3,12 +3,37 @@ package com.pp.payspeak.ui.components
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlin.math.roundToInt
 
 /**
- * Single source of truth for edge-to-edge + displayCutout() + landscape horizontal safe padding.
- * Always snapshots base padding once so repeated inset dispatches never accumulate double padding.
+ * Single source of truth for edge-to-edge + displayCutout() + landscape horizontal safe padding,
+ * plus live readable max-width centering for tablets, foldables, and wide landscape viewports.
+ * Always snapshots base padding once so repeated inset/layout passes never accumulate padding.
  */
 object InsetsHelper {
+
+    fun applyReadableMaxWidth(target: View, maxWidthDp: Int = 720) {
+        val baseStart = target.paddingStart
+        val baseEnd = target.paddingEnd
+        val maxWidthPx = (maxWidthDp * target.resources.displayMetrics.density).roundToInt()
+
+        fun updateForWidth(widthPx: Int) {
+            if (widthPx <= 0) return
+            val desiredHorizontal = ((widthPx - maxWidthPx) / 2).coerceAtLeast(baseStart.coerceAtLeast(baseEnd))
+            val startPad = if (widthPx > maxWidthPx + baseStart + baseEnd) desiredHorizontal else baseStart
+            val endPad = if (widthPx > maxWidthPx + baseStart + baseEnd) desiredHorizontal else baseEnd
+            if (target.paddingStart != startPad || target.paddingEnd != endPad) {
+                target.setPaddingRelative(startPad, target.paddingTop, endPad, target.paddingBottom)
+            }
+        }
+
+        target.addOnLayoutChangeListener { v, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (left != oldLeft || right != oldRight) {
+                v.post { if (v.isAttachedToWindow) updateForWidth(v.width) }
+            }
+        }
+        if (target.width > 0) updateForWidth(target.width)
+    }
 
     fun applySafePadding(
         target: View,

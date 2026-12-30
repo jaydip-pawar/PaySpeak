@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/proPlanRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/md_theme_background">
+    android:layout_height="match_parent">
 
     <ScrollView
         android:layout_width="0dp"
@@ -22,16 +21,16 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
-            <!-- Sovereign Midnight Navy Hero (flat top edge — zero corner gap under status bar) -->
+            <!-- Unified Deep Spruce Soundbox Hero -->
             <LinearLayout
                 android:id="@+id/llProHero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_hero_navy_fullbleed"
+                android:background="@drawable/bg_soundbox_face"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
-                android:paddingTop="16dp"
+                android:paddingTop="12dp"
                 android:paddingBottom="34dp">
 
                 <LinearLayout
@@ -44,30 +43,34 @@
                         android:id="@+id/btnProRestore"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_semibold"
-                        android:padding="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/anek_latin_semibold"
+                        android:gravity="center"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="10dp"
                         android:text="@string/pro_restore"
-                        android:textColor="@color/ps_on_navy_secondary"
-                        android:textSize="13sp" />
+                        android:textColor="@color/ps_soundbox_on_face_muted"
+                        android:textSize="13.5sp" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/manrope_bold"
+                        android:fontFamily="@font/anek_latin_bold"
                         android:gravity="center"
                         android:text="@string/pro_title_short"
-                        android:textColor="@android:color/white"
-                        android:textSize="15sp" />
+                        android:textColor="@color/ps_soundbox_on_face"
+                        android:textSize="16sp" />
 
                     <ImageButton
                         android:id="@+id/btnProClose"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:background="@drawable/bg_navy_inner_strip"
+                        android:layout_width="@dimen/touch_target_min"
+                        android:layout_height="@dimen/touch_target_min"
+                        android:background="@drawable/bg_soundbox_key"
                         android:contentDescription="@string/cancel"
                         android:src="@drawable/ic_close"
-                        app:tint="@android:color/white" />
+                        app:tint="@color/ps_soundbox_on_face" />
                 </LinearLayout>
 
                 <!-- Glowing Soundwave + Gold Crown Badge -->
@@ -92,15 +95,15 @@
                     </FrameLayout>
 
                     <FrameLayout
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="top|end"
                         android:background="@drawable/bg_pill_gold"
-                        android:backgroundTint="@color/ps_pro_gold">
+                        android:backgroundTint="@color/ps_pro_gold_bright">
 
                         <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_crown_star"
@@ -112,7 +115,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="@font/manrope_extrabold"
+                    android:fontFamily="@font/anek_latin_extrabold"
                     android:gravity="center"
                     android:text="@string/pro_headline"
                     android:textColor="@android:color/white"
@@ -122,7 +125,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
+                    android:fontFamily="@font/anek_latin_regular"
                     android:gravity="center"
                     android:text="@string/pro_subtitle"
                     android:textColor="@color/ps_on_navy_secondary"
@@ -176,6 +179,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -183,7 +187,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:fontFamily="@font/inter_semibold"
+                                android:fontFamily="@font/anek_latin_semibold"
                                 android:text="@string/pro_plan_monthly"
                                 android:textColor="@color/md_theme_onSurfaceVariant"
                                 android:textSize="13sp" />
@@ -203,8 +207,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:fontFamily="@font/manrope_extrabold"
-                            android:text="₹99"
+                            android:fontFamily="@font/anek_latin_extrabold"
+                            android:fontFeatureSettings="tnum"
+                            android:text="@string/pro_price_monthly_default"
                             android:textColor="@color/md_theme_onSurface"
                             android:textSize="21sp" />
 
@@ -255,7 +260,7 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:fontFamily="@font/inter_semibold"
+                                    android:fontFamily="@font/anek_latin_semibold"
                                     android:text="@string/pro_plan_yearly"
                                     android:textColor="@color/md_theme_onSurface"
                                     android:textSize="13sp" />
@@ -274,8 +279,9 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:fontFamily="@font/manrope_extrabold"
-                                android:text="₹499"
+                                android:fontFamily="@font/anek_latin_extrabold"
+                                android:fontFeatureSettings="tnum"
+                                android:text="@string/pro_price_yearly_default"
                                 android:textColor="@color/md_theme_onSurface"
                                 android:textSize="21sp" />
 
@@ -290,30 +296,30 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
-                                android:fontFamily="@font/inter_semibold"
+                                android:fontFamily="@font/anek_latin_semibold"
                                 android:text="@string/pro_yearly_desc"
                                 android:textColor="@color/md_theme_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Floating Gold Best Value Badge -->
+                    <!-- Floating High-Contrast Gold Best Value Badge -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|center_horizontal"
                         android:layout_marginHorizontal="4dp"
                         android:background="@drawable/bg_pill_gold"
-                        android:backgroundTint="@color/ps_pro_gold"
+                        android:backgroundTint="@color/ps_pro_gold_bright"
                         android:ellipsize="end"
-                        android:fontFamily="@font/manrope_bold"
+                        android:fontFamily="@font/anek_latin_bold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:paddingHorizontal="8dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="3dp"
                         android:text="@string/pro_save_badge"
                         android:textColor="@color/ps_pro_gold_on_badge"
-                        android:textSize="9.5sp" />
+                        android:textSize="12sp" />
                 </FrameLayout>
 
             </LinearLayout>
@@ -325,7 +331,7 @@
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_pill_mint"
-                android:fontFamily="@font/inter_semibold"
+                android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
                 android:padding="12dp"
                 android:textColor="@color/md_theme_secondary"

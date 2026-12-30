@@ -90,7 +90,8 @@ object MotionExtensions {
             return
         }
         val px = distanceDp * resources.displayMetrics.density
-        alpha = 0f
+        // Never hide cold-start panes completely at alpha 0 on slow software frames
+        alpha = (targetAlpha * 0.25f).coerceAtLeast(0.15f)
         translationY = px
         animate()
             .alpha(targetAlpha)

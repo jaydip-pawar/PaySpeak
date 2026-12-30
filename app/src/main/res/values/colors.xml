@@ -122,7 +122,7 @@
     <color name="ps_chart_whatsapp">#0E6F47</color>
     <color name="ps_chart_bank">#C2410C</color>
     <color name="ps_chart_other">#526060</color>
-    <color name="ps_chart_bar_muted">#9FB5B6</color>
+    <color name="ps_chart_bar_muted">#6E8A8C</color>
     <color name="ps_chart_bar_debit">#C93B30</color>
 
     <!-- Neutral Status Text Colors -->

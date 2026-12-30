@@ -24,6 +24,7 @@ import com.pp.payspeak.core.speech.ChimeSound
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.AcousticWaveView
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.ui.components.VoiceLanguagesBottomSheet
@@ -50,6 +51,8 @@ class VoiceFragment : Fragment() {
     private lateinit var activePackIdFlow: MutableStateFlow<String>
 
     private lateinit var wavePreview: AcousticWaveView
+    private var btnPreviewPlay: MaterialButton? = null
+    private var isPreviewPlaying = false
     private lateinit var tvTestSample: TextView
     private lateinit var tvActiveLanguage: TextView
     private lateinit var tvActiveVoiceStatus: TextView
@@ -73,6 +76,7 @@ class VoiceFragment : Fragment() {
         activePackIdFlow = MutableStateFlow(savedPack?.id ?: ModelCatalog.VOICE_EN_SARVAM_ID)
 
         wavePreview = view.findViewById(R.id.waveVoicePreview)
+        wavePreview.setBarColor(ContextCompat.getColor(ctx, R.color.ps_brand_orange))
         tvTestSample = view.findViewById(R.id.tvVoiceTestSample)
         tvActiveLanguage = view.findViewById(R.id.tvActiveVoiceLanguage)
         tvActiveVoiceStatus = view.findViewById(R.id.tvActiveVoiceStatus)
@@ -107,7 +111,9 @@ class VoiceFragment : Fragment() {
             }
         }
 
-        view.findViewById<LinearLayout>(R.id.llVoiceRoot).staggerVisibleChildren(stepDelayMs = 45L)
+        val llVoiceRoot = view.findViewById<LinearLayout>(R.id.llVoiceRoot)
+        InsetsHelper.applyReadableMaxWidth(llVoiceRoot, maxWidthDp = 720)
+        llVoiceRoot.staggerVisibleChildren(stepDelayMs = 45L)
     }
 
     override fun onResume() {
@@ -125,19 +131,40 @@ class VoiceFragment : Fragment() {
 
     override fun onPause() {
         announcer.stopPreviews()
-        wavePreview.setIdle()
+        setPreviewPlayingUi(false)
         super.onPause()
     }
 
     override fun onDestroyView() {
+        previewToken.incrementAndGet()
         announcer.stopPreviews()
-        wavePreview.setIdle()
+        if (::wavePreview.isInitialized) wavePreview.setIdle()
+        isPreviewPlaying = false
+        btnPreviewPlay = null
         super.onDestroyView()
+    }
+
+    private fun setPreviewPlayingUi(playing: Boolean) {
+        if (playing) {
+            wavePreview.startAnimating(intense = true)
+        } else {
+            wavePreview.setIdle()
+        }
+        val btn = btnPreviewPlay ?: return
+        if (isPreviewPlaying == playing) return
+        isPreviewPlaying = playing
+        val avdRes = if (playing) R.drawable.avd_play_to_pause else R.drawable.avd_pause_to_play
+        val drawable = ContextCompat.getDrawable(btn.context, avdRes)
+        btn.icon = drawable
+        if (android.animation.ValueAnimator.areAnimatorsEnabled() && drawable is android.graphics.drawable.Animatable) {
+            drawable.start()
+        }
     }
 
     private fun setupLiveTestCard(view: View) {
         val card = view.findViewById<View>(R.id.cardLiveVoiceTest)
         val btnPlay = view.findViewById<MaterialButton>(R.id.btnTestVoice)
+        btnPreviewPlay = btnPlay
         card.applySpringPress(scaleDown = 0.985f)
         btnPlay.applySpringPress(scaleDown = 0.92f)
 
@@ -146,7 +173,7 @@ class VoiceFragment : Fragment() {
             val isSarvamLang = FeatureFlags.usesSarvamVoicePack(lang.code)
             val sarvamPack = if (isSarvamLang) ModelCatalog.voicePackForLanguage(lang.code) else null
             if (isSarvamLang && sarvamPack != null && !downloadManager.isInstalled(sarvamPack.id)) {
-                wavePreview.setIdle()
+                setPreviewPlayingUi(false)
                 val st = downloadManager.stateFlowFor(sarvamPack.id).value
                 val msg = if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
                     getString(R.string.voice_downloading_inline, lang.displayName)
@@ -156,13 +183,13 @@ class VoiceFragment : Fragment() {
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
                 com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(requireContext())
             } else if (announcer.isInActiveCall() && !prefs.isSpeakDuringCallsEnabled()) {
-                wavePreview.setIdle()
+                setPreviewPlayingUi(false)
                 showInCallPreviewToast()
             } else {
                 val sampleText = buildCurrentSamplePhrase(lang)
                 val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
                 val tok = previewToken.incrementAndGet()
-                wavePreview.startAnimating(intense = true)
+                setPreviewPlayingUi(true)
                 announcer.speakPreview(
                     text = sampleText,
                     languageCode = lang.code,
@@ -172,14 +199,14 @@ class VoiceFragment : Fragment() {
                     onDeferredInCall = {
                         activity?.runOnUiThread {
                             if (isAdded && previewToken.get() == tok) {
-                                wavePreview.setIdle()
+                                setPreviewPlayingUi(false)
                                 showInCallPreviewToast()
                             }
                         }
                     }
                 ) {
                     activity?.runOnUiThread {
-                        if (isAdded && previewToken.get() == tok) wavePreview.setIdle()
+                        if (isAdded && previewToken.get() == tok) setPreviewPlayingUi(false)
                     }
                 }
             }
@@ -367,6 +394,9 @@ class VoiceFragment : Fragment() {
         var isDraggingSpeed = false
         sliderSpeed.addOnChangeListener { _, value, fromUser ->
             tvSpeed.text = String.format(locale, "%.1fx", value / 10f)
+            if (fromUser) {
+                sliderSpeed.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+            }
             if (fromUser && !isDraggingSpeed) {
                 prefs.setTTSSpeed(value / 10f)
             }

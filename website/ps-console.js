@@ -9,8 +9,6 @@
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const applyTheme = (mode) => {
     root.setAttribute("data-theme", mode);
-    const btn = document.getElementById("themeToggle");
-    if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
   };
   applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
   document.getElementById("themeToggle")?.addEventListener("click", () => {
@@ -224,9 +222,10 @@
     }
     showDashError("");
     const refreshBtn = document.getElementById("btnRefresh");
+    const refreshLabel = document.getElementById("btnRefreshLabel");
     if (refreshBtn) {
       refreshBtn.disabled = true;
-      refreshBtn.textContent = "Loading…";
+      if (refreshLabel) refreshLabel.textContent = "Loading…";
     }
     try {
       const [ovRes, actRes, repRes, invRes, healthRes, manRes, rcRes] = await Promise.all([
@@ -267,7 +266,7 @@
     } finally {
       if (refreshBtn) {
         refreshBtn.disabled = false;
-        refreshBtn.textContent = "↻ Refresh";
+        if (refreshLabel) refreshLabel.textContent = "Refresh";
       }
     }
   }
@@ -589,7 +588,7 @@
       .map(
         (u) => `
       <tr>
-        <td><code>${esc(u.user_id_short)}</code> ${u.is_scoped_device_id ? `<span class="tag ok" title="App-scoped SHA-256 ID">ID✓</span>` : ""} ${u.is_us_test_candidate ? `<span class="tag warn" title="Single-day US zero-activity test-lab bot candidate">BOT?</span>` : ""}</td>
+        <td><code>${esc(u.user_id_short)}</code> ${u.is_scoped_device_id ? `<span class="tag ok" title="App-scoped SHA-256 ID">ID OK</span>` : ""} ${u.is_us_test_candidate ? `<span class="tag warn" title="Single-day US zero-activity test-lab bot candidate">BOT?</span>` : ""}</td>
         <td><b>${esc(u.city)}</b> ${locBadge(u.location_source)} <span style="color:var(--muted)">(${esc(u.pincode)})</span></td>
         <td>
           <span class="tag ${u.plan_tier === "pro" ? "pro" : ""}">${esc(u.plan_tier.toUpperCase())}</span>
@@ -787,18 +786,18 @@
     const lines = [];
     if (minV > 1) {
       const range = minV === 2 ? "v1" : `v1..v${minV - 1}`;
-      lines.push(`🔴 Forced Update (Major): Installs on ${range} get a blocking IMMEDIATE update once Google Play has a newer build live (ignores snooze).`);
+      lines.push(`[FORCED] Installs on ${range} get a blocking IMMEDIATE update once Google Play has a newer build live (ignores snooze).`);
     } else {
-      lines.push("🟢 No Forced Floor (min=1): No users are blocked on launch.");
+      lines.push("[OPEN] No Forced Floor (min=1): No users are blocked on launch.");
     }
     if (recV > minV) {
       const optRange = recV - 1 === minV ? `v${minV}` : `v${minV}..v${recV - 1}`;
-      lines.push(`🟡 Recommended Optional Nudge: Installs on ${optRange} get a dismissible FLEXIBLE prompt (${snoozeText}).`);
+      lines.push(`[RECOMMENDED] Installs on ${optRange} get a dismissible FLEXIBLE prompt (${snoozeText}).`);
     }
     if (autoPrompt) {
-      lines.push(`🟢 Normal Updates (v${Math.max(minV, recV)}+): Newer Play releases show a dismissible FLEXIBLE prompt (${snoozeText}).`);
+      lines.push(`[NORMAL] Newer Play releases (v${Math.max(minV, recV)}+) show a dismissible FLEXIBLE prompt (${snoozeText}).`);
     } else {
-      lines.push(`⚪ Silent Normal Updates (v${Math.max(minV, recV)}+): Zero auto-popup on launch — users update at their wish via Google Play or Settings → App Updates.`);
+      lines.push(`[SILENT] Newer Play releases (v${Math.max(minV, recV)}+) show zero auto-popup on launch — users update via Google Play or Settings → App Updates.`);
     }
     preview.textContent = lines.join("\n");
   }
@@ -823,7 +822,7 @@
     const archBtn = document.getElementById("btnArchiveTrained");
     if (archBtn) {
       const trainedCnt = (c.TRAINED || 0) + (c.TRAINED_AND_PUBLISHED || 0);
-      archBtn.textContent = `📦 Archive Trained Rows (${trainedCnt})`;
+      archBtn.textContent = `Archive Trained Rows (${trainedCnt})`;
       archBtn.disabled = trainedCnt === 0;
     }
 
@@ -1205,7 +1204,7 @@
         ? `NORMAL update (Gentle dismissible popup, ${cooldownVal}h snooze)`
         : "NORMAL update (Silent — Play Store / Settings only)";
     const safetyNote = minVal > 1
-      ? `\n\n⚠️ ROLLOUT CHECK: Confirm versionCode ${minVal} is already 100% LIVE on Google Play before forcing older users!`
+      ? `\n\nROLLOUT CHECK: Confirm versionCode ${minVal} is already 100% LIVE on Google Play before forcing older users!`
       : "";
     const okConfirm = window.confirm(
       `Confirm updating remote_config.json:\n` +

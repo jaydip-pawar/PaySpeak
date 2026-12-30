@@ -1,14 +1,17 @@
 (() => {
-  // 1. Light/Dark Theme Persistence
+  const prefersReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1. Light / Dark Theme Persistence (mirrors Android C1 Warm Chalk / Deep Spruce OLED)
   const root = document.documentElement;
   const savedTheme = localStorage.getItem("payspeak-theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const paramTheme = new URLSearchParams(window.location.search).get("theme");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const applyTheme = (mode) => {
     root.setAttribute("data-theme", mode);
-    const btn = document.getElementById("themeToggle");
-    if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", mode === "dark" ? "#0B1415" : "#0E4E53");
   };
-  applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+  applyTheme(paramTheme === "light" || paramTheme === "dark" ? paramTheme : (savedTheme || (systemDark ? "dark" : "light")));
 
   const themeBtn = document.getElementById("themeToggle");
   if (themeBtn) {
@@ -19,38 +22,59 @@
     });
   }
 
-  // 2. Authentic PaySpeak Bell Chime via Web Audio API + Multi-Language Spoken Demo
+  // 2. Accessible Mobile Navigation Drawer (<=900px)
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const drawer = document.getElementById("mobileDrawer");
+  const drawerClose = document.getElementById("mobileDrawerClose");
+  const setDrawer = (open) => {
+    if (!drawer) return;
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    document.body.classList.toggle("drawer-open", open);
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  if (menuBtn) menuBtn.addEventListener("click", () => setDrawer(true));
+  if (drawerClose) drawerClose.addEventListener("click", () => setDrawer(false));
+  if (drawer) {
+    const scrim = drawer.querySelector(".mobile-drawer-scrim");
+    if (scrim) scrim.addEventListener("click", () => setDrawer(false));
+    drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && drawer.classList.contains("open")) setDrawer(false);
+    });
+  }
+
+  // 3. Real Sarvam Bulbul v4 Flash Audio Demos (₹500 PhonePe × 7 langs) + Web Audio Waveform Visualizer
   const DEMOS = {
-    en: { lang: "en-IN", app: "PhonePe", amt: "₹500", text: "500 rupees credited on PhonePe" },
-    hi: { lang: "hi-IN", app: "फोन पे", amt: "₹500", text: "फोन पे पर 500 रुपये जमा हुए" },
-    mr: { lang: "mr-IN", app: "फोन पे", amt: "₹500", text: "फोन पे वर 500 रुपये जमा झाले" },
-    gu: { lang: "gu-IN", app: "ફોન પે", amt: "₹500", text: "ફોન પે પર 500 રૂપિયા જમા થયા" },
-    bn: { lang: "bn-IN", app: "ফোন পে", amt: "₹500", text: "ফোন পে এ 500 টাকা জমা হয়েছে" },
-    kn: { lang: "kn-IN", app: "ಫೋನ್ ಪೇ", amt: "₹500", text: "ಫೋನ್ ಪೇ ನಲ್ಲಿ 500 ರೂಪಾಯಿ ಜಮಾ ಆಗಿದೆ" },
-    te: { lang: "te-IN", app: "ఫోన్ పే", amt: "₹500", text: "ఫోన్ పే లో 500 రూపాయలు జమ అయ్యాయి" }
+    en: { name: "English", app: "PhonePe", text: "500 rupees received on PhonePe", src: "assets/demos/demo_en_500.mp3" },
+    hi: { name: "Hindi", app: "फोन पे", text: "फोन पे पर 500 रुपये जमा हुए", src: "assets/demos/demo_hi_500.mp3" },
+    mr: { name: "Marathi", app: "फोन पे", text: "फोन पे वर 500 रुपये जमा झाले", src: "assets/demos/demo_mr_500.mp3" },
+    gu: { name: "Gujarati", app: "ફોન પે", text: "ફોન પે પર 500 રૂપિયા જમા થયા", src: "assets/demos/demo_gu_500.mp3" },
+    bn: { name: "Bengali", app: "ফোন পে", text: "ফোন পে এ 500 টাকা জমা হয়েছে", src: "assets/demos/demo_bn_500.mp3" },
+    kn: { name: "Kannada", app: "ಫೋನ್ ಪೇ", text: "ಫೋನ್ ಪೇ ನಲ್ಲಿ 500 ರೂಪಾಯಿ ಜಮಾ ಆಗಿದೆ", src: "assets/demos/demo_kn_500.mp3" },
+    te: { name: "Telugu", app: "ఫోన్ పే", text: "ఫోన్ పే లో 500 రూపాయలు జమ అయ్యాయి", src: "assets/demos/demo_te_500.mp3" }
   };
 
   let activeLang = "en";
+  let currentAudio = null;
   let audioCtx = null;
+  let rafId = 0;
+  let demoTimerId = 0;
 
-  function playPaySpeakBellChime() {
+  function playBellChime() {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       audioCtx = audioCtx || new Ctx();
       if (audioCtx.state === "suspended") audioCtx.resume();
       const now = audioCtx.currentTime;
-      const notes = [
-        { freq: 880, start: 0.0, dur: 0.22 },
-        { freq: 1318.5, start: 0.14, dur: 0.34 }
-      ];
-      notes.forEach(({ freq, start, dur }) => {
+      [{ freq: 880, start: 0.0, dur: 0.20 }, { freq: 1318.5, start: 0.12, dur: 0.30 }].forEach(({ freq, start, dur }) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now + start);
         gain.gain.setValueAtTime(0.001, now + start);
-        gain.gain.exponentialRampToValueAtTime(0.24, now + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + start + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -60,92 +84,183 @@
     } catch {}
   }
 
-  function triggerLiveDemo(langCode = activeLang) {
-    activeLang = langCode;
-    const demo = DEMOS[langCode] || DEMOS.en;
-    const banner = document.getElementById("liveAlertBanner");
-    const appEl = document.getElementById("demoAppLabel");
-    const amtEl = document.getElementById("demoAmtLabel");
-    const phraseEl = document.getElementById("demoPhraseLabel");
-    const pillEl = document.getElementById("mockLangPill");
-
-    if (appEl) appEl.textContent = `${demo.app} · Just now`;
-    if (amtEl) amtEl.textContent = `+${demo.amt}`;
-    if (phraseEl) phraseEl.textContent = `“${demo.text}”`;
-    if (pillEl) pillEl.textContent = langCode.toUpperCase();
-
-    document.querySelectorAll(".lang-tile").forEach((el) => {
-      el.classList.toggle("active", el.dataset.lang === langCode);
-    });
-
-    if (banner) {
-      banner.classList.add("ringing");
-      setTimeout(() => banner.classList.remove("ringing"), 2600);
-    }
-
-    playPaySpeakBellChime();
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(demo.text);
-        utt.lang = demo.lang;
-        utt.rate = 0.98;
-        setTimeout(() => window.speechSynthesis.speak(utt), 360);
-      } catch {}
-    }
+  function animateWaveBars(analyser, bars, stopCb) {
+    cancelAnimationFrame(rafId);
+    const data = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    const t0 = performance.now();
+    const tick = () => {
+      if (!currentAudio || currentAudio.paused || currentAudio.ended) {
+        bars.forEach((b) => { b.style.height = "6px"; });
+        if (stopCb) stopCb();
+        return;
+      }
+      if (analyser && data) {
+        analyser.getByteFrequencyData(data);
+        bars.forEach((b, i) => {
+          const val = data[Math.min(data.length - 1, (i + 1) * 3)] || 40;
+          const h = Math.max(5, Math.min(22, Math.round((val / 255) * 22)));
+          b.style.height = `${h}px`;
+        });
+      } else {
+        const elapsed = (performance.now() - t0) / 140;
+        bars.forEach((b, i) => {
+          const h = 6 + Math.round((Math.sin(elapsed + i * 1.1) * 0.5 + 0.5) * 14);
+          b.style.height = `${h}px`;
+        });
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    tick();
   }
 
-  const demoBtn = document.getElementById("btnPlayDemo");
-  if (demoBtn) demoBtn.addEventListener("click", () => triggerLiveDemo(activeLang));
+  function stopCurrentAudio() {
+    clearTimeout(demoTimerId);
+    demoTimerId = 0;
+    cancelAnimationFrame(rafId);
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+    const face = document.getElementById("soundboxMockFace");
+    if (face) face.classList.remove("ringing");
+    document.querySelectorAll("#soundboxWave i").forEach((b) => { b.style.height = "6px"; });
+  }
 
+  function playRealDemo(langCode = activeLang) {
+    activeLang = DEMOS[langCode] ? langCode : "en";
+    const demo = DEMOS[activeLang];
+    stopCurrentAudio();
+
+    const appEl = document.getElementById("demoAppLabel");
+    const phraseEl = document.getElementById("demoPhraseLabel");
+    const pillEl = document.getElementById("mockLangPill");
+    const capText = document.getElementById("demoCaptionText");
+    const capMeta = document.getElementById("demoCaptionMeta");
+    const face = document.getElementById("soundboxMockFace");
+    const bars = Array.from(document.querySelectorAll("#soundboxWave i"));
+
+    if (appEl) appEl.textContent = `${demo.app} · Just now`;
+    if (phraseEl) phraseEl.textContent = `“${demo.text}”`;
+    if (pillEl) pillEl.textContent = activeLang.toUpperCase();
+    if (capText) capText.textContent = `“${demo.text}”`;
+    if (capMeta) capMeta.textContent = `${demo.name} · Offline natural voice`;
+    document.querySelectorAll(".lang-tile").forEach((el) => {
+      el.classList.toggle("active", el.dataset.lang === activeLang);
+    });
+
+    playBellChime();
+    if (face) face.classList.add("ringing");
+
+    demoTimerId = setTimeout(() => {
+      try {
+        const audio = new Audio(demo.src);
+        audio.preload = "auto";
+        currentAudio = audio;
+        let analyser = null;
+        if (!prefersReduced() && (window.AudioContext || window.webkitAudioContext)) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = audioCtx || new Ctx();
+            const srcNode = audioCtx.createMediaElementSource(audio);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            srcNode.connect(analyser);
+            analyser.connect(audioCtx.destination);
+          } catch {}
+        }
+        audio.play().then(() => {
+          animateWaveBars(analyser, bars, () => { if (face) face.classList.remove("ringing"); });
+        }).catch(() => {
+          if (face) face.classList.remove("ringing");
+        });
+        audio.addEventListener("ended", () => {
+          if (face) face.classList.remove("ringing");
+          bars.forEach((b) => { b.style.height = "6px"; });
+        });
+      } catch {
+        if (face) face.classList.remove("ringing");
+      }
+    }, 240);
+  }
+
+  const heroDemoBtn = document.getElementById("btnPlayDemo");
+  if (heroDemoBtn) heroDemoBtn.addEventListener("click", () => playRealDemo(activeLang));
+  const repeatKey = document.getElementById("btnMockRepeat");
+  if (repeatKey) repeatKey.addEventListener("click", () => playRealDemo(activeLang));
+  const capReplay = document.getElementById("btnCaptionReplay");
+  if (capReplay) capReplay.addEventListener("click", () => playRealDemo(activeLang));
   document.querySelectorAll(".lang-tile").forEach((tile) => {
-    tile.addEventListener("click", () => triggerLiveDemo(tile.dataset.lang));
+    tile.addEventListener("click", () => playRealDemo(tile.dataset.lang));
   });
 
-  // 3. Interactive Single-Ad Free Pass Simulator inside Hero Phone
-  // (3-dot counter preserved in comment for future 3-ad mode)
-  // const ADS_PER_TOPUP = 3;
-  const ADS_PER_TOPUP = 1;
-  let dots = 0;
+  // 4. Single-Ad Free Pass Interactive Simulator inside Soundbox Phone Mockup
   let totalDays = 0;
   const simBtn = document.getElementById("btnSimAdDot");
   const timerEl = document.getElementById("mockTimerTitle");
   const timerSubEl = document.getElementById("mockTimerSub");
-  const dotEls = [document.getElementById("dot1"), document.getElementById("dot2"), document.getElementById("dot3")];
-  const lineEls = [document.getElementById("line1"), document.getElementById("line2")];
-
+  const passBadge = document.getElementById("mockPassBadge");
   if (simBtn) {
     simBtn.addEventListener("click", () => {
-      dots++;
-      if (dots >= ADS_PER_TOPUP) {
-        dots = 0;
-        totalDays += totalDays === 0 ? 7 : 1;
-        playPaySpeakBellChime();
-        if (timerEl) timerEl.textContent = `🎉 ${totalDays} ${totalDays === 1 ? "day" : "days"} Left · Active`;
-        if (timerSubEl) timerSubEl.textContent = "Free soundbox active · Tap to add more days";
-        simBtn.textContent = "▶ +1 Free Day (1 Video Ad)";
-      } else {
-        const label = totalDays > 0 ? "+1 Free Day" : "7 Days Free";
-        simBtn.textContent = `Watch Video Ad (${dots}/${ADS_PER_TOPUP}) · ${label}`;
-      }
-      dotEls.forEach((d, idx) => {
-        if (!d) return;
-        const done = idx < dots;
-        d.classList.toggle("done", done);
-        d.textContent = done ? "✓" : String(idx + 1);
-      });
-      lineEls.forEach((l, idx) => l && l.classList.toggle("done", idx < dots));
+      totalDays += totalDays === 0 ? 7 : 1;
+      playBellChime();
+      if (timerEl) timerEl.textContent = `${totalDays} ${totalDays === 1 ? "Day" : "Days"} Active`;
+      if (timerSubEl) timerSubEl.textContent = "Free soundbox running · stack +1 day anytime";
+      if (passBadge) passBadge.textContent = "ACTIVE";
+      simBtn.textContent = "+ Watch 1 Short Ad (+1 Day)";
     });
   }
 
-  // 4. FAQ Accordion
+  // 5. Smooth FAQ Accordion
   document.querySelectorAll(".faq-q").forEach((btn) => {
     btn.addEventListener("click", () => {
-      btn.parentElement.classList.toggle("open");
+      const item = btn.parentElement;
+      const isOpen = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     });
   });
 
-  // 5. Hidden Founder Shortcut (5 rapid taps on copyright footer or Ctrl/Cmd+Shift+A)
+  // 6. Live Search Filter on Supported Apps Page
+  const appSearch = document.getElementById("supportedAppsSearch");
+  if (appSearch) {
+    appSearch.addEventListener("input", () => {
+      const q = appSearch.value.trim().toLowerCase();
+      document.querySelectorAll("[data-searchable]").forEach((el) => {
+        const hit = !q || el.textContent.toLowerCase().includes(q);
+        el.style.display = hit ? "" : "none";
+      });
+    });
+  }
+
+  // 7. Scroll Reading-Progress Bar (Legal Pages)
+  const prog = document.getElementById("readingProgress");
+  if (prog) {
+    const updateProg = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+      prog.style.width = `${pct}%`;
+    };
+    window.addEventListener("scroll", updateProg, { passive: true });
+    updateProg();
+  }
+
+  // 8. IntersectionObserver Editorial Scroll Reveals
+  const reveals = document.querySelectorAll(".reveal");
+  if (reveals.length > 0 && !prefersReduced() && "IntersectionObserver" in window) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach((el) => obs.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("in"));
+  }
+
+  // 9. Hidden Founder Console Shortcut (5 rapid taps on copyright footer or Ctrl/Cmd+Shift+A)
   let secretTapCount = 0;
   let secretTapTimer = null;
   const brandCopy = document.getElementById("footerCopyright");
@@ -158,9 +273,7 @@
         window.location.href = "/ps-console";
         return;
       }
-      secretTapTimer = setTimeout(() => {
-        secretTapCount = 0;
-      }, 2500);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2500);
     });
   }
   document.addEventListener("keydown", (ev) => {

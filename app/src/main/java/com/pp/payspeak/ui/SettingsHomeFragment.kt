@@ -38,6 +38,7 @@ import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.model.AnnouncementMode
 import com.pp.payspeak.ui.components.AppLanguageBottomSheet
+import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
@@ -121,7 +122,10 @@ class SettingsHomeFragment : Fragment() {
                 }
             }
         }
-        view.findViewById<LinearLayout>(R.id.llSettingsRoot)?.staggerVisibleChildren(stepDelayMs = 40L)
+        view.findViewById<LinearLayout>(R.id.llSettingsRoot)?.let { root ->
+            InsetsHelper.applyReadableMaxWidth(root, maxWidthDp = 720)
+            root.staggerVisibleChildren(stepDelayMs = 40L)
+        }
     }
 
     override fun onResume() {
@@ -573,13 +577,15 @@ class SettingsHomeFragment : Fragment() {
     private fun addSectionHeader(label: String) {
         val ctx = requireContext()
         val dp = resources.displayMetrics.density
+        // Editorial sentence/title-case section header (no shouty ALL-CAPS letter-spacing!)
         llMenuContainer.addView(TextView(ctx).apply {
-            text = label.uppercase(AppLocaleHelper.activeLocale(ctx))
-            textSize = 11f
-            letterSpacing = 0.07f
-            typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
-            setPadding((4 * dp).toInt(), (10 * dp).toInt(), 0, (8 * dp).toInt())
+            text = label.lowercase(AppLocaleHelper.activeLocale(ctx)).replaceFirstChar {
+                if (it.isLowerCase()) it.titlecase(AppLocaleHelper.activeLocale(ctx)) else it.toString()
+            }
+            textSize = 13f
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
+            setTextColor(ContextCompat.getColor(context, R.color.md_theme_primary))
+            setPadding((4 * dp).toInt(), (14 * dp).toInt(), 0, (6 * dp).toInt())
         })
     }
 
@@ -623,7 +629,8 @@ class SettingsHomeFragment : Fragment() {
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             isFocusable = true
-            setPadding((10 * dp).toInt(), (9 * dp).toInt(), (8 * dp).toInt(), (9 * dp).toInt())
+            minimumHeight = (52 * dp).toInt()
+            setPadding((10 * dp).toInt(), (10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt())
         }
 
         val iconBox = LinearLayout(ctx).apply {
@@ -648,14 +655,15 @@ class SettingsHomeFragment : Fragment() {
         }
         textCol.addView(TextView(ctx).apply {
             text = title
-            textSize = 14f
-            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            textSize = 14.5f
+            typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(ctx, if (isDestructive) R.color.ps_debit_coral else R.color.md_theme_onSurface))
         })
         if (!subtitle.isNullOrBlank()) {
             textCol.addView(TextView(ctx).apply {
                 text = subtitle
-                textSize = 11.5f
+                textSize = 12f
+                typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_regular)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
             })
         }
@@ -664,14 +672,14 @@ class SettingsHomeFragment : Fragment() {
         if (!pillText.isNullOrBlank()) {
             row.addView(TextView(ctx).apply {
                 text = pillText
-                textSize = 10.5f
+                textSize = 12f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                maxWidth = (128 * dp).toInt()
-                typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+                maxWidth = (132 * dp).toInt()
+                typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_semibold)
                 setTextColor(ContextCompat.getColor(ctx, if (pillIsEmerald) R.color.md_theme_onSecondaryContainer else R.color.ps_debit_coral))
                 setBackgroundResource(if (pillIsEmerald) R.drawable.bg_pill_mint else R.drawable.bg_pill_coral)
-                setPadding((9 * dp).toInt(), (4 * dp).toInt(), (9 * dp).toInt(), (4 * dp).toInt())
+                setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -680,10 +688,11 @@ class SettingsHomeFragment : Fragment() {
         } else if (!trailingText.isNullOrBlank()) {
             row.addView(TextView(ctx).apply {
                 text = trailingText
-                textSize = 12f
+                textSize = 12.5f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                maxWidth = (124 * dp).toInt()
+                maxWidth = (128 * dp).toInt()
+                typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_medium)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
                 setPadding((8 * dp).toInt(), 0, (4 * dp).toInt(), 0)
             })
@@ -973,7 +982,7 @@ class SettingsHomeFragment : Fragment() {
         root.addView(TextView(ctx).apply {
             text = getString(R.string.settings_quiet_hours)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(ctx, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
         })
         root.addView(TextView(ctx).apply {
@@ -991,7 +1000,7 @@ class SettingsHomeFragment : Fragment() {
         toggleRow.addView(TextView(ctx).apply {
             text = getString(R.string.quiet_hours_enable)
             textSize = 15f
-            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
@@ -1067,7 +1076,7 @@ class SettingsHomeFragment : Fragment() {
         root.addView(TextView(ctx).apply {
             text = getString(R.string.settings_detection_privacy)
             textSize = 20f
-            typeface = ResourcesCompat.getFont(ctx, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
         })
         root.addView(TextView(ctx).apply {
@@ -1085,7 +1094,7 @@ class SettingsHomeFragment : Fragment() {
         root.addView(TextView(ctx).apply {
             text = getString(R.string.settings_auto_update_status, currentModelVer, currentCatalogVer)
             textSize = 12f
-            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
             setPadding(0, 0, 0, (14 * dp).toInt())
         })
@@ -1102,7 +1111,7 @@ class SettingsHomeFragment : Fragment() {
         col.addView(TextView(ctx).apply {
             text = getString(R.string.settings_improve_detection_title)
             textSize = 15f
-            typeface = ResourcesCompat.getFont(ctx, R.font.inter_semibold)
+            typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
         })
         col.addView(TextView(ctx).apply {

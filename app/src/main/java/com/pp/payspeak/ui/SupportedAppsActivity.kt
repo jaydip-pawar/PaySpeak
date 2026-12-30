@@ -68,7 +68,7 @@ class SupportedAppsActivity : AppCompatActivity() {
         topBar.addView(TextView(this).apply {
             text = getString(R.string.supported_apps_screen_title)
             textSize = 19f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding((8 * dp).toInt(), 0, 0, 0)
         })
@@ -177,7 +177,7 @@ class SupportedAppsActivity : AppCompatActivity() {
             inner.addView(TextView(this).apply {
                 text = getString(R.string.supported_apps_coverage_heading)
                 textSize = 14.5f
-                typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
                 setPadding(0, 0, 0, (4 * dp).toInt())
             })
@@ -286,7 +286,7 @@ class SupportedAppsActivity : AppCompatActivity() {
         inner.addView(TextView(this).apply {
             text = title
             textSize = 14.5f
-            typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
+            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             setPadding(0, 0, 0, (8 * dp).toInt())
         })

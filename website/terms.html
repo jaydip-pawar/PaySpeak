@@ -6,11 +6,8 @@
   <title>Terms &amp; Conditions — PaySpeak</title>
   <meta name="description" content="PaySpeak Terms &amp; Conditions covering Free Ad-Supported access, PaySpeak Pro feature scope, single-device licensing, and sponsored audio announcements." />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0E4E53" />
   <link rel="canonical" href="https://payspeak.in/terms" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://payspeak.in/terms" />
-  <meta property="og:title" content="Terms &amp; Conditions — PaySpeak" />
-  <meta property="og:image" content="https://payspeak.in/assets/payspeak-icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
@@ -18,38 +15,70 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="readingProgress" class="reading-progress" aria-hidden="true"></div>
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="index.html" aria-label="PaySpeak">
+      <a class="brand" href="/" aria-label="PaySpeak">
         <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
         <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
       </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/supported-apps">Banks &amp; Apps</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/refund">Refunds</a>
+      </nav>
       <div class="nav-actions">
-        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
-        <a class="btn btn-secondary btn-sm" href="index.html">← Back to Home</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="btn btn-secondary btn-sm nav-cta-desktop" href="/">← Back to Home</a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
+  <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-scrim"></div>
+    <div class="mobile-drawer-panel" role="dialog" aria-label="Site navigation">
+      <div class="mobile-drawer-head">
+        <span style="font-weight:800;font-size:18px;">PaySpeak</span>
+        <button id="mobileDrawerClose" class="icon-btn" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/supported-apps">Banks &amp; Apps</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/refund">Refund Policy</a>
+      </nav>
+    </div>
+  </div>
+
   <main class="container">
     <article class="legal-wrap">
       <h1>Terms &amp; Conditions</h1>
-      <p><b>Effective Date:</b> December 16, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
+      <p><b>Effective Date:</b> December 30, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
 
       <h2>1. Service Description</h2>
       <p>PaySpeak is an Android voice announcement and local payment ledger assistant that detects incoming UPI app notifications, optional bank SMS, credit card debit/refund alerts, and supported multi-currency alerts on your device and announces verified transaction amounts aloud in 7 Indian languages.</p>
 
       <h2>2. Verification Responsibility &amp; Trained App/Bank Coverage</h2>
-      <p>While PaySpeak uses on-device smart classification to minimize fake or promotional alerts, PaySpeak is an assistive merchant convenience tool and is <b>not</b> a bank, UPI PSP, wallet, or payment gateway. Our detector is trained on our published list of <b>50 Indian banks &amp; credit card issuers, 23 UPI &amp; payment apps, and 9 currencies</b> (<a href="supported-apps.html" style="color:var(--blue);font-weight:700;">view full trained list</a>). Other apps, smaller regional banks, or newly modified bank message templates may fail to detect or announce automatically. Merchants remain solely responsible for verifying high-value settlements directly inside their official UPI or banking app.</p>
+      <p>While PaySpeak uses on-device smart classification to minimize fake or promotional alerts, PaySpeak is an assistive merchant convenience tool and is <b>not</b> a bank, UPI PSP, wallet, or payment gateway. Our detector is trained on our published list of <b>50 Indian banks &amp; credit card issuers, 23 UPI &amp; payment app families, and 9 currencies</b> (<a href="/supported-apps">view full trained list</a>). Other apps, smaller regional banks, or newly modified bank message templates may fail to detect or announce automatically. Merchants remain solely responsible for verifying high-value settlements directly inside their official UPI or banking app.</p>
 
       <h2>3. Free Ad-Supported Access &amp; PaySpeak Pro Subscription</h2>
       <ul>
         <li><b>Free Access:</b> Shop Owners and linked Shop Staff phones may unlock free active voice time by voluntarily watching short rewarded video advertisements (7 full days on first activation; +1 full day per completed video ad thereafter, subject to a 30-day maximum banked balance and daily fair-use limits of up to 12 videos/day). Active pass timers run continuously from activation, and PaySpeak may update free-pass ad requirements in the future.</li>
-        <li><b>PaySpeak Pro:</b> Offered via Google Play subscriptions (₹99/month or ₹499/year with a 7-day free trial where eligible). Subscriptions automatically renew unless cancelled before the renewal date inside <b>Google Play Store → Payments &amp; subscriptions</b>. See our <a href="refund.html" style="color:var(--blue);font-weight:700;">Cancellation &amp; Refund Policy</a>.</li>
+        <li><b>PaySpeak Pro:</b> Offered via Google Play subscriptions (₹99/month or ₹499/year with a 7-day free trial where eligible). Subscriptions automatically renew unless cancelled before the renewal date inside <b>Google Play Store → Payments &amp; subscriptions</b>. See our <a href="/refund">Cancellation &amp; Refund Policy</a>.</li>
         <li><b>Single-Device License:</b> Each PaySpeak Pro subscription covers <b>one active phone at a time</b> without requiring login. If you switch to a new phone, you may transfer Pro in one tap from the Pro screen, which deactivates Pro on the older device.</li>
       </ul>
 
@@ -71,9 +100,23 @@
       <p>PaySpeak is provided on an "as-is" and "as-available" basis. To the maximum extent permitted by applicable law in India, PaySpeak shall not be liable for missed announcements caused by OEM battery restrictions, muted device volume, delayed bank notifications, or network outages. We may update these Terms at any time; changes take effect upon publication on <code>payspeak.in</code> and live sync inside the app.</p>
 
       <h2>8. Governing Law &amp; Contact</h2>
-      <p>These Terms are governed by the laws of India. Questions? Reach us at <a href="mailto:support@payspeak.in" style="color:var(--blue);font-weight:700;">support@payspeak.in</a>. Also see our <a href="privacy.html" style="color:var(--blue);font-weight:700;">Privacy Policy</a>, <a href="refund.html" style="color:var(--blue);font-weight:700;">Refund Policy</a>, and <a href="supported-apps.html" style="color:var(--blue);font-weight:700;">Trained Banks &amp; Apps</a>.</p>
+      <p>These Terms are governed by the laws of India. Questions? Reach us at <a href="mailto:support@payspeak.in">support@payspeak.in</a>. Also see our <a href="/privacy">Privacy Policy</a>, <a href="/refund">Refund Policy</a>, and <a href="/supported-apps">Trained Banks &amp; Apps</a>.</p>
     </article>
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 PaySpeak · Made in India</span>
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/supported-apps">Banks &amp; Apps</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/refund">Refunds</a>
+        </div>
+      </div>
+    </div>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>
