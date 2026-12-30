@@ -118,7 +118,7 @@
                     android:fontFamily="@font/anek_latin_extrabold"
                     android:gravity="center"
                     android:text="@string/pro_headline"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/ps_soundbox_on_face"
                     android:textSize="21sp" />
 
                 <TextView

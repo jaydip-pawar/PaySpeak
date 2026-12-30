@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+    android:color="@color/ps_soundbox_key_stroke">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/ps_soundbox_key" />

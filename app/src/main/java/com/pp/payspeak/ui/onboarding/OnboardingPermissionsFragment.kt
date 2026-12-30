@@ -75,6 +75,7 @@ class OnboardingPermissionsFragment : Fragment() {
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
     private var wasNotifListenerGranted = false
+    private var lastRenderedSignature: String? = null
     private var listenerObserverRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val listenerSettingsObserver = object : ContentObserver(mainHandler) {
@@ -334,7 +335,8 @@ class OnboardingPermissionsFragment : Fragment() {
     }
 
     private fun toggleBody(target: View) {
-        if (MotionExtensions.isMotionEnabled()) {
+        if (MotionExtensions.isMotionEnabled() && llContainer.isLaidOut) {
+            TransitionManager.endTransitions(llContainer)
             TransitionManager.beginDelayedTransition(llContainer)
         }
         target.visibility = if (target.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -372,7 +374,16 @@ class OnboardingPermissionsFragment : Fragment() {
             )
         }
 
-        if (animate && MotionExtensions.isMotionEnabled()) {
+        val sig = "$notifOk|$postNotifOk|$batteryOk|$oemRequired|$oemOk|$smsOk"
+        if (lastRenderedSignature == sig) {
+            return
+        }
+        lastRenderedSignature = sig
+
+        if (animate && MotionExtensions.isMotionEnabled() && llContainer.isLaidOut) {
+            // End any in-flight AutoTransition before starting a new one so rapid re-checks
+            // never interrupt ChangeBounds and freeze the App notifications title mid-offset.
+            TransitionManager.endTransitions(llContainer)
             TransitionManager.beginDelayedTransition(llContainer)
         }
         styleCard(cardNotif, llBodyNotif, ivCheckNotif, tvBadgeNotif, granted = notifOk, autoExpand = !notifOk)

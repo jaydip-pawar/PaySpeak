@@ -425,6 +425,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_battery_step2">પોપ-અપમાં Allow દબાવો, અથવા બેટરી (Battery saver) ખોલો</string>
     <string name="perm_guide_battery_step3">\'No restrictions\' (કોઈ પ્રતિબંધ નહીં / Unrestricted) પસંદ કરો અને પાછા આવો</string>
     <string name="perm_guide_battery_spoken">નીચે સેટિંગ્સ વાળું બટન દબાવો. પોપ-અપમાં અલાઉ કરો, અથવા બેટરીમાં નો રિસ્ટ્રિક્શન્સ પસંદ કરો અને પાછા આવો.</string>
+    <string name="perm_guide_battery_direct_subtitle">આગલા પોપ-અપમાં Allow દબાવો જેથી ફોન પેમેન્ટનો અવાજ ક્યારેય બંધ ન કરે.</string>
+    <string name="perm_guide_battery_direct_step1">નીચે પરવાનગી આપો દબાવો</string>
+    <string name="perm_guide_battery_direct_step2">સામે આવતા પોપ-અપમાં Allow દબાવો</string>
+    <string name="perm_guide_battery_direct_step3">જો સેટિંગ્સ ખુલે, તો Unrestricted પસંદ કરો અને પાછા આવો</string>
+    <string name="perm_guide_battery_direct_spoken">નીચે પરવાનગી આપો દબાવો. પછી સામે આવતા પોપ-અપમાં અલાઉ દબાવો જેથી પેમેન્ટનો અવાજ ક્યારેય બંધ ન થાય.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">એપ નોટિફિકેશન</string>

@@ -425,6 +425,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_battery_step2">ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ Allow ಒತ್ತಿ, ಅಥವಾ ಬ್ಯಾಟರಿ (Battery saver) ತೆರೆಯಿರಿ</string>
     <string name="perm_guide_battery_step3">\'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ / Unrestricted) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
     <string name="perm_guide_battery_spoken">ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅಲೋ ಮಾಡಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_battery_direct_subtitle">ಮುಂದಿನ ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ Allow ಒತ್ತಿ, ಫೋನ್ ಪಾವತಿ ಧ್ವನಿಯನ್ನು ಎಂದಿಗೂ ನಿಲ್ಲಿಸುವುದಿಲ್ಲ.</string>
+    <string name="perm_guide_battery_direct_step1">ಕೆಳಗಿನ ಅನುಮತಿ ನೀಡಿ ಒತ್ತಿ</string>
+    <string name="perm_guide_battery_direct_step2">ಮುಂದೆ ಬರುವ ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ Allow ಒತ್ತಿ</string>
+    <string name="perm_guide_battery_direct_step3">ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆದರೆ Unrestricted ಆಯ್ಕೆ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ</string>
+    <string name="perm_guide_battery_direct_spoken">ಕೆಳಗಿನ ಅನುಮತಿ ನೀಡಿ ಒತ್ತಿ. ನಂತರ ಮುಂದೆ ಬರುವ ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅಲೋ ಒತ್ತಿ, ಆಗ ಪಾವತಿ ಧ್ವನಿ ಎಂದಿಗೂ ನಿಲ್ಲುವುದಿಲ್ಲ.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್</string>

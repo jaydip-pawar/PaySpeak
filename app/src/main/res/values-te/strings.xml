@@ -425,6 +425,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_battery_step2">పాప్-అప్‌లో Allow నొక్కండి, లేదా బ్యాటరీ (Battery saver) తెరవండి</string>
     <string name="perm_guide_battery_step3">\'No restrictions\' (ఎలాంటి నియంత్రణ లేదు / Unrestricted) ఎంచుకొని వెనక్కి రండి</string>
     <string name="perm_guide_battery_spoken">కింద సెట్టింగ్స్ బటన్ నొక్కండి. పాప్-అప్‌లో అలో చేయండి, లేదా బ్యాటరీలో నో రెస్ట్రిక్షన్స్ ఎంచుకుని వెనక్కి రండి.</string>
+    <string name="perm_guide_battery_direct_subtitle">తదుపరి పాప్-అప్‌లో Allow నొక్కండి, ఫోన్ పేమెంట్ వాయిస్‌ను ఎప్పుడూ ఆపదు.</string>
+    <string name="perm_guide_battery_direct_step1">కింద అనుమతి ఇవ్వండి నొక్కండి</string>
+    <string name="perm_guide_battery_direct_step2">వచ్చే పాప్-అప్‌లో Allow నొక్కండి</string>
+    <string name="perm_guide_battery_direct_step3">సెట్టింగ్స్ తెరుచుకుంటే Unrestricted ఎంచుకుని వెనక్కి రండి</string>
+    <string name="perm_guide_battery_direct_spoken">కింద అనుమతి ఇవ్వండి నొక్కండి. తర్వాత వచ్చే పాప్-అప్‌లో అలో నొక్కండి, అప్పుడు పేమెంట్ వాయిస్ ఎప్పుడూ ఆగదు.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">యాప్ నోటిఫికేషన్లు</string>

@@ -311,7 +311,20 @@ object PermissionGuideBottomSheet {
         val announcer = PaymentAnnouncerController.getInstance(context)
         val selectedLang = prefs.getLanguage()
         val voiceLangCode = selectedLang.code.ifBlank { Language.ENGLISH.code }
-        val spokenText = getStringInLanguage(context, type.spokenGuideRes, voiceLangCode)
+        val useDirectBattery = type == BlockedPermissionType.BATTERY_RELIABILITY &&
+            com.pp.payspeak.utils.FeatureFlags.USE_DIRECT_BATTERY_POPUP
+        val subtitleRes = if (useDirectBattery) R.string.perm_guide_battery_direct_subtitle else type.subtitleRes
+        val step1Res = if (useDirectBattery) R.string.perm_guide_battery_direct_step1 else type.step1Res
+        val step2Res = if (useDirectBattery) R.string.perm_guide_battery_direct_step2 else type.step2Res
+        val step3Res = if (useDirectBattery) R.string.perm_guide_battery_direct_step3 else type.step3Res
+        val spokenGuideRes = if (useDirectBattery) R.string.perm_guide_battery_direct_spoken else type.spokenGuideRes
+        val spokenFallback = if (useDirectBattery) {
+            "Tap Allow Now below. Then tap Allow on the pop-up so PaySpeak never misses a payment alert."
+        } else {
+            type.englishSpokenFallback
+        }
+        val ctaRes = if (useDirectBattery) R.string.setup_btn_allow else R.string.perm_guide_open_settings
+        val spokenText = getStringInLanguage(context, spokenGuideRes, voiceLangCode)
         val speakSeq = AtomicInteger(0)
         lateinit var listenPill: LinearLayout
 
@@ -340,10 +353,11 @@ object PermissionGuideBottomSheet {
             val token = speakSeq.incrementAndGet()
             setListenVisual(true)
             val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(selectedLang.code)) {
-                when (type.spokenGuideRes) {
+                when (spokenGuideRes) {
                     R.string.perm_guide_sms_spoken -> listOf("SENT_PERM_GUIDE_SMS_SPOKEN")
                     R.string.perm_guide_post_notif_spoken -> listOf("SENT_PERM_GUIDE_POST_NOTIF_SPOKEN")
                     R.string.perm_guide_listener_spoken -> listOf("SENT_PERM_GUIDE_LISTENER_SPOKEN")
+                    R.string.perm_guide_battery_direct_spoken -> listOf("SENT_PERM_GUIDE_BATTERY_DIRECT_SPOKEN")
                     R.string.perm_guide_battery_spoken -> listOf("SENT_PERM_GUIDE_BATTERY_SPOKEN")
                     R.string.perm_guide_autostart_spoken -> listOf("SENT_PERM_GUIDE_AUTOSTART_SPOKEN")
                     else -> null
@@ -354,7 +368,7 @@ object PermissionGuideBottomSheet {
             announcer.speakPreview(
                 text = spokenText,
                 languageCode = voiceLangCode,
-                englishFallbackText = type.englishSpokenFallback,
+                englishFallbackText = spokenFallback,
                 playChime = false,
                 voicePackClips = vpClip
             ) {
@@ -415,7 +429,7 @@ object PermissionGuideBottomSheet {
 
         // Subtitle
         root.addView(TextView(context).apply {
-            text = context.getString(type.subtitleRes)
+            text = context.getString(subtitleRes)
             textSize = 13f
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
@@ -456,9 +470,9 @@ object PermissionGuideBottomSheet {
 
         // 3 numbered zero-jargon steps
         val steps = listOf(
-            "1" to context.getString(type.step1Res),
-            "2" to context.getString(type.step2Res),
-            "3" to context.getString(type.step3Res)
+            "1" to context.getString(step1Res),
+            "2" to context.getString(step2Res),
+            "3" to context.getString(step3Res)
         )
         for ((num, stepText) in steps) {
             val stepRow = LinearLayout(context).apply {
@@ -515,7 +529,7 @@ object PermissionGuideBottomSheet {
 
         // Google Blue "Open App Settings" CTA
         val btnOpen = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle).apply {
-            text = context.getString(R.string.perm_guide_open_settings)
+            text = context.getString(ctaRes)
             isAllCaps = false
             textSize = 15f
             typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)

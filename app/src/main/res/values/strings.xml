@@ -439,6 +439,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_battery_step2">Tap Allow on the pop-up, or open Battery / Battery saver</string>
     <string name="perm_guide_battery_step3">Select \'No restrictions\' (or Unrestricted) and press Back</string>
     <string name="perm_guide_battery_spoken">Tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then go back.</string>
+    <string name="perm_guide_battery_direct_subtitle">Tap Allow on the next pop-up so your phone never stops payment voice alerts.</string>
+    <string name="perm_guide_battery_direct_step1">Tap Allow Now below</string>
+    <string name="perm_guide_battery_direct_step2">Tap Allow on the pop-up that appears</string>
+    <string name="perm_guide_battery_direct_step3">If Settings opens instead, select Unrestricted and press Back</string>
+    <string name="perm_guide_battery_direct_spoken">Tap Allow Now below. Then tap Allow on the pop-up so PaySpeak never misses a payment alert.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">App notifications</string>

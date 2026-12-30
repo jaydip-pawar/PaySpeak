@@ -2,6 +2,6 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Disabled State -->
     <item android:alpha="0.14" android:color="@color/md_theme_onSurface" android:state_enabled="false" />
-    <!-- High-Contrast Emerald Reward CTA (#0B8043 Light / #2ECC71 Dark) -->
+    <!-- High-Contrast Acoustic Burnt Orange Reward CTA (distinct from Deep Spruce Teal chrome) -->
     <item android:color="@color/ps_reward_cta_bg" />
 </selector>

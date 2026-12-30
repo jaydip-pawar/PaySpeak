@@ -12,10 +12,15 @@ package com.pp.payspeak.utils
  *   (3-video mode can be re-enabled anytime via `PassTimeManager.ADS_PER_TOPUP = 3`.)
  * - `USE_SARVAM_VOICE_PACK_LANGS`: Languages served by pre-generated Sarvam Opus voice packs
  *   (`PSVP` v1). Other languages use PaySpeak's bundled/Cloudflare-hosted ONNX voice packs.
+ * - `USE_DIRECT_BATTERY_POPUP`: Option B — triggers the native 1-tap
+ *   `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog first on Play Store & Direct APK builds.
+ *   To revert if Google Play rejects the declaration, flip this to `false` and remove
+ *   `app/src/playStore/AndroidManifest.xml` (legacy App Info copy & voice clips stay intact).
  */
 object FeatureFlags {
     const val PRO_PAYWALL_ENFORCED = true
     const val FREE_PASS_ENFORCED = true
+    const val USE_DIRECT_BATTERY_POPUP = true
 
     val USE_SARVAM_VOICE_PACK_LANGS: Set<String> = setOf("mr", "hi", "gu", "en", "bn", "kn", "te")
 

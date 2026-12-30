@@ -30,9 +30,12 @@ enum class OemLaunchResult {
  * Huawei/Honor, Oppo/ColorOS, Vivo/iQOO, OnePlus/OxygenOS, Realme, Transsion, ASUS) and provides
  * exact direct deep links to their Battery ("No restrictions" / "Unrestricted") and Autostart screens.
  *
- * Play Store policy note: `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is strictly included only
- * on `directApk` builds (`!isPlayStoreFlavor`). `playStore` builds use direct OEM settings screens
- * and standard `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` requiring zero restricted permissions.
+ * Battery reliability note:
+ * When [FeatureFlags.USE_DIRECT_BATTERY_POPUP] is `true` (Option B, active on both flavors),
+ * `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` runs first so merchants get a 1-tap system dialog
+ * across all Android versions/OEMs (incl. Android 17 Compose `SpaActivity`), followed by OEM
+ * per-app battery screens, highlighted App Info, and AOSP fallbacks. Flip the flag to `false`
+ * and remove `app/src/playStore/AndroidManifest.xml` to revert cleanly if Play review rejects it.
  */
 object OemAutoStartHelper {
 
@@ -90,10 +93,12 @@ object OemAutoStartHelper {
         manufacturer: String,
         packageName: String,
         appLabel: String,
-        isPlayStoreFlavor: Boolean
+        isPlayStoreFlavor: Boolean,
+        useDirectBatteryPopup: Boolean = FeatureFlags.USE_DIRECT_BATTERY_POPUP
     ): List<OemIntentSpec> {
         val mfr = manufacturer.lowercase(java.util.Locale.ROOT)
-        val directRequest = if (!isPlayStoreFlavor) {
+        val allowDirectRequest = !isPlayStoreFlavor || useDirectBatteryPopup
+        val directRequest = if (allowDirectRequest) {
             listOf(
                 OemIntentSpec(
                     action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -123,7 +128,7 @@ object OemAutoStartHelper {
                         "package_label" to appLabel
                     )
                 )
-            ) + directRequest
+            )
             "oppo", "realme", "oneplus" -> listOf(
                 OemIntentSpec(
                     packageName = "com.oplus.battery",
@@ -133,8 +138,8 @@ object OemAutoStartHelper {
                     packageName = "com.coloros.oppoguardelf",
                     className = "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"
                 )
-            ) + directRequest
-            else -> directRequest
+            )
+            else -> emptyList()
         }
         // Always prefer PaySpeak's OWN App info page with the Battery row highlighted (":settings:fragment_args_key")
         // instead of dropping merchants into the 200-app IGNORE_BATTERY_OPTIMIZATION_SETTINGS list!
@@ -143,10 +148,19 @@ object OemAutoStartHelper {
             dataUri = "package:$packageName",
             stringExtras = mapOf(EXTRA_SETTINGS_FRAGMENT_ARG_KEY to SETTINGS_KEY_BATTERY)
         )
-        return oemSpecific + listOf(
-            appInfoHighlighted,
-            OemIntentSpec(action = Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        )
+        // When direct popup is enabled (Option B), invoke it FIRST so the 1-tap system dialog
+        // flips PowerManager.isIgnoringBatteryOptimizations() immediately on all OEMs/OS versions.
+        return if (allowDirectRequest) {
+            directRequest + oemSpecific + listOf(
+                appInfoHighlighted,
+                OemIntentSpec(action = Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            )
+        } else {
+            oemSpecific + listOf(
+                appInfoHighlighted,
+                OemIntentSpec(action = Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            )
+        }
     }
 
     /**

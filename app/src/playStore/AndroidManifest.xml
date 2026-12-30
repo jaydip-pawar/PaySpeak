@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Option B (2026-12-31): Developer-approved direct 1-tap battery optimization exemption dialog.
+        If Google Play review ever rejects this permission, delete this file and flip
+        FeatureFlags.USE_DIRECT_BATTERY_POPUP = false to revert cleanly (all App Info wordings and
+        SENT_PERM_GUIDE_BATTERY_SPOKEN clips are preserved).
+        NEVER add REQUEST_INSTALL_PACKAGES to playStore builds.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+</manifest>

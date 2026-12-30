@@ -4,9 +4,9 @@
     android:height="32dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
-    <!-- On-dark Soundbox Face mark: pure white P + signature orange S -->
+    <!-- On-dark Soundbox Face mark: crisp light P + signature orange S -->
     <path
-        android:fillColor="#FFFFFFFF"
+        android:fillColor="@color/ps_soundbox_on_face"
         android:fillType="evenOdd"
         android:pathData="M9.5,84.5L9.5,39.5A23,23 0 0,1 50.14,24.75A23.6,23.6 0 0,0 46.4,37.5A17.4,17.4 0 0,1 42.13,48.92L49.33,55.17A23,23 0 0,1 24.7,61.14L24.7,84.5Z M20.1,39.5A12.4,12.4 0 1,0 44.9,39.5A12.4,12.4 0 1,0 20.1,39.5Z M22.4,39.5A10.1,10.1 0 1,0 42.6,39.5A10.1,10.1 0 1,0 22.4,39.5Z M24.6,39.5A7.9,7.9 0 1,0 40.4,39.5A7.9,7.9 0 1,0 24.6,39.5Z M28.6,39.5A3.9,3.9 0 1,0 36.4,39.5A3.9,3.9 0 1,0 28.6,39.5Z" />
     <path

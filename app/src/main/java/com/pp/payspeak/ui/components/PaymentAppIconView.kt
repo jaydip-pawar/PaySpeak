@@ -50,7 +50,8 @@ class PaymentAppIconView @JvmOverloads constructor(
     private val dstRect = Rect()
 
     private var appIconBitmap: Bitmap? = null
-    private var badgeColor: Int = Color.parseColor("#007A53")
+    private val defaultBadgeColor: Int = ContextCompat.getColor(context, R.color.md_theme_primary)
+    private var badgeColor: Int = defaultBadgeColor
     private var badgeLabel: String = "₹"
     private var bindGeneration: Int = 0
 
@@ -73,7 +74,7 @@ class PaymentAppIconView @JvmOverloads constructor(
             rawText = rawText
         )
 
-        badgeColor = runCatching { Color.parseColor(brand.brandColorHex) }.getOrDefault(Color.parseColor("#007A53"))
+        badgeColor = runCatching { Color.parseColor(brand.brandColorHex) }.getOrDefault(defaultBadgeColor)
         badgeLabel = brand.monogram
         bgPaint.color = badgeColor
         // Pick dark charcoal ink on light/yellow brand badges (WCAG AA >= 4.5:1)

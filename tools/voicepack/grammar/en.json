@@ -445,7 +445,8 @@
     "perm_guide_post_notif_spoken": "To allow notifications, tap open app settings below, turn the notifications switch on, and go back.",
     "perm_guide_listener_spoken": "To hear UPI payments, tap open app settings below. Find Payspeak in the list, turn the switch on, tap allow, and go back.",
     "perm_guide_battery_spoken": "Tap open app settings below. Tap allow on the pop-up, or open battery and select no restrictions, then go back.",
-    "perm_guide_autostart_spoken": "Tap open app settings below. Find Payspeak, turn autostart on, and go back."
+    "perm_guide_autostart_spoken": "Tap open app settings below. Find Payspeak, turn autostart on, and go back.",
+    "perm_guide_battery_direct_spoken": "Tap allow now below. Then tap allow on the pop-up so Payspeak never misses a payment alert."
   },
   "pricing_inr_per_10k_chars_ex_gst": {
     "bulbul:v4-flash": 20.0,
