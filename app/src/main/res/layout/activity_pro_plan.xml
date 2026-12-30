@@ -5,6 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <View
+        android:id="@+id/vProStatusBarBg"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/ps_soundbox_face"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -13,7 +22,7 @@
         app:layout_constraintBottom_toTopOf="@id/llProFooter"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/vProStatusBarBg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,7 +30,7 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
-            <!-- Unified Deep Spruce Soundbox Hero -->
+            <!-- Unified Deep Spruce Soundbox Hero (compact vertical rhythm for sw320dp / Large Display Size!) -->
             <LinearLayout
                 android:id="@+id/llProHero"
                 android:layout_width="match_parent"
@@ -29,9 +38,9 @@
                 android:background="@drawable/bg_soundbox_face"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="34dp">
+                android:paddingHorizontal="18dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -75,19 +84,19 @@
 
                 <!-- Glowing Soundwave + Gold Crown Badge -->
                 <FrameLayout
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_marginTop="10dp">
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="6dp">
 
                     <FrameLayout
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
                         android:layout_gravity="center"
                         android:background="@drawable/bg_navy_inner_strip">
 
                         <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:scaleType="fitCenter"
@@ -95,15 +104,15 @@
                     </FrameLayout>
 
                     <FrameLayout
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:layout_gravity="top|end"
                         android:background="@drawable/bg_pill_gold"
                         android:backgroundTint="@color/ps_pro_gold_bright">
 
                         <ImageView
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_crown_star"
@@ -112,14 +121,15 @@
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvProHeadline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:fontFamily="@font/anek_latin_extrabold"
                     android:gravity="center"
                     android:text="@string/pro_headline"
                     android:textColor="@color/ps_soundbox_on_face"
-                    android:textSize="21sp" />
+                    android:textSize="19sp" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -303,23 +313,25 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Floating High-Contrast Gold Best Value Badge -->
+                    <!-- Floating High-Contrast Gold Best Value Badge (match_parent enables autoSize on sw320dp!) -->
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|center_horizontal"
-                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginHorizontal="6dp"
                         android:background="@drawable/bg_pill_gold"
                         android:backgroundTint="@color/ps_pro_gold_bright"
-                        android:ellipsize="end"
                         android:fontFamily="@font/anek_latin_bold"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:paddingHorizontal="10dp"
+                        android:paddingHorizontal="8dp"
                         android:paddingVertical="3dp"
                         android:text="@string/pro_save_badge"
                         android:textColor="@color/ps_pro_gold_on_badge"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp"
+                        app:autoSizeMaxTextSize="11.5sp"
+                        app:autoSizeMinTextSize="8.5sp"
+                        app:autoSizeTextType="uniform" />
                 </FrameLayout>
 
             </LinearLayout>
@@ -328,8 +340,8 @@
                 android:id="@+id/tvProStatusBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_pill_mint"
                 android:fontFamily="@font/anek_latin_semibold"
                 android:gravity="center"
@@ -337,10 +349,38 @@
                 android:textColor="@color/md_theme_secondary"
                 android:textSize="13sp"
                 android:visibility="gone" />
+
+            <!-- Moved inside ScrollView so Large Display Size / sw320dp gets +120dp reading room! -->
+            <TextView
+                android:id="@+id/tvProTrustStrip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:text="@string/pro_trust_strip_no_trial"
+                android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+
+            <TextView
+                android:id="@+id/tvProScopeTermsLink"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="2dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="8dp"
+                android:text="@string/pro_scope_terms_note"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:textSize="11.5sp" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Sticky Checkout CTA Footer -->
+    <!-- Sleek Compact Sticky Checkout CTA Footer (never crowds benefits at Large Display Size!) -->
     <LinearLayout
         android:id="@+id/llProFooter"
         android:layout_width="0dp"
@@ -348,21 +388,18 @@
         android:background="@color/md_theme_background"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="20dp"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <TextView
-            android:id="@+id/tvProTrustStrip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:gravity="center"
-            android:text="@string/pro_trust_strip_no_trial"
-            android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="8dp"
+            android:background="@color/md_theme_outlineVariant" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnProSubscribe"
@@ -376,26 +413,10 @@
             android:id="@+id/tvProBillingNote"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="@string/pro_billing_note_yearly"
             android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
-
-        <TextView
-            android:id="@+id/tvProScopeTermsLink"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:minHeight="48dp"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="8dp"
-            android:text="@string/pro_scope_terms_note"
-            android:textColor="@color/md_theme_onSurfaceVariant"
-            android:textSize="11.5sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -412,7 +412,7 @@ class SettingsHomeFragment : Fragment() {
             }
             addMenuRow(
                 supCard,
-                iconRes = R.drawable.ic_crown_star,
+                iconRes = R.drawable.ic_star,
                 title = getString(R.string.settings_rate_us)
             ) {
                 val marketUri = Uri.parse("market://details?id=${ctx.packageName}")

@@ -725,15 +725,15 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:paddingHorizontal="4dp"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="8dp"
                         android:visibility="gone">
 
                         <TextView
                             android:id="@+id/tvHomeProExpiryPill"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="10dp"
+                            android:layout_marginBottom="8dp"
                             android:background="@drawable/bg_pill_mint"
                             android:fontFamily="@font/anek_latin_semibold"
                             android:paddingHorizontal="12dp"
@@ -747,17 +747,17 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/anek_latin_regular"
-                            android:lineSpacingMultiplier="1.38"
+                            android:lineSpacingMultiplier="1.32"
                             android:text="@string/pass_pro_home_desc"
                             android:textColor="@color/md_theme_onSurfaceVariant"
-                            android:textSize="14sp" />
+                            android:textSize="13.5sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnManageProHome"
                             style="@style/Widget.PaySpeak.Button.Tonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
+                            android:layout_marginTop="10dp"
                             android:minHeight="@dimen/touch_target_min"
                             android:text="@string/pass_pro_manage_cta" />
                     </LinearLayout>

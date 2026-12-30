@@ -49,6 +49,14 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         internal fun shouldSyncForPreferenceKey(key: String?): Boolean =
             key == null || !key.startsWith("vol_restore_")
 
+        /** Prevent Today's Total from chiming or speaking when there are zero recorded non-zero payments today. */
+        internal fun hasNonZeroDailySummary(
+            creditPaise: Long,
+            creditCount: Int,
+            debitPaise: Long,
+            debitCount: Int
+        ): Boolean = (creditCount > 0 && creditPaise > 0L) || (debitCount > 0 && debitPaise > 0L)
+
         fun getInstance(context: Context): PaymentAnnouncerController {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: PaymentAnnouncerController(context.applicationContext).also {
@@ -728,6 +736,10 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         debitCount: Int,
         onComplete: (() -> Unit)? = null
     ) {
+        if (!hasNonZeroDailySummary(creditPaise, creditCount, debitPaise, debitCount)) {
+            onComplete?.invoke()
+            return
+        }
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines()
             val lang = synchronized(langLock) { languageManager.getCurrentLanguage() }

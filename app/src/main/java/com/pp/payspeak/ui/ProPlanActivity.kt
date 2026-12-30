@@ -91,9 +91,15 @@ class ProPlanActivity : AppCompatActivity() {
             com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_PRO_SCREEN_OPEN
         )
 
+        val statusBarBg = findViewById<View>(R.id.vProStatusBarBg)
         val hero = findViewById<View>(R.id.llProHero)
         val footer = findViewById<View>(R.id.llProFooter)
-        InsetsHelper.applySafePadding(hero, applyTop = true, applyBottom = false, applyHorizontal = true)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(statusBarBg) { v, insets ->
+            val top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+            v.layoutParams = v.layoutParams.apply { height = top }
+            insets
+        }
+        InsetsHelper.applySafePadding(hero, applyTop = false, applyBottom = false, applyHorizontal = true)
         InsetsHelper.applySafePadding(footer, applyTop = false, applyBottom = true, applyHorizontal = true)
 
         cardMonthly = findViewById(R.id.cardPlanMonthly)
@@ -438,6 +444,7 @@ class ProPlanActivity : AppCompatActivity() {
                 ent.isCancelledButActive -> getString(R.string.pro_status_cancelled_active)
                 else -> getString(R.string.pro_status_active)
             }
+            findViewById<TextView>(R.id.tvProHeadline)?.text = statusTitle
             tvStatusBanner.visibility = View.VISIBLE
             tvStatusBanner.text = "$statusTitle ($planName)\n${display.primaryLine}"
             val isWarningBanner = display.state == ProExpiryVisualState.CANCELLED ||
@@ -487,6 +494,7 @@ class ProPlanActivity : AppCompatActivity() {
             tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
             btnSubscribe.isEnabled = false
         } else {
+            findViewById<TextView>(R.id.tvProHeadline)?.text = getString(R.string.pro_headline)
             tvStatusBanner.visibility = View.GONE
             btnSubscribe.isEnabled = true
             updatePlanSelectionUi()

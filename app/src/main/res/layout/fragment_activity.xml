@@ -506,26 +506,27 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingVertical="32dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="140dp"
-                android:layout_height="112dp"
+                android:layout_width="96dp"
+                android:layout_height="76dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ill_empty_activity" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="6dp"
                 android:text="@string/activity_empty_title"
                 android:textAppearance="@style/TextAppearance.PaySpeak.TitleMedium" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
                 android:text="@string/activity_empty_desc"
                 android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />

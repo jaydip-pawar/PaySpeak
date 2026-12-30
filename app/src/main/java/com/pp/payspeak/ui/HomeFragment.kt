@@ -67,6 +67,7 @@ import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
@@ -562,18 +563,38 @@ class HomeFragment : Fragment() {
         btnQuickTodayTotal.applySpringPress(scaleDown = 0.96f)
         btnQuickTodayTotal.setOnClickListener {
             val ctx = requireContext()
-            waveHomeSoundbox.startAnimating(intense = true)
-            uiHandler.postDelayed({
-                if (isAdded && ::waveHomeSoundbox.isInitialized) waveHomeSoundbox.setIdle()
-            }, 2_400L)
-            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-                val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
-                val startOfDay = CurrencyFormatter.startOfTodayMillis()
-                val creditPaise = dao.getTodayCreditTotalPaiseSnapshot(startOfDay)
-                val creditCount = dao.getTodayCreditCountSnapshot(startOfDay)
-                val debitPaise = dao.getTodayDebitTotalPaiseSnapshot(startOfDay)
-                val debitCount = dao.getTodayDebitCountSnapshot(startOfDay)
-                announcer.speakDailySummary(creditPaise, creditCount, debitPaise, debitCount)
+            viewLifecycleOwner.lifecycleScope.launch {
+                val (creditPaise, creditCount, debitPaise, debitCount) = withContext(Dispatchers.IO) {
+                    val dao = PaySpeakDatabase.getInstance(ctx).announcedPaymentDao()
+                    val startOfDay = CurrencyFormatter.startOfTodayMillis()
+                    listOf(
+                        dao.getTodayCreditTotalPaiseSnapshot(startOfDay),
+                        dao.getTodayCreditCountSnapshot(startOfDay).toLong(),
+                        dao.getTodayDebitTotalPaiseSnapshot(startOfDay),
+                        dao.getTodayDebitCountSnapshot(startOfDay).toLong()
+                    )
+                }
+                if (!isAdded) return@launch
+                if (!com.pp.payspeak.services.PaymentAnnouncerController.hasNonZeroDailySummary(
+                        creditPaise = creditPaise,
+                        creditCount = creditCount.toInt(),
+                        debitPaise = debitPaise,
+                        debitCount = debitCount.toInt()
+                    )
+                ) {
+                    Toast.makeText(ctx, R.string.home_quick_no_payments_today, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                waveHomeSoundbox.startAnimating(intense = true)
+                uiHandler.postDelayed({
+                    if (isAdded && ::waveHomeSoundbox.isInitialized) waveHomeSoundbox.setIdle()
+                }, 2_400L)
+                announcer.speakDailySummary(
+                    creditPaise = creditPaise,
+                    creditCount = creditCount.toInt(),
+                    debitPaise = debitPaise,
+                    debitCount = debitCount.toInt()
+                )
                 com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
                     ctx,
                     com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_DAILY_SUMMARY_TAP
@@ -791,14 +812,16 @@ class HomeFragment : Fragment() {
         vPulseHalo.backgroundTintList = pulseTint
         vPulseRipple.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
         vPulseRipple.backgroundTintList = pulseTint
-        val showStaticDot = activelySpeaking || !voiceEnabled || !hasAnyDetector
-        vPulseCore.visibility = if (showStaticDot) View.VISIBLE else View.GONE
+        // Keep the hardware Soundbox LED always visible: pulsing orange when listening,
+        // soft coral when Free Time ended, warm amber when setup/start needed, muted when Voice OFF.
+        vPulseCore.visibility = View.VISIBLE
         vPulseCore.backgroundTintList = ColorStateList.valueOf(
             ContextCompat.getColor(
                 ctx,
                 when {
                     activelySpeaking -> R.color.ps_soundbox_dot_active
                     !voiceEnabled -> R.color.ps_soundbox_on_face_muted
+                    snap.status == PassStatus.EXPIRED_PAUSED -> R.color.ps_debit_soft_on_dark
                     else -> R.color.ps_pro_gold_bright
                 }
             )
@@ -1003,12 +1026,12 @@ class HomeFragment : Fragment() {
                 display.primaryLine
             }
             val pill = display.pillLine
-            if (!pill.isNullOrBlank()) {
+            val isWarning = display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CANCELLED ||
+                display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.GRACE ||
+                display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CHECKING
+            if (!pill.isNullOrBlank() && (isWarning || pill != display.primaryLine)) {
                 tvHomeProExpiryPill.visibility = View.VISIBLE
                 tvHomeProExpiryPill.text = pill
-                val isWarning = display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CANCELLED ||
-                    display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.GRACE ||
-                    display.state == com.pp.payspeak.core.billing.ProExpiryVisualState.CHECKING
                 tvHomeProExpiryPill.setBackgroundResource(if (isWarning) R.drawable.bg_pill_amber else R.drawable.bg_pill_mint)
                 tvHomeProExpiryPill.setTextColor(
                     ContextCompat.getColor(
