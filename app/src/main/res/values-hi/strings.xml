@@ -515,7 +515,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="worker_notif_connected">%1$s के पेमेंट लाइव सुन रहे हैं</string>
     <string name="worker_notif_reconnecting">%1$s से फिर जुड़ रहा है…</string>
     <string name="worker_end_shift">शिफ्ट बंद करें</string>
-    <string name="lang_join_as_worker_cta">दुकान वर्कर के रूप में जुड़ें? कोड डालें</string>
     <string name="home_chip_staff_live">स्टाफ अलर्ट चालू</string>
     <string name="home_chip_worker_shift_on">ऑन ड्यूटी · लाइव</string>
     <string name="home_chip_worker_shift_off">दुकान शिफ्ट शुरू करें</string>
@@ -735,4 +734,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="shop_name_error_rate_limited">अभी बहुत अधिक प्रयास हुए हैं। कृपया थोड़ी देर बाद कोशिश करें।</string>
     <string name="shop_name_error_network">अभी भेजा नहीं जा सका। इंटरनेट जाँचकर फिर कोशिश करें।</string>
     <string name="shop_name_toast_cache_active">\"%1$s\" पहले से तैयार है और तुरंत चालू हो गया!</string>
+    <string name="shop_access_required_title">एक्टिव दिन या Pro ज़रूरी</string>
+    <string name="shop_access_required_owner_msg">दुकान जोड़ने या स्टाफ़ बुलाने के लिए PaySpeak Pro या खाते में एक्टिव फ़्री दिन होने चाहिए (0 दिन होने पर शेयरिंग चालू नहीं होगी)।</string>
+    <string name="shop_access_required_worker_msg">दुकान वर्कर के रूप में जुड़ने या ड्यूटी शुरू करने के लिए PaySpeak Pro या खाते में एक्टिव फ़्री दिन होने चाहिए (0 दिन होने पर नहीं जुड़ सकते)।</string>
+    <string name="shop_access_get_free_days">फ़्री दिन पाएँ</string>
+    <string name="shop_access_upgrade_pro">Pro लें</string>
 </resources>

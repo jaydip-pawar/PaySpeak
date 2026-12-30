@@ -49,6 +49,11 @@ data class PassSnapshot(
 ) {
     val nextGrantDays: Int get() = if (firstBonusClaimed) 1 else 7
     val canWatchTopUpAd: Boolean get() = topUpBlockReason == TopUpBlockReason.NONE
+    /** True only when the user holds active Pro OR positive Free Pass time (0 days / grace / expired = false). */
+    val hasActiveTimeOrPro: Boolean
+        get() = status == PassStatus.PRO_ACTIVE ||
+            status == PassStatus.ACTIVE ||
+            status == PassStatus.EXPIRING_SOON
     val isLowOrExpired: Boolean
         get() = status == PassStatus.EXPIRING_SOON ||
             status == PassStatus.GRACE_PERIOD ||

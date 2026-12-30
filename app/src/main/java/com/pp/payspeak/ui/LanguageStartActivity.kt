@@ -43,7 +43,6 @@ class LanguageStartActivity : AppCompatActivity() {
         const val KEY_PENDING_NAV = "pending_nav_target"
         const val NAV_ONBOARDING = "onboarding"
         const val NAV_MAIN = "main"
-        const val NAV_JOIN_WORKER = "join_worker"
         const val NAV_LOCALE_FALLBACK_MS = 450L
     }
 
@@ -53,7 +52,6 @@ class LanguageStartActivity : AppCompatActivity() {
     private lateinit var tvLangStartSubtitle: TextView
     private lateinit var tvLangLivePreview: TextView
     private lateinit var btnLangContinue: MaterialButton
-    private lateinit var btnJoinAsWorkerStart: TextView
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingNavTarget: String? = null
@@ -101,7 +99,6 @@ class LanguageStartActivity : AppCompatActivity() {
         tvLangStartSubtitle = findViewById(R.id.tvLangStartSubtitle)
         tvLangLivePreview = findViewById(R.id.tvLangLivePreview)
         btnLangContinue = findViewById(R.id.btnLangContinue)
-        btnJoinAsWorkerStart = findViewById(R.id.btnJoinAsWorkerStart)
         btnLangContinue.applySpringPress()
 
         buildLanguageGrid()
@@ -116,15 +113,7 @@ class LanguageStartActivity : AppCompatActivity() {
             )
         }
 
-        btnJoinAsWorkerStart.apply {
-            applySpringPress()
-            setOnClickListener {
-                commitLanguageAndNavigate(NAV_JOIN_WORKER)
-            }
-        }
-
-        // Complete queued navigation after Activity recreation (locale change) with views already
-        // bound so pressing Back from ShopTeamActivity returns to a fully initialized screen.
+        // Complete queued navigation after Activity recreation (locale change).
         if (!recreatedTarget.isNullOrBlank()) {
             dispatchNavigationTarget(recreatedTarget)
         }
@@ -134,14 +123,12 @@ class LanguageStartActivity : AppCompatActivity() {
         super.onResume()
         if (pendingNavTarget == null) {
             btnLangContinue.isEnabled = true
-            btnJoinAsWorkerStart.isEnabled = true
         }
     }
 
     private fun commitLanguageAndNavigate(target: String) {
         if (pendingNavTarget != null) return
         btnLangContinue.isEnabled = false
-        btnJoinAsWorkerStart.isEnabled = false
         prefs.setAppLanguage(selectedLanguage)
         prefs.setLanguageSelected(true)
         prefs.setLanguage(selectedLanguage)
@@ -181,14 +168,6 @@ class LanguageStartActivity : AppCompatActivity() {
         pendingNavRunnable = null
         pendingNavTarget = null
         when (target) {
-            NAV_JOIN_WORKER -> {
-                startActivity(Intent(this, ShopTeamActivity::class.java).apply {
-                    putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
-                    putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
-                })
-                // Keep LanguageStartActivity on the back stack so Back returns here cleanly
-                // (successful worker join clears the task via CLEAR_TASK when launching MainActivity).
-            }
             NAV_MAIN -> {
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()
@@ -382,7 +361,6 @@ class LanguageStartActivity : AppCompatActivity() {
         tvLangStartTitle.text = localizedCtx.getString(R.string.lang_start_title)
         tvLangStartSubtitle.text = localizedCtx.getString(R.string.lang_start_subtitle)
         btnLangContinue.text = localizedCtx.getString(R.string.onboarding_continue)
-        btnJoinAsWorkerStart.text = localizedCtx.getString(R.string.lang_join_as_worker_cta)
 
         // Update live localized preview phrase!
         val mgr = LanguageManager().apply { setLanguage(selectedLanguage) }

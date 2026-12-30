@@ -515,7 +515,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="worker_notif_connected">%1$s-এর পেমেন্ট লাইভ শোনা হচ্ছে</string>
     <string name="worker_notif_reconnecting">%1$s-এ পুনরায় যুক্ত হচ্ছে…</string>
     <string name="worker_end_shift">শিফট শেষ করুন</string>
-    <string name="lang_join_as_worker_cta">দোকানের কর্মী হিসেবে যুক্ত হবেন? কোড দিন</string>
     <string name="home_chip_staff_live">স্টাফ অ্যালার্ট চালু</string>
     <string name="home_chip_worker_shift_on">অন ডিউটি · লাইভ</string>
     <string name="home_chip_worker_shift_off">দোকান শিফট শুরু করুন</string>
@@ -735,4 +734,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="shop_name_error_rate_limited">এই মুহূর্তে অনেক চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="shop_name_error_network">এখন পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
     <string name="shop_name_toast_cache_active">\"%1$s\" আগে থেকেই তৈরি আছে এবং সাথে সাথে চালু হয়েছে!</string>
+    <string name="shop_access_required_title">সক্রিয় দিন বা Pro দরকার</string>
+    <string name="shop_access_required_owner_msg">দোকান যোগ করতে বা কর্মী ডাকতে PaySpeak Pro অথবা অ্যাকাউন্টে সক্রিয় ফ্রি দিন থাকতে হবে (0 দিন বাকি থাকলে শেয়ারিং চালু হবে না)।</string>
+    <string name="shop_access_required_worker_msg">দোকানের কর্মী হিসেবে যুক্ত হতে বা ডিউটি শুরু করতে PaySpeak Pro অথবা অ্যাকাউন্টে সক্রিয় ফ্রি দিন থাকতে হবে (0 দিন বাকি থাকলে যুক্ত হওয়া যাবে না)।</string>
+    <string name="shop_access_get_free_days">ফ্রি দিন পান</string>
+    <string name="shop_access_upgrade_pro">Pro নিন</string>
 </resources>

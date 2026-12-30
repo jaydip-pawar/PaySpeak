@@ -515,7 +515,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="worker_notif_connected">%1$s పేమెంట్లను లైవ్ వింటున్నారు</string>
     <string name="worker_notif_reconnecting">%1$s కు మళ్లీ కనెక్ట్ అవుతోంది…</string>
     <string name="worker_end_shift">షిఫ్ట్ ముగించు</string>
-    <string name="lang_join_as_worker_cta">షాప్ వర్కర్‌గా చేరుతున్నారా? కోడ్ నమోదు చేయండి</string>
     <string name="home_chip_staff_live">స్టాఫ్ అలర్ట్‌లు ఆన్</string>
     <string name="home_chip_worker_shift_on">ఆన్ డ్యూటీ · లైవ్</string>
     <string name="home_chip_worker_shift_off">షాప్ షిఫ్ట్ ప్రారంభించు</string>
@@ -735,4 +734,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="shop_name_error_rate_limited">ఇప్పుడు ఎక్కువ ప్రయత్నాలు జరిగాయి. కొద్దిసేపటి తర్వాత ప్రయత్నించండి.</string>
     <string name="shop_name_error_network">ఇప్పుడు పంపలేకపోయాము. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="shop_name_toast_cache_active">\"%1$s\" ఇప్పటికే సిద్ధంగా ఉంది మరియు వెంటనే ప్రారంభమైంది!</string>
+    <string name="shop_access_required_title">యాక్టివ్ రోజులు లేదా Pro అవసరం</string>
+    <string name="shop_access_required_owner_msg">దుకాణం జోడించడానికి లేదా సిబ్బందిని ఆహ్వానించడానికి PaySpeak Pro లేదా ఖాతాలో యాక్టివ్ ఫ్రీ రోజులు ఉండాలి (0 రోజులు మిగిలితే షేరింగ్ ప్రారంభించలేరు).</string>
+    <string name="shop_access_required_worker_msg">షాప్ వర్కర్‌గా చేరడానికి లేదా డ్యూటీ ప్రారంభించడానికి PaySpeak Pro లేదా ఖాతాలో యాక్టివ్ ఫ్రీ రోజులు ఉండాలి (0 రోజులు మిగిలితే చేరలేరు).</string>
+    <string name="shop_access_get_free_days">ఫ్రీ రోజులు పొందండి</string>
+    <string name="shop_access_upgrade_pro">Pro తీసుకోండి</string>
 </resources>

@@ -48,6 +48,8 @@ import com.pp.payspeak.services.WorkerConnectionState
 import com.pp.payspeak.services.WorkerOnDutyService
 import com.pp.payspeak.ui.components.InsetsHelper
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.core.pass.PassTimeManager
+import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.flow.collectLatest
@@ -137,8 +139,38 @@ class ShopTeamActivity : AppCompatActivity() {
         val prefillCode = intent.getStringExtra(EXTRA_PREFILL_JOIN_CODE)?.filter(Char::isDigit).orEmpty()
         val openJoin = intent.getBooleanExtra(EXTRA_OPEN_JOIN_FLOW, false) || prefillCode.length == 6
         if (openJoin && !shopPrefs.isWorkerMode()) {
-            showJoinShopSheet(prefillCode)
+            if (hasShopTeamAccess()) {
+                showJoinShopSheet(prefillCode)
+            } else {
+                showAccessRequiredDialog(isJoiningWorker = true)
+            }
         }
+    }
+
+    private fun hasShopTeamAccess(): Boolean =
+        FeatureFlags.hasProAccess(prefs) || PassTimeManager.getInstance(this).getSnapshot().hasActiveTimeOrPro
+
+    private fun showAccessRequiredDialog(isJoiningWorker: Boolean) {
+        val msgRes = if (isJoiningWorker) {
+            R.string.shop_access_required_worker_msg
+        } else {
+            R.string.shop_access_required_owner_msg
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.shop_access_required_title)
+            .setMessage(msgRes)
+            .setPositiveButton(R.string.shop_access_get_free_days) { _, _ ->
+                startActivity(Intent(this, MainActivity::class.java).apply {
+                    putExtra("open_tab", R.id.nav_home)
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                })
+                finish()
+            }
+            .setNegativeButton(R.string.shop_access_upgrade_pro) { _, _ ->
+                startActivity(Intent(this, ProPlanActivity::class.java))
+            }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
     }
 
     override fun onResume() {
@@ -184,6 +216,13 @@ class ShopTeamActivity : AppCompatActivity() {
     private fun setupListeners() {
         switchOwnerRelay.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchEvents) return@setOnCheckedChangeListener
+            if (isChecked && !hasShopTeamAccess()) {
+                suppressSwitchEvents = true
+                switchOwnerRelay.isChecked = false
+                suppressSwitchEvents = false
+                showAccessRequiredDialog(isJoiningWorker = false)
+                return@setOnCheckedChangeListener
+            }
             if (isChecked && !shopPrefs.getOwnerState().isProvisioned) {
                 lifecycleScope.launch {
                     val ok = ensureOwnerShopProvisioned()
@@ -202,7 +241,10 @@ class ShopTeamActivity : AppCompatActivity() {
             }
         }
 
-        btnAddWorker.setOnClickListener { showCreateInviteSheet() }
+        btnAddWorker.setOnClickListener {
+            if (hasShopTeamAccess()) showCreateInviteSheet()
+            else showAccessRequiredDialog(isJoiningWorker = false)
+        }
         findViewById<View>(R.id.btnRefreshWorkers).setOnClickListener { loadOwnerWorkers() }
 
         btnShareInviteWhatsApp.setOnClickListener {
@@ -242,11 +284,21 @@ class ShopTeamActivity : AppCompatActivity() {
             }
         }
 
-        btnOpenJoinDialog.setOnClickListener { showJoinShopSheet("") }
+        btnOpenJoinDialog.setOnClickListener {
+            if (hasShopTeamAccess()) showJoinShopSheet("")
+            else showAccessRequiredDialog(isJoiningWorker = true)
+        }
 
         switchWorkerOnDuty.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchEvents) return@setOnCheckedChangeListener
             if (isChecked) {
+                if (!hasShopTeamAccess()) {
+                    suppressSwitchEvents = true
+                    switchWorkerOnDuty.isChecked = false
+                    suppressSwitchEvents = false
+                    showAccessRequiredDialog(isJoiningWorker = true)
+                    return@setOnCheckedChangeListener
+                }
                 shopPrefs.setWorkerOnDutyEnabled(true)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     !PermissionStatusHelper.isPostNotificationsGranted(this)
@@ -421,6 +473,11 @@ class ShopTeamActivity : AppCompatActivity() {
             minHeight = (48 * dp).toInt()
         }
         btnGenerate.setOnClickListener {
+            if (!hasShopTeamAccess()) {
+                dialog.dismiss()
+                showAccessRequiredDialog(isJoiningWorker = false)
+                return@setOnClickListener
+            }
             val workerName = etName.text?.toString()?.trim().orEmpty().ifBlank { getString(R.string.shop_default_worker_name) }
             val scope = if (rbVoiceToday.isChecked) WorkerScope.VOICE_AND_TODAY else WorkerScope.VOICE_ONLY
             btnGenerate.isEnabled = false
@@ -648,6 +705,11 @@ class ShopTeamActivity : AppCompatActivity() {
             ).apply { topMargin = (14 * dp).toInt() }
         }
         btnJoin.setOnClickListener {
+            if (!hasShopTeamAccess()) {
+                dialog.dismiss()
+                showAccessRequiredDialog(isJoiningWorker = true)
+                return@setOnClickListener
+            }
             val code = etCode.text?.toString()?.filter(Char::isDigit).orEmpty()
             if (code.length != 6) {
                 Toast.makeText(this, R.string.shop_invalid_code_toast, Toast.LENGTH_SHORT).show()

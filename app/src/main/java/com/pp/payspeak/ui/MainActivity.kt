@@ -147,7 +147,7 @@ class MainActivity : AppCompatActivity() {
                 putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
                 putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, !preferenceManager.isOnboardingCompleted())
             })
-            if (!preferenceManager.isOnboardingCompleted()) {
+            if (!preferenceManager.isOnboardingCompleted() || !PermissionStatusHelper.allMandatoryGranted(this)) {
                 finish()
                 return
             }
