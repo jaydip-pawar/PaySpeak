@@ -135,8 +135,8 @@ class LanguageStartActivity : AppCompatActivity() {
         // Hand off directly without calling AppCompatDelegate.setApplicationLocales() while this
         // Activity is visible (avoids Android 13-17 Issue 266331459 pure #000000 recreate flash).
         when (target) {
-            NAV_MAIN -> startActivity(Intent(this, MainActivity::class.java))
-            else -> startActivity(Intent(this, OnboardingActivity::class.java))
+            NAV_MAIN -> startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            else -> startActivity(Intent(this, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
         finish()
     }

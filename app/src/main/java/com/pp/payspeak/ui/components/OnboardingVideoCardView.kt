@@ -34,7 +34,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
+import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.ui.PlayerView
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.BuildConfig
@@ -97,6 +103,8 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private var hasVideoError = false
     private var activeLangCode: String? = null
     private var savedPositionMs: Long = 0L
+    private var lastProgressPct: Int = -1
+    private var lastTimerSec: Int = -1
     private var onSpeakNarration: (() -> Unit)? = null
     private val initGeneration = AtomicLong(0L)
 
@@ -117,13 +125,19 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             if (dur > 0L) {
                 savedPositionMs = pos
                 val pct = ((pos * 100L) / dur).toInt().coerceIn(0, 100)
-                progressBar.progress = pct
+                if (pct != lastProgressPct) {
+                    lastProgressPct = pct
+                    progressBar.progress = pct
+                }
                 val durSec = ((dur + 500L) / 1000L).toInt().coerceAtLeast(1)
                 val posSec = (pos / 1000L).toInt().coerceIn(0, durSec)
-                tvTimer.text = String.format(Locale.US, "%d:%02d / %d:%02d", posSec / 60, posSec % 60, durSec / 60, durSec % 60)
+                if (posSec != lastTimerSec) {
+                    lastTimerSec = posSec
+                    tvTimer.text = String.format(Locale.US, "%d:%02d / %d:%02d", posSec / 60, posSec % 60, durSec / 60, durSec % 60)
+                }
             }
             if (exo.isPlaying) {
-                mainHandler.postDelayed(this, 250L)
+                mainHandler.postDelayed(this, 500L)
             }
         }
     }
@@ -426,6 +440,9 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         isInitializingPlayer = true
         hasRenderedVideoFrame = false
         hasVideoError = false
+        lastProgressPct = -1
+        lastTimerSec = -1
+        playerView.animate().cancel()
         playerView.alpha = 0f
         fallbackStage.visibility = View.VISIBLE
         tvCaption.visibility = View.VISIBLE
@@ -472,7 +489,13 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             .build()
 
         val player = try {
-            ExoPlayer.Builder(context)
+            // 1) VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF stops ExoPlayer from voting 30 Hz ExactOrMultiple
+            //    onto the Activity window layer, which caused 60↔120 Hz LTPO OLED gamma/brightness
+            //    strobing on Android 15–17 (dvrrWindowFrameRateHint=true).
+            // 2) SafeVideoRenderersFactory disables Media3 1.5.1 detached-surface mode (upstream
+            //    androidx/media#2059 flickering bug on Android 15+ / OPPO / OnePlus / Xiaomi).
+            ExoPlayer.Builder(context, SafeVideoRenderersFactory(context))
+                .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
                 .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
                 .build()
         } catch (t: Throwable) {
@@ -480,6 +503,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
             hasVideoError = true
             hasRenderedVideoFrame = false
             bufferingSpinner.visibility = View.GONE
+            playerView.animate().cancel()
             playerView.alpha = 0f
             fallbackStage.visibility = View.VISIBLE
             tvCaption.visibility = View.VISIBLE
@@ -496,10 +520,18 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 hasRenderedVideoFrame = true
                 hasVideoError = false
                 stopFallbackTicker()
-                fallbackStage.visibility = View.GONE
                 tvCaption.visibility = View.GONE
                 bufferingSpinner.visibility = View.GONE
-                playerView.animate().alpha(1f).setDuration(180L).start()
+                playerView.animate().cancel()
+                playerView.animate()
+                    .alpha(1f)
+                    .setDuration(180L)
+                    .withEndAction {
+                        if (hasRenderedVideoFrame && isAttachedToWindow) {
+                            fallbackStage.visibility = View.GONE
+                        }
+                    }
+                    .start()
                 syncPlayButtonAndTicker(player)
             }
 
@@ -526,6 +558,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
                 hasRenderedVideoFrame = false
                 bufferingSpinner.visibility = View.GONE
                 mainHandler.removeCallbacks(exoProgressTicker)
+                playerView.animate().cancel()
                 playerView.alpha = 0f
                 fallbackStage.visibility = View.VISIBLE
                 tvCaption.visibility = View.VISIBLE
@@ -690,6 +723,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         isPlayingFallback = false
         mainHandler.removeCallbacks(fallbackTicker)
         tvCaption.animate().cancel()
+        phoneAlertPill.animate().cancel()
         stageWave.setIdle()
         stageAnimatorSet?.cancel()
         stageAnimatorSet = null
@@ -724,8 +758,11 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     private fun releasePlayerInternal(clearLang: Boolean) {
         initGeneration.incrementAndGet()
         isInitializingPlayer = false
+        lastProgressPct = -1
+        lastTimerSec = -1
         mainHandler.removeCallbacks(exoProgressTicker)
         stopFallbackTicker()
+        playerView.animate().cancel()
         bufferingSpinner.visibility = View.GONE
         exoPlayer?.let { exo ->
             savedPositionMs = exo.currentPosition.coerceAtLeast(savedPositionMs)
@@ -735,6 +772,34 @@ class OnboardingVideoCardView @JvmOverloads constructor(
         exoPlayer = null
         if (clearLang) {
             activeLangCode = null
+        }
+    }
+
+    private class SafeVideoRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
+        override fun buildVideoRenderers(
+            context: Context,
+            extensionRendererMode: Int,
+            mediaCodecSelector: MediaCodecSelector,
+            enableDecoderFallback: Boolean,
+            eventHandler: Handler,
+            eventListener: VideoRendererEventListener,
+            allowedVideoJoiningTimeMs: Long,
+            out: ArrayList<Renderer>
+        ) {
+            out.add(
+                object : MediaCodecVideoRenderer(
+                    context,
+                    codecAdapterFactory,
+                    mediaCodecSelector,
+                    allowedVideoJoiningTimeMs,
+                    enableDecoderFallback,
+                    eventHandler,
+                    eventListener,
+                    MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY
+                ) {
+                    override fun shouldUseDetachedSurface(codecInfo: MediaCodecInfo): Boolean = false
+                }
+            )
         }
     }
 

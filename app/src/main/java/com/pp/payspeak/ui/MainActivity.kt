@@ -156,7 +156,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (!preferenceManager.isOnboardingCompleted()) {
-            startActivity(Intent(this, OnboardingActivity::class.java))
+            startActivity(Intent(this, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
             finish()
             return
         }
