@@ -76,6 +76,12 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
   - `team-builder` — Read-only feasibility checks, clean feature-branch implementation, Gradle build/lint/test verification
   - `team-checker` — Independent counter-research, API safety checks, and universal `DONE WELL` quality gatekeeper
   - `team-verifier` — Baseline observability, `LogRubric`, and Android `logcat` forensic verification
+* **5-Agent UI/Design Sub-Team** (under `team-lead` for any screen, theme, typography, icon, logo, illustration, motion, or responsiveness task):
+  - `design-director` — Creative lead & orchestrator under `team-lead` (3-way discovery, concept matrix + ASCII wireframes, `DesignBriefPack`, rendered multi-size check)
+  - `design-researcher` — Live internet UI references, commercial-free icons, 7-script OFL typography, illustrations, & strict `AssetLedger` license verifier (`references/open_asset_catalog.md`)
+  - `design-systems` — Single-source-of-truth M3 View/XML tokens, Light/Dark mode, & full Android responsiveness (`sw320dp`–`sw1200dp+`, landscape, Display Size, `fontScale` 0.85×–2.0×, 7-script expansion)
+  - `design-illustrator` — Custom VectorDrawables, AVDs, logos (with optical & 16/24/48dp stress tests), M3 shapes, bespoke WebP illustrations, & physics-based `Canvas`/`SpringAnimation` motion
+  - `design-critic` — 9-pass anti-AI-slop redline gatekeeper (`PASS`/`REJECT`, max 2 rounds; WCAG AA, zero slop tells, real rendered multi-size screenshots, license check; credits `heydamir/unslop` CC-BY-4.0)
 * **Quality & Review Skills**:
   - `code-review` — Systematic Android/Kotlin code review checklist and severity report format
   - `agentic-qe-testing` — PaySpeak testing pyramid, JUnit/Room/Espresso patterns, and regression edge-case matrix
