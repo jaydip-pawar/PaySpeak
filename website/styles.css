@@ -41,11 +41,6 @@
   --radius-hero: 28px;
   --device-bezel: #0F1A1B;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Legacy alias for ps-console.js */
-  --blue: var(--primary);
-  --blue-soft: var(--primary-soft);
-  --card: var(--surface);
-  --card-glass: var(--glass);
 }
 
 [data-theme="dark"] {

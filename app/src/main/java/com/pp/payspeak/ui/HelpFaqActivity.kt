@@ -48,9 +48,10 @@ class HelpFaqActivity : AppCompatActivity() {
         }
         topBar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.back)
             imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             background = null
-            layoutParams = LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams((48 * dp).toInt(), (48 * dp).toInt())
             setOnClickListener { finish() }
         })
         topBar.addView(TextView(this).apply {
@@ -148,9 +149,17 @@ class HelpFaqActivity : AppCompatActivity() {
         }
         content.addView(btnSupportedApps)
 
-        // Direct Email Support CTA
+        // Direct Support CTA (matches Settings: WhatsApp + Email when WhatsApp is configured)
+        val hasRealWhatsApp = BuildConfig.SUPPORT_WHATSAPP.isNotBlank() &&
+            !BuildConfig.SUPPORT_WHATSAPP.contains("9999999999")
+        val launchEmail = {
+            val subject = getString(R.string.support_email_subject)
+            val body = "\n\n---\nApp: ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+            val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
+            runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
+        }
         val btnContact = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
-            text = getString(R.string.contact_email_support)
+            text = getString(if (hasRealWhatsApp) R.string.settings_contact_us else R.string.contact_email_support)
             isAllCaps = false
             cornerRadius = (28 * dp).toInt()
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
@@ -161,10 +170,27 @@ class HelpFaqActivity : AppCompatActivity() {
             ).apply { topMargin = (12 * dp).toInt() }
             applySpringPress()
             setOnClickListener {
-                val subject = getString(R.string.support_email_subject)
-                val body = "\n\n---\nApp: ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-                val uri = Uri.parse("mailto:${BuildConfig.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
-                runCatching { startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
+                if (!hasRealWhatsApp) {
+                    launchEmail()
+                    return@setOnClickListener
+                }
+                val options = arrayOf(
+                    getString(R.string.contact_whatsapp_support),
+                    getString(R.string.contact_email_support)
+                )
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@HelpFaqActivity)
+                    .setTitle(R.string.settings_contact_us)
+                    .setItems(options) { _, which ->
+                        if (which == 0) {
+                            val digits = BuildConfig.SUPPORT_WHATSAPP.filter { it.isDigit() }
+                            val prefill = "${getString(R.string.support_whatsapp_prefill)} (v${BuildConfig.VERSION_NAME}, ${Build.MANUFACTURER} ${Build.MODEL}): "
+                            val uri = Uri.parse("https://wa.me/$digits?text=${Uri.encode(prefill)}")
+                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                        } else {
+                            launchEmail()
+                        }
+                    }
+                    .show()
             }
         }
         content.addView(btnContact)

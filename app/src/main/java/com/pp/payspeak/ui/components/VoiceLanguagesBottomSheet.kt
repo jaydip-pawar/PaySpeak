@@ -492,9 +492,9 @@ object VoiceLanguagesBottomSheet {
 
     private fun localizedPackSubtitle(context: Context, pack: ModelArtifact): String =
         if (pack.bundledAssetDir != null) {
-            "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_builtin_en)}"
+            context.getString(R.string.voice_pack_sub_builtin_en)
         } else {
-            "${pack.preferredVoiceKey} · ${context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)}"
+            context.getString(R.string.voice_pack_sub_hd_mb, pack.approxSizeMb)
         }
 
     private fun childPackTitle(context: Context, pack: ModelArtifact): String =

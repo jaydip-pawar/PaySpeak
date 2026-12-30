@@ -183,7 +183,7 @@
     <string name="report_missed_empty_toast">कृपया आधी संदेश टाका.</string>
     <string name="report_missed_submitted_toast">धन्यवाद! अचूकता सुधारण्यासाठी रिपोर्ट पाठवला.</string>
 
-    <string name="settings_pro_banner_sub" formatted="false">100% जाहिरात-मुक्त · ₹99/महिना किंवा ₹499/वर्ष</string>
+    <string name="settings_pro_banner_sub" formatted="false">दररोजचे व्हिडिओ विज्ञापन नाहीत · ₹99/महिना किंवा ₹499/वर्ष</string>
     <string name="settings_pro_upgrade_cta">अपग्रेड</string>
     <string name="settings_group_preferences">प्राधान्ये</string>
     <string name="settings_group_protection">संरक्षण व विश्वासार्हता</string>
@@ -241,11 +241,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_restore">रीस्टोर</string>
     <string name="pro_headline">PaySpeak Pro मध्ये अपग्रेड करा</string>
     <string name="pro_subtitle">तुमच्या फोनला संपूर्ण स्मार्ट बिझनेस साउंडबॉक्स बनवा.</string>
-    <string name="pro_benefit_1">7 भारतीय भाषांमध्ये स्पष्ट व नैसर्गिक व्हॉइस अलर्ट</string>
+    <string name="pro_benefit_1">दररोजच्या नूतनीकरणाशिवाय 7 भाषांत व्हॉइस अलर्ट</string>
     <string name="pro_benefit_2">मासिक व वार्षिक जमा-खर्च ग्राफ आणि चार्ट</string>
-    <string name="pro_benefit_3">एका टॅपमध्ये CSV व WhatsApp स्टेटमेंट</string>
+    <string name="pro_benefit_3">एका टॅपमध्ये CSV व शेअर करण्याजोगे टेक्स्ट स्टेटमेंट</string>
     <string name="pro_benefit_4">दुकानासाठी स्मार्ट शांत वेळ वेळापत्रक</string>
-    <string name="pro_benefit_5" formatted="false">१००% जाहिरातमुक्त व प्राधान्य WhatsApp मदत</string>
+    <string name="pro_benefit_5" formatted="false">दररोजचे व्हिडिओ विज्ञापन नाहीत व प्राधान्य WhatsApp मदत</string>
     <string name="pro_plan_monthly">मासिक</string>
     <string name="pro_plan_yearly">वार्षिक</string>
     <string name="pro_per_month">/ महिना</string>
@@ -312,7 +312,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_shop_name_title">अलर्टमध्ये दुकानाचे नाव</string>
     <string name="settings_shop_name_none">सेट नाही</string>
     <string name="settings_shop_name_hint">उदा. श्री गणेश स्टोअर्स</string>
-    <string name="settings_shop_name_desc">तुमचे दुकानाचे नाव मंजूर झाल्यानंतर पेमेंट अलर्टमध्ये ऐकू येईल. महिन्याला जास्तीत जास्त ३ वेळा नाव बदलता येते.</string>
+    <string name="settings_shop_name_desc">येणाऱ्या दुकान-नाव अलर्टसाठी तुमच्या फोनवर जतन होते (सुरू होईपर्यंत सध्या बोलले जात नाही). महिन्याला जास्तीत जास्त ३ वेळा बदलता येते.</string>
     <string name="settings_shop_name_pending_badge">मंजुरीची प्रतीक्षा · मंजूर झाल्यावर सुरू होईल</string>
     <string name="settings_shop_name_changes_left">या महिन्यात %2$d पैकी %1$d बदल शिल्लक आहेत</string>
     <string name="settings_shop_name_limit_reached">या महिन्यातील सर्व %1$d बदल पूर्ण झाले आहेत. कृपया पुढील महिन्यात पुन्हा प्रयत्न करा.</string>
@@ -377,8 +377,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cta_loading_video">व्हिडिओ जाहिरात लोड होत आहे…</string>
     <string name="pass_unlimited_note">कमाल 30 मोफत दिवस कधीही जोडा</string>
     <string name="pass_pro_home_title">PaySpeak Pro सुरू आहे</string>
-    <string name="pass_pro_home_sub">जाहिरातीशिवाय · २४/७ अमर्याद आवाज अलर्ट</string>
-    <string name="pass_pro_home_desc">सर्व प्रो सुविधा सुरू आहेत — जाहिरातीशिवाय साउंडबॉक्स, दुकानाचे नाव, शांत वेळ, किमान रक्कम व संपूर्ण वार्षिक अहवाल.</string>
+    <string name="pass_pro_home_sub">दररोजचे व्हिडिओ विज्ञापन नाहीत · सतत २४/७ अलर्ट</string>
+    <string name="pass_pro_home_desc">सर्व प्रो सुविधा सुरू आहेत — दररोजच्या नूतनीकरणाशिवाय, शांत वेळ, किमान रक्कम, CSV एक्सपोर्ट व संपूर्ण वार्षिक अहवाल.</string>
     <string name="pass_pro_manage_cta">प्रो प्लॅन पहा</string>
     <string name="pass_go_pro_strip">जाहिराती नको? Pro घ्या · ₹99/महिना किंवा ₹499/वर्ष</string>
     <string name="pass_toast_added_7d">अभिनंदन! ७ पूर्ण दिवस मोफत सुरू झाले!</string>
@@ -566,7 +566,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="setup_badge_recommended">शिफारस केलेले</string>
     <string name="report_invalid_amount_error">कृपया ₹ मध्ये योग्य रक्कम टाका</string>
     <string name="voice_pack_sub_builtin_en">इन-बिल्ट ऑफलाइन आवाज</string>
-    <string name="voice_pack_sub_hd_mb">स्टुडिओ HD आवाज (~%1$d MB)</string>
+    <string name="voice_pack_sub_hd_mb">ऑफलाइन नैसर्गिक आवाज (~%1$d MB)</string>
     <!-- Multi-Currency, DND Override, Pro Lease, Backup, Legal & Trained Apps -->
     <string name="voice_dnd_override_title">डू नॉट डिस्टर्ब (DND) मध्येही बोला</string>
     <string name="voice_dnd_override_desc">फोन डू नॉट डिस्टर्ब मोडमध्ये असतानाही अलार्म आवाजाने पेमेंट ऐकू येईल</string>

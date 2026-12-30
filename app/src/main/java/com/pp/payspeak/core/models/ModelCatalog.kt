@@ -71,7 +71,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "en",
             displayName = "English",
-            subtitle = "shalini_en_customer · Built-in offline voice pack (~12 MB)",
+            subtitle = "Built-in offline natural voice (~12 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v3",
@@ -89,7 +89,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "hi",
             displayName = "हिंदी (Hindi)",
-            subtitle = "sanchita_hi_banking · Offline voice pack (~9 MB)",
+            subtitle = "Offline natural voice (~9 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v5",
@@ -107,7 +107,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "mr",
             displayName = "मराठी (Marathi)",
-            subtitle = "ishita_mr_conversational · Offline voice pack (~10 MB)",
+            subtitle = "Offline natural voice (~10 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v5",
@@ -125,7 +125,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "gu",
             displayName = "ગુજરાતી (Gujarati)",
-            subtitle = "pooja_gu_customer · Offline voice pack (~11 MB)",
+            subtitle = "Offline natural voice (~11 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v5",
@@ -143,7 +143,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "bn",
             displayName = "বাংলা (Bengali)",
-            subtitle = "roopa_bn_conversational · Offline voice pack (~10 MB)",
+            subtitle = "Offline natural voice (~10 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v2",
@@ -161,7 +161,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "kn",
             displayName = "ಕನ್ನಡ (Kannada)",
-            subtitle = "chaitra_kn_conversation · Offline voice pack (~11 MB)",
+            subtitle = "Offline natural voice (~11 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v3",
@@ -179,7 +179,7 @@ object ModelCatalog {
             kind = ModelKind.VOICE_PACK,
             languageCode = "te",
             displayName = "తెలుగు (Telugu)",
-            subtitle = "kavitha_te_conversation · Offline voice pack (~14 MB)",
+            subtitle = "Offline natural voice (~14 MB)",
             license = ApprovedLicense.BSD_3_CLAUSE,
             licenseNotice = "PaySpeak Sarvam AI Bulbul v4 Flash commercial audio pack (in-app playback only) + libopus (BSD-3-Clause) + Sonic (Apache-2.0)",
             version = "v3",
@@ -222,7 +222,7 @@ object ModelCatalog {
             it.kind == ModelKind.VOICE_PACK && it.languageCode.equals(languageCode, ignoreCase = true)
         }
 
-    /** All voice packs (standard Free + Pro Studio HD variants) for [languageCode]. */
+    /** All voice packs for [languageCode] (currently 1 offline natural voice per language). */
     fun voicePacksForLanguage(languageCode: String): List<ModelArtifact> =
         defaultArtifacts.filter {
             it.kind == ModelKind.VOICE_PACK && it.languageCode.equals(languageCode, ignoreCase = true)

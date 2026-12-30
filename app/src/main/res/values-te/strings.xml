@@ -183,7 +183,7 @@
     <string name="report_missed_empty_toast">దయచేసి ముందుగా సందేశం నమోదు చేయండి.</string>
     <string name="report_missed_submitted_toast">ధన్యవాదాలు! గుర్తింపును మెరుగుపరచడానికి రిపోర్ట్ పంపబడింది.</string>
 
-    <string name="settings_pro_banner_sub" formatted="false">100% ప్రకటనలు లేవు · ₹99/నెల లేదా ₹499/సంవత్సరం</string>
+    <string name="settings_pro_banner_sub" formatted="false">రోజువారీ వీడియో ప్రకటనలు లేవు · ₹99/నెల లేదా ₹499/సంవత్సరం</string>
     <string name="settings_pro_upgrade_cta">అప్‌గ్రేడ్</string>
     <string name="settings_group_preferences">ప్రాధాన్యతలు</string>
     <string name="settings_group_protection">రక్షణ &amp; విశ్వసనీయత</string>
@@ -241,11 +241,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_restore">పునరుద్ధరించు</string>
     <string name="pro_headline">PaySpeak Pro కు అప్‌గ్రేడ్ చేయండి</string>
     <string name="pro_subtitle">మీ ఫోన్‌ను పూర్తి స్మార్ట్ బిజినెస్ సౌండ్‌బాక్స్‌గా మార్చండి.</string>
-    <string name="pro_benefit_1">7 భారతీయ భాషల్లో స్పష్టమైన, సహజమైన వాయిస్ అలర్ట్‌లు</string>
+    <string name="pro_benefit_1">రోజువారీ రెన్యూవల్ లేకుండా 7 భాషల్లో వాయిస్ అలర్ట్‌లు</string>
     <string name="pro_benefit_2">నెలవారీ &amp; వార్షిక ఆదాయ-వ్యయ గ్రాఫ్‌లు &amp; చార్టులు</string>
-    <string name="pro_benefit_3">ఒకే ట్యాప్ CSV &amp; WhatsApp స్టేట్‌మెంట్లు</string>
+    <string name="pro_benefit_3">ఒకే ట్యాప్ CSV &amp; షేర్ చేయగల టెక్స్ట్ స్టేట్‌మెంట్లు</string>
     <string name="pro_benefit_4">దుకాణం కోసం స్మార్ట్ నిశ్శబ్ద సమయం</string>
-    <string name="pro_benefit_5" formatted="false">100% ప్రకటన రహితం &amp; ప్రాధాన్య WhatsApp సహాయం</string>
+    <string name="pro_benefit_5" formatted="false">రోజువారీ వీడియో ప్రకటనలు లేవు &amp; ప్రాధాన్య WhatsApp సహాయం</string>
     <string name="pro_plan_monthly">నెలవారీ</string>
     <string name="pro_plan_yearly">వార్షిక</string>
     <string name="pro_per_month">/ నెల</string>
@@ -312,7 +312,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_shop_name_title">అలర్ట్‌లో షాప్ పేరు</string>
     <string name="settings_shop_name_none">సెట్ చేయలేదు</string>
     <string name="settings_shop_name_hint">ఉదా. శ్రీ గణేష్ స్టోర్స్</string>
-    <string name="settings_shop_name_desc">ఆమోదం పొందిన తర్వాత మీ షాప్ పేరు పేమెంట్ అలర్ట్‌లో వినిపిస్తుంది. నెలకు గరిష్టంగా 3 సార్లు పేరు మార్చుకోవచ్చు.</string>
+    <string name="settings_shop_name_desc">రాబోయే షాప్-పేరు అలర్ట్‌ల కోసం మీ ఫోన్‌లో సేవ్ చేయబడుతుంది (యాక్టివేట్ అయ్యేవరకు ఇంకా వినిపించదు). నెలకు గరిష్టంగా 3 సార్లు మార్చుకోవచ్చు.</string>
     <string name="settings_shop_name_pending_badge">ఆమోదం కోసం వేచి ఉంది · ఆమోదం పొందాక ప్రారంభమవుతుంది</string>
     <string name="settings_shop_name_changes_left">ఈ నెలలో %2$d లో %1$d మార్పులు మిగిలి ఉన్నాయి</string>
     <string name="settings_shop_name_limit_reached">ఈ నెలలోని మొత్తం %1$d మార్పులు పూర్తయ్యాయి. దయచేసి వచ్చే నెలలో మళ్లీ ప్రయత్నించండి.</string>
@@ -377,8 +377,8 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cta_loading_video">వీడియో ప్రకటన లోడ్ అవుతోంది…</string>
     <string name="pass_unlimited_note">గరిష్టంగా 30 ఉచిత రోజులు ఎప్పుడైనా జోడించండి</string>
     <string name="pass_pro_home_title">PaySpeak Pro యాక్టివ్</string>
-    <string name="pass_pro_home_sub">ప్రకటనలు లేవు · 24/7 అపరిమిత వాయిస్ అలర్ట్‌లు</string>
-    <string name="pass_pro_home_desc">అన్ని ప్రో ఫీచర్లు యాక్టివ్ — ప్రకటనలు లేని సౌండ్‌బాక్స్, షాప్ పేరు, నిశ్శబ్ద సమయం, కనీస మొత్తం మరియు వార్షిక వివరాలు.</string>
+    <string name="pass_pro_home_sub">రోజువారీ వీడియో ప్రకటనలు లేవు · 24/7 నిరంతర అలర్ట్‌లు</string>
+    <string name="pass_pro_home_desc">అన్ని ప్రో ఫీచర్లు యాక్టివ్ — రోజువారీ రెన్యూవల్ లేకుండా, నిశ్శబ్ద సమయం, కనీస మొత్తం, CSV ఎక్స్‌పోర్ట్ మరియు వార్షిక వివరాలు.</string>
     <string name="pass_pro_manage_cta">ప్రో ప్లాన్ చూడండి</string>
     <string name="pass_go_pro_strip">ప్రకటనలు వద్దా? Pro తీసుకోండి · ₹99/నెల లేదా ₹499/సంవత్సరం</string>
     <string name="pass_toast_added_7d">అభినందనలు! 7 పూర్తి రోజులు ఉచితంగా ప్రారంభమయ్యాయి!</string>
@@ -566,7 +566,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="setup_badge_recommended">సిఫార్సు చేయబడింది</string>
     <string name="report_invalid_amount_error">దయచేసి ₹ లో సరైన మొత్తాన్ని నమోదు చేయండి</string>
     <string name="voice_pack_sub_builtin_en">ఇన్-బిల్ట్ ఆఫ్‌లైన్ వాయిస్</string>
-    <string name="voice_pack_sub_hd_mb">స్టూడియో HD వాయిస్ (~%1$d MB)</string>
+    <string name="voice_pack_sub_hd_mb">ఆఫ్‌లైన్ సహజ వాయిస్ (~%1$d MB)</string>
     <!-- Multi-Currency, DND Override, Pro Lease, Backup, Legal & Trained Apps -->
     <string name="voice_dnd_override_title">డు నాట్ డిస్టర్బ్ (DND) లో కూడా చెప్పండి</string>
     <string name="voice_dnd_override_desc">ఫోన్ డు నాట్ డిస్టర్బ్ మోడ్‌లో ఉన్నప్పుడు కూడా అలారం వాల్యూమ్‌తో పేమెంట్ వాయిస్ వినిపిస్తుంది</string>

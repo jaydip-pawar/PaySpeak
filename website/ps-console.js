@@ -7,10 +7,13 @@
   const root = document.documentElement;
   const savedTheme = localStorage.getItem("payspeak-theme");
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const paramTheme = new URLSearchParams(window.location.search).get("theme");
   const applyTheme = (mode) => {
     root.setAttribute("data-theme", mode);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", mode === "dark" ? "#0B1415" : "#0E4E53");
   };
-  applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+  applyTheme(paramTheme === "light" || paramTheme === "dark" ? paramTheme : (savedTheme || (prefersDark ? "dark" : "light")));
   document.getElementById("themeToggle")?.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     localStorage.setItem("payspeak-theme", next);
@@ -472,7 +475,7 @@
       const x = cx - barW / 2;
       const y = padT + plotH - h;
 
-      out += `<rect class="chart-bar" data-idx="${idx}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="4" fill="var(--blue)" opacity="0.86" style="cursor:pointer" />`;
+      out += `<rect class="chart-bar" data-idx="${idx}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="5" fill="var(--primary)" opacity="0.88" style="cursor:pointer;transition:fill 0.14s,opacity 0.14s;" />`;
 
       if (cfg.getSecondary) {
         const sv = Number(cfg.getSecondary(d) || 0);
@@ -487,7 +490,7 @@
     });
 
     if (secPoints.length > 1) {
-      out += `<polyline points="${secPoints.join(" ")}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`;
+      out += `<polyline points="${secPoints.join(" ")}" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`;
     }
 
     svg.innerHTML = out;
@@ -498,6 +501,7 @@
         const d = series[idx];
         if (!d || !tooltip) return;
         bar.setAttribute("opacity", "1");
+        bar.setAttribute("fill", "var(--orange)");
         tooltip.innerHTML =
           `<b>${esc(d.day_key)}</b><br/>` +
           `DAU: ${fmtInt(d.dau)} (${fmtInt(d.pro_users)} Pro)<br/>` +
@@ -510,7 +514,8 @@
         tooltip.style.top = "10px";
       });
       bar.addEventListener("mouseleave", () => {
-        bar.setAttribute("opacity", "0.86");
+        bar.setAttribute("opacity", "0.88");
+        bar.setAttribute("fill", "var(--primary)");
         if (tooltip) tooltip.style.opacity = "0";
       });
     });
@@ -657,7 +662,7 @@
       <tr>
         <td><b>${esc(d.day_key)}</b></td>
         <td class="num"><b>${fmtInt(d.dau)}</b></td>
-        <td class="num">${fmtInt(d.free_users)} / <span style="color:var(--blue)">${fmtInt(d.pro_users)}</span></td>
+        <td class="num">${fmtInt(d.free_users)} / <span style="color:var(--primary)">${fmtInt(d.pro_users)}</span></td>
         <td class="num"><b>${fmtInt(d.ad_impressions)}</b></td>
         <td class="num">${fmtInt(d.ad_rewards)}</td>
         <td class="num">${fmtInt(d.ad_load_failed)}</td>

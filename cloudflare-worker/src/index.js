@@ -1114,19 +1114,27 @@ function joinLandingHtml(code) {
 <title>Join Shop on PaySpeak</title>
 <link rel="icon" type="image/svg+xml" href="https://payspeak.in/assets/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="https://payspeak.in/assets/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f9fb;color:#111827;padding:20px;box-sizing:border-box}
-.card{max-width:400px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.05)}
+:root{--bg:#F7F6F2;--surface:#FFFFFF;--surface-soft:#F1EFE9;--text:#152020;--muted:#4D5A5A;--border:#E2DFD7;--primary:#0E4E53;--primary-on:#FFFFFF;--primary-soft:#E1F0F0;--primary-soft-ink:#09373B}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1415;--surface:#162426;--surface-soft:#111D1F;--text:#EDF2F2;--muted:#9EB0B1;--border:#26383B;--primary:#6FD0D3;--primary-on:#062527;--primary-soft:#143B3E;--primary-soft-ink:#CBEFEF}}
+body{font-family:"Anek Latin",system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);padding:20px;box-sizing:border-box}
+.card{max-width:410px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 16px 38px rgba(14,78,83,0.12)}
 .logo{height:38px;width:auto;display:block;margin:0 auto 14px}
-.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:#e8f0fe;color:#1a73e8;font-weight:700;font-size:12px;margin-bottom:14px}
-h1{font-size:22px;margin:0 0 8px}
-p{font-size:14px;color:#4b5563;line-height:1.5;margin:0 0 20px}
-.code{font-size:34px;font-weight:800;letter-spacing:8px;background:#f3f4f6;border-radius:14px;padding:16px 12px;margin:0 0 20px;color:#111827}
-.btn{display:block;width:100%;padding:14px 18px;border-radius:999px;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;font-size:15px;box-sizing:border-box}
-.hint{font-size:12px;color:#6b7280;margin-top:14px}
+.logo-dark{display:none}
+@media(prefers-color-scheme:dark){.logo-light{display:none}.logo-dark{display:block}}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--primary-soft);color:var(--primary-soft-ink);font-weight:700;font-size:12.5px;margin-bottom:14px}
+h1{font-size:23px;font-weight:800;margin:0 0 8px}
+p{font-size:14.5px;color:var(--muted);line-height:1.52;margin:0 0 20px}
+.code{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:8px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:16px 12px;margin:0 0 20px;color:var(--text)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:12px 18px;border-radius:999px;background:var(--primary);color:var(--primary-on);text-decoration:none;font-weight:700;font-size:15px;box-sizing:border-box}
+.hint{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.45}
 </style></head><body>
 <div class="card">
-  <img class="logo" src="https://payspeak.in/assets/logo-horizontal-light.svg" alt="PaySpeak" onerror="this.style.display='none'" />
+  <img class="logo logo-light" src="https://payspeak.in/assets/logo-horizontal-light.svg" alt="PaySpeak" onerror="this.style.display='none'" />
+  <img class="logo logo-dark" src="https://payspeak.in/assets/logo-horizontal-dark.svg" alt="PaySpeak" onerror="this.style.display='none'" />
   <div class="badge">PaySpeak Shop Staff Invite</div>
   <h1>Connect to Your Shop</h1>
   <p>Open PaySpeak to hear live payment alerts on your phone. No login or password needed.</p>

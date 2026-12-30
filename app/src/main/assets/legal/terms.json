@@ -1,8 +1,8 @@
 {
   "docId": "terms",
-  "version": "2026-12-16",
+  "version": "2026-12-30",
   "title": "Terms & Conditions",
-  "effectiveDate": "December 16, 2026",
+  "effectiveDate": "December 30, 2026",
   "webUrl": "https://payspeak.in/terms",
   "summary": "By using PaySpeak, you agree to these terms governing free ad-supported access, PaySpeak Pro feature scope, future sponsored audio announcements, and single-device licensing.",
   "sections": [
@@ -12,7 +12,7 @@
     },
     {
       "heading": "2. Verification Responsibility & Trained App/Bank Coverage",
-      "body": "PaySpeak is an assistive convenience utility and is NOT a bank, UPI PSP, wallet, or payment gateway. Our on-device detector is trained on our published list of 50 Indian banks & card issuers, 23 UPI & payment apps, and 9 currencies. Other apps, regional co-operative banks, or newly modified bank message formats may fail to detect or announce automatically. Merchants and users remain solely responsible for verifying high-value settlements directly inside their official UPI or banking app."
+      "body": "PaySpeak is an assistive convenience utility and is NOT a bank, UPI PSP, wallet, or payment gateway. Our on-device detector is trained on our published list of 50+ Indian banks & card issuers (54 grouped listings across 74 catalog entries), 23 UPI & payment app families, and 9 currencies. Other apps, regional co-operative banks, or newly modified bank message formats may fail to detect or announce automatically. Merchants and users remain solely responsible for verifying high-value settlements directly inside their official UPI or banking app."
     },
     {
       "heading": "3. Free Ad-Supported Access & PaySpeak Pro Subscription",
@@ -20,7 +20,7 @@
     },
     {
       "heading": "4. PaySpeak Pro Feature Scope & Future Features / Audio Ads",
-      "body": "IMPORTANT — Please read carefully before subscribing:\n\n• Current Listed Features Only: A PaySpeak Pro subscription grants access strictly and exclusively to the specific Pro features explicitly listed on the PaySpeak Pro plan screen at the time of your purchase (such as removal of daily rewarded video pass renewals, Custom Shop Name greeting, Shop Quiet Hours, Minimum Amount filter, Month/Year analytics, and CSV/Text statement export).\n\n• Future Features Not Automatically Included: Any new features, voice packs, business tools, cloud services, add-ons, or separate tiers introduced by PaySpeak in the future are NOT automatically included and cannot be claimed or redeemed as part of an existing PaySpeak Pro subscription unless expressly announced by PaySpeak in writing.\n\n• Sponsored & Local Audio Announcements (Including Pro): PaySpeak Pro removes the third-party rewarded video ads required to renew free daily voice time. However, PaySpeak expressly reserves the right, now or in the future, to introduce and deliver sponsored audio announcements, local business audio messages, merchant promotions, or partner voice announcements across ALL plans — including PaySpeak Pro subscribers. Exemption from future audio advertising or sponsored voice messages cannot be claimed or redeemed under an existing PaySpeak Pro subscription."
+      "body": "IMPORTANT — Please read carefully before subscribing:\n\n• Current Listed Features Only: A PaySpeak Pro subscription grants access strictly and exclusively to the specific active Pro features explicitly listed on the PaySpeak Pro plan screen at the time of your purchase (currently: removal of daily rewarded video pass renewals, Shop Quiet Hours, Minimum Amount filter, Month/Year analytics charts, CSV & shareable text statement export, and priority WhatsApp support). Spoken Custom Shop Name greetings are not yet active (saved drafts wait for future rollout) and all 7 offline languages currently include one natural voice each — no extra Pro-exclusive voice personas are included.\n\n• Future Features Not Automatically Included: Any new features, voice packs, business tools, cloud services, add-ons, or separate tiers introduced by PaySpeak in the future are NOT automatically included and cannot be claimed or redeemed as part of an existing PaySpeak Pro subscription unless expressly announced by PaySpeak in writing.\n\n• Sponsored & Local Audio Announcements (Including Pro): PaySpeak Pro removes the third-party rewarded video ads required to renew free daily voice time. However, PaySpeak expressly reserves the right, now or in the future, to introduce and deliver sponsored audio announcements, local business audio messages, merchant promotions, or partner voice announcements across ALL plans — including PaySpeak Pro subscribers. Exemption from future audio advertising or sponsored voice messages cannot be claimed or redeemed under an existing PaySpeak Pro subscription."
     },
     {
       "heading": "5. Shop Staff & Worker Pairing",
@@ -36,7 +36,7 @@
     },
     {
       "heading": "8. Open-Source & Voice Technology Credits",
-      "body": "Offline voice playback uses libopus (BSD-3-Clause, Xiph.Org Foundation) and Sonic (Apache-2.0, Bill Cox). Number grammar references include libnumbertext (BSD-3-Clause) and Unicode CLDR. Pre-generated voice pack audio across all 7 supported Indian languages (English, Hindi, Marathi, Gujarati, Bengali, Kannada, Telugu) is generated under PaySpeak's commercial Sarvam AI account (Bulbul v4 Flash) for in-app playback only."
+      "body": "Offline voice playback uses libopus (BSD-3-Clause, Xiph.Org Foundation) and Sonic (Apache-2.0, Bill Cox). Typography uses Anek Latin (SIL Open Font License 1.1). Number grammar references include libnumbertext (BSD-3-Clause) and Unicode CLDR. Pre-generated voice pack audio across all 7 supported Indian languages (English, Hindi, Marathi, Gujarati, Bengali, Kannada, Telugu — 1 natural voice per language) is generated under PaySpeak's commercial Sarvam AI account (Bulbul v4 Flash) for in-app playback only."
     },
     {
       "heading": "9. Governing Law & Contact",

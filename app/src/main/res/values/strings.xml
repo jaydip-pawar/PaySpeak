@@ -195,7 +195,7 @@
     <string name="report_missed_submitted_toast">Thanks! Missed payment reported to improve detection.</string>
 
     <!-- Production Settings Menu -->
-    <string name="settings_pro_banner_sub" formatted="false">100% Ad-free · ₹99/mo or ₹499/yr</string>
+    <string name="settings_pro_banner_sub" formatted="false">No daily video ads · ₹99/mo or ₹499/yr</string>
     <string name="settings_pro_upgrade_cta">Upgrade</string>
     <string name="settings_group_preferences">Preferences</string>
     <string name="settings_group_protection">Protection &amp; reliability</string>
@@ -254,11 +254,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_restore">Restore</string>
     <string name="pro_headline">Upgrade to PaySpeak Pro</string>
     <string name="pro_subtitle">Turn your phone into a complete smart business soundbox.</string>
-    <string name="pro_benefit_1">Clear Natural Voice Alerts in 7 Indian Languages</string>
+    <string name="pro_benefit_1">Uninterrupted 7-Language Voice Alerts (No Daily Renewals)</string>
     <string name="pro_benefit_2">Monthly &amp; Yearly Credit/Debit Analytics Graphs</string>
-    <string name="pro_benefit_3">One-Tap CSV &amp; WhatsApp Business Statements</string>
+    <string name="pro_benefit_3">One-Tap CSV &amp; Shareable Text Statements</string>
     <string name="pro_benefit_4">Smart Shop Quiet Hours Scheduling</string>
-    <string name="pro_benefit_5" formatted="false">100% Ad-Free &amp; Priority WhatsApp Support</string>
+    <string name="pro_benefit_5" formatted="false">No Daily Video Ads &amp; Priority WhatsApp Support</string>
     <string name="pro_plan_monthly">Monthly</string>
     <string name="pro_plan_yearly">Yearly</string>
     <string name="pro_per_month">/ month</string>
@@ -326,11 +326,11 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_shop_name_title">Shop name in alerts</string>
     <string name="settings_shop_name_none">Not set</string>
     <string name="settings_shop_name_hint">e.g. Shree Ganesh Stores</string>
-    <string name="settings_shop_name_desc">Your shop name will be spoken in payment alerts once it is approved. You can change it up to 3 times per month.</string>
-    <string name="settings_shop_name_pending_badge">Waiting for approval · Activates once approved</string>
+    <string name="settings_shop_name_desc">Saved on your phone for upcoming shop-name alerts (not spoken yet until activated). Up to 3 changes per month.</string>
+    <string name="settings_shop_name_pending_badge">Saved · Waiting for approval &amp; activation</string>
     <string name="settings_shop_name_changes_left">%1$d of %2$d changes left this month</string>
     <string name="settings_shop_name_limit_reached">You have used all %1$d changes for this month. Please try again next month.</string>
-    <string name="settings_shop_name_saved_pending">Saved! Your shop name will start playing in alerts once approved. (%1$d changes left this month)</string>
+    <string name="settings_shop_name_saved_pending">Saved on your phone! Shop-name alerts will play once this feature is activated and approved. (%1$d changes left this month)</string>
     <string name="pack_state_paused">Download paused</string>
     <string name="settings_save">Save</string>
     <string name="home_speak_today_cd">Speak today\'s total aloud</string>
@@ -391,10 +391,10 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cta_loading_video">Loading video advertisement…</string>
     <string name="pass_unlimited_note">Bank up to 30 free days — anytime</string>
     <string name="pass_pro_home_title">PaySpeak Pro Active</string>
-    <string name="pass_pro_home_sub">Zero ads · Unlimited 24/7 voice alerts</string>
-    <string name="pass_pro_home_desc">All Pro features are unlocked — ad-free soundbox, custom shop name, quiet hours, minimum amount filter &amp; full yearly analytics.</string>
+    <string name="pass_pro_home_sub">No daily video ads · Continuous 24/7 alerts</string>
+    <string name="pass_pro_home_desc">All Pro tools are unlocked — no daily ad renewals, quiet hours, minimum amount filter, CSV export &amp; full yearly analytics.</string>
     <string name="pass_pro_manage_cta">Manage Pro Plan</string>
-    <string name="pass_go_pro_strip">Want zero ads? Go Pro · ₹99/mo or ₹499/yr</string>
+    <string name="pass_go_pro_strip">Skip daily video ads? Go Pro · ₹99/mo or ₹499/yr</string>
     <string name="pass_toast_added_7d">Congratulations! 7 full free days activated!</string>
     <string name="pass_toast_added_1d">Congratulations! +1 full free day added!</string>
     <string name="pass_toast_video_incomplete">Please watch the full video advertisement to activate your free time.</string>

@@ -17,65 +17,90 @@
   <style>
     .ops-shell { max-width: 1260px; margin: 0 auto; padding: 24px 20px 64px; }
     .login-stage {
-      min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center;
+      min-height: calc(100vh - 76px); display: flex; align-items: center; justify-content: center;
       padding: 24px 16px;
     }
     .login-card {
-      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 24px; padding: 32px 28px; box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-hero); overflow: hidden; box-shadow: var(--shadow-lg);
     }
-    .login-card h1 { font-size: 24px; margin: 14px 0 6px; }
-    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .login-card-hero {
+      position: relative; padding: 22px 28px 18px;
+      background: linear-gradient(145deg, var(--soundbox-face), var(--soundbox-deep));
+      color: var(--soundbox-on); border-bottom: 1px solid var(--soundbox-stroke);
+    }
+    .login-card-hero::after {
+      content: ""; position: absolute; right: 16px; top: 14px; width: 72px; height: 34px;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.16) 1.5px, transparent 1.6px);
+      background-size: 11px 11px; pointer-events: none;
+    }
+    .login-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px;
+      background: var(--soundbox-key); border: 1px solid var(--soundbox-stroke);
+      font-size: 12px; font-weight: 700; color: var(--soundbox-on);
+    }
+    .login-card-hero h1 { font-size: 24px; margin: 12px 0 4px; color: var(--soundbox-on); }
+    .login-card-hero p { color: var(--soundbox-muted); font-size: 13.5px; line-height: 1.48; margin: 0; }
+    .login-card-body { padding: 24px 28px 28px; }
     .field-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
     .input-wrap { position: relative; display: flex; align-items: center; }
     .ops-input, .ops-select {
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg-soft); color: var(--text); font-size: 14px; font-family: inherit;
-      outline: none; transition: border-color 0.2s;
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+      font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s var(--ease);
     }
-    .ops-input:focus, .ops-select:focus { border-color: var(--blue); }
+    .ops-input:focus, .ops-select:focus { border-color: var(--primary); }
     .eye-btn {
-      position: absolute; right: 10px; background: none; border: none; color: var(--muted);
-      cursor: pointer; font-size: 16px; padding: 6px;
+      position: absolute; right: 4px; width: 40px; height: 40px; background: none; border: none;
+      color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px;
     }
+    .eye-btn:hover { color: var(--primary); }
     .err-banner {
-      margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      margin-top: 14px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
       background: var(--danger-soft); color: var(--danger); display: none;
     }
     .ops-topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; margin-bottom: 22px;
+      gap: 14px; margin-bottom: 20px;
+      padding: 20px 24px; border-radius: var(--radius);
+      background: linear-gradient(145deg, var(--soundbox-face), var(--soundbox-deep));
+      color: var(--soundbox-on); border: 1px solid var(--soundbox-stroke);
     }
-    .ops-title-group h1 { font-size: 26px; font-weight: 800; }
+    .ops-title-group h1 { font-size: clamp(22px, 2.8vw, 26px); font-weight: 800; color: var(--soundbox-on); }
+    .ops-topbar .ops-meta { color: var(--soundbox-muted); }
     .ops-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .ops-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ops-topbar .range-pills { background: var(--soundbox-key); border-color: var(--soundbox-stroke); }
+    .ops-topbar .range-pill { color: var(--soundbox-muted); }
+    .ops-topbar .range-pill.active { background: var(--orange); color: var(--orange-ink); }
     .range-pills {
-      display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border);
+      display: inline-flex; flex-wrap: wrap; background: var(--bg-soft); border: 1px solid var(--border);
       border-radius: 999px; padding: 3px; gap: 2px;
     }
     .range-pill {
       border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700;
-      padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+      min-height: 36px; padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: all 0.16s var(--ease);
     }
     .range-pill.active { background: var(--primary); color: var(--primary-on); }
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
     }
     .kpi-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
     }
     .kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .kpi-label { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
     .kpi-chip {
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: var(--blue-soft); color: var(--blue);
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-soft-ink); white-space: nowrap;
     }
     .kpi-chip.green { background: var(--green-soft); color: var(--green); }
-    .kpi-value { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .kpi-value { font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
     .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 20px 22px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
     }
     .panel-head {
@@ -84,34 +109,34 @@
     }
     .panel-head h2 { font-size: 17px; font-weight: 800; }
     .tab-bar {
-      display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--bg-soft);
+      display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg-soft);
       border: 1px solid var(--border); border-radius: 14px; padding: 4px;
     }
     .tab-btn {
       border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
-      padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+      min-height: 38px; padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: all 0.16s var(--ease);
     }
-    .tab-btn.active { background: var(--card); color: var(--blue); box-shadow: var(--shadow-sm); }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
     .chart-box { position: relative; width: 100%; min-height: 250px; }
-    .chart-svg { width: 100%; height: 250px; display: block; overflow: visible; }
+    .chart-svg { width: 100%; height: 250px; display: block; overflow: visible; font-family: inherit; }
     .chart-tooltip {
       position: absolute; pointer-events: none; background: var(--text); color: var(--bg);
       padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
       box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.12s; white-space: nowrap; z-index: 20;
     }
     .breakdowns-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
     }
     .bd-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 18px; box-shadow: var(--shadow-sm);
     }
-    .bd-card h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 12px; }
+    .bd-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
     .bd-row { margin-bottom: 10px; }
     .bd-row:last-child { margin-bottom: 0; }
-    .bd-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .bd-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
     .bd-track { height: 7px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
-    .bd-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+    .bd-fill { height: 100%; border-radius: 999px; background: var(--primary); }
     .bd-fill.green { background: var(--green); }
     .table-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
     .table-tools .ops-input { max-width: 280px; padding: 9px 12px; }
@@ -120,7 +145,7 @@
     table.ops-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.ops-table th {
       text-align: left; padding: 11px 12px; background: var(--bg-soft); color: var(--muted);
-      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      font-size: 12px; font-weight: 700;
       border-bottom: 1px solid var(--border); white-space: nowrap;
     }
     table.ops-table td {
@@ -130,10 +155,10 @@
     table.ops-table tbody tr:hover { background: var(--bg-soft); }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .tag {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
       background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border);
     }
-    .tag.pro { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+    .tag.pro { background: var(--primary-soft); color: var(--primary-soft-ink); border-color: transparent; }
     .tag.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
     .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
     .tag.ip { background: var(--bg-soft); color: var(--muted); border-color: var(--border); }
@@ -141,7 +166,7 @@
       display: flex; flex-wrap: wrap; gap: 6px; background: var(--bg-soft);
       border: 1px solid var(--border); border-radius: 16px; padding: 5px; margin-bottom: 18px;
     }
-    .main-nav-tabs .tab-btn { padding: 9px 16px; font-size: 13.5px; }
+    .main-nav-tabs .tab-btn { min-height: 42px; padding: 9px 16px; font-size: 13.5px; }
     .info-note {
       border: 1px solid var(--border); background: var(--bg-soft); border-radius: 14px;
       padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 16px;
@@ -153,12 +178,12 @@
       background: var(--bg-soft);
     }
     .rep-pre {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; margin: 10px 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .rep-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .rep-actions .ops-select, .rep-actions .ops-input { width: auto; min-width: 150px; padding: 7px 10px; font-size: 12.5px; }
+    .rep-actions .ops-select, .rep-actions .ops-input { width: auto; min-width: 150px; min-height: 38px; padding: 7px 10px; font-size: 12.5px; }
     .btn-danger { background: var(--danger); color: var(--primary-on); }
     .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
     .hidden { display: none !important; }
@@ -167,6 +192,13 @@
     }
     @media (max-width: 640px) {
       .kpi-grid, .breakdowns-grid { grid-template-columns: 1fr; }
+      .ops-topbar { padding: 16px; }
+      .login-card-hero, .login-card-body { padding-left: 20px; padding-right: 20px; }
+      .panel { padding: 16px; }
+      .ops-shell { padding: 16px 14px 48px; }
+      #sessionBadge { display: none !important; }
+      #btnLogout { padding: 8px 12px; min-height: 40px; font-size: 12.5px; }
+      .range-pills { border-radius: 16px; }
     }
   </style>
 </head>
@@ -191,41 +223,45 @@
   <!-- Secret Admin Login Stage -->
   <main id="loginStage" class="login-stage">
     <section class="login-card">
-      <div class="pill-badge" style="margin-bottom:4px;">
-        <span class="pill-dot"></span>
-        Restricted · Founder Console
-      </div>
-      <h1>Admin Sign In</h1>
-      <p>Authenticate against Cloudflare Edge to access live active users, ad impressions, area sales insights, OTA status, and feedback moderation.</p>
-      <form id="loginForm" autocomplete="on">
-        <label class="field-label" for="adminLoginIdInput">Admin Login ID</label>
-        <input id="adminLoginIdInput" class="ops-input" type="text" placeholder="Enter your Admin Login ID" autocomplete="username" style="margin-bottom:12px;" />
-        <label class="field-label" for="adminPasswordInput">Password</label>
-        <div class="input-wrap">
-          <input id="adminPasswordInput" class="ops-input" type="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right:42px;" />
-          <button id="btnTogglePw" class="eye-btn" type="button" aria-label="Show or hide password">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
+      <div class="login-card-hero">
+        <div class="login-chip">
+          <span class="live-dot" aria-hidden="true"></span>
+          Restricted · Founder Console
         </div>
-        <button id="btnLoginSubmit" class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;">
-          Sign In to Analytics Dashboard
-        </button>
-      </form>
-      <details style="margin-top:14px;">
-        <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);">Fallback: sign in with Admin Access Key</summary>
-        <form id="keyLoginForm" autocomplete="off" style="margin-top:10px;">
+        <h1>Admin Sign In</h1>
+        <p>Authenticate against Cloudflare Edge to access live active users, ad impressions, area sales insights, OTA status, and feedback moderation.</p>
+      </div>
+      <div class="login-card-body">
+        <form id="loginForm" autocomplete="on">
+          <label class="field-label" for="adminLoginIdInput">Admin Login ID</label>
+          <input id="adminLoginIdInput" class="ops-input" type="text" placeholder="Enter your Admin Login ID" autocomplete="username" style="margin-bottom:12px;" />
+          <label class="field-label" for="adminPasswordInput">Password</label>
           <div class="input-wrap">
-            <input id="adminKeyInput" class="ops-input" type="password" placeholder="Enter Cloudflare Admin Key" autocomplete="off" style="padding-right:42px;" />
-            <button id="btnToggleKey" class="eye-btn" type="button" aria-label="Show or hide key">
+            <input id="adminPasswordInput" class="ops-input" type="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right:48px;" />
+            <button id="btnTogglePw" class="eye-btn" type="button" aria-label="Show or hide password">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
-          <button id="btnKeyLoginSubmit" class="btn btn-secondary" type="submit" style="width:100%;margin-top:10px;">
-            Unlock with Admin Key
+          <button id="btnLoginSubmit" class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;">
+            Sign In to Analytics Dashboard
           </button>
         </form>
-      </details>
-      <div id="loginError" class="err-banner"></div>
+        <details style="margin-top:14px;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);">Fallback: sign in with Admin Access Key</summary>
+          <form id="keyLoginForm" autocomplete="off" style="margin-top:10px;">
+            <div class="input-wrap">
+              <input id="adminKeyInput" class="ops-input" type="password" placeholder="Enter Cloudflare Admin Key" autocomplete="off" style="padding-right:48px;" />
+              <button id="btnToggleKey" class="eye-btn" type="button" aria-label="Show or hide key">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <button id="btnKeyLoginSubmit" class="btn btn-secondary" type="submit" style="width:100%;margin-top:10px;">
+              Unlock with Admin Key
+            </button>
+          </form>
+        </details>
+        <div id="loginError" class="err-banner"></div>
+      </div>
     </section>
   </main>
 
@@ -252,7 +288,7 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           Users CSV
         </button>
-        <button id="btnExportAreas" class="btn btn-primary btn-sm" type="button">
+        <button id="btnExportAreas" class="btn btn-accent btn-sm" type="button">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           Areas CSV
         </button>
@@ -477,7 +513,7 @@
         <div class="rep-actions" style="margin-top:10px;margin-bottom:10px;">
           <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Mode Presets:</span>
           <button id="btnPresetNormalGentle" class="btn btn-sm" type="button" style="background:var(--green-soft);color:var(--green);border:1px solid transparent;">Normal (Gentle Prompt)</button>
-          <button id="btnPresetNormalSilent" class="btn btn-sm" type="button" style="background:var(--card);color:var(--text);border:1px solid var(--border);">Normal (Silent / User's Wish)</button>
+          <button id="btnPresetNormalSilent" class="btn btn-sm" type="button" style="background:var(--surface);color:var(--text);border:1px solid var(--border);">Normal (Silent / User's Wish)</button>
           <button id="btnPresetForceMajor" class="btn btn-sm" type="button" style="background:var(--danger-soft);color:var(--danger);border:1px solid transparent;">Force Update (Major)</button>
         </div>
 
