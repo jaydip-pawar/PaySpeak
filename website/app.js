@@ -260,6 +260,103 @@
     reveals.forEach((el) => el.classList.add("in"));
   }
 
+  // 8b. Smooth Sticky-Header-Safe Anchor Scrolling, Arrival Highlight & Active Nav Scroll-Spy
+  const sectionNavLinks = Array.from(document.querySelectorAll('a[href^="#"]'));
+  const headerNavLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"], .mobile-drawer-panel nav a[href^="#"]'));
+
+  const setActiveNavHash = (hash) => {
+    headerNavLinks.forEach((link) => {
+      link.classList.toggle("is-active", link.getAttribute("href") === hash);
+    });
+  };
+
+  let highlightTimer = 0;
+  const flashTargetArea = (targetEl) => {
+    const focusBox = targetEl.matches("section")
+      ? (targetEl.querySelector(".section-head") || targetEl)
+      : targetEl;
+    targetEl.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+    document.querySelectorAll(".anchor-highlight").forEach((el) => el.classList.remove("anchor-highlight"));
+    if (prefersReduced()) return;
+    void focusBox.offsetWidth;
+    focusBox.classList.add("anchor-highlight");
+    clearTimeout(highlightTimer);
+    highlightTimer = setTimeout(() => focusBox.classList.remove("anchor-highlight"), 1400);
+  };
+
+  const scrollToHash = (hash, updateHistory) => {
+    if (!hash || hash === "#") return;
+    const id = hash.slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+    if (updateHistory && window.location.hash !== hash) {
+      history.pushState(null, "", hash);
+    }
+    setActiveNavHash(hash);
+    requestAnimationFrame(() => {
+      const navEl = document.querySelector(".nav");
+      const navHeight = navEl ? navEl.getBoundingClientRect().height : 69;
+      const extraPad = target.matches("section") ? 0 : 28;
+      const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - navHeight - extraPad);
+      window.scrollTo({ top, behavior: prefersReduced() ? "auto" : "smooth" });
+      flashTargetArea(target);
+    });
+  };
+
+  sectionNavLinks.forEach((link) => {
+    link.addEventListener("click", (ev) => {
+      const hash = link.getAttribute("href");
+      if (!hash || hash === "#" || !document.getElementById(hash.slice(1))) return;
+      ev.preventDefault();
+      scrollToHash(hash, true);
+    });
+  });
+
+  if (window.location.hash && document.getElementById(window.location.hash.slice(1))) {
+    setTimeout(() => scrollToHash(window.location.hash, false), 80);
+  }
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash && document.getElementById(window.location.hash.slice(1))) {
+      scrollToHash(window.location.hash, false);
+    }
+  });
+
+  const spySections = Array.from(document.querySelectorAll("main section[id]"));
+  if (spySections.length > 0 && "IntersectionObserver" in window) {
+    const firstSectionTop = () => {
+      const first = spySections[0];
+      return first ? (window.scrollY + first.getBoundingClientRect().top - 180) : 160;
+    };
+    const visibleRatios = new Map();
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          visibleRatios.set(entry.target.id, entry.intersectionRatio);
+        } else {
+          visibleRatios.delete(entry.target.id);
+        }
+      });
+      if (window.scrollY < firstSectionTop()) {
+        setActiveNavHash("");
+        return;
+      }
+      let bestId = "";
+      let bestScore = 0;
+      visibleRatios.forEach((ratio, id) => {
+        if (ratio > bestScore) {
+          bestScore = ratio;
+          bestId = id;
+        }
+      });
+      if (bestId) setActiveNavHash(`#${bestId}`);
+    }, { rootMargin: "-76px 0px -45% 0px", threshold: [0.05, 0.2, 0.4, 0.65] });
+    spySections.forEach((sec) => spy.observe(sec));
+    window.addEventListener("scroll", () => {
+      if (window.scrollY < firstSectionTop()) setActiveNavHash("");
+    }, { passive: true });
+  }
+
   // 9. Hidden Founder Console Shortcut (5 rapid taps on copyright footer or Ctrl/Cmd+Shift+A)
   let secretTapCount = 0;
   let secretTapTimer = null;
