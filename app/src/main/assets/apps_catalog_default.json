@@ -1,330 +1,386 @@
 {
-  "version": "v2",
-  "updated_at": "2026-12-13",
+  "version": "v3",
+  "updated_at": "2026-12-31",
+  "icons_enabled": true,
+  "icons_base_url": "https://payspeak-api.payspeak-in.workers.dev/models/icons/",
   "packages": {
     "com.phonepe.app": {
       "name": "PhonePe",
       "color": "#5B4CE2",
       "mono": "Pe",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "phonepe"
     },
     "com.phonepe.app.business": {
       "name": "PhonePe Business",
       "color": "#5B4CE2",
       "mono": "Pe",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "phonepe_business"
     },
     "com.phonepe.business": {
       "name": "PhonePe Business",
       "color": "#5B4CE2",
       "mono": "Pe",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "phonepe_business"
     },
     "com.google.android.apps.nbu.paisa.user": {
       "name": "Google Pay",
       "color": "#2563EB",
-      "mono": "G",
-      "category": "UPI"
+      "mono": "GP",
+      "category": "UPI",
+      "icon": "google_pay"
     },
     "com.google.android.apps.nbu.paisa.merchant": {
       "name": "Google Pay Business",
       "color": "#1D4ED8",
       "mono": "GB",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "google_pay_business"
     },
     "net.one97.paytm": {
       "name": "Paytm",
       "color": "#0891B2",
       "mono": "Pt",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "paytm"
     },
     "net.one97.paytm.merchant": {
       "name": "Paytm for Business",
       "color": "#0369A1",
       "mono": "PB",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "paytm_business"
     },
     "com.paytm.business": {
       "name": "Paytm for Business",
       "color": "#0369A1",
       "mono": "PB",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "paytm_business"
     },
     "com.paytm": {
       "name": "Paytm",
       "color": "#0891B2",
       "mono": "Pt",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "paytm"
     },
     "com.bharatpe.app": {
       "name": "BharatPe",
       "color": "#0D9488",
       "mono": "Bp",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "bharatpe"
     },
     "com.bharatpe.merchant": {
       "name": "BharatPe Merchant",
       "color": "#0D9488",
       "mono": "Bp",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "bharatpe"
     },
     "com.postpe.app": {
       "name": "PostPe",
       "color": "#0F766E",
       "mono": "Pp",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "postpe"
     },
     "in.org.npci.upiapp": {
       "name": "BHIM",
       "color": "#4338CA",
       "mono": "BH",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "bhim"
     },
     "money.super.payments": {
       "name": "super.money",
       "color": "#7C3AED",
       "mono": "SM",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "super_money"
     },
     "com.dreamplug.androidapp": {
       "name": "CRED",
       "color": "#1E293B",
       "mono": "CR",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "cred"
     },
     "com.cred.android": {
       "name": "CRED",
       "color": "#1E293B",
       "mono": "CR",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "cred"
     },
     "in.amazon.mShop.android.shopping": {
       "name": "Amazon Pay",
       "color": "#EA580C",
       "mono": "Az",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "amazon_pay"
     },
     "money.jupiter": {
       "name": "Jupiter",
       "color": "#EF4444",
       "mono": "Ju",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "jupiter"
     },
     "com.epifi.paisa": {
       "name": "Fi Money",
       "color": "#0D9488",
       "mono": "Fi",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "fi_money"
     },
     "in.gokiwi.kiwitpap": {
       "name": "Kiwi",
       "color": "#65A30D",
       "mono": "Kw",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "kiwi"
     },
     "indwin.c3.shareapp": {
       "name": "Slice",
       "color": "#7E22CE",
       "mono": "Sl",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "slice"
     },
     "com.tatadigital.tcp": {
       "name": "Tata Neu",
       "color": "#6D28D9",
       "mono": "TN",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "tata_neu"
     },
     "com.mobikwik_new": {
       "name": "MobiKwik",
       "color": "#0284C7",
       "mono": "Mk",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "mobikwik"
     },
     "com.freecharge.android": {
       "name": "Freecharge",
       "color": "#EA580C",
       "mono": "Fc",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "freecharge"
     },
     "com.myairtelapp": {
       "name": "Airtel Thanks",
       "color": "#DC2626",
       "mono": "Ai",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "airtel_thanks"
     },
     "com.airtel.merchant": {
       "name": "Airtel Merchant",
       "color": "#DC2626",
       "mono": "AM",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "airtel_merchant"
     },
     "com.whatsapp": {
       "name": "WhatsApp",
       "color": "#10B981",
       "mono": "WA",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "whatsapp"
     },
     "com.whatsapp.w4b": {
       "name": "WhatsApp Business",
       "color": "#059669",
       "mono": "WB",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "whatsapp_business"
     },
     "com.fampay.in": {
       "name": "FamPay",
       "color": "#D97706",
       "mono": "Fm",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "fampay"
     },
     "com.naviapp": {
       "name": "Navi UPI",
       "color": "#16A34A",
       "mono": "Nv",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "navi"
     },
     "com.navi.": {
       "name": "Navi UPI",
       "color": "#16A34A",
       "mono": "Nv",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "navi"
     },
     "com.nextbillion.groww": {
       "name": "Groww UPI",
       "color": "#00B386",
       "mono": "Gr",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "groww"
     },
     "com.popclub.android": {
       "name": "POP UPI",
       "color": "#F97316",
       "mono": "PO",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "pop_upi"
     },
     "org.altruist.BajajExperia": {
       "name": "Bajaj Pay",
       "color": "#0066B3",
       "mono": "Bj",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "bajaj_finserv"
     },
     "in.bajajfinservmarkets.app": {
       "name": "Bajaj Markets",
       "color": "#0066B3",
       "mono": "BM",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "bajaj_markets"
     },
     "com.jio.myjio": {
       "name": "JioPay",
       "color": "#0F3CC9",
       "mono": "Ji",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "jiopay"
     },
     "com.jio.bapp": {
       "name": "JioPay Business",
       "color": "#0F3CC9",
       "mono": "JB",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "jiopay_business"
     },
     "com.jio.jfs": {
       "name": "JioFinance",
       "color": "#0F3CC9",
       "mono": "JF",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "jiofinance"
     },
     "com.jio.jiomoney": {
       "name": "JioMoney",
       "color": "#0F3CC9",
       "mono": "JM",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "jiopay"
     },
     "com.samsung.android.spay": {
       "name": "Samsung Wallet",
       "color": "#1E40AF",
       "mono": "SW",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "samsung_wallet"
     },
     "com.flipkart.android": {
       "name": "Flipkart UPI",
       "color": "#2563EB",
       "mono": "Fk",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "flipkart"
     },
     "com.shriram.one": {
       "name": "Shriram One",
       "color": "#B45309",
       "mono": "SO",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "shriram_one"
     },
     "com.svs.shriramcity": {
       "name": "Shriram Finance",
       "color": "#B45309",
       "mono": "SF",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "shriram_one"
     },
     "com.whizdm.moneyview.loans": {
       "name": "MoneyView",
       "color": "#15803D",
       "mono": "MV",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "moneyview"
     },
     "com.kreditpe.android.app": {
       "name": "Kredit.pe",
       "color": "#4F46E5",
       "mono": "Kp",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "kredit_pe"
     },
     "com.moneytap.bnpl.app": {
       "name": "Freo Pay",
       "color": "#0D9488",
       "mono": "Fr",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "freo"
     },
     "com.moneytap.credit.card.app": {
       "name": "Freo",
       "color": "#0D9488",
       "mono": "Fr",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "freo"
     },
     "com.salaryse.android": {
       "name": "SalarySe",
       "color": "#2563EB",
       "mono": "SS",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "salaryse"
     },
     "com.yield.curie_money": {
       "name": "Curie Money",
       "color": "#7C3AED",
       "mono": "Cu",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "curie_money"
     },
     "in.magnetapp": {
       "name": "ZET UPI",
       "color": "#1D4ED8",
       "mono": "ZT",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "zet"
     },
     "cards.scapia.android": {
       "name": "Scapia",
       "color": "#EA580C",
       "mono": "Sc",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "scapia"
     },
     "com.snapmint.customerapp": {
       "name": "Snapmint",
       "color": "#0891B2",
       "mono": "Sn",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "snapmint"
     },
     "com.lxme": {
       "name": "Lxme",
       "color": "#DB2777",
       "mono": "Lx",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "lxme"
     },
     "com.eroute.omnicard": {
       "name": "OmniCard",
       "color": "#334155",
       "mono": "Om",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "omnicard"
     },
     "com.mswipe.mswipeppiwallet": {
       "name": "CTRLPay",
@@ -336,73 +392,85 @@
       "name": "DigiKhata",
       "color": "#059669",
       "mono": "DK",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "digikhata"
     },
     "com.npst.timepay.society": {
       "name": "TimePay",
       "color": "#2563EB",
       "mono": "TP",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "timepay"
     },
     "com.indmoney": {
       "name": "INDmoney",
       "color": "#0EA5E9",
       "mono": "IN",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "indmoney"
     },
     "com.fpl.onecard": {
       "name": "OneCard",
       "color": "#111827",
       "mono": "OC",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "onecard"
     },
     "com.goniyo.app": {
       "name": "Niyo Global",
       "color": "#1D4ED8",
       "mono": "Ny",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "niyo"
     },
     "com.herofincorp.customerapp": {
       "name": "Hero FinCorp",
       "color": "#DC2626",
       "mono": "HF",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "hero_fincorp"
     },
     "com.cheq.retail": {
       "name": "CheQ",
       "color": "#0F172A",
       "mono": "CQ",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "cheq"
     },
     "in.zagg.money": {
       "name": "Rio UPI",
       "color": "#7C3AED",
       "mono": "Ri",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "rio_upi"
     },
     "com.vaibhavkalpe.android.khatabook": {
       "name": "Khatabook",
       "color": "#DC2626",
       "mono": "KB",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "khatabook"
     },
     "com.razorpay.payments.app": {
       "name": "Razorpay",
       "color": "#1D4ED8",
       "mono": "Rz",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "razorpay"
     },
     "co.tide.tideplatform.in": {
       "name": "Tide India",
       "color": "#1E40AF",
       "mono": "Td",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "tide"
     },
     "com.pinelabs.fave": {
       "name": "Pine Labs Fave",
       "color": "#DB2777",
       "mono": "Fv",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "fave"
     },
     "com.ultracash.payment.customer": {
       "name": "Ultracash",
@@ -420,499 +488,582 @@
       "name": "Wizely",
       "color": "#4F46E5",
       "mono": "Wz",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "wizely"
     },
     "com.payu.biz": {
       "name": "PayU Business",
       "color": "#15803D",
       "mono": "PU",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "payu"
     },
     "com.cashfree.merchant": {
       "name": "Cashfree",
       "color": "#6D28D9",
       "mono": "CF",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "cashfree"
     },
     "com.instamojo.app": {
       "name": "Instamojo",
       "color": "#4F46E5",
       "mono": "IM",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "instamojo"
     },
     "in.okcredit.merchant": {
       "name": "OkCredit",
       "color": "#16A34A",
       "mono": "Ok",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "okcredit"
     },
     "com.sbi.upi": {
       "name": "BHIM SBI Pay",
       "color": "#1D4ED8",
       "mono": "SB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "sbi"
     },
     "com.sbi.lotusintouch": {
       "name": "YONO SBI",
       "color": "#1D4ED8",
       "mono": "SB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "sbi"
     },
     "com.sbi.SBIFreedomPlus": {
       "name": "YONO Lite SBI",
       "color": "#1D4ED8",
       "mono": "SB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "sbi"
     },
     "com.sbi.yono": {
       "name": "YONO SBI",
       "color": "#1D4ED8",
       "mono": "SB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "sbi"
     },
     "com.Version1": {
       "name": "PNB ONE",
       "color": "#8E1B3A",
       "mono": "PN",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "pnb"
     },
     "com.fss.pnbpsp": {
       "name": "BHIM PNB",
       "color": "#8E1B3A",
       "mono": "PN",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "pnb"
     },
     "com.mgs.pnbupi": {
       "name": "PNB UPI",
       "color": "#8E1B3A",
       "mono": "PN",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "pnb"
     },
     "com.bob.fe": {
       "name": "Bank of Baroda",
       "color": "#EA580C",
       "mono": "BB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "bob"
     },
     "com.bankofbaroda.mconnect": {
       "name": "bob World",
       "color": "#EA580C",
       "mono": "BB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "bob"
     },
     "com.bankofbaroda.upi": {
       "name": "BHIM Baroda Pay",
       "color": "#EA580C",
       "mono": "BB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "bob"
     },
     "com.canarabank.mobility": {
       "name": "Canara ai1",
       "color": "#0284C7",
       "mono": "CN",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "canara"
     },
     "com.infrasoft.uboi": {
       "name": "Union Vyom",
       "color": "#1E40AF",
       "mono": "UB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "union"
     },
     "com.boi.ua.android": {
       "name": "BOI Mobile",
       "color": "#1D4ED8",
       "mono": "BI",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "boi"
     },
     "com.fss.boipsp": {
       "name": "BHIM BOI UPI",
       "color": "#1D4ED8",
       "mono": "BI",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "boi"
     },
     "com.IndianBank.IndOASIS": {
       "name": "Indian Bank",
       "color": "#1E3A8A",
       "mono": "IB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "indian"
     },
     "com.iob.mobile": {
       "name": "IOB Mobile",
       "color": "#0369A1",
       "mono": "IO",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "iob"
     },
     "com.euronet.iobupi": {
       "name": "BHIM IOB",
       "color": "#0369A1",
       "mono": "IO",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "iob"
     },
     "com.lcode.ucomobilebanking": {
       "name": "UCO mBanking",
       "color": "#0284C7",
       "mono": "UC",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "uco"
     },
     "com.lcode.ucoupi": {
       "name": "BHIM UCO",
       "color": "#0284C7",
       "mono": "UC",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "uco"
     },
     "com.kiya.mahamobileplus": {
       "name": "Bank of Maharashtra",
       "color": "#0369A1",
       "mono": "BM",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "bom"
     },
     "com.centralbank.centmobile": {
       "name": "Central Bank",
       "color": "#1E40AF",
       "mono": "CB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "cbi"
     },
     "com.infrasofttech.CentralBank": {
       "name": "Central Bank",
       "color": "#1E40AF",
       "mono": "CB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "cbi"
     },
     "com.psb.unic": {
       "name": "Punjab & Sind Bank",
       "color": "#15803D",
       "mono": "PS",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "psb"
     },
     "com.snapwork.hdfc": {
       "name": "HDFC Bank",
       "color": "#004C8F",
       "mono": "HD",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "hdfc"
     },
     "com.hdfcbank.payzapp": {
       "name": "HDFC PayZapp",
       "color": "#004C8F",
       "mono": "PZ",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "payzapp"
     },
     "com.enstage.wibmo.hdfc": {
       "name": "HDFC PayZapp",
       "color": "#004C8F",
       "mono": "PZ",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "payzapp"
     },
     "com.hdfcbank.smarthubvyapar": {
       "name": "HDFC SmartHub",
       "color": "#004C8F",
       "mono": "HS",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "hdfc_smarthub"
     },
     "com.hdfc.smartHubVyapar": {
       "name": "HDFC SmartHub",
       "color": "#004C8F",
       "mono": "HS",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "hdfc_smarthub"
     },
     "com.csam.icici.bank.imobile": {
       "name": "ICICI iMobile",
       "color": "#EA580C",
       "mono": "IC",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "icici"
     },
     "com.icicibank.pockets": {
       "name": "ICICI Pockets",
       "color": "#EA580C",
       "mono": "IP",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "icici_pockets"
     },
     "com.icicibank.eazypay": {
       "name": "ICICI Eazypay",
       "color": "#EA580C",
       "mono": "EZ",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "icici_eazypay"
     },
     "com.icicibank.instabiz": {
       "name": "ICICI InstaBIZ",
       "color": "#C2410C",
       "mono": "IZ",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "icici_instabiz"
     },
     "com.upi.axispay": {
       "name": "BHIM Axis Pay",
       "color": "#97144D",
       "mono": "AX",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "axis"
     },
     "com.axis.mobile": {
       "name": "Axis Mobile",
       "color": "#97144D",
       "mono": "AX",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "axis"
     },
     "com.msf.kbank.mobile": {
       "name": "Kotak Bank",
       "color": "#DC2626",
       "mono": "KT",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "kotak"
     },
     "com.kotak811mobilebankingapp.instantsavings": {
       "name": "Kotak 811",
       "color": "#DC2626",
       "mono": "K8",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "kotak_811"
     },
     "com.olive.kotak.upi": {
       "name": "Kotak UPI",
       "color": "#DC2626",
       "mono": "KT",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "kotak"
     },
     "com.idfcfirstbank.optimus": {
       "name": "IDFC FIRST",
       "color": "#9B1C1C",
       "mono": "ID",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "idfc"
     },
     "com.fss.idfcpsp": {
       "name": "BHIM IDFC",
       "color": "#9B1C1C",
       "mono": "ID",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "idfc"
     },
     "com.snapwork.IDBI": {
       "name": "IDBI Bank",
       "color": "#007A53",
       "mono": "IB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "idbi"
     },
     "com.indusind.indie": {
       "name": "IndusInd INDIE",
       "color": "#991B1B",
       "mono": "II",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "indusind"
     },
     "com.fss.indus": {
       "name": "IndusMobile",
       "color": "#991B1B",
       "mono": "II",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "indusind"
     },
     "com.mgs.induspsp": {
       "name": "BHIM IndusPay",
       "color": "#991B1B",
       "mono": "II",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "indusind"
     },
     "in.irisbyyes.app": {
       "name": "YES Bank IRIS",
       "color": "#1D4ED8",
       "mono": "YB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "yes"
     },
     "com.YesBank": {
       "name": "YES Bank",
       "color": "#1D4ED8",
       "mono": "YB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "yes"
     },
     "com.mgs.yesmerchantnative.prod": {
       "name": "YES Merchant",
       "color": "#1D4ED8",
       "mono": "YM",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "yes"
     },
     "com.fedmobile": {
       "name": "Federal Bank",
       "color": "#1E3A8A",
       "mono": "FB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "federal"
     },
     "com.upi.federalbank.org.lotza": {
       "name": "Federal Lotza",
       "color": "#1E3A8A",
       "mono": "FB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "federal"
     },
     "com.rblbank.mobank": {
       "name": "RBL Bank",
       "color": "#1D4ED8",
       "mono": "RB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "rbl"
     },
     "com.bandhan.mbandhan": {
       "name": "Bandhan Bank",
       "color": "#1E40AF",
       "mono": "BD",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "bandhan"
     },
     "com.SIBMobile": {
       "name": "South Indian Bank",
       "color": "#B91C1C",
       "mono": "SI",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "sib"
     },
     "com.southindianbank.mbanking": {
       "name": "South Indian Bank",
       "color": "#B91C1C",
       "mono": "SI",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "sib"
     },
     "com.karnatakabank.kblplus": {
       "name": "Karnataka Bank",
       "color": "#6B21A8",
       "mono": "KB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "karnataka"
     },
     "com.kvb.dlite": {
       "name": "Karur Vysya Bank",
       "color": "#15803D",
       "mono": "KV",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "kvb"
     },
     "com.kvb.mobilebanking": {
       "name": "Karur Vysya Bank",
       "color": "#15803D",
       "mono": "KV",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "kvb"
     },
     "com.mycompany.kvb": {
       "name": "KVB UPI",
       "color": "#15803D",
       "mono": "KV",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "kvb"
     },
     "com.cityunionbank.mobile": {
       "name": "City Union Bank",
       "color": "#1E3A8A",
       "mono": "CU",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "cub"
     },
     "com.cub.corporate": {
       "name": "City Union Bank",
       "color": "#1E3A8A",
       "mono": "CU",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "cub"
     },
     "com.lcode.csbupi": {
       "name": "CSB Bank",
       "color": "#EA580C",
       "mono": "CS",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "csb"
     },
     "com.olive.dcb.upi": {
       "name": "DCB Bank",
       "color": "#0066B3",
       "mono": "DC",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "dcb"
     },
     "com.tmb.mbank": {
       "name": "TMB Bank",
       "color": "#7E22CE",
       "mono": "TM",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "tmb"
     },
     "com.dhanlaxmi.dhanmob": {
       "name": "Dhanlaxmi Bank",
       "color": "#15803D",
       "mono": "DL",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "dhanlaxmi"
     },
     "com.lcode.jkbmpay": {
       "name": "J&K Bank",
       "color": "#15803D",
       "mono": "JK",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "jk"
     },
     "com.fss.jnkpsp": {
       "name": "J&K Bank UPI",
       "color": "#15803D",
       "mono": "JK",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "jk"
     },
     "com.ausmallfinancebank.amb": {
       "name": "AU 0101",
       "color": "#6B21A8",
       "mono": "AU",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "au"
     },
     "com.equitas.mobilebanking": {
       "name": "Equitas Bank",
       "color": "#1E3A8A",
       "mono": "EQ",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "equitas"
     },
     "com.equitas.elevate": {
       "name": "Equitas Bank",
       "color": "#1E3A8A",
       "mono": "EQ",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "equitas"
     },
     "com.ujjivan.mobilebanking": {
       "name": "Ujjivan Bank",
       "color": "#0F766E",
       "mono": "UJ",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "ujjivan"
     },
     "com.esaf.mobileBanking": {
       "name": "ESAF Bank",
       "color": "#991B1B",
       "mono": "ES",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "esaf"
     },
     "com.jana.mobilebanking": {
       "name": "Jana Bank",
       "color": "#1E40AF",
       "mono": "JN",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "jana"
     },
     "com.utkarsh.mobile": {
       "name": "Utkarsh Bank",
       "color": "#4338CA",
       "mono": "UT",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "utkarsh"
     },
     "com.suryoday.MB": {
       "name": "Suryoday Bank",
       "color": "#EA580C",
       "mono": "SY",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "suryoday"
     },
     "com.unity.bank": {
       "name": "Unity Bank",
       "color": "#0D9488",
       "mono": "UN",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "unity"
     },
     "com.capitalbank.mobile": {
       "name": "Capital Bank",
       "color": "#1E3A8A",
       "mono": "CP",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "capital"
     },
     "com.shivalik.mobile": {
       "name": "Shivalik Bank",
       "color": "#B45309",
       "mono": "SH",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "shivalik"
     },
     "com.iexceed.appzillon.ippbMB": {
       "name": "IPPB Mobile",
       "color": "#991B1B",
       "mono": "IP",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "ippb"
     },
     "com.fss.ippbpsp": {
       "name": "DakPay",
       "color": "#991B1B",
       "mono": "DP",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "ippb"
     },
     "com.finopaytech.bpayfino": {
       "name": "FinoPay",
       "color": "#1D4ED8",
       "mono": "FP",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "finopb"
     },
     "com.nsdl.mbank": {
       "name": "NSDL Jiffy",
@@ -924,37 +1075,43 @@
       "name": "DBS digibank",
       "color": "#DC2626",
       "mono": "DB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "dbs"
     },
     "com.sc.mobile.in": {
       "name": "Standard Chartered",
       "color": "#047857",
       "mono": "SC",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "scb"
     },
     "in.hsbc.hsbcindia": {
       "name": "HSBC India",
       "color": "#DC2626",
       "mono": "HS",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "hsbc"
     },
     "com.db.mybankindia": {
       "name": "Deutsche Bank",
       "color": "#1E3A8A",
       "mono": "DE",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "deutsche"
     },
     "com.saraswatbank.retailbanking": {
       "name": "Saraswat Bank",
       "color": "#EA580C",
       "mono": "SW",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "saraswat"
     },
     "com.cosmos.mobilebanking": {
       "name": "Cosmos Bank",
       "color": "#1D4ED8",
       "mono": "CM",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "cosmos"
     },
     "com.svcmobile.main": {
       "name": "SVC Bank",
@@ -972,19 +1129,22 @@
       "name": "Abhyudaya Bank",
       "color": "#0F766E",
       "mono": "AB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "abhyudaya"
     },
     "com.nkgsb.quickmobil": {
       "name": "NKGSB Bank",
       "color": "#4338CA",
       "mono": "NK",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "nkgsb"
     },
     "io.ionic.Mehsana": {
       "name": "Mehsana Bank",
       "color": "#0284C7",
       "mono": "MB",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "mehsana"
     }
   },
   "banks": [
@@ -1003,7 +1163,8 @@
         "sbicrd",
         "cbsbi",
         "yonosbi"
-      ]
+      ],
+      "icon": "sbi"
     },
     {
       "id": "hdfc",
@@ -1017,7 +1178,8 @@
         "hdfcbn",
         "hdfcupi",
         "payzpp"
-      ]
+      ],
+      "icon": "hdfc"
     },
     {
       "id": "icici",
@@ -1031,7 +1193,8 @@
         "icicbk",
         "iciciu",
         "imobil"
-      ]
+      ],
+      "icon": "icici"
     },
     {
       "id": "axis",
@@ -1044,7 +1207,8 @@
         "axisbk",
         "axisms",
         "axsupi"
-      ]
+      ],
+      "icon": "axis"
     },
     {
       "id": "kotak",
@@ -1057,7 +1221,8 @@
         "kotakb",
         "ktkbnk",
         "ktk811"
-      ]
+      ],
+      "icon": "kotak"
     },
     {
       "id": "pnb",
@@ -1071,7 +1236,8 @@
         "pnbank",
         "pnbupi",
         "pnbone"
-      ]
+      ],
+      "icon": "pnb"
     },
     {
       "id": "bob",
@@ -1086,7 +1252,8 @@
         "bobbnk",
         "baroda",
         "bobupi"
-      ]
+      ],
+      "icon": "bob"
     },
     {
       "id": "canara",
@@ -1099,7 +1266,8 @@
         "canbnk",
         "cnrbnk",
         "cnrupi"
-      ]
+      ],
+      "icon": "canara"
     },
     {
       "id": "union",
@@ -1113,7 +1281,8 @@
         "uboi",
         "ubisms",
         "ubibnk"
-      ]
+      ],
+      "icon": "union"
     },
     {
       "id": "boi",
@@ -1127,7 +1296,8 @@
         "boibnk",
         "boiind",
         "boiupi"
-      ]
+      ],
+      "icon": "boi"
     },
     {
       "id": "indian",
@@ -1140,7 +1310,8 @@
         "indian",
         "indb",
         "indoas"
-      ]
+      ],
+      "icon": "indian"
     },
     {
       "id": "iob",
@@ -1153,7 +1324,8 @@
         "iobbnk",
         "iobchn",
         "iobsms"
-      ]
+      ],
+      "icon": "iob"
     },
     {
       "id": "uco",
@@ -1166,7 +1338,8 @@
         "ucobnk",
         "ucosms",
         "ucoupi"
-      ]
+      ],
+      "icon": "uco"
     },
     {
       "id": "cbi",
@@ -1179,7 +1352,8 @@
         "cbisms",
         "cbiupi",
         "centralbank"
-      ]
+      ],
+      "icon": "cbi"
     },
     {
       "id": "bom",
@@ -1192,7 +1366,8 @@
         "mahabk",
         "mahsms",
         "bomupi"
-      ]
+      ],
+      "icon": "bom"
     },
     {
       "id": "psb",
@@ -1204,7 +1379,8 @@
         "psbank",
         "psbbnk",
         "psbsms"
-      ]
+      ],
+      "icon": "psb"
     },
     {
       "id": "idbi",
@@ -1217,7 +1393,8 @@
         "idbibk",
         "idbisms",
         "idbiup"
-      ]
+      ],
+      "icon": "idbi"
     },
     {
       "id": "idfc",
@@ -1230,7 +1407,8 @@
         "idfcfb",
         "idfcbk",
         "idfcsms"
-      ]
+      ],
+      "icon": "idfc"
     },
     {
       "id": "indusind",
@@ -1243,7 +1421,8 @@
         "indusb",
         "indusl",
         "indie"
-      ]
+      ],
+      "icon": "indusind"
     },
     {
       "id": "yes",
@@ -1256,7 +1435,8 @@
         "yesbnk",
         "yessms",
         "yesupi"
-      ]
+      ],
+      "icon": "yes"
     },
     {
       "id": "federal",
@@ -1269,7 +1449,8 @@
         "fdrl",
         "fedmob",
         "federal"
-      ]
+      ],
+      "icon": "federal"
     },
     {
       "id": "rbl",
@@ -1281,7 +1462,8 @@
         "rbl",
         "rblbnk",
         "rblsms"
-      ]
+      ],
+      "icon": "rbl"
     },
     {
       "id": "bandhan",
@@ -1293,7 +1475,8 @@
         "bandhan",
         "bndnbk",
         "bdnsms"
-      ]
+      ],
+      "icon": "bandhan"
     },
     {
       "id": "sib",
@@ -1305,7 +1488,8 @@
         "sib",
         "sibsms",
         "sibbnk"
-      ]
+      ],
+      "icon": "sib"
     },
     {
       "id": "karnataka",
@@ -1318,7 +1502,8 @@
         "kblbnk",
         "krnbnk",
         "karnataka"
-      ]
+      ],
+      "icon": "karnataka"
     },
     {
       "id": "kvb",
@@ -1330,7 +1515,8 @@
         "kvb",
         "kvbbnk",
         "kvbsms"
-      ]
+      ],
+      "icon": "kvb"
     },
     {
       "id": "cub",
@@ -1342,7 +1528,8 @@
         "cub",
         "cubbnk",
         "cubsms"
-      ]
+      ],
+      "icon": "cub"
     },
     {
       "id": "csb",
@@ -1354,7 +1541,8 @@
         "csb",
         "csbbnk",
         "csbsms"
-      ]
+      ],
+      "icon": "csb"
     },
     {
       "id": "dcb",
@@ -1366,7 +1554,8 @@
         "dcb",
         "dcbbnk",
         "dcbsms"
-      ]
+      ],
+      "icon": "dcb"
     },
     {
       "id": "tmb",
@@ -1378,7 +1567,8 @@
         "tmb",
         "tmbbnk",
         "tmbsms"
-      ]
+      ],
+      "icon": "tmb"
     },
     {
       "id": "dhanlaxmi",
@@ -1390,7 +1580,8 @@
         "dhanbk",
         "dlxbnk",
         "dhanlaxmi"
-      ]
+      ],
+      "icon": "dhanlaxmi"
     },
     {
       "id": "jk",
@@ -1402,7 +1593,8 @@
         "jkbank",
         "jkbsms",
         "jkbbnk"
-      ]
+      ],
+      "icon": "jk"
     },
     {
       "id": "nainital",
@@ -1413,7 +1605,8 @@
       "codes": [
         "ntlbnk",
         "nainital"
-      ]
+      ],
+      "icon": "nainital"
     },
     {
       "id": "au",
@@ -1426,7 +1619,8 @@
         "aubank",
         "ausfb",
         "ausms"
-      ]
+      ],
+      "icon": "au"
     },
     {
       "id": "equitas",
@@ -1438,7 +1632,8 @@
         "equitas",
         "equtas",
         "eqtsfb"
-      ]
+      ],
+      "icon": "equitas"
     },
     {
       "id": "ujjivan",
@@ -1450,7 +1645,8 @@
         "ujjivan",
         "ujjivn",
         "ujjsfb"
-      ]
+      ],
+      "icon": "ujjivan"
     },
     {
       "id": "esaf",
@@ -1462,7 +1658,8 @@
         "esaf",
         "esafbk",
         "esafsfb"
-      ]
+      ],
+      "icon": "esaf"
     },
     {
       "id": "jana",
@@ -1474,7 +1671,8 @@
         "jana",
         "janabk",
         "janasfb"
-      ]
+      ],
+      "icon": "jana"
     },
     {
       "id": "utkarsh",
@@ -1487,7 +1685,8 @@
         "utkbnk",
         "utksfb",
         "utkrsh"
-      ]
+      ],
+      "icon": "utkarsh"
     },
     {
       "id": "suryoday",
@@ -1499,7 +1698,8 @@
         "suryoday",
         "ssfbnk",
         "srybnk"
-      ]
+      ],
+      "icon": "suryoday"
     },
     {
       "id": "unity",
@@ -1511,7 +1711,8 @@
         "unityb",
         "usfbin",
         "unitysfb"
-      ]
+      ],
+      "icon": "unity"
     },
     {
       "id": "capital",
@@ -1522,7 +1723,8 @@
       "codes": [
         "csfbnk",
         "capitalsfb"
-      ]
+      ],
+      "icon": "capital"
     },
     {
       "id": "shivalik",
@@ -1534,7 +1736,8 @@
         "shvsfb",
         "shivbk",
         "shivalik"
-      ]
+      ],
+      "icon": "shivalik"
     },
     {
       "id": "nesfb",
@@ -1545,7 +1748,8 @@
       "codes": [
         "nesfbl",
         "nesfb"
-      ]
+      ],
+      "icon": "nesfb"
     },
     {
       "id": "ippb",
@@ -1558,7 +1762,8 @@
         "ippbbk",
         "ippbsm",
         "dakpay"
-      ]
+      ],
+      "icon": "ippb"
     },
     {
       "id": "airtelpb",
@@ -1570,7 +1775,8 @@
         "airbnk",
         "airpay",
         "airtelp"
-      ]
+      ],
+      "icon": "airtelpb"
     },
     {
       "id": "jiopb",
@@ -1582,7 +1788,8 @@
         "jiopay",
         "jiobnk",
         "jiopb"
-      ]
+      ],
+      "icon": "jiopb"
     },
     {
       "id": "finopb",
@@ -1594,7 +1801,8 @@
         "fino",
         "finobk",
         "finopy"
-      ]
+      ],
+      "icon": "finopb"
     },
     {
       "id": "nsdlpb",
@@ -1619,7 +1827,8 @@
         "paytm",
         "ppbl",
         "paytmb"
-      ]
+      ],
+      "icon": "paytmpb"
     },
     {
       "id": "dbs",
@@ -1631,7 +1840,8 @@
         "dbs",
         "dbsbnk",
         "dbsind"
-      ]
+      ],
+      "icon": "dbs"
     },
     {
       "id": "hsbc",
@@ -1643,7 +1853,8 @@
         "hsbc",
         "hsbcin",
         "hsbcbk"
-      ]
+      ],
+      "icon": "hsbc"
     },
     {
       "id": "scb",
@@ -1655,7 +1866,8 @@
         "scb",
         "scbank",
         "scbind"
-      ]
+      ],
+      "icon": "scb"
     },
     {
       "id": "citi",
@@ -1667,7 +1879,8 @@
         "citi",
         "citibk",
         "citibank"
-      ]
+      ],
+      "icon": "citi"
     },
     {
       "id": "amex",
@@ -1678,7 +1891,8 @@
       "codes": [
         "amex",
         "amexin"
-      ]
+      ],
+      "icon": "amex"
     },
     {
       "id": "deutsche",
@@ -1689,7 +1903,8 @@
       "codes": [
         "deutbk",
         "dbindia"
-      ]
+      ],
+      "icon": "deutsche"
     },
     {
       "id": "sbm",
@@ -1700,7 +1915,8 @@
       "codes": [
         "sbmbnk",
         "sbmind"
-      ]
+      ],
+      "icon": "sbm"
     },
     {
       "id": "saraswat",
@@ -1711,7 +1927,8 @@
       "codes": [
         "srcbkl",
         "saraswat"
-      ]
+      ],
+      "icon": "saraswat"
     },
     {
       "id": "cosmos",
@@ -1722,7 +1939,8 @@
       "codes": [
         "cosmos",
         "csmbnk"
-      ]
+      ],
+      "icon": "cosmos"
     },
     {
       "id": "svc",
@@ -1755,7 +1973,8 @@
       "codes": [
         "acblbk",
         "abhyudaya"
-      ]
+      ],
+      "icon": "abhyudaya"
     },
     {
       "id": "nkgsb",
@@ -1766,7 +1985,8 @@
       "codes": [
         "nkgsbk",
         "nkgsb"
-      ]
+      ],
+      "icon": "nkgsb"
     },
     {
       "id": "apna",
@@ -1776,7 +1996,8 @@
       "mono": "AP",
       "codes": [
         "apnabk"
-      ]
+      ],
+      "icon": "apna"
     },
     {
       "id": "gsmahanagar",
@@ -1833,7 +2054,8 @@
         "rzrpay",
         "rzrpy",
         "razorpay"
-      ]
+      ],
+      "icon": "razorpay"
     },
     {
       "id": "cashfree",
@@ -1845,7 +2067,8 @@
         "cshfre",
         "cfpays",
         "cashfree"
-      ]
+      ],
+      "icon": "cashfree"
     },
     {
       "id": "payu",
@@ -1857,7 +2080,8 @@
         "payuin",
         "payumn",
         "payubz"
-      ]
+      ],
+      "icon": "payu"
     },
     {
       "id": "billdesk",
@@ -1868,7 +2092,8 @@
       "codes": [
         "bldesk",
         "billdk"
-      ]
+      ],
+      "icon": "billdesk"
     },
     {
       "id": "ccavenue",
@@ -1901,7 +2126,8 @@
       "codes": [
         "instmj",
         "imojo"
-      ]
+      ],
+      "icon": "instamojo"
     }
   ]
 }

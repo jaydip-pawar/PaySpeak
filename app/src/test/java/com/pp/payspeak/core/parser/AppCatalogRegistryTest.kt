@@ -77,5 +77,34 @@ class AppCatalogRegistryTest {
         )
         assertEquals("AU Bank", auSms.displayName)
         assertEquals("AU", auSms.monogram)
+
+        val gpay = AppCatalogRegistry.resolveBrand(null, "GOOGLE_PAY")
+        assertEquals("GP", gpay.monogram)
+        assertEquals("google_pay", gpay.iconSlug)
+        assertTrue(AppCatalogRegistry.isRemoteIconsEnabled())
+        assertTrue(AppCatalogRegistry.iconUrlForSlug("google_pay")?.endsWith("/icons/google_pay.png") == true)
+        assertEquals(null, AppCatalogRegistry.iconUrlForSlug("../bad"))
+
+        val byName = AppCatalogRegistry.resolveBrandByDisplayName(null, "State Bank of India (SBI)")
+        assertEquals("sbi", byName.iconSlug)
+        assertEquals("SB", byName.monogram)
+    }
+
+    @Test
+    fun `remote icons kill-switch disables icon URLs cleanly without app update`() {
+        val disabledJson = """
+            {
+              "version": "v99",
+              "icons_enabled": false,
+              "icons_base_url": "https://payspeak-api.payspeak-in.workers.dev/models/icons/",
+              "packages": {
+                "com.phonepe.app": { "name": "PhonePe", "color": "#5B4CE2", "mono": "Pe", "icon": "phonepe" }
+              },
+              "banks": []
+            }
+        """.trimIndent()
+        assertTrue(AppCatalogRegistry.loadFromJsonString(disabledJson))
+        assertFalse(AppCatalogRegistry.isRemoteIconsEnabled())
+        assertEquals(null, AppCatalogRegistry.iconUrlForSlug("phonepe"))
     }
 }

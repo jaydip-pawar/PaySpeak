@@ -17,7 +17,8 @@ data class CatalogPackageEntry(
     val displayName: String,
     val brandColorHex: String,
     val monogram: String,
-    val category: String = "UPI"
+    val category: String = "UPI",
+    val iconSlug: String = ""
 )
 
 data class CatalogBankEntry(
@@ -26,14 +27,16 @@ data class CatalogBankEntry(
     val shortName: String,
     val brandColorHex: String,
     val monogram: String,
-    val codes: List<String>
+    val codes: List<String>,
+    val iconSlug: String = ""
 )
 
 data class ResolvedAppBrand(
     val displayName: String,
     val brandColorHex: String,
     val monogram: String,
-    val matchedPackage: String = ""
+    val matchedPackage: String = "",
+    val iconSlug: String = ""
 )
 
 /**
@@ -51,6 +54,9 @@ object AppCatalogRegistry {
     private val lock = Any()
     @Volatile private var loaded = false
     @Volatile private var catalogVersion: String = "bundled"
+    @Volatile private var iconsBaseUrl: String = ""
+    @Volatile private var iconsEnabled: Boolean = false
+    private val safeIconSlugRe = Regex("^[a-z0-9_-]{1,48}$")
     @Volatile private var packageEntries: List<CatalogPackageEntry> = emptyList()
     @Volatile private var bankEntries: List<CatalogBankEntry> = emptyList()
     @Volatile private var bankCodeLookup: Map<String, CatalogBankEntry> = emptyMap()
@@ -190,6 +196,13 @@ object AppCatalogRegistry {
         return runCatching {
             val root = MiniJson.parseObject(rawJson) ?: return false
             val version = (root["version"] as? String)?.trim().orEmpty().ifBlank { "v1" }
+            val rawBaseUrl = (root["icons_base_url"] as? String)?.trim().orEmpty()
+            val parsedBaseUrl = if (rawBaseUrl.startsWith("https://", ignoreCase = true)) {
+                if (rawBaseUrl.endsWith("/")) rawBaseUrl else "$rawBaseUrl/"
+            } else {
+                ""
+            }
+            val parsedIconsEnabled = (root["icons_enabled"] as? Boolean) ?: parsedBaseUrl.isNotEmpty()
             val pkgs = mutableListOf<CatalogPackageEntry>()
             val pkgsObj = root["packages"] as? Map<String, Any?>
             if (pkgsObj != null) {
@@ -198,13 +211,16 @@ object AppCatalogRegistry {
                     val item = rawVal as? Map<String, Any?> ?: continue
                     val name = (item["name"] as? String)?.trim().orEmpty()
                     if (pkg.isEmpty() || name.isEmpty()) continue
+                    val rawIcon = (item["icon"] as? String)?.trim()?.lowercase(Locale.US).orEmpty()
+                    val iconSlug = if (safeIconSlugRe.matches(rawIcon)) rawIcon else ""
                     pkgs.add(
                         CatalogPackageEntry(
                             packagePrefix = pkg,
                             displayName = name,
                             brandColorHex = sanitizeHex((item["color"] as? String).orEmpty().ifBlank { "#007A53" }),
                             monogram = (item["mono"] as? String)?.trim().orEmpty().ifEmpty { deriveMonogram(name) },
-                            category = (item["category"] as? String).orEmpty().ifBlank { "UPI" }.uppercase(Locale.US)
+                            category = (item["category"] as? String).orEmpty().ifBlank { "UPI" }.uppercase(Locale.US),
+                            iconSlug = iconSlug
                         )
                     )
                 }
@@ -224,6 +240,8 @@ object AppCatalogRegistry {
                     val shortName = (item["short"] as? String)?.trim().orEmpty().ifEmpty { name }
                     val color = sanitizeHex((item["color"] as? String).orEmpty().ifBlank { "#D97706" })
                     val mono = (item["mono"] as? String)?.trim().orEmpty().ifEmpty { deriveMonogram(shortName) }
+                    val rawIcon = (item["icon"] as? String)?.trim()?.lowercase(Locale.US).orEmpty()
+                    val iconSlug = if (safeIconSlugRe.matches(rawIcon)) rawIcon else ""
                     val codesArr = item["codes"] as? List<Any?>
                     val codes = mutableListOf<String>()
                     if (codesArr != null) {
@@ -238,7 +256,8 @@ object AppCatalogRegistry {
                         shortName = shortName,
                         brandColorHex = color,
                         monogram = mono,
-                        codes = codes
+                        codes = codes,
+                        iconSlug = iconSlug
                     )
                     banks.add(entry)
                     for (code in codes) {
@@ -249,6 +268,8 @@ object AppCatalogRegistry {
 
             synchronized(lock) {
                 catalogVersion = version
+                iconsBaseUrl = parsedBaseUrl
+                iconsEnabled = parsedIconsEnabled
                 packageEntries = pkgs
                 bankEntries = banks
                 bankCodeLookup = codeMap
@@ -434,6 +455,76 @@ object AppCatalogRegistry {
         return null
     }
 
+    fun isRemoteIconsEnabled(): Boolean = iconsEnabled && iconsBaseUrl.startsWith("https://", ignoreCase = true)
+
+    fun iconUrlForSlug(slug: String): String? {
+        if (!isRemoteIconsEnabled()) return null
+        val norm = slug.trim().lowercase(Locale.US)
+        if (!safeIconSlugRe.matches(norm)) return null
+        return "$iconsBaseUrl$norm.png"
+    }
+
+    /**
+     * Resolves a brand purely by its human display name (for SupportedAppsActivity rows).
+     * Exact matches win first, then longest contained name/short name.
+     */
+    fun resolveBrandByDisplayName(context: Context?, name: String): ResolvedAppBrand {
+        if (context != null) ensureLoaded(context)
+        val raw = name.trim()
+        val norm = raw.lowercase(Locale.US)
+        val stripped = raw.replace(Regex("""\([^)]*\)"""), "").trim().lowercase(Locale.US)
+
+        // 1. Exact package display name
+        packageEntries.firstOrNull {
+            val dn = it.displayName.lowercase(Locale.US)
+            dn == norm || dn == stripped
+        }?.let { pkg ->
+            return ResolvedAppBrand(
+                displayName = pkg.displayName,
+                brandColorHex = pkg.brandColorHex,
+                monogram = pkg.monogram,
+                matchedPackage = pkg.packagePrefix,
+                iconSlug = pkg.iconSlug
+            )
+        }
+
+        // 2. Exact bank display name or short name
+        bankEntries.firstOrNull {
+            val dn = it.displayName.lowercase(Locale.US)
+            val sn = it.shortName.lowercase(Locale.US)
+            dn == norm || sn == norm || dn == stripped || sn == stripped
+        }?.let { bank ->
+            return ResolvedAppBrand(
+                displayName = bank.shortName,
+                brandColorHex = bank.brandColorHex,
+                monogram = bank.monogram,
+                iconSlug = bank.iconSlug
+            )
+        }
+
+        // 3. Longest matching package or bank entry inside directory label (e.g. "State Bank of India (SBI)")
+        val pkgMatch = packageEntries
+            .filter { it.displayName.length >= 3 && norm.contains(it.displayName.lowercase(Locale.US)) }
+            .maxByOrNull { it.displayName.length }
+        val bankMatch = bankEntries
+            .flatMap { b -> listOf(b.displayName to b, b.shortName to b) }
+            .filter { (lbl, _) -> lbl.length >= 3 && norm.contains(lbl.lowercase(Locale.US)) }
+            .maxByOrNull { it.first.length }
+
+        return when {
+            bankMatch != null && (pkgMatch == null || bankMatch.first.length >= pkgMatch.displayName.length) -> {
+                val b = bankMatch.second
+                ResolvedAppBrand(b.shortName, b.brandColorHex, b.monogram, iconSlug = b.iconSlug)
+            }
+            pkgMatch != null -> {
+                ResolvedAppBrand(pkgMatch.displayName, pkgMatch.brandColorHex, pkgMatch.monogram, pkgMatch.packagePrefix, pkgMatch.iconSlug)
+            }
+            else -> {
+                ResolvedAppBrand(raw, deterministicColorHex(raw), deriveMonogram(raw))
+            }
+        }
+    }
+
     /**
      * Resolves display name, brand color, and crisp 2-char monogram for ANY UPI app, Bank app,
      * Bank SMS sender, or Worker-relayed payment.
@@ -455,7 +546,8 @@ object AppCatalogRegistry {
                     displayName = pkg.displayName,
                     brandColorHex = pkg.brandColorHex,
                     monogram = pkg.monogram,
-                    matchedPackage = sourcePackage
+                    matchedPackage = sourcePackage,
+                    iconSlug = pkg.iconSlug
                 )
             }
         }
@@ -467,7 +559,8 @@ object AppCatalogRegistry {
                     displayName = bank.shortName,
                     brandColorHex = bank.brandColorHex,
                     monogram = bank.monogram,
-                    matchedPackage = sourcePackage
+                    matchedPackage = sourcePackage,
+                    iconSlug = bank.iconSlug
                 )
             }
         }
@@ -502,14 +595,15 @@ object AppCatalogRegistry {
                     displayName = pkg.displayName,
                     brandColorHex = pkg.brandColorHex,
                     monogram = pkg.monogram,
-                    matchedPackage = primaryPkg
+                    matchedPackage = primaryPkg,
+                    iconSlug = pkg.iconSlug
                 )
             }
         }
 
         val (hex, mono, name) = when (appEnum) {
             PaymentApp.PHONEPE, PaymentApp.PHONEPE_BUSINESS -> Triple("#5B4CE2", "Pe", "PhonePe")
-            PaymentApp.GOOGLE_PAY, PaymentApp.GOOGLE_PAY_BUSINESS -> Triple("#2563EB", "G", "Google Pay")
+            PaymentApp.GOOGLE_PAY, PaymentApp.GOOGLE_PAY_BUSINESS -> Triple("#2563EB", "GP", "Google Pay")
             PaymentApp.PAYTM, PaymentApp.PAYTM_BUSINESS -> Triple("#0891B2", "Pt", "Paytm")
             PaymentApp.WHATSAPP -> Triple("#10B981", "WA", "WhatsApp")
             PaymentApp.BHARATPE -> Triple("#0D9488", "Bp", "BharatPe")
@@ -528,11 +622,35 @@ object AppCatalogRegistry {
             PaymentApp.BANK_SMS, PaymentApp.UNKNOWN -> Triple("#D97706", "₹", fallbackBankLabel)
             else -> Triple("#007A53", deriveMonogram(appEnum.name.replace('_', ' ')), appEnum.name.replace('_', ' '))
         }
+        val fallbackIcon = when (appEnum) {
+            PaymentApp.PHONEPE -> "phonepe"
+            PaymentApp.PHONEPE_BUSINESS -> "phonepe_business"
+            PaymentApp.GOOGLE_PAY -> "google_pay"
+            PaymentApp.GOOGLE_PAY_BUSINESS -> "google_pay_business"
+            PaymentApp.PAYTM -> "paytm"
+            PaymentApp.PAYTM_BUSINESS -> "paytm_business"
+            PaymentApp.WHATSAPP -> "whatsapp"
+            PaymentApp.BHARATPE -> "bharatpe"
+            PaymentApp.BHIM -> "bhim"
+            PaymentApp.AMAZON_PAY -> "amazon_pay"
+            PaymentApp.CRED -> "cred"
+            PaymentApp.SUPER_MONEY -> "super_money"
+            PaymentApp.NAVI -> "navi"
+            PaymentApp.MOBIKWIK -> "mobikwik"
+            PaymentApp.AIRTEL_THANKS -> "airtel_thanks"
+            PaymentApp.SBI_PAY -> "sbi"
+            PaymentApp.HDFC_BANK -> "hdfc"
+            PaymentApp.ICICI_IMOBILE -> "icici"
+            PaymentApp.AXIS_PAY -> "axis"
+            PaymentApp.KOTAK_BANK -> "kotak"
+            else -> ""
+        }
         return ResolvedAppBrand(
             displayName = name,
             brandColorHex = hex,
             monogram = mono,
-            matchedPackage = sourcePackage.ifBlank { primaryPkg.orEmpty() }
+            matchedPackage = sourcePackage.ifBlank { primaryPkg.orEmpty() },
+            iconSlug = fallbackIcon
         )
     }
 

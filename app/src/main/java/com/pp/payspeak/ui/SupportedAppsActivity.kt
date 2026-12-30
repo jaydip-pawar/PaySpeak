@@ -213,7 +213,8 @@ class SupportedAppsActivity : AppCompatActivity() {
         if (matchedApps.isNotEmpty()) {
             addSectionCard(
                 title = getString(R.string.supported_apps_upi_section, matchedApps.size),
-                items = matchedApps
+                items = matchedApps,
+                showIcons = true
             )
         }
 
@@ -225,7 +226,8 @@ class SupportedAppsActivity : AppCompatActivity() {
             if (matchedBanks.isNotEmpty()) {
                 addSectionCard(
                     title = "${group.group} (${matchedBanks.size})",
-                    items = matchedBanks
+                    items = matchedBanks,
+                    showIcons = true
                 )
             }
         }
@@ -256,7 +258,7 @@ class SupportedAppsActivity : AppCompatActivity() {
         }
     }
 
-    private fun addSectionCard(title: String, items: List<String>) {
+    private fun addSectionCard(title: String, items: List<String>, showIcons: Boolean = false) {
         val dp = resources.displayMetrics.density
         val card = MaterialCardView(this).apply {
             radius = 16f * dp
@@ -281,13 +283,35 @@ class SupportedAppsActivity : AppCompatActivity() {
             setPadding(0, 0, 0, (8 * dp).toInt())
         })
         items.forEach { name ->
-            inner.addView(TextView(this).apply {
-                text = "• $name"
-                textSize = 13.5f
-                setLineSpacing(0f, 1.3f)
-                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
-                setPadding(0, (2 * dp).toInt(), 0, (2 * dp).toInt())
-            })
+            if (showIcons) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, (5 * dp).toInt(), 0, (5 * dp).toInt())
+                }
+                row.addView(com.pp.payspeak.ui.components.PaymentAppIconView(this).apply {
+                    bindByDisplayName(name)
+                    layoutParams = LinearLayout.LayoutParams((28 * dp).toInt(), (28 * dp).toInt()).apply {
+                        marginEnd = (10 * dp).toInt()
+                    }
+                })
+                row.addView(TextView(this).apply {
+                    text = name
+                    textSize = 13.5f
+                    setLineSpacing(0f, 1.2f)
+                    setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                inner.addView(row)
+            } else {
+                inner.addView(TextView(this).apply {
+                    text = "• $name"
+                    textSize = 13.5f
+                    setLineSpacing(0f, 1.3f)
+                    setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+                    setPadding(0, (2 * dp).toInt(), 0, (2 * dp).toInt())
+                })
+            }
         }
         card.addView(inner)
         contentContainer.addView(card)

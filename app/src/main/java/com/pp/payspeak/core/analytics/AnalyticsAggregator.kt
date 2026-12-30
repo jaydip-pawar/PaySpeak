@@ -124,7 +124,8 @@ object AnalyticsAggregator {
         payments: List<AnnouncedPayment>,
         bankSmsLabel: String,
         axisLabels: ChartAxisLabels = ChartAxisLabels(),
-        othersLabel: String = "Others"
+        othersLabel: String = "Others",
+        appNameResolver: ((String) -> String)? = null
     ): PeriodAnalyticsSummary {
         val valid = payments.filter { !it.reportedFalse && it.timestamp >= window.startMs && it.timestamp < window.endMs }
         val credits = valid.filter { it.resolvedType() == TransactionType.CREDIT }
@@ -137,7 +138,7 @@ object AnalyticsAggregator {
         val buckets = buildBuckets(window, valid, axisLabels)
         val shareIsDebitOnly = credits.isEmpty() && debits.isNotEmpty()
         val shareSource = if (credits.isNotEmpty()) credits else valid
-        val shares = buildAppShares(shareSource, bankSmsLabel, othersLabel)
+        val shares = buildAppShares(shareSource, bankSmsLabel, othersLabel, appNameResolver)
 
         return PeriodAnalyticsSummary(
             window = window,
@@ -240,7 +241,8 @@ object AnalyticsAggregator {
     private fun buildAppShares(
         items: List<AnnouncedPayment>,
         bankSmsLabel: String,
-        othersLabel: String
+        othersLabel: String,
+        appNameResolver: ((String) -> String)?
     ): List<AppShareBreakdown> {
         if (items.isEmpty()) return emptyList()
         val total = items.sumOf { it.amount }.coerceAtLeast(1L)
@@ -255,9 +257,14 @@ object AnalyticsAggregator {
         val direct = topEntries.map { (key, list) ->
             val sum = list.sumOf { it.amount }
             val pct = ((sum * 100.0) / total).roundToInt().coerceIn(1, 100)
+            val resolvedName = if (key != PaymentApp.BANK_SMS.name) {
+                appNameResolver?.invoke(key)?.takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
             AppShareBreakdown(
                 appKey = key,
-                displayName = displayNameForBucket(key, bankSmsLabel, othersLabel),
+                displayName = resolvedName ?: displayNameForBucket(key, bankSmsLabel, othersLabel),
                 amountPaise = sum,
                 count = list.size,
                 percent = pct

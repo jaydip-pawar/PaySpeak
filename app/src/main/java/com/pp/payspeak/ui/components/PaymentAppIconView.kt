@@ -17,14 +17,15 @@ import androidx.core.graphics.ColorUtils
 import com.pp.payspeak.R
 import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.core.parser.PackageAppMapper
+import com.pp.payspeak.core.parser.ResolvedAppBrand
 import com.pp.payspeak.model.PaymentApp
 
 /**
- * Non-blocking 4-tier payment app & bank icon renderer:
- * 1. Instant in-memory Bitmap cache (`AppIconCacheManager.getCachedBitmap`)
- * 2. Async off-main-thread load of authentic `PackageManager` icon or disk-cached large notification icon
- * 3. Instant OTA `AppCatalogRegistry` brand-accurate colored badge + WCAG-contrast monogram
- * 4. Clean emerald `₹` emblem fallback
+ * Non-blocking payment app & bank icon renderer (ZERO logos bundled inside the APK/AAB!):
+ * 1. Instant frame-0 monogram badge (`GP`, `Pe`, `HD`, `SB`, ...) while icons load
+ * 2. Instant in-memory Bitmap cache hit (`AppIconCacheManager.getCachedBitmapForBrand`)
+ * 3. Async off-main-thread load from permanent app storage (`filesDir/app_icons/remote/<slug>.png`),
+ *    installed `PackageManager` icon, or one-time HTTPS download from Cloudflare R2
  */
 class PaymentAppIconView @JvmOverloads constructor(
     context: Context,
@@ -74,6 +75,32 @@ class PaymentAppIconView @JvmOverloads constructor(
             rawText = rawText
         )
 
+        val pkgCandidates = buildList {
+            if (sourcePackage.isNotBlank() && "." in sourcePackage) add(sourcePackage)
+            if (brand.matchedPackage.isNotBlank() && "." in brand.matchedPackage && brand.matchedPackage !in this) {
+                add(brand.matchedPackage)
+            }
+            PackageAppMapper.primaryPackageFor(appEnum)?.let { if (it !in this) add(it) }
+        }
+        applyBrandAndLoad(gen, brand, pkgCandidates)
+    }
+
+    /** Binds an icon purely by catalog display name (used by SupportedAppsActivity). */
+    fun bindByDisplayName(displayName: String) {
+        val gen = ++bindGeneration
+        val brand = AppCatalogRegistry.resolveBrandByDisplayName(
+            context = if (AppCatalogRegistry.isLoaded()) context else null,
+            name = displayName
+        )
+        val pkgCandidates = if (brand.matchedPackage.isNotBlank() && "." in brand.matchedPackage) {
+            listOf(brand.matchedPackage)
+        } else {
+            emptyList()
+        }
+        applyBrandAndLoad(gen, brand, pkgCandidates)
+    }
+
+    private fun applyBrandAndLoad(gen: Int, brand: ResolvedAppBrand, pkgCandidates: List<String>) {
         badgeColor = runCatching { Color.parseColor(brand.brandColorHex) }.getOrDefault(defaultBadgeColor)
         badgeLabel = brand.monogram
         bgPaint.color = badgeColor
@@ -84,26 +111,18 @@ class PaymentAppIconView @JvmOverloads constructor(
             0xFF1F1F1F.toInt()
         }
 
-        val pkgCandidates = buildList {
-            if (sourcePackage.isNotBlank() && "." in sourcePackage) add(sourcePackage)
-            if (brand.matchedPackage.isNotBlank() && "." in brand.matchedPackage && brand.matchedPackage !in this) {
-                add(brand.matchedPackage)
-            }
-            PackageAppMapper.primaryPackageFor(appEnum)?.let { if (it !in this) add(it) }
-        }
-
-        // 1. Fast memory-only hit (zero main-thread IPC / disk I/O)
-        var cached: Bitmap? = null
-        for (pkg in pkgCandidates) {
-            cached = AppIconCacheManager.getCachedBitmap(pkg)
-            if (cached != null) break
-        }
+        val iconUrl = AppCatalogRegistry.iconUrlForSlug(brand.iconSlug)
+        val cached = AppIconCacheManager.getCachedBitmapForBrand(brand.iconSlug, pkgCandidates)
         appIconBitmap = cached
         invalidate()
 
-        // 2. If not cached in memory yet, load asynchronously off main thread with bindGeneration guard
-        if (cached == null && pkgCandidates.any { !AppIconCacheManager.isKnownMiss(it) }) {
-            AppIconCacheManager.loadBitmapAsync(context, pkgCandidates) { loaded ->
+        if (cached == null && AppIconCacheManager.needsAsyncLoad(brand.iconSlug, iconUrl, pkgCandidates)) {
+            AppIconCacheManager.loadOrFetchIconAsync(
+                context = context,
+                iconSlug = brand.iconSlug,
+                iconUrl = iconUrl,
+                packageCandidates = pkgCandidates
+            ) { loaded ->
                 if (loaded != null && bindGeneration == gen) {
                     appIconBitmap = loaded
                     invalidate()

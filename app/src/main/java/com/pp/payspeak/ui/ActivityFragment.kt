@@ -304,12 +304,16 @@ class ActivityFragment : Fragment() {
         btnPeriodNext.alpha = if (periodOffset < 0) 1.0f else 0.3f
         btnPeriodNext.isEnabled = periodOffset < 0
 
+        val appLang = AppLocaleHelper.resolveAppLanguage(ctx, com.pp.payspeak.utils.PreferenceManager(ctx))
         val summary = AnalyticsAggregator.summarize(
             window = window,
             payments = allPayments,
             bankSmsLabel = getString(R.string.payment_bank_sms),
             axisLabels = AppLocaleHelper.chartAxisLabels(ctx),
-            othersLabel = getString(R.string.analytics_others_label)
+            othersLabel = getString(R.string.analytics_others_label),
+            appNameResolver = { key ->
+                com.pp.payspeak.core.language.LanguageManager.appLabelForKeyAndLanguage(key, appLang)
+            }
         )
         tvCredit.setAmountPaise(summary.creditTotalPaise, prefix = "+", animate = animateCharts)
         tvDebit.setAmountPaise(summary.debitTotalPaise, prefix = "-", animate = animateCharts)
@@ -392,18 +396,19 @@ class ActivityFragment : Fragment() {
             }
             row.addView(TextView(ctx).apply {
                 text = share.displayName
-                textSize = 13f
-                maxLines = 1
+                textSize = 12.5f
+                maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
+                setLineSpacing(0f, 1.08f)
                 typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_medium)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = (8 * dp).toInt()
+                    marginEnd = (6 * dp).toInt()
                 }
             })
             row.addView(TextView(ctx).apply {
                 text = "${share.percent}%"
-                textSize = 13f
+                textSize = 12.5f
                 typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_bold)
                 setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
             })

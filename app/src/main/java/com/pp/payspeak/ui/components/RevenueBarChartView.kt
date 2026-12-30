@@ -14,7 +14,6 @@ import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.pp.payspeak.R
-import com.pp.payspeak.utils.AppLocaleHelper
 
 data class BarChartBucket(
     val label: String,
@@ -237,10 +236,9 @@ class RevenueBarChartView @JvmOverloads constructor(
 
     private fun compactRupees(paise: Long): String {
         val rs = paise / 100.0
-        val locale = AppLocaleHelper.activeLocale(context)
         return when {
-            rs >= 100_000.0 -> String.format(locale, "₹%.1fL", rs / 100_000.0)
-            rs >= 1_000.0 -> String.format(locale, "₹%.1fk", rs / 1_000.0)
+            rs >= 100_000.0 -> String.format(java.util.Locale.ENGLISH, "₹%.1fL", rs / 100_000.0)
+            rs >= 1_000.0 -> String.format(java.util.Locale.ENGLISH, "₹%.1fk", rs / 1_000.0)
             else -> "₹${rs.toLong()}"
         }
     }

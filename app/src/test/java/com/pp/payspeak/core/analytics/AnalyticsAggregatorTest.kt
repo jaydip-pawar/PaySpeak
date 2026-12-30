@@ -168,4 +168,35 @@ class AnalyticsAggregatorTest {
         assertEquals(1, debitOnly.shareSourceCount)
         assertEquals(true, debitOnly.shareIsDebitOnly)
     }
+
+    @Test
+    fun `appNameResolver localizes donut legend labels across Indic locales while preserving bankSmsLabel`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 15, 12, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val window = AnalyticsAggregator.buildWindow(AnalyticsPeriod.MONTH, 0, cal.timeInMillis)
+        val ts = cal.timeInMillis
+        val items = listOf(
+            makePayment(1, 50000L, ts, PaymentApp.HDFC_BANK.name, TransactionType.CREDIT),
+            makePayment(2, 30000L, ts, PaymentApp.PHONEPE.name, TransactionType.CREDIT),
+            makePayment(3, 20000L, ts, PaymentApp.BANK_SMS.name, TransactionType.CREDIT)
+        )
+        val summary = AnalyticsAggregator.summarize(
+            window = window,
+            payments = items,
+            bankSmsLabel = "बैंक SMS",
+            othersLabel = "अन्य",
+            appNameResolver = { key ->
+                when (key) {
+                    "HDFC_BANK" -> "एचडीएफसी बैंक"
+                    "PHONEPE" -> "फोन पे"
+                    else -> ""
+                }
+            }
+        )
+        assertEquals("एचडीएफसी बैंक", summary.appShares[0].displayName)
+        assertEquals("फोन पे", summary.appShares[1].displayName)
+        assertEquals("बैंक SMS", summary.appShares[2].displayName)
+    }
 }
