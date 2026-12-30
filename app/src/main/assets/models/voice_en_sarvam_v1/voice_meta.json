@@ -1,6 +1,6 @@
 {
   "artifact_id": "voice_en_sarvam_v1",
-  "version": "v3",
+  "version": "v4",
   "format": "psvp-opus-v1",
   "language_code": "en-IN",
   "model": "bulbul:v4-flash",
@@ -10,14 +10,14 @@
   "opus_bitrate_kbps": 24,
   "clip_count": 2075,
   "max_amount_rupees": 9999999,
-  "avg_duration_s": 1.715,
+  "avg_duration_s": 1.711,
   "min_duration_s": 0.248,
-  "max_duration_s": 18.208,
+  "max_duration_s": 16.888,
   "rms_db_min": -18.18,
   "rms_db_max": -15.98,
   "rms_db_spread": 2.19,
-  "internal_gap_warning_count": 9,
-  "psvp_bytes": 11792209,
-  "psvp_sha256": "c9c5aded6fc3cc683cde3dc8c3e43104b1bc056b445eb49765b54be80302aedf",
-  "raw_vs_ogg_saved_bytes": 1684063
+  "internal_gap_warning_count": 0,
+  "psvp_bytes": 11771349,
+  "psvp_sha256": "3001f34084d1dea6d5512cf332f4165ccd345bcf1f626958923de4619563a601",
+  "raw_vs_ogg_saved_bytes": 1684281
 }

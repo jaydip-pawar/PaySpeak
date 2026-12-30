@@ -1910,11 +1910,11 @@ BANK_SBI_CARD_CREDIT,bank_credit,received on your S B I Card.,final,1,28
 BANK_SBI_CARD_DEBIT,bank_debit,debited from your S B I Card.,final,1,29
 SENT_AMT_CREDIT_TAIL,sentence,received in your account.,final,1,25
 SENT_AMT_DEBIT_TAIL,sentence,debited from your account.,final,1,26
-SENT_GRACE_TAIL,sentence,Your free days have ended. Open PaySpeak and watch one short video ad to get one free day.,final,1,90
-SENT_TEASER_CREDIT_7D,sentence,New payment received. Open PaySpeak and watch one video advertisement to get seven days free.,final,1,93
-SENT_TEASER_CREDIT_1D,sentence,New payment received. Open PaySpeak and watch one video advertisement to get one day free.,final,1,90
-SENT_TEASER_DEBIT_7D,sentence,New payment sent. Open PaySpeak and watch one video advertisement to get seven days free.,final,1,89
-SENT_TEASER_DEBIT_1D,sentence,New payment sent. Open PaySpeak and watch one video advertisement to get one day free.,final,1,86
+SENT_GRACE_TAIL,sentence,Your free days have ended. Open Payspeak and watch one short video ad to get one free day.,final,1,90
+SENT_TEASER_CREDIT_7D,sentence,New payment received. Open Payspeak and watch one video advertisement to get seven days free.,final,1,93
+SENT_TEASER_CREDIT_1D,sentence,New payment received. Open Payspeak and watch one video advertisement to get one day free.,final,1,90
+SENT_TEASER_DEBIT_7D,sentence,New payment sent. Open Payspeak and watch one video advertisement to get seven days free.,final,1,89
+SENT_TEASER_DEBIT_1D,sentence,New payment sent. Open Payspeak and watch one video advertisement to get one day free.,final,1,86
 SENT_TEASER_APP_LEAD_CREDIT_SUFFIX,sentence,payment received.,final,1,17
 SENT_TEASER_APP_LEAD_DEBIT_SUFFIX,sentence,payment sent.,final,1,13
 SENT_DAILY_SUMMARY_PREFIX,sentence,"Today,",continuing,1,6
@@ -1936,15 +1936,15 @@ SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,minutes,continuing,1,7
 SENT_GREETING_EXPIRING_VERB_SG,sentence,left,final,1,4
 SENT_GREETING_EXPIRING_SUFFIX,sentence,Your free days are ending soon. Tap below and watch a short video ad for one more day.,final,1,86
 SENT_GREETING_EXPIRED,sentence,Your free days have ended. Tap the button below and watch one short video ad to get one day free!,final,1,97
-SENT_PRO_ACTIVATED,sentence,Congratulations! PaySpeak Pro is now active. Enjoy uninterrupted ad-free voice alerts!,final,1,86
-SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.,final,1,121
-SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"Allow all required permissions. Turn on payment alert access, app notifications, background running, and bank S M S so PaySpeak never misses any payment even when your screen is off.",final,1,182
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak removes your name, amount, balance, account number, and O T P, and can share only a safe message format. Tap Allow and Continue to turn this on, or Not now to skip.",final,1,267
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,"To turn on bank S M S alerts, tap Open App Settings below. Then tap Permissions, choose S M S, select Allow, and go back.",final,1,121
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"To allow notifications, tap Open App Settings below, turn the notifications switch on, and go back.",final,1,99
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and go back.",final,1,121
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"Tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then go back.",final,1,111
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"Tap Open App Settings below. Find PaySpeak, turn Autostart on, and go back.",final,1,75
+SENT_PRO_ACTIVATED,sentence,Congratulations! Payspeak Pro is now active. Enjoy uninterrupted ad-free voice alerts!,final,1,86
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,Welcome to Payspeak. Every UPI and bank payment is announced out loud instantly. Tap continue below to set up your phone.,final,1,121
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"Allow all required permissions. Turn on payment alert access, app notifications, background running, and bank SMS so Payspeak never misses any payment even when your screen is off.",final,1,180
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"Help Payspeak stay accurate for your bank and payment apps. If an alert is missed or unclear, Payspeak removes your name, amount, balance, account number, and OTP, and can share only a safe message format. Tap allow and continue to turn this on, or not now to skip.",final,1,265
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,"To turn on bank SMS alerts, tap open app settings below. Then tap permissions, choose SMS, select allow, and go back.",final,1,117
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"To allow notifications, tap open app settings below, turn the notifications switch on, and go back.",final,1,99
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"To hear UPI payments, tap open app settings below. Find Payspeak in the list, turn the switch on, tap allow, and go back.",final,1,121
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"Tap open app settings below. Tap allow on the pop-up, or open battery and select no restrictions, then go back.",final,1,111
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"Tap open app settings below. Find Payspeak, turn autostart on, and go back.",final,1,75
 N1,bare_num,one,continuing,2,3
 N2,bare_num,two,continuing,2,3
 N3,bare_num,three,continuing,2,5
