@@ -28,32 +28,64 @@ class VoiceAndLocaleSyncRegressionTest {
     }
 
     @Test
-    fun onboardingAndMainApplyLocaleAfterSuperOnCreateAndWaitForRecreation() {
-        val onboardingSrc = File(javaDir, "com/pp/payspeak/ui/OnboardingActivity.kt").readText(Charsets.UTF_8)
-        val superIdx = onboardingSrc.indexOf("super.onCreate(savedInstanceState)")
-        val applyIdx = onboardingSrc.indexOf("MotionExtensions.applyAppLocale(")
-        assertTrue("OnboardingActivity must call super.onCreate before applyAppLocale", superIdx in 0 until applyIdx)
+    fun firstLaunchLocaleUsesZeroBlackoutBaseContextAndDeferredSystemSync() {
+        fun stripComments(src: String): String =
+            src.replace(Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(Regex("""//.*"""), "")
 
-        val mainSrc = File(javaDir, "com/pp/payspeak/ui/MainActivity.kt").readText(Charsets.UTF_8)
-        val mainSuperIdx = mainSrc.indexOf("super.onCreate(savedInstanceState)")
-        val mainApplyIdx = mainSrc.indexOf("MotionExtensions.applyAppLocale(")
-        assertTrue("MainActivity must apply saved locale after super.onCreate", mainSuperIdx in 0 until mainApplyIdx)
-
-        val langStartSrc = File(javaDir, "com/pp/payspeak/ui/LanguageStartActivity.kt").readText(Charsets.UTF_8)
-        assertTrue(
-            "LanguageStartActivity must queue navigation via KEY_PENDING_NAV when locale changes",
-            langStartSrc.contains("KEY_PENDING_NAV") && langStartSrc.contains("recreatedTarget")
+        val langStartCode = stripComments(
+            File(javaDir, "com/pp/payspeak/ui/LanguageStartActivity.kt").readText(Charsets.UTF_8)
+        )
+        assertFalse(
+            "LanguageStartActivity must never call setApplicationLocales/applyAppLocale while visible (causes #000000 Issue 266331459 flash)",
+            langStartCode.contains("MotionExtensions.applyAppLocale(") || langStartCode.contains("setApplicationLocales(")
         )
         assertTrue(
-            "AppLanguageBottomSheet must arm applyAppLocale before invoking onSelected callback",
+            "LanguageStartActivity must mark locale pending system sync before navigating",
+            langStartCode.contains("prefs.setLocalePendingSystemSync(true)")
+        )
+
+        val contentActivities = listOf(
+            "OnboardingActivity.kt",
+            "MainActivity.kt",
+            "SetupActivity.kt",
+            "ShopTeamActivity.kt",
+            "ShopNameActivity.kt",
+            "ProPlanActivity.kt",
+            "HelpFaqActivity.kt",
+            "ReliabilityGuideActivity.kt",
+            "PrivacyTermsActivity.kt",
+            "SupportedAppsActivity.kt"
+        )
+        for (name in contentActivities) {
+            val src = File(javaDir, "com/pp/payspeak/ui/$name").readText(Charsets.UTF_8)
+            assertTrue(
+                "$name must override attachBaseContext with AppLocaleHelper.wrapBaseContext",
+                src.contains("override fun attachBaseContext(") && src.contains("AppLocaleHelper.wrapBaseContext(newBase)")
+            )
+            assertFalse(
+                "$name must not eagerly call MotionExtensions.applyAppLocale during navigation",
+                src.contains("MotionExtensions.applyAppLocale(")
+            )
+        }
+
+        val appSrc = File(javaDir, "com/pp/payspeak/PaySpeakApplication.kt").readText(Charsets.UTF_8)
+        assertTrue(
+            "PaySpeakApplication must sync Android 13+ LocaleManager before any Activity exists",
+            appSrc.contains("AppLocaleHelper.syncSystemLocaleIfNeeded(this)")
+        )
+
+        assertTrue(
+            "AppLanguageBottomSheet must clear pending sync and arm applyAppLocale before invoking onSelected",
             File(javaDir, "com/pp/payspeak/ui/components/AppLanguageBottomSheet.kt").readText(Charsets.UTF_8).let { src ->
-                src.indexOf("MotionExtensions.applyAppLocale(lang.code)") < src.indexOf("onSelected(lang)")
+                src.indexOf("prefs.setLocalePendingSystemSync(false)") in 0 until src.indexOf("MotionExtensions.applyAppLocale(lang.code)") &&
+                    src.indexOf("MotionExtensions.applyAppLocale(lang.code)") < src.indexOf("onSelected(lang)")
             }
         )
+        val helperSrc = File(javaDir, "com/pp/payspeak/utils/AppLocaleHelper.kt").readText(Charsets.UTF_8)
         assertTrue(
-            "AppLocaleHelper must guard against overwriting prefs mid-transition",
-            File(javaDir, "com/pp/payspeak/utils/AppLocaleHelper.kt").readText(Charsets.UTF_8)
-                .contains("activePendingLocaleCode")
+            "AppLocaleHelper must guard against overwriting prefs mid-transition or while pending sync",
+            helperSrc.contains("activePendingLocaleCode") && helperSrc.contains("isLocalePendingSystemSync()")
         )
     }
 

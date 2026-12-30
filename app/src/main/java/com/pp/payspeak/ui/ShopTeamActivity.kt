@@ -63,6 +63,10 @@ import kotlinx.coroutines.launch
  */
 class ShopTeamActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     companion object {
         const val EXTRA_PREFILL_JOIN_CODE = "extra_prefill_join_code"
         const val EXTRA_OPEN_JOIN_FLOW = "extra_open_join_flow"

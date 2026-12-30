@@ -37,6 +37,10 @@ import java.util.Locale
  */
 class SupportedAppsActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     private lateinit var contentContainer: LinearLayout
     private lateinit var progressBar: ProgressBar
     private var directory: SupportedAppsDirectory? = null

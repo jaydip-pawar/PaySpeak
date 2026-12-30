@@ -124,19 +124,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         preferenceManager = PreferenceManager(this)
-        if (preferenceManager.isLanguageSelected()) {
-            val savedAppCode = preferenceManager.getAppLanguage().code
-            val curAppCode = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
-                .get(0)?.language
-            if (curAppCode == null || !curAppCode.equals(savedAppCode, ignoreCase = true)) {
-                com.pp.payspeak.ui.components.MotionExtensions.applyAppLocale(savedAppCode)
-            }
-        }
         RemoteConfigManager.ensureLoaded(this)
 
         // Deep-link handling for Owner QR / WhatsApp invite (`payspeak://join?code=123456`)

@@ -9,6 +9,7 @@ import com.pp.payspeak.database.PaySpeakDatabase
 import com.pp.payspeak.services.ModelSyncWorker
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.MotionExtensions
+import com.pp.payspeak.utils.AppLocaleHelper
 import com.pp.payspeak.utils.ListenerHealthTracker
 import com.pp.payspeak.utils.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,9 @@ class PaySpeakApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Sync first-launch chosen language to Android 13+ LocaleManager before any Activity exists
+        // so System Settings stays in sync with ZERO Activity recreate / #000000 flash.
+        AppLocaleHelper.syncSystemLocaleIfNeeded(this)
         MotionExtensions.applySavedTheme(PreferenceManager(this))
         PaymentEventManager.dbWriteListener = { ok, errName ->
             ListenerHealthTracker.recordDbWrite(applicationContext, ok, errName)
@@ -63,6 +67,11 @@ class PaySpeakApplication : Application() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN &&
+            runCatching { PreferenceManager(this).isOnboardingCompleted() }.getOrDefault(false)
+        ) {
+            AppLocaleHelper.syncSystemLocaleIfNeeded(this)
+        }
         if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
             runCatching { PaymentAnnouncerController.getInstance(applicationContext).trimMemory() }
         }

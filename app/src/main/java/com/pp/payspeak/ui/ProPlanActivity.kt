@@ -47,6 +47,10 @@ import kotlinx.coroutines.launch
  */
 class ProPlanActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     private lateinit var prefs: PreferenceManager
     private lateinit var billingRepo: BillingRepository
     private lateinit var cardMonthly: MaterialCardView

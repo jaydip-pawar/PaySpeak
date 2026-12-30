@@ -28,6 +28,10 @@ import com.pp.payspeak.utils.OemLaunchResult
  */
 class ReliabilityGuideActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     private var pendingOemAck = false
 
     override fun onSaveInstanceState(outState: Bundle) {

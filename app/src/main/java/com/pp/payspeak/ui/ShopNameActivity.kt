@@ -61,6 +61,10 @@ import java.io.File
  */
 class ShopNameActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     private lateinit var prefs: PreferenceManager
     private lateinit var repo: ShopNameRepository
 

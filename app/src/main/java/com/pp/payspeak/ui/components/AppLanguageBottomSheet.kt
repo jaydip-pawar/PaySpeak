@@ -199,6 +199,7 @@ object AppLanguageBottomSheet {
             card.setOnClickListener {
                 val appCtx = context.applicationContext
                 prefs.setAppLanguage(lang)
+                prefs.setLocalePendingSystemSync(false)
                 MotionExtensions.applyAppLocale(lang.code)
                 dialog.dismiss()
                 onSelected(lang)

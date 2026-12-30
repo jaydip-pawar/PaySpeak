@@ -4,8 +4,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -22,9 +20,7 @@ import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.ui.components.InsetsHelper
-import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
-import com.pp.payspeak.ui.components.MotionExtensions.springPop
 import com.pp.payspeak.ui.components.MotionExtensions.staggerVisibleChildren
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.Locale
@@ -32,17 +28,17 @@ import java.util.Locale
 /**
  * First-launch Language Selection Screen (Stitch Screen 1).
  * Lets merchants choose from all 7 Indian languages in native scripts before Onboarding,
- * live-translating screen copy in-place with ZERO Activity recreate/flash, and applying
- * `AppCompatDelegate.setApplicationLocales` once cleanly upon navigation.
+ * live-translating screen copy in-place and handing off directly to Onboarding with zero
+ * Activity teardown/recreate flash. `AppLocaleHelper.wrapBaseContext` applies the chosen
+ * language seamlessly for the first session while `PaySpeakApplication` syncs Android 13+
+ * `LocaleManager` when no Activity is visible.
  */
 class LanguageStartActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_SELECTED_LANG = "selected_language_code"
-        const val KEY_PENDING_NAV = "pending_nav_target"
         const val NAV_ONBOARDING = "onboarding"
         const val NAV_MAIN = "main"
-        const val NAV_LOCALE_FALLBACK_MS = 450L
     }
 
     private lateinit var prefs: PreferenceManager
@@ -51,9 +47,7 @@ class LanguageStartActivity : AppCompatActivity() {
     private lateinit var tvLangStartSubtitle: TextView
     private lateinit var btnLangContinue: MaterialButton
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var pendingNavTarget: String? = null
-    private var pendingNavRunnable: Runnable? = null
+    private var navigating = false
     private var selectedLanguage: Language = Language.ENGLISH
     private val cardRefs = LinkedHashMap<Language, CardHolder>()
 
@@ -76,15 +70,6 @@ class LanguageStartActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-
-        // Immediately hand off after AppCompatDelegate.setApplicationLocales() recreates this
-        // Activity — skipping throwaway 7-tile layout inflation & preventing a black recreate flash.
-        val recreatedTarget = savedInstanceState?.getString(KEY_PENDING_NAV)
-        if (!recreatedTarget.isNullOrBlank()) {
-            dispatchNavigationTarget(recreatedTarget)
-            return
-        }
-
         setContentView(R.layout.activity_language_start)
 
         prefs = PreferenceManager(this)
@@ -119,16 +104,19 @@ class LanguageStartActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::btnLangContinue.isInitialized && pendingNavTarget == null) {
+        navigating = false
+        if (::btnLangContinue.isInitialized) {
             btnLangContinue.isEnabled = true
         }
     }
 
     private fun commitLanguageAndNavigate(target: String) {
-        if (pendingNavTarget != null) return
+        if (navigating) return
+        navigating = true
         btnLangContinue.isEnabled = false
         prefs.setAppLanguage(selectedLanguage)
         prefs.setLanguageSelected(true)
+        prefs.setLocalePendingSystemSync(true)
         prefs.setLanguage(selectedLanguage)
         com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
             applicationContext,
@@ -144,63 +132,18 @@ class LanguageStartActivity : AppCompatActivity() {
             com.pp.payspeak.services.ModelSyncWorker.enqueueImmediate(applicationContext)
         }
 
-        pendingNavTarget = target
-        val localeChangeDispatched = MotionExtensions.applyAppLocale(selectedLanguage.code)
-        if (!localeChangeDispatched) {
-            dispatchNavigationTarget(target)
-            return
-        }
-        // Let AppCompatDelegate finish committing the per-app locale & recreating this Activity
-        // before launching the next screen; fall back after 450 ms only if an OEM skips recreation.
-        val fallback = Runnable {
-            if (!isFinishing && !isDestroyed && pendingNavTarget == target) {
-                dispatchNavigationTarget(target)
-            }
-        }
-        pendingNavRunnable = fallback
-        mainHandler.postDelayed(fallback, NAV_LOCALE_FALLBACK_MS)
-    }
-
-    private fun dispatchNavigationTarget(target: String) {
-        pendingNavRunnable?.let { mainHandler.removeCallbacks(it) }
-        pendingNavRunnable = null
-        pendingNavTarget = null
+        // Hand off directly without calling AppCompatDelegate.setApplicationLocales() while this
+        // Activity is visible (avoids Android 13-17 Issue 266331459 pure #000000 recreate flash).
         when (target) {
-            NAV_MAIN -> {
-                startActivity(Intent(this, MainActivity::class.java))
-            }
-            else -> {
-                startActivity(Intent(this, OnboardingActivity::class.java))
-            }
+            NAV_MAIN -> startActivity(Intent(this, MainActivity::class.java))
+            else -> startActivity(Intent(this, OnboardingActivity::class.java))
         }
-        applySmoothCrossFade()
         finish()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun applySmoothCrossFade() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                OVERRIDE_TRANSITION_CLOSE,
-                android.R.anim.fade_in,
-                android.R.anim.fade_out,
-                ContextCompat.getColor(this, R.color.md_theme_background)
-            )
-        } else {
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        }
-    }
-
-    override fun onDestroy() {
-        pendingNavRunnable?.let { mainHandler.removeCallbacks(it) }
-        pendingNavRunnable = null
-        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SELECTED_LANG, selectedLanguage.code)
-        pendingNavTarget?.let { outState.putString(KEY_PENDING_NAV, it) }
     }
 
     private fun buildLanguageGrid() {

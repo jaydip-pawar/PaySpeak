@@ -16,6 +16,7 @@ class PreferenceManager(context: Context) {
         private const val KEY_LANGUAGE = "language"
         private const val KEY_APP_LANGUAGE = "app_ui_language"
         private const val KEY_LANGUAGE_SELECTED = "language_selected"
+        private const val KEY_LOCALE_PENDING_SYSTEM_SYNC = "locale_pending_system_sync"
         private const val KEY_TTS_SPEED = "tts_speed"
         private const val KEY_VOICE_VOLUME = "voice_volume"
         private const val KEY_ANNOUNCEMENT_MODE = "announcement_mode"
@@ -119,6 +120,12 @@ class PreferenceManager(context: Context) {
     fun isLanguageSelected(): Boolean = prefs.getBoolean(KEY_LANGUAGE_SELECTED, false)
     fun setLanguageSelected(selected: Boolean) {
         prefs.edit().putBoolean(KEY_LANGUAGE_SELECTED, selected).apply()
+    }
+
+    /** True when the user picked a language in LanguageStartActivity that has not yet been committed to LocaleManager. */
+    fun isLocalePendingSystemSync(): Boolean = prefs.getBoolean(KEY_LOCALE_PENDING_SYSTEM_SYNC, false)
+    fun setLocalePendingSystemSync(pending: Boolean) {
+        prefs.edit().putBoolean(KEY_LOCALE_PENDING_SYSTEM_SYNC, pending).apply()
     }
 
     fun getTTSSpeed(): Float = prefs.getFloat(KEY_TTS_SPEED, 1.0f).coerceIn(0.5f, 2.0f)

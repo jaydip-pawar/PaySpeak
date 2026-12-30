@@ -35,6 +35,10 @@ import android.widget.ScrollView
 
 class SetupActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     private lateinit var preferenceManager: PreferenceManager
 
     private lateinit var btnNotificationAccess: MaterialButton

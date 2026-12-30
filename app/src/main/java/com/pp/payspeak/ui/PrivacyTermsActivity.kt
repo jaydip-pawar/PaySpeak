@@ -34,6 +34,10 @@ import kotlinx.coroutines.launch
  */
 class PrivacyTermsActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.pp.payspeak.utils.AppLocaleHelper.wrapBaseContext(newBase))
+    }
+
     companion object {
         const val EXTRA_INITIAL_DOC = "extra_initial_doc"
     }
