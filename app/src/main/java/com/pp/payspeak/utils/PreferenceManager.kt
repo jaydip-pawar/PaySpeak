@@ -163,6 +163,18 @@ class PreferenceManager(context: Context) {
         prefs.edit().putString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(java.util.Locale.ROOT), packId).apply()
     }
 
+    /** Removes obsolete ONNX speaker/sound-style keys left over from pre-Sarvam versions. */
+    fun removeLegacyVoicePreferences(): Int {
+        val obsoleteKeys = prefs.all.keys.filter { key ->
+            key == "voice_sound_style" || key.startsWith("voice_speaker_")
+        }
+        if (obsoleteKeys.isEmpty()) return 0
+        val editor = prefs.edit()
+        obsoleteKeys.forEach { editor.remove(it) }
+        editor.apply()
+        return obsoleteKeys.size
+    }
+
     fun markPermissionRationaleSeen(permission: String) {
         prefs.edit().putBoolean(KEY_PERM_RATIONALE_PREFIX + permission, true).apply()
     }

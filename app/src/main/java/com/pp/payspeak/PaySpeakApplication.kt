@@ -31,6 +31,13 @@ class PaySpeakApplication : Application() {
             runCatching { ListenerHealthTracker.warmUp(applicationContext) }
             runCatching { SpeechEngine.recoverStrandedVolume(applicationContext) }
             runCatching {
+                // Reclaim legacy ONNX voice packs, payspeak_voice_cache/, stale .zip.part, and
+                // obsolete ner_* dirs locally on cold start (works offline & even if OEM blocks MY_PACKAGE_REPLACED).
+                com.pp.payspeak.core.models.ModelDownloadManager.getInstance(applicationContext)
+                    .cleanupObsoleteVoicePacks()
+            }
+            runCatching { PreferenceManager(applicationContext).removeLegacyVoicePreferences() }
+            runCatching {
                 com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
                 com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(applicationContext)
             }

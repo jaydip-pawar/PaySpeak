@@ -36,6 +36,15 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                if (isPackageReplaced) {
+                    runCatching {
+                        com.pp.payspeak.core.models.ModelDownloadManager.getInstance(appCtx)
+                            .cleanupObsoleteVoicePacks()
+                    }
+                    runCatching {
+                        com.pp.payspeak.utils.PreferenceManager(appCtx).removeLegacyVoicePreferences()
+                    }
+                }
                 runCatching { AppCatalogRegistry.ensureLoaded(appCtx) }
                 runCatching {
                     // Immediately re-anchor offline monotonic clock to the new boot BEFORE network sync

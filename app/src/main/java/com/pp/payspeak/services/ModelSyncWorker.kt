@@ -18,7 +18,6 @@ import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.core.models.ModelSyncPolicy
 import com.pp.payspeak.core.parser.AppCatalogRegistry
 import com.pp.payspeak.utils.DebugLogger
-import com.pp.payspeak.utils.FeatureFlags
 import com.pp.payspeak.utils.PreferenceManager
 import java.util.concurrent.TimeUnit
 
@@ -39,10 +38,9 @@ class ModelSyncWorker(
         // 1. Refresh OTA manifest once (ETag conditional GET -> 0 body bytes when unchanged)
         val manifestOk = manager.refreshRemoteManifest()
 
-        // 1b. Detect retired/legacy voice packs (marking their languages for replacement download)
-        // and clean stale temp/part remnants WITHOUT deleting a legacy pack before its replacement
-        // pack is installed.
-        val cleanedBeforeSync = manager.cleanupObsoleteVoicePacks(onlyReplaceInstalledPacks = true)
+        // 1b. Reclaim retired/legacy voice packs, obsolete ner_* dirs, legacy payspeak_voice_cache/,
+        // and superseded .zip.part files (recording deleted voice languages for auto-download).
+        val cleanedBeforeSync = manager.cleanupObsoleteVoicePacks()
         if (cleanedBeforeSync > 0) {
             DebugLogger.logServiceStart("ModelSyncWorker:CLEANED_OBSOLETE_$cleanedBeforeSync")
         }
@@ -130,8 +128,8 @@ class ModelSyncWorker(
 
         // 5b. Auto-download replacement packs for any language whose old pack is being retired.
         for (langCode in manager.getPendingAutoDownloadLanguages()) {
-            val replacementPack = ModelCatalog.voicePackForLanguage(langCode) ?: continue
-            if (replacementPack.bundledAssetDir != null || manager.isInstalled(replacementPack.id)) {
+            val replacementPack = ModelCatalog.voicePackForLanguage(langCode)
+            if (replacementPack == null || replacementPack.bundledAssetDir != null || manager.isInstalled(replacementPack.id)) {
                 manager.clearPendingAutoDownloadLanguage(langCode)
                 continue
             }
@@ -150,8 +148,8 @@ class ModelSyncWorker(
             }
         }
 
-        // 5c. Now that replacement packs are installed, delete superseded legacy voice pack dirs.
-        val cleanedAfterSync = manager.cleanupObsoleteVoicePacks(onlyReplaceInstalledPacks = true)
+        // 5c. Sweep any remaining retired artifacts or superseded .zip.part remnants post-sync.
+        val cleanedAfterSync = manager.cleanupObsoleteVoicePacks()
         if (cleanedAfterSync > 0) {
             DebugLogger.logServiceStart("ModelSyncWorker:CLEANED_OBSOLETE_POST_$cleanedAfterSync")
         }

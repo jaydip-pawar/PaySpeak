@@ -97,19 +97,39 @@ object ModelSyncPolicy {
     }
 
     /**
-     * Identifies retired/legacy voice-pack directory names (e.g. `voice_mr_in_v1`, `voice_mr_male_v1`)
-     * that are no longer referenced by the installed app's [ModelCatalog]. Strictly matches `voice_*`
-     * directories with no dots so non-voice models, JSON caches, and staging dirs are never touched.
+     * Identifies ALL retired/obsolete artifact directories (`voice_*` and `ner_*`) no longer in
+     * the installed app's [ModelCatalog]. Never matches files containing dots or active downloads.
      */
-    fun findObsoleteVoicePackIds(
+    fun findObsoleteArtifactIds(
         entryNames: Iterable<String>,
         activeArtifactIds: Set<String>,
         activeDownloadIds: Set<String> = emptySet()
     ): List<String> = entryNames.filter { name ->
-        name.startsWith("voice_") &&
+        (name.startsWith("voice_") || name.startsWith("ner_")) &&
             !name.contains('.') &&
             name !in activeArtifactIds &&
             name !in activeDownloadIds
+    }
+
+    /**
+     * Returns true when a `.zip.part` file belongs to a retired `voice_*`/`ner_*` artifact OR
+     * a superseded/malformed version of an active artifact (e.g. `voice_hi_sarvam_v1.v3.<sha>.zip.part`
+     * when target is `v4`). Always preserves in-flight downloads and the current target version.
+     */
+    fun isStalePartFile(
+        fileName: String,
+        activeCatalogVersions: Map<String, String>,
+        activeDownloadIds: Set<String> = emptySet()
+    ): Boolean {
+        if (!fileName.endsWith(".zip.part")) return false
+        val inner = fileName.removeSuffix(".zip.part")
+        val baseId = inner.substringBefore('.')
+        if (!baseId.startsWith("voice_") && !baseId.startsWith("ner_")) return false
+        if (baseId in activeDownloadIds) return false
+        val targetVersion = activeCatalogVersions[baseId] ?: return true
+        val withoutBase = inner.substringAfter('.', "")
+        val partVersion = if (withoutBase.contains('.')) withoutBase.substringBeforeLast('.') else withoutBase
+        return partVersion != targetVersion
     }
 
     private val LEGACY_VOICE_LANG_REGEX = Regex("""^voice_([a-z]{2})(?:_|$)""")
@@ -181,13 +201,14 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         syncPrefs.getStringSet("pending_auto_download_langs", emptySet()).orEmpty().toSet()
     }
 
-    fun markPendingAutoDownloadLanguages(langCodes: Collection<String>) {
+    fun markPendingAutoDownloadLanguages(langCodes: Collection<String>, synchronous: Boolean = false) {
         val cleaned = langCodes.map { it.trim().lowercase(java.util.Locale.US) }.filter { it.isNotEmpty() }
         if (cleaned.isEmpty()) return
         synchronized(cacheWriteLock) {
             val updated = syncPrefs.getStringSet("pending_auto_download_langs", emptySet()).orEmpty().toMutableSet()
             if (updated.addAll(cleaned)) {
-                syncPrefs.edit().putStringSet("pending_auto_download_langs", updated).apply()
+                val editor = syncPrefs.edit().putStringSet("pending_auto_download_langs", updated)
+                if (synchronous) editor.commit() else editor.apply()
             }
         }
     }
@@ -759,108 +780,106 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         }
     }
 
+    private val cleanupLock = Any()
+
     /**
-     * Removes retired/obsolete `voice_*` directories (e.g. `voice_mr_in_v1`, `voice_mr_male_v1`),
-     * their orphaned `.zip.part` files, and stale staging/backup/temp remnants left over from
-     * interrupted updates. Never touches active catalog artifacts, `ner_payment_intent_v1`,
-     * JSON caches, or in-flight downloads.
+     * Removes retired/obsolete `voice_*` and `ner_*` directories (e.g. `voice_mr_in_v1`,
+     * `voice_mr_male_v1`, `ner_payment_intent_v0`), legacy `payspeak_voice_cache/` from the
+     * removed ONNX TTS engine, orphaned/superseded `.zip.part` files, and stale staging/backup/temp
+     * remnants. Never touches active catalog artifacts, JSON caches, `legal_cache/`, or in-flight
+     * downloads.
      *
-     * When [onlyReplaceInstalledPacks] is `true`, an obsolete `voice_<lang>_*` directory is only
-     * deleted after the replacement pack for `<lang>` is confirmed installed (or no replacement
-     * exists), while still recording `<lang>` in `pending_auto_download_langs` so
-     * [com.pp.payspeak.services.ModelSyncWorker] downloads the replacement first.
+     * Because legacy ONNX TTS playback has been removed, unplayable old packs are reclaimed
+     * immediately even offline. Languages of deleted `voice_*` packs are durably recorded via
+     * `commit()` in `pending_auto_download_langs` *before* deletion so
+     * [com.pp.payspeak.services.ModelSyncWorker] automatically downloads their replacement Sarvam
+     * voice pack once connected.
      */
     fun cleanupObsoleteVoicePacks(
-        nowMs: Long = System.currentTimeMillis(),
-        onlyReplaceInstalledPacks: Boolean = true
-    ): Int {
+        nowMs: Long = System.currentTimeMillis()
+    ): Int = synchronized(cleanupLock) {
         val activeCatalogIds = ModelCatalog.defaultArtifacts.map { it.id }.toSet()
-        val inFlightIds = activeDownloads.keys.toSet()
-        val entries = modelsRootDir.listFiles() ?: return 0
-
-        val obsoleteDirs = ModelSyncPolicy.findObsoleteVoicePackIds(
-            entryNames = entries.filter { it.isDirectory }.map { it.name },
-            activeArtifactIds = activeCatalogIds,
-            activeDownloadIds = inFlightIds
-        ).toSet()
-
-        var removedCount = 0
-        val replacedLangs = mutableSetOf<String>()
-        val staleTempAgeMs = 3_600_000L
-        for (entry in entries) {
-            val name = entry.name
-            val inferredLang = if (entry.isDirectory && name in obsoleteDirs) {
-                ModelSyncPolicy.inferLanguageCodeFromVoicePackId(name)
+        val activeCatalogVersions = ModelCatalog.defaultArtifacts.associate { artifact ->
+            val remoteVer = getRemoteManifestEntry(artifact.id)?.version?.takeIf { it.isNotBlank() }
+            val chosen = if (remoteVer != null) {
+                val catNum = com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(artifact.version)
+                val remNum = com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(remoteVer)
+                if (catNum > 0 && remNum > 0 && remNum < catNum) artifact.version else remoteVer
             } else {
-                null
+                artifact.version
             }
-            if (inferredLang != null) {
-                replacedLangs.add(inferredLang)
-            }
-            val replacementInstalledOrNone = if (inferredLang == null || !onlyReplaceInstalledPacks) {
-                true
-            } else {
-                val replacement = ModelCatalog.voicePackForLanguage(inferredLang)
-                replacement == null || isInstalled(replacement.id)
-            }
-            val shouldDelete = when {
-                entry.isDirectory && name in obsoleteDirs -> replacementInstalledOrNone
-                entry.isDirectory && (
-                    name.endsWith(".staging") ||
-                        name.endsWith(".asset_staging") ||
-                        name.endsWith(".prev_backup")
-                    ) -> {
-                    val baseId = name.substringBefore('.')
-                    baseId !in inFlightIds && (
-                        (baseId in obsoleteDirs && replacementInstalledOrNone) ||
-                            nowMs - entry.lastModified() > staleTempAgeMs
-                        )
-                }
-                entry.isFile && name.endsWith(".zip.part") -> {
-                    val baseId = name.substringBefore('.')
-                    baseId.startsWith("voice_") &&
-                        baseId !in activeCatalogIds &&
-                        baseId !in inFlightIds
-                }
-                entry.isFile && name.endsWith(".tmp") && (nowMs - entry.lastModified() > staleTempAgeMs) -> true
-                else -> false
-            }
-            if (shouldDelete) {
-                val ok = if (entry.isDirectory) entry.deleteRecursively() else entry.delete()
-                if (ok) {
-                    removedCount++
-                    if (entry.isDirectory && name in obsoleteDirs) {
-                        invalidateArtifactCache(name)
-                        synchronized(statesMap) { statesMap.remove(name) }
-                    }
-                }
-            }
+            artifact.id to chosen
         }
+        val inFlightIds = activeDownloads.keys.toSet()
+        var removedCount = 0
+        val staleTempAgeMs = 3_600_000L
 
-        // Also prune retired ONNX phrase-cache dirs (`payspeak_voice_cache/<packId>_v...`)
-        val legacyCacheRoot = File(appContext.filesDir, "payspeak_voice_cache")
-        if (legacyCacheRoot.isDirectory) {
-            legacyCacheRoot.listFiles()?.forEach { cacheDir ->
-                val cname = cacheDir.name
-                val matchesActive = activeCatalogIds.any { cname.startsWith("${it}_v") }
-                if (cacheDir.isDirectory && cname.startsWith("voice_") && !matchesActive) {
-                    val cacheLang = ModelSyncPolicy.inferLanguageCodeFromVoicePackId(cname)
-                    cacheLang?.let { replacedLangs.add(it) }
-                    val replacement = cacheLang?.let { ModelCatalog.voicePackForLanguage(it) }
-                    if (!onlyReplaceInstalledPacks || replacement == null || isInstalled(replacement.id)) {
-                        if (cacheDir.deleteRecursively()) {
-                            removedCount++
+        modelsRootDir.listFiles()?.let { entries ->
+            val obsoleteDirs = ModelSyncPolicy.findObsoleteArtifactIds(
+                entryNames = entries.filter { it.isDirectory }.map { it.name },
+                activeArtifactIds = activeCatalogIds,
+                activeDownloadIds = inFlightIds
+            ).toSet()
+
+            // Crash-atomic: persist pending replacement languages BEFORE deleting obsolete packs.
+            val replacedLangs = obsoleteDirs
+                .filter { it.startsWith("voice_") }
+                .mapNotNull { ModelSyncPolicy.inferLanguageCodeFromVoicePackId(it) }
+                .toSet()
+            if (replacedLangs.isNotEmpty()) {
+                markPendingAutoDownloadLanguages(replacedLangs, synchronous = true)
+            }
+
+            for (entry in entries) {
+                val name = entry.name
+                val shouldDelete = when {
+                    entry.isDirectory && name in obsoleteDirs -> true
+                    entry.isDirectory && (
+                        name.endsWith(".staging") ||
+                            name.endsWith(".asset_staging") ||
+                            name.endsWith(".prev_backup")
+                        ) -> {
+                        val baseId = name.substringBefore('.')
+                        baseId !in inFlightIds && !activeDownloads.containsKey(baseId) && (
+                            baseId in obsoleteDirs || nowMs - entry.lastModified() > staleTempAgeMs
+                            )
+                    }
+                    entry.isFile && name.endsWith(".zip.part") -> {
+                        val baseId = name.removeSuffix(".zip.part").substringBefore('.')
+                        !activeDownloads.containsKey(baseId) && ModelSyncPolicy.isStalePartFile(
+                            fileName = name,
+                            activeCatalogVersions = activeCatalogVersions,
+                            activeDownloadIds = inFlightIds
+                        )
+                    }
+                    entry.isFile && name.endsWith(".tmp") && (nowMs - entry.lastModified() > staleTempAgeMs) -> true
+                    else -> false
+                }
+                if (shouldDelete) {
+                    val ok = runCatching {
+                        if (entry.isDirectory) entry.deleteRecursively() else entry.delete()
+                    }.getOrDefault(false)
+                    if (ok) {
+                        removedCount++
+                        if (entry.isDirectory && name in obsoleteDirs) {
+                            invalidateArtifactCache(name)
+                            synchronized(statesMap) { statesMap.remove(name) }
                         }
                     }
                 }
             }
         }
-        // Record languages whose old voice packs were detected/replaced so ModelSyncWorker
-        // auto-downloads their new replacement packs as soon as internet is available.
-        if (replacedLangs.isNotEmpty()) {
-            markPendingAutoDownloadLanguages(replacedLangs)
+
+        // Unconditionally delete the entire legacy ONNX TTS disk cache (`payspeak_voice_cache/`).
+        // VoicePackPlayer uses RAM-only caching over read-only voice.psvp — nothing active reads this dir.
+        val legacyCacheRoot = File(appContext.filesDir, "payspeak_voice_cache")
+        if (legacyCacheRoot.exists()) {
+            val ok = runCatching { legacyCacheRoot.deleteRecursively() }.getOrDefault(false)
+            if (ok) {
+                removedCount++
+            }
         }
-        return removedCount
+        return@synchronized removedCount
     }
 
     private fun resolveManifestUrl(baseUrl: String, rawUrl: String): String {
