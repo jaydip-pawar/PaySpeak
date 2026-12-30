@@ -132,7 +132,7 @@ class BackupAndLegalDocumentsTest {
         val dir = LegalDocumentRepository.parseSupportedAppsDirectory(appsRaw)
         assertNotNull(dir)
         assertEquals(9, dir!!.currencies.size)
-        assertEquals(23, dir.upiApps.size)
+        assertTrue("Expected >= 23 UPI apps, got ${dir.upiApps.size}", dir.upiApps.size >= 23)
         val totalBanks = dir.bankGroups.sumOf { it.items.size }
         assertTrue("Expected >= 45 trained bank/card entries, got $totalBanks", totalBanks >= 45)
         assertTrue("Disclaimer must warn other apps may not announce automatically", dir.disclaimer.lowercase().contains("may not announce automatically"))

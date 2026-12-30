@@ -33,6 +33,8 @@ object AppIconCacheManager {
 
     private const val CACHE_DIR_NAME = "app_icons"
     private const val REMOTE_DIR_NAME = "remote"
+    private const val REMOTE_VERSION_FILE = ".icons_version"
+    @Volatile private var checkedVersion: Int = -1
     private const val MAX_ICON_PX = 192
     private const val MAX_REMOTE_BYTES = 128 * 1024
     private const val MAX_PM_CACHED_FILES = 80
@@ -104,6 +106,10 @@ object AppIconCacheManager {
         if ((rKey.isEmpty() || isKnownMiss(rKey)) && validPkgs.isEmpty()) return
 
         ioScope.launch {
+            if (validSlug) {
+                val activeVer = com.pp.payspeak.core.parser.AppCatalogRegistry.getIconsVersion()
+                ensureRemoteVersionSynced(appCtx, activeVer)
+            }
             // 1. Permanent remote disk hit (already downloaded in an earlier session)
             if (validSlug) {
                 memoryCache.get(rKey)?.let { bmp ->
@@ -324,6 +330,24 @@ object AppIconCacheManager {
     private fun remoteIconFileFor(context: Context, slug: String): File {
         val dir = File(File(context.applicationContext.filesDir, CACHE_DIR_NAME), REMOTE_DIR_NAME)
         return File(dir, "$slug.png")
+    }
+
+    private fun ensureRemoteVersionSynced(appCtx: Context, activeVersion: Int) {
+        if (checkedVersion == activeVersion) return
+        synchronized(this) {
+            if (checkedVersion == activeVersion) return
+            val dir = File(File(appCtx.filesDir, CACHE_DIR_NAME), REMOTE_DIR_NAME)
+            val marker = File(dir, REMOTE_VERSION_FILE)
+            val stored = runCatching { marker.takeIf { it.isFile }?.readText()?.trim()?.toInt() }.getOrNull() ?: 0
+            if (stored != activeVersion) {
+                dir.listFiles { f -> f.isFile && f.name.endsWith(".png") }?.forEach { runCatching { it.delete() } }
+                memoryCache.evictAll()
+                missCache.clear()
+                dir.mkdirs()
+                runCatching { marker.writeText(activeVersion.toString()) }
+            }
+            checkedVersion = activeVersion
+        }
     }
 
     private fun pruneOldIcons(dir: File?, maxFiles: Int) {

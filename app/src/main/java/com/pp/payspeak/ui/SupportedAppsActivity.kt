@@ -172,7 +172,7 @@ class SupportedAppsActivity : AppCompatActivity() {
                 setPadding(0, 0, 0, (4 * dp).toInt())
             })
             inner.addView(TextView(this).apply {
-                text = dir.disclaimer.ifBlank { getString(R.string.supported_apps_coverage_note) }
+                text = getString(R.string.supported_apps_coverage_note)
                 textSize = 13f
                 setLineSpacing(0f, 1.35f)
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
@@ -196,15 +196,29 @@ class SupportedAppsActivity : AppCompatActivity() {
             contentContainer.addView(warnCard)
         }
 
-        // 1. Supported Currencies
-        val matchedCurrencies = dir.currencies.filter {
-            q.isEmpty() || it.code.lowercase(Locale.US).contains(q) ||
-                it.name.lowercase(Locale.US).contains(q) || it.symbol.lowercase(Locale.US).contains(q)
+        // 1. Supported Currencies (localized ICU display names + no duplicate "AED AED")
+        val locale = com.pp.payspeak.utils.AppLocaleHelper.activeLocale(this)
+        val matchedCurrencies = dir.currencies.map { c ->
+            val locName = runCatching {
+                java.util.Currency.getInstance(c.code).getDisplayName(locale)
+            }.getOrNull()?.takeIf { it.isNotBlank() && !it.equals(c.code, ignoreCase = true) } ?: c.name
+            c to locName
+        }.filter { (c, locName) ->
+            q.isEmpty() || c.code.lowercase(Locale.US).contains(q) ||
+                c.name.lowercase(Locale.US).contains(q) || locName.lowercase(locale).contains(q) ||
+                c.symbol.lowercase(Locale.US).contains(q)
         }
         if (matchedCurrencies.isNotEmpty()) {
             addSectionCard(
                 title = getString(R.string.supported_apps_currencies_section, matchedCurrencies.size),
-                items = matchedCurrencies.map { "${it.symbol.trim()}  ${it.code} — ${it.name}" }
+                items = matchedCurrencies.map { (c, locName) ->
+                    val sym = c.symbol.trim()
+                    if (sym.isEmpty() || sym.equals(c.code, ignoreCase = true)) {
+                        "${c.code} — $locName"
+                    } else {
+                        "$sym  ${c.code} — $locName"
+                    }
+                }
             )
         }
 
@@ -218,14 +232,17 @@ class SupportedAppsActivity : AppCompatActivity() {
             )
         }
 
-        // 3. Trained Banks, Credit Cards & BNPL Issuers
+        // 3. Trained Banks, Credit Cards & BNPL Issuers (localized headers, no duplicate "(12) (12)")
         for (group in dir.bankGroups) {
+            val localizedHeader = localizedBankGroupTitle(group.group, 0)
             val matchedBanks = group.items.filter {
-                q.isEmpty() || it.lowercase(Locale.US).contains(q) || group.group.lowercase(Locale.US).contains(q)
+                q.isEmpty() || it.lowercase(Locale.US).contains(q) ||
+                    group.group.lowercase(Locale.US).contains(q) ||
+                    localizedHeader.lowercase(locale).contains(q)
             }
             if (matchedBanks.isNotEmpty()) {
                 addSectionCard(
-                    title = "${group.group} (${matchedBanks.size})",
+                    title = localizedBankGroupTitle(group.group, matchedBanks.size),
                     items = matchedBanks,
                     showIcons = true
                 )
@@ -256,6 +273,21 @@ class SupportedAppsActivity : AppCompatActivity() {
                 }
             })
         }
+    }
+
+    private fun localizedBankGroupTitle(rawGroup: String, count: Int): String {
+        val g = rawGroup.lowercase(Locale.US)
+        val resId = when {
+            "public sector" in g || "psb" in g -> R.string.supported_apps_group_psb
+            "private sector" in g -> R.string.supported_apps_group_private
+            "small finance" in g || "payments bank" in g -> R.string.supported_apps_group_sfb_pb
+            "co-operative" in g || "cooperative" in g || "rural" in g || "gramin" in g -> R.string.supported_apps_group_coop_rrb
+            "foreign" in g || "credit card" in g || "bnpl" in g -> R.string.supported_apps_group_foreign_cards
+            else -> null
+        }
+        if (resId != null) return getString(resId, count)
+        val cleaned = rawGroup.replace(Regex("""\s*\([^)]*\)\s*$"""), "").trim()
+        return "$cleaned ($count)"
     }
 
     private fun addSectionCard(title: String, items: List<String>, showIcons: Boolean = false) {

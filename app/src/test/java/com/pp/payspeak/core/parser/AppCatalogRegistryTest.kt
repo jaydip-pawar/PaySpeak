@@ -82,7 +82,7 @@ class AppCatalogRegistryTest {
         assertEquals("GP", gpay.monogram)
         assertEquals("google_pay", gpay.iconSlug)
         assertTrue(AppCatalogRegistry.isRemoteIconsEnabled())
-        assertTrue(AppCatalogRegistry.iconUrlForSlug("google_pay")?.endsWith("/icons/google_pay.png") == true)
+        assertTrue(AppCatalogRegistry.iconUrlForSlug("google_pay")?.contains("/icons/google_pay.png") == true)
         assertEquals(null, AppCatalogRegistry.iconUrlForSlug("../bad"))
 
         val byName = AppCatalogRegistry.resolveBrandByDisplayName(null, "State Bank of India (SBI)")

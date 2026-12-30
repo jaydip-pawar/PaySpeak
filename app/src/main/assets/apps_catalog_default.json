@@ -1,7 +1,8 @@
 {
-  "version": "v3",
+  "version": "v4",
   "updated_at": "2026-12-31",
   "icons_enabled": true,
+  "icons_version": 2,
   "icons_base_url": "https://payspeak-api.payspeak-in.workers.dev/models/icons/",
   "packages": {
     "com.phonepe.app": {
@@ -386,7 +387,8 @@
       "name": "CTRLPay",
       "color": "#0284C7",
       "mono": "CT",
-      "category": "MERCHANT"
+      "category": "MERCHANT",
+      "icon": "ctrlpay"
     },
     "com.paypointz.wallet": {
       "name": "DigiKhata",
@@ -476,13 +478,15 @@
       "name": "Ultracash",
       "color": "#0891B2",
       "mono": "UC",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "upi_generic"
     },
     "com.atyati.tvamapp": {
       "name": "Tvam",
       "color": "#0F766E",
       "mono": "Tv",
-      "category": "UPI"
+      "category": "UPI",
+      "icon": "upi_generic"
     },
     "ai.wizely.android": {
       "name": "Wizely",
@@ -1069,7 +1073,8 @@
       "name": "NSDL Jiffy",
       "color": "#1E3A8A",
       "mono": "NS",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "nsdlpb"
     },
     "com.dbs.in.digitalbank": {
       "name": "DBS digibank",
@@ -1117,13 +1122,15 @@
       "name": "SVC Bank",
       "color": "#0369A1",
       "mono": "SV",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "svc"
     },
     "com.tjsb.smart": {
       "name": "TJSB Bank",
       "color": "#B91C1C",
       "mono": "TJ",
-      "category": "BANK"
+      "category": "BANK",
+      "icon": "tjsb"
     },
     "com.abhyudayabank.mobile": {
       "name": "Abhyudaya Bank",
@@ -1814,7 +1821,8 @@
         "nsdl",
         "nsdlbk",
         "nsdlpb"
-      ]
+      ],
+      "icon": "nsdlpb"
     },
     {
       "id": "paytmpb",
@@ -1951,7 +1959,8 @@
       "codes": [
         "svcbnk",
         "svcoop"
-      ]
+      ],
+      "icon": "svc"
     },
     {
       "id": "tjsb",
@@ -1962,7 +1971,8 @@
       "codes": [
         "tjsb",
         "tjsbbk"
-      ]
+      ],
+      "icon": "tjsb"
     },
     {
       "id": "abhyudaya",
@@ -2009,7 +2019,8 @@
         "gsmcbl",
         "mahanagar",
         "mcbank"
-      ]
+      ],
+      "icon": "gsmahanagar"
     },
     {
       "id": "gramin",
@@ -2030,7 +2041,8 @@
         "maha_gramin",
         "vidharbha",
         "chhattisgarh"
-      ]
+      ],
+      "icon": "gramin"
     },
     {
       "id": "sahakari",
@@ -2042,7 +2054,8 @@
         "sahakari",
         "coopbk",
         "ucbbnk"
-      ]
+      ],
+      "icon": "sahakari"
     },
     {
       "id": "razorpay",
@@ -2104,7 +2117,8 @@
       "codes": [
         "ccaven",
         "ccavenue"
-      ]
+      ],
+      "icon": "ccavenue"
     },
     {
       "id": "easebuzz",
@@ -2115,7 +2129,8 @@
       "codes": [
         "easebz",
         "easebuzz"
-      ]
+      ],
+      "icon": "easebuzz"
     },
     {
       "id": "instamojo",

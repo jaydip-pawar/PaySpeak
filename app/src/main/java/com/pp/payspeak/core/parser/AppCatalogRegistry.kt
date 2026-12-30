@@ -56,6 +56,7 @@ object AppCatalogRegistry {
     @Volatile private var catalogVersion: String = "bundled"
     @Volatile private var iconsBaseUrl: String = ""
     @Volatile private var iconsEnabled: Boolean = false
+    @Volatile private var iconsVersion: Int = 1
     private val safeIconSlugRe = Regex("^[a-z0-9_-]{1,48}$")
     @Volatile private var packageEntries: List<CatalogPackageEntry> = emptyList()
     @Volatile private var bankEntries: List<CatalogBankEntry> = emptyList()
@@ -203,6 +204,9 @@ object AppCatalogRegistry {
                 ""
             }
             val parsedIconsEnabled = (root["icons_enabled"] as? Boolean) ?: parsedBaseUrl.isNotEmpty()
+            val parsedIconsVersion = com.pp.payspeak.core.ota.RemoteConfigParser
+                .parseNumericVersion(root["icons_version"])
+                .coerceAtLeast(1)
             val pkgs = mutableListOf<CatalogPackageEntry>()
             val pkgsObj = root["packages"] as? Map<String, Any?>
             if (pkgsObj != null) {
@@ -270,6 +274,7 @@ object AppCatalogRegistry {
                 catalogVersion = version
                 iconsBaseUrl = parsedBaseUrl
                 iconsEnabled = parsedIconsEnabled
+                iconsVersion = parsedIconsVersion
                 packageEntries = pkgs
                 bankEntries = banks
                 bankCodeLookup = codeMap
@@ -457,11 +462,13 @@ object AppCatalogRegistry {
 
     fun isRemoteIconsEnabled(): Boolean = iconsEnabled && iconsBaseUrl.startsWith("https://", ignoreCase = true)
 
+    fun getIconsVersion(): Int = iconsVersion
+
     fun iconUrlForSlug(slug: String): String? {
         if (!isRemoteIconsEnabled()) return null
         val norm = slug.trim().lowercase(Locale.US)
         if (!safeIconSlugRe.matches(norm)) return null
-        return "$iconsBaseUrl$norm.png"
+        return "$iconsBaseUrl$norm.png?v=$iconsVersion"
     }
 
     /**
@@ -502,7 +509,17 @@ object AppCatalogRegistry {
             )
         }
 
-        // 3. Longest matching package or bank entry inside directory label (e.g. "State Bank of India (SBI)")
+        // 3. Multi-brand slash lists (legacy cached legal JSON) use generic payment emblem instead of picking a random longest name
+        if (raw.count { it == '/' } >= 3) {
+            return ResolvedAppBrand(
+                displayName = raw,
+                brandColorHex = "#0E4E53",
+                monogram = "UP",
+                iconSlug = "upi_generic"
+            )
+        }
+
+        // 4. Longest matching package or bank entry inside directory label (e.g. "State Bank of India (SBI)")
         val pkgMatch = packageEntries
             .filter { it.displayName.length >= 3 && norm.contains(it.displayName.lowercase(Locale.US)) }
             .maxByOrNull { it.displayName.length }

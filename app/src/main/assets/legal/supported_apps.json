@@ -1,10 +1,10 @@
 {
   "docId": "supported_apps",
-  "version": "2026-12-30",
+  "version": "2026-12-31",
   "title": "Supported Banks, UPI Apps & Currencies",
-  "effectiveDate": "December 30, 2026",
+  "effectiveDate": "December 31, 2026",
   "webUrl": "https://payspeak.in/supported-apps",
-  "disclaimer": "PaySpeak supports the 23 UPI & payment app families, 54+ Indian bank & credit card listings (74 bank entries), and 9 currencies listed below. Other apps, smaller regional banks, or newly changed bank message formats may not announce automatically. If a genuine payment is missed, tap 'Missed?' in the Transactions tab to report it so we can add support in an automatic update.",
+  "disclaimer": "PaySpeak supports the UPI & payment app families, banks, credit cards, and currencies listed below. Other apps, smaller regional banks, or newly changed message formats may not announce automatically. If a genuine payment is missed, tap 'Missed?' in Transactions so we can add support in an automatic update.",
   "currencies": [
     { "code": "INR", "symbol": "₹", "name": "Indian Rupee" },
     { "code": "USD", "symbol": "$", "name": "US Dollar" },
@@ -28,22 +28,27 @@
     "MobiKwik",
     "super.money",
     "Navi UPI",
-    "FamPay / FamX",
-    "Slice UPI",
+    "FamPay",
+    "Slice",
     "Jupiter",
     "Fi Money",
     "Freecharge",
     "HDFC PayZapp",
     "Airtel Thanks",
-    "MyJio / JioFinance / JioPay",
+    "JioPay & JioFinance",
     "Groww UPI",
     "Tata Neu",
     "Flipkart UPI",
-    "Pop / CheQ / Kiwi / INDmoney / Khatabook / Moneyview"
+    "POP UPI",
+    "CheQ",
+    "Kiwi",
+    "INDmoney",
+    "Khatabook",
+    "MoneyView"
   ],
   "bankGroups": [
     {
-      "group": "Public Sector Banks (12/12 PSBs)",
+      "group": "Public Sector Banks",
       "items": [
         "State Bank of India (SBI / YONO / SBI Card)",
         "Punjab National Bank (PNB)",
@@ -68,7 +73,7 @@
         "Kotak Mahindra Bank & Kotak 811",
         "IDFC FIRST Bank",
         "IndusInd Bank",
-        "Yes Bank",
+        "YES Bank",
         "Federal Bank",
         "RBL Bank",
         "IDBI Bank",
@@ -91,11 +96,18 @@
         "Equitas Small Finance Bank",
         "Ujjivan Small Finance Bank",
         "Jana Small Finance Bank",
-        "Suryoday / Utkarsh / ESAF / Unity / Shivalik / Capital SFB",
-        "India Post Payments Bank (IPPB / POSB)",
+        "Suryoday Small Finance Bank",
+        "Utkarsh Small Finance Bank",
+        "ESAF Small Finance Bank",
+        "Unity Small Finance Bank",
+        "Shivalik Small Finance Bank",
+        "Capital Small Finance Bank",
+        "India Post Payments Bank (IPPB)",
         "Airtel Payments Bank",
         "Jio Payments Bank",
-        "Fino / NSDL / Paytm Payments Bank"
+        "Fino Payments Bank",
+        "NSDL Payments Bank",
+        "Paytm Payments Bank"
       ]
     },
     {
@@ -105,7 +117,9 @@
         "Cosmos Co-operative Bank",
         "GS Mahanagar Co-op Bank",
         "TJSB Sahakari Bank",
-        "SVC / Abhyudaya / Janata Sahakari & Gramin Banks (incl. 2025 merged Uttar Pradesh, Gujarat, Rajasthan, Andhra Pradesh & Maharashtra Gramin Banks)"
+        "SVC Co-operative Bank",
+        "Abhyudaya Co-op Bank",
+        "Regional Rural Bank (incl. 2025 merged UP, Gujarat, Rajasthan, Andhra Pradesh & Maharashtra Gramin Banks)"
       ]
     },
     {
@@ -116,9 +130,17 @@
         "Standard Chartered (SCB)",
         "DBS Bank India",
         "Citibank",
-        "OneCard / SBM Bank",
-        "Slice / Jupiter / Fi / Scapia Cards",
-        "Bajaj Finserv / Simpl / LazyPay / Pluxee"
+        "OneCard",
+        "SBM Bank India",
+        "Scapia",
+        "Bajaj Pay & Bajaj Finserv",
+        "Razorpay",
+        "Cashfree",
+        "PayU",
+        "BillDesk",
+        "CCAvenue",
+        "Easebuzz",
+        "Instamojo"
       ]
     }
   ]
