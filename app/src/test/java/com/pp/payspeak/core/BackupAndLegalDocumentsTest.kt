@@ -135,7 +135,7 @@ class BackupAndLegalDocumentsTest {
         assertEquals(23, dir.upiApps.size)
         val totalBanks = dir.bankGroups.sumOf { it.items.size }
         assertTrue("Expected >= 45 trained bank/card entries, got $totalBanks", totalBanks >= 45)
-        assertTrue("Disclaimer must warn other apps may fail", dir.disclaimer.lowercase().contains("may fail"))
+        assertTrue("Disclaimer must warn other apps may not announce automatically", dir.disclaimer.lowercase().contains("may not announce automatically"))
     }
 
     @Test

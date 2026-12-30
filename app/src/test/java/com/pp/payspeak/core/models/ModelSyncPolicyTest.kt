@@ -216,4 +216,13 @@ class ModelSyncPolicyTest {
             )
         )
     }
+
+    @Test
+    fun `shouldKeepInstalledOverBundled preserves newer OTA pack over older bundled asset`() {
+        assertTrue(ModelSyncPolicy.shouldKeepInstalledOverBundled(installedVersion = "v5", bundledVersion = "v4"))
+        assertTrue(ModelSyncPolicy.shouldKeepInstalledOverBundled(installedVersion = "v4", bundledVersion = "v4"))
+        assertFalse(ModelSyncPolicy.shouldKeepInstalledOverBundled(installedVersion = "v3", bundledVersion = "v4"))
+        assertFalse(ModelSyncPolicy.shouldKeepInstalledOverBundled(installedVersion = null, bundledVersion = "v4"))
+        assertFalse(ModelSyncPolicy.shouldKeepInstalledOverBundled(installedVersion = "", bundledVersion = "v4"))
+    }
 }

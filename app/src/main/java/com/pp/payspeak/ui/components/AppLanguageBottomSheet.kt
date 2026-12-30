@@ -34,7 +34,7 @@ import java.util.Locale
 object AppLanguageBottomSheet {
 
     private val nativeSubtitles = mapOf(
-        Language.ENGLISH to "India",
+        Language.ENGLISH to "English (India)",
         Language.HINDI to "Hindi",
         Language.MARATHI to "Marathi",
         Language.GUJARATI to "Gujarati",

@@ -67,13 +67,13 @@ class ModelSyncWorker(
             DebugLogger.logServiceStart("ModelSyncWorker:UPDATED_${manager.getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)}")
         }
 
-        // 4. Ensure user's active Sarvam voice pack is installed & up-to-date
+        // 4. Ensure user's active Sarvam voice pack is installed & auto-updated (including bundled EN)
         val preferredLang = prefs.getLanguage()
         val activePack = ModelCatalog.voicePackForLanguage(preferredLang.code)
         var anyVoiceUpdated = false
         var activeVoiceReady = true
         var pendingVoiceReady = true
-        if (activePack != null && activePack.bundledAssetDir == null) {
+        if (activePack != null) {
             val packChanged = manager.syncOtaModel(
                 artifactId = activePack.id,
                 skipManifestRefresh = true
@@ -90,7 +90,7 @@ class ModelSyncWorker(
             activeVoiceReady = manager.isInstalled(activePack.id)
             if (activeVoiceReady) {
                 manager.clearPendingAutoDownloadLanguage(preferredLang.code)
-            } else {
+            } else if (activePack.bundledAssetDir == null) {
                 val reason = manager.getLastFailReason(activePack.id).ifBlank { "err" }
                 com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
                     applicationContext,
@@ -100,11 +100,12 @@ class ModelSyncWorker(
             }
         }
 
-        // 5. Silently upgrade ANY other previously-downloaded OTA voice pack if remote manifest
-        //    has a newer version or hotfix SHA-256 (even without an APK update!).
+        // 5. Silently upgrade ANY other previously-downloaded/installed voice pack (including bundled EN)
+        //    if the remote manifest has a newer version or hotfix SHA-256 — old files are replaced atomically.
         for (pack in ModelCatalog.allVoicePacks()) {
-            if (pack.bundledAssetDir != null || pack.id == activePack?.id) continue
-            val installedVer = manager.getInstalledVersion(pack.id) ?: continue
+            if (pack.id == activePack?.id) continue
+            if (!manager.isInstalled(pack.id)) continue
+            val installedVer = manager.getInstalledVersion(pack.id)
             val installedSha = manager.getInstalledSha256(pack.id)
             val remote = manager.getRemoteManifestEntry(pack.id)
             val targetVer = remote?.version?.takeIf { it.isNotBlank() } ?: pack.version

@@ -2,8 +2,11 @@ package com.pp.payspeak.ui
 
 import android.Manifest
 import android.content.Intent
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.transition.ChangeBounds
@@ -19,9 +22,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
+import com.pp.payspeak.services.NotificationListenerBinding
+import com.pp.payspeak.services.NotificationListenerServiceImpl
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
@@ -32,6 +40,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import android.widget.ScrollView
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 class SetupActivity : AppCompatActivity() {
 
@@ -60,6 +70,24 @@ class SetupActivity : AppCompatActivity() {
     private var launchedFromSettings = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
+    private var wasNotifListenerGranted = false
+    private var listenerObserverRegistered = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val listenerSettingsObserver = object : ContentObserver(mainHandler) {
+        override fun onChange(selfChange: Boolean) {
+            if (!isFinishing && !isDestroyed && ::cards.isInitialized) {
+                refreshButtonStates()
+            }
+        }
+    }
+    private val resumeRecheckDelaysMs = longArrayOf(250L, 650L, 1200L)
+    private val resumeRecheckRunnables = resumeRecheckDelaysMs.map {
+        Runnable {
+            if (!isFinishing && !isDestroyed && ::cards.isInitialized) {
+                refreshButtonStates()
+            }
+        }
+    }
 
     companion object {
         const val EXTRA_FROM_SETTINGS = "extra_from_settings"
@@ -164,7 +192,36 @@ class SetupActivity : AppCompatActivity() {
                 }
             }
         })
+        wasNotifListenerGranted = isNotificationListenerGranted()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                NotificationListenerServiceImpl.isConnectedFlow.collectLatest {
+                    if (::cards.isInitialized) refreshButtonStates()
+                }
+            }
+        }
         refreshButtonStates()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!listenerObserverRegistered) {
+            val uri = Settings.Secure.getUriFor("enabled_notification_listeners")
+            if (uri != null) {
+                runCatching {
+                    contentResolver.registerContentObserver(uri, false, listenerSettingsObserver)
+                    listenerObserverRegistered = true
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        if (listenerObserverRegistered) {
+            runCatching { contentResolver.unregisterContentObserver(listenerSettingsObserver) }
+            listenerObserverRegistered = false
+        }
+        super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -182,6 +239,31 @@ class SetupActivity : AppCompatActivity() {
             OemAutoStartHelper.acknowledge(this)
         }
         refreshButtonStates()
+        scheduleResumeRechecks()
+    }
+
+    override fun onPause() {
+        cancelResumeRechecks()
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::cards.isInitialized) {
+            refreshButtonStates()
+        }
+    }
+
+    private fun scheduleResumeRechecks() {
+        cancelResumeRechecks()
+        if (PermissionStatusHelper.allRecommendedGranted(this)) return
+        resumeRecheckDelaysMs.forEachIndexed { idx, delayMs ->
+            mainHandler.postDelayed(resumeRecheckRunnables[idx], delayMs)
+        }
+    }
+
+    private fun cancelResumeRechecks() {
+        resumeRecheckRunnables.forEach { mainHandler.removeCallbacks(it) }
     }
 
     private fun initViews() {
@@ -253,6 +335,7 @@ class SetupActivity : AppCompatActivity() {
 
         // Worker mode only requires App Notifications (API 33+) — hide Owner-only SMS/Notification Listener cards
         if (com.pp.payspeak.core.shop.ShopTeamPrefs(this).isWorkerMode()) {
+            findViewById<TextView>(R.id.tvSetupDescription)?.setText(R.string.setup_description_worker)
             findViewById<View>(R.id.cardNotificationAccess).visibility = View.GONE
             findViewById<View>(R.id.cardAutoStart).visibility = View.GONE
             findViewById<View>(R.id.cardBackground).visibility = View.GONE
@@ -443,6 +526,11 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun refreshButtonStates() {
+        val notifNow = isNotificationListenerGranted()
+        if (notifNow && !wasNotifListenerGranted) {
+            NotificationListenerBinding.ensureBound(this, "SETUP_PERM_GRANTED", forceRebind = false)
+        }
+        wasNotifListenerGranted = notifNow
         var reorderNeeded = false
 
         cards.forEach { cardInfo ->

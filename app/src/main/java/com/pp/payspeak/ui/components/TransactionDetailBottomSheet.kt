@@ -151,7 +151,7 @@ object TransactionDetailBottomSheet {
         val fullTime = SimpleDateFormat("d MMM yyyy, h:mm a", AppLocaleHelper.activeLocale(context))
             .format(Date(payment.timestamp))
         val sourceLabel = when {
-            payment.source.equals("SHOP_RELAY", true) -> context.getString(R.string.shop_team_badge_worker)
+            payment.source.equals("SHOP_RELAY", true) -> context.getString(R.string.txn_detail_source_shop)
             payment.source.equals("SMS", true) -> context.getString(R.string.payment_bank_sms)
             else -> context.getString(R.string.home_chip_notifications)
         }

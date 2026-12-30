@@ -75,6 +75,17 @@ object ModelSyncPolicy {
         return false
     }
 
+    fun shouldKeepInstalledOverBundled(
+        installedVersion: String?,
+        bundledVersion: String
+    ): Boolean {
+        if (installedVersion.isNullOrBlank()) return false
+        if (installedVersion == bundledVersion) return true
+        val instNum = com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(installedVersion)
+        val bundNum = com.pp.payspeak.core.ota.RemoteConfigParser.parseNumericVersion(bundledVersion)
+        return instNum > 0 && bundNum > 0 && instNum > bundNum
+    }
+
     fun shouldRunThrottledSync(
         nowMs: Long,
         lastSuccessMs: Long,
@@ -289,10 +300,17 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         val versionStamp = File(targetDir, ".version")
         val bundledDir = artifact.bundledAssetDir
 
-        val versionMatches = versionStamp.isFile &&
-            runCatching { versionStamp.readText().trim() == artifact.version }.getOrDefault(false)
+        val installedVer = if (versionStamp.isFile) {
+            runCatching { versionStamp.readText().trim() }.getOrNull()
+        } else {
+            null
+        }
+        val keepInstalledOverBundled = ModelSyncPolicy.shouldKeepInstalledOverBundled(
+            installedVersion = installedVer,
+            bundledVersion = artifact.version
+        )
 
-        if (hasAllRequiredFiles(targetDir, artifact.requiredFiles) && (bundledDir == null || versionMatches)) {
+        if (hasAllRequiredFiles(targetDir, artifact.requiredFiles) && (bundledDir == null || keepInstalledOverBundled)) {
             installedDirCache[artifactId] = targetDir
             return targetDir
         }

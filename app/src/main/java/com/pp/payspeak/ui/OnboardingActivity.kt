@@ -204,6 +204,16 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::viewPager.isInitialized && viewPager.currentItem == STEP_PERMISSIONS) {
+            supportFragmentManager.fragments
+                .filterIsInstance<OnboardingPermissionsFragment>()
+                .forEach { it.refreshPermissionStates() }
+            updateBottomButtonsForPosition(STEP_PERMISSIONS)
+        }
+    }
+
     /** Called by [OnboardingPermissionsFragment] whenever a permission state changes. */
     fun refreshPermissionsButtonState() {
         if (::viewPager.isInitialized) {

@@ -1028,14 +1028,8 @@ class SettingsHomeFragment : Fragment() {
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
             setPadding(0, (6 * dp).toInt(), 0, (10 * dp).toInt())
         })
-        val currentModelVer = ModelDownloadManager.getInstance(ctx)
-            .getInstalledVersion(ModelCatalog.NER_PAYMENT_ID)
-            ?.takeIf { it.isNotBlank() }
-            ?: ModelCatalog.nerModel().version
-        com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(ctx)
-        val currentCatalogVer = com.pp.payspeak.core.parser.AppCatalogRegistry.getCatalogVersion()
         root.addView(TextView(ctx).apply {
-            text = getString(R.string.settings_auto_update_status, currentModelVer, currentCatalogVer)
+            text = getString(R.string.settings_auto_update_status)
             textSize = 12f
             typeface = ResourcesCompat.getFont(ctx, R.font.anek_latin_semibold)
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_secondary))
@@ -1269,8 +1263,6 @@ class SettingsHomeFragment : Fragment() {
             val lines = mutableListOf(
                 getString(R.string.conn_status_alerts_label, alertLabel),
                 getString(R.string.conn_status_sms_label, smsLabel),
-                getString(R.string.conn_status_raw_alerts_count, snap.rawNotifPostedCount),
-                getString(R.string.conn_status_mapped_alerts_count, snap.mappedNotifPostedCount),
                 getString(R.string.conn_status_last_alert, formatRelativeTime(snap.lastMappedNotifMs.takeIf { it > 0L } ?: snap.lastNotifPostedMs, nowMs)),
                 getString(R.string.conn_status_last_alert_reason, mapFriendlyNotifReason(snap.lastMappedNotifReason.ifEmpty { snap.lastNotifReason })),
                 getString(R.string.conn_status_last_sms, formatRelativeTime(snap.lastSmsReceivedMs, nowMs)),

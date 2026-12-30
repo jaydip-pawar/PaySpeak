@@ -297,7 +297,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
                                 android:fontFamily="@font/anek_latin_semibold"
-                                android:text="@string/pro_yearly_desc"
+                                android:text="@string/pro_yearly_desc_no_trial"
                                 android:textColor="@color/md_theme_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -361,7 +361,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
             android:gravity="center"
-            android:text="@string/pro_trust_strip"
+            android:text="@string/pro_trust_strip_no_trial"
             android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
 
         <com.google.android.material.button.MaterialButton
@@ -370,7 +370,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/button_height"
-            android:text="@string/pro_cta_trial" />
+            android:text="@string/onboarding_continue" />
 
         <TextView
             android:id="@+id/tvProBillingNote"
@@ -385,12 +385,17 @@
             android:id="@+id/tvProScopeTermsLink"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:paddingVertical="4dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="8dp"
             android:text="@string/pro_scope_terms_note"
             android:textColor="@color/md_theme_onSurfaceVariant"
-            android:textSize="11sp" />
+            android:textSize="11.5sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

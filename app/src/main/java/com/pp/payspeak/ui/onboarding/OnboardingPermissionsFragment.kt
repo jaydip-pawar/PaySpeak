@@ -2,9 +2,12 @@ package com.pp.payspeak.ui.onboarding
 
 import android.Manifest
 import android.content.Intent
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.transition.TransitionManager
@@ -18,10 +21,15 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
+import com.pp.payspeak.services.NotificationListenerBinding
+import com.pp.payspeak.services.NotificationListenerServiceImpl
 import com.pp.payspeak.ui.OnboardingActivity
 import com.pp.payspeak.ui.components.MotionExtensions
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
@@ -29,6 +37,8 @@ import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.utils.OemAutoStartHelper
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 class OnboardingPermissionsFragment : Fragment() {
 
@@ -64,6 +74,20 @@ class OnboardingPermissionsFragment : Fragment() {
     private var pendingOemAck = false
     private var smsPromptStartMs = 0L
     private var postNotifPromptStartMs = 0L
+    private var wasNotifListenerGranted = false
+    private var listenerObserverRegistered = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val listenerSettingsObserver = object : ContentObserver(mainHandler) {
+        override fun onChange(selfChange: Boolean) {
+            if (isAdded) refreshStates(animate = true)
+        }
+    }
+    private val resumeRecheckDelaysMs = longArrayOf(250L, 650L, 1200L)
+    private val resumeRecheckRunnables = resumeRecheckDelaysMs.map {
+        Runnable {
+            if (isAdded && isResumed) refreshStates(animate = true)
+        }
+    }
 
     private val requiresPostNotifCard: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -240,11 +264,38 @@ class OnboardingPermissionsFragment : Fragment() {
         cardSms.setOnClickListener {
             if (!PermissionStatusHelper.isSmsGranted(requireContext())) toggleBody(llBodySms)
         }
-        view.findViewById<TextView>(R.id.tvOnboardSupportedAppsLink)?.setOnClickListener {
-            startActivity(Intent(requireContext(), com.pp.payspeak.ui.SupportedAppsActivity::class.java))
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                NotificationListenerServiceImpl.isConnectedFlow.collectLatest {
+                    if (isAdded) refreshStates(animate = true)
+                }
+            }
         }
 
+        wasNotifListenerGranted = PermissionStatusHelper.isNotificationListenerGranted(requireContext())
         refreshStates(animate = false)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!listenerObserverRegistered) {
+            val uri = Settings.Secure.getUriFor("enabled_notification_listeners")
+            if (uri != null) {
+                runCatching {
+                    requireContext().contentResolver.registerContentObserver(uri, false, listenerSettingsObserver)
+                    listenerObserverRegistered = true
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        if (listenerObserverRegistered) {
+            runCatching { requireContext().contentResolver.unregisterContentObserver(listenerSettingsObserver) }
+            listenerObserverRegistered = false
+        }
+        super.onStop()
     }
 
     override fun onResume() {
@@ -255,6 +306,31 @@ class OnboardingPermissionsFragment : Fragment() {
             OemAutoStartHelper.acknowledge(ctx)
         }
         refreshStates(animate = true)
+        scheduleResumeRechecks()
+    }
+
+    override fun onPause() {
+        cancelResumeRechecks()
+        super.onPause()
+    }
+
+    fun refreshPermissionStates() {
+        if (isAdded && view != null) {
+            refreshStates(animate = true)
+        }
+    }
+
+    private fun scheduleResumeRechecks() {
+        cancelResumeRechecks()
+        val ctx = context ?: return
+        if (PermissionStatusHelper.allRecommendedGranted(ctx)) return
+        resumeRecheckDelaysMs.forEachIndexed { idx, delayMs ->
+            mainHandler.postDelayed(resumeRecheckRunnables[idx], delayMs)
+        }
+    }
+
+    private fun cancelResumeRechecks() {
+        resumeRecheckRunnables.forEach { mainHandler.removeCallbacks(it) }
     }
 
     private fun toggleBody(target: View) {
@@ -267,6 +343,10 @@ class OnboardingPermissionsFragment : Fragment() {
     private fun refreshStates(animate: Boolean) {
         val ctx = requireContext()
         val notifOk = PermissionStatusHelper.isNotificationListenerGranted(ctx)
+        if (notifOk && !wasNotifListenerGranted) {
+            NotificationListenerBinding.ensureBound(ctx, "ONB_PERM_GRANTED", forceRebind = false)
+        }
+        wasNotifListenerGranted = notifOk
         val postNotifOk = PermissionStatusHelper.isPostNotificationsGranted(ctx)
         val batteryOk = PermissionStatusHelper.isBatteryOptimizationDisabled(ctx)
         val oemRequired = OemAutoStartHelper.isRequired(ctx)

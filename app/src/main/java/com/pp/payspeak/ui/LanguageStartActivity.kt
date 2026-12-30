@@ -58,7 +58,7 @@ class LanguageStartActivity : AppCompatActivity() {
     )
 
     private val subLabels = mapOf(
-        Language.ENGLISH to "India",
+        Language.ENGLISH to "English (India)",
         Language.HINDI to "Hindi",
         Language.MARATHI to "Marathi",
         Language.GUJARATI to "Gujarati",

@@ -258,9 +258,6 @@ class VoiceFragment : Fragment() {
     ) {
         if (!isAdded) return
         val ctx = requireContext()
-        val speakerId = artifact.preferredVoiceKey?.takeIf {
-            FeatureFlags.usesSarvamVoicePack(lang.code) && it.isNotBlank()
-        }
         val readyGreen = ContextCompat.getColor(ctx, R.color.md_theme_primary)
         val activeBlue = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
         val warnAmber = ContextCompat.getColor(ctx, R.color.ps_warn_amber)
@@ -269,7 +266,7 @@ class VoiceFragment : Fragment() {
         when (state) {
             is ModelInstallState.Ready -> {
                 val baseReady = getString(R.string.voice_pack_ready_label)
-                tvActiveVoiceStatus.text = if (speakerId != null) "$baseReady · $speakerId" else baseReady
+                tvActiveVoiceStatus.text = baseReady
                 val check = ContextCompat.getDrawable(ctx, R.drawable.ic_check_circle)
                     ?.mutate()?.apply {
                         setTint(readyGreen)
@@ -285,14 +282,13 @@ class VoiceFragment : Fragment() {
                 tvActiveVoiceStatus.visibility = View.VISIBLE
             }
             is ModelInstallState.Paused -> {
-                val base = getString(R.string.pack_state_paused)
-                tvActiveVoiceStatus.text = if (speakerId != null) "$base · $speakerId" else base
+                tvActiveVoiceStatus.text = getString(R.string.pack_state_paused)
                 tvActiveVoiceStatus.setTextColor(warnAmber)
                 tvActiveVoiceStatus.visibility = View.VISIBLE
             }
             is ModelInstallState.Failed, is ModelInstallState.NotInstalled -> {
-                if (speakerId != null) {
-                    tvActiveVoiceStatus.text = "${getString(R.string.voice_pack_not_downloaded_label)} · $speakerId"
+                if (FeatureFlags.usesSarvamVoicePack(lang.code)) {
+                    tvActiveVoiceStatus.text = getString(R.string.voice_pack_not_downloaded_label)
                     tvActiveVoiceStatus.setTextColor(warnAmber)
                     tvActiveVoiceStatus.visibility = View.VISIBLE
                 } else {

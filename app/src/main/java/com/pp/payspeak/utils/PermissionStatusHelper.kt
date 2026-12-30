@@ -2,13 +2,17 @@ package com.pp.payspeak.utils
 
 import android.Manifest
 import android.app.ActivityManager
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
+import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.pp.payspeak.BuildConfig
+import com.pp.payspeak.services.NotificationListenerServiceImpl
 
 /**
  * Single source of truth for PaySpeak permission checks across Activities, Fragments, and Workers.
@@ -28,8 +32,34 @@ object PermissionStatusHelper {
 
     fun isOemAutoStartMandatory(): Boolean = !BuildConfig.IS_PLAY_STORE_FLAVOR
 
-    fun isNotificationListenerGranted(context: Context): Boolean =
-        NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+    /**
+     * Queries notification-listener access without relying solely on `NotificationManagerCompat`'s
+     * static cache (which can lag or hold stale values right after returning from Settings on
+     * Android 13–17 / OnePlus / HyperOS).
+     */
+    fun isNotificationListenerGranted(context: Context): Boolean {
+        val component = ComponentName(context, NotificationListenerServiceImpl::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            if (nm != null && runCatching { nm.isNotificationListenerAccessGranted(component) }.getOrDefault(false)) {
+                return true
+            }
+        }
+        if (NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+            return true
+        }
+        return runCatching {
+            val raw = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
+                .orEmpty()
+            val fullName = component.flattenToString()
+            val shortName = component.flattenToShortString()
+            raw.split(':').any { entry ->
+                entry.equals(fullName, ignoreCase = true) ||
+                    entry.equals(shortName, ignoreCase = true) ||
+                    entry.startsWith("${context.packageName}/")
+            }
+        }.getOrDefault(false)
+    }
 
     fun isPostNotificationsGranted(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

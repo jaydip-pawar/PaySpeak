@@ -433,13 +433,13 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 3: Bank SMS Backup (Required) -->
+        <!-- Card 3: Bank SMS Backup -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPermSms"
             style="@style/Widget.PaySpeak.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="8dp"
             app:cardCornerRadius="@dimen/radius_card">
 
             <LinearLayout
@@ -529,41 +529,6 @@
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <!-- Reassuring Privacy Footnote -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
-
-            <ImageView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:layout_marginEnd="6dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_lock"
-                app:tint="@color/md_theme_secondary" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/onboard_perm_privacy_note"
-                android:textAppearance="@style/TextAppearance.PaySpeak.BodySmall" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvOnboardSupportedAppsLink"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:paddingVertical="8dp"
-            android:text="@string/onboard_view_supported_apps"
-            android:textColor="@color/md_theme_secondary"
-            android:textSize="12.5sp"
-            android:fontFamily="@font/anek_latin_semibold" />
 
     </LinearLayout>
 </ScrollView>

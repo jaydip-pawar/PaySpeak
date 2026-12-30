@@ -384,7 +384,7 @@ object VoiceLanguagesBottomSheet {
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
             })
             val tvGroupSub = TextView(context).apply {
-                text = packs.mapNotNull { it.preferredVoiceKey?.takeIf(String::isNotBlank) }.joinToString(", ")
+                text = packs.firstOrNull()?.let { localizedPackSubtitle(context, it) }.orEmpty()
                 textSize = 12f
                 setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             }
@@ -498,7 +498,7 @@ object VoiceLanguagesBottomSheet {
         }
 
     private fun childPackTitle(context: Context, pack: ModelArtifact): String =
-        pack.preferredVoiceKey?.takeIf { it.isNotBlank() } ?: pack.displayName
+        pack.displayName
 
     private fun launchDownload(
         context: Context,
