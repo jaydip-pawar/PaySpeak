@@ -62,6 +62,14 @@ class OnboardingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(
+                OVERRIDE_TRANSITION_OPEN,
+                android.R.anim.fade_in,
+                android.R.anim.fade_out,
+                androidx.core.content.ContextCompat.getColor(this, R.color.md_theme_background)
+            )
+        }
         prefs = PreferenceManager(this)
         if (prefs.isLanguageSelected()) {
             val savedAppCode = prefs.getAppLanguage().code

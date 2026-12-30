@@ -78,12 +78,18 @@ class LanguageStartActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        // Immediately hand off after AppCompatDelegate.setApplicationLocales() recreates this
+        // Activity — skipping throwaway 7-tile layout inflation & preventing a black recreate flash.
+        val recreatedTarget = savedInstanceState?.getString(KEY_PENDING_NAV)
+        if (!recreatedTarget.isNullOrBlank()) {
+            dispatchNavigationTarget(recreatedTarget)
+            return
+        }
+
         setContentView(R.layout.activity_language_start)
 
         prefs = PreferenceManager(this)
-        // If Android just recreated this Activity to finish applying AppCompatDelegate.setApplicationLocales(),
-        // immediately complete the queued navigation now that the new locale is committed.
-        val recreatedTarget = savedInstanceState?.getString(KEY_PENDING_NAV)
         val restoredCode = savedInstanceState?.getString(KEY_SELECTED_LANG)
         selectedLanguage = restoredCode?.let { code ->
             Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
@@ -112,16 +118,11 @@ class LanguageStartActivity : AppCompatActivity() {
                 if (!prefs.isOnboardingCompleted()) NAV_ONBOARDING else NAV_MAIN
             )
         }
-
-        // Complete queued navigation after Activity recreation (locale change).
-        if (!recreatedTarget.isNullOrBlank()) {
-            dispatchNavigationTarget(recreatedTarget)
-        }
     }
 
     override fun onResume() {
         super.onResume()
-        if (pendingNavTarget == null) {
+        if (::btnLangContinue.isInitialized && pendingNavTarget == null) {
             btnLangContinue.isEnabled = true
         }
     }
@@ -170,12 +171,26 @@ class LanguageStartActivity : AppCompatActivity() {
         when (target) {
             NAV_MAIN -> {
                 startActivity(Intent(this, MainActivity::class.java))
-                finish()
             }
             else -> {
                 startActivity(Intent(this, OnboardingActivity::class.java))
-                finish()
             }
+        }
+        applySmoothCrossFade()
+        finish()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applySmoothCrossFade() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(
+                OVERRIDE_TRANSITION_CLOSE,
+                android.R.anim.fade_in,
+                android.R.anim.fade_out,
+                ContextCompat.getColor(this, R.color.md_theme_background)
+            )
+        } else {
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
     }
 
