@@ -246,7 +246,7 @@ class SettingsHomeFragment : Fragment() {
             }
             addMenuRow(
                 prefCard,
-                iconRes = R.drawable.ic_globe,
+                iconRes = R.drawable.ic_location_pin,
                 title = getString(R.string.settings_shop_area_title),
                 subtitle = getString(R.string.settings_shop_area_sub),
                 trailingText = formatShopAreaLabel()

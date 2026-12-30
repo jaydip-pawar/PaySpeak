@@ -365,15 +365,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d মিনিট</item>
     </plurals>
     <string name="pass_first_hint_0">৭ পুরো দিন ফ্রি চালু করতে ১টি ছোট ভিডিও বিজ্ঞাপন দেখুন!</string>
-    <string name="pass_first_hint_1">১টি হয়েছে! ৭ দিন ফ্রি পেতে আরও ২টি ভিডিও বিজ্ঞাপন দেখুন।</string>
-    <string name="pass_first_hint_2">২টি হয়েছে! ৭ দিন ফ্রি পেতে আর মাত্র ১টি ভিডিও বিজ্ঞাপন!</string>
     <string name="pass_repeat_hint_0">+১ পুরো দিন ফ্রি যোগ করতে ১টি ছোট ভিডিও বিজ্ঞাপন দেখুন।</string>
-    <string name="pass_repeat_hint_1">১টি হয়েছে! +১ দিন ফ্রি পেতে আরও ২টি ভিডিও বিজ্ঞাপন দেখুন।</string>
-    <string name="pass_repeat_hint_2">২টি হয়েছে! +১ দিন ফ্রি পেতে আর মাত্র ১টি ভিডিও বিজ্ঞাপন!</string>
     <string name="pass_cta_watch_first">১টি ভিডিও বিজ্ঞাপন দেখুন · ৭ দিন ফ্রি</string>
     <string name="pass_cta_watch_repeat">১টি ভিডিও বিজ্ঞাপন দেখুন · +১ দিন ফ্রি</string>
-    <string name="pass_cta_watch_first_progress">ভিডিও বিজ্ঞাপন দেখুন (%1$d/3) · ৭ দিন ফ্রি</string>
-    <string name="pass_cta_watch_repeat_progress">ভিডিও বিজ্ঞাপন দেখুন (%1$d/3) · +১ দিন ফ্রি</string>
     <string name="pass_cta_loading_video">ভিডিও বিজ্ঞাপন লোড হচ্ছে…</string>
     <string name="pass_unlimited_note">সর্বোচ্চ 30টি ফ্রি দিন যেকোনো সময় যোগ করুন</string>
     <string name="pass_pro_home_title">PaySpeak Pro চালু আছে</string>
@@ -558,9 +552,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">%1$s পর্যন্ত সক্রিয়</string>
     <string name="pass_active_confirm_note">সব প্রস্তুত — প্রতিটি UPI ও ব্যাংক পেমেন্টের ঘোষণা নিজে থেকেই হবে।</string>
     <string name="pass_compact_add_days">আরও ফ্রি দিন যোগ করতে চান?</string>
-    <string name="pass_compact_add_days_progress">অতিরিক্ত দিন: ৩টির মধ্যে %1$dটি ভিডিও সম্পূর্ণ</string>
     <string name="pass_compact_btn_add">+1 দিন</string>
-    <string name="pass_compact_btn_continue">ভিডিও %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">সুপারিশকৃত</string>

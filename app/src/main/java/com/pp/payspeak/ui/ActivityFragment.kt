@@ -309,7 +309,12 @@ class ActivityFragment : Fragment() {
         tvNet.setTextColor(ContextCompat.getColor(ctx, if (isNegNet) R.color.ps_debit_coral else R.color.ps_credit_green))
         tvBarHint.text = getString(R.string.analytics_net_cashflow)
 
-        barChart.setData(summary.buckets, animate = animateCharts)
+        val hasChartData = summary.buckets.any { it.creditPaise > 0L || it.debitPaise > 0L }
+        barChart.visibility = if (hasChartData) View.VISIBLE else View.GONE
+        tvBarHint.visibility = if (hasChartData) View.VISIBLE else View.GONE
+        if (hasChartData) {
+            barChart.setData(summary.buckets, animate = animateCharts)
+        }
 
         // Donut chart & legend with real payment app icons
         val slices = summary.appShares.map { share ->

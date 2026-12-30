@@ -365,15 +365,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d నిమిషాలు</item>
     </plurals>
     <string name="pass_first_hint_0">7 పూర్తి రోజులు ఉచితంగా ప్రారంభించడానికి 1 చిన్న వీడియో ప్రకటన చూడండి!</string>
-    <string name="pass_first_hint_1">1 పూర్తయింది! 7 రోజుల ఉచితం కోసం మరో 2 వీడియో ప్రకటనలు చూడండి.</string>
-    <string name="pass_first_hint_2">2 పూర్తయ్యాయి! 7 రోజుల ఉచితం కోసం ఇంకో 1 వీడియో ప్రకటన!</string>
     <string name="pass_repeat_hint_0">+1 పూర్తి రోజు ఉచితంగా జోడించడానికి 1 చిన్న వీడియో ప్రకటన చూడండి.</string>
-    <string name="pass_repeat_hint_1">1 పూర్తయింది! +1 రోజు ఉచితం కోసం మరో 2 వీడియో ప్రకటనలు చూడండి.</string>
-    <string name="pass_repeat_hint_2">2 పూర్తయ్యాయి! +1 రోజు ఉచితం కోసం ఇంకో 1 వీడియో ప్రకటన!</string>
     <string name="pass_cta_watch_first">1 వీడియో ప్రకటన చూడండి · 7 రోజులు ఉచితం</string>
     <string name="pass_cta_watch_repeat">1 వీడియో ప్రకటన చూడండి · +1 రోజు ఉచితం</string>
-    <string name="pass_cta_watch_first_progress">వీడియో ప్రకటన చూడండి (%1$d/3) · 7 రోజులు ఉచితం</string>
-    <string name="pass_cta_watch_repeat_progress">వీడియో ప్రకటన చూడండి (%1$d/3) · +1 రోజు ఉచితం</string>
     <string name="pass_cta_loading_video">వీడియో ప్రకటన లోడ్ అవుతోంది…</string>
     <string name="pass_unlimited_note">గరిష్టంగా 30 ఉచిత రోజులు ఎప్పుడైనా జోడించండి</string>
     <string name="pass_pro_home_title">PaySpeak Pro యాక్టివ్</string>
@@ -558,9 +552,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">%1$s వరకు యాక్టివ్</string>
     <string name="pass_active_confirm_note">అంతా సిద్ధంగా ఉంది — ప్రతి UPI మరియు బ్యాంక్ పేమెంట్ ఆటోమేటిక్‌గా వినిపిస్తుంది.</string>
     <string name="pass_compact_add_days">అదనపు ఉచిత రోజులు కావాలా?</string>
-    <string name="pass_compact_add_days_progress">అదనపు రోజు: 3 లో %1$d వీడియోలు పూర్తయ్యాయి</string>
     <string name="pass_compact_btn_add">+1 రోజు</string>
-    <string name="pass_compact_btn_continue">వీడియో %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">సిఫార్సు చేయబడింది</string>

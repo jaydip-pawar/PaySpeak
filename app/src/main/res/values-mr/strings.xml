@@ -365,15 +365,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d मिनिटे</item>
     </plurals>
     <string name="pass_first_hint_0">७ पूर्ण दिवस मोफत सुरू करण्यासाठी १ छोटी व्हिडिओ जाहिरात पहा!</string>
-    <string name="pass_first_hint_1">१ पूर्ण! ७ दिवस मोफत मिळवण्यासाठी अजून २ व्हिडिओ जाहिराती पहा.</string>
-    <string name="pass_first_hint_2">२ पूर्ण! ७ दिवस मोफत मिळवण्यासाठी फक्त १ व्हिडिओ जाहिरात!</string>
     <string name="pass_repeat_hint_0">+१ पूर्ण दिवस मोफत वाढवण्यासाठी १ छोटी व्हिडिओ जाहिरात पहा.</string>
-    <string name="pass_repeat_hint_1">१ पूर्ण! +१ दिवस मोफत मिळवण्यासाठी अजून २ व्हिडिओ जाहिराती पहा.</string>
-    <string name="pass_repeat_hint_2">२ पूर्ण! +१ दिवस मोफत मिळवण्यासाठी फक्त १ व्हिडिओ जाहिरात!</string>
     <string name="pass_cta_watch_first">१ व्हिडिओ जाहिरात पहा · ७ दिवस मोफत</string>
     <string name="pass_cta_watch_repeat">१ व्हिडिओ जाहिरात पहा · +१ दिवस मोफत</string>
-    <string name="pass_cta_watch_first_progress">व्हिडिओ जाहिरात पहा (%1$d/3) · ७ दिवस मोफत</string>
-    <string name="pass_cta_watch_repeat_progress">व्हिडिओ जाहिरात पहा (%1$d/3) · +१ दिवस मोफत</string>
     <string name="pass_cta_loading_video">व्हिडिओ जाहिरात लोड होत आहे…</string>
     <string name="pass_unlimited_note">कमाल 30 मोफत दिवस कधीही जोडा</string>
     <string name="pass_pro_home_title">PaySpeak Pro सुरू आहे</string>
@@ -558,9 +552,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">%1$s पर्यंत सक्रिय</string>
     <string name="pass_active_confirm_note">सर्व तयार आहे — प्रत्येक UPI आणि बँक पेमेंटचा आवाज आपोआप येईल.</string>
     <string name="pass_compact_add_days">अजून मोफत दिवस वाढवायचे का?</string>
-    <string name="pass_compact_add_days_progress">अतिरिक्त दिवस: 3 पैकी %1$d व्हिडिओ पूर्ण</string>
     <string name="pass_compact_btn_add">+1 दिवस</string>
-    <string name="pass_compact_btn_continue">व्हिडिओ %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">शिफारस केलेले</string>

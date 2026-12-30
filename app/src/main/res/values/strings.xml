@@ -348,7 +348,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="home_status_start_free">Activate 7 Days Free</string>
     <string name="home_status_start_free_desc">Watch 1 short video ad below to start voice alerts</string>
     <string name="home_status_time_ended">Free Time Ended</string>
-    <string name="home_status_time_ended_desc">Watch 1 short video ad below to resume free alerts</string>
+    <string name="home_status_time_ended_desc">Payment amounts are paused until renewed</string>
     <string name="home_chip_notifications_off">Turn on Alerts</string>
     <string name="home_chip_sms_off">Turn on SMS</string>
     <string name="home_chip_battery_fix">Battery</string>
@@ -379,15 +379,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="pass_first_hint_0">Watch 1 short video ad to activate 7 Full Days Free!</string>
-    <string name="pass_first_hint_1">1 done! Watch 2 more video advertisements for 7 Days Free.</string>
-    <string name="pass_first_hint_2">2 done! Just 1 more video advertisement for 7 Days Free!</string>
     <string name="pass_repeat_hint_0">Watch 1 short video ad anytime to add +1 Full Day Free.</string>
-    <string name="pass_repeat_hint_1">1 done! Watch 2 more video advertisements for +1 Free Day.</string>
-    <string name="pass_repeat_hint_2">2 done! Just 1 more video advertisement for +1 Free Day!</string>
     <string name="pass_cta_watch_first">Watch 1 Video Ad · 7 Days Free</string>
     <string name="pass_cta_watch_repeat">Watch 1 Video Ad · +1 Free Day</string>
-    <string name="pass_cta_watch_first_progress">Watch Video Ad (%1$d/3) · 7 Days Free</string>
-    <string name="pass_cta_watch_repeat_progress">Watch Video Ad (%1$d/3) · +1 Free Day</string>
     <string name="pass_cta_loading_video">Loading video advertisement…</string>
     <string name="pass_unlimited_note">Bank up to 30 free days — anytime</string>
     <string name="pass_pro_home_title">PaySpeak Pro Active</string>
@@ -572,9 +566,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">Active until %1$s</string>
     <string name="pass_active_confirm_note">You\'re all set — every UPI and bank payment will be announced automatically.</string>
     <string name="pass_compact_add_days">Want extra free days?</string>
-    <string name="pass_compact_add_days_progress">Extra day progress: %1$d of 3 videos done</string>
     <string name="pass_compact_btn_add">+1 Day</string>
-    <string name="pass_compact_btn_continue">Video %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">Recommended</string>

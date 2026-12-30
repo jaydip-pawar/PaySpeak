@@ -365,15 +365,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d ನಿಮಿಷಗಳು</item>
     </plurals>
     <string name="pass_first_hint_0">೭ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಆರಂಭಿಸಲು ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ!</string>
-    <string name="pass_first_hint_1">೧ ಪೂರ್ಣ! ೭ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೨ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
-    <string name="pass_first_hint_2">೨ ಪೂರ್ಣ! ೭ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು!</string>
     <string name="pass_repeat_hint_0">+೧ ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಸೇರಿಸಲು ೧ ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
-    <string name="pass_repeat_hint_1">೧ ಪೂರ್ಣ! +೧ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೨ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.</string>
-    <string name="pass_repeat_hint_2">೨ ಪೂರ್ಣ! +೧ ದಿನ ಉಚಿತಕ್ಕಾಗಿ ಇನ್ನೂ ೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು!</string>
     <string name="pass_cta_watch_first">೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ · ೭ ದಿನ ಉಚಿತ</string>
     <string name="pass_cta_watch_repeat">೧ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ · +೧ ದಿನ ಉಚಿತ</string>
-    <string name="pass_cta_watch_first_progress">ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ (%1$d/3) · ೭ ದಿನ ಉಚಿತ</string>
-    <string name="pass_cta_watch_repeat_progress">ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ (%1$d/3) · +೧ ದಿನ ಉಚಿತ</string>
     <string name="pass_cta_loading_video">ವಿಡಿಯೋ ಜಾಹೀರಾತು ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="pass_unlimited_note">ಗರಿಷ್ಠ 30 ಉಚಿತ ದಿನಗಳನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೇರಿಸಿ</string>
     <string name="pass_pro_home_title">PaySpeak Pro ಸಕ್ರಿಯವಾಗಿದೆ</string>
@@ -558,9 +552,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">%1$s ರವರೆಗೆ ಸಕ್ರಿಯ</string>
     <string name="pass_active_confirm_note">ಎಲ್ಲಾ ಸಿದ್ಧವಾಗಿದೆ — ಪ್ರತಿ UPI ಮತ್ತು ಬ್ಯಾಂಕ್ ಪಾವತಿ ತಾನಾಗಿಯೇ ಘೋಷಿಸಲ್ಪಡುತ್ತದೆ.</string>
     <string name="pass_compact_add_days">ಹೆಚ್ಚುವರಿ ಉಚಿತ ದಿನಗಳು ಬೇಕೇ?</string>
-    <string name="pass_compact_add_days_progress">ಹೆಚ್ಚುವರಿ ದಿನ: 3 ರಲ್ಲಿ %1$d ವಿಡಿಯೋ ಪೂರ್ಣ</string>
     <string name="pass_compact_btn_add">+1 ದಿನ</string>
-    <string name="pass_compact_btn_continue">ವಿಡಿಯೋ %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ</string>

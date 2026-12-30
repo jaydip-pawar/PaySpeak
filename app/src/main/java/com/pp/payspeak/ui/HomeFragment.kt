@@ -139,12 +139,6 @@ class HomeFragment : Fragment() {
     private lateinit var btnCompactWatchAd: MaterialButton
 
     private lateinit var llFreeAdTopUpBody: View
-    // 3-Dot views preserved commented out for future 3-ad mode (PassTimeManager.ADS_PER_TOPUP = 3):
-    // private lateinit var tvAdDot1: TextView
-    // private lateinit var tvAdDot2: TextView
-    // private lateinit var tvAdDot3: TextView
-    // private lateinit var vDotLine1: View
-    // private lateinit var vDotLine2: View
     private lateinit var tvAdProgressHint: TextView
     private lateinit var btnWatchAdTopUp: MaterialButton
 
@@ -789,6 +783,8 @@ class HomeFragment : Fragment() {
 
         vPulseHalo.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
         vPulseRipple.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
+        val showStaticDot = activelySpeaking || !voiceEnabled || !hasAnyDetector
+        vPulseCore.visibility = if (showStaticDot) View.VISIBLE else View.GONE
         vPulseCore.backgroundTintList = ColorStateList.valueOf(
             ContextCompat.getColor(
                 ctx,
@@ -1091,20 +1087,12 @@ class HomeFragment : Fragment() {
                     }
                 }
                 TopUpBlockReason.NONE -> {
-                    tvCompactTopUpTitle.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
-                        getString(R.string.pass_compact_add_days_progress, dots)
-                    } else {
-                        getString(R.string.pass_compact_add_days)
-                    }
+                    tvCompactTopUpTitle.text = getString(R.string.pass_compact_add_days)
                     tvCompactTopUpSub.text = getString(R.string.pass_unlimited_note)
                     if (!isAdRequestInFlight) {
                         btnCompactWatchAd.isEnabled = true
                         btnCompactWatchAd.alpha = 1.0f
-                        btnCompactWatchAd.text = if (PassTimeManager.ADS_PER_TOPUP > 1 && dots > 0) {
-                            getString(R.string.pass_compact_btn_continue, dots)
-                        } else {
-                            getString(R.string.pass_compact_btn_add)
-                        }
+                        btnCompactWatchAd.text = getString(R.string.pass_compact_btn_add)
                     }
                 }
             }
@@ -1174,10 +1162,7 @@ class HomeFragment : Fragment() {
             else -> Unit
         }
 
-        // Single highlighted button mode (growth-phase 1-ad activation).
-        // Uncomment `renderThreeDots(snap)` below when PassTimeManager.ADS_PER_TOPUP = 3 is restored.
         renderSingleAdCta(snap)
-        // renderThreeDots(snap)
     }
 
     private fun renderSingleAdCta(snap: PassSnapshot) {
@@ -1226,44 +1211,6 @@ class HomeFragment : Fragment() {
         // Open Chalk layout: zero noisy outer card border; hierarchy comes from typography + CTA contrast
         cardFreePassSection.strokeWidth = 0
     }
-
-    /*
-    // Preserved 3-Dot progress renderer (uncomment together with tvAdDot1..3 when ADS_PER_TOPUP = 3 is restored)
-    private fun renderThreeDots(snap: PassSnapshot) {
-        val ctx = requireContext()
-        val dots = snap.dotsCompleted
-        val accent = ContextCompat.getColor(ctx, R.color.md_theme_secondary)
-        val onAccent = ContextCompat.getColor(ctx, R.color.md_theme_onSecondary)
-        val muted = ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant)
-        val lineInactive = ContextCompat.getColor(ctx, R.color.md_theme_outlineVariant)
-
-        val dotViews = listOf(tvAdDot1, tvAdDot2, tvAdDot3)
-        dotViews.forEachIndexed { idx, tv ->
-            val filled = idx < dots
-            tv.setBackgroundResource(if (filled) R.drawable.bg_ad_dot_done else R.drawable.bg_ad_dot_empty)
-            tv.text = if (filled) "✓" else "${idx + 1}"
-            tv.setTextColor(if (filled) onAccent else muted)
-        }
-        vDotLine1.setBackgroundColor(if (dots >= 1) accent else lineInactive)
-        vDotLine2.setBackgroundColor(if (dots >= 2) accent else lineInactive)
-
-        val daysGrant = snap.nextGrantDays
-        tvAdProgressHint.text = when (dots) {
-            0 -> if (daysGrant == 7) getString(R.string.pass_first_hint_0) else getString(R.string.pass_repeat_hint_0)
-            1 -> if (daysGrant == 7) getString(R.string.pass_first_hint_1) else getString(R.string.pass_repeat_hint_1)
-            else -> if (daysGrant == 7) getString(R.string.pass_first_hint_2) else getString(R.string.pass_repeat_hint_2)
-        }
-
-        if (!isAdRequestInFlight) {
-            btnWatchAdTopUp.isEnabled = true
-            btnWatchAdTopUp.text = if (daysGrant == 7) {
-                getString(R.string.pass_cta_watch_first_progress, dots)
-            } else {
-                getString(R.string.pass_cta_watch_repeat_progress, dots)
-            }
-        }
-    }
-    */
 
     private fun triggerRewardedVideoTopUp() {
         val act = activity ?: return
@@ -1329,10 +1276,6 @@ class HomeFragment : Fragment() {
                             }
                             Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
                         }
-                        // Preserved for future 3-dot mode when PassTimeManager.ADS_PER_TOPUP = 3:
-                        // else if (llFreeAdTopUpBody.visibility == View.VISIBLE) {
-                        //     animateCompletedDot(result.dotsCompleted)
-                        // }
                     } finally {
                         isRecordingReward = false
                         if (isAdRequestInFlight && !adManager.isShowingAd()) {
@@ -1360,20 +1303,6 @@ class HomeFragment : Fragment() {
             }
         )
     }
-
-    /*
-    // Preserved for future 3-dot mode when PassTimeManager.ADS_PER_TOPUP = 3:
-    private fun animateCompletedDot(completedCount: Int) {
-        val target = when (completedCount) {
-            1 -> tvAdDot1
-            2 -> tvAdDot2
-            else -> tvAdDot3
-        }
-        target.animate().scaleX(1.18f).scaleY(1.18f).setDuration(140L).withEndAction {
-            target.animate().scaleX(1f).scaleY(1f).setDuration(160L).start()
-        }.start()
-    }
-    */
 
     private fun maybeSpeakLowTimeGreeting() {
         val host = activity as? MainActivity ?: return

@@ -365,15 +365,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d મિનિટ</item>
     </plurals>
     <string name="pass_first_hint_0">૭ પૂરા દિવસ મફત શરૂ કરવા ૧ નાની વીડિયો જાહેરાત જુઓ!</string>
-    <string name="pass_first_hint_1">૧ પૂરો! ૭ દિવસ મફત માટે વધુ ૨ વીડિયો જાહેરાતો જુઓ.</string>
-    <string name="pass_first_hint_2">૨ પૂરા! ૭ દિવસ મફત માટે ફક્ત ૧ વીડિયો જાહેરાત!</string>
     <string name="pass_repeat_hint_0">+૧ પૂરો દિવસ મફત ઉમેરવા ૧ નાની વીડિયો જાહેરાત જુઓ.</string>
-    <string name="pass_repeat_hint_1">૧ પૂરો! +૧ દિવસ મફત માટે વધુ ૨ વીડિયો જાહેરાતો જુઓ.</string>
-    <string name="pass_repeat_hint_2">૨ પૂરા! +૧ દિવસ મફત માટે ફક્ત ૧ વીડિયો જાહેરાત!</string>
     <string name="pass_cta_watch_first">૧ વીડિયો જાહેરાત જુઓ · ૭ દિવસ મફત</string>
     <string name="pass_cta_watch_repeat">૧ વીડિયો જાહેરાત જુઓ · +૧ દિવસ મફત</string>
-    <string name="pass_cta_watch_first_progress">વીડિયો જાહેરાત જુઓ (%1$d/3) · ૭ દિવસ મફત</string>
-    <string name="pass_cta_watch_repeat_progress">વીડિયો જાહેરાત જુઓ (%1$d/3) · +૧ દિવસ મફત</string>
     <string name="pass_cta_loading_video">વીડિયો જાહેરાત લોડ થાય છે…</string>
     <string name="pass_unlimited_note">મહત્તમ 30 મફત દિવસો ગમે ત્યારે ઉમેરો</string>
     <string name="pass_pro_home_title">PaySpeak Pro ચાલુ છે</string>
@@ -558,9 +552,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">%1$s સુધી સક્રિય</string>
     <string name="pass_active_confirm_note">બધું તૈયાર છે — દરેક UPI અને બેંક પેમેન્ટનો અવાજ આપમેળે આવશે.</string>
     <string name="pass_compact_add_days">વધુ મફત દિવસો ઉમેરવા છે?</string>
-    <string name="pass_compact_add_days_progress">વધારાનો દિવસ: 3 માંથી %1$d વીડિયો પૂરા</string>
     <string name="pass_compact_btn_add">+1 દિવસ</string>
-    <string name="pass_compact_btn_continue">વીડિયો %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">ભલામણ કરેલ</string>

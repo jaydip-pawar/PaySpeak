@@ -365,15 +365,9 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
         <item quantity="other">%d मिनट</item>
     </plurals>
     <string name="pass_first_hint_0">7 पूरे दिन मुफ़्त शुरू करने के लिए 1 छोटा वीडियो विज्ञापन देखें!</string>
-    <string name="pass_first_hint_1">1 पूरा! 7 दिन मुफ़्त पाने के लिए 2 और वीडियो विज्ञापन देखें।</string>
-    <string name="pass_first_hint_2">2 पूरे! 7 दिन मुफ़्त पाने के लिए बस 1 और वीडियो विज्ञापन!</string>
     <string name="pass_repeat_hint_0">+1 पूरा दिन मुफ़्त जोड़ने के लिए 1 छोटा वीडियो विज्ञापन देखें।</string>
-    <string name="pass_repeat_hint_1">1 पूरा! +1 दिन मुफ़्त पाने के लिए 2 और वीडियो विज्ञापन देखें।</string>
-    <string name="pass_repeat_hint_2">2 पूरे! +1 दिन मुफ़्त पाने के लिए बस 1 और वीडियो विज्ञापन!</string>
     <string name="pass_cta_watch_first">1 वीडियो विज्ञापन देखें · 7 दिन मुफ़्त</string>
     <string name="pass_cta_watch_repeat">1 वीडियो विज्ञापन देखें · +1 दिन मुफ़्त</string>
-    <string name="pass_cta_watch_first_progress">वीडियो विज्ञापन देखें (%1$d/3) · 7 दिन मुफ़्त</string>
-    <string name="pass_cta_watch_repeat_progress">वीडियो विज्ञापन देखें (%1$d/3) · +1 दिन मुफ़्त</string>
     <string name="pass_cta_loading_video">वीडियो विज्ञापन लोड हो रहा है…</string>
     <string name="pass_unlimited_note">अधिकतम 30 मुफ़्त दिन कभी भी जोड़ें</string>
     <string name="pass_pro_home_title">PaySpeak Pro चालू है</string>
@@ -558,9 +552,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_active_valid_until_fmt">%1$s तक सक्रिय</string>
     <string name="pass_active_confirm_note">सब कुछ तैयार है — हर UPI और बैंक पेमेंट की आवाज़ अपने आप आएगी।</string>
     <string name="pass_compact_add_days">क्या और मुफ़्त दिन जोड़ना चाहते हैं?</string>
-    <string name="pass_compact_add_days_progress">अतिरिक्त दिन: 3 में से %1$d वीडियो पूरे</string>
     <string name="pass_compact_btn_add">+1 दिन</string>
-    <string name="pass_compact_btn_continue">वीडियो %1$d/3</string>
 
     <!-- Play Store Readiness & Localized Voice Subtitles -->
     <string name="setup_badge_recommended">अनुशंसित</string>
