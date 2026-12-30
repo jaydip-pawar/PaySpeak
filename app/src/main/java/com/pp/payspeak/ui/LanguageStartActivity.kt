@@ -19,7 +19,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.Language
-import com.pp.payspeak.core.language.LanguageManager
 import com.pp.payspeak.core.models.ModelCatalog
 import com.pp.payspeak.core.models.ModelDownloadManager
 import com.pp.payspeak.ui.components.InsetsHelper
@@ -50,7 +49,6 @@ class LanguageStartActivity : AppCompatActivity() {
     private lateinit var llLanguageGrid: LinearLayout
     private lateinit var tvLangStartTitle: TextView
     private lateinit var tvLangStartSubtitle: TextView
-    private lateinit var tvLangLivePreview: TextView
     private lateinit var btnLangContinue: MaterialButton
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -103,7 +101,6 @@ class LanguageStartActivity : AppCompatActivity() {
         llLanguageGrid = findViewById(R.id.llLanguageGrid)
         tvLangStartTitle = findViewById(R.id.tvLangStartTitle)
         tvLangStartSubtitle = findViewById(R.id.tvLangStartSubtitle)
-        tvLangLivePreview = findViewById(R.id.tvLangLivePreview)
         btnLangContinue = findViewById(R.id.btnLangContinue)
         btnLangContinue.applySpringPress()
 
@@ -376,10 +373,5 @@ class LanguageStartActivity : AppCompatActivity() {
         tvLangStartTitle.text = localizedCtx.getString(R.string.lang_start_title)
         tvLangStartSubtitle.text = localizedCtx.getString(R.string.lang_start_subtitle)
         btnLangContinue.text = localizedCtx.getString(R.string.onboarding_continue)
-
-        // Update live localized preview phrase!
-        val mgr = LanguageManager().apply { setLanguage(selectedLanguage) }
-        val app = mgr.getAppNameInCurrentLanguage("PHONEPE")
-        tvLangLivePreview.text = mgr.formatAnnouncement(50000L, app)
     }
 }
