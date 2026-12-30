@@ -31,21 +31,18 @@ class OemBatteryIntentPolicyTest {
                 "playStore flavor must NEVER emit ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
                 specs.any { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS }
             )
-            assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, specs[specs.size - 2].action)
-            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, specs.last().action)
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, specs[specs.size - 2].action)
+            assertEquals("battery", specs[specs.size - 2].stringExtras[OemAutoStartHelper.EXTRA_SETTINGS_FRAGMENT_ARG_KEY])
+            assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, specs.last().action)
         }
     }
 
     @Test
-    fun `oppo realme oneplus samsung vivo and huawei target OEM battery managers and end with AOSP fallbacks`() {
+    fun `oppo realme oneplus target oplus battery first and all OEMs fall back to highlighted App Info before app list`() {
         val expectedFirstPkg = mapOf(
             "OPPO" to "com.oplus.battery",
             "realme" to "com.oplus.battery",
-            "OnePlus" to "com.oplus.battery",
-            "samsung" to "com.samsung.android.lool",
-            "vivo" to "com.iqoo.secure",
-            "iQOO" to "com.iqoo.secure",
-            "HUAWEI" to "com.huawei.systemmanager"
+            "OnePlus" to "com.oplus.battery"
         )
         for ((mfr, pkg) in expectedFirstPkg) {
             val playSpecs = OemAutoStartHelper.batteryIntentSpecs(
@@ -59,8 +56,22 @@ class OemBatteryIntentPolicyTest {
                 "playStore must omit REQUEST_IGNORE for $mfr",
                 playSpecs.any { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS }
             )
-            assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, playSpecs[playSpecs.size - 2].action)
-            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, playSpecs.last().action)
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, playSpecs[playSpecs.size - 2].action)
+            assertEquals("battery", playSpecs[playSpecs.size - 2].stringExtras[OemAutoStartHelper.EXTRA_SETTINGS_FRAGMENT_ARG_KEY])
+            assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, playSpecs.last().action)
+        }
+        // Samsung, Vivo, Huawei, Honor, Pixel open highlighted App info directly instead of generic battery/app lists
+        for (mfr in listOf("samsung", "vivo", "iQOO", "HUAWEI", "Honor", "Google")) {
+            val playSpecs = OemAutoStartHelper.batteryIntentSpecs(
+                manufacturer = mfr,
+                packageName = "com.pp.payspeak",
+                appLabel = "PaySpeak",
+                isPlayStoreFlavor = true
+            )
+            assertEquals("Expected highlighted App info first for $mfr", Settings.ACTION_APPLICATION_DETAILS_SETTINGS, playSpecs.first().action)
+            assertEquals("package:com.pp.payspeak", playSpecs.first().dataUri)
+            assertEquals("battery", playSpecs.first().stringExtras[OemAutoStartHelper.EXTRA_SETTINGS_FRAGMENT_ARG_KEY])
+            assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, playSpecs.last().action)
         }
     }
 
@@ -83,12 +94,13 @@ class OemBatteryIntentPolicyTest {
             isPlayStoreFlavor = true
         )
         assertFalse(playSpecs.any { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS })
-        assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, playSpecs.first().action)
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, playSpecs.first().action)
+        assertEquals("battery", playSpecs.first().stringExtras[OemAutoStartHelper.EXTRA_SETTINGS_FRAGMENT_ARG_KEY])
     }
 
     @Test
-    fun `oem battery intents precede REQUEST_IGNORE even on directApk and vivo excludes autostart`() {
-        for (mfr in listOf("Xiaomi", "samsung", "OnePlus", "OPPO", "vivo", "Honor")) {
+    fun `oem battery intents precede REQUEST_IGNORE where present and vivo excludes autostart`() {
+        for (mfr in listOf("Xiaomi", "OnePlus", "OPPO")) {
             val directSpecs = OemAutoStartHelper.batteryIntentSpecs(
                 manufacturer = mfr,
                 packageName = "com.pp.payspeak",

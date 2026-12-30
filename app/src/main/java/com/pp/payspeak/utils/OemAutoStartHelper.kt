@@ -105,7 +105,7 @@ object OemAutoStartHelper {
         }
         val oemSpecific = when (mfr) {
             "xiaomi", "redmi", "poco" -> listOf(
-                // Opens directly to the "No restrictions" radio screen on MIUI & HyperOS!
+                // Opens directly to the "No restrictions" radio screen on MIUI & HyperOS 1-2.
                 OemIntentSpec(
                     packageName = "com.miui.powerkeeper",
                     className = "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
@@ -114,12 +114,7 @@ object OemAutoStartHelper {
                         "package_label" to appLabel
                     )
                 ),
-                OemIntentSpec(
-                    packageName = "com.miui.powerkeeper",
-                    className = "com.miui.powerkeeper.ui.HiddenAppsContainerManagementActivity"
-                ),
-                // HyperOS 3.0 (Android 16) removed PowerKeeper's HiddenApps* activities and hosts
-                // the exact per-app "Battery saver -> No restrictions" screen in Security Center.
+                // HyperOS 3.0 (Android 16+) hosts the exact per-app "No restrictions" screen in Security Center.
                 OemIntentSpec(
                     packageName = "com.miui.securitycenter",
                     className = "com.miui.powercenter.legacypowerrank.PowerDetailActivity",
@@ -135,64 +130,22 @@ object OemAutoStartHelper {
                     className = "com.oplus.powermanager.fuelgaue.PowerUsageModelActivity"
                 ),
                 OemIntentSpec(
-                    packageName = "com.oplus.battery",
-                    className = "com.oplus.powermanager.fuelgaue.PowerConsumptionActivity"
-                ),
-                OemIntentSpec(
                     packageName = "com.coloros.oppoguardelf",
                     className = "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"
                 )
             ) + directRequest
-            "samsung" -> listOf(
-                OemIntentSpec(
-                    packageName = "com.samsung.android.lool",
-                    className = "com.samsung.android.sm.battery.ui.BatteryActivity"
-                ),
-                OemIntentSpec(
-                    packageName = "com.samsung.android.sm",
-                    className = "com.samsung.android.sm.ui.battery.BatteryActivity"
-                )
-            ) + directRequest
-            "vivo", "iqoo" -> listOf(
-                OemIntentSpec(
-                    packageName = "com.iqoo.secure",
-                    className = "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"
-                ),
-                OemIntentSpec(
-                    packageName = "com.vivo.abe",
-                    className = "com.vivo.applicationbehaviorengineer.ui.ExcessivePowerManagerActivity"
-                )
-            ) + directRequest
-            "huawei" -> listOf(
-                OemIntentSpec(
-                    packageName = "com.huawei.systemmanager",
-                    className = "com.huawei.systemmanager.optimize.process.ProtectActivity"
-                ),
-                OemIntentSpec(
-                    action = "huawei.intent.action.HSM_BOOTAPP_MANAGER"
-                )
-            ) + directRequest
-            "honor" -> listOf(
-                OemIntentSpec(
-                    packageName = "com.hihonor.systemmanager",
-                    className = "com.hihonor.systemmanager.optimize.process.ProtectActivity"
-                ),
-                OemIntentSpec(
-                    packageName = "com.huawei.systemmanager",
-                    className = "com.huawei.systemmanager.optimize.process.ProtectActivity"
-                ),
-                OemIntentSpec(
-                    action = "huawei.intent.action.HSM_BOOTAPP_MANAGER"
-                )
-            ) + directRequest
             else -> directRequest
         }
+        // Always prefer PaySpeak's OWN App info page with the Battery row highlighted (":settings:fragment_args_key")
+        // instead of dropping merchants into the 200-app IGNORE_BATTERY_OPTIMIZATION_SETTINGS list!
+        val appInfoHighlighted = OemIntentSpec(
+            action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            dataUri = "package:$packageName",
+            stringExtras = mapOf(EXTRA_SETTINGS_FRAGMENT_ARG_KEY to SETTINGS_KEY_BATTERY)
+        )
         return oemSpecific + listOf(
-            OemIntentSpec(action = Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-            OemIntentSpec(
-                action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                dataUri = "package:$packageName"
-            )
+            appInfoHighlighted,
+            OemIntentSpec(action = Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
         )
     }
 
@@ -330,6 +283,10 @@ object OemAutoStartHelper {
             for ((k, v) in spec.stringExtras) {
                 putExtra(k, v)
             }
+            val highlightKey = spec.stringExtras[EXTRA_SETTINGS_FRAGMENT_ARG_KEY]
+            if (!highlightKey.isNullOrBlank()) {
+                attachSettingsHighlight(this, highlightKey)
+            }
             if (addNewTask) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -464,9 +421,28 @@ object OemAutoStartHelper {
         }.getOrDefault(false))
     }
 
-    private fun appInfoIntent(context: Context) =
+    /**
+     * Attaches AOSP Settings' internal highlight extras (`:settings:fragment_args_key` and
+     * `:settings:show_fragment_args`) so App Info / Notification Listener lists scroll to and
+     * briefly pulse the exact target row on AOSP, Pixel, OnePlus, Motorola, Nothing, and other
+     * compatible OEM Settings apps. Harmlessly ignored on ROMs that override Settings.
+     */
+    fun attachSettingsHighlight(intent: Intent, fragmentArgKey: String): Intent {
+        if (fragmentArgKey.isBlank()) return intent
+        intent.putExtra(EXTRA_SETTINGS_FRAGMENT_ARG_KEY, fragmentArgKey)
+        intent.putExtra(
+            EXTRA_SETTINGS_SHOW_FRAGMENT_ARGS,
+            android.os.Bundle().apply { putString(EXTRA_SETTINGS_FRAGMENT_ARG_KEY, fragmentArgKey) }
+        )
+        return intent
+    }
+
+    private fun appInfoIntent(context: Context, highlightKey: String? = null) =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.fromParts("package", context.packageName, null)
+            if (!highlightKey.isNullOrBlank()) {
+                attachSettingsHighlight(this, highlightKey)
+            }
             if (context !is android.app.Activity) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -527,4 +503,9 @@ object OemAutoStartHelper {
         context.getSharedPreferences("com.pp.payspeak.preferences", Context.MODE_PRIVATE)
 
     private const val KEY_OEM_AUTOSTART_ACK = "oem_autostart_ack"
+    internal const val EXTRA_SETTINGS_FRAGMENT_ARG_KEY = ":settings:fragment_args_key"
+    internal const val EXTRA_SETTINGS_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args"
+    internal const val SETTINGS_KEY_BATTERY = "battery"
+    internal const val SETTINGS_KEY_PERMISSIONS = "permission_settings"
+    internal const val SETTINGS_KEY_NOTIFICATIONS = "notification_settings"
 }

@@ -199,6 +199,7 @@ object PermissionGuideBottomSheet {
             else -> Unit
         }
         val pkg = context.packageName
+        val listenerComp = android.content.ComponentName(context, NotificationListenerServiceImpl::class.java)
         val candidates = when (type) {
             BlockedPermissionType.POST_NOTIFICATIONS -> buildList {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -206,18 +207,21 @@ object PermissionGuideBottomSheet {
                         putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
                     })
                 }
-                add(appDetailsIntent(pkg))
+                add(appDetailsIntent(pkg, OemAutoStartHelper.SETTINGS_KEY_NOTIFICATIONS))
             }
-            BlockedPermissionType.SMS_BACKUP -> listOf(appDetailsIntent(pkg))
+            BlockedPermissionType.SMS_BACKUP -> listOf(
+                appDetailsIntent(pkg, OemAutoStartHelper.SETTINGS_KEY_PERMISSIONS)
+            )
             BlockedPermissionType.PAYMENT_ALERT_ACCESS -> buildList {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val component = android.content.ComponentName(context, NotificationListenerServiceImpl::class.java)
                     add(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
+                        putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listenerComp.flattenToString())
                     })
                 }
-                add(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                add(appDetailsIntent(pkg))
+                add(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                    OemAutoStartHelper.attachSettingsHighlight(this, listenerComp.flattenToString())
+                })
+                add(appDetailsIntent(pkg, OemAutoStartHelper.SETTINGS_KEY_NOTIFICATIONS))
             }
             else -> listOf(appDetailsIntent(pkg))
         }
@@ -267,9 +271,12 @@ object PermissionGuideBottomSheet {
         return ctx as? LifecycleOwner
     }
 
-    private fun appDetailsIntent(pkg: String): Intent =
+    private fun appDetailsIntent(pkg: String, highlightKey: String? = null): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.parse("package:$pkg")
+            if (!highlightKey.isNullOrBlank()) {
+                OemAutoStartHelper.attachSettingsHighlight(this, highlightKey)
+            }
         }
 
     /** Resolves a string resource specifically in [langCode] so spoken text matches the neural voice pack. */
