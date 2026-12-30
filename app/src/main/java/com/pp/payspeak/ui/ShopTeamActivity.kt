@@ -21,6 +21,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -125,6 +126,11 @@ class ShopTeamActivity : AppCompatActivity() {
 
         bindViews()
         setupListeners()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                navigateBack()
+            }
+        })
         observeWorkerState()
         refreshUi()
 
@@ -140,8 +146,15 @@ class ShopTeamActivity : AppCompatActivity() {
         refreshUi()
     }
 
+    private fun navigateBack() {
+        if (fromFirstLaunch && isTaskRoot) {
+            startActivity(Intent(this, LanguageStartActivity::class.java))
+        }
+        finish()
+    }
+
     private fun bindViews() {
-        findViewById<ImageButton>(R.id.btnShopBack).setOnClickListener { finish() }
+        findViewById<ImageButton>(R.id.btnShopBack).setOnClickListener { navigateBack() }
         llOwnerSection = findViewById(R.id.llOwnerSection)
         llWorkerSection = findViewById(R.id.llWorkerSection)
         switchOwnerRelay = findViewById(R.id.switchOwnerRelay)

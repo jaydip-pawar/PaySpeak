@@ -86,14 +86,6 @@ class LanguageStartActivity : AppCompatActivity() {
         // If Android just recreated this Activity to finish applying AppCompatDelegate.setApplicationLocales(),
         // immediately complete the queued navigation now that the new locale is committed.
         val recreatedTarget = savedInstanceState?.getString(KEY_PENDING_NAV)
-        if (!recreatedTarget.isNullOrBlank()) {
-            val savedCode = savedInstanceState.getString(KEY_SELECTED_LANG)
-            selectedLanguage = savedCode?.let { code ->
-                Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
-            } ?: prefs.getAppLanguage()
-            dispatchNavigationTarget(recreatedTarget)
-            return
-        }
         val restoredCode = savedInstanceState?.getString(KEY_SELECTED_LANG)
         selectedLanguage = restoredCode?.let { code ->
             Language.entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
@@ -129,6 +121,20 @@ class LanguageStartActivity : AppCompatActivity() {
             setOnClickListener {
                 commitLanguageAndNavigate(NAV_JOIN_WORKER)
             }
+        }
+
+        // Complete queued navigation after Activity recreation (locale change) with views already
+        // bound so pressing Back from ShopTeamActivity returns to a fully initialized screen.
+        if (!recreatedTarget.isNullOrBlank()) {
+            dispatchNavigationTarget(recreatedTarget)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingNavTarget == null) {
+            btnLangContinue.isEnabled = true
+            btnJoinAsWorkerStart.isEnabled = true
         }
     }
 
@@ -180,7 +186,8 @@ class LanguageStartActivity : AppCompatActivity() {
                     putExtra(ShopTeamActivity.EXTRA_OPEN_JOIN_FLOW, true)
                     putExtra(ShopTeamActivity.EXTRA_FROM_FIRST_LAUNCH, true)
                 })
-                finish()
+                // Keep LanguageStartActivity on the back stack so Back returns here cleanly
+                // (successful worker join clears the task via CLEAR_TASK when launching MainActivity).
             }
             NAV_MAIN -> {
                 startActivity(Intent(this, MainActivity::class.java))
