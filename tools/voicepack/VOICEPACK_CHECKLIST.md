@@ -49,8 +49,16 @@
 - **Unicode:** Always normalize grammar strings to **NFC** (`build_manifest.py` enforces `unicodedata.normalize("NFC", ...)`).
 - **No customer sender names, max cap `₹99,99,999.99` (Indian numbering: thousand, lakh).**
 
-### 5. Prosody & Intonation (`continuing` vs `final`)
+### 5. Prosody, Intonation & Anti-Choppy Synthesis (`continuing` vs `final`)
 - **Rule:** Any clip that can be followed by another clip in a stitched phrase **MUST** be marked `intonation: "continuing"` (so `tts_text_for_row` appends `,` and avoids a falling end-of-sentence drop).
+- **Anti-choppy synthesis defaults (discovered Dec 2026 on `voice_en_sarvam_v1` `v4`):**
+  - Never generate long `SENT_*` clips at overly stiff `temperature=0.25` — use **`temperature=0.55`** with best-of-3/4 silence selection so instructions flow naturally in one breath.
+  - **English (`en.json`) casing & brand rules:**
+    - Use **`Payspeak`** (NOT CamelCase `PaySpeak`, which splits into `"pay...speak"`).
+    - Use **lowercase UI labels** inside English sentences (`open app settings`, `allow`, `continue`, `not now`, `permissions`, `battery`, `no restrictions`, `autostart`) — Title Case causes robotic micro-pauses between words (`"Open App ... Settings"`).
+    - Do **NOT** space out English `"SMS"` / `"OTP"` in English sentences (`en-IN` reads them naturally; keep letter-spacing strictly for Indic-script spelled-out acronyms and bank initialisms).
+  - **Indic hyphens:** Avoid hyphens between Latin brands and Indic postpositions (e.g., `WhatsApp-এ`); also check `pop-up` (`पॉप-अप` / `পপ-আপে` / `પોપ-અપ` / `ಪಾಪ್-ಅಪ್` / `పాప్-అప్`) during ear checks.
+  - **Speaking-rate & RMS outlier gates:** Screen **every** clip for speaking rate (`cps < 0.62 × median` or `> 1.55 × median`) to catch TTS hallucinations/stretches (e.g. Telugu `APP_RIO_CREDIT` `"uh..."` filler at `6.8 cps` vs `12.4` median, `L57c` stretched at `5.9 cps`), and check packed `rms_db_min` / `rms_db_spread` (e.g. Bengali `N1` clamped to `-22.57 dB`, `6.57 dB` spread due to a sharp peak transient).
 - `build_manifest.py` enforces this automatically for:
   - All `F1c..F999c`, `T*c`, `T*p`, `L*c`, `L*p`
   - **All 198 paise clips (`PA1..PA99`, `PO1..PO99`)** — because the app/bank tail follows them!
@@ -79,7 +87,8 @@
 4. **Packing, Silence-Gap Audit & Retry:**
    - [ ] Run `pack_voice.py --lang <lang> --artifact-id voice_<lang>_sarvam_v1 --version v<N> --bitrate 24`.
    - [ ] Run `verify_pack.py` (strictly sorted IDs, valid Opus frames, SHA-256 match, `< 20 MB`, all required keys present).
-   - [ ] Retry any clip with internal silence gap **`> 400 ms`** (keep best of up to 3 attempts), then repack and re-verify.
+   - [ ] Retry any clip with internal silence gap **`>= 400 ms`** (any clip), **`>= 350 ms`** (`SENT_*`), **`>= 4` pauses `>= 180 ms`** (`SENT_*`), or **`> 240 ms`** (non-sentence) — keep best of up to 3–4 takes (`temperature=0.55` for sentences), then repack and re-verify until warnings are minimized/zero.
+   - [ ] Run the **speaking-rate outlier scan** (`cps < 0.62 × median` or `> 1.55 × median`) and **packed RMS spread check** (`rms_db_spread > 3.5 dB` indicates a peak-clamped quiet clip such as `BN` `N1`). Listen to every flagged clip and regenerate genuine defects.
 5. **Post-Pack Ear Check (Mandatory):**
    - [ ] Stitch and **listen** to: `F1c`, `F100c`, `F50c+PA50+APP_PHONEPE_CREDIT`, `APP_AMAZON_PAY_CREDIT`, `APP_WHATSAPP_CREDIT`, `APP_PAYZAPP_CREDIT`, `APP_LXME_CREDIT`, `APP_INDMONEY_CREDIT`, `APP_TVAM_CREDIT`, `APP_SALARYSE_DEBIT`, `APP_CHEQ_CREDIT`, `BANK_AXIS_CREDIT`, `BANK_CANARA_CREDIT`, `BANK_SBI_CARD_DEBIT`, `BANK_AMEX_DEBIT`, `BANK_BUPB_CREDIT`, `BANK_HDFC_CREDIT`, `BANK_ICICI_CREDIT`, `BANK_IDBI_CREDIT`, `BANK_NSDL_PB_CREDIT`, `BANK_TJSB_CREDIT`, `BANK_DBS_CREDIT`, `SENT_DAILY_SUMMARY_*`, and `SENT_GREETING_EXPIRING_*`.
    - [ ] Check for wrong Hindi/foreign accent leaks, dropped vowels, stutters, or tail volume drops.
