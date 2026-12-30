@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Optical <=24dp cut: bold single-rail S + crisp speaker P for sharp small-size rendering -->
+    <path
+        android:fillColor="@color/ps_soundbox_face"
+        android:fillType="evenOdd"
+        android:pathData="M9.5,84.5L9.5,39.5A23,23 0 0,1 49.94,24.51A23.9,23.9 0 0,0 46.1,37.5A17.1,17.1 0 0,1 41.91,48.72L49.33,55.17A23,23 0 0,1 25.7,61.47L25.7,84.5Z M21.1,39.5A11.4,11.4 0 1,0 43.9,39.5A11.4,11.4 0 1,0 21.1,39.5Z M27.4,39.5A5.1,5.1 0 1,0 37.6,39.5A5.1,5.1 0 1,0 27.4,39.5Z" />
+    <path
+        android:fillColor="@color/ps_brand_orange"
+        android:pathData="M44.09,50.62A20,20 0 0,0 49,37.5A21,21 0 0,1 91,37.5L79.6,37.5A9.6,9.6 0 0,0 60.4,37.5A31.4,31.4 0 0,1 52.7,58.1Z M49,63.5A21,21 0 1,0 78.21,44.17L63.5,37.93L61.38,49.41L73.75,54.66A9.6,9.6 0 1,1 60.4,63.5Z" />
+</vector>

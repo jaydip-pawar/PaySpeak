@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="96dp"
+    android:viewportWidth="128"
+    android:viewportHeight="96">
+    <!-- Subtle tactile speaker-grille dot perforations for Soundbox Face hero -->
+    <path
+        android:fillColor="@color/ps_soundbox_grille_dot"
+        android:pathData="M24,14a2.2,2.2 0,1 0,0.01 0z M40,14a2.2,2.2 0,1 0,0.01 0z M56,14a2.2,2.2 0,1 0,0.01 0z M72,14a2.2,2.2 0,1 0,0.01 0z M88,14a2.2,2.2 0,1 0,0.01 0z M104,14a2.2,2.2 0,1 0,0.01 0z M16,28a2.2,2.2 0,1 0,0.01 0z M32,28a2.2,2.2 0,1 0,0.01 0z M48,28a2.2,2.2 0,1 0,0.01 0z M64,28a2.2,2.2 0,1 0,0.01 0z M80,28a2.2,2.2 0,1 0,0.01 0z M96,28a2.2,2.2 0,1 0,0.01 0z M112,28a2.2,2.2 0,1 0,0.01 0z M24,42a2.2,2.2 0,1 0,0.01 0z M40,42a2.2,2.2 0,1 0,0.01 0z M56,42a2.2,2.2 0,1 0,0.01 0z M72,42a2.2,2.2 0,1 0,0.01 0z M88,42a2.2,2.2 0,1 0,0.01 0z M104,42a2.2,2.2 0,1 0,0.01 0z M32,56a2.2,2.2 0,1 0,0.01 0z M48,56a2.2,2.2 0,1 0,0.01 0z M64,56a2.2,2.2 0,1 0,0.01 0z M80,56a2.2,2.2 0,1 0,0.01 0z M96,56a2.2,2.2 0,1 0,0.01 0z M112,56a2.2,2.2 0,1 0,0.01 0z M40,70a2.2,2.2 0,1 0,0.01 0z M56,70a2.2,2.2 0,1 0,0.01 0z M72,70a2.2,2.2 0,1 0,0.01 0z M88,70a2.2,2.2 0,1 0,0.01 0z M104,70a2.2,2.2 0,1 0,0.01 0z M48,84a2.2,2.2 0,1 0,0.01 0z M64,84a2.2,2.2 0,1 0,0.01 0z M80,84a2.2,2.2 0,1 0,0.01 0z M96,84a2.2,2.2 0,1 0,0.01 0z" />
+</vector>

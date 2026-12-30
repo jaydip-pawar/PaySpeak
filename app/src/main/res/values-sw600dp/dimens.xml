@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Foldables & Small Tablets (600dp–839dp Medium Window Size Class) -->
+    <dimen name="screen_horizontal_padding">24dp</dimen>
+    <dimen name="section_gap">24dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
+    <dimen name="card_padding_hero">24dp</dimen>
+    <dimen name="qr_size">236dp</dimen>
+    <dimen name="onboarding_horizontal_padding">24dp</dimen>
+    <dimen name="onboarding_illustration_size">200dp</dimen>
+    <dimen name="onboarding_illustration_inner">120dp</dimen>
+</resources>

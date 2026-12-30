@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Large Tablets, Landscape Tablets & Desktops (840dp+ Expanded/Large Class) -->
+    <dimen name="screen_horizontal_padding">32dp</dimen>
+    <dimen name="section_gap">28dp</dimen>
+    <dimen name="card_padding">24dp</dimen>
+    <dimen name="card_padding_hero">28dp</dimen>
+    <dimen name="qr_size">248dp</dimen>
+    <dimen name="onboarding_horizontal_padding">32dp</dimen>
+    <dimen name="onboarding_illustration_size">224dp</dimen>
+</resources>

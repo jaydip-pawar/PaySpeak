@@ -8,8 +8,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.dynamicanimation.animation.DynamicAnimation
+import androidx.dynamicanimation.animation.SpringAnimation
+import androidx.dynamicanimation.animation.SpringForce
 import com.pp.payspeak.utils.PreferenceManager
 
 object MotionExtensions {
@@ -18,42 +22,32 @@ object MotionExtensions {
     @Volatile private var pendingLocaleCode: String? = null
     @Volatile private var pendingLocaleUntilElapsedMs: Long = 0L
 
+    /** Material 3 Emphasized Decelerate easing curve. */
+    val EMPHASIZED_DECEL = PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f)
+
     fun isMotionEnabled(): Boolean = ValueAnimator.areAnimatorsEnabled()
 
     /**
-     * Adds subtle luxury fintech spring press feedback (0.97x scale + tactile haptic tap)
-     * without interfering with normal OnClickListener handling.
+     * Real physics-based spring press feedback (`androidx.dynamicanimation`) with tactile haptic tap.
+     * Always snaps cleanly to 1.0 when system animations are disabled or cancelled mid-gesture.
      */
     @SuppressLint("ClickableViewAccessibility")
-    fun View.applySpringPress(scaleDown: Float = 0.97f, haptic: Boolean = true) {
+    fun View.applySpringPress(scaleDown: Float = 0.96f, haptic: Boolean = true) {
         setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     if (!v.isEnabled) return@setOnTouchListener false
                     if (isMotionEnabled()) {
-                        v.animate().cancel()
-                        v.animate()
-                            .scaleX(scaleDown)
-                            .scaleY(scaleDown)
-                            .setDuration(105L)
-                            .setInterpolator(DecelerateInterpolator())
-                            .start()
+                        springScale(v, scaleDown, SpringForce.STIFFNESS_HIGH, SpringForce.DAMPING_RATIO_NO_BOUNCY)
                     }
                     if (haptic) {
                         v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    // Always restore scale to 1.0 even if the view was disabled mid-click
                     if (v.scaleX != 1f || v.scaleY != 1f) {
-                        v.animate().cancel()
                         if (isMotionEnabled()) {
-                            v.animate()
-                                .scaleX(1f)
-                                .scaleY(1f)
-                                .setDuration(140L)
-                                .setInterpolator(DecelerateInterpolator())
-                                .start()
+                            springScale(v, 1f, SpringForce.STIFFNESS_MEDIUM, SpringForce.DAMPING_RATIO_LOW_BOUNCY)
                         } else {
                             v.scaleX = 1f
                             v.scaleY = 1f
@@ -65,7 +59,30 @@ object MotionExtensions {
         }
     }
 
-    fun View.animateFadeSlideUp(delayMs: Long = 0L, distanceDp: Float = 14f, durationMs: Long = 280L) {
+    /** Fires a crisp one-shot spring pop (e.g. badge unlock, button enable, plan select). */
+    fun View.springPop(fromScale: Float = 0.9f) {
+        if (!isMotionEnabled()) {
+            scaleX = 1f
+            scaleY = 1f
+            return
+        }
+        scaleX = fromScale
+        scaleY = fromScale
+        springScale(this, 1f, SpringForce.STIFFNESS_MEDIUM, SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY)
+    }
+
+    private fun springScale(v: View, target: Float, stiffness: Float, damping: Float) {
+        SpringAnimation(v, DynamicAnimation.SCALE_X, target).apply {
+            spring = SpringForce(target).setStiffness(stiffness).setDampingRatio(damping)
+            start()
+        }
+        SpringAnimation(v, DynamicAnimation.SCALE_Y, target).apply {
+            spring = SpringForce(target).setStiffness(stiffness).setDampingRatio(damping)
+            start()
+        }
+    }
+
+    fun View.animateFadeSlideUp(delayMs: Long = 0L, distanceDp: Float = 14f, durationMs: Long = 290L) {
         val targetAlpha = if (alpha in 0.05f..0.99f) alpha else 1f
         if (!isMotionEnabled()) {
             alpha = targetAlpha
@@ -80,7 +97,7 @@ object MotionExtensions {
             .translationY(0f)
             .setStartDelay(delayMs)
             .setDuration(durationMs)
-            .setInterpolator(DecelerateInterpolator())
+            .setInterpolator(EMPHASIZED_DECEL)
             .start()
     }
 
@@ -96,16 +113,26 @@ object MotionExtensions {
         }
     }
 
+    /** Gentle once-per-screen glint pulse on a focal badge (respects reduced motion). */
+    fun View.animateSubtleGlintOnce(delayMs: Long = 350L) {
+        if (!isMotionEnabled()) return
+        animate().cancel()
+        animate()
+            .scaleX(1.06f)
+            .scaleY(1.06f)
+            .setStartDelay(delayMs)
+            .setDuration(180L)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                springScale(this, 1f, SpringForce.STIFFNESS_LOW, SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY)
+            }
+            .start()
+    }
+
     fun applySavedTheme(prefs: PreferenceManager) {
         AppCompatDelegate.setDefaultNightMode(prefs.getThemeMode())
     }
 
-    /**
-     * Requests a per-app locale change via [AppCompatDelegate.setApplicationLocales].
-     * Returns `true` when a change was actually dispatched (async on API 26–36), or `false`
-     * when the desired locale is already active. Records a short-lived pending guard so read
-     * helpers never overwrite `prefs` back to a stale locale mid-transition.
-     */
     fun applyAppLocale(langCode: String): Boolean {
         val desired = LocaleListCompat.forLanguageTags(langCode)
         val desiredTags = desired.toLanguageTags()
@@ -121,10 +148,6 @@ object MotionExtensions {
         return true
     }
 
-    /**
-     * Returns the in-flight requested locale code if an explicit switch hasn't finished
-     * committing to [AppCompatDelegate.getApplicationLocales] yet, or `null` once settled/expired.
-     */
     fun activePendingLocaleCode(currentAppLocaleCode: String?): String? {
         val pending = pendingLocaleCode ?: return null
         if (currentAppLocaleCode != null && currentAppLocaleCode.equals(pending, ignoreCase = true)) {

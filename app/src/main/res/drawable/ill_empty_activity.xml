@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="140dp"
+    android:height="112dp"
+    android:viewportWidth="140"
+    android:viewportHeight="112">
+    <!-- Bespoke geometric Empty Activity illustration: quiet counter soundbox + blank receipt slip -->
+    <path
+        android:fillColor="@color/md_theme_surfaceContainerLow"
+        android:pathData="M24,62a46,40 0,1 0,92 0a46,40 0,1 0,-92 0z" />
+    <path
+        android:pathData="M18,92L122,92"
+        android:strokeColor="@color/md_theme_outlineVariant"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="@color/md_theme_surfaceContainerLowest"
+        android:strokeColor="@color/md_theme_outlineVariant"
+        android:strokeWidth="1.5"
+        android:pathData="M50,24h40a4,4 0,0 1,4 4v58h-48v-58a4,4 0,0 1,4 -4z" />
+    <path
+        android:pathData="M59,36h22 M59,45h14 M59,54h20"
+        android:strokeColor="@color/md_theme_outlineVariant"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round" />
+    <!-- Tabletop PaySpeak soundbox unit with subtle crisp rim for Dark OLED contrast -->
+    <path
+        android:fillColor="@color/ps_soundbox_face"
+        android:strokeColor="@color/md_theme_primary"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="1.2"
+        android:pathData="M34,62h54a8,8 0,0 1,8 8v16a6,6 0,0 1,-6 6h-58a6,6 0,0 1,-6 -6v-16a8,8 0,0 1,8 -8z" />
+    <path
+        android:fillColor="@color/ps_soundbox_on_face_muted"
+        android:fillAlpha="0.55"
+        android:pathData="M42,74a1.8,1.8 0,1 0,0.01 0z M50,74a1.8,1.8 0,1 0,0.01 0z M58,74a1.8,1.8 0,1 0,0.01 0z M46,81a1.8,1.8 0,1 0,0.01 0z M54,81a1.8,1.8 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="@color/ps_brand_orange"
+        android:pathData="M82,77a4,4 0,1 0,0.01 0z" />
+    <path
+        android:pathData="M104,48a14,14 0,0 1,4 16 M112,42a22,22 0,0 1,6 26"
+        android:strokeColor="@color/ps_brand_orange"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+</vector>

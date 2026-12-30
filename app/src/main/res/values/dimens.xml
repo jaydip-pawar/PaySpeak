@@ -1,39 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Compact Responsive Spacing (Scales cleanly across Small, Medium & Large Display Sizes) -->
+    <!-- Compact Base (320dp–359dp phones) on strict 4dp/8dp grid — overridden upward by values-sw360dp/ -->
     <dimen name="spacing_xs">4dp</dimen>
-    <dimen name="spacing_sm">6dp</dimen>
-    <dimen name="spacing_md">10dp</dimen>
-    <dimen name="spacing_lg">14dp</dimen>
-    <dimen name="spacing_xl">16dp</dimen>
-    <dimen name="spacing_xxl">20dp</dimen>
+    <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_md">8dp</dimen>
+    <dimen name="spacing_lg">12dp</dimen>
+    <dimen name="spacing_xl">12dp</dimen>
+    <dimen name="spacing_xxl">16dp</dimen>
     <dimen name="spacing_xxxl">24dp</dimen>
 
-    <!-- Clean Material 3 Radii -->
+    <dimen name="screen_horizontal_padding">12dp</dimen>
+    <dimen name="section_gap">16dp</dimen>
+    <dimen name="card_padding">14dp</dimen>
+    <dimen name="card_padding_hero">16dp</dimen>
+
+    <!-- Readable Maximum Content Widths (prevents ugly stretching on tablets/foldables) -->
+    <dimen name="max_content_width">640dp</dimen>
+    <dimen name="max_reading_width">680dp</dimen>
+    <dimen name="max_home_width">1040dp</dimen>
+    <dimen name="max_sheet_width">560dp</dimen>
+
+    <!-- Optical Radii (outerR = innerR + padding) -->
     <dimen name="radius_small">8dp</dimen>
     <dimen name="radius_card">16dp</dimen>
-    <dimen name="radius_card_hero">18dp</dimen>
+    <dimen name="radius_card_hero">24dp</dimen>
     <dimen name="radius_button">24dp</dimen>
     <dimen name="radius_large">16dp</dimen>
     <dimen name="radius_xlarge">24dp</dimen>
     <dimen name="radius_pill">999dp</dimen>
 
-    <!-- Balanced Components -->
+    <!-- Ergonomic Components (>= 48dp minimum touch targets!) -->
+    <dimen name="touch_target_min">48dp</dimen>
     <dimen name="button_height">48dp</dimen>
-    <dimen name="card_padding">14dp</dimen>
+    <dimen name="button_height_hero">56dp</dimen>
     <dimen name="card_stroke_default">1dp</dimen>
     <dimen name="card_stroke_active">2dp</dimen>
-    <dimen name="icon_container_size">38dp</dimen>
-    <dimen name="icon_container_small">34dp</dimen>
+    <dimen name="icon_container_size">40dp</dimen>
+    <dimen name="icon_container_small">36dp</dimen>
     <dimen name="icon_size_medium">20dp</dimen>
     <dimen name="icon_size_small">18dp</dimen>
+    <dimen name="qr_size">184dp</dimen>
 
     <!-- Onboarding -->
-    <dimen name="onboarding_horizontal_padding">16dp</dimen>
-    <dimen name="onboarding_illustration_size">172dp</dimen>
-    <dimen name="onboarding_illustration_inner">104dp</dimen>
-    <dimen name="onboarding_illustration_icon">42dp</dimen>
+    <dimen name="onboarding_horizontal_padding">12dp</dimen>
+    <dimen name="onboarding_illustration_size">156dp</dimen>
+    <dimen name="onboarding_illustration_inner">96dp</dimen>
+    <dimen name="onboarding_illustration_icon">40dp</dimen>
     <dimen name="dot_active_width">24dp</dimen>
     <dimen name="dot_inactive_width">8dp</dimen>
-    <dimen name="dot_height">5dp</dimen>
+    <dimen name="dot_height">4dp</dimen>
 </resources>

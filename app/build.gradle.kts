@@ -173,6 +173,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.onnxruntime.android)
     implementation(libs.billing.ktx)

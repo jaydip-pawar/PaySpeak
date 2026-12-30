@@ -1,9 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- True 3-point geometric crown (Phosphor Bold style, replaces old 5-point star) -->
     <path
         android:fillColor="#FF000000"
-        android:pathData="M12,2l2.9,6.26L22,9.27l-5,4.87 1.18,6.88L12,17.77l-6.18,3.25L7,14.14 2,9.27l7.1,-1.01L12,2z" />
+        android:pathData="M3.5,18.25a1,1 0,0 1,-0.98 -0.82L1.5,8.68a1,1 0,0 1,1.62 -0.9L7.6,11.15l3.6,-5.82a0.95,0.95 0,0 1,1.6 0l3.6,5.82 4.48,-3.37a1,1 0,0 1,1.62 0.9l-1.02,8.75a1,1 0,0 1,-0.98 0.82Z M4.7,19.75h14.6a0.75,0.75 0,0 1,0 1.5H4.7a0.75,0.75 0,0 1,0 -1.5Z" />
 </vector>
