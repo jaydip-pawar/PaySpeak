@@ -3,7 +3,7 @@ package com.pp.payspeak.utils
 /**
  * Centralized feature flag gate for PaySpeak Pro & Free Pass enforcement.
  *
- * - `PRO_PAYWALL_ENFORCED = true`: Pro merchant tools (Shop Name voice prefix, Min Announcement
+ * - `PRO_PAYWALL_ENFORCED = true`: Pro merchant tools (Custom Shop Name closing voice alerts, Min Announcement
  *   Amount filter, Shop Quiet Hours, Monthly/Yearly Analytics & CSV/WhatsApp Exports, and Zero-Ads
  *   uninterrupted alerts) require an active Pro subscription (real Google Play Billing in release,
  *   plus Debug-only test checkout in debug builds for full end-to-end verification).

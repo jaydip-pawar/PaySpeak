@@ -653,6 +653,15 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 appEnumName = payment.appName,
                 displayApp = displayApp
             )
+            val replayTailFile = if (
+                FeatureFlags.hasProAccess(preferenceManager) &&
+                !isDebit &&
+                (passSnapshot.status == PassStatus.PRO_ACTIVE || passSnapshot.status == PassStatus.ACTIVE || passSnapshot.status == PassStatus.EXPIRING_SOON)
+            ) {
+                com.pp.payspeak.core.shopname.ShopNameRepository.getInstance(appContext).resolveActiveClipFile(lang.code)
+            } else {
+                null
+            }
             speechEngine.announcePayment(
                 announcement = text,
                 language = lang.code,
@@ -660,6 +669,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 interruptPrevious = true,
                 isPreview = true,
                 voicePackClips = replayClips,
+                extraTailPsvp = replayTailFile,
                 onComplete = onComplete
             )
         }
@@ -671,6 +681,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         @Suppress("UNUSED_PARAMETER") englishFallbackText: String? = null,
         playChime: Boolean = true,
         voicePackClips: List<String>? = null,
+        extraTailPsvp: java.io.File? = null,
         onDeferredInCall: (() -> Unit)? = null,
         onComplete: (() -> Unit)? = null
     ) {
@@ -696,6 +707,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 isPreview = true,
                 traceSource = "PREVIEW",
                 voicePackClips = voicePackClips,
+                extraTailPsvp = extraTailPsvp,
                 onDeferredInCall = onDeferredInCall,
                 onComplete = onComplete
             )
@@ -1082,23 +1094,29 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             }
             Triple(activeLang, formatted, appLabel)
         }
-        val shopPrefix = if (
+        val passSnapshot = passManager.getSnapshot()
+        val isDebitEvent = event.transactionType == TransactionType.DEBIT
+        val activeShopTail = if (
             FeatureFlags.hasProAccess(preferenceManager) &&
-            !preferenceManager.isCustomShopNamePending() &&
-            event.transactionType == com.pp.payspeak.model.TransactionType.CREDIT
+            !isDebitEvent &&
+            (passSnapshot.status == PassStatus.PRO_ACTIVE || passSnapshot.status == PassStatus.ACTIVE || passSnapshot.status == PassStatus.EXPIRING_SOON)
         ) {
-            preferenceManager.getCustomShopName()
+            com.pp.payspeak.core.shopname.ShopNameRepository.getInstance(appContext).resolveActiveClipFile(lang.code)
+        } else {
+            null
+        }
+        val shopClosingText = if (activeShopTail != null) {
+            com.pp.payspeak.core.shopname.ShopGreetingEnding.fromId(preferenceManager.getCustomShopNameEnding())
+                .formatClosing(lang.code, preferenceManager.getCustomShopName())
         } else {
             ""
         }
-        val fullAnnouncement = if (shopPrefix.isNotBlank()) "$shopPrefix. $baseAnnouncement" else baseAnnouncement
-        val passSnapshot = passManager.getSnapshot()
+        val fullAnnouncement = if (shopClosingText.isNotBlank()) "$baseAnnouncement $shopClosingText" else baseAnnouncement
 
         // Enforce Free Pass lifecycle:
         // - PRO / ACTIVE / EXPIRING_SOON: speak full payment normally
         // - GRACE_PERIOD: speak full payment + short voice expiry reminder (first 2 payments)
         // - NEEDS_FIRST_ACTIVATION / EXPIRED_PAUSED: chime + teaser voice (NO amount spoken!)
-        val isDebitEvent = event.transactionType == TransactionType.DEBIT
         var shouldRefreshPassNotif = false
         val announcement = when (passSnapshot.status) {
             PassStatus.GRACE_PERIOD -> {
@@ -1150,6 +1168,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             isPreview = isPreview,
             traceSource = traceSrc,
             voicePackClips = paymentClips,
+            extraTailPsvp = activeShopTail,
             traceExtractMs = extractMs,
             traceDedupMs = dedupMs,
             traceDbAsync = true,

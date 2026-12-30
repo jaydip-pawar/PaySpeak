@@ -10,7 +10,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
@@ -173,6 +175,10 @@
         <activity android:name=".ui.OnboardingActivity" android:exported="false" />
         <activity android:name=".ui.SetupActivity" android:exported="false" />
         <activity android:name=".ui.ShopTeamActivity" android:exported="false" />
+        <activity
+            android:name=".ui.ShopNameActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.ProPlanActivity" android:exported="false" />
         <activity android:name=".ui.HelpFaqActivity" android:exported="false" />
         <activity android:name=".ui.ReliabilityGuideActivity" android:exported="false" />

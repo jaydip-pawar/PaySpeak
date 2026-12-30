@@ -15,6 +15,11 @@ database_id = "561c95b6-dda7-4f34-afa2-1d87ff65f5c3"
 name = "SHOP_CHANNEL_DO"
 class_name = "ShopChannelDO"
 
+# Cloudflare Email Service binding (run `npx wrangler email sending enable payspeak.in` once
+# and set ADMIN_NOTIFY_EMAIL secret/var so new shop-name submissions email the founder instantly).
+[[send_email]]
+name = "EMAIL"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ShopChannelDO"]

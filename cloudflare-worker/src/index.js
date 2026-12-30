@@ -98,6 +98,136 @@ let appAnalyticsTableReady = false;
 let actionCountsTableReady = false;
 let feedbackTablesReady = false;
 let feedbackArchiveReady = false;
+let shopNameTablesReady = false;
+
+const SHOP_NAME_LANGS = ["en", "hi", "mr", "gu", "bn", "kn", "te"];
+const MAX_SHOP_NAME_CHANGES_PER_MONTH = 3;
+const MAX_PRONUNCIATION_AUDIO_BYTES = 262144; // 256 KB (~6s AAC/M4A voice note)
+const MAX_SHOP_CLIP_BYTES = 262144; // 256 KB per single-clip PSVP
+const ALLOWED_PRONUNCIATION_MIMES = new Map([
+  ["audio/mp4", "m4a"],
+  ["audio/m4a", "m4a"],
+  ["audio/x-m4a", "m4a"],
+  ["audio/aac", "aac"],
+  ["audio/webm", "webm"],
+  ["audio/ogg", "ogg"],
+]);
+const SHOP_NAME_ENDINGS = [
+  {
+    id: "SHOP_VISIT",
+    label: "Shop / Store Visit",
+    hint: "Kirana, retail, medical, showroom",
+    templates: {
+      en: "Thank you for visiting {name}.",
+      hi: "{name} में आने के लिए धन्यवाद।",
+      mr: "{name} मध्ये आल्याबद्दल धन्यवाद.",
+      gu: "{name} માં આવવા બદલ આભાર.",
+      bn: "{name}-এ আসার জন্য ধন্যবাদ।",
+      kn: "{name} ಗೆ ಭೇಟಿ ನೀಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.",
+      te: "{name} కు వచ్చినందుకు ధన్యవాదాలు.",
+    },
+  },
+  {
+    id: "FOOD_CAFE",
+    label: "Food / Cafe / Stall",
+    hint: "Tea stall, hotel, bakery, restaurant",
+    templates: {
+      en: "Thank you for ordering from {name}.",
+      hi: "{name} से ऑर्डर करने के लिए धन्यवाद।",
+      mr: "{name} मधून ऑर्डर केल्याबद्दल धन्यवाद.",
+      gu: "{name} માંથી ઓર્ડર કરવા બદલ આભાર.",
+      bn: "{name} থেকে অর্ডার করার জন্য ধন্যবাদ।",
+      kn: "{name} ನಿಂದ ಆರ್ಡರ್ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.",
+      te: "{name} నుండి ఆర్డర్ చేసినందుకు ధన్యవాదాలు.",
+    },
+  },
+  {
+    id: "RIDE_DRIVER",
+    label: "Auto / Cab / Driver",
+    hint: "Auto-rickshaw, cab, bike taxi, driver",
+    templates: {
+      en: "Thank you for riding with {name}.",
+      hi: "{name} के साथ सफ़र करने के लिए धन्यवाद।",
+      mr: "{name} सोबत प्रवास केल्याबद्दल धन्यवाद.",
+      gu: "{name} સાથે મુસાફરી કરવા બદલ આભાર.",
+      bn: "{name}-এর সাথে যাতায়াতের জন্য ধন্যবাদ।",
+      kn: "{name} ಜೊತೆ ಪ್ರಯಾಣಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.",
+      te: "{name} తో ప్రయాణించినందుకు ధన్యవాదాలు.",
+    },
+  },
+  {
+    id: "DELIVERY_ORDER",
+    label: "Delivery / Parcel",
+    hint: "Courier, tiffin, milk, home delivery",
+    templates: {
+      en: "Thank you for your order with {name}.",
+      hi: "{name} से डिलीवरी के लिए धन्यवाद।",
+      mr: "{name} कडून डिलिव्हरी घेतल्याबद्दल धन्यवाद.",
+      gu: "{name} ની ડિલિવરી માટે આભાર.",
+      bn: "{name} থেকে ডেলিভারির জন্য ধন্যবাদ।",
+      kn: "{name} ಡೆಲಿವರಿಗೆ ಧನ್ಯವಾದಗಳು.",
+      te: "{name} డెలివరీకి ధన్యవాదాలు.",
+    },
+  },
+  {
+    id: "SERVICE_CHOOSE",
+    label: "Service / Clinic / Salon",
+    hint: "Salon, clinic, repair, coaching, studio",
+    templates: {
+      en: "Thank you for choosing {name}.",
+      hi: "{name} को चुनने के लिए धन्यवाद।",
+      mr: "{name} ची निवड केल्याबद्दल धन्यवाद.",
+      gu: "{name} પસંદ કરવા બદલ આભાર.",
+      bn: "{name} বেছে নেওয়ার জন্য ধন্যবাদ।",
+      kn: "{name} ಆಯ್ಕೆ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.",
+      te: "{name} ను ఎంచుకున్నందుకు ధన్యవాదాలు.",
+    },
+  },
+  {
+    id: "PAY_PERSONAL",
+    label: "Personal / Freelancer",
+    hint: "Tutor, plumber, electrician, creator",
+    templates: {
+      en: "Thank you from {name}.",
+      hi: "{name} की तरफ़ से धन्यवाद।",
+      mr: "{name} यांच्याकडून धन्यवाद.",
+      gu: "{name} તરફથી આભાર.",
+      bn: "{name}-এর পক্ষ থেকে ধন্যবাদ।",
+      kn: "{name} ಅವರಿಂದ ಧನ್ಯವಾದಗಳು.",
+      te: "{name} తరపున ధన్యవాదాలు.",
+    },
+  },
+  {
+    id: "THANK_YOU_NAME",
+    label: "Short Thank-You",
+    hint: "Quick closing for any business or name",
+    templates: {
+      en: "Thank you, {name}.",
+      hi: "{name}, धन्यवाद।",
+      mr: "धन्यवाद, {name}.",
+      gu: "આભાર, {name}.",
+      bn: "ধন্যবাদ, {name}।",
+      kn: "ಧನ್ಯವಾದಗಳು, {name}.",
+      te: "ధన్యవాదాలు, {name}.",
+    },
+  },
+  {
+    id: "NAME_ONLY",
+    label: "Name Only",
+    hint: "Shortest crisp ending — just the name",
+    templates: {
+      en: "{name}.",
+      hi: "{name}।",
+      mr: "{name}.",
+      gu: "{name}.",
+      bn: "{name}।",
+      kn: "{name}.",
+      te: "{name}.",
+    },
+  },
+];
+const SHOP_NAME_ENDING_MAP = new Map(SHOP_NAME_ENDINGS.map((e) => [e.id, e]));
+const DEVICE_HASH_RE = /^[A-Za-z0-9_-]{8,80}$/;
 let adHealthTableReady = false;
 // Isolate-local plain-primitive caches ONLY (never store cross-request in-flight I/O Promises!)
 let cachedPlaySigningKey = null; // { keyId: string, cryptoKey: CryptoKey }
@@ -476,6 +606,9 @@ function etagMatches(ifNoneMatch, currentEtag) {
 async function handleModelGet(request, env, key) {
   if (!key || key.includes("..") || key.startsWith("/") || key.includes("\\")) {
     return Response.json({ error: "Invalid model key" }, { status: 400 });
+  }
+  if (key.startsWith("shop-name-notes/")) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const rangeHeader = request.headers.get("Range");
@@ -1751,6 +1884,543 @@ async function ensureFeedbackArchiveTable(env) {
   feedbackArchiveReady = true;
 }
 
+function escapeHtml(raw) {
+  return String(raw == null ? "" : raw)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function istMonthKey(epochMs = Date.now()) {
+  return istDayKey(epochMs).slice(0, 7);
+}
+
+function normalizeShopName(raw) {
+  return String(raw || "")
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[\s.,!?।]+$/g, "")
+    .toLowerCase();
+}
+
+function sanitizeDisplayShopName(raw) {
+  return String(raw || "")
+    .normalize("NFC")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 40);
+}
+
+async function computeShopNameKey(rawName, endingId) {
+  const norm = normalizeShopName(rawName);
+  const full = await sha256Hex(`${norm}|${endingId}`);
+  return full.slice(0, 32);
+}
+
+function renderShopEndingText(endingId, lang, name) {
+  const spec = SHOP_NAME_ENDING_MAP.get(endingId) || SHOP_NAME_ENDINGS[0];
+  const tpl = spec.templates[lang] || spec.templates.en;
+  return tpl.replace("{name}", name);
+}
+
+function buildShopClipUrls(nameKey, langsReady, version) {
+  const base = "https://payspeak-api.payspeak-in.workers.dev/models/shop-names";
+  const out = {};
+  for (const lang of langsReady || []) {
+    if (SHOP_NAME_LANGS.includes(lang)) {
+      out[lang] = `${base}/${nameKey}/${lang}.psvp?v=${encodeURIComponent(String(version || 1))}`;
+    }
+  }
+  return out;
+}
+
+function parseJsonSafe(raw, fallback) {
+  try {
+    const parsed = JSON.parse(raw || "");
+    return parsed == null ? fallback : parsed;
+  } catch {
+    return fallback;
+  }
+}
+
+function decodeBase64Strict(rawB64, maxBytes) {
+  const clean = String(rawB64 || "").replace(/\s+/g, "");
+  if (!clean) return null;
+  if (clean.length > Math.ceil((maxBytes * 4) / 3) + 16) return null;
+  try {
+    const bin = atob(clean);
+    if (bin.length === 0 || bin.length > maxBytes) return null;
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+async function deletePronunciationNoteSafe(env, r2Key) {
+  if (!r2Key || !env.OTA_BUCKET || !r2Key.startsWith("shop-name-notes/")) return;
+  try {
+    await env.OTA_BUCKET.delete(r2Key);
+  } catch (err) {
+    console.error(JSON.stringify({ event: "shop_note_delete_err", key: r2Key, err: String(err) }));
+  }
+}
+
+async function ensureShopNameTables(env) {
+  if (shopNameTablesReady || !env.FEEDBACK_DB) return;
+  await env.FEEDBACK_DB.batch([
+    env.FEEDBACK_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS shop_name_audio_cache (
+        name_key TEXT PRIMARY KEY,
+        display_name TEXT NOT NULL,
+        normalized_name TEXT NOT NULL,
+        ending_id TEXT NOT NULL,
+        spoken_text_json TEXT NOT NULL DEFAULT '{}',
+        langs_ready_json TEXT NOT NULL DEFAULT '[]',
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        version INTEGER NOT NULL DEFAULT 1,
+        use_count INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )`
+    ),
+    env.FEEDBACK_DB.prepare(
+      `CREATE TABLE IF NOT EXISTS shop_name_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        device_id_hash TEXT NOT NULL,
+        raw_name TEXT NOT NULL,
+        normalized_name TEXT NOT NULL,
+        name_key TEXT NOT NULL,
+        ending_id TEXT NOT NULL,
+        preferred_lang TEXT NOT NULL DEFAULT 'en',
+        corrected_name TEXT NOT NULL DEFAULT '',
+        spoken_text_json TEXT NOT NULL DEFAULT '{}',
+        pronunciation_r2_key TEXT NOT NULL DEFAULT '',
+        pronunciation_mime TEXT NOT NULL DEFAULT '',
+        pronunciation_bytes INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        reject_reason TEXT NOT NULL DEFAULT '',
+        month_bucket TEXT NOT NULL,
+        email_notified INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        reviewed_at INTEGER NOT NULL DEFAULT 0
+      )`
+    ),
+    env.FEEDBACK_DB.prepare(
+      "CREATE INDEX IF NOT EXISTS idx_shop_req_device_month ON shop_name_requests(device_id_hash, month_bucket)"
+    ),
+    env.FEEDBACK_DB.prepare(
+      "CREATE INDEX IF NOT EXISTS idx_shop_req_status_created ON shop_name_requests(status, created_at DESC)"
+    ),
+    env.FEEDBACK_DB.prepare(
+      "CREATE INDEX IF NOT EXISTS idx_shop_req_name_key ON shop_name_requests(name_key)"
+    ),
+  ]);
+  shopNameTablesReady = true;
+}
+
+async function getMonthlyShopNameUsage(env, deviceIdHash, monthBucket) {
+  const row = await env.FEEDBACK_DB.prepare(
+    `SELECT COUNT(*) AS cnt FROM shop_name_requests
+     WHERE device_id_hash = ? AND month_bucket = ? AND status IN ('PENDING', 'APPROVED_CACHED')`
+  )
+    .bind(deviceIdHash, monthBucket)
+    .first();
+  return Number(row?.cnt || 0);
+}
+
+async function getShopNameRequestCounts(env) {
+  const { results } = await env.FEEDBACK_DB.prepare(
+    "SELECT status, COUNT(*) AS cnt FROM shop_name_requests GROUP BY status"
+  ).all();
+  const counts = { PENDING: 0, APPROVED_CACHED: 0, REJECTED: 0 };
+  for (const r of results || []) {
+    if (r?.status in counts) counts[r.status] = Number(r.cnt || 0);
+  }
+  const cacheRow = await env.FEEDBACK_DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM shop_name_audio_cache WHERE status = 'READY'"
+  ).first();
+  counts.CACHED_READY = Number(cacheRow?.cnt || 0);
+  return counts;
+}
+
+async function sendShopNameAdminEmail(env, details) {
+  const to = String(env.ADMIN_NOTIFY_EMAIL || "").trim();
+  const from = String(env.EMAIL_FROM || "noreply@payspeak.in").trim();
+  if (!env.EMAIL || typeof env.EMAIL.send !== "function" || !to) {
+    console.log(JSON.stringify({ event: "shop_email_skipped", reason: !env.EMAIL ? "no_binding" : "no_recipient" }));
+    return false;
+  }
+  const endingLabel = SHOP_NAME_ENDING_MAP.get(details.endingId)?.label || details.endingId;
+  const previewText = renderShopEndingText(details.endingId, details.preferredLang, details.displayName);
+  const consoleUrl = `https://payspeak.in/ps-console#shop-names`;
+  const subject = `[PaySpeak] New Shop Name Request #${details.requestId}: ${details.displayName}`;
+  const noteLine = details.hasVoiceNote
+    ? `Voice pronunciation note: Attached (${Math.round((details.voiceNoteBytes || 0) / 1024)} KB, deleted after review)`
+    : "Voice pronunciation note: None provided";
+  const text = [
+    "A Pro merchant submitted a new Custom Shop Name for voice generation.",
+    "",
+    `Request ID: #${details.requestId}`,
+    `Submitted Name: ${details.displayName}`,
+    `Ending Style: ${endingLabel} (${details.endingId})`,
+    `Preview (${details.preferredLang}): ${previewText}`,
+    `Preferred Language: ${details.preferredLang}`,
+    noteLine,
+    `Month Changes Left: ${details.changesLeft}/${MAX_SHOP_NAME_CHANGES_PER_MONTH}`,
+    "",
+    `Review & generate all 7 voices: ${consoleUrl}`,
+    `CLI shortcut: python3 tools/voicepack/generate_shop_name.py --request-id ${details.requestId}`,
+  ].join("\n");
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #132224; line-height: 1.5; max-width: 560px; margin: 0 auto; padding: 20px;">
+      <div style="background: #0E4E53; color: #F5FAF8; padding: 16px 20px; border-radius: 12px 12px 0 0;">
+        <div style="font-size: 12px; opacity: 0.85; font-weight: 700;">PaySpeak Soundbox Console</div>
+        <h2 style="margin: 6px 0 0; font-size: 19px;">New Custom Shop Name #${escapeHtml(details.requestId)}</h2>
+      </div>
+      <div style="border: 1px solid #D3E0DE; border-top: none; padding: 18px 20px; border-radius: 0 0 12px 12px; background: #FFFFFF;">
+        <p style="margin: 0 0 10px;"><strong>Submitted Name:</strong> ${escapeHtml(details.displayName)}</p>
+        <p style="margin: 0 0 10px;"><strong>Ending Style:</strong> ${escapeHtml(endingLabel)} (<code>${escapeHtml(details.endingId)}</code>)</p>
+        <p style="margin: 0 0 10px;"><strong>Preview (${escapeHtml(details.preferredLang)}):</strong> &ldquo;${escapeHtml(previewText)}&rdquo;</p>
+        <p style="margin: 0 0 14px;"><strong>${escapeHtml(noteLine)}</strong></p>
+        <p style="margin: 0 0 14px;"><a href="${consoleUrl}" style="display: inline-block; background: #FE6C30; color: #1C1007; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 8px;">Open Shop Names Queue</a></p>
+        <pre style="background: #F4F7F5; border: 1px solid #D3E0DE; padding: 10px 12px; border-radius: 8px; font-size: 12px; overflow-x: auto;">python3 tools/voicepack/generate_shop_name.py --request-id ${escapeHtml(details.requestId)}</pre>
+      </div>
+    </div>`;
+  try {
+    await env.EMAIL.send({
+      from,
+      to,
+      subject,
+      text,
+      html,
+    });
+    console.log(JSON.stringify({ event: "shop_email_sent", request_id: details.requestId }));
+    return true;
+  } catch (err) {
+    console.error(JSON.stringify({
+      event: "shop_email_error",
+      request_id: details.requestId,
+      code: err?.code || "",
+      err: err instanceof Error ? err.message : String(err),
+    }));
+    return false;
+  }
+}
+
+async function handleShopNameSubmit(request, env) {
+  if (!env.FEEDBACK_DB) return Response.json({ error: "Database unavailable" }, { status: 503 });
+  const rl = await checkRateLimit(request, env, "shop_name_submit", 15, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json(
+      { error: "Too many submissions. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec || 120) } }
+    );
+  }
+  await ensureShopNameTables(env);
+
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > 420_000) {
+      return Response.json({ error: "Payload too large" }, { status: 413 });
+    }
+    body = JSON.parse(raw);
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const deviceIdHash = String(body?.device_id_hash || "").trim();
+  const displayName = sanitizeDisplayShopName(body?.raw_name);
+  const endingId = String(body?.ending_id || "SHOP_VISIT").trim().toUpperCase();
+  const preferredLang = SHOP_NAME_LANGS.includes(String(body?.preferred_lang || "en").toLowerCase())
+    ? String(body.preferred_lang).toLowerCase()
+    : "en";
+
+  if (!DEVICE_HASH_RE.test(deviceIdHash)) {
+    return Response.json({ error: "Invalid device identifier" }, { status: 400 });
+  }
+  if (displayName.length < 2) {
+    return Response.json({ error: "Please enter a name with at least 2 characters" }, { status: 400 });
+  }
+  if (!SHOP_NAME_ENDING_MAP.has(endingId)) {
+    return Response.json({ error: "Invalid ending style" }, { status: 400 });
+  }
+
+  const normName = normalizeShopName(displayName);
+  if (normName.length < 2) {
+    return Response.json({ error: "Please enter a valid business or personal name" }, { status: 400 });
+  }
+  const nameKey = await computeShopNameKey(displayName, endingId);
+  const now = Date.now();
+  const monthBucket = istMonthKey(now);
+
+  // Check if same device already has an active pending/approved request for this exact name+ending
+  const existingSame = await env.FEEDBACK_DB.prepare(
+    `SELECT id, status FROM shop_name_requests
+     WHERE device_id_hash = ? AND name_key = ? AND month_bucket = ? AND status IN ('PENDING', 'APPROVED_CACHED')
+     ORDER BY id DESC LIMIT 1`
+  )
+    .bind(deviceIdHash, nameKey, monthBucket)
+    .first();
+
+  const usedThisMonth = await getMonthlyShopNameUsage(env, deviceIdHash, monthBucket);
+
+  // 1. Reuse existing READY audio cache instantaneously (zero email, zero Sarvam credits)
+  const cached = await env.FEEDBACK_DB.prepare(
+    "SELECT name_key, display_name, ending_id, langs_ready_json, status, version, use_count FROM shop_name_audio_cache WHERE name_key = ?"
+  )
+    .bind(nameKey)
+    .first();
+
+  if (cached && cached.status === "READY") {
+    const langsReady = parseJsonSafe(cached.langs_ready_json, []).filter((l) => SHOP_NAME_LANGS.includes(l));
+    if (langsReady.length > 0) {
+      if (!existingSame && usedThisMonth >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
+        return Response.json(
+          {
+            error: "monthly_limit_reached",
+            changes_left: 0,
+            changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+          },
+          { status: 429 }
+        );
+      }
+      let reqId = existingSame?.id || 0;
+      if (!existingSame) {
+        const ins = await env.FEEDBACK_DB.prepare(
+          `INSERT INTO shop_name_requests (
+             device_id_hash, raw_name, normalized_name, name_key, ending_id, preferred_lang,
+             corrected_name, status, month_bucket, email_notified, created_at, reviewed_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, 'APPROVED_CACHED', ?, 0, ?, ?)`
+        )
+          .bind(deviceIdHash, displayName, normName, nameKey, endingId, preferredLang, cached.display_name || displayName, monthBucket, now, now)
+          .run();
+        reqId = Number(ins?.meta?.last_row_id || 0);
+      } else if (existingSame.status === "PENDING") {
+        await env.FEEDBACK_DB.prepare(
+          "UPDATE shop_name_requests SET status = 'APPROVED_CACHED', reviewed_at = ? WHERE id = ?"
+        )
+          .bind(now, existingSame.id)
+          .run();
+      }
+      await env.FEEDBACK_DB.prepare(
+        "UPDATE shop_name_audio_cache SET use_count = use_count + 1, updated_at = ? WHERE name_key = ?"
+      )
+        .bind(now, nameKey)
+        .run();
+      const usedAfter = existingSame ? usedThisMonth : usedThisMonth + 1;
+      const changesLeft = Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedAfter);
+      return Response.json({
+        ok: true,
+        request_id: reqId,
+        status: "APPROVED_CACHED",
+        cache_hit: true,
+        name_key: nameKey,
+        ending_id: endingId,
+        display_name: cached.display_name || displayName,
+        langs_ready: langsReady,
+        version: Number(cached.version || 1),
+        clip_urls: buildShopClipUrls(nameKey, langsReady, Number(cached.version || 1)),
+        changes_left: changesLeft,
+        changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+      });
+    }
+  }
+
+  // 2. Enforce 3 changes/month for new pending submissions
+  if (!existingSame && usedThisMonth >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
+    return Response.json(
+      {
+        error: "monthly_limit_reached",
+        changes_left: 0,
+        changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+      },
+      { status: 429 }
+    );
+  }
+
+  // 3. Validate optional pronunciation voice note (<= 256 KB, deleted right after admin review)
+  let audioBytes = null;
+  let audioMime = "";
+  let audioExt = "";
+  if (body?.pronunciation_audio_b64) {
+    const reqMime = String(body?.pronunciation_mime || "audio/mp4").split(";")[0].trim().toLowerCase();
+    const mappedExt = ALLOWED_PRONUNCIATION_MIMES.get(reqMime);
+    if (!mappedExt) {
+      return Response.json({ error: "Unsupported audio format" }, { status: 400 });
+    }
+    const decoded = decodeBase64Strict(body.pronunciation_audio_b64, MAX_PRONUNCIATION_AUDIO_BYTES);
+    if (!decoded) {
+      return Response.json({ error: "Voice note is invalid or too large (max 256 KB)" }, { status: 400 });
+    }
+    audioBytes = decoded;
+    audioMime = reqMime;
+    audioExt = mappedExt;
+  }
+
+  const defaultSpoken = {};
+  for (const lang of SHOP_NAME_LANGS) {
+    defaultSpoken[lang] = renderShopEndingText(endingId, lang, displayName);
+  }
+  const spokenJson = JSON.stringify(defaultSpoken);
+
+  let requestId = existingSame?.id || 0;
+  if (existingSame && existingSame.status === "PENDING") {
+    await env.FEEDBACK_DB.prepare(
+      "UPDATE shop_name_requests SET raw_name = ?, preferred_lang = ?, created_at = ? WHERE id = ?"
+    )
+      .bind(displayName, preferredLang, now, existingSame.id)
+      .run();
+  } else {
+    const ins = await env.FEEDBACK_DB.prepare(
+      `INSERT INTO shop_name_requests (
+         device_id_hash, raw_name, normalized_name, name_key, ending_id, preferred_lang,
+         corrected_name, spoken_text_json, status, month_bucket, email_notified, created_at, reviewed_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, 0, ?, 0)`
+    )
+      .bind(deviceIdHash, displayName, normName, nameKey, endingId, preferredLang, displayName, spokenJson, monthBucket, now)
+      .run();
+    requestId = Number(ins?.meta?.last_row_id || 0);
+  }
+
+  await env.FEEDBACK_DB.prepare(
+    `INSERT OR IGNORE INTO shop_name_audio_cache (
+       name_key, display_name, normalized_name, ending_id, spoken_text_json,
+       langs_ready_json, status, version, use_count, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, '[]', 'PENDING', 1, 0, ?, ?)`
+  )
+    .bind(nameKey, displayName, normName, endingId, spokenJson, now, now)
+    .run();
+
+  let r2NoteKey = "";
+  if (audioBytes && env.OTA_BUCKET && requestId > 0) {
+    r2NoteKey = `shop-name-notes/req_${requestId}.${audioExt}`;
+    await env.OTA_BUCKET.put(r2NoteKey, audioBytes, {
+      httpMetadata: { contentType: audioMime },
+    });
+    await env.FEEDBACK_DB.prepare(
+      "UPDATE shop_name_requests SET pronunciation_r2_key = ?, pronunciation_mime = ?, pronunciation_bytes = ? WHERE id = ?"
+    )
+      .bind(r2NoteKey, audioMime, audioBytes.length, requestId)
+      .run();
+  }
+
+  const usedAfter = existingSame ? usedThisMonth : usedThisMonth + 1;
+  const changesLeft = Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedAfter);
+
+  const emailSent = await sendShopNameAdminEmail(env, {
+    requestId,
+    displayName,
+    endingId,
+    preferredLang,
+    hasVoiceNote: Boolean(r2NoteKey),
+    voiceNoteBytes: audioBytes ? audioBytes.length : 0,
+    changesLeft,
+  });
+  if (emailSent && requestId > 0) {
+    await env.FEEDBACK_DB.prepare("UPDATE shop_name_requests SET email_notified = 1 WHERE id = ?")
+      .bind(requestId)
+      .run();
+  }
+
+  return Response.json({
+    ok: true,
+    request_id: requestId,
+    status: "PENDING",
+    cache_hit: false,
+    name_key: nameKey,
+    ending_id: endingId,
+    display_name: displayName,
+    changes_left: changesLeft,
+    changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+    email_notified: emailSent,
+  });
+}
+
+async function handleShopNameStatus(request, env, url) {
+  if (!env.FEEDBACK_DB) return Response.json({ error: "Database unavailable" }, { status: 503 });
+  const rl = await checkRateLimit(request, env, "shop_name_status", 60, 60 * 60 * 1000);
+  if (!rl.allowed) {
+    return Response.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+  await ensureShopNameTables(env);
+  const deviceIdHash = String(url.searchParams.get("device_id_hash") || "").trim();
+  if (!DEVICE_HASH_RE.test(deviceIdHash)) {
+    return Response.json({ error: "Invalid device identifier" }, { status: 400 });
+  }
+  const monthBucket = istMonthKey(Date.now());
+  const usedThisMonth = await getMonthlyShopNameUsage(env, deviceIdHash, monthBucket);
+  const changesLeft = Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedThisMonth);
+
+  const latest = await env.FEEDBACK_DB.prepare(
+    `SELECT id, raw_name, corrected_name, name_key, ending_id, preferred_lang, status, reject_reason, created_at, reviewed_at
+     FROM shop_name_requests
+     WHERE device_id_hash = ?
+     ORDER BY id DESC LIMIT 1`
+  )
+    .bind(deviceIdHash)
+    .first();
+
+  if (!latest) {
+    return Response.json(
+      {
+        ok: true,
+        status: "NONE",
+        changes_left: changesLeft,
+        changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  let langsReady = [];
+  let version = 1;
+  let displayName = latest.corrected_name || latest.raw_name;
+  let status = latest.status;
+  if (latest.name_key) {
+    const cache = await env.FEEDBACK_DB.prepare(
+      "SELECT display_name, langs_ready_json, status, version FROM shop_name_audio_cache WHERE name_key = ?"
+    )
+      .bind(latest.name_key)
+      .first();
+    if (cache) {
+      version = Number(cache.version || 1);
+      langsReady = parseJsonSafe(cache.langs_ready_json, []).filter((l) => SHOP_NAME_LANGS.includes(l));
+      if (cache.display_name) displayName = cache.display_name;
+      if (status === "PENDING" && cache.status === "READY" && langsReady.length > 0) {
+        status = "APPROVED_CACHED";
+      }
+    }
+  }
+
+  return Response.json(
+    {
+      ok: true,
+      request_id: Number(latest.id),
+      status,
+      name_key: latest.name_key,
+      ending_id: latest.ending_id,
+      display_name: displayName,
+      preferred_lang: latest.preferred_lang,
+      langs_ready: langsReady,
+      version,
+      clip_urls: status === "APPROVED_CACHED" ? buildShopClipUrls(latest.name_key, langsReady, version) : {},
+      reject_reason: latest.reject_reason || "",
+      changes_left: changesLeft,
+      changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+      created_at: Number(latest.created_at || 0),
+      reviewed_at: Number(latest.reviewed_at || 0),
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
 async function purgeExpiredData(env) {
   if (!env.FEEDBACK_DB) return { purged: false };
   await Promise.all([
@@ -1762,6 +2432,7 @@ async function purgeExpiredData(env) {
     ensureProLeaseTable(env),
     ensureRateLimitTable(env),
     ensurePairCodeTable(env),
+    ensureShopNameTables(env),
   ]);
   const nowMs = Date.now();
   const cutoffDay = istDayKey(nowMs - DATA_RETENTION_DAYS * 86400 * 1000);
@@ -1775,6 +2446,7 @@ async function purgeExpiredData(env) {
     env.FEEDBACK_DB.prepare("DELETE FROM pro_device_leases WHERE updated_at < ?").bind(cutoffMs),
     env.FEEDBACK_DB.prepare("DELETE FROM api_rate_limits WHERE window_start < ?").bind(nowMs - 2 * 60 * 60 * 1000),
     env.FEEDBACK_DB.prepare("DELETE FROM shop_pair_codes WHERE expires_at < ?").bind(nowMs),
+    env.FEEDBACK_DB.prepare("DELETE FROM shop_name_requests WHERE status = 'REJECTED' AND reviewed_at > 0 AND reviewed_at < ?").bind(cutoffMs),
   ]);
   return { purged: true, cutoff_day: cutoffDay, changes: results.map((r) => r?.meta?.changes || 0) };
 }
@@ -1803,6 +2475,7 @@ async function handleAdminPrivacyInventory(env) {
     ensureAdHealthTable(env),
     ensureFeedbackTables(env),
     ensureFeedbackArchiveTable(env),
+    ensureShopNameTables(env),
   ]);
   const safeStat = async (sql) => {
     try {
@@ -1811,7 +2484,7 @@ async function handleAdminPrivacyInventory(env) {
       return { cnt: 0, oldest: null };
     }
   };
-  const [rl, pair, lease, merch, ops, act, adh, fb, fba] = await Promise.all([
+  const [rl, pair, lease, merch, ops, act, adh, fb, fba, snr, snc] = await Promise.all([
     safeStat("SELECT COUNT(*) AS cnt, MIN(window_start) AS oldest FROM api_rate_limits"),
     safeStat("SELECT COUNT(*) AS cnt, MIN(expires_at) AS oldest FROM shop_pair_codes"),
     safeStat("SELECT COUNT(*) AS cnt, MIN(updated_at) AS oldest FROM pro_device_leases"),
@@ -1821,6 +2494,8 @@ async function handleAdminPrivacyInventory(env) {
     safeStat("SELECT COUNT(*) AS cnt, MIN(day_key) AS oldest FROM ad_health_daily"),
     safeStat("SELECT COUNT(*) AS cnt, MIN(created_at) AS oldest FROM feedback_reports"),
     safeStat("SELECT COUNT(*) AS cnt, MIN(archived_at) AS oldest FROM feedback_trained_archive"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(created_at) AS oldest FROM shop_name_requests"),
+    safeStat("SELECT COUNT(*) AS cnt, MIN(created_at) AS oldest FROM shop_name_audio_cache"),
   ]);
   const fmtOld = (v) => (v == null ? "—" : typeof v === "number" ? new Date(v).toISOString().slice(0, 10) : String(v));
   return {
@@ -1834,6 +2509,8 @@ async function handleAdminPrivacyInventory(env) {
       { name: "app_action_counts_daily", mode: "Opt-in only", retention_days: 90, rows: Number(act.cnt || 0), oldest: fmtOld(act.oldest), fields: "day_key, allowlisted event_name, dim_key, app_version, channel, voice_lang, plan_tier, os_sdk, oem_bucket, count", pii_note: "Zero install_id, zero location, purged locally immediately on opt-out." },
       { name: "feedback_reports", mode: "Opt-in / Manual", retention_days: 90, rows: Number(fb.cnt || 0), oldest: fmtOld(fb.oldest), fields: "fingerprint, report_type, sub_reason, source, scrubbed_text, status, target_intent/amount/sender, occurrence_count, hashed unique_installs (cap 50 on new rows)", pii_note: "Device-scrubbed before upload; PENDING/REJECTED purge after 90d (APPROVED retained for training). Trained rows move to feedback_trained_archive." },
       { name: "feedback_trained_archive", mode: "Log-only (trained)", retention_days: 0, rows: Number(fba.cnt || 0), oldest: fmtOld(fba.oldest), fields: "original_id, fingerprint, report_type, scrubbed_text, target_intent/amount/sender, occurrence_count, unique_install_count, trained_model_version, archived_at", pii_note: "ONLY trained rows move here; raw install_id UUID list stripped (count only)." },
+      { name: "shop_name_requests", mode: "Pro feature (user-initiated)", retention_days: 90, rows: Number(snr.cnt || 0), oldest: fmtOld(snr.oldest), fields: "hashed device_id_hash, raw/corrected name, name_key, ending_id, preferred_lang, status, month_bucket, optional temp voice note key (max 256 KB)", pii_note: "Optional 6s pronunciation voice note stored privately in R2 (blocked from public /models/) and DELETED immediately upon approve/reject. REJECTED rows purge after 90d." },
+      { name: "shop_name_audio_cache", mode: "Shared audio library", retention_days: 0, rows: Number(snc.cnt || 0), oldest: fmtOld(snc.oldest), fields: "name_key, display_name, ending_id, spoken_text_json, langs_ready_json, status, version, use_count", pii_note: "Zero user or device identifiers; reusable across merchants." },
       { name: "pro_device_leases", mode: "Pro billing only", retention_days: 90, rows: Number(lease.cnt || 0), oldest: fmtOld(lease.oldest), fields: "SHA-256 purchase token_hash, hashed install_id, generic device_hint, plan_id, subscription_state, expiry_time_ms, is_test_purchase, verified_at", pii_note: "Never stores raw purchase token, email, card, or UPI ID." },
       { name: "api_rate_limits", mode: "Ephemeral security", retention_days: 0, rows: Number(rl.cnt || 0), oldest: fmtOld(rl.oldest), fields: "scope + daily-salted SHA-256(IP), window_start, count", pii_note: "Raw IP never stored; expires after 2 hours." },
       { name: "shop_pair_codes", mode: "Ephemeral relay", retention_days: 0, rows: Number(pair.cnt || 0), oldest: fmtOld(pair.oldest), fields: "6-digit code, shop_id, expires_at", pii_note: "Single-use; expires after 10 minutes." },
@@ -3333,6 +4010,21 @@ export default {
         return await handleShopRoute(request, env, url, path);
       }
 
+      if (request.method === "GET" && path === "/api/v1/shop-name/endings") {
+        return Response.json(
+          { ok: true, endings: SHOP_NAME_ENDINGS, langs: SHOP_NAME_LANGS, monthly_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH },
+          { headers: { "Cache-Control": "public, max-age=3600" } }
+        );
+      }
+
+      if (request.method === "POST" && path === "/api/v1/shop-name/submit") {
+        return await handleShopNameSubmit(request, env);
+      }
+
+      if (request.method === "GET" && path === "/api/v1/shop-name/status") {
+        return await handleShopNameStatus(request, env, url);
+      }
+
       if (request.method === "POST" && path === "/api/v1/feedback") {
         const res = await handleFeedbackPost(request, env);
         console.log(JSON.stringify({ event: "feedback_ingested", status: res.status }));
@@ -3706,6 +4398,261 @@ export default {
             .bind(Date.now(), id)
             .run();
           return withCors(request, Response.json({ ok: true }));
+        }
+
+        // --- Custom Shop Name Review Queue & Shared Audio Cache ---
+        if (request.method === "GET" && path === "/admin/shop-names") {
+          await ensureShopNameTables(env);
+          const rawStatus = String(url.searchParams.get("status") || "ALL").toUpperCase().trim();
+          const counts = await getShopNameRequestCounts(env);
+          const allowed = new Set(["ALL", "PENDING", "APPROVED_CACHED", "REJECTED"]);
+          const filter = allowed.has(rawStatus) ? rawStatus : "ALL";
+          const reqRes = filter === "ALL"
+            ? await env.FEEDBACK_DB.prepare(
+                `SELECT r.*, c.langs_ready_json, c.status AS cache_status, c.version AS cache_version, c.use_count AS cache_use_count
+                 FROM shop_name_requests r
+                 LEFT JOIN shop_name_audio_cache c ON c.name_key = r.name_key
+                 ORDER BY CASE r.status WHEN 'PENDING' THEN 0 WHEN 'APPROVED_CACHED' THEN 1 ELSE 2 END, r.created_at DESC
+                 LIMIT 120`
+              ).all()
+            : await env.FEEDBACK_DB.prepare(
+                `SELECT r.*, c.langs_ready_json, c.status AS cache_status, c.version AS cache_version, c.use_count AS cache_use_count
+                 FROM shop_name_requests r
+                 LEFT JOIN shop_name_audio_cache c ON c.name_key = r.name_key
+                 WHERE r.status = ?
+                 ORDER BY r.created_at DESC
+                 LIMIT 120`
+              ).bind(filter).all();
+
+          const cacheRes = await env.FEEDBACK_DB.prepare(
+            "SELECT * FROM shop_name_audio_cache ORDER BY status DESC, use_count DESC, updated_at DESC LIMIT 200"
+          ).all();
+
+          const requests = (reqRes?.results || []).map((r) => {
+            const langsReady = parseJsonSafe(r.langs_ready_json, []);
+            const spoken = parseJsonSafe(r.spoken_text_json, {});
+            return {
+              id: Number(r.id),
+              device_id_short: String(r.device_id_hash || "").slice(0, 12),
+              raw_name: r.raw_name,
+              corrected_name: r.corrected_name || r.raw_name,
+              name_key: r.name_key,
+              ending_id: r.ending_id,
+              preferred_lang: r.preferred_lang,
+              spoken_text: spoken,
+              has_voice_note: Boolean(r.pronunciation_r2_key),
+              pronunciation_bytes: Number(r.pronunciation_bytes || 0),
+              status: r.status,
+              reject_reason: r.reject_reason || "",
+              month_bucket: r.month_bucket,
+              email_notified: Boolean(r.email_notified),
+              langs_ready: langsReady,
+              cache_status: r.cache_status || "PENDING",
+              cache_version: Number(r.cache_version || 1),
+              cache_use_count: Number(r.cache_use_count || 0),
+              created_at: Number(r.created_at || 0),
+              reviewed_at: Number(r.reviewed_at || 0),
+            };
+          });
+
+          const cache = (cacheRes?.results || []).map((c) => {
+            const langsReady = parseJsonSafe(c.langs_ready_json, []);
+            return {
+              name_key: c.name_key,
+              display_name: c.display_name,
+              ending_id: c.ending_id,
+              spoken_text: parseJsonSafe(c.spoken_text_json, {}),
+              langs_ready: langsReady,
+              status: c.status,
+              version: Number(c.version || 1),
+              use_count: Number(c.use_count || 0),
+              clip_urls: c.status === "READY" ? buildShopClipUrls(c.name_key, langsReady, Number(c.version || 1)) : {},
+              updated_at: Number(c.updated_at || 0),
+            };
+          });
+
+          return withCors(
+            request,
+            Response.json(
+              { ok: true, status: filter, counts, requests, cache, endings: SHOP_NAME_ENDINGS, langs: SHOP_NAME_LANGS },
+              { headers: { "Cache-Control": "no-store" } }
+            )
+          );
+        }
+
+        const shopNoteMatch = path.match(/^\/admin\/shop-names\/(\d+)\/note$/);
+        if (request.method === "GET" && shopNoteMatch) {
+          await ensureShopNameTables(env);
+          const id = Number.parseInt(shopNoteMatch[1], 10);
+          const row = await env.FEEDBACK_DB.prepare(
+            "SELECT pronunciation_r2_key, pronunciation_mime FROM shop_name_requests WHERE id = ?"
+          ).bind(id).first();
+          if (!row?.pronunciation_r2_key) {
+            return withCors(request, Response.json({ error: "Voice note not found" }, { status: 404 }));
+          }
+          const obj = await env.OTA_BUCKET.get(row.pronunciation_r2_key);
+          if (!obj || !obj.body) {
+            return withCors(request, Response.json({ error: "Voice note expired or deleted" }, { status: 404 }));
+          }
+          return withCors(
+            request,
+            new Response(obj.body, {
+              headers: {
+                "Content-Type": row.pronunciation_mime || "audio/mp4",
+                "Cache-Control": "no-store",
+                "Content-Length": String(obj.size),
+              },
+            })
+          );
+        }
+
+        const shopAudioPutMatch = path.match(/^\/admin\/shop-names\/(\d+)\/audio\/([a-z]{2})$/);
+        if (request.method === "PUT" && shopAudioPutMatch) {
+          await ensureShopNameTables(env);
+          const id = Number.parseInt(shopAudioPutMatch[1], 10);
+          const lang = shopAudioPutMatch[2];
+          if (!SHOP_NAME_LANGS.includes(lang)) {
+            return withCors(request, Response.json({ error: "Unsupported language" }, { status: 400 }));
+          }
+          const reqRow = await env.FEEDBACK_DB.prepare(
+            "SELECT id, name_key, raw_name, normalized_name, ending_id, spoken_text_json FROM shop_name_requests WHERE id = ?"
+          ).bind(id).first();
+          if (!reqRow) {
+            return withCors(request, Response.json({ error: "Request not found" }, { status: 404 }));
+          }
+          const buf = new Uint8Array(await request.arrayBuffer());
+          if (buf.length < 64 || buf.length > MAX_SHOP_CLIP_BYTES) {
+            return withCors(request, Response.json({ error: "Invalid PSVP clip size" }, { status: 400 }));
+          }
+          if (buf[0] !== 0x50 || buf[1] !== 0x53 || buf[2] !== 0x56 || buf[3] !== 0x50) {
+            return withCors(request, Response.json({ error: "File must be a valid PSVP v1 binary" }, { status: 400 }));
+          }
+          const r2Key = `shop-names/${reqRow.name_key}/${lang}.psvp`;
+          await env.OTA_BUCKET.put(r2Key, buf, {
+            httpMetadata: { contentType: "application/octet-stream" },
+          });
+          const now = Date.now();
+          await env.FEEDBACK_DB.prepare(
+            `INSERT OR IGNORE INTO shop_name_audio_cache (
+               name_key, display_name, normalized_name, ending_id, spoken_text_json,
+               langs_ready_json, status, version, use_count, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, ?, '[]', 'PENDING', 1, 0, ?, ?)`
+          ).bind(reqRow.name_key, reqRow.raw_name, reqRow.normalized_name, reqRow.ending_id, reqRow.spoken_text_json || "{}", now, now).run();
+          const cache = await env.FEEDBACK_DB.prepare(
+            "SELECT langs_ready_json FROM shop_name_audio_cache WHERE name_key = ?"
+          ).bind(reqRow.name_key).first();
+          const langsReady = [...new Set([...parseJsonSafe(cache?.langs_ready_json, []), lang])].filter((l) => SHOP_NAME_LANGS.includes(l));
+          await env.FEEDBACK_DB.prepare(
+            "UPDATE shop_name_audio_cache SET langs_ready_json = ?, updated_at = ? WHERE name_key = ?"
+          ).bind(JSON.stringify(langsReady), now, reqRow.name_key).run();
+          return withCors(request, Response.json({ ok: true, key: r2Key, size: buf.length, lang, langs_ready: langsReady }));
+        }
+
+        const shopApproveMatch = path.match(/^\/admin\/shop-names\/(\d+)\/approve$/);
+        if (request.method === "POST" && shopApproveMatch) {
+          await ensureShopNameTables(env);
+          const id = Number.parseInt(shopApproveMatch[1], 10);
+          let body = {};
+          try {
+            const t = await request.text();
+            if (t.trim()) body = JSON.parse(t);
+          } catch {
+            return withCors(request, Response.json({ error: "Invalid JSON" }, { status: 400 }));
+          }
+          const reqRow = await env.FEEDBACK_DB.prepare(
+            "SELECT * FROM shop_name_requests WHERE id = ?"
+          ).bind(id).first();
+          if (!reqRow) {
+            return withCors(request, Response.json({ error: "Request not found" }, { status: 404 }));
+          }
+          const cache = await env.FEEDBACK_DB.prepare(
+            "SELECT langs_ready_json, version FROM shop_name_audio_cache WHERE name_key = ?"
+          ).bind(reqRow.name_key).first();
+          const langsReady = parseJsonSafe(cache?.langs_ready_json, []).filter((l) => SHOP_NAME_LANGS.includes(l));
+          const allowPartial = Boolean(body?.allow_partial);
+          if (!allowPartial && langsReady.length < SHOP_NAME_LANGS.length) {
+            const missing = SHOP_NAME_LANGS.filter((l) => !langsReady.includes(l));
+            return withCors(
+              request,
+              Response.json({ error: `Upload all 7 language clips before approving. Missing: ${missing.join(", ")}`, missing }, { status: 400 })
+            );
+          }
+          if (langsReady.length === 0) {
+            return withCors(request, Response.json({ error: "Upload at least 1 language clip first" }, { status: 400 }));
+          }
+          const correctedName = sanitizeDisplayShopName(body?.corrected_name || reqRow.corrected_name || reqRow.raw_name) || reqRow.raw_name;
+          const incomingSpoken = body?.spoken_text && typeof body.spoken_text === "object"
+            ? body.spoken_text
+            : parseJsonSafe(reqRow.spoken_text_json, {});
+          const cleanSpoken = {};
+          for (const l of SHOP_NAME_LANGS) {
+            cleanSpoken[l] = String(incomingSpoken[l] || renderShopEndingText(reqRow.ending_id, l, correctedName)).trim().slice(0, 180);
+          }
+          const spokenJson = JSON.stringify(cleanSpoken);
+          const now = Date.now();
+          const nextVer = Number(cache?.version || 0) + 1;
+
+          // Delete temporary pronunciation notes for this request & any duplicate pending requests sharing name_key
+          const dupPending = await env.FEEDBACK_DB.prepare(
+            "SELECT id, pronunciation_r2_key FROM shop_name_requests WHERE name_key = ? AND status = 'PENDING'"
+          ).bind(reqRow.name_key).all();
+          for (const d of dupPending?.results || []) {
+            if (d?.pronunciation_r2_key) await deletePronunciationNoteSafe(env, d.pronunciation_r2_key);
+          }
+          if (reqRow.pronunciation_r2_key) await deletePronunciationNoteSafe(env, reqRow.pronunciation_r2_key);
+
+          await env.FEEDBACK_DB.batch([
+            env.FEEDBACK_DB.prepare(
+              `UPDATE shop_name_audio_cache
+               SET display_name = ?, spoken_text_json = ?, langs_ready_json = ?, status = 'READY', version = ?, updated_at = ?
+               WHERE name_key = ?`
+            ).bind(correctedName, spokenJson, JSON.stringify(langsReady), nextVer, now, reqRow.name_key),
+            env.FEEDBACK_DB.prepare(
+              `UPDATE shop_name_requests
+               SET corrected_name = ?, spoken_text_json = ?, status = 'APPROVED_CACHED',
+                   reject_reason = '', pronunciation_r2_key = '', pronunciation_mime = '', pronunciation_bytes = 0, reviewed_at = ?
+               WHERE name_key = ? AND status IN ('PENDING', 'APPROVED_CACHED')`
+            ).bind(correctedName, spokenJson, now, reqRow.name_key),
+          ]);
+
+          return withCors(
+            request,
+            Response.json({
+              ok: true,
+              name_key: reqRow.name_key,
+              display_name: correctedName,
+              langs_ready: langsReady,
+              version: nextVer,
+              clip_urls: buildShopClipUrls(reqRow.name_key, langsReady, nextVer),
+            })
+          );
+        }
+
+        const shopRejectMatch = path.match(/^\/admin\/shop-names\/(\d+)\/reject$/);
+        if (request.method === "POST" && shopRejectMatch) {
+          await ensureShopNameTables(env);
+          const id = Number.parseInt(shopRejectMatch[1], 10);
+          let body = {};
+          try {
+            const t = await request.text();
+            if (t.trim()) body = JSON.parse(t);
+          } catch {
+            body = {};
+          }
+          const reqRow = await env.FEEDBACK_DB.prepare(
+            "SELECT id, pronunciation_r2_key FROM shop_name_requests WHERE id = ?"
+          ).bind(id).first();
+          if (!reqRow) {
+            return withCors(request, Response.json({ error: "Request not found" }, { status: 404 }));
+          }
+          if (reqRow.pronunciation_r2_key) await deletePronunciationNoteSafe(env, reqRow.pronunciation_r2_key);
+          const reason = String(body?.reject_reason || "Please check the spelling and submit a clearer business or personal name.").trim().slice(0, 240);
+          await env.FEEDBACK_DB.prepare(
+            `UPDATE shop_name_requests
+             SET status = 'REJECTED', reject_reason = ?, pronunciation_r2_key = '', pronunciation_mime = '', pronunciation_bytes = 0, reviewed_at = ?
+             WHERE id = ?`
+          ).bind(reason, Date.now(), id).run();
+          return withCors(request, Response.json({ ok: true, id, reject_reason: reason }));
         }
       }
 

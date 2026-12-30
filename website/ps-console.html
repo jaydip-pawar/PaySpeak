@@ -175,8 +175,13 @@
     .count-pill { font-size: 11px; opacity: 0.85; margin-left: 4px; }
     .rep-card {
       border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
-      background: var(--bg-soft);
+      background: var(--bg-soft); overflow-wrap: anywhere; word-break: break-word; min-width: 0;
     }
+    .sn-lang-row {
+      display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 6px;
+    }
+    .sn-lang-row .ops-input { min-width: 0; }
+    .ops-controls { min-width: 0; max-width: 100%; }
     .rep-pre {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; margin: 10px 0;
@@ -199,6 +204,9 @@
       #sessionBadge { display: none !important; }
       #btnLogout { padding: 8px 12px; min-height: 40px; font-size: 12.5px; }
       .range-pills { border-radius: 16px; }
+      .sn-lang-row { grid-template-columns: 56px minmax(0, 1fr); }
+      .sn-lang-row label.btn { grid-column: 1 / -1; justify-self: start; }
+      .rep-actions .ops-input { width: 100%; min-width: 0; }
     }
   </style>
 </head>
@@ -303,6 +311,7 @@
       <button class="tab-btn" data-tab="actions" type="button">Health &amp; Funnels</button>
       <button class="tab-btn" data-tab="users" type="button">Users &amp; Areas</button>
       <button class="tab-btn" data-tab="reports" type="button">Feedback <span id="navRepBadge" class="count-pill"></span></button>
+      <button class="tab-btn" data-tab="shopnames" type="button">Shop Names <span id="navShopBadge" class="count-pill"></span></button>
       <button class="tab-btn" data-tab="ota" type="button">OTA &amp; Data Privacy</button>
     </nav>
 
@@ -495,6 +504,42 @@
       </div>
       <div id="reportActionMsg" class="ops-meta" style="margin-bottom:10px;"></div>
       <div id="reportsList"></div>
+    </section>
+
+    <!-- SECTION 4B: CUSTOM SHOP NAMES QUEUE & SHARED AUDIO CACHE -->
+    <section id="tab-shopnames" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>Custom Shop Names &amp; Shared Voice Cache</h2>
+          <div class="ops-meta">Review spelling, listen to optional voice notes, generate or upload all 7 voices (<code>en, hi, mr, gu, bn, kn, te</code>), and approve. Voice notes are deleted from R2 right after approve/reject.</div>
+        </div>
+      </div>
+      <div class="filter-strip" id="shopStatusPills">
+        <button class="range-pill active" data-sstatus="ALL" type="button">All</button>
+        <button class="range-pill" data-sstatus="PENDING" type="button">Pending</button>
+        <button class="range-pill" data-sstatus="APPROVED_CACHED" type="button">Approved</button>
+        <button class="range-pill" data-sstatus="REJECTED" type="button">Rejected</button>
+      </div>
+      <div id="shopActionMsg" class="ops-meta" style="margin-bottom:10px;"></div>
+      <div id="shopRequestsList"></div>
+
+      <h3 style="font-size:15px;margin:22px 0 8px;">Reusable 7-Voice Audio Library</h3>
+      <div class="ops-meta" style="margin-bottom:10px;">If a merchant submits the same normalized name + ending style later, PaySpeak activates instantly from this cache at ₹0 cost.</div>
+      <div class="table-scroll">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Ending Style</th>
+              <th>Status</th>
+              <th>Languages</th>
+              <th class="num">Uses</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="shopCacheTbody"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- SECTION 5: OTA, PRO LEASES & COLLECTED DATA PRIVACY INVENTORY -->

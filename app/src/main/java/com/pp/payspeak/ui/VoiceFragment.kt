@@ -459,13 +459,24 @@ class VoiceFragment : Fragment() {
         } else {
             mgr.formatAnnouncement(50000L, appName)
         }
-        val shopPrefix = if (FeatureFlags.hasProAccess(prefs) && !prefs.isCustomShopNamePending()) {
-            prefs.getCustomShopName()
+        val shopClosing = if (
+            FeatureFlags.hasProAccess(prefs) &&
+            prefs.isCustomShopNameActive() &&
+            prefs.getAnnouncementMode() != AnnouncementMode.DEBIT_ONLY
+        ) {
+            com.pp.payspeak.core.shopname.ShopGreetingEnding.fromId(prefs.getCustomShopNameEnding())
+                .formatClosing(lang.code, prefs.getCustomShopName())
         } else {
             ""
         }
-        return if (shopPrefix.isNotBlank() && prefs.getAnnouncementMode() != AnnouncementMode.DEBIT_ONLY) {
-            "$shopPrefix. $base"
+        return if (shopClosing.isNotBlank()) {
+            val cleanBase = base.trim()
+            if (cleanBase.endsWith(".") || cleanBase.endsWith("।") || cleanBase.endsWith("!")) {
+                "$cleanBase $shopClosing"
+            } else {
+                val sep = if (lang.code in setOf("hi", "bn")) "।" else "."
+                "$cleanBase$sep $shopClosing"
+            }
         } else {
             base
         }

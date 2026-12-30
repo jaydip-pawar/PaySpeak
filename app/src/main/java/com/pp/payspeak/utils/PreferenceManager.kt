@@ -46,11 +46,18 @@ class PreferenceManager(context: Context) {
         private const val KEY_MIN_ANNOUNCE_RUPEES = "min_announce_rupees"
         private const val KEY_CUSTOM_SHOP_NAME = "custom_shop_name"
         private const val KEY_CUSTOM_SHOP_NAME_STATUS = "custom_shop_name_status"
+        private const val KEY_CUSTOM_SHOP_NAME_ENDING = "custom_shop_name_ending"
+        private const val KEY_CUSTOM_SHOP_NAME_KEY = "custom_shop_name_key"
+        private const val KEY_CUSTOM_SHOP_NAME_VERSION = "custom_shop_name_version"
+        private const val KEY_CUSTOM_SHOP_NAME_REJECT_REASON = "custom_shop_name_reject_reason"
+        private const val KEY_CUSTOM_SHOP_NAME_LANGS_READY = "custom_shop_name_langs_ready"
         private const val KEY_CUSTOM_SHOP_NAME_MONTH = "custom_shop_name_month"
         private const val KEY_CUSTOM_SHOP_NAME_COUNT = "custom_shop_name_count"
         const val MAX_SHOP_NAME_CHANGES_PER_MONTH = 3
         const val SHOP_NAME_STATUS_NONE = ""
         const val SHOP_NAME_STATUS_PENDING = "PENDING"
+        const val SHOP_NAME_STATUS_APPROVED_CACHED = "APPROVED_CACHED"
+        const val SHOP_NAME_STATUS_REJECTED = "REJECTED"
         private const val KEY_MASTER_ANNOUNCEMENTS_ENABLED = "master_announcements_enabled"
         private const val KEY_SPEAK_IN_DND = "speak_in_dnd"
         private const val KEY_SPEAK_DURING_CALLS = "speak_during_calls"
@@ -332,7 +339,56 @@ class PreferenceManager(context: Context) {
     fun getCustomShopNameStatus(): String =
         if (getCustomShopName().isBlank()) SHOP_NAME_STATUS_NONE
         else prefs.getString(KEY_CUSTOM_SHOP_NAME_STATUS, SHOP_NAME_STATUS_PENDING) ?: SHOP_NAME_STATUS_PENDING
+    fun getCustomShopNameEnding(): String =
+        (prefs.getString(KEY_CUSTOM_SHOP_NAME_ENDING, "SHOP_VISIT") ?: "SHOP_VISIT").trim().ifBlank { "SHOP_VISIT" }
+    fun getCustomShopNameKey(): String = (prefs.getString(KEY_CUSTOM_SHOP_NAME_KEY, "") ?: "").trim()
+    fun getCustomShopNameVersion(): Int = prefs.getInt(KEY_CUSTOM_SHOP_NAME_VERSION, 1).coerceAtLeast(1)
+    fun getCustomShopNameRejectReason(): String = (prefs.getString(KEY_CUSTOM_SHOP_NAME_REJECT_REASON, "") ?: "").trim()
+    fun getCustomShopNameLangsReady(): Set<String> =
+        (prefs.getString(KEY_CUSTOM_SHOP_NAME_LANGS_READY, "") ?: "")
+            .split(",")
+            .map { it.trim() }
+            .filter { it.length == 2 }
+            .toSet()
+
     fun isCustomShopNamePending(): Boolean = getCustomShopNameStatus() == SHOP_NAME_STATUS_PENDING
+    fun isCustomShopNameActive(): Boolean =
+        getCustomShopName().isNotBlank() && getCustomShopNameStatus() == SHOP_NAME_STATUS_APPROVED_CACHED
+
+    fun applyServerShopNameState(
+        name: String,
+        endingId: String,
+        nameKey: String,
+        status: String,
+        version: Int,
+        langsReady: Set<String>,
+        rejectReason: String,
+        changesLeft: Int,
+        nowMs: Long = System.currentTimeMillis()
+    ) {
+        val monthKey = currentYearMonthKey(nowMs)
+        val used = (MAX_SHOP_NAME_CHANGES_PER_MONTH - changesLeft.coerceIn(0, MAX_SHOP_NAME_CHANGES_PER_MONTH))
+        prefs.edit()
+            .putString(KEY_CUSTOM_SHOP_NAME, name.trim().take(40))
+            .putString(KEY_CUSTOM_SHOP_NAME_ENDING, endingId.trim().ifBlank { "SHOP_VISIT" })
+            .putString(KEY_CUSTOM_SHOP_NAME_KEY, nameKey.trim())
+            .putString(KEY_CUSTOM_SHOP_NAME_STATUS, status)
+            .putInt(KEY_CUSTOM_SHOP_NAME_VERSION, version.coerceAtLeast(1))
+            .putString(KEY_CUSTOM_SHOP_NAME_LANGS_READY, langsReady.sorted().joinToString(","))
+            .putString(KEY_CUSTOM_SHOP_NAME_REJECT_REASON, rejectReason.trim().take(240))
+            .putString(KEY_CUSTOM_SHOP_NAME_MONTH, monthKey)
+            .putInt(KEY_CUSTOM_SHOP_NAME_COUNT, used)
+            .apply()
+    }
+
+    fun syncShopNameRemainingQuota(changesLeft: Int, nowMs: Long = System.currentTimeMillis()) {
+        val monthKey = currentYearMonthKey(nowMs)
+        val used = (MAX_SHOP_NAME_CHANGES_PER_MONTH - changesLeft.coerceIn(0, MAX_SHOP_NAME_CHANGES_PER_MONTH))
+        prefs.edit()
+            .putString(KEY_CUSTOM_SHOP_NAME_MONTH, monthKey)
+            .putInt(KEY_CUSTOM_SHOP_NAME_COUNT, used)
+            .apply()
+    }
 
     fun getRemainingShopNameChangesThisMonth(nowMs: Long = System.currentTimeMillis()): Int {
         val monthKey = currentYearMonthKey(nowMs)

@@ -1062,7 +1062,6 @@ class HomeFragment : Fragment() {
             } else {
                 getString(R.string.pass_timer_runs_always)
             }
-            val dots = snap.dotsCompleted
             when (snap.topUpBlockReason) {
                 TopUpBlockReason.MAX_BALANCE_REACHED -> {
                     tvCompactTopUpTitle.text = getString(R.string.pass_cap_max_title)

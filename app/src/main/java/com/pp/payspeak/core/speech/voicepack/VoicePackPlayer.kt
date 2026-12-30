@@ -204,7 +204,8 @@ class VoicePackPlayer(
         traceGraceMs: Long,
         traceQueueWaitMs: Long,
         traceFocusVolMs: Long,
-        tracePipelineStartElapsedMs: Long
+        tracePipelineStartElapsedMs: Long,
+        extraTailPsvp: File? = null
     ): Boolean {
         if (clipIds.isEmpty()) return false
         livePlaybackCount.incrementAndGet()
@@ -225,7 +226,8 @@ class VoicePackPlayer(
                 traceGraceMs = traceGraceMs,
                 traceQueueWaitMs = traceQueueWaitMs,
                 traceFocusVolMs = traceFocusVolMs,
-                tracePipelineStartElapsedMs = tracePipelineStartElapsedMs
+                tracePipelineStartElapsedMs = tracePipelineStartElapsedMs,
+                extraTailPsvp = extraTailPsvp
             )
         } finally {
             livePlaybackCount.decrementAndGet()
@@ -248,7 +250,8 @@ class VoicePackPlayer(
         traceGraceMs: Long,
         traceQueueWaitMs: Long,
         traceFocusVolMs: Long,
-        tracePipelineStartElapsedMs: Long
+        tracePipelineStartElapsedMs: Long,
+        extraTailPsvp: File? = null
     ): Boolean {
         if (!ensureLoaded(languageCode)) {
             DebugLogger.logSpeechEvent(utteranceId, "VOICE_PACK_NOT_READY", "lang=$languageCode")
@@ -310,8 +313,20 @@ class VoicePackPlayer(
                 PrepResult(null, decMs, 0L, hits, false, 0, failedDecode, aborted)
             } else {
                 val tJoinStart = SystemClock.elapsedRealtime()
+                val effectiveIds = if (extraTailPsvp != null && extraTailPsvp.isFile) {
+                    val tailPcm = decodeExternalSingleClip(extraTailPsvp, com.pp.payspeak.core.shopname.ShopGreetingEnding.CLIP_ID)
+                    if (tailPcm != null && tailPcm.isNotEmpty()) {
+                        parts.add(tailPcm)
+                        clipIds + com.pp.payspeak.core.shopname.ShopGreetingEnding.CLIP_ID
+                    } else {
+                        DebugLogger.logSpeechEvent(utteranceId, "SHOP_TAIL_SKIP", "lang=$languageCode")
+                        clipIds
+                    }
+                } else {
+                    clipIds
+                }
                 val leadingPadMs = if (chime != ChimeSound.NONE) POST_CHIME_GAP_MS else 0
-                var buf = joinWithNaturalPauses(parts, clipIds, rate, leadingPadMs = leadingPadMs, fadeMs = FADE_MS)
+                var buf = joinWithNaturalPauses(parts, effectiveIds, rate, leadingPadMs = leadingPadMs, fadeMs = FADE_MS)
                 var sonicApplied = false
                 if (speed < 0.98f || speed > 1.02f) {
                     val stretched = OpusNativeDecoder.nativeTimeStretch(buf, rate, speed)
@@ -480,6 +495,36 @@ class VoicePackPlayer(
                 pcmCache[cacheKey] = resampled
             }
             resampled
+        }
+    }
+
+    /**
+     * Decodes a standalone single-clip PSVP file (used for Custom Shop Name closings) using
+     * the existing native `opusHandle` and matching output sample rate. Never crashes playback.
+     */
+    private fun decodeExternalSingleClip(psvpFile: File, clipId: String): ShortArray? {
+        return synchronized(loadLock) {
+            if (released || !psvpFile.isFile || psvpFile.length() < VoicePackIndex.HEADER_BYTES) return null
+            val handle = opusHandle
+            if (handle == 0L) return null
+            runCatching {
+                val bytes = psvpFile.readBytes()
+                val buf = java.nio.ByteBuffer.wrap(bytes)
+                val extIdx = VoicePackIndex.parse(buf)
+                val entry = extIdx.lookup(clipId) ?: return null
+                if (entry.fileOffset < 0 || entry.dataLength <= 2 ||
+                    entry.fileOffset.toLong() + entry.dataLength.toLong() > bytes.size.toLong()
+                ) {
+                    return null
+                }
+                val pcm = OpusNativeDecoder.nativeDecodeClip(handle, bytes, entry.fileOffset, entry.dataLength, entry.pcmSamples24k)
+                    ?: return null
+                if (decodeRateHz != outputRateHz) {
+                    OpusNativeDecoder.resampleLinear(pcm, decodeRateHz, outputRateHz)
+                } else {
+                    pcm
+                }
+            }.getOrNull()
         }
     }
 

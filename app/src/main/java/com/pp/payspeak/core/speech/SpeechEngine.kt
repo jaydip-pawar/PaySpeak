@@ -160,6 +160,7 @@ class SpeechEngine(private val context: Context) {
         val isPreview: Boolean = false,
         val traceSource: String = "PREVIEW",
         val voicePackClips: List<String>? = null,
+        val extraTailPsvp: java.io.File? = null,
         val traceExtractMs: Long = 0L,
         val traceDedupMs: Long = 0L,
         val traceDbAsync: Boolean = true,
@@ -421,6 +422,7 @@ class SpeechEngine(private val context: Context) {
         isPreview: Boolean = false,
         traceSource: String = if (isPreview) "PREVIEW" else "NOTIF",
         voicePackClips: List<String>? = null,
+        extraTailPsvp: java.io.File? = null,
         traceExtractMs: Long = 0L,
         traceDedupMs: Long = 0L,
         traceDbAsync: Boolean = true,
@@ -470,6 +472,7 @@ class SpeechEngine(private val context: Context) {
             isPreview = isPreview,
             traceSource = traceSource,
             voicePackClips = voicePackClips,
+            extraTailPsvp = extraTailPsvp,
             traceExtractMs = traceExtractMs,
             traceDedupMs = traceDedupMs,
             traceDbAsync = traceDbAsync,
@@ -669,7 +672,8 @@ class SpeechEngine(private val context: Context) {
                                 traceGraceMs = task.traceGraceMs,
                                 traceQueueWaitMs = queueWaitMs,
                                 traceFocusVolMs = focusVolMs,
-                                tracePipelineStartElapsedMs = task.tracePipelineStartElapsedMs
+                                tracePipelineStartElapsedMs = task.tracePipelineStartElapsedMs,
+                                extraTailPsvp = task.extraTailPsvp
                             )
                         }
                         if (!speechSucceeded) {

@@ -27,6 +27,7 @@
   let activeUsersSub = "devices";
   let activeAudience = "all";
   let activeReportStatus = "ALL";
+  let activeShopStatus = "ALL";
   let lastOverview = null;
   let lastActions = null;
   let lastHealth = null;
@@ -34,6 +35,7 @@
   let lastRemoteConfig = null;
   let lastReports = [];
   let lastReportCounts = {};
+  let lastShopData = { requests: [], cache: [], counts: {}, endings: [], langs: ["en", "hi", "mr", "gu", "bn", "kn", "te"] };
   let lastInventory = null;
 
   const LANG_NAMES = {
@@ -231,16 +233,17 @@
       if (refreshLabel) refreshLabel.textContent = "Loading…";
     }
     try {
-      const [ovRes, actRes, repRes, invRes, healthRes, manRes, rcRes] = await Promise.all([
+      const [ovRes, actRes, repRes, shopRes, invRes, healthRes, manRes, rcRes] = await Promise.all([
         fetch(`${API_BASE}/admin/analytics/overview?days=${selectedDays}`, { headers: authHeaders() }),
         fetch(`${API_BASE}/admin/analytics/actions?days=${selectedDays}`, { headers: authHeaders() }),
         fetch(`${API_BASE}/admin/reports?status=${encodeURIComponent(activeReportStatus)}`, { headers: authHeaders() }),
+        fetch(`${API_BASE}/admin/shop-names?status=${encodeURIComponent(activeShopStatus)}`, { headers: authHeaders() }),
         fetch(`${API_BASE}/admin/privacy/inventory`, { headers: authHeaders() }),
         fetch(`${API_BASE}/health`),
         fetch(`${API_BASE}/models/manifest.json`),
         fetch(`${API_BASE}/models/remote_config.json`, { cache: "no-store" }),
       ]);
-      if (ovRes.status === 401 || repRes.status === 401 || actRes.status === 401 || invRes.status === 401) {
+      if (ovRes.status === 401 || repRes.status === 401 || actRes.status === 401 || invRes.status === 401 || shopRes.status === 401) {
         clearSession();
         showLogin("Session expired or unauthorized. Please sign in again.");
         return;
@@ -258,6 +261,11 @@
       } else {
         lastReports = [];
         lastReportCounts = {};
+      }
+      if (shopRes.ok) {
+        lastShopData = await shopRes.json();
+      } else {
+        lastShopData = { requests: [], cache: [], counts: {}, endings: [], langs: ["en", "hi", "mr", "gu", "bn", "kn", "te"] };
       }
       lastInventory = invRes.ok ? await invRes.json() : null;
       lastHealth = healthRes.ok ? await healthRes.json() : null;
@@ -1010,6 +1018,190 @@
     renderDailyTable();
     renderOtaAndLeases();
     renderReports();
+    renderShopNames();
+  }
+
+  function renderShopNames() {
+    const counts = lastShopData?.counts || {};
+    const pendingCnt = Number(counts.PENDING || 0);
+    const navBadge = document.getElementById("navShopBadge");
+    if (navBadge) navBadge.textContent = pendingCnt > 0 ? `(${pendingCnt})` : "";
+
+    const endingMap = new Map((lastShopData?.endings || []).map((e) => [e.id, e]));
+    const langs = lastShopData?.langs || ["en", "hi", "mr", "gu", "bn", "kn", "te"];
+    const reqWrap = document.getElementById("shopRequestsList");
+    const msgEl = document.getElementById("shopActionMsg");
+    if (reqWrap) {
+      const reqs = lastShopData?.requests || [];
+      if (!reqs.length) {
+        reqWrap.innerHTML = `<div class="empty-state">No shop name requests in this filter.</div>`;
+      } else {
+        reqWrap.innerHTML = reqs.map((r) => {
+          const endSpec = endingMap.get(r.ending_id);
+          const endLabel = endSpec?.label || r.ending_id;
+          const preview = (r.spoken_text && r.spoken_text[r.preferred_lang]) || r.corrected_name || r.raw_name;
+          const statusCls = r.status === "APPROVED_CACHED" ? "ok" : (r.status === "REJECTED" ? "warn" : "pro");
+          const readySet = new Set(r.langs_ready || []);
+          const langInputs = langs.map((l) => {
+            const val = (r.spoken_text && r.spoken_text[l]) || "";
+            const ready = readySet.has(l);
+            return `<div class="sn-lang-row">
+              <span class="tag ${ready ? "ok" : ""}" style="text-align:center;">${esc(l.toUpperCase())}${ready ? " ✓" : ""}</span>
+              <input class="ops-input" data-sn-lang="${esc(l)}" data-sn-req="${r.id}" value="${esc(val)}" placeholder="Spoken text for ${esc(l)}" style="min-height:36px;padding:6px 10px;font-size:12.5px;" />
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;min-height:34px;padding:4px 10px;font-size:11.5px;">
+                Upload
+                <input type="file" accept=".psvp,application/octet-stream" data-sn-upload="${r.id}" data-sn-upload-lang="${esc(l)}" style="display:none;" />
+              </label>
+            </div>`;
+          }).join("");
+          const cliCmd = `python3 tools/voicepack/generate_shop_name.py --request-id ${r.id}`;
+          return `<div class="rep-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <strong>#${r.id} · ${esc(r.corrected_name || r.raw_name)}</strong>
+                <span class="tag ${statusCls}">${esc(r.status)}</span>
+                <span class="tag">${esc(endLabel)}</span>
+                <span class="tag">${esc(String(r.preferred_lang || "en").toUpperCase())}</span>
+                <span class="tag">${readySet.size}/${langs.length} voices</span>
+                ${r.email_notified ? `<span class="tag ok">Email sent</span>` : `<span class="tag warn">Email pending/off</span>`}
+              </div>
+              <span class="ops-meta">${esc(fmtTime(r.created_at))}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
+              Key: <code>${esc(r.name_key)}</code> · Device: <code>${esc(r.device_id_short)}</code> · Preview (${esc(r.preferred_lang)}): <b>&ldquo;${esc(preview)}&rdquo;</b>
+              ${r.reject_reason ? `<br/>Reject reason: <span style="color:var(--danger);">${esc(r.reject_reason)}</span>` : ""}
+            </div>
+            ${r.has_voice_note ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
+              <span style="font-size:12px;font-weight:700;">Optional voice note (${Math.max(1, Math.round((r.pronunciation_bytes || 0) / 1024))} KB — deleted on review):</span>
+              <button class="btn btn-secondary btn-sm" type="button" data-sn-play="${r.id}">Load &amp; Play Note</button>
+              <audio controls preload="none" id="snAudio_${r.id}" style="height:32px;max-width:260px;" class="hidden"></audio>
+            </div>` : ""}
+            <div style="margin:8px 0 10px;">
+              <label class="field-label" style="margin-bottom:4px;">Corrected Display Name</label>
+              <input class="ops-input" data-sn-name="${r.id}" value="${esc(r.corrected_name || r.raw_name)}" maxlength="40" style="max-width:340px;min-height:38px;padding:6px 10px;" />
+            </div>
+            <details ${r.status === "PENDING" ? "open" : ""} style="margin-bottom:10px;">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px;">Per-Language Spoken Text &amp; Clip Upload (${readySet.size}/${langs.length})</summary>
+              ${langInputs}
+            </details>
+            <div class="rep-actions">
+              <button class="btn btn-secondary btn-sm" type="button" data-sn-copy="${esc(cliCmd)}">Copy Generator CLI</button>
+              ${r.status !== "APPROVED_CACHED" ? `<button class="btn btn-primary btn-sm" type="button" data-sn-approve="${r.id}">Approve (${readySet.size}/${langs.length} Ready)</button>` : ""}
+              ${r.status === "PENDING" ? `<input class="ops-input" data-sn-reason="${r.id}" placeholder="Friendly reject reason…" style="min-width:220px;" />
+              <button class="btn btn-danger btn-sm" type="button" data-sn-reject="${r.id}">Reject</button>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+
+        reqWrap.querySelectorAll("[data-sn-copy]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const cmd = btn.getAttribute("data-sn-copy") || "";
+            try { await navigator.clipboard.writeText(cmd); } catch { /* ignore */ }
+            if (msgEl) msgEl.textContent = `Copied: ${cmd}`;
+          });
+        });
+
+        reqWrap.querySelectorAll("[data-sn-play]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-sn-play");
+            const audioEl = document.getElementById(`snAudio_${id}`);
+            if (!audioEl) return;
+            btn.disabled = true;
+            try {
+              const res = await fetch(`${API_BASE}/admin/shop-names/${id}/note`, {
+                headers: { Authorization: `Bearer ${getSessionToken()}` },
+              });
+              if (!res.ok) {
+                if (msgEl) msgEl.textContent = `Voice note unavailable (HTTP ${res.status}).`;
+                return;
+              }
+              const blob = await res.blob();
+              audioEl.src = URL.createObjectURL(blob);
+              audioEl.classList.remove("hidden");
+              audioEl.play().catch(() => {});
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+
+        reqWrap.querySelectorAll("[data-sn-upload]").forEach((inp) => {
+          inp.addEventListener("change", async () => {
+            const file = inp.files?.[0];
+            if (!file) return;
+            const id = inp.getAttribute("data-sn-upload");
+            const lang = inp.getAttribute("data-sn-upload-lang");
+            if (msgEl) msgEl.textContent = `Uploading ${lang.toUpperCase()} clip for #${id}…`;
+            const buf = await file.arrayBuffer();
+            const res = await fetch(`${API_BASE}/admin/shop-names/${id}/audio/${lang}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/octet-stream",
+                Authorization: `Bearer ${getSessionToken()}`,
+              },
+              body: buf,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (msgEl) msgEl.textContent = res.ok ? `Uploaded ${lang.toUpperCase()} (${data.size} B).` : (data.error || "Upload failed.");
+            await loadAllData();
+          });
+        });
+
+        reqWrap.querySelectorAll("[data-sn-approve]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-sn-approve");
+            const nameInp = reqWrap.querySelector(`[data-sn-name="${id}"]`);
+            const spoken = {};
+            reqWrap.querySelectorAll(`[data-sn-req="${id}"]`).forEach((inp) => {
+              spoken[inp.getAttribute("data-sn-lang")] = inp.value;
+            });
+            btn.disabled = true;
+            const res = await fetch(`${API_BASE}/admin/shop-names/${id}/approve`, {
+              method: "POST",
+              headers: authHeaders(),
+              body: JSON.stringify({ corrected_name: nameInp?.value || "", spoken_text: spoken }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (msgEl) msgEl.textContent = res.ok ? `Approved #${id} (${data.display_name}) v${data.version}! Temp voice note deleted.` : (data.error || "Approve failed.");
+            await loadAllData();
+          });
+        });
+
+        reqWrap.querySelectorAll("[data-sn-reject]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-sn-reject");
+            const reasonInp = reqWrap.querySelector(`[data-sn-reason="${id}"]`);
+            btn.disabled = true;
+            const res = await fetch(`${API_BASE}/admin/shop-names/${id}/reject`, {
+              method: "POST",
+              headers: authHeaders(),
+              body: JSON.stringify({ reject_reason: reasonInp?.value || "" }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (msgEl) msgEl.textContent = res.ok ? `Rejected #${id}. Temp voice note deleted.` : (data.error || "Reject failed.");
+            await loadAllData();
+          });
+        });
+      }
+    }
+
+    const cacheTbody = document.getElementById("shopCacheTbody");
+    if (cacheTbody) {
+      const cache = lastShopData?.cache || [];
+      if (!cache.length) {
+        cacheTbody.innerHTML = `<tr><td colspan="6" class="empty-state">No cached shop names yet.</td></tr>`;
+      } else {
+        cacheTbody.innerHTML = cache.map((c) => `
+          <tr>
+            <td><b>${esc(c.display_name)}</b><br/><code style="font-size:11px;color:var(--muted);">${esc(c.name_key.slice(0, 12))}…</code></td>
+            <td>${esc(endingMap.get(c.ending_id)?.label || c.ending_id)}</td>
+            <td><span class="tag ${c.status === "READY" ? "ok" : "warn"}">${esc(c.status)}</span></td>
+            <td>${esc((c.langs_ready || []).map((l) => l.toUpperCase()).join(", ") || "—")}</td>
+            <td class="num">${fmtInt(c.use_count)}</td>
+            <td>${esc(fmtTime(c.updated_at))}</td>
+          </tr>`).join("");
+      }
+    }
   }
 
   // 9. CSV Export Helper
@@ -1075,10 +1267,18 @@
     if (!btn) return;
     activeDetailTab = btn.dataset.tab || "overview";
     document.querySelectorAll("#detailTabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    ["overview", "actions", "users", "reports", "ota"].forEach((t) => {
+    ["overview", "actions", "users", "reports", "shopnames", "ota"].forEach((t) => {
       document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== activeDetailTab);
     });
     if (activeDetailTab === "overview") renderChart();
+  });
+
+  document.getElementById("shopStatusPills")?.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".range-pill");
+    if (!btn) return;
+    activeShopStatus = btn.dataset.sstatus || "ALL";
+    document.querySelectorAll("#shopStatusPills .range-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    loadAllData();
   });
 
   document.getElementById("usersSubTabs")?.addEventListener("click", (ev) => {
@@ -1272,6 +1472,13 @@
   document.getElementById("areaSearch")?.addEventListener("input", () => renderAreasTable());
 
   // 11. Boot
+  if (window.location.hash === "#shop-names") {
+    activeDetailTab = "shopnames";
+    document.querySelectorAll("#detailTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "shopnames"));
+    ["overview", "actions", "users", "reports", "shopnames", "ota"].forEach((t) => {
+      document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== "shopnames");
+    });
+  }
   if (getSessionToken()) {
     showDashboard();
     loadAllData();
