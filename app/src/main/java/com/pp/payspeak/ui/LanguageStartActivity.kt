@@ -239,7 +239,10 @@ class LanguageStartActivity : AppCompatActivity() {
         }
 
         if (isFullWidth) {
-            badge.layoutParams = LinearLayout.LayoutParams((42 * dp).toInt(), (42 * dp).toInt()).apply {
+            badge.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
                 marginEnd = (14 * dp).toInt()
             }
             container.addView(badge)
