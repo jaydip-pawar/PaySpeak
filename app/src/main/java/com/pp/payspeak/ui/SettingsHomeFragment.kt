@@ -29,7 +29,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
 import com.pp.payspeak.core.ml.OnnxPaymentNerEngine
@@ -785,20 +784,26 @@ class SettingsHomeFragment : Fragment() {
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
             setPadding(0, 0, 0, (12 * dp).toInt())
         })
-        val etCity = android.widget.EditText(ctx).apply {
-            hint = getString(R.string.settings_shop_city_hint)
-            setText(prefs.getShopCity())
-            maxLines = 1
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
-        }
-        val etPin = android.widget.EditText(ctx).apply {
-            hint = getString(R.string.settings_shop_pincode_hint)
-            setText(prefs.getShopPincode())
-            maxLines = 1
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-        }
-        container.addView(etCity)
-        container.addView(etPin)
+        val cityField = com.pp.payspeak.ui.components.PaySpeakInputs.createTextField(
+            context = ctx,
+            hint = getString(R.string.settings_shop_city_hint),
+            initialText = prefs.getShopCity(),
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS,
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+        )
+        val pinField = com.pp.payspeak.ui.components.PaySpeakInputs.createTextField(
+            context = ctx,
+            hint = getString(R.string.settings_shop_pincode_hint),
+            initialText = prefs.getShopPincode(),
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER,
+            maxLength = 6,
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        )
+        (pinField.layout.layoutParams as LinearLayout.LayoutParams).topMargin = (12 * dp).toInt()
+        val etCity = cityField.editText
+        val etPin = pinField.editText
+        container.addView(cityField.layout)
+        container.addView(pinField.layout)
         MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.settings_shop_area_title)
             .setView(container)
@@ -947,7 +952,7 @@ class SettingsHomeFragment : Fragment() {
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
-        val sw = MaterialSwitch(ctx).apply {
+        val sw = com.pp.payspeak.ui.components.PaySpeakInputs.createStyledSwitch(ctx).apply {
             isChecked = prefs.isQuietHoursEnabled()
             setOnCheckedChangeListener { _, checked ->
                 prefs.setQuietHoursEnabled(checked)
@@ -1057,7 +1062,7 @@ class SettingsHomeFragment : Fragment() {
             setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
         })
         rowImprove.addView(col)
-        rowImprove.addView(MaterialSwitch(ctx).apply {
+        rowImprove.addView(com.pp.payspeak.ui.components.PaySpeakInputs.createStyledSwitch(ctx).apply {
             isChecked = prefs.isImproveDetectionEnabled()
             setOnCheckedChangeListener { _, checked ->
                 prefs.setImproveDetectionEnabled(checked)

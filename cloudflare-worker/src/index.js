@@ -1243,7 +1243,7 @@ function joinLandingHtml(code) {
   const safeCode = String(code || "").replace(/[^0-9]/g, "").slice(0, 6);
   const deepLink = `payspeak://join?code=${safeCode}`;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark" />
 <title>Join Shop on PaySpeak</title>
 <link rel="icon" type="image/svg+xml" href="https://payspeak.in/assets/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="https://payspeak.in/assets/apple-touch-icon.png" />
@@ -1261,7 +1261,7 @@ body{font-family:"Anek Latin",system-ui,-apple-system,sans-serif;margin:0;min-he
 .badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--primary-soft);color:var(--primary-soft-ink);font-weight:700;font-size:12.5px;margin-bottom:14px}
 h1{font-size:23px;font-weight:800;margin:0 0 8px}
 p{font-size:14.5px;color:var(--muted);line-height:1.52;margin:0 0 20px}
-.code{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:8px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:16px 12px;margin:0 0 20px;color:var(--text)}
+.code{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:8px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:16px 12px 16px 20px;margin:0 0 20px;color:var(--text)}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:12px 18px;border-radius:999px;background:var(--primary);color:var(--primary-on);text-decoration:none;font-weight:700;font-size:15px;box-sizing:border-box}
 .hint{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.45}
 </style></head><body>

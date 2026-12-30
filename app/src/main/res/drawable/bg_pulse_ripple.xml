@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="@color/md_theme_secondary" />
+    <!-- Warm Acoustic Orange beacon glow matching the Soundbox Face LED in BOTH Light & Dark modes -->
+    <solid android:color="@color/ps_soundbox_dot_active" />
 </shape>

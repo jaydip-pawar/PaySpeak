@@ -47,9 +47,15 @@
     .ops-input, .ops-select {
       width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
-      font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s var(--ease);
+      font-size: 14px; font-family: inherit; outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
     }
-    .ops-input:focus, .ops-select:focus { border-color: var(--primary); }
+    .ops-input:focus, .ops-select:focus,
+    .ops-input:focus-visible, .ops-select:focus-visible {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
     .eye-btn {
       position: absolute; right: 4px; width: 40px; height: 40px; background: none; border: none;
       color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;

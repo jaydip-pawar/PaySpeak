@@ -185,6 +185,40 @@
         <item name="trackTint">@color/switch_track_color</item>
     </style>
 
+    <!-- High-contrast switch strictly for dark Soundbox Face hardware card (visible in BOTH Light & Dark modes!) -->
+    <style name="Widget.PaySpeak.Switch.OnDark" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/switch_soundbox_thumb</item>
+        <item name="trackTint">@color/switch_soundbox_track</item>
+        <item name="trackDecorationTint">@color/ps_soundbox_on_face_muted</item>
+    </style>
+
+    <!-- Unified PaySpeak TextInputLayout (crisp rounded outlined box, focus ring, Light/Dark aware) -->
+    <style name="Widget.PaySpeak.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/md_theme_surfaceContainerLowest</item>
+        <item name="boxStrokeColor">@color/input_stroke_color</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="hintTextColor">@color/md_theme_primary</item>
+        <item name="android:textColorHint">@color/md_theme_onSurfaceVariant</item>
+        <item name="cursorColor">@color/md_theme_primary</item>
+        <item name="errorTextColor">@color/md_theme_error</item>
+        <item name="boxStrokeErrorColor">@color/md_theme_error</item>
+    </style>
+
+    <style name="Widget.PaySpeak.TextInputEditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:fontFamily">@font/anek_latin_medium</item>
+        <item name="fontFamily">@font/anek_latin_medium</item>
+        <item name="android:textColor">@color/md_theme_onSurface</item>
+        <item name="android:textColorHint">@color/md_theme_onSurfaceVariant</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
     <style name="ThemeOverlay.PaySpeak.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.PaySpeak.BottomSheet</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

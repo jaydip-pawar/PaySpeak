@@ -3,10 +3,11 @@ package com.pp.payspeak.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.text.Editable
 import android.text.InputType
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.view.View
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -18,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pp.payspeak.R
+import com.pp.payspeak.ui.components.PaySpeakInputs
 import com.pp.payspeak.core.feedback.FeedbackRepository
 import com.pp.payspeak.core.feedback.PrivacyScrubber
 import com.pp.payspeak.core.language.CurrencyFormatter
@@ -99,30 +101,36 @@ object ReportDialogs {
                 id = View.generateViewId()
                 text = label
                 textSize = 14f
-                setPadding((4 * dp).toInt(), (6 * dp).toInt(), 0, (6 * dp).toInt())
+                setPadding((6 * dp).toInt(), (8 * dp).toInt(), 0, (8 * dp).toInt())
                 tag = reasons[idx].first
-            }
+            }.also { PaySpeakInputs.styleRadioButton(it) }
             radioGroup.addView(rb)
             if (idx == 0) radioGroup.check(rb.id)
         }
         container.addView(radioGroup)
 
-        val etExpectedAmount = EditText(context).apply {
-            hint = context.getString(R.string.report_expected_amount_hint)
+        val expectedAmountField = PaySpeakInputs.createTextField(
+            context = context,
+            hint = context.getString(R.string.report_expected_amount_hint),
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        )
+        expectedAmountField.layout.apply {
             visibility = View.GONE
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (8 * dp).toInt() }
+            (layoutParams as LinearLayout.LayoutParams).topMargin = (10 * dp).toInt()
         }
-        container.addView(etExpectedAmount)
+        val etExpectedAmount = expectedAmountField.editText
+        etExpectedAmount.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) { expectedAmountField.layout.error = null }
+        })
+        container.addView(expectedAmountField.layout)
 
         radioGroup.setOnCheckedChangeListener { group, checkedId ->
             val selectedTag = group.findViewById<RadioButton>(checkedId)?.tag as? String
-            etExpectedAmount.visibility = if (selectedTag == "WRONG_AMOUNT") View.VISIBLE else View.GONE
+            expectedAmountField.layout.visibility = if (selectedTag == "WRONG_AMOUNT") View.VISIBLE else View.GONE
             if (selectedTag != "WRONG_AMOUNT") {
-                etExpectedAmount.error = null
+                expectedAmountField.layout.error = null
             }
         }
 
@@ -161,7 +169,7 @@ object ReportDialogs {
             val expectedPaise = if (reason == "WRONG_AMOUNT") {
                 val parsed = parseRupeesToPaise(etExpectedAmount.text?.toString().orEmpty())
                 if (parsed <= 0L) {
-                    etExpectedAmount.error = context.getString(R.string.report_invalid_amount_error)
+                    expectedAmountField.layout.error = context.getString(R.string.report_invalid_amount_error)
                     etExpectedAmount.requestFocus()
                     return@setOnClickListener
                 }
@@ -256,35 +264,44 @@ object ReportDialogs {
         }
         scroll.addView(container)
 
-        val etMessage = EditText(context).apply {
-            hint = context.getString(R.string.report_missed_message_hint)
-            minLines = 3
+        val messageField = PaySpeakInputs.createTextField(
+            context = context,
+            hint = context.getString(R.string.report_missed_message_hint),
+            initialText = if (prefilled != null) PrivacyScrubber.scrub(prefilled.rawText) else "",
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+            minLines = 3,
             maxLines = 6
-            if (prefilled != null) {
-                setText(PrivacyScrubber.scrub(prefilled.rawText))
-            }
-        }
-        container.addView(etMessage)
+        )
+        val etMessage = messageField.editText
+        etMessage.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) { messageField.layout.error = null }
+        })
+        container.addView(messageField.layout)
 
-        val etAmount = EditText(context).apply {
-            hint = context.getString(R.string.report_expected_amount_hint)
+        val amountField = PaySpeakInputs.createTextField(
+            context = context,
+            hint = context.getString(R.string.report_expected_amount_hint),
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (8 * dp).toInt() }
-        }
-        container.addView(etAmount)
+        )
+        (amountField.layout.layoutParams as LinearLayout.LayoutParams).topMargin = (12 * dp).toInt()
+        val etAmount = amountField.editText
+        etAmount.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) { amountField.layout.error = null }
+        })
+        container.addView(amountField.layout)
 
-        val etSender = EditText(context).apply {
-            hint = context.getString(R.string.report_expected_sender_hint)
+        val senderField = PaySpeakInputs.createTextField(
+            context = context,
+            hint = context.getString(R.string.report_expected_sender_hint),
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (8 * dp).toInt() }
-        }
-        container.addView(etSender)
+        )
+        (senderField.layout.layoutParams as LinearLayout.LayoutParams).topMargin = (12 * dp).toInt()
+        val etSender = senderField.editText
+        container.addView(senderField.layout)
 
         val tvPrivacyNote = TextView(context).apply {
             text = context.getString(R.string.report_privacy_note)
@@ -318,7 +335,7 @@ object ReportDialogs {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
             val messageText = etMessage.text?.toString()?.trim().orEmpty()
             if (messageText.isBlank()) {
-                etMessage.error = context.getString(R.string.report_missed_empty_toast)
+                messageField.layout.error = context.getString(R.string.report_missed_empty_toast)
                 etMessage.requestFocus()
                 return@setOnClickListener
             }
@@ -326,7 +343,7 @@ object ReportDialogs {
             val expectedPaise = if (rawAmt.isNotBlank()) {
                 val parsed = parseRupeesToPaise(rawAmt)
                 if (parsed <= 0L) {
-                    etAmount.error = context.getString(R.string.report_invalid_amount_error)
+                    amountField.layout.error = context.getString(R.string.report_invalid_amount_error)
                     etAmount.requestFocus()
                     return@setOnClickListener
                 }

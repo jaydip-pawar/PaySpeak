@@ -4,11 +4,8 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
-import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -27,6 +24,7 @@ import com.pp.payspeak.R
 import com.pp.payspeak.core.ota.LegalDocumentRepository
 import com.pp.payspeak.core.ota.SupportedAppsDirectory
 import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
+import com.pp.payspeak.ui.components.PaySpeakInputs
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -78,32 +76,20 @@ class SupportedAppsActivity : AppCompatActivity() {
         })
         root.addView(topBar)
 
-        val searchBox = EditText(this).apply {
-            hint = getString(R.string.supported_apps_search_hint)
-            textSize = 14f
-            maxLines = 1
-            setBackgroundResource(R.drawable.bg_search_pill)
-            setPadding((16 * dp).toInt(), (11 * dp).toInt(), (16 * dp).toInt(), (11 * dp).toInt())
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
-            setHintTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                marginStart = (16 * dp).toInt()
-                marginEnd = (16 * dp).toInt()
-                bottomMargin = (10 * dp).toInt()
+        val (searchContainer, _) = PaySpeakInputs.createSearchField(
+            context = this,
+            hint = getString(R.string.supported_apps_search_hint),
+            onQueryChanged = { q ->
+                query = q
+                directory?.let(::renderDirectory)
             }
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    query = s?.toString()?.trim().orEmpty()
-                    directory?.let(::renderDirectory)
-                }
-            })
+        )
+        (searchContainer.layoutParams as LinearLayout.LayoutParams).apply {
+            marginStart = (16 * dp).toInt()
+            marginEnd = (16 * dp).toInt()
+            bottomMargin = (10 * dp).toInt()
         }
-        root.addView(searchBox)
+        root.addView(searchContainer)
 
         progressBar = ProgressBar(this).apply {
             layoutParams = LinearLayout.LayoutParams(

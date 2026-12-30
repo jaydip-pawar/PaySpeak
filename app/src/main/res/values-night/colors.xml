@@ -42,6 +42,7 @@
     <!-- Outlines & Glass -->
     <color name="md_theme_outline">#6E8385</color>
     <color name="md_theme_outlineVariant">#26383B</color>
+    <color name="ps_input_stroke_resting">#4F676A</color>
     <color name="ps_glass_surface">#EB111D1F</color>
     <color name="ps_glass_card">#E6162426</color>
     <color name="ps_glass_stroke">#803A5255</color>

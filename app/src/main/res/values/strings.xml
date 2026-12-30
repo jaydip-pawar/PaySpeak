@@ -189,7 +189,7 @@
     <string name="report_missed_picker_title">Choose the missed message</string>
     <string name="report_missed_paste_manual">Paste message manually</string>
     <string name="report_missed_dialog_title">Report missed payment</string>
-    <string name="report_missed_message_hint">Paste the payment SMS or alert text here</string>
+    <string name="report_missed_message_hint">Paste payment SMS or alert</string>
     <string name="report_missed_empty_toast">Please enter or select the missed message first.</string>
     <string name="report_missed_submitted_toast">Thanks! Missed payment reported to improve detection.</string>
 

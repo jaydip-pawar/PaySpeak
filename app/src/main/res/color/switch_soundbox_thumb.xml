@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- High-contrast hardware switch thumb designed specifically for dark Soundbox Face cards (Light & Dark modes) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#062527" android:state_checked="true" />
+    <item android:color="#E1F0F0" />
+</selector>

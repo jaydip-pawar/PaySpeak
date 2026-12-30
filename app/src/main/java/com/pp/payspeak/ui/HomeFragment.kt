@@ -719,7 +719,11 @@ class HomeFragment : Fragment() {
                 isLive || isConnecting -> getString(R.string.home_worker_subtitle_live, activeLink.shopName)
                 else -> getString(R.string.home_worker_subtitle_off, activeLink.shopName)
             }
+            val pulseTint = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_soundbox_dot_active))
+            vPulseHalo.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
+            vPulseHalo.backgroundTintList = pulseTint
             vPulseRipple.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
+            vPulseRipple.backgroundTintList = pulseTint
             vPulseCore.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(
                     ctx,
@@ -736,6 +740,7 @@ class HomeFragment : Fragment() {
                     if (activelySpeaking) R.color.ps_soundbox_dot_active else R.color.ps_soundbox_on_face_muted
                 )
             )
+            updateStatusCardGlow(activelySpeaking)
             chipServiceNotifications.visibility = View.GONE
             chipServiceSms.visibility = View.GONE
             chipServiceBattery.visibility = View.GONE
@@ -781,8 +786,11 @@ class HomeFragment : Fragment() {
             }
         }
 
+        val pulseTint = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ps_soundbox_dot_active))
         vPulseHalo.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
+        vPulseHalo.backgroundTintList = pulseTint
         vPulseRipple.visibility = if (activelySpeaking) View.VISIBLE else View.INVISIBLE
+        vPulseRipple.backgroundTintList = pulseTint
         val showStaticDot = activelySpeaking || !voiceEnabled || !hasAnyDetector
         vPulseCore.visibility = if (showStaticDot) View.VISIBLE else View.GONE
         vPulseCore.backgroundTintList = ColorStateList.valueOf(
@@ -1327,9 +1335,9 @@ class HomeFragment : Fragment() {
             pulseAnimator?.cancel()
             pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
                 vPulseRipple,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.3f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.3f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.7f, 0f)
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 2.4f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 2.4f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 0f)
             ).apply {
                 duration = 1_800L
                 repeatCount = ValueAnimator.INFINITE
@@ -1342,9 +1350,9 @@ class HomeFragment : Fragment() {
             pulseHaloAnimator?.cancel()
             pulseHaloAnimator = ObjectAnimator.ofPropertyValuesHolder(
                 vPulseHalo,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.94f, 1.15f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.94f, 1.15f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.16f, 0.34f)
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.96f, 1.22f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.96f, 1.22f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.24f, 0.48f)
             ).apply {
                 duration = 1_800L
                 repeatCount = ValueAnimator.INFINITE
@@ -1368,7 +1376,7 @@ class HomeFragment : Fragment() {
         if (::vPulseHalo.isInitialized) {
             vPulseHalo.scaleX = 1f
             vPulseHalo.scaleY = 1f
-            vPulseHalo.alpha = 0.24f
+            vPulseHalo.alpha = 0.28f
         }
     }
 }

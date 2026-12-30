@@ -8,12 +8,10 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
-import android.text.InputFilter
 import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
-import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -445,12 +443,14 @@ class ShopTeamActivity : AppCompatActivity() {
             setPadding(0, (4 * dp).toInt(), 0, (14 * dp).toInt())
         })
 
-        val etName = EditText(this).apply {
-            hint = getString(R.string.shop_worker_name_hint)
-            maxLines = 1
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-        }
-        root.addView(etName)
+        val nameField = com.pp.payspeak.ui.components.PaySpeakInputs.createTextField(
+            context = this,
+            hint = getString(R.string.shop_worker_name_hint),
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS,
+            maxLength = 32
+        )
+        val etName = nameField.editText
+        root.addView(nameField.layout)
 
         val rg = RadioGroup(this).apply {
             setPadding(0, (12 * dp).toInt(), 0, (16 * dp).toInt())
@@ -458,12 +458,16 @@ class ShopTeamActivity : AppCompatActivity() {
         val rbVoiceOnly = RadioButton(this).apply {
             id = View.generateViewId()
             text = getString(R.string.shop_scope_voice_only_desc)
+            textSize = 14f
+            setPadding((6 * dp).toInt(), (8 * dp).toInt(), 0, (8 * dp).toInt())
             isChecked = true
-        }
+        }.also { com.pp.payspeak.ui.components.PaySpeakInputs.styleRadioButton(it) }
         val rbVoiceToday = RadioButton(this).apply {
             id = View.generateViewId()
             text = getString(R.string.shop_scope_voice_and_today_desc)
-        }
+            textSize = 14f
+            setPadding((6 * dp).toInt(), (8 * dp).toInt(), 0, (8 * dp).toInt())
+        }.also { com.pp.payspeak.ui.components.PaySpeakInputs.styleRadioButton(it) }
         rg.addView(rbVoiceOnly)
         rg.addView(rbVoiceToday)
         root.addView(rg)
@@ -684,17 +688,16 @@ class ShopTeamActivity : AppCompatActivity() {
             setPadding(0, (4 * dp).toInt(), 0, (14 * dp).toInt())
         })
 
-        val etCode = EditText(this).apply {
-            hint = "123456"
-            setText(prefillCode.take(6))
-            textSize = 24f
-            gravity = Gravity.CENTER
-            letterSpacing = 0.25f
-            inputType = InputType.TYPE_CLASS_NUMBER
-            filters = arrayOf(InputFilter.LengthFilter(6))
-            typeface = ResourcesCompat.getFont(context, R.font.anek_latin_extrabold)
-        }
-        root.addView(etCode)
+        val codeField = com.pp.payspeak.ui.components.PaySpeakInputs.createTextField(
+            context = this,
+            hint = "123456",
+            initialText = prefillCode.take(6),
+            inputType = InputType.TYPE_CLASS_NUMBER,
+            maxLength = 6,
+            centeredCode = true
+        )
+        val etCode = codeField.editText
+        root.addView(codeField.layout)
 
         val btnJoin = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
             text = getString(R.string.shop_join_confirm_cta)

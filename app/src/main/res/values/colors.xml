@@ -43,6 +43,7 @@
     <!-- Crisp Hairline Borders & Glass Tokens -->
     <color name="md_theme_outline">#6E7C7C</color>
     <color name="md_theme_outlineVariant">#E2DFD7</color>
+    <color name="ps_input_stroke_resting">#96A4A4</color>
     <color name="ps_glass_surface">#F7FFFFFF</color>
     <color name="ps_glass_card">#FFFFFF</color>
     <color name="ps_glass_stroke">#DCD8CE</color>

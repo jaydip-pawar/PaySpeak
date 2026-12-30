@@ -171,11 +171,25 @@ class ActivityFragment : Fragment() {
             }
         }
 
-        view.findViewById<EditText>(R.id.etActivitySearch).addTextChangedListener(object : TextWatcher {
+        val searchBox = view.findViewById<View>(R.id.llActivitySearchBox)
+        val searchIcon = view.findViewById<android.widget.ImageView>(R.id.ivActivitySearchIcon)
+        val btnClearSearch = view.findViewById<ImageButton>(R.id.btnActivitySearchClear)
+        val etSearch = view.findViewById<EditText>(R.id.etActivitySearch)
+        btnClearSearch.setOnClickListener { etSearch.setText("") }
+        etSearch.setOnFocusChangeListener { _, hasFocus ->
+            searchBox.isActivated = hasFocus
+            val tint = ContextCompat.getColor(
+                ctx,
+                if (hasFocus) R.color.md_theme_primary else R.color.md_theme_onSurfaceVariant
+            )
+            searchIcon.imageTintList = ColorStateList.valueOf(tint)
+        }
+        etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 searchQuery = s?.toString()?.trim().orEmpty()
+                btnClearSearch.visibility = if (searchQuery.isEmpty()) View.GONE else View.VISIBLE
                 renderFilteredList()
             }
         })

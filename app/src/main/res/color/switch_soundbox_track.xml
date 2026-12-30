@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- High-contrast hardware switch track designed specifically for dark Soundbox Face cards (Light & Dark modes) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#6FD0D3" android:state_checked="true" />
+    <item android:color="#33FFFFFF" />
+</selector>

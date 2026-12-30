@@ -128,7 +128,7 @@
 
                                 <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switchMasterVoice"
-                                    style="@style/Widget.PaySpeak.Switch"
+                                    style="@style/Widget.PaySpeak.Switch.OnDark"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="4dp"

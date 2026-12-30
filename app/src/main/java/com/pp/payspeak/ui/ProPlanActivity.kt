@@ -291,10 +291,9 @@ class ProPlanActivity : AppCompatActivity() {
                 id = View.generateViewId()
                 text = label
                 textSize = 14f
-                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
                 setPadding((8 * dp).toInt(), (10 * dp).toInt(), 0, (10 * dp).toInt())
                 isChecked = idx == 0
-            }
+            }.also { com.pp.payspeak.ui.components.PaySpeakInputs.styleRadioButton(it) }
             rg.addView(rb)
         }
         root.addView(rg)

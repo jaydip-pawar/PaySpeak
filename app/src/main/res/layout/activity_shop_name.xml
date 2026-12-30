@@ -187,7 +187,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilShopName"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.PaySpeak.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
@@ -197,6 +197,7 @@
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etShopNameInput"
+                            style="@style/Widget.PaySpeak.TextInputEditText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/anek_latin_semibold"
