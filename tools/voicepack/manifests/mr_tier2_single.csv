@@ -1910,7 +1910,7 @@ BANK_SBI_CARD_CREDIT,bank_credit,एस बी आय कार्ड मध्�
 BANK_SBI_CARD_DEBIT,bank_debit,एस बी आय कार्ड मधून डेबिट झाले.,final,1,31
 SENT_AMT_CREDIT_TAIL,sentence,आपल्या खात्यात जमा झाले.,final,1,24
 SENT_AMT_DEBIT_TAIL,sentence,आपल्या खात्यातून डेबिट झाले.,final,1,28
-SENT_GRACE_TAIL,sentence,तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,82
+SENT_GRACE_TAIL,sentence,"तुमचे मोफत दिवस संपले आहेत. पेस्पीक उघडा, एक छोटी जाहिरात बघा आणि एक दिवस मोफत मिळवा.",final,1,85
 SENT_TEASER_CREDIT_7D,sentence,नवीन पेमेंट प्राप्त झाले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून सात दिवस मोफत मिळवा.,final,1,105
 SENT_TEASER_CREDIT_1D,sentence,नवीन पेमेंट प्राप्त झाले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,104
 SENT_TEASER_DEBIT_7D,sentence,नवीन पेमेंट पाठवले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून सात दिवस मोफत मिळवा.,final,1,99
@@ -1923,9 +1923,9 @@ SENT_DAILY_SUMMARY_CREDIT_END,sentence,प्राप्त झाले.,final
 SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,आणि,continuing,1,3
 SENT_DAILY_SUMMARY_DEBIT_END,sentence,पाठवले.,final,1,7
 SENT_AD_DOT_UNLOCKED_7D,sentence,अभिनंदन! तुम्हाला सात दिवस पूर्णपणे मोफत मिळाले आहेत.,final,1,53
-SENT_AD_DOT_UNLOCKED_1D,sentence,अभिनंदन! तुमचा एक पूर्ण दिवस मोफत जोडला गेला आहे.,final,1,49
-SENT_GREETING_FIRST_ACT,sentence,नमस्कार! सात दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि एक व्हिडिओ जाहिरात पहा.,final,1,75
-SENT_GREETING_REINSTALL_1D,sentence,पुन्हा स्वागत आहे! एक दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि एक व्हिडिओ जाहिरात पहा.,final,1,84
+SENT_AD_DOT_UNLOCKED_1D,sentence,अभिनंदन! तुम्हाला आणखी एक दिवस मोफत मिळाला आहे.,final,1,47
+SENT_GREETING_FIRST_ACT,sentence,नमस्कार! सात दिवस मोफत मिळवण्यासाठी खालचे बटण दाबा आणि एक छोटी जाहिरात बघा.,final,1,75
+SENT_GREETING_REINSTALL_1D,sentence,पुन्हा स्वागत आहे! एक दिवस मोफत मिळवण्यासाठी खालचे बटण दाबा आणि एक छोटी जाहिरात बघा.,final,1,84
 SENT_GREETING_EXPIRING_PREFIX,sentence,"तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त",continuing,1,37
 SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,दिवस,continuing,1,4
 SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,तास,continuing,1,3
@@ -1935,18 +1935,17 @@ SENT_GREETING_EXPIRING_VERB_M_SG,sentence,उरला आहे,final,1,8
 SENT_GREETING_EXPIRING_VERB_N_SG,sentence,उरले आहे,final,1,8
 SENT_GREETING_EXPIRING_VERB_N_PL,sentence,उरली आहेत,final,1,9
 SENT_GREETING_EXPIRING_VERB_M_PL,sentence,उरले आहेत,final,1,9
-SENT_GREETING_EXPIRING_SUFFIX,sentence,बटण दाबून एक व्हिडिओ जाहिरात पहा आणि एक दिवस वाढवा.,final,1,51
-SENT_GREETING_EXPIRED,sentence,तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि एक व्हिडिओ जाहिरात पाहून एक पूर्ण दिवस मोफत मिळवा.,final,1,89
-SENT_PRO_ACTIVATED,sentence,अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत.,final,1,87
-SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीकमध्ये आपले स्वागत आहे. प्रत्येक यूपीआय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खाली पुढे जा दाबा.,final,1,119
-SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सर्व आवश्यक परवानग्या द्या. पेमेंट अलर्ट, ॲप सूचना, बॅकग्राउंड आणि बँक एस एम एस सुरू करा, म्हणजे स्क्रीन बंद असतानाही पेमेंट चुकणार नाही.",final,1,137
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा पेमेंट अलर्ट सुटला किंवा अस्पष्ट असेल, तर पेस्पीक नाव, अचूक रक्कम, बॅलन्स, खाते क्रमांक आणि ओ टी पी काढून फक्त सुरक्षित नमुना शेअर करू शकतो. सुरू करण्यासाठी परवानगी द्या आणि पुढे जा दाबा, किंवा आत्ता नको निवडा.",final,1,275
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"सर्व तयार आहे! नमुना पेमेंट ऐकण्यासाठी निळे प्ले बटण दाबा, मग ऐकणे सुरू करा दाबा.",final,1,81
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बँक एस एम एस सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा. त्यानंतर परवानग्यामध्ये जाऊन एस एम एस ला परवानगी द्या आणि मागे या.,final,1,123
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"सूचना सुरू करण्यासाठी खाली ॲप सेटिंग्ज उघडा दाबा, सूचना बटण सुरू करा आणि मागे या.",final,1,81
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंटचा आवाज ऐकण्यासाठी, खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक निवडा, बटण सुरू करा, परवानगी द्या आणि मागे या.",final,1,114
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"खाली ॲप सेटिंग्ज उघडा दाबा. पॉप-अपवर परवानगी द्या, किंवा बॅटरीमध्ये नो रिस्ट्रिक्शन्स निवडा आणि मागे या.",final,1,104
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"खाली ॲप सेटिंग्ज उघडा दाबा. यादीत पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.",final,1,80
+SENT_GREETING_EXPIRING_SUFFIX,sentence,"तुमचे मोफत दिवस संपत आले आहेत. खालचे बटण दाबा, छोटी जाहिरात बघा आणि एक दिवस अजून घ्या.",final,1,86
+SENT_GREETING_EXPIRED,sentence,तुमचे मोफत दिवस संपले आहेत. खालचे बटण दाबा आणि एक छोटी जाहिरात बघून एक दिवस मोफत मिळवा.,final,1,87
+SENT_PRO_ACTIVATED,sentence,अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही ॲडशिवाय सर्व सुविधा सुरू आहेत.,final,1,81
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीकमध्ये तुमचे स्वागत आहे. प्रत्येक यू पी आय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खालचे बटण दाबा.,final,1,119
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सर्व गरजेच्या परवानग्या सुरू करा, म्हणजे स्क्रीन बंद असली तरी एकही पेमेंट चुकणार नाही.",final,1,86
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा अलर्ट सुटला किंवा अस्पष्ट असेल, तर पेस्पीक तुमचे नाव, रक्कम, बॅलन्स, खाते क्रमांक आणि ओ टी पी काढून फक्त सुरक्षित रचना शेअर करू शकतो. हे सुरू करण्यासाठी खालचे बटण दाबा, किंवा आत्ता नको वर टॅप करा.",final,1,261
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,"बँक एस एम एस सुरू करण्यासाठी खालचे सेटिंग्ज बटण दाबा. तिथे परवानग्यांमध्ये जा, एस एम एस ला परवानगी द्या आणि मागे या.",final,1,116
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"नोटिफिकेशन सुरू करण्यासाठी खालचे सेटिंग्ज बटण दाबा, नोटिफिकेशनचे स्विच ऑन करा आणि मागे या.",final,1,90
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंट बोलून सांगण्यासाठी खालचे सेटिंग्ज बटण दाबा. लिस्टमध्ये पेस्पीक निवडा, स्विच ऑन करा, परवानगी द्या आणि मागे या.",final,1,116
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"खालचे सेटिंग्ज बटण दाबा. पॉप-अप आल्यास परवानगी द्या, किंवा बॅटरीमध्ये नो रिस्ट्रिक्शन्स निवडा आणि मागे या.",final,1,106
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"खालचे सेटिंग्ज बटण दाबा. लिस्टमध्ये पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.",final,1,82
 N1,bare_num,एक,continuing,2,2
 N2,bare_num,दोन,continuing,2,3
 N3,bare_num,तीन,continuing,2,3

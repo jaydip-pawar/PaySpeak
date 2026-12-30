@@ -175,7 +175,7 @@ object RemainingTimeFormatter {
         return when (lang) {
             Language.HINDI -> {
                 val verb = if (isSingleOne) "बचा है" else "बचे हैं"
-                "आपका मुफ़्त समय जल्द खत्म होगा, केवल $timePart $verb। बटन दबाकर 1 वीडियो विज्ञापन देखें और 1 दिन जोड़ें।"
+                "आपके फ्री दिन खत्म होने वाले हैं, केवल $timePart $verb। नीचे बटन दबाएँ और 1 छोटा वीडियो ऐड देखकर 1 दिन और मुफ़्त पाएँ।"
             }
             Language.MARATHI -> {
                 val verb = when {
@@ -185,34 +185,34 @@ object RemainingTimeFormatter {
                     b.days == 0 && b.hours == 0 && b.minutes > 1 -> "उरली आहेत"
                     else -> "उरले आहेत"
                 }
-                "तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त $timePart $verb. बटण दाबून 1 व्हिडिओ जाहिरात पहा आणि 1 दिवस वाढवा."
+                "तुमचे मोफत दिवस संपत आले आहेत, फक्त $timePart $verb. खालचे बटण दाबा, छोटी जाहिरात बघा आणि 1 दिवस अजून घ्या."
             }
             Language.GUJARATI ->
-                "તમારો મફત સમય જલ્દી પૂરો થવાનો છે, માત્ર $timePart બાકી છે. બટન દબાવી 1 વીડિયો જાહેરાત જુઓ."
+                "તમારા ફ્રી દિવસો પૂરા થવાના છે, માત્ર $timePart બાકી છે. નીચેનું બટન દબાવો અને 1 નાનો વીડિયો એડ જોઈને 1 દિવસ વધુ મફત મેળવો."
             Language.BENGALI ->
-                "আপনার ফ্রি সময় শীঘ্রই শেষ হচ্ছে, মাত্র $timePart বাকি আছে। বোতামে চাপ দিয়ে 1টি ভিডিও বিজ্ঞাপন দেখুন।"
+                "আপনার ফ্রি দিন শেষ হতে চলেছে, মাত্র $timePart বাকি আছে। নিচের বাটনে ট্যাপ করে 1টা ছোট ভিডিও অ্যাড দেখুন, আরও 1 দিন ফ্রি পান।"
             Language.KANNADA -> {
                 val verb = if (isSingleOne) "ಬಾಕಿ ಇದೆ" else "ಬಾಕಿ ಇವೆ"
-                "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಬೇಗ ಮುಗಿಯಲಿದೆ, ಕೇವಲ $timePart $verb. ಬಟನ್ ಒತ್ತಿ 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
+                "ನಿಮ್ಮ ಫ್ರೀ ದಿನಗಳು ಮುಗಿಯಲಿವೆ, ಕೇವಲ $timePart $verb. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ, 1 ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ 1 ದಿನ ಹೆಚ್ಚು ಫ್ರೀ ಪಡೆಯಿರಿ."
             }
             Language.TELUGU -> {
                 val verb = if (isSingleOne) "మాత్రమే ఉంది" else "మాత్రమే ఉన్నాయి"
-                "మీ ఉచిత సమయం త్వరలో ముగుస్తుంది, కేవలం $timePart $verb. బటన్ నొక్కి 1 వీడియో ప్రకటన చూడండి."
+                "మీ ఫ్రీ రోజులు అయిపోతున్నాయి, కేవలం $timePart $verb. కింద బటన్ నొక్కి, 1 చిన్న వీడియో యాడ్ చూసి ఇంకో రోజు ఫ్రీగా పొందండి."
             }
             else ->
-                "Your free time will expire soon, only $timePart left. Press the button and watch 1 video advertisement to top up!"
+                "Your free days are ending soon, only $timePart left. Tap below and watch a short video ad for one more day."
         }
     }
 
     /** Builds the spoken expired-time voice reminder in `lang`. */
     fun buildExpiredPhrase(lang: Language): String = when (lang) {
-        Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। बटन दबाएँ और 1 वीडियो विज्ञापन देखकर 1 पूरा दिन मुफ़्त पाएँ।"
-        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. बटण दाबा आणि 1 व्हिडिओ जाहिरात पाहून 1 पूर्ण दिवस मोफत मिळवा."
-        Language.GUJARATI -> "તમારો મફત સમય પૂરો થઈ ગયો છે. બટન દબાવો અને 1 વીડિયો જાહેરાત જોઈને 1 આખો દિવસ મફત મેળવો."
-        Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়ে গেছে। বোতামে চাপ দিন আর 1টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
-        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-        Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. బటన్ నొక్కి 1 వీడియో ప్రకటన చూసి 1 పూర్తి రోజు ఉచితంగా పొందండి."
-        else -> "Your free time has ended. Press the button and watch 1 video advertisement to get 1 full day free!"
+        Language.HINDI -> "आपकी फ्री सर्विस खत्म हो गई है। नीचे वाला बटन दबाएँ और 1 छोटा वीडियो ऐड देखकर 1 दिन मुफ़्त पाएँ।"
+        Language.MARATHI -> "तुमचे मोफत दिवस संपले आहेत. खालचे बटण दाबा आणि 1 छोटी जाहिरात बघून 1 दिवस मोफत मिळवा."
+        Language.GUJARATI -> "તમારી ફ્રી સર્વિસ પૂરી થઈ ગઈ છે. નીચેનું બટન દબાવો અને 1 નાનો વીડિયો એડ જોઈને 1 દિવસ મફત મેળવો."
+        Language.BENGALI -> "আপনার ফ্রি দিন শেষ হয়ে গেছে। নিচের বাটনে ট্যাপ করে 1টা ছোট ভিডিও অ্যাড দেখুন আর 1 দিন ফ্রি পান।"
+        Language.KANNADA -> "ನಿಮ್ಮ ಫ್ರೀ ದಿನಗಳು ಮುಗಿದಿವೆ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ 1 ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ 1 ದಿನ ಫ್ರೀ ಪಡೆಯಿರಿ."
+        Language.TELUGU -> "మీ ఫ్రీ రోజులు అయిపోయాయి. కింద ఉన్న బటన్ నొక్కి 1 చిన్న వీడియో యాడ్ చూసి, 1 రోజు ఫ్రీగా పొందండి."
+        else -> "Your free days have ended. Tap the button below and watch one short video ad to get one day free!"
     }
 
     private fun joinSpoken(lang: Language, major: String, minor: String): String = when (lang) {

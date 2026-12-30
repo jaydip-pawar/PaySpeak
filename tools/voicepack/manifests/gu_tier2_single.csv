@@ -1910,7 +1910,7 @@ BANK_SBI_CARD_CREDIT,bank_credit,એસ બી આઈ કાર્ડ માં 
 BANK_SBI_CARD_DEBIT,bank_debit,એસ બી આઈ કાર્ડ માંથી ડેબિટ થયા.,final,1,31
 SENT_AMT_CREDIT_TAIL,sentence,તમારા ખાતામાં જમા થયા.,final,1,22
 SENT_AMT_DEBIT_TAIL,sentence,તમારા ખાતામાંથી ડેબિટ થયા.,final,1,26
-SENT_GRACE_TAIL,sentence,તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને એક વીડિયો જાહેરાત જોઈને એક દિવસ મફત મેળવો.,final,1,81
+SENT_GRACE_TAIL,sentence,"તમારી ફ્રી સર્વિસ પૂરી થઈ ગઈ છે. પેસ્પીક ખોલો, એક નાનો વીડિયો એડ જુઓ અને એક દિવસ મફત મેળવો.",final,1,91
 SENT_TEASER_CREDIT_7D,sentence,નવું પેમેન્ટ મળ્યું. રકમ સાંભળવા માટે પેસ્પીક ખોલો અને એક વીડિયો જાહેરાત જોઈને સાત દિવસ મફત મેળવો.,final,1,98
 SENT_TEASER_CREDIT_1D,sentence,નવું પેમેન્ટ મળ્યું. રકમ સાંભળવા માટે પેસ્પીક ખોલો અને એક વીડિયો જાહેરાત જોઈને એક દિવસ મફત મેળવો.,final,1,97
 SENT_TEASER_DEBIT_7D,sentence,નવું પેમેન્ટ મોકલ્યું. રકમ સાંભળવા માટે પેસ્પીક ખોલો અને એક વીડિયો જાહેરાત જોઈને સાત દિવસ મફત મેળવો.,final,1,100
@@ -1923,27 +1923,26 @@ SENT_DAILY_SUMMARY_CREDIT_END,sentence,મળ્યા.,final,1,6
 SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,અને,continuing,1,3
 SENT_DAILY_SUMMARY_DEBIT_END,sentence,મોકલ્યા.,final,1,8
 SENT_AD_DOT_UNLOCKED_7D,sentence,અભિનંદન! તમને સાત દિવસ બિલકુલ મફત મળી ગયા છે.,final,1,45
-SENT_AD_DOT_UNLOCKED_1D,sentence,અભિનંદન! તમારો એક આખો દિવસ મફત ઉમેરાઈ ગયો છે.,final,1,45
-SENT_GREETING_FIRST_ACT,sentence,નમસ્તે! સાત દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને એક વીડિયો જાહેરાત જુઓ.,final,1,71
-SENT_GREETING_REINSTALL_1D,sentence,ફરી સ્વાગત છે! એક દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને એક વીડિયો જાહેરાત જુઓ.,final,1,77
+SENT_AD_DOT_UNLOCKED_1D,sentence,અભિનંદન! તમને વધુ એક દિવસ મફત મળી ગયો છે.,final,1,41
+SENT_GREETING_FIRST_ACT,sentence,નમસ્તે! સાત દિવસ મફત મેળવવા નીચેનું બટન દબાવો અને એક નાનો વીડિયો એડ જુઓ.,final,1,72
+SENT_GREETING_REINSTALL_1D,sentence,ફરીથી સ્વાગત છે! એક દિવસ મફત મેળવવા નીચેનું બટન દબાવો અને એક નાનો વીડિયો એડ જુઓ.,final,1,80
 SENT_GREETING_EXPIRING_PREFIX,sentence,"તમારો મફત સમય જલ્દી પૂરો થવાનો છે, માત્ર",continuing,1,40
 SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,દિવસ,continuing,1,4
 SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,કલાક,continuing,1,4
 SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,મિનિટ,continuing,1,5
 SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,મિનિટ,continuing,1,5
 SENT_GREETING_EXPIRING_VERB_SG,sentence,બાકી છે,final,1,7
-SENT_GREETING_EXPIRING_SUFFIX,sentence,બટન દબાવી એક વીડિયો જાહેરાત જુઓ અને એક દિવસ વધારો.,final,1,50
-SENT_GREETING_EXPIRED,sentence,તમારો મફત સમય પૂરો થઈ ગયો છે. બટન દબાવો અને એક વીડિયો જાહેરાત જોઈને એક આખો દિવસ મફત મેળવો.,final,1,90
+SENT_GREETING_EXPIRING_SUFFIX,sentence,તમારા ફ્રી દિવસો પૂરા થવાના છે. નીચેનું બટન દબાવો અને એક નાનો વીડિયો એડ જોઈને એક દિવસ વધુ મફત મેળવો.,final,1,100
+SENT_GREETING_EXPIRED,sentence,તમારી ફ્રી સર્વિસ પૂરી થઈ ગઈ છે. નીચેનું બટન દબાવો અને એક નાનો વીડિયો એડ જોઈને એક દિવસ મફત મેળવો.,final,1,97
 SENT_PRO_ACTIVATED,sentence,અભિનંદન! પેસ્પીક પ્રો શરૂ થઈ ગયું છે. હવે કોઈ જાહેરાત વગર બધી સુવિધાઓ ચાલુ છે.,final,1,78
-SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,પેસ્પીકમાં સ્વાગત છે. દરેક યુ પી આઈ અને બેંક પેમેન્ટ તરત મોટેથી સંભળાશે. શરૂ કરવા નીચે આગળ વધો દબાવો.,final,1,101
-SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"બધી જરૂરી પરવાનગીઓ આપો. પેમેન્ટ એલર્ટ, એપ નોટિફિકેશન, બેકગ્રાઉન્ડ અને બેંક એસ એમ એસ ચાલુ કરો, જેથી સ્ક્રીન બંધ હોય ત્યારે પણ કોઈ પેમેન્ટ ન ચૂકે.",final,1,144
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"તમારી બેંક અને પેમેન્ટ એપ્સના એલર્ટ ચોક્કસ રાખવામાં મદદ કરો. જો કોઈ પેમેન્ટ એલર્ટ ચૂકી જાય કે અસ્પષ્ટ હોય, તો પેસ્પીક નામ, ચોક્કસ રકમ, બેલેન્સ, ખાતા નંબર અને ઓ ટી પી દૂર કરીને માત્ર સુરક્ષિત ફોર્મેટ શેર કરી શકે છે. ચાલુ કરવા માટે મંજૂરી આપો અને આગળ વધો દબાવો, અથવા અત્યારે નહીં પસંદ કરો.",final,1,287
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"બધું તૈયાર છે! નમૂના પેમેન્ટ સાંભળવા વાદળી પ્લે બટન દબાવો, પછી સાંભળવાનું શરૂ કરો દબાવો.",final,1,88
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,બેંક એસ એમ એસ ચાલુ કરવા માટે નીચે એપ સેટિંગ્સ ખોલો દબાવો. પછી પરવાનગીઓમાં જઈ એસ એમ એસ ને મંજૂરી આપો અને પાછા આવો.,final,1,113
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"નોટિફિકેશન ચાલુ કરવા માટે નીચે એપ સેટિંગ્સ ખોલો દબાવો, નોટિફિકેશન બટન ચાલુ કરો અને પાછા આવો.",final,1,92
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"પેમેન્ટનો અવાજ સાંભળવા માટે નીચે એપ સેટિંગ્સ ખોલો દબાવો. યાદીમાં પેસ્પીક પસંદ કરો, બટન ચાલુ કરો, મંજૂરી આપો અને પાછા આવો.",final,1,121
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"નીચે એપ સેટિંગ્સ ખોલો દબાવો. પોપ-અપમાં મંજૂરી આપો, અથવા બેટરીમાં નો રિસ્ટ્રિક્શન્સ પસંદ કરો અને પાછા આવો.",final,1,105
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"નીચે એપ સેટિંગ્સ ખોલો દબાવો. યાદીમાં પેસ્પીક શોધો, ઓટોસ્ટાર્ટ ચાલુ કરો અને પાછા આવો.",final,1,84
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,પેસ્પીકમાં સ્વાગત છે. દરેક યુ પી આઈ અને બેંક પેમેન્ટ તરત મોટેથી સંભળાશે. શરૂ કરવા નીચેનું બટન દબાવો.,final,1,100
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"બધી જરૂરી પરમિશન ચાલુ કરો, એટલે સ્ક્રીન બંધ હોય તો પણ કોઈ પેમેન્ટ રહી ન જાય.",final,1,76
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"તમારી બેંક અને પેમેન્ટ એપના એલર્ટ સચોટ રાખવામાં મદદ કરો. જો કોઈ એલર્ટ રહી જાય કે અસ્પષ્ટ હોય, તો પેસ્પીક તમારું નામ, રકમ, બેલેન્સ, ખાતા નંબર અને ઓ ટી પી કાઢીને ફક્ત સુરક્ષિત ફોર્મેટ શેર કરી શકે છે. ચાલુ કરવા નીચેનું બટન દબાવો, અથવા અત્યારે નહીં પસંદ કરો.",final,1,254
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,બેંક એસ એમ એસ ચાલુ કરવા નીચે સેટિંગ્સ વાળું બટન દબાવો. પછી પરમિશનમાં જઈ એસ એમ એસ અલાઉ કરો અને પાછા આવો.,final,1,103
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"નોટિફિકેશન ચાલુ કરવા નીચે સેટિંગ્સ વાળું બટન દબાવો, નોટિફિકેશનની સ્વિચ ચાલુ કરો અને પાછા આવો.",final,1,93
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"પેમેન્ટ બોલીને સંભળાય તે માટે નીચે સેટિંગ્સ વાળું બટન દબાવો. લિસ્ટમાં પેસ્પીક પસંદ કરો, સ્વિચ ચાલુ કરો, અલાઉ કરો અને પાછા આવો.",final,1,126
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"નીચે સેટિંગ્સ વાળું બટન દબાવો. પોપ-અપમાં અલાઉ કરો, અથવા બેટરીમાં નો રિસ્ટ્રિક્શન્સ પસંદ કરો અને પાછા આવો.",final,1,105
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"નીચે સેટિંગ્સ વાળું બટન દબાવો. લિસ્ટમાં પેસ્પીક શોધો, ઓટોસ્ટાર્ટ ચાલુ કરો અને પાછા આવો.",final,1,87
 N1,bare_num,એક,continuing,2,2
 N2,bare_num,બે,continuing,2,2
 N3,bare_num,ત્રણ,continuing,2,4

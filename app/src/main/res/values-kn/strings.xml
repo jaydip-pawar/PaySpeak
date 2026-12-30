@@ -13,7 +13,6 @@
     <string name="onboarding_skip">ಬಿಟ್ಟುಬಿಡಿ</string>
     <string name="onboarding_continue">ಮುಂದುವರಿಸಿ</string>
     <string name="onboarding_get_started">ಪ್ರಾರಂಭಿಸಿ</string>
-    <string name="onboarding_start_listening">ಕೇಳಲು ಪ್ರಾರಂಭಿಸಿ</string>
     <string name="onboarding_listen_pill">ಕೇಳಿ</string>
     <string name="back">ಹಿಂದೆ</string>
 
@@ -26,10 +25,9 @@
     <string name="onboarding_trust_loud">ಸ್ಪಷ್ಟ ಧ್ವನಿ</string>
     <string name="onboarding_trust_no_login">ಲಾಗಿನ್ ಇಲ್ಲ</string>
     <string name="onboarding_trust_private" formatted="false">100% ಖಾಸಗಿ</string>
-    <string name="onboarding_voice_help_step1">ಪೇಸ್ಪೀಕ್ ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿ ಯುಪಿಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪೇಮೆಂಟ್ ತಕ್ಷಣ ಜೋರಾಗಿ ಹೇಳಲಾಗುತ್ತದೆ. ಮುಂದುವರಿಯಲು ಕೆಳಗೆ ಒತ್ತಿ.</string>
-    <string name="onboarding_voice_help_step2">ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವುದೇ ಪೇಮೆಂಟ್ ತಪ್ಪದಂತೆ ಪೇಮೆಂಟ್ ಅಲರ್ಟ್, ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್, ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್ ಮತ್ತು ಬ್ಯಾಂಕ್ SMS — ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.</string>
-    <string name="onboarding_voice_help_step3">ಎಲ್ಲವೂ ಸಿದ್ಧವಾಗಿದೆ! ಮಾದರಿ ಪೇಮೆಂಟ್ ಕೇಳಲು ನೀಲಿ ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ, ನಂತರ ಕೇಳಲು ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ.</string>
-    <string name="onboarding_voice_help_consent">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪೇಮೆಂಟ್ ಆ್ಯಪ್ ಅಲರ್ಟ್‌ಗಳನ್ನು ನಿಖರವಾಗಿಡಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದೇ ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, PaySpeak ನಿಮ್ಮ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು OTP ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿ ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಬಹುದು. ಆನ್ ಮಾಡಲು ಅನುಮತಿಸಿ ಮತ್ತು ಮುಂದುವರಿಸಿ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆರಿಸಿ.</string>
+    <string name="onboarding_voice_help_step1">ಪೇಸ್ಪೀಕ್‌ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿಯೊಂದು ಯು ಪಿ ಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪೇಮೆಂಟ್ ತಕ್ಷಣ ಜೋರಾಗಿ ಕೇಳಿಸುತ್ತದೆ. ಶುರು ಮಾಡಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ.</string>
+    <string name="onboarding_voice_help_step2">ಎಲ್ಲಾ ಅಗತ್ಯ ಪರ್ಮಿಷನ್ ಆನ್ ಮಾಡಿ, ಆಗ ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವ ಪೇಮೆಂಟ್ ತಪ್ಪಲ್ಲ.</string>
+    <string name="onboarding_voice_help_consent">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪೇಮೆಂಟ್ ಆ್ಯಪ್ ಅಲರ್ಟ್‌ಗಳನ್ನು ಸರಿಯಾಗಿ ಇಡಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದಾದರೂ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, ಪೇಸ್ಪೀಕ್ ನಿಮ್ಮ ಹೆಸರು, ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು ಓ ಟಿ ಪಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಫಾರ್ಮ್ಯಾಟ್ ಮಾತ್ರ ಶೇರ್ ಮಾಡಬಹುದು. ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆಯ್ಕೆ ಮಾಡಿ.</string>
 
     <string name="onboard_perm_title">30 ಸೆಕೆಂಡುಗಳ ಸುಲಭ ಸೆಟಪ್</string>
     <string name="onboard_perm_subtitle">ಸ್ಕ್ರೀನ್ ಲಾಕ್ ಇದ್ದರೂ ಯಾವುದೇ ಪೇಮೆಂಟ್ ತಪ್ಪದಂತೆ ಕೆಳಗಿನ ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.</string>
@@ -47,10 +45,6 @@
     <string name="onboard_consent_allow">ಅನುಮತಿಸಿ ಮತ್ತು ಮುಂದುವರಿಸಿ</string>
     <string name="onboard_consent_decline">ಈಗ ಬೇಡ</string>
 
-    <string name="onboard_ready_title">ನೀವು ಸಿದ್ಧರಾಗಿದ್ದೀರಿ!</string>
-    <string name="onboard_ready_subtitle">ಪೇಮೆಂಟ್ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಲು ಕೆಳಗಿನ ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ.</string>
-    <string name="onboard_ready_test_title">ಮಾದರಿ ಪೇಮೆಂಟ್ ಕೇಳಿ</string>
-    <string name="onboard_ready_volume_tip">ಸ್ಪಷ್ಟ ಧ್ವನಿಗಾಗಿ ಫೋನ್ ವಾಲ್ಯೂಮ್ ಹೆಚ್ಚಿಸಿ</string>
 
     <string name="setup_title">PaySpeak ಸೆಟಪ್</string>
     <string name="setup_description">PaySpeak ಪ್ರತಿ UPI ಮತ್ತು ಬ್ಯಾಂಕ್ SMS ಪೇಮೆಂಟ್ ಅನ್ನು ನಿಖರವಾಗಿ ಘೋಷಿಸಲು ಕೆಳಗಿನ ಎಲ್ಲಾ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.</string>
@@ -419,25 +413,25 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_sms_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
     <string name="perm_guide_sms_step2">ಅನುಮತಿಗಳು (Permissions) → SMS ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="perm_guide_sms_step3">ಅನುಮತಿಸಿ (Allow) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
-    <string name="perm_guide_sms_spoken">ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ನಂತರ ಅನುಮತಿಗಳಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್ ಅನುಮತಿಸಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_sms_spoken">ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ನಂತರ ಪರ್ಮಿಷನ್‌ನಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್ ಅಲೋ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.</string>
     <string name="perm_guide_post_notif_title">ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಿ</string>
     <string name="perm_guide_post_notif_subtitle">ಉಚಿತ ಸಮಯ ಮುಗಿಯುವ ಮೊದಲು ನೆನಪಿಸಲು ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಿ.</string>
     <string name="perm_guide_post_notif_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
     <string name="perm_guide_post_notif_step2">ನೋಟಿಫಿಕೇಶನ್ ಅನುಮತಿ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ</string>
     <string name="perm_guide_post_notif_step3">ಪೇಸ್ಪೀಕ್‌ಗೆ ಮರಳಲು ಬ್ಯಾಕ್ ಒತ್ತಿ</string>
-    <string name="perm_guide_post_notif_spoken">ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_post_notif_spoken">ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.</string>
     <string name="perm_guide_listener_title">ಪಾವತಿ ಅಲರ್ಟ್ ಅನುಮತಿ ಆನ್ ಮಾಡಿ</string>
     <string name="perm_guide_listener_subtitle">ಯುಪಿಐ ಪಾವತಿಗಳನ್ನು ಕೇಳಲು ಈ 3 ಸುಲಭ ಹಂತಗಳನ್ನು ಮಾಡಿ:</string>
     <string name="perm_guide_listener_step1">ಪಟ್ಟಿಯಲ್ಲಿ PaySpeak ಹುಡುಕಿ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="perm_guide_listener_step2">ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಮತ್ತು ಅನುಮತಿಸಿ (Allow) ಒತ್ತಿ</string>
     <string name="perm_guide_listener_step3">ಸ್ವಿಚ್ ಬ್ಲಾಕ್ ಆಗಿದ್ದರೆ: ಆ್ಯಪ್ ಮಾಹಿತಿ → ⋮ ಮೆನು → ನಿರ್ಬಂಧಿತ ಸೆಟ್ಟಿಂಗ್ಸ್ ಅನುಮತಿಸಿ</string>
-    <string name="perm_guide_listener_spoken">ಪಾವತಿ ಧ್ವನಿ ಕೇಳಲು ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅನುಮತಿಸಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_listener_spoken">ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ಕೇಳಲು ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಲಿಸ್ಟ್‌ನಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆ ಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅಲೋ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.</string>
     <string name="perm_guide_battery_title">ಹಿನ್ನೆಲೆ ಚಾಲನೆಗೆ ಅನುಮತಿಸಿ</string>
     <string name="perm_guide_battery_subtitle">ದಯವಿಟ್ಟು \'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ) ಆಯ್ಕೆಮಾಡಿ, ಫೋನ್ ಪಾವತಿ ಧ್ವನಿಯನ್ನು ನಿಲ್ಲಿಸುವುದಿಲ್ಲ.</string>
     <string name="perm_guide_battery_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ</string>
     <string name="perm_guide_battery_step2">ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ Allow ಒತ್ತಿ, ಅಥವಾ ಬ್ಯಾಟರಿ (Battery saver) ತೆರೆಯಿರಿ</string>
     <string name="perm_guide_battery_step3">\'No restrictions\' (ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ / Unrestricted) ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
-    <string name="perm_guide_battery_spoken">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_battery_spoken">ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅಲೋ ಮಾಡಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್</string>
@@ -557,7 +551,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_autostart_step1">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ ಮತ್ತು PaySpeak ಹುಡುಕಿ</string>
     <string name="perm_guide_autostart_step2">ಆಟೋಸ್ಟಾರ್ಟ್ (Autostart) ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ</string>
     <string name="perm_guide_autostart_step3">ಪೇಸ್ಪೀಕ್‌ಗೆ ಮರಳಲು ಹಿಂದಕ್ಕೆ ಬನ್ನಿ</string>
-    <string name="perm_guide_autostart_spoken">ಕೆಳಗಿನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಹುಡುಕಿ, ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ ಹಿಂದಕ್ಕೆ ಬನ್ನಿ.</string>
+    <string name="perm_guide_autostart_spoken">ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಲಿಸ್ಟ್‌ನಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಹುಡುಕಿ, ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.</string>
 
     <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
     <string name="pass_active_hero_label">ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಕ್ರಿಯವಾಗಿದೆ</string>

@@ -26,7 +26,6 @@ import com.pp.payspeak.ui.components.MotionExtensions.applySpringPress
 import com.pp.payspeak.ui.components.PermissionGuideBottomSheet
 import com.pp.payspeak.ui.onboarding.OnboardingAccuracyConsentFragment
 import com.pp.payspeak.ui.onboarding.OnboardingPermissionsFragment
-import com.pp.payspeak.ui.onboarding.OnboardingReadyFragment
 import com.pp.payspeak.ui.onboarding.OnboardingVideoFragment
 import com.pp.payspeak.utils.PermissionStatusHelper
 import com.pp.payspeak.utils.PreferenceManager
@@ -36,13 +35,12 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Streamlined, mass-market 4-Step Onboarding Experience:
+ * Streamlined, mass-market 3-Step Onboarding Experience:
  *   Step 1: AI Presenter + Real App UI Video Guide (localized + captions + Listen)
  *   Step 2: Interactive Permissions Setup (Payment Alerts, App Notifications, Background, Bank SMS)
  *           - `Continue` stays locked until every mandatory permission is granted
  *   Step 3: 1-Tap Prominent Disclosure & Affirmative Opt-In for Accuracy Improvement
  *           - Play-compliant: explicit "Allow & Continue" vs "Not now"; Back never grants consent
- *   Step 4: Live Sound Check & All Set -> Start Listening
  */
 class OnboardingActivity : AppCompatActivity() {
 
@@ -50,8 +48,7 @@ class OnboardingActivity : AppCompatActivity() {
         const val STEP_VIDEO = 0
         const val STEP_PERMISSIONS = 1
         const val STEP_ACCURACY_CONSENT = 2
-        const val STEP_READY = 3
-        const val STEP_COUNT = 4
+        const val STEP_COUNT = 3
     }
 
     private lateinit var prefs: PreferenceManager
@@ -112,8 +109,7 @@ class OnboardingActivity : AppCompatActivity() {
         segments = listOf(
             findViewById(R.id.seg0),
             findViewById(R.id.seg1),
-            findViewById(R.id.seg2),
-            findViewById(R.id.seg3)
+            findViewById(R.id.seg2)
         )
 
         btnAction.applySpringPress()
@@ -127,8 +123,7 @@ class OnboardingActivity : AppCompatActivity() {
             override fun createFragment(position: Int): Fragment = when (position) {
                 STEP_VIDEO -> OnboardingVideoFragment()
                 STEP_PERMISSIONS -> OnboardingPermissionsFragment()
-                STEP_ACCURACY_CONSENT -> OnboardingAccuracyConsentFragment()
-                else -> OnboardingReadyFragment()
+                else -> OnboardingAccuracyConsentFragment()
             }
         }
 
@@ -147,8 +142,7 @@ class OnboardingActivity : AppCompatActivity() {
                 val stepTag = when (position) {
                     STEP_VIDEO -> "video"
                     STEP_PERMISSIONS -> "permissions"
-                    STEP_ACCURACY_CONSENT -> "consent"
-                    else -> "ready"
+                    else -> "consent"
                 }
                 com.pp.payspeak.core.analytics.ActionAnalyticsTracker.track(
                     applicationContext,
@@ -189,9 +183,8 @@ class OnboardingActivity : AppCompatActivity() {
                         com.pp.payspeak.core.analytics.ActionAnalyticsTracker.EV_ONB_CONSENT_CHOICE,
                         "allow"
                     )
-                    viewPager.currentItem = STEP_READY
+                    completeOnboardingAndEnterApp()
                 }
-                STEP_READY -> completeOnboardingAndEnterApp()
                 else -> viewPager.currentItem = cur + 1
             }
         }
@@ -206,7 +199,7 @@ class OnboardingActivity : AppCompatActivity() {
                         PaySpeakDatabase.getInstance(appCtx).pendingFeedbackDao().deleteAutoTelemetryReports()
                     }
                 }
-                viewPager.currentItem = STEP_READY
+                completeOnboardingAndEnterApp()
             }
         }
 
@@ -231,7 +224,6 @@ class OnboardingActivity : AppCompatActivity() {
     private fun updateBottomButtonsForPosition(position: Int) {
         btnAction.text = when (position) {
             STEP_ACCURACY_CONSENT -> getString(R.string.onboard_consent_allow)
-            STEP_READY -> getString(R.string.onboarding_start_listening)
             else -> getString(R.string.onboarding_continue)
         }
         btnSecondaryAction.visibility = if (position == STEP_ACCURACY_CONSENT) View.VISIBLE else View.GONE
@@ -298,11 +290,9 @@ class OnboardingActivity : AppCompatActivity() {
             STEP_VIDEO -> R.string.onboarding_voice_help_step1 to
                 "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
             STEP_PERMISSIONS -> R.string.onboarding_voice_help_step2 to
-                "Allow all required permissions — payment alert access, notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off."
-            STEP_ACCURACY_CONSENT -> R.string.onboarding_voice_help_consent to
-                "Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak can share only a masked format with your name, exact amount, balance, account number, and OTP removed first. Tap Allow and Continue to turn this on, or Not now to keep it off."
-            else -> R.string.onboarding_voice_help_step3 to
-                "Tap the play button to hear a sample payment announcement, then tap Start Listening."
+                "Allow all required permissions. Turn on payment alert access, app notifications, background running, and bank SMS so PaySpeak never misses any payment even when your screen is off."
+            else -> R.string.onboarding_voice_help_consent to
+                "Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak removes your name, amount, balance, account number, and OTP, and can share only a safe message format. Tap Allow and Continue to turn this on, or Not now to skip."
         }
         val selectedLang = prefs.getLanguage()
         val langCode = selectedLang.code
@@ -325,7 +315,6 @@ class OnboardingActivity : AppCompatActivity() {
                 R.string.onboarding_voice_help_step1 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP1")
                 R.string.onboarding_voice_help_step2 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP2")
                 R.string.onboarding_voice_help_consent -> listOf("SENT_ONBOARDING_VOICE_HELP_CONSENT")
-                R.string.onboarding_voice_help_step3 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP3")
                 else -> null
             }
         } else {

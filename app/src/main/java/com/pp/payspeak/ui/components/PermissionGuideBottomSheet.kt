@@ -79,7 +79,7 @@ object PermissionGuideBottomSheet {
             step2Res = R.string.perm_guide_sms_step2,
             step3Res = R.string.perm_guide_sms_step3,
             spokenGuideRes = R.string.perm_guide_sms_spoken,
-            englishSpokenFallback = "To turn on bank SMS alerts, tap Open App Settings below. Then tap Permissions, choose SMS, select Allow, and press Back."
+            englishSpokenFallback = "To turn on bank SMS alerts, tap Open App Settings below. Then tap Permissions, choose SMS, select Allow, and go back."
         ),
         POST_NOTIFICATIONS(
             iconRes = R.drawable.ic_notifications_active,
@@ -89,7 +89,7 @@ object PermissionGuideBottomSheet {
             step2Res = R.string.perm_guide_post_notif_step2,
             step3Res = R.string.perm_guide_post_notif_step3,
             spokenGuideRes = R.string.perm_guide_post_notif_spoken,
-            englishSpokenFallback = "To allow notifications, tap Open App Settings below, turn the notifications switch on, and press Back."
+            englishSpokenFallback = "To allow notifications, tap Open App Settings below, turn the notifications switch on, and go back."
         ),
         PAYMENT_ALERT_ACCESS(
             iconRes = R.drawable.ic_notifications_active,
@@ -99,7 +99,7 @@ object PermissionGuideBottomSheet {
             step2Res = R.string.perm_guide_listener_step2,
             step3Res = R.string.perm_guide_listener_step3,
             spokenGuideRes = R.string.perm_guide_listener_spoken,
-            englishSpokenFallback = "To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and press Back."
+            englishSpokenFallback = "To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and go back."
         ),
         BATTERY_RELIABILITY(
             iconRes = R.drawable.ic_bolt,
@@ -109,7 +109,7 @@ object PermissionGuideBottomSheet {
             step2Res = R.string.perm_guide_battery_step2,
             step3Res = R.string.perm_guide_battery_step3,
             spokenGuideRes = R.string.perm_guide_battery_spoken,
-            englishSpokenFallback = "To keep announcements working when the screen is off, tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then press Back."
+            englishSpokenFallback = "To keep announcements working when the screen is off, tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then go back."
         ),
         AUTOSTART_RELIABILITY(
             iconRes = R.drawable.ic_bolt,
@@ -119,7 +119,7 @@ object PermissionGuideBottomSheet {
             step2Res = R.string.perm_guide_autostart_step2,
             step3Res = R.string.perm_guide_autostart_step3,
             spokenGuideRes = R.string.perm_guide_autostart_spoken,
-            englishSpokenFallback = "Tap Open App Settings below. Find PaySpeak in the Autostart list, turn the switch on, and press Back."
+            englishSpokenFallback = "Tap Open App Settings below. Find PaySpeak in the Autostart list, turn the switch on, and go back."
         )
     }
 

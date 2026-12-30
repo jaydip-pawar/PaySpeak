@@ -15,7 +15,6 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_get_started">Get Started</string>
-    <string name="onboarding_start_listening">Start Listening</string>
     <string name="onboarding_listen_pill">Listen</string>
     <string name="back">Back</string>
 
@@ -30,9 +29,8 @@
     <string name="onboarding_trust_no_login">No Login</string>
     <string name="onboarding_trust_private" formatted="false">100% Private</string>
     <string name="onboarding_voice_help_step1">Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone.</string>
-    <string name="onboarding_voice_help_step2">Allow all required permissions — payment alert access, app notifications, background running, and bank SMS — so PaySpeak never misses any payment even when your screen is off.</string>
-    <string name="onboarding_voice_help_step3">You are all set! Tap the Play button to hear a sample payment announcement, then tap Start Listening.</string>
-    <string name="onboarding_voice_help_consent">Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak can share only a masked format with your name, exact amount, balance, account number, and OTP removed first. Tap Allow and Continue to turn this on, or Not now to keep it off.</string>
+    <string name="onboarding_voice_help_step2">Allow all required permissions. Turn on payment alert access, app notifications, background running, and bank SMS so PaySpeak never misses any payment even when your screen is off.</string>
+    <string name="onboarding_voice_help_consent">Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak removes your name, amount, balance, account number, and OTP, and can share only a safe message format. Tap Allow &amp; Continue to turn this on, or Not now to skip.</string>
 
     <!-- Onboarding Step 2: Interactive Permissions & Visual Walkthrough -->
     <string name="onboard_perm_title">Quick 30-second setup</string>
@@ -51,12 +49,6 @@
     <string name="onboard_consent_point3_desc">You can turn this on or off anytime in Settings → Detection &amp; privacy.</string>
     <string name="onboard_consent_allow">Allow &amp; Continue</string>
     <string name="onboard_consent_decline">Not now</string>
-
-    <!-- Onboarding Step 4: Ready & Live Sound Check -->
-    <string name="onboard_ready_title">You\'re all set!</string>
-    <string name="onboard_ready_subtitle">Tap Play below to hear how PaySpeak announces payments on your phone.</string>
-    <string name="onboard_ready_test_title">Hear a test payment</string>
-    <string name="onboard_ready_volume_tip">Turn up your phone volume for clear shop alerts</string>
 
     <!-- Setup Screen (Reusable from Settings) -->
     <string name="setup_title">Set up PaySpeak</string>
@@ -435,25 +427,25 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_sms_step1">Tap Open App Settings below</string>
     <string name="perm_guide_sms_step2">Tap Permissions → SMS</string>
     <string name="perm_guide_sms_step3">Select Allow and press Back</string>
-    <string name="perm_guide_sms_spoken">To turn on bank SMS alerts, tap Open App Settings below. Then tap Permissions, choose SMS, select Allow, and press Back.</string>
+    <string name="perm_guide_sms_spoken">To turn on bank SMS alerts, tap Open App Settings below. Then tap Permissions, choose SMS, select Allow, and go back.</string>
     <string name="perm_guide_post_notif_title">Turn on Notifications in Settings</string>
     <string name="perm_guide_post_notif_subtitle">Allow notifications so PaySpeak can remind you before your free time ends.</string>
     <string name="perm_guide_post_notif_step1">Tap Open App Settings below</string>
     <string name="perm_guide_post_notif_step2">Turn the Allow notifications switch ON</string>
     <string name="perm_guide_post_notif_step3">Press Back to return to PaySpeak</string>
-    <string name="perm_guide_post_notif_spoken">To allow notifications, tap Open App Settings below, turn the notifications switch on, and press Back.</string>
+    <string name="perm_guide_post_notif_spoken">To allow notifications, tap Open App Settings below, turn the notifications switch on, and go back.</string>
     <string name="perm_guide_listener_title">Turn on Payment Alerts Access</string>
     <string name="perm_guide_listener_subtitle">Follow these 3 quick steps so PaySpeak can announce UPI payments:</string>
     <string name="perm_guide_listener_step1">Find PaySpeak in the list and tap it</string>
     <string name="perm_guide_listener_step2">Turn the switch ON and tap Allow</string>
     <string name="perm_guide_listener_step3">If greyed out: App Info → ⋮ menu → Allow restricted settings</string>
-    <string name="perm_guide_listener_spoken">To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and press Back.</string>
+    <string name="perm_guide_listener_spoken">To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and go back.</string>
     <string name="perm_guide_battery_title">Allow Background Running</string>
     <string name="perm_guide_battery_subtitle">Please select \'No restrictions\' (or Unrestricted) so your phone never stops payment voice alerts.</string>
     <string name="perm_guide_battery_step1">Tap Open App Settings below</string>
     <string name="perm_guide_battery_step2">Tap Allow on the pop-up, or open Battery / Battery saver</string>
     <string name="perm_guide_battery_step3">Select \'No restrictions\' (or Unrestricted) and press Back</string>
-    <string name="perm_guide_battery_spoken">Tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then press Back.</string>
+    <string name="perm_guide_battery_spoken">Tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then go back.</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">App notifications</string>
@@ -573,7 +565,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_autostart_step1">Tap Open App Settings below and find PaySpeak</string>
     <string name="perm_guide_autostart_step2">Turn Background Autostart ON</string>
     <string name="perm_guide_autostart_step3">Press Back to return to PaySpeak</string>
-    <string name="perm_guide_autostart_spoken">Tap Open App Settings below. Find PaySpeak, turn Autostart on, and press Back.</string>
+    <string name="perm_guide_autostart_spoken">Tap Open App Settings below. Find PaySpeak, turn Autostart on, and go back.</string>
 
     <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
     <string name="pass_active_hero_label">Free Soundbox Active</string>

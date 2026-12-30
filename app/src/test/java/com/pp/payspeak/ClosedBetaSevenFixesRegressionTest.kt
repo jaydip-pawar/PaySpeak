@@ -87,9 +87,6 @@ class ClosedBetaSevenFixesRegressionTest {
                 assertFalse("$folder/faq_a6 leaks English", map.getValue("faq_a6").contains("Payments & subscriptions"))
                 assertFalse("$folder/pro_status_pending_upi leaks AutoPay", map.getValue("pro_status_pending_upi").contains("AutoPay"))
             }
-            if (folder == "values-mr") {
-                assertFalse("Marathi still mentions green play button", map.getValue("onboarding_voice_help_step3").contains("हिरवे प्ले बटण"))
-            }
         }
 
         val privacyJson = File(assetsDir, "legal/privacy.json").readText(Charsets.UTF_8)

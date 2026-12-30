@@ -13,7 +13,6 @@
     <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_continue">आगे बढ़ें</string>
     <string name="onboarding_get_started">शुरू करें</string>
-    <string name="onboarding_start_listening">सुनना शुरू करें</string>
     <string name="onboarding_listen_pill">सुनें</string>
     <string name="back">पीछे</string>
 
@@ -22,14 +21,13 @@
     <string name="onboarding_video_cap_1">“हर UPI पेमेंट तुरंत आपकी भाषा में सुनाई देगा!”</string>
     <string name="onboarding_video_cap_2">“PhonePe, Google Pay, Paytm, WhatsApp और बैंक SMS के साथ काम करता है।”</string>
     <string name="onboarding_video_cap_3">“आए और भेजे गए दोनों पैसों का हिसाब अपने आप रखता है।”</string>
-    <string name="onboarding_video_cap_4">“नीचे जारी रखें पर टैप करें और ज़रूरी अनुमतियाँ दें!”</string>
+    <string name="onboarding_video_cap_4">“नीचे आगे बढ़ें पर टैप करें और ज़रूरी अनुमतियाँ दें!”</string>
     <string name="onboarding_trust_loud">तेज़ आवाज़</string>
     <string name="onboarding_trust_no_login">बिना लॉगिन</string>
     <string name="onboarding_trust_private" formatted="false">100% सुरक्षित</string>
-    <string name="onboarding_voice_help_step1">पेस्पीक में आपका स्वागत है। हर यूपीआई और बैंक पेमेंट तुरंत ज़ोर से सुनाई देगा। शुरू करने के लिए नीचे आगे बढ़ें दबाएँ।</string>
-    <string name="onboarding_voice_help_step2">सभी ज़रूरी अनुमतियाँ — पेमेंट अलर्ट, ऐप नोटिफिकेशन, बैकग्राउंड और बैंक SMS — दें ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।</string>
-    <string name="onboarding_voice_help_step3">सब तैयार है! सैंपल पेमेंट सुनने के लिए नीला प्ले बटन दबाएँ, फिर सुनना शुरू करें दबाएँ।</string>
-    <string name="onboarding_voice_help_consent">अपने बैंक और पेमेंट ऐप्स की पहचान सटीक रखने में मदद करें। यदि कोई पेमेंट अलर्ट छूट जाए या स्पष्ट न हो, तो PaySpeak आपका नाम, सही राशि, बैलेंस, खाता नंबर और OTP हटाकर केवल सुरक्षित फ़ॉर्मैट साझा कर सकता है। इसे चालू करने के लिए अनुमति दें और आगे बढ़ें दबाएँ, या अभी नहीं चुनें।</string>
+    <string name="onboarding_voice_help_step1">पेस्पीक में आपका स्वागत है। हर यू पी आई और बैंक पेमेंट तुरंत ज़ोर से सुनाई देगा। शुरू करने के लिए नीचे वाला बटन दबाएँ।</string>
+    <string name="onboarding_voice_help_step2">सभी ज़रूरी परमिशन ऑन करें, ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।</string>
+    <string name="onboarding_voice_help_consent">अपने बैंक और पेमेंट ऐप्स के अलर्ट सटीक रखने में मदद करें। अगर कोई अलर्ट छूट जाए या समझ न आए, तो पेस्पीक आपका नाम, रकम, बैलेंस, खाता नंबर और ओ टी पी हटाकर केवल सुरक्षित फ़ॉर्मैट साझा कर सकता है। इसे चालू करने के लिए नीचे वाला बटन दबाएँ, या अभी नहीं पर टैप करें।</string>
 
     <string name="onboard_perm_title">30 सेकंड का आसान सेटअप</string>
     <string name="onboard_perm_subtitle">नीचे दी गई सभी ज़रूरी अनुमतियाँ दें ताकि स्क्रीन लॉक होने पर भी कोई पेमेंट न छूटे।</string>
@@ -47,10 +45,6 @@
     <string name="onboard_consent_allow">अनुमति दें और आगे बढ़ें</string>
     <string name="onboard_consent_decline">अभी नहीं</string>
 
-    <string name="onboard_ready_title">आप पूरी तरह तैयार हैं!</string>
-    <string name="onboard_ready_subtitle">पेमेंट आवाज़ सुनने के लिए नीचे प्ले बटन दबाएँ।</string>
-    <string name="onboard_ready_test_title">सैंपल पेमेंट सुनें</string>
-    <string name="onboard_ready_volume_tip">साफ़ आवाज़ के लिए अपने फोन का वॉल्यूम बढ़ा लें</string>
 
     <string name="setup_title">PaySpeak सेटअप</string>
     <string name="setup_description">नीचे दी गई सभी अनुमतियाँ दें ताकि PaySpeak हर UPI और बैंक SMS पेमेंट सही समय पर बोल सके।</string>
@@ -419,25 +413,25 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_sms_step1">नीचे ऐप सेटिंग्स खोलें पर टैप करें</string>
     <string name="perm_guide_sms_step2">अनुमतियाँ (Permissions) → SMS चुनें</string>
     <string name="perm_guide_sms_step3">अनुमति दें (Allow) चुनें और वापस आएँ</string>
-    <string name="perm_guide_sms_spoken">बैंक एस एम एस अलर्ट चालू करने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ। फिर परमिशन में जाकर एस एम एस को अनुमति दें और वापस आएँ।</string>
+    <string name="perm_guide_sms_spoken">बैंक एस एम एस चालू करने के लिए नीचे सेटिंग्स वाला बटन दबाएँ। फिर परमिशन में जाकर एस एम एस अलाउ करें और वापस आ जाएँ।</string>
     <string name="perm_guide_post_notif_title">सेटिंग्स में नोटिफिकेशन चालू करें</string>
     <string name="perm_guide_post_notif_subtitle">मुफ़्त समय खत्म होने से पहले याद दिलाने के लिए नोटिफिकेशन चालू करें।</string>
     <string name="perm_guide_post_notif_step1">नीचे ऐप सेटिंग्स खोलें पर टैप करें</string>
     <string name="perm_guide_post_notif_step2">नोटिफिकेशन की अनुमति वाला बटन चालू करें</string>
     <string name="perm_guide_post_notif_step3">पेस्पीक पर वापस आने के लिए बैक दबाएँ</string>
-    <string name="perm_guide_post_notif_spoken">नोटिफिकेशन चालू करने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ, नोटिफिकेशन बटन चालू करें और वापस आएँ।</string>
+    <string name="perm_guide_post_notif_spoken">नोटिफिकेशन चालू करने के लिए नीचे सेटिंग्स वाला बटन दबाएँ, नोटिफिकेशन का स्विच ऑन करें और वापस आ जाएँ।</string>
     <string name="perm_guide_listener_title">पेमेंट अलर्ट अनुमति चालू करें</string>
     <string name="perm_guide_listener_subtitle">यूपीआई पेमेंट सुनने के लिए ये 3 आसान कदम अपनाएँ:</string>
     <string name="perm_guide_listener_step1">सूची में PaySpeak खोजें और उस पर टैप करें</string>
     <string name="perm_guide_listener_step2">बटन चालू करें और अनुमति दें (Allow) दबाएँ</string>
     <string name="perm_guide_listener_step3">अगर बटन बंद दिखे: ऐप जानकारी → ⋮ मेन्यू → प्रतिबंधित सेटिंग्स की अनुमति दें</string>
-    <string name="perm_guide_listener_spoken">पेमेंट की आवाज़ सुनने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ। सूची में पेस्पीक चुनें, बटन चालू करें, अनुमति दें और वापस आएँ।</string>
+    <string name="perm_guide_listener_spoken">पेमेंट बोलकर सुनने के लिए नीचे सेटिंग्स वाला बटन दबाएँ। लिस्ट में पेस्पीक चुनें, स्विच ऑन करें, अलाउ करें और वापस आ जाएँ।</string>
     <string name="perm_guide_battery_title">बैकग्राउंड चलने की अनुमति दें</string>
     <string name="perm_guide_battery_subtitle">कृपया \'No restrictions\' (बिना रोक-टोक) चुनें ताकि फोन पेमेंट की आवाज़ बंद न करे।</string>
     <string name="perm_guide_battery_step1">नीचे ऐप सेटिंग्स खोलें दबाएँ</string>
     <string name="perm_guide_battery_step2">पॉप-अप में Allow दबाएँ, या बैटरी (Battery saver) खोलें</string>
     <string name="perm_guide_battery_step3">\'No restrictions\' (बिना रोक-टोक / Unrestricted) चुनें और वापस आएँ</string>
-    <string name="perm_guide_battery_spoken">नीचे ऐप सेटिंग्स खोलें दबाएँ। पॉप-अप में अनुमति दें, या बैटरी में जाकर नो रिस्ट्रिक्शन्स चुनें और वापस आएँ।</string>
+    <string name="perm_guide_battery_spoken">नीचे सेटिंग्स वाला बटन दबाएँ। पॉप-अप आए तो अलाउ करें, या बैटरी में नो रिस्ट्रिक्शन्स चुनें और वापस आ जाएँ।</string>
 
     <!-- App Notifications Card & Expandable Voice Groups -->
     <string name="setup_post_notif_title">ऐप नोटिफिकेशन</string>
@@ -557,7 +551,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="perm_guide_autostart_step1">नीचे ऐप सेटिंग्स खोलें दबाएँ और PaySpeak खोजें</string>
     <string name="perm_guide_autostart_step2">ऑटोस्टार्ट (Autostart) बटन चालू करें</string>
     <string name="perm_guide_autostart_step3">पेस्पीक पर लौटने के लिए वापस आएँ</string>
-    <string name="perm_guide_autostart_spoken">नीचे ऐप सेटिंग्स खोलें दबाएँ। सूची में पेस्पीक खोजें, ऑटोस्टार्ट चालू करें और वापस आएँ।</string>
+    <string name="perm_guide_autostart_spoken">नीचे सेटिंग्स वाला बटन दबाएँ। लिस्ट में पेस्पीक ढूँढें, ऑटोस्टार्ट ऑन करें और वापस आ जाएँ।</string>
 
     <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
     <string name="pass_active_hero_label">मुफ़्त साउंडबॉक्स सक्रिय</string>

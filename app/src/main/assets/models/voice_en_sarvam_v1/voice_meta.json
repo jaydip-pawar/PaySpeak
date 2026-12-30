@@ -1,6 +1,6 @@
 {
   "artifact_id": "voice_en_sarvam_v1",
-  "version": "v2",
+  "version": "v3",
   "format": "psvp-opus-v1",
   "language_code": "en-IN",
   "model": "bulbul:v4-flash",
@@ -8,18 +8,16 @@
   "mode": "single",
   "sample_rate_hz": 24000,
   "opus_bitrate_kbps": 24,
-  "clip_count": 2076,
+  "clip_count": 2075,
   "max_amount_rupees": 9999999,
-  "avg_duration_s": 1.718,
+  "avg_duration_s": 1.715,
   "min_duration_s": 0.248,
-  "max_duration_s": 18.358,
+  "max_duration_s": 18.208,
   "rms_db_min": -18.18,
   "rms_db_max": -15.98,
   "rms_db_spread": 2.19,
-  "internal_gap_warning_count": 8,
-  "psvp_bytes": 11818165,
-  "psvp_sha256": "d0508f3a338cea8f4d777dccbee787c758fb3e02b1f847c70809c572e4f69a56",
-  "raw_vs_ogg_saved_bytes": 1684757,
-  "zip_bytes": 11819461,
-  "zip_sha256": "980fdd95090f707094fe84af5e840ab1dd90851f85bbda910233ba9e140c95a0"
+  "internal_gap_warning_count": 9,
+  "psvp_bytes": 11792209,
+  "psvp_sha256": "c9c5aded6fc3cc683cde3dc8c3e43104b1bc056b445eb49765b54be80302aedf",
+  "raw_vs_ogg_saved_bytes": 1684063
 }

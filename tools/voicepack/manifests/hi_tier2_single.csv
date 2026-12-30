@@ -1910,7 +1910,7 @@ BANK_SBI_CARD_CREDIT,bank_credit,एस बी आई कार्ड में 
 BANK_SBI_CARD_DEBIT,bank_debit,एस बी आई कार्ड से डेबिट हुए।,final,1,28
 SENT_AMT_CREDIT_TAIL,sentence,आपके खाते में जमा हुए।,final,1,22
 SENT_AMT_DEBIT_TAIL,sentence,आपके खाते से डेबिट हुए।,final,1,23
-SENT_GRACE_TAIL,sentence,आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और एक वीडियो विज्ञापन देखकर एक दिन मुफ़्त पाएँ।,final,1,90
+SENT_GRACE_TAIL,sentence,"आपकी फ्री सर्विस खत्म हो गई है। पेस्पीक खोलें, एक छोटा वीडियो ऐड देखें और एक दिन मुफ़्त पाएँ।",final,1,93
 SENT_TEASER_CREDIT_7D,sentence,नया पेमेंट प्राप्त हुआ। राशि सुनने के लिए पेस्पीक खोलें और एक वीडियो विज्ञापन देखकर सात दिन मुफ़्त पाएँ।,final,1,104
 SENT_TEASER_CREDIT_1D,sentence,नया पेमेंट प्राप्त हुआ। राशि सुनने के लिए पेस्पीक खोलें और एक वीडियो विज्ञापन देखकर एक दिन मुफ़्त पाएँ।,final,1,103
 SENT_TEASER_DEBIT_7D,sentence,नया पेमेंट भेजा गया। राशि सुनने के लिए पेस्पीक खोलें और एक वीडियो विज्ञापन देखकर सात दिन मुफ़्त पाएँ।,final,1,101
@@ -1923,9 +1923,9 @@ SENT_DAILY_SUMMARY_CREDIT_END,sentence,प्राप्त हुए।,final,
 SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,और,continuing,1,2
 SENT_DAILY_SUMMARY_DEBIT_END,sentence,भेजे गए।,final,1,8
 SENT_AD_DOT_UNLOCKED_7D,sentence,बधाई हो! आपको सात दिन बिल्कुल मुफ़्त मिल गए हैं।,final,1,48
-SENT_AD_DOT_UNLOCKED_1D,sentence,बधाई हो! आपका एक पूरा दिन मुफ़्त जुड़ गया है।,final,1,45
-SENT_GREETING_FIRST_ACT,sentence,नमस्ते! सात दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और एक छोटा वीडियो विज्ञापन देखें।,final,1,83
-SENT_GREETING_REINSTALL_1D,sentence,वापस स्वागत है! एक दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और एक छोटा वीडियो विज्ञापन देखें।,final,1,90
+SENT_AD_DOT_UNLOCKED_1D,sentence,बधाई हो! आपको एक दिन और मुफ़्त मिल गया है।,final,1,42
+SENT_GREETING_FIRST_ACT,sentence,नमस्ते! सात दिन मुफ़्त पाने के लिए नीचे वाला बटन दबाएँ और एक छोटा वीडियो ऐड देखें।,final,1,82
+SENT_GREETING_REINSTALL_1D,sentence,फिर से स्वागत है! एक दिन मुफ़्त पाने के लिए नीचे वाला बटन दबाएँ और एक छोटा वीडियो ऐड देखें।,final,1,91
 SENT_GREETING_EXPIRING_PREFIX,sentence,"आपका मुफ़्त समय जल्द खत्म होगा, केवल",continuing,1,36
 SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,दिन,continuing,1,3
 SENT_GREETING_EXPIRING_UNIT_HOURS_SG,sentence,घंटा,continuing,1,4
@@ -1934,18 +1934,17 @@ SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,मिनट,continuing,1,4
 SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,मिनट,continuing,1,4
 SENT_GREETING_EXPIRING_VERB_SG,sentence,बचा है,final,1,6
 SENT_GREETING_EXPIRING_VERB_PL,sentence,बचे हैं,final,1,7
-SENT_GREETING_EXPIRING_SUFFIX,sentence,बटन दबाकर एक वीडियो विज्ञापन देखें और एक दिन जोड़ें।,final,1,52
-SENT_GREETING_EXPIRED,sentence,आपका मुफ़्त समय समाप्त हो गया है। बटन दबाएँ और एक वीडियो विज्ञापन देखकर एक पूरा दिन मुफ़्त पाएँ।,final,1,96
+SENT_GREETING_EXPIRING_SUFFIX,sentence,आपके फ्री दिन खत्म होने वाले हैं। नीचे बटन दबाएँ और एक छोटा वीडियो ऐड देखकर एक दिन और मुफ़्त पाएँ।,final,1,98
+SENT_GREETING_EXPIRED,sentence,आपकी फ्री सर्विस खत्म हो गई है। नीचे वाला बटन दबाएँ और एक छोटा वीडियो ऐड देखकर एक दिन मुफ़्त पाएँ।,final,1,98
 SENT_PRO_ACTIVATED,sentence,बधाई हो! पेस्पीक प्रो शुरू हो गया है। अब बिना किसी विज्ञापन के सभी सुविधाएँ चालू हैं।,final,1,85
-SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीक में आपका स्वागत है। हर यूपीआई और बैंक पेमेंट तुरंत ज़ोर से सुनाई देगा। शुरू करने के लिए नीचे आगे बढ़ें दबाएँ।,final,1,117
-SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सभी ज़रूरी अनुमतियाँ दें। पेमेंट अलर्ट, ऐप नोटिफिकेशन, बैकग्राउंड और बैंक एस एम एस चालू करें, ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।",final,1,140
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"अपने बैंक और पेमेंट ऐप्स की पहचान सटीक रखने में मदद करें। यदि कोई पेमेंट अलर्ट छूट जाए या स्पष्ट न हो, तो पेस्पीक आपका नाम, सही राशि, बैलेंस, खाता नंबर और ओ टी पी हटाकर केवल सुरक्षित फ़ॉर्मॅट साझा कर सकता है। इसे चालू करने के लिए अनुमति दें और आगे बढ़ें दबाएँ, या अभी नहीं चुनें।",final,1,279
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"सब तैयार है! सैंपल पेमेंट सुनने के लिए नीला प्ले बटन दबाएँ, फिर सुनना शुरू करें दबाएँ।",final,1,86
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बैंक एस एम एस अलर्ट चालू करने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ। फिर परमिशन में जाकर एस एम एस को अनुमति दें और वापस आएँ।,final,1,122
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"नोटिफिकेशन चालू करने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ, नोटिफिकेशन बटन चालू करें और वापस आएँ।",final,1,95
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंट की आवाज़ सुनने के लिए नीचे ऐप सेटिंग्स खोलें दबाएँ। सूची में पेस्पीक चुनें, बटन चालू करें, अनुमति दें और वापस आएँ।",final,1,121
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"नीचे ऐप सेटिंग्स खोलें दबाएँ। पॉप-अप में अनुमति दें, या बैटरी में जाकर नो रिस्ट्रिक्शन्स चुनें और वापस आएँ।",final,1,107
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"नीचे ऐप सेटिंग्स खोलें दबाएँ। सूची में पेस्पीक खोजें, ऑटोस्टार्ट चालू करें और वापस आएँ।",final,1,87
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीक में आपका स्वागत है। हर यू पी आई और बैंक पेमेंट तुरंत ज़ोर से सुनाई देगा। शुरू करने के लिए नीचे वाला बटन दबाएँ।,final,1,118
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सभी ज़रूरी परमिशन ऑन करें, ताकि स्क्रीन बंद होने पर भी कोई पेमेंट न छूटे।",final,1,73
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"अपने बैंक और पेमेंट ऐप्स के अलर्ट सटीक रखने में मदद करें। अगर कोई अलर्ट छूट जाए या समझ न आए, तो पेस्पीक आपका नाम, रकम, बैलेंस, खाता नंबर और ओ टी पी हटाकर केवल सुरक्षित फ़ॉर्मैट साझा कर सकता है। इसे चालू करने के लिए नीचे वाला बटन दबाएँ, या अभी नहीं पर टैप करें।",final,1,260
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,बैंक एस एम एस चालू करने के लिए नीचे सेटिंग्स वाला बटन दबाएँ। फिर परमिशन में जाकर एस एम एस अलाउ करें और वापस आ जाएँ।,final,1,115
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"नोटिफिकेशन चालू करने के लिए नीचे सेटिंग्स वाला बटन दबाएँ, नोटिफिकेशन का स्विच ऑन करें और वापस आ जाएँ।",final,1,101
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंट बोलकर सुनने के लिए नीचे सेटिंग्स वाला बटन दबाएँ। लिस्ट में पेस्पीक चुनें, स्विच ऑन करें, अलाउ करें और वापस आ जाएँ।",final,1,121
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"नीचे सेटिंग्स वाला बटन दबाएँ। पॉप-अप आए तो अलाउ करें, या बैटरी में नो रिस्ट्रिक्शन्स चुनें और वापस आ जाएँ।",final,1,106
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"नीचे सेटिंग्स वाला बटन दबाएँ। लिस्ट में पेस्पीक ढूँढें, ऑटोस्टार्ट ऑन करें और वापस आ जाएँ।",final,1,90
 N1,bare_num,एक,continuing,2,2
 N2,bare_num,दो,continuing,2,2
 N3,bare_num,तीन,continuing,2,3

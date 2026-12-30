@@ -177,11 +177,12 @@ class RealWorldRegressionTest {
             java.nio.ByteBuffer.wrap(psvpFile.readBytes())
         )
         assertEquals("en-IN", idx.langCode)
-        assertEquals(2076, idx.clipCount)
+        assertEquals(2075, idx.clipCount)
         assertTrue(idx.contains("F1c"))
         assertTrue(idx.contains("APP_PHONEPE_CREDIT"))
         assertTrue(idx.contains("CURR_USD_PL"))
         assertTrue(idx.contains("SENT_GREETING_EXPIRING_UNIT_DAYS_SG"))
         assertTrue(idx.contains("SENT_GREETING_EXPIRING_UNIT_HOURS_SG"))
+        assertFalse(idx.contains("SENT_ONBOARDING_VOICE_HELP_STEP3"))
     }
 }

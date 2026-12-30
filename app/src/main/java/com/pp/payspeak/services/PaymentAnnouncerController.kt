@@ -804,25 +804,25 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
             when (lang) {
                 Language.HINDI ->
                     if (daysAdded == 7) "बधाई हो! आपको 7 दिन बिल्कुल मुफ़्त मिल गए हैं।"
-                    else "बधाई हो! आपका 1 पूरा दिन मुफ़्त जुड़ गया है।"
+                    else "बधाई हो! आपको 1 दिन और मुफ़्त मिल गया है।"
                 Language.MARATHI ->
                     if (daysAdded == 7) "अभिनंदन! तुम्हाला 7 दिवस पूर्णपणे मोफत मिळाले आहेत."
-                    else "अभिनंदन! तुमचा 1 पूर्ण दिवस मोफत जोडला गेला आहे."
+                    else "अभिनंदन! तुम्हाला आणखी 1 दिवस मोफत मिळाला आहे."
                 Language.GUJARATI ->
                     if (daysAdded == 7) "અભિનંદન! તમને 7 દિવસ બિલકુલ મફત મળી ગયા છે."
-                    else "અભિનંદન! તમારો 1 આખો દિવસ મફત ઉમેરાઈ ગયો છે."
+                    else "અભિનંદન! તમને વધુ 1 દિવસ મફત મળી ગયો છે."
                 Language.BENGALI ->
                     if (daysAdded == 7) "অভিনন্দন! আপনি 7 দিন একদম ফ্রি পেয়ে গেছেন।"
-                    else "অভিনন্দন! আপনার 1 পুরো দিন ফ্রি যোগ হয়েছে।"
+                    else "অভিনন্দন! আপনি আরও 1 দিন বিনামূল্যে পেয়েছেন।"
                 Language.KANNADA ->
                     if (daysAdded == 7) "ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ 7 ದಿನಗಳು ಸಂಪೂರ್ಣ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿವೆ."
-                    else "ಅಭಿನಂದನೆಗಳು! ನಿಮ್ಮ 1 ಪೂರ್ತಿ ದಿನ ಉಚಿತವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ."
+                    else "ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ಇನ್ನೊಂದು ದಿನ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿದೆ."
                 Language.TELUGU ->
                     if (daysAdded == 7) "అభినందనలు! మీకు 7 రోజులు పూర్తిగా ఉచితంగా వచ్చాయి."
-                    else "అభినందనలు! మీ 1 పూర్తి రోజు ఉచితంగా జోడించబడింది."
+                    else "అభినందనలు! మీకు ఇంకో రోజు ఉచితంగా వచ్చింది."
                 else ->
                     if (daysAdded == 7) "Congratulations! You have unlocked 7 full days free!"
-                    else "Congratulations! 1 full free day has been added!"
+                    else "Congratulations! You now have 1 extra day free."
             }
         } else {
             val left = (com.pp.payspeak.core.pass.PassTimeManager.ADS_PER_TOPUP - dotsCompleted).coerceAtLeast(1)
@@ -862,13 +862,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                 PassStatus.NEEDS_FIRST_ACTIVATION -> when (lang) {
                     // 3-ad phrasing kept for future restoration when PassTimeManager.ADS_PER_TOPUP = 3:
                     // Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 3 वीडियो विज्ञापन देखें।"
-                    Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त शुरू करने के लिए बटन दबाएँ और 1 छोटा वीडियो विज्ञापन देखें।"
-                    Language.MARATHI -> "नमस्कार! 7 दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि 1 व्हिडिओ जाहिरात पहा."
-                    Language.GUJARATI -> "નમસ્તે! 7 દિવસ મફત શરૂ કરવા માટે બટન દબાવો અને 1 વીડિયો જાહેરાત જુઓ."
-                    Language.BENGALI -> "নমস্কার! 7 দিন ফ্রি শুরু করতে বোতামে চাপ দিন আর 1টি ভিডিও বিজ্ঞাপন দেখুন।"
-                    Language.KANNADA -> "ನಮಸ್ಕಾರ! 7 ದಿನ ಉಚಿತವಾಗಿ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಮತ್ತು 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ."
-                    Language.TELUGU -> "నమస్కారం! 7 రోజులు ఉచితంగా మొదలుపెట్టడానికి బటన్ నొక్కి 1 వీడియో ప్రకటన చూడండి."
-                    else -> "Welcome! Press the button and watch 1 short video advertisement to get 7 full days free!"
+                    Language.HINDI -> "नमस्ते! 7 दिन मुफ़्त पाने के लिए नीचे वाला बटन दबाएँ और 1 छोटा वीडियो ऐड देखें।"
+                    Language.MARATHI -> "नमस्कार! 7 दिवस मोफत मिळवण्यासाठी खालचे बटण दाबा आणि 1 छोटी जाहिरात बघा."
+                    Language.GUJARATI -> "નમસ્તે! 7 દિવસ મફત મેળવવા નીચેનું બટન દબાવો અને 1 નાનો વીડિયો એડ જુઓ."
+                    Language.BENGALI -> "নমস্কার! 7 দিন ফ্রি পেতে নিচের বাটনে ট্যাপ করুন আর 1টা ছোট ভিডিও অ্যাড দেখুন।"
+                    Language.KANNADA -> "ನಮಸ್ಕಾರ! 7 ದಿನ ಫ್ರೀ ಪಡೆಯಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ 1 ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ."
+                    Language.TELUGU -> "నమస్కారం! 7 రోజులు ఫ్రీగా పొందడానికి కింద ఉన్న బటన్ నొక్కి, 1 చిన్న వీడియో యాడ్ చూడండి."
+                    else -> "Welcome! Tap the button below and watch 1 short video ad to get 7 days free!"
                 }
                 PassStatus.EXPIRING_SOON -> {
                     DebugLogger.logPassDurationFormat(
@@ -924,11 +924,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     private fun buildProActivatedPhrase(lang: Language): String = when (lang) {
         Language.HINDI -> "बधाई हो! पेस्पीक प्रो शुरू हो गया है। अब बिना किसी विज्ञापन के सभी सुविधाएँ चालू हैं।"
-        Language.MARATHI -> "अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही जाहिरातीशिवाय सर्व सुविधा सुरू आहेत."
+        Language.MARATHI -> "अभिनंदन! पेस्पीक प्रो सुरू झाले आहे. आता कोणत्याही ॲडशिवाय सर्व सुविधा सुरू आहेत."
         Language.GUJARATI -> "અભિનંદન! પેસ્પીક પ્રો શરૂ થઈ ગયું છે. હવે કોઈ જાહેરાત વગર બધી સુવિધાઓ ચાલુ છે."
-        Language.BENGALI -> "অভিনন্দন! পেস্পিক প্রো চালু হয়েছে। এখন কোনো বিজ্ঞাপন ছাড়াই সব সুবিধা চালু।"
-        Language.KANNADA -> "ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಸಕ್ರಿಯವಾಗಿದೆ. ಈಗ ಯಾವುದೇ ಜಾಹೀರಾತು ಇಲ್ಲದೆ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು ಚಾಲನೆಯಲ್ಲಿವೆ."
-        Language.TELUGU -> "అభినందనలు! పేస్పీక్ ప్రో యాక్టివ్ అయింది. ఇప్పుడు ప్రకటనలు లేకుండా అన్ని ఫీచర్లు పని చేస్తాయి."
+        Language.BENGALI -> "অভিনন্দন! পেস্পিক প্রো চালু হয়েছে। এখন কোনো বিজ্ঞাপন ছাড়াই সব সুবিধা চালু আছে।"
+        Language.KANNADA -> "ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಚಾಲೂ ಆಗಿದೆ. ಈಗ ಯಾವುದೇ ಆ್ಯಡ್ ಇಲ್ಲದೆ ಎಲ್ಲಾ ಪೇಮೆಂಟ್ ಕೇಳಬಹುದು."
+        Language.TELUGU -> "అభినందనలు! పేస్పీక్ ప్రో యాక్టివేట్ అయింది. ఇక యాడ్స్ లేకుండా అన్ని పేమెంట్ అలర్ట్‌లు వస్తాయి."
         else -> "Congratulations! PaySpeak Pro is now active. Enjoy uninterrupted ad-free voice alerts!"
     }
 
@@ -1192,13 +1192,13 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     }
 
     private fun localizedGraceTailPrompt(lang: Language): String = when (lang) {
-        Language.HINDI -> "आपका मुफ़्त समय समाप्त हो गया है। ऐप खोलें और 1 वीडियो विज्ञापन देखकर 1 दिन मुफ़्त पाएँ।"
-        Language.MARATHI -> "तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि 1 व्हिडिओ जाहिरात पाहून 1 दिवस मोफत मिळवा."
-        Language.GUJARATI -> "તમારો મફત સમય પૂરો થયો છે. એપ ખોલો અને 1 વીડિયો જાહેરાત જોઈને 1 દિવસ મફત મેળવો."
-        Language.BENGALI -> "আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন আর 1টি ভিডিও বিজ্ঞাপন দেখে 1 দিন ফ্রি পান।"
-        Language.KANNADA -> "ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆದು 1 ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ 1 ದಿನ ಉಚಿತ ಪಡೆಯಿರಿ."
-        Language.TELUGU -> "మీ ఉచిత సమయం ముగిసింది. యాప్ ఓపెన్ చేసి 1 వీడియో ప్రకటన చూసి 1 రోజు ఉచితంగా పొందండి."
-        else -> "Your free time has ended. Open PaySpeak and watch 1 video advertisement to get 1 free day."
+        Language.HINDI -> "आपकी फ्री सर्विस खत्म हो गई है। पेस्पीक खोलें, एक छोटा वीडियो ऐड देखें और एक दिन मुफ़्त पाएँ।"
+        Language.MARATHI -> "तुमचे मोफत दिवस संपले आहेत. पेस्पीक उघडा, एक छोटी जाहिरात बघा आणि एक दिवस मोफत मिळवा."
+        Language.GUJARATI -> "તમારી ફ્રી સર્વિસ પૂરી થઈ ગઈ છે. પેસ્પીક ખોલો, એક નાનો વીડિયો એડ જુઓ અને એક દિવસ મફત મેળવો."
+        Language.BENGALI -> "আপনার ফ্রি দিন শেষ হয়ে গেছে। পেস্পিক খুলুন, একটা ছোট ভিডিও অ্যাড দেখে এক দিন ফ্রি পান।"
+        Language.KANNADA -> "ನಿಮ್ಮ ಫ್ರೀ ದಿನಗಳು ಮುಗಿದಿವೆ. ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ, ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ ಒಂದು ದಿನ ಫ್ರೀ ಪಡೆಯಿರಿ."
+        Language.TELUGU -> "మీ ఫ్రీ రోజులు అయిపోయాయి. పేస్పీక్ తెరిచి, ఒక చిన్న వీడియో యాడ్ చూసి ఒక రోజు ఫ్రీగా పొందండి."
+        else -> "Your free days have ended. Open PaySpeak and watch one short video ad to get one free day."
     }
 
     private fun localizedTeaserNoAmountPrompt(

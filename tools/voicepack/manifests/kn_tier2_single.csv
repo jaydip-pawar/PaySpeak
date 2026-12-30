@@ -1910,7 +1910,7 @@ BANK_SBI_CARD_CREDIT,bank_credit,ಎಸ್ ಬಿ ಐ ಕಾರ್ಡ್ ಗೆ 
 BANK_SBI_CARD_DEBIT,bank_debit,ಎಸ್ ಬಿ ಐ ಕಾರ್ಡ್ ನಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,34
 SENT_AMT_CREDIT_TAIL,sentence,ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮಾ ಆಗಿದೆ.,final,1,23
 SENT_AMT_DEBIT_TAIL,sentence,ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಡೆಬಿಟ್ ಆಗಿದೆ.,final,1,28
-SENT_GRACE_TAIL,sentence,ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಆ್ಯಪ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,98
+SENT_GRACE_TAIL,sentence,"ನಿಮ್ಮ ಫ್ರೀ ದಿನಗಳು ಮುಗಿದಿವೆ. ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ, ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ ಒಂದು ದಿನ ಫ್ರೀ ಪಡೆಯಿರಿ.",final,1,97
 SENT_TEASER_CREDIT_7D,sentence,ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಏಳು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,105
 SENT_TEASER_CREDIT_1D,sentence,ಹೊಸ ಪಾವತಿ ಬಂದಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,106
 SENT_TEASER_DEBIT_7D,sentence,ಹೊಸ ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ. ಮೊತ್ತ ಕೇಳಲು ಪೇಸ್ಪೀಕ್ ತೆರೆಯಿರಿ ಮತ್ತು ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಏಳು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,111
@@ -1923,9 +1923,9 @@ SENT_DAILY_SUMMARY_CREDIT_END,sentence,ಬಂದಿದೆ.,final,1,7
 SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,ಮತ್ತು,continuing,1,5
 SENT_DAILY_SUMMARY_DEBIT_END,sentence,ಕಳುಹಿಸಲಾಗಿದೆ.,final,1,13
 SENT_AD_DOT_UNLOCKED_7D,sentence,ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ಏಳು ದಿನಗಳು ಸಂಪೂರ್ಣ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿವೆ.,final,1,56
-SENT_AD_DOT_UNLOCKED_1D,sentence,ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ಇನ್ನೊಂದು ದಿನ ಉಚಿತವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ.,final,1,53
-SENT_GREETING_FIRST_ACT,sentence,ನಮಸ್ಕಾರ! ಏಳು ದಿನಗಳ ಉಚಿತ ಸಮಯ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.,final,1,81
-SENT_GREETING_REINSTALL_1D,sentence,ಮತ್ತೆ ಸ್ವಾಗತ! ಒಂದು ದಿನದ ಉಚಿತ ಸಮಯ ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ.,final,1,86
+SENT_AD_DOT_UNLOCKED_1D,sentence,ಅಭಿನಂದನೆಗಳು! ನಿಮಗೆ ಇನ್ನೊಂದು ದಿನ ಉಚಿತವಾಗಿ ಸಿಕ್ಕಿದೆ.,final,1,50
+SENT_GREETING_FIRST_ACT,sentence,ನಮಸ್ಕಾರ! ಏಳು ದಿನ ಫ್ರೀ ಪಡೆಯಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ.,final,1,75
+SENT_GREETING_REINSTALL_1D,sentence,ಮತ್ತೊಮ್ಮೆ ಸ್ವಾಗತ! ಒಂದು ದಿನ ಫ್ರೀ ಪಡೆಯಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ.,final,1,85
 SENT_GREETING_EXPIRING_PREFIX,sentence,"ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಶೀಘ್ರದಲ್ಲೇ ಮುಗಿಯುತ್ತದೆ, ಕೇವಲ",continuing,1,43
 SENT_GREETING_EXPIRING_UNIT_DAYS_SG,sentence,ದಿನ,continuing,1,3
 SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,ದಿನ,continuing,1,3
@@ -1934,18 +1934,17 @@ SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,ಗಂಟೆ,continuing,1,4
 SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,ನಿಮಿಷ,continuing,1,5
 SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,ನಿಮಿಷ,continuing,1,5
 SENT_GREETING_EXPIRING_VERB_SG,sentence,ಬಾಕಿ ಇದೆ,final,1,8
-SENT_GREETING_EXPIRING_SUFFIX,sentence,ಬಟನ್ ಒತ್ತಿ ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಇನ್ನೊಂದು ದಿನ ಸೇರಿಸಿ.,final,1,57
-SENT_GREETING_EXPIRED,sentence,ನಿಮ್ಮ ಉಚಿತ ಸಮಯ ಮುಗಿದಿದೆ. ಬಟನ್ ಒತ್ತಿ ಒಂದು ವಿಡಿಯೋ ಜಾಹೀರಾತು ನೋಡಿ ಒಂದು ದಿನ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ.,final,1,88
-SENT_PRO_ACTIVATED,sentence,ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಚಾಲೂ ಆಗಿದೆ. ಈಗ ಯಾವುದೇ ಜಾಹೀರಾತು ಇಲ್ಲದೆ ಎಲ್ಲಾ ಸೌಲಭ್ಯಗಳು ಲಭ್ಯವಿವೆ.,final,1,90
-SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,ಪೇಸ್ಪೀಕ್‌ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿಯೊಂದು ಯು ಪಿ ಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪಾವತಿ ತಕ್ಷಣ ಜೋರಾಗಿ ಕೇಳಿಸುತ್ತದೆ. ಶುರು ಮಾಡಲು ಕೆಳಗೆ ಮುಂದುವರಿಸಿ ಒತ್ತಿ.,final,1,119
-SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"ಎಲ್ಲಾ ಅಗತ್ಯ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ. ಪಾವತಿ ಅಲರ್ಟ್, ಆ್ಯಪ್ ನೋಟಿಫಿಕೇಶನ್, ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಿ, ಆಗ ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವ ಪಾವತಿಯೂ ತಪ್ಪುವುದಿಲ್ಲ.",final,1,162
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪಾವತಿ ಆ್ಯಪ್‌ಗಳ ಅಲರ್ಟ್‌ಗಳನ್ನು ಸರಿಯಾಗಿ ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದಾದರೂ ಪಾವತಿ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, ಪೇಸ್ಪೀಕ್ ನಿಮ್ಮ ಹೆಸರು, ನಿಖರ ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು ಓ ಟಿ ಪಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಮಾದರಿಯನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಬಹುದು. ಇದನ್ನು ಆನ್ ಮಾಡಲು ಅನುಮತಿಸಿ ಮತ್ತು ಮುಂದುವರಿಸಿ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆಯ್ಕೆ ಮಾಡಿ.",final,1,327
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"ಎಲ್ಲಾ ಸಿದ್ಧವಾಗಿದೆ! ಮಾದರಿ ಪಾವತಿ ಕೇಳಲು ಪ್ಲೇ ಬಟನ್ ಒತ್ತಿ, ನಂತರ ಕೇಳಲು ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ.",final,1,82
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ನಂತರ ಅನುಮತಿಗಳಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ ಹಿಂದೆ ಬನ್ನಿ.,final,1,125
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,102
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"ಪಾವತಿ ಧ್ವನಿ ಕೇಳಲು ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆ ಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅನುಮತಿ ನೀಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,131
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,128
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"ಕೆಳಗೆ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ ಒತ್ತಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಹುಡುಕಿ, ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,101
+SENT_GREETING_EXPIRING_SUFFIX,sentence,"ನಿಮ್ಮ ಫ್ರೀ ದಿನಗಳು ಮುಗಿಯಲಿವೆ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ, ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ ಒಂದು ದಿನ ಹೆಚ್ಚು ಫ್ರೀ ಪಡೆಯಿರಿ.",final,1,105
+SENT_GREETING_EXPIRED,sentence,ನಿಮ್ಮ ಫ್ರೀ ದಿನಗಳು ಮುಗಿದಿವೆ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ ಒಂದು ಸಣ್ಣ ವಿಡಿಯೋ ಆ್ಯಡ್ ನೋಡಿ ಒಂದು ದಿನ ಫ್ರೀ ಪಡೆಯಿರಿ.,final,1,96
+SENT_PRO_ACTIVATED,sentence,ಅಭಿನಂದನೆಗಳು! ಪೇಸ್ಪೀಕ್ ಪ್ರೊ ಚಾಲೂ ಆಗಿದೆ. ಈಗ ಯಾವುದೇ ಆ್ಯಡ್ ಇಲ್ಲದೆ ಎಲ್ಲಾ ಪೇಮೆಂಟ್ ಕೇಳಬಹುದು.,final,1,85
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,ಪೇಸ್ಪೀಕ್‌ಗೆ ಸ್ವಾಗತ. ಪ್ರತಿಯೊಂದು ಯು ಪಿ ಐ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪೇಮೆಂಟ್ ತಕ್ಷಣ ಜೋರಾಗಿ ಕೇಳಿಸುತ್ತದೆ. ಶುರು ಮಾಡಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ.,final,1,116
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"ಎಲ್ಲಾ ಅಗತ್ಯ ಪರ್ಮಿಷನ್ ಆನ್ ಮಾಡಿ, ಆಗ ಸ್ಕ್ರೀನ್ ಆಫ್ ಇದ್ದರೂ ಯಾವ ಪೇಮೆಂಟ್ ತಪ್ಪಲ್ಲ.",final,1,74
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಪೇಮೆಂಟ್ ಆ್ಯಪ್ ಅಲರ್ಟ್‌ಗಳನ್ನು ಸರಿಯಾಗಿ ಇಡಲು ಸಹಾಯ ಮಾಡಿ. ಯಾವುದಾದರೂ ಅಲರ್ಟ್ ತಪ್ಪಿದರೆ ಅಥವಾ ಅಸ್ಪಷ್ಟವಾಗಿದ್ದರೆ, ಪೇಸ್ಪೀಕ್ ನಿಮ್ಮ ಹೆಸರು, ಮೊತ್ತ, ಬ್ಯಾಲೆನ್ಸ್, ಖಾತೆ ಸಂಖ್ಯೆ ಮತ್ತು ಓ ಟಿ ಪಿ ತೆಗೆದು ಸುರಕ್ಷಿತ ಫಾರ್ಮ್ಯಾಟ್ ಮಾತ್ರ ಶೇರ್ ಮಾಡಬಹುದು. ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ ಈಗ ಬೇಡ ಆಯ್ಕೆ ಮಾಡಿ.",final,1,288
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,ಬ್ಯಾಂಕ್ ಎಸ್ ಎಂ ಎಸ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ನಂತರ ಪರ್ಮಿಷನ್‌ನಲ್ಲಿ ಎಸ್ ಎಂ ಎಸ್ ಅಲೋ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.,final,1,112
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಲು ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ, ನೋಟಿಫಿಕೇಶನ್ ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,93
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"ಪೇಮೆಂಟ್ ಅಲರ್ಟ್ ಕೇಳಲು ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಲಿಸ್ಟ್‌ನಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಆಯ್ಕೆ ಮಾಡಿ, ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ, ಅಲೋ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,124
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಪಾಪ್-ಅಪ್‌ನಲ್ಲಿ ಅಲೋ ಮಾಡಿ, ಅಥವಾ ಬ್ಯಾಟರಿಯಲ್ಲಿ ನೋ ರೆಸ್ಟ್ರಿಕ್ಷನ್ಸ್ ಆಯ್ಕೆ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,116
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್ಸ್ ಬಟನ್ ಒತ್ತಿ. ಲಿಸ್ಟ್‌ನಲ್ಲಿ ಪೇಸ್ಪೀಕ್ ಹುಡುಕಿ, ಆಟೋಸ್ಟಾರ್ಟ್ ಆನ್ ಮಾಡಿ ಹಿಂದೆ ಬನ್ನಿ.",final,1,94
 N1,bare_num,ಒಂದು,continuing,2,4
 N2,bare_num,ಎರಡು,continuing,2,4
 N3,bare_num,ಮೂರು,continuing,2,4

@@ -1910,7 +1910,7 @@ BANK_SBI_CARD_CREDIT,bank_credit,এস বি আই কার্ড এ জম
 BANK_SBI_CARD_DEBIT,bank_debit,এস বি আই কার্ড থেকে ডেবিট হয়েছে।,final,1,33
 SENT_AMT_CREDIT_TAIL,sentence,আপনার অ্যাকাউন্টে জমা হয়েছে।,final,1,29
 SENT_AMT_DEBIT_TAIL,sentence,আপনার অ্যাকাউন্ট থেকে ডেবিট হয়েছে।,final,1,35
-SENT_GRACE_TAIL,sentence,আপনার ফ্রি সময় শেষ হয়েছে। অ্যাপ খুলুন এবং একটি ভিডিও বিজ্ঞাপন দেখে এক দিন ফ্রি পান।,final,1,85
+SENT_GRACE_TAIL,sentence,"আপনার ফ্রি দিন শেষ হয়ে গেছে। পেস্পিক খুলুন, একটা ছোট ভিডিও অ্যাড দেখে এক দিন ফ্রি পান।",final,1,87
 SENT_TEASER_CREDIT_7D,sentence,নতুন পেমেন্ট এসেছে। টাকার অঙ্ক শুনতে পেস্পিক খুলুন এবং একটি ভিডিও বিজ্ঞাপন দেখে সাত দিন ফ্রি পান।,final,1,97
 SENT_TEASER_CREDIT_1D,sentence,নতুন পেমেন্ট এসেছে। টাকার অঙ্ক শুনতে পেস্পিক খুলুন এবং একটি ভিডিও বিজ্ঞাপন দেখে এক দিন ফ্রি পান।,final,1,96
 SENT_TEASER_DEBIT_7D,sentence,নতুন পেমেন্ট পাঠানো হয়েছে। টাকার অঙ্ক শুনতে পেস্পিক খুলুন এবং একটি ভিডিও বিজ্ঞাপন দেখে সাত দিন ফ্রি পান।,final,1,105
@@ -1923,9 +1923,9 @@ SENT_DAILY_SUMMARY_CREDIT_END,sentence,প্রাপ্ত হয়েছে�
 SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,আর,continuing,1,2
 SENT_DAILY_SUMMARY_DEBIT_END,sentence,পাঠানো হয়েছে।,final,1,14
 SENT_AD_DOT_UNLOCKED_7D,sentence,অভিনন্দন! আপনি সাত দিন সম্পূর্ণ ফ্রি পেয়েছেন।,final,1,46
-SENT_AD_DOT_UNLOCKED_1D,sentence,অভিনন্দন! আপনার আরও এক দিন ফ্রি যোগ হয়েছে।,final,1,43
-SENT_GREETING_FIRST_ACT,sentence,নমস্কার! সাত দিন ফ্রি শুরু করতে বোতামে ট্যাপ করে একটি ছোট ভিডিও বিজ্ঞাপন দেখুন।,final,1,79
-SENT_GREETING_REINSTALL_1D,sentence,আবার স্বাগতম! এক দিন ফ্রি শুরু করতে বোতামে ট্যাপ করে একটি ছোট ভিডিও বিজ্ঞাপন দেখুন।,final,1,83
+SENT_AD_DOT_UNLOCKED_1D,sentence,অভিনন্দন! আপনি আরও এক দিন বিনামূল্যে পেয়েছেন।,final,1,46
+SENT_GREETING_FIRST_ACT,sentence,নমস্কার! সাত দিন ফ্রি পেতে নিচের বাটনে ট্যাপ করুন আর একটা ছোট ভিডিও অ্যাড দেখুন।,final,1,80
+SENT_GREETING_REINSTALL_1D,sentence,আবারও স্বাগতম! এক দিন ফ্রি পেতে নিচের বাটনে ট্যাপ করুন আর একটা ছোট ভিডিও অ্যাড দেখুন।,final,1,85
 SENT_GREETING_EXPIRING_PREFIX,sentence,"আপনার ফ্রি সময় শীঘ্রই শেষ হবে, মাত্র",continuing,1,37
 SENT_GREETING_EXPIRING_UNIT_DAYS_SG,sentence,দিন,continuing,1,3
 SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,দিন,continuing,1,3
@@ -1934,18 +1934,17 @@ SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,ঘণ্টা,continuing,1,5
 SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,মিনিট,continuing,1,5
 SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,মিনিট,continuing,1,5
 SENT_GREETING_EXPIRING_VERB_SG,sentence,বাকি আছে,final,1,8
-SENT_GREETING_EXPIRING_SUFFIX,sentence,বোতামে ট্যাপ করে একটি ভিডিও বিজ্ঞাপন দেখুন এবং আরও এক দিন যোগ করুন।,final,1,67
-SENT_GREETING_EXPIRED,sentence,আপনার ফ্রি সময় শেষ হয়ে গেছে। বোতামে ট্যাপ করে একটি ভিডিও বিজ্ঞাপন দেখে এক দিন ফ্রি পান।,final,1,89
+SENT_GREETING_EXPIRING_SUFFIX,sentence,"আপনার ফ্রি দিন শেষ হতে চলেছে। নিচের বাটনে ট্যাপ করে একটা ছোট ভিডিও অ্যাড দেখুন, আরও এক দিন ফ্রি পান।",final,1,100
+SENT_GREETING_EXPIRED,sentence,আপনার ফ্রি দিন শেষ হয়ে গেছে। নিচের বাটনে ট্যাপ করে একটা ছোট ভিডিও অ্যাড দেখুন আর এক দিন ফ্রি পান।,final,1,98
 SENT_PRO_ACTIVATED,sentence,অভিনন্দন! পেস্পিক প্রো চালু হয়েছে। এখন কোনো বিজ্ঞাপন ছাড়াই সব সুবিধা চালু আছে।,final,1,80
-SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,পেস্পিকে স্বাগতম। প্রতিটি ইউ পি আই এবং ব্যাঙ্ক পেমেন্ট সাথে সাথে জোরে শোনা যাবে। শুরু করতে নিচে এগিয়ে যান ট্যাপ করুন।,final,1,118
-SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"সব প্রয়োজনীয় অনুমতি দিন। পেমেন্ট অ্যালার্ট, অ্যাপ নোটিফিকেশন, ব্যাকগ্রাউন্ড এবং ব্যাঙ্ক এস এম এস চালু করুন, যাতে স্ক্রিন বন্ধ থাকলেও কোনো পেমেন্ট মিস না হয়।",final,1,159
-SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"আপনার ব্যাঙ্ক এবং পেমেন্ট অ্যাপের অ্যালার্ট নির্ভুল রাখতে সাহায্য করুন। কোনো পেমেন্ট অ্যালার্ট মিস হলে বা অস্পষ্ট হলে, পেস্পিক আপনার নাম, সঠিক অঙ্ক, ব্যালেন্স, অ্যাকাউন্ট নম্বর এবং ও টি পি বাদ দিয়ে শুধু নিরাপদ ফরম্যাট শেয়ার করতে পারে। চালু করতে অনুমতি দিন এবং এগিয়ে যান ট্যাপ করুন, অথবা এখন নয় বেছে নিন।",final,1,307
-SENT_ONBOARDING_VOICE_HELP_STEP3,sentence,"সব তৈরি! নমুনা পেমেন্ট শুনতে প্লে বাটনে ট্যাপ করুন, তারপর শোনা শুরু করুন ট্যাপ করুন।",final,1,84
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,ব্যাঙ্ক এস এম এস চালু করতে নিচে অ্যাপ সেটিংস খুলুন ট্যাপ করুন। তারপর পারমিশনে গিয়ে এস এম এস অনুমতি দিন এবং ফিরে আসুন।,final,1,118
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"নোটিফিকেশন চালু করতে নিচে অ্যাপ সেটিংস খুলুন ট্যাপ করুন, নোটিফিকেশন চালু করুন এবং ফিরে আসুন।",final,1,92
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"পেমেন্টের শব্দ শুনতে নিচে অ্যাপ সেটিংস খুলুন ট্যাপ করুন। তালিকায় পেস্পিক বেছে নিন, সুইচ চালু করুন, অনুমতি দিন এবং ফিরে আসুন।",final,1,125
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"নিচে অ্যাপ সেটিংস খুলুন ট্যাপ করুন। পপ-আপে অনুমতি দিন, অথবা ব্যাটারিতে নো রেস্ট্রিকশনস বেছে নিয়ে ফিরে আসুন।",final,1,108
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"নিচে অ্যাপ সেটিংস খুলুন ট্যাপ করুন। তালিকায় পেস্পিক খুঁজুন, অটোস্টার্ট চালু করুন এবং ফিরে আসুন।",final,1,96
+SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,পেস্পিকে স্বাগতম। প্রতিটি ইউ পি আই আর ব্যাঙ্ক পেমেন্ট সাথে সাথে জোরে শোনা যাবে। শুরু করতে নিচের বাটনে ট্যাপ করুন।,final,1,113
+SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"সব দরকারি পারমিশন চালু করুন, যাতে স্ক্রিন বন্ধ থাকলেও কোনো পেমেন্ট মিস না হয়।",final,1,78
+SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"আপনার ব্যাঙ্ক ও পেমেন্ট অ্যাপের অ্যালার্ট নির্ভুল রাখতে সাহায্য করুন। কোনো অ্যালার্ট মিস হলে বা অস্পষ্ট হলে, পেস্পিক আপনার নাম, টাকার পরিমাণ, ব্যালেন্স, অ্যাকাউন্ট নম্বর এবং ও টি পি বাদ দিয়ে শুধু নিরাপদ ফরম্যাট শেয়ার করতে পারে। চালু করতে নিচের বাটনে ট্যাপ করুন, অথবা এখন নয় বেছে নিন।",final,1,286
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,ব্যাঙ্ক এস এম এস চালু করতে নিচের সেটিংস বাটনে ট্যাপ করুন। তারপর পারমিশনে গিয়ে এস এম এস অ্যালাউ করুন এবং ফিরে আসুন।,final,1,115
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"নোটিফিকেশন চালু করতে নিচের সেটিংস বাটনে ট্যাপ করুন, নোটিফিকেশন সুইচ অন করুন এবং ফিরে আসুন।",final,1,90
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"পেমেন্ট বলে শোনানোর জন্য নিচের সেটিংস বাটনে ট্যাপ করুন। লিস্টে পেস্পিক বেছে নিন, সুইচ অন করুন, অ্যালাউ করুন এবং ফিরে আসুন।",final,1,122
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"নিচের সেটিংস বাটনে ট্যাপ করুন। পপ-আপে অ্যালাউ করুন, অথবা ব্যাটারিতে নো রেস্ট্রিকশনস বেছে ফিরে আসুন।",final,1,99
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"নিচের সেটিংস বাটনে ট্যাপ করুন। লিস্টে পেস্পিক খুঁজুন, অটোস্টার্ট অন করুন এবং ফিরে আসুন।",final,1,87
 N1,bare_num,এক,continuing,2,2
 N2,bare_num,দুই,continuing,2,3
 N3,bare_num,তিন,continuing,2,3
