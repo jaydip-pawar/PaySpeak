@@ -1610,12 +1610,12 @@ APP_BHARATPE_CREDIT,app_credit,ભારત પે પર પ્રાપ્ત 
 APP_BHARATPE_DEBIT,app_debit,ભારત પે થી ડેબિટ થયા.,final,1,21
 APP_POSTPE_CREDIT,app_credit,પોસ્ટ પે પર પ્રાપ્ત થયા.,final,1,24
 APP_POSTPE_DEBIT,app_debit,પોસ્ટ પે થી ડેબિટ થયા.,final,1,22
-APP_AMAZON_PAY_CREDIT,app_credit,એમેઝોન પે પર પ્રાપ્ત થયા.,final,1,25
-APP_AMAZON_PAY_DEBIT,app_debit,એમેઝોન પે થી ડેબિટ થયા.,final,1,23
-APP_WHATSAPP_CREDIT,app_credit,વોટ્સએપ પર પ્રાપ્ત થયા.,final,1,23
-APP_WHATSAPP_DEBIT,app_debit,વોટ્સએપ થી ડેબિટ થયા.,final,1,21
-APP_WHATSAPP_BUSINESS_CREDIT,app_credit,વોટ્સએપ બિઝનેસ પર પ્રાપ્ત થયા.,final,1,30
-APP_WHATSAPP_BUSINESS_DEBIT,app_debit,વોટ્સએપ બિઝનેસ થી ડેબિટ થયા.,final,1,28
+APP_AMAZON_PAY_CREDIT,app_credit,ઍમેઝૉન પે પર પ્રાપ્ત થયા.,final,1,25
+APP_AMAZON_PAY_DEBIT,app_debit,ઍમેઝૉન પે થી ડેબિટ થયા.,final,1,23
+APP_WHATSAPP_CREDIT,app_credit,વૉટ્સઍપ પર પ્રાપ્ત થયા.,final,1,23
+APP_WHATSAPP_DEBIT,app_debit,વૉટ્સઍપ થી ડેબિટ થયા.,final,1,21
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,વૉટ્સઍપ બિઝનેસ પર પ્રાપ્ત થયા.,final,1,30
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,વૉટ્સઍપ બિઝનેસ થી ડેબિટ થયા.,final,1,28
 APP_CRED_CREDIT,app_credit,ક્રેડ પર પ્રાપ્ત થયા.,final,1,21
 APP_CRED_DEBIT,app_debit,ક્રેડ થી ડેબિટ થયા.,final,1,19
 APP_SUPER_MONEY_CREDIT,app_credit,સુપર મની પર પ્રાપ્ત થયા.,final,1,24
@@ -1624,22 +1624,22 @@ APP_MOBIKWIK_CREDIT,app_credit,મોબિક્વિક પર પ્રા�
 APP_MOBIKWIK_DEBIT,app_debit,મોબિક્વિક થી ડેબિટ થયા.,final,1,23
 APP_FREECHARGE_CREDIT,app_credit,ફ્રીચાર્જ પર પ્રાપ્ત થયા.,final,1,25
 APP_FREECHARGE_DEBIT,app_debit,ફ્રીચાર્જ થી ડેબિટ થયા.,final,1,23
-APP_AIRTEL_THANKS_CREDIT,app_credit,એરટેલ થેંક્સ પર પ્રાપ્ત થયા.,final,1,28
-APP_AIRTEL_THANKS_DEBIT,app_debit,એરટેલ થેંક્સ થી ડેબિટ થયા.,final,1,26
-APP_FAMPAY_CREDIT,app_credit,ફેમપે પર પ્રાપ્ત થયા.,final,1,21
-APP_FAMPAY_DEBIT,app_debit,ફેમપે થી ડેબિટ થયા.,final,1,19
+APP_AIRTEL_THANKS_CREDIT,app_credit,એરટેલ થૅંક્સ પર પ્રાપ્ત થયા.,final,1,28
+APP_AIRTEL_THANKS_DEBIT,app_debit,એરટેલ થૅંક્સ થી ડેબિટ થયા.,final,1,26
+APP_FAMPAY_CREDIT,app_credit,ફૅમપે પર પ્રાપ્ત થયા.,final,1,21
+APP_FAMPAY_DEBIT,app_debit,ફૅમપે થી ડેબિટ થયા.,final,1,19
 APP_NAVI_CREDIT,app_credit,નાવી પર પ્રાપ્ત થયા.,final,1,20
 APP_NAVI_DEBIT,app_debit,નાવી થી ડેબિટ થયા.,final,1,18
 APP_GROWW_CREDIT,app_credit,ગ્રો પર પ્રાપ્ત થયા.,final,1,20
 APP_GROWW_DEBIT,app_debit,ગ્રો થી ડેબિટ થયા.,final,1,18
-APP_POP_CREDIT,app_credit,પોપ પર પ્રાપ્ત થયા.,final,1,19
-APP_POP_DEBIT,app_debit,પોપ થી ડેબિટ થયા.,final,1,17
+APP_POP_CREDIT,app_credit,પૉપ પર પ્રાપ્ત થયા.,final,1,19
+APP_POP_DEBIT,app_debit,પૉપ થી ડેબિટ થયા.,final,1,17
 APP_BAJAJ_PAY_CREDIT,app_credit,બજાજ પે પર પ્રાપ્ત થયા.,final,1,23
 APP_BAJAJ_PAY_DEBIT,app_debit,બજાજ પે થી ડેબિટ થયા.,final,1,21
 APP_JIO_PAY_CREDIT,app_credit,જિઓ પે પર પ્રાપ્ત થયા.,final,1,22
 APP_JIO_PAY_DEBIT,app_debit,જિઓ પે થી ડેબિટ થયા.,final,1,20
-APP_SAMSUNG_WALLET_CREDIT,app_credit,સેમસંગ વોલેટ પર પ્રાપ્ત થયા.,final,1,28
-APP_SAMSUNG_WALLET_DEBIT,app_debit,સેમસંગ વોલેટ થી ડેબિટ થયા.,final,1,26
+APP_SAMSUNG_WALLET_CREDIT,app_credit,સૅમસંગ વૉલેટ પર પ્રાપ્ત થયા.,final,1,28
+APP_SAMSUNG_WALLET_DEBIT,app_debit,સૅમસંગ વૉલેટ થી ડેબિટ થયા.,final,1,26
 APP_FLIPKART_CREDIT,app_credit,ફ્લિપકાર્ટ પર પ્રાપ્ત થયા.,final,1,26
 APP_FLIPKART_DEBIT,app_debit,ફ્લિપકાર્ટ થી ડેબિટ થયા.,final,1,24
 APP_JUPITER_CREDIT,app_credit,જ્યુપિટર પર પ્રાપ્ત થયા.,final,1,24
@@ -1652,8 +1652,8 @@ APP_SLICE_CREDIT,app_credit,સ્લાઈસ પર પ્રાપ્ત થ�
 APP_SLICE_DEBIT,app_debit,સ્લાઈસ થી ડેબિટ થયા.,final,1,20
 APP_TATA_NEU_CREDIT,app_credit,ટાટા ન્યુ પર પ્રાપ્ત થયા.,final,1,25
 APP_TATA_NEU_DEBIT,app_debit,ટાટા ન્યુ થી ડેબિટ થયા.,final,1,23
-APP_PAYZAPP_CREDIT,app_credit,પેઝેપ પર પ્રાપ્ત થયા.,final,1,21
-APP_PAYZAPP_DEBIT,app_debit,પેઝેપ થી ડેબિટ થયા.,final,1,19
+APP_PAYZAPP_CREDIT,app_credit,પેઝૅપ પર પ્રાપ્ત થયા.,final,1,21
+APP_PAYZAPP_DEBIT,app_debit,પેઝૅપ થી ડેબિટ થયા.,final,1,19
 APP_SHRIRAM_ONE_CREDIT,app_credit,શ્રીરામ વન પર પ્રાપ્ત થયા.,final,1,26
 APP_SHRIRAM_ONE_DEBIT,app_debit,શ્રીરામ વન થી ડેબિટ થયા.,final,1,24
 APP_MONEYVIEW_CREDIT,app_credit,મનીવ્યુ પર પ્રાપ્ત થયા.,final,1,23
@@ -1662,16 +1662,16 @@ APP_KREDITPE_CREDIT,app_credit,ક્રેડિટ પે પર પ્રા�
 APP_KREDITPE_DEBIT,app_debit,ક્રેડિટ પે થી ડેબિટ થયા.,final,1,24
 APP_FREO_CREDIT,app_credit,ફ્રીઓ પર પ્રાપ્ત થયા.,final,1,21
 APP_FREO_DEBIT,app_debit,ફ્રીઓ થી ડેબિટ થયા.,final,1,19
-APP_SALARYSE_CREDIT,app_credit,સેલરી સે એપ પર પ્રાપ્ત થયા.,final,1,27
-APP_SALARYSE_DEBIT,app_debit,સેલરી સે એપ થી ડેબિટ થયા.,final,1,25
+APP_SALARYSE_CREDIT,app_credit,સૅલરી સે ઍપ પર પ્રાપ્ત થયા.,final,1,27
+APP_SALARYSE_DEBIT,app_debit,સૅલરી સે ઍપ થી ડેબિટ થયા.,final,1,25
 APP_CURIE_MONEY_CREDIT,app_credit,ક્યુરી મની પર પ્રાપ્ત થયા.,final,1,26
 APP_CURIE_MONEY_DEBIT,app_debit,ક્યુરી મની થી ડેબિટ થયા.,final,1,24
 APP_ZET_CREDIT,app_credit,ઝેટ પર પ્રાપ્ત થયા.,final,1,19
 APP_ZET_DEBIT,app_debit,ઝેટ થી ડેબિટ થયા.,final,1,17
-APP_SCAPIA_CREDIT,app_credit,સ્કેપિયા પર પ્રાપ્ત થયા.,final,1,24
-APP_SCAPIA_DEBIT,app_debit,સ્કેપિયા થી ડેબિટ થયા.,final,1,22
-APP_SNAPMINT_CREDIT,app_credit,સ્નેપમિન્ટ પર પ્રાપ્ત થયા.,final,1,26
-APP_SNAPMINT_DEBIT,app_debit,સ્નેપમિન્ટ થી ડેબિટ થયા.,final,1,24
+APP_SCAPIA_CREDIT,app_credit,સ્કૅપિયા પર પ્રાપ્ત થયા.,final,1,24
+APP_SCAPIA_DEBIT,app_debit,સ્કૅપિયા થી ડેબિટ થયા.,final,1,22
+APP_SNAPMINT_CREDIT,app_credit,સ્નૅપમિન્ટ પર પ્રાપ્ત થયા.,final,1,26
+APP_SNAPMINT_DEBIT,app_debit,સ્નૅપમિન્ટ થી ડેબિટ થયા.,final,1,24
 APP_LXME_CREDIT,app_credit,લક્ષ્મી પર પ્રાપ્ત થયા.,final,1,23
 APP_LXME_DEBIT,app_debit,લક્ષ્મી થી ડેબિટ થયા.,final,1,21
 APP_OMNICARD_CREDIT,app_credit,ઓમ્ની કાર્ડ પર પ્રાપ્ત થયા.,final,1,27
@@ -1688,10 +1688,10 @@ APP_ONECARD_CREDIT,app_credit,વન કાર્ડ પર પ્રાપ્�
 APP_ONECARD_DEBIT,app_debit,વન કાર્ડ થી ડેબિટ થયા.,final,1,22
 APP_NIYO_CREDIT,app_credit,નિયો પર પ્રાપ્ત થયા.,final,1,20
 APP_NIYO_DEBIT,app_debit,નિયો થી ડેબિટ થયા.,final,1,18
-APP_HERO_FINCORP_CREDIT,app_credit,હીરો ફિનકોર્પ પર પ્રાપ્ત થયા.,final,1,29
-APP_HERO_FINCORP_DEBIT,app_debit,હીરો ફિનકોર્પ થી ડેબિટ થયા.,final,1,27
-APP_CHEQ_CREDIT,app_credit,ચેક એપ પર પ્રાપ્ત થયા.,final,1,22
-APP_CHEQ_DEBIT,app_debit,ચેક એપ થી ડેબિટ થયા.,final,1,20
+APP_HERO_FINCORP_CREDIT,app_credit,હીરો ફિનકૉર્પ પર પ્રાપ્ત થયા.,final,1,29
+APP_HERO_FINCORP_DEBIT,app_debit,હીરો ફિનકૉર્પ થી ડેબિટ થયા.,final,1,27
+APP_CHEQ_CREDIT,app_credit,ચેક ઍપ પર પ્રાપ્ત થયા.,final,1,22
+APP_CHEQ_DEBIT,app_debit,ચેક ઍપ થી ડેબિટ થયા.,final,1,20
 APP_RIO_CREDIT,app_credit,રિયો પર પ્રાપ્ત થયા.,final,1,20
 APP_RIO_DEBIT,app_debit,રિયો થી ડેબિટ થયા.,final,1,18
 APP_KHATABOOK_CREDIT,app_credit,ખાતાબુક પર પ્રાપ્ત થયા.,final,1,23
@@ -1702,16 +1702,16 @@ APP_RAZORPAY_CREDIT,app_credit,રેઝર પે પર પ્રાપ્ત 
 APP_RAZORPAY_DEBIT,app_debit,રેઝર પે થી ડેબિટ થયા.,final,1,21
 APP_PAYU_CREDIT,app_credit,પે યુ પર પ્રાપ્ત થયા.,final,1,21
 APP_PAYU_DEBIT,app_debit,પે યુ થી ડેબિટ થયા.,final,1,19
-APP_CASHFREE_CREDIT,app_credit,કેશફ્રી પર પ્રાપ્ત થયા.,final,1,23
-APP_CASHFREE_DEBIT,app_debit,કેશફ્રી થી ડેબિટ થયા.,final,1,21
+APP_CASHFREE_CREDIT,app_credit,કૅશફ્રી પર પ્રાપ્ત થયા.,final,1,23
+APP_CASHFREE_DEBIT,app_debit,કૅશફ્રી થી ડેબિટ થયા.,final,1,21
 APP_INSTAMOJO_CREDIT,app_credit,ઈન્સ્ટામોજો પર પ્રાપ્ત થયા.,final,1,27
 APP_INSTAMOJO_DEBIT,app_debit,ઈન્સ્ટામોજો થી ડેબિટ થયા.,final,1,25
 APP_TIDE_CREDIT,app_credit,ટાઈડ પર પ્રાપ્ત થયા.,final,1,20
 APP_TIDE_DEBIT,app_debit,ટાઈડ થી ડેબિટ થયા.,final,1,18
 APP_FAVE_CREDIT,app_credit,ફેવ પર પ્રાપ્ત થયા.,final,1,19
 APP_FAVE_DEBIT,app_debit,ફેવ થી ડેબિટ થયા.,final,1,17
-APP_ULTRACASH_CREDIT,app_credit,અલ્ટ્રાકેશ પર પ્રાપ્ત થયા.,final,1,26
-APP_ULTRACASH_DEBIT,app_debit,અલ્ટ્રાકેશ થી ડેબિટ થયા.,final,1,24
+APP_ULTRACASH_CREDIT,app_credit,અલ્ટ્રાકૅશ પર પ્રાપ્ત થયા.,final,1,26
+APP_ULTRACASH_DEBIT,app_debit,અલ્ટ્રાકૅશ થી ડેબિટ થયા.,final,1,24
 APP_TVAM_CREDIT,app_credit,ત્વમ પર પ્રાપ્ત થયા.,final,1,20
 APP_TVAM_DEBIT,app_debit,ત્વમ થી ડેબિટ થયા.,final,1,18
 APP_WIZELY_CREDIT,app_credit,વાઈઝલી પર પ્રાપ્ત થયા.,final,1,22
@@ -1726,12 +1726,12 @@ APP_PLUXEE_CREDIT,app_credit,પ્લક્સી પર પ્રાપ્ત 
 APP_PLUXEE_DEBIT,app_debit,પ્લક્સી થી ડેબિટ થયા.,final,1,21
 BANK_SBI_CREDIT,bank_credit,સ્ટેટ બેંક ઓફ ઈન્ડિયા ખાતામાં જમા થયા.,final,1,38
 BANK_SBI_DEBIT,bank_debit,સ્ટેટ બેંક ઓફ ઈન્ડિયા ખાતામાંથી ડેબિટ થયા.,final,1,42
-BANK_PNB_CREDIT,bank_credit,પંજાબ નેશનલ બેંક ખાતામાં જમા થયા.,final,1,33
-BANK_PNB_DEBIT,bank_debit,પંજાબ નેશનલ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
+BANK_PNB_CREDIT,bank_credit,પંજાબ નૅશનલ બેંક ખાતામાં જમા થયા.,final,1,33
+BANK_PNB_DEBIT,bank_debit,પંજાબ નૅશનલ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
 BANK_BOB_CREDIT,bank_credit,બેંક ઓફ બરોડા ખાતામાં જમા થયા.,final,1,30
 BANK_BOB_DEBIT,bank_debit,બેંક ઓફ બરોડા ખાતામાંથી ડેબિટ થયા.,final,1,34
-BANK_CANARA_CREDIT,bank_credit,કેનેરા બેંક ખાતામાં જમા થયા.,final,1,28
-BANK_CANARA_DEBIT,bank_debit,કેનેરા બેંક ખાતામાંથી ડેબિટ થયા.,final,1,32
+BANK_CANARA_CREDIT,bank_credit,કૅનરા બેંક ખાતામાં જમા થયા.,final,1,27
+BANK_CANARA_DEBIT,bank_debit,કૅનરા બેંક ખાતામાંથી ડેબિટ થયા.,final,1,31
 BANK_UNION_BANK_CREDIT,bank_credit,યુનિયન બેંક ઓફ ઈન્ડિયા ખાતામાં જમા થયા.,final,1,39
 BANK_UNION_BANK_DEBIT,bank_debit,યુનિયન બેંક ઓફ ઈન્ડિયા ખાતામાંથી ડેબિટ થયા.,final,1,43
 BANK_BOI_CREDIT,bank_credit,બેંક ઓફ ઈન્ડિયા ખાતામાં જમા થયા.,final,1,32
@@ -1752,8 +1752,8 @@ BANK_HDFC_CREDIT,bank_credit,એચ ડી એફ સી બેંક ખાત�
 BANK_HDFC_DEBIT,bank_debit,એચ ડી એફ સી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
 BANK_ICICI_CREDIT,bank_credit,આઈ સી આઈ સી આઈ બેંક ખાતામાં જમા થયા.,final,1,36
 BANK_ICICI_DEBIT,bank_debit,આઈ સી આઈ સી આઈ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,40
-BANK_AXIS_CREDIT,bank_credit,એક્સિસ બેંક ખાતામાં જમા થયા.,final,1,28
-BANK_AXIS_DEBIT,bank_debit,એક્સિસ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,32
+BANK_AXIS_CREDIT,bank_credit,ઍક્સિસ બેંક ખાતામાં જમા થયા.,final,1,28
+BANK_AXIS_DEBIT,bank_debit,ઍક્સિસ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,32
 BANK_KOTAK_CREDIT,bank_credit,કોટક મહિન્દ્રા બેંક ખાતામાં જમા થયા.,final,1,36
 BANK_KOTAK_DEBIT,bank_debit,કોટક મહિન્દ્રા બેંક ખાતામાંથી ડેબિટ થયા.,final,1,40
 BANK_IDFC_FIRST_CREDIT,bank_credit,આઈ ડી એફ સી ફર્સ્ટ બેંક ખાતામાં જમા થયા.,final,1,40
@@ -1808,8 +1808,8 @@ BANK_UNITY_SFB_CREDIT,bank_credit,યુનિટી સ્મોલ ફાઈ�
 BANK_UNITY_SFB_DEBIT,bank_debit,યુનિટી સ્મોલ ફાઈનાન્સ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,47
 BANK_SHIVALIK_SFB_CREDIT,bank_credit,શિવાલિક સ્મોલ ફાઈનાન્સ બેંક ખાતામાં જમા થયા.,final,1,44
 BANK_SHIVALIK_SFB_DEBIT,bank_debit,શિવાલિક સ્મોલ ફાઈનાન્સ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,48
-BANK_CAPITAL_SFB_CREDIT,bank_credit,કેપિટલ સ્મોલ ફાઈનાન્સ બેંક ખાતામાં જમા થયા.,final,1,43
-BANK_CAPITAL_SFB_DEBIT,bank_debit,કેપિટલ સ્મોલ ફાઈનાન્સ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,47
+BANK_CAPITAL_SFB_CREDIT,bank_credit,કૅપિટલ સ્મોલ ફાઈનાન્સ બેંક ખાતામાં જમા થયા.,final,1,43
+BANK_CAPITAL_SFB_DEBIT,bank_debit,કૅપિટલ સ્મોલ ફાઈનાન્સ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,47
 BANK_NORTH_EAST_SFB_CREDIT,bank_credit,નોર્થ ઈસ્ટ સ્મોલ ફાઈનાન્સ બેંક ખાતામાં જમા થયા.,final,1,47
 BANK_NORTH_EAST_SFB_DEBIT,bank_debit,નોર્થ ઈસ્ટ સ્મોલ ફાઈનાન્સ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,51
 BANK_SLICE_SFB_CREDIT,bank_credit,સ્લાઈસ સ્મોલ ફાઈનાન્સ બેંક ખાતામાં જમા થયા.,final,1,43
@@ -1828,8 +1828,8 @@ BANK_PAYTM_PB_CREDIT,bank_credit,પેટીએમ પેમેન્ટ્સ 
 BANK_PAYTM_PB_DEBIT,bank_debit,પેટીએમ પેમેન્ટ્સ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,42
 BANK_SARASWAT_CREDIT,bank_credit,સારસ્વત બેંક ખાતામાં જમા થયા.,final,1,29
 BANK_SARASWAT_DEBIT,bank_debit,સારસ્વત બેંક ખાતામાંથી ડેબિટ થયા.,final,1,33
-BANK_COSMOS_CREDIT,bank_credit,કોસ્મોસ બેંક ખાતામાં જમા થયા.,final,1,29
-BANK_COSMOS_DEBIT,bank_debit,કોસ્મોસ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,33
+BANK_COSMOS_CREDIT,bank_credit,કૉસ્મૉસ બેંક ખાતામાં જમા થયા.,final,1,29
+BANK_COSMOS_DEBIT,bank_debit,કૉસ્મૉસ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,33
 BANK_TJSB_CREDIT,bank_credit,ટી જે એસ બી સહકારી બેંક ખાતામાં જમા થયા.,final,1,40
 BANK_TJSB_DEBIT,bank_debit,ટી જે એસ બી સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,44
 BANK_SVC_CREDIT,bank_credit,એસ વી સી બેંક ખાતામાં જમા થયા.,final,1,30
@@ -1850,16 +1850,16 @@ BANK_BHARAT_COOP_CREDIT,bank_credit,ભારત સહકારી બેંક
 BANK_BHARAT_COOP_DEBIT,bank_debit,ભારત સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
 BANK_APNA_SAHAKARI_CREDIT,bank_credit,અપના સહકારી બેંક ખાતામાં જમા થયા.,final,1,33
 BANK_APNA_SAHAKARI_DEBIT,bank_debit,અપના સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
-BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,વસઈ કેથોલિક બેંક ખાતામાં જમા થયા.,final,1,33
-BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,વસઈ કેથોલિક બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
+BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,વસઈ કૅથલિક બેંક ખાતામાં જમા થયા.,final,1,32
+BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,વસઈ કૅથલિક બેંક ખાતામાંથી ડેબિટ થયા.,final,1,36
 BANK_MDCC_CREDIT,bank_credit,મુંબઈ જિલ્લા મધ્યવર્તી બેંક ખાતામાં જમા થયા.,final,1,44
 BANK_MDCC_DEBIT,bank_debit,મુંબઈ જિલ્લા મધ્યવર્તી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,48
 BANK_PDCC_CREDIT,bank_credit,પુણે જિલ્લા મધ્યવર્તી બેંક ખાતામાં જમા થયા.,final,1,43
 BANK_PDCC_DEBIT,bank_debit,પુણે જિલ્લા મધ્યવર્તી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,47
 BANK_RAJKOT_NAGARIK_CREDIT,bank_credit,રાજકોટ નાગરિક સહકારી બેંક ખાતામાં જમા થયા.,final,1,42
 BANK_RAJKOT_NAGARIK_DEBIT,bank_debit,રાજકોટ નાગરિક સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,46
-BANK_ZOROASTRIAN_CREDIT,bank_credit,ઝોરાસ્ટ્રિયન સહકારી બેંક ખાતામાં જમા થયા.,final,1,41
-BANK_ZOROASTRIAN_DEBIT,bank_debit,ઝોરાસ્ટ્રિયન સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,45
+BANK_ZOROASTRIAN_CREDIT,bank_credit,ઝોરૅસ્ટ્રિયન સહકારી બેંક ખાતામાં જમા થયા.,final,1,41
+BANK_ZOROASTRIAN_DEBIT,bank_debit,ઝોરૅસ્ટ્રિયન સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,45
 BANK_MSC_BANK_CREDIT,bank_credit,મહારાષ્ટ્ર રાજ્ય સહકારી બેંક ખાતામાં જમા થયા.,final,1,45
 BANK_MSC_BANK_DEBIT,bank_debit,મહારાષ્ટ્ર રાજ્ય સહકારી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,49
 BANK_MGB_CREDIT,bank_credit,મહારાષ્ટ્ર ગ્રામીણ બેંક ખાતામાં જમા થયા.,final,1,40
@@ -1890,8 +1890,8 @@ BANK_SAPTAGIRI_GB_CREDIT,bank_credit,આંધ્ર પ્રદેશ ગ્�
 BANK_SAPTAGIRI_GB_DEBIT,bank_debit,આંધ્ર પ્રદેશ ગ્રામીણ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,46
 BANK_HSBC_CREDIT,bank_credit,એચ એસ બી સી બેંક ખાતામાં જમા થયા.,final,1,33
 BANK_HSBC_DEBIT,bank_debit,એચ એસ બી સી બેંક ખાતામાંથી ડેબિટ થયા.,final,1,37
-BANK_SCB_CREDIT,bank_credit,સ્ટાન્ડર્ડ ચાર્ટર્ડ બેંક ખાતામાં જમા થયા.,final,1,41
-BANK_SCB_DEBIT,bank_debit,સ્ટાન્ડર્ડ ચાર્ટર્ડ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,45
+BANK_SCB_CREDIT,bank_credit,સ્ટૅન્ડર્ડ ચાર્ટર્ડ બેંક ખાતામાં જમા થયા.,final,1,41
+BANK_SCB_DEBIT,bank_debit,સ્ટૅન્ડર્ડ ચાર્ટર્ડ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,45
 BANK_DBS_CREDIT,bank_credit,ડી બી એસ બેંક ખાતામાં જમા થયા.,final,1,30
 BANK_DBS_DEBIT,bank_debit,ડી બી એસ બેંક ખાતામાંથી ડેબિટ થયા.,final,1,34
 BANK_CITI_CREDIT,bank_credit,સિટી બેંક ખાતામાં જમા થયા.,final,1,26

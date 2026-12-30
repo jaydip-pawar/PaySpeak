@@ -1610,12 +1610,12 @@ APP_BHARATPE_CREDIT,app_credit,भारत पे पर प्राप्त 
 APP_BHARATPE_DEBIT,app_debit,भारत पे से डेबिट हुए।,final,1,21
 APP_POSTPE_CREDIT,app_credit,पोस्ट पे पर प्राप्त हुए।,final,1,24
 APP_POSTPE_DEBIT,app_debit,पोस्ट पे से डेबिट हुए।,final,1,22
-APP_AMAZON_PAY_CREDIT,app_credit,अमेज़न पे पर प्राप्त हुए।,final,1,25
-APP_AMAZON_PAY_DEBIT,app_debit,अमेज़न पे से डेबिट हुए।,final,1,23
-APP_WHATSAPP_CREDIT,app_credit,व्हाट्सऐप पर प्राप्त हुए।,final,1,25
-APP_WHATSAPP_DEBIT,app_debit,व्हाट्सऐप से डेबिट हुए।,final,1,23
-APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हाट्सऐप बिज़नेस पर प्राप्त हुए।,final,1,33
-APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हाट्सऐप बिज़नेस से डेबिट हुए।,final,1,31
+APP_AMAZON_PAY_CREDIT,app_credit,ॲमेज़ॉन पे पर प्राप्त हुए।,final,1,26
+APP_AMAZON_PAY_DEBIT,app_debit,ॲमेज़ॉन पे से डेबिट हुए।,final,1,24
+APP_WHATSAPP_CREDIT,app_credit,व्हॉट्सॲप पर प्राप्त हुए।,final,1,25
+APP_WHATSAPP_DEBIT,app_debit,व्हॉट्सॲप से डेबिट हुए।,final,1,23
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हॉट्सॲप बिज़नेस पर प्राप्त हुए।,final,1,33
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हॉट्सॲप बिज़नेस से डेबिट हुए।,final,1,31
 APP_CRED_CREDIT,app_credit,क्रेड पर प्राप्त हुए।,final,1,21
 APP_CRED_DEBIT,app_debit,क्रेड से डेबिट हुए।,final,1,19
 APP_SUPER_MONEY_CREDIT,app_credit,सुपर मनी पर प्राप्त हुए।,final,1,24
@@ -1624,10 +1624,10 @@ APP_MOBIKWIK_CREDIT,app_credit,मोबिक्विक पर प्रा�
 APP_MOBIKWIK_DEBIT,app_debit,मोबिक्विक से डेबिट हुए।,final,1,23
 APP_FREECHARGE_CREDIT,app_credit,फ्रीचार्ज पर प्राप्त हुए।,final,1,25
 APP_FREECHARGE_DEBIT,app_debit,फ्रीचार्ज से डेबिट हुए।,final,1,23
-APP_AIRTEL_THANKS_CREDIT,app_credit,एयरटेल थैंक्स पर प्राप्त हुए।,final,1,29
-APP_AIRTEL_THANKS_DEBIT,app_debit,एयरटेल थैंक्स से डेबिट हुए।,final,1,27
-APP_FAMPAY_CREDIT,app_credit,फैमपे पर प्राप्त हुए।,final,1,21
-APP_FAMPAY_DEBIT,app_debit,फैमपे से डेबिट हुए।,final,1,19
+APP_AIRTEL_THANKS_CREDIT,app_credit,एयरटेल थँक्स पर प्राप्त हुए।,final,1,28
+APP_AIRTEL_THANKS_DEBIT,app_debit,एयरटेल थँक्स से डेबिट हुए।,final,1,26
+APP_FAMPAY_CREDIT,app_credit,फॅमपे पर प्राप्त हुए।,final,1,21
+APP_FAMPAY_DEBIT,app_debit,फॅमपे से डेबिट हुए।,final,1,19
 APP_NAVI_CREDIT,app_credit,नावी पर प्राप्त हुए।,final,1,20
 APP_NAVI_DEBIT,app_debit,नावी से डेबिट हुए।,final,1,18
 APP_GROWW_CREDIT,app_credit,ग्रो पर प्राप्त हुए।,final,1,20
@@ -1638,8 +1638,8 @@ APP_BAJAJ_PAY_CREDIT,app_credit,बजाज पे पर प्राप्त
 APP_BAJAJ_PAY_DEBIT,app_debit,बजाज पे से डेबिट हुए।,final,1,21
 APP_JIO_PAY_CREDIT,app_credit,जियो पे पर प्राप्त हुए।,final,1,23
 APP_JIO_PAY_DEBIT,app_debit,जियो पे से डेबिट हुए।,final,1,21
-APP_SAMSUNG_WALLET_CREDIT,app_credit,सैमसंग वॉलेट पर प्राप्त हुए।,final,1,28
-APP_SAMSUNG_WALLET_DEBIT,app_debit,सैमसंग वॉलेट से डेबिट हुए।,final,1,26
+APP_SAMSUNG_WALLET_CREDIT,app_credit,सॅमसंग वॉलेट पर प्राप्त हुए।,final,1,28
+APP_SAMSUNG_WALLET_DEBIT,app_debit,सॅमसंग वॉलेट से डेबिट हुए।,final,1,26
 APP_FLIPKART_CREDIT,app_credit,फ्लिपकार्ट पर प्राप्त हुए।,final,1,26
 APP_FLIPKART_DEBIT,app_debit,फ्लिपकार्ट से डेबिट हुए।,final,1,24
 APP_JUPITER_CREDIT,app_credit,जुपिटर पर प्राप्त हुए।,final,1,22
@@ -1652,8 +1652,8 @@ APP_SLICE_CREDIT,app_credit,स्लाइस पर प्राप्त ह�
 APP_SLICE_DEBIT,app_debit,स्लाइस से डेबिट हुए।,final,1,20
 APP_TATA_NEU_CREDIT,app_credit,टाटा न्यू पर प्राप्त हुए।,final,1,25
 APP_TATA_NEU_DEBIT,app_debit,टाटा न्यू से डेबिट हुए।,final,1,23
-APP_PAYZAPP_CREDIT,app_credit,पेज़ैप पर प्राप्त हुए।,final,1,22
-APP_PAYZAPP_DEBIT,app_debit,पेज़ैप से डेबिट हुए।,final,1,20
+APP_PAYZAPP_CREDIT,app_credit,पेझॅप पर प्राप्त हुए।,final,1,21
+APP_PAYZAPP_DEBIT,app_debit,पेझॅप से डेबिट हुए।,final,1,19
 APP_SHRIRAM_ONE_CREDIT,app_credit,श्रीराम वन पर प्राप्त हुए।,final,1,26
 APP_SHRIRAM_ONE_DEBIT,app_debit,श्रीराम वन से डेबिट हुए।,final,1,24
 APP_MONEYVIEW_CREDIT,app_credit,मनीव्यू पर प्राप्त हुए।,final,1,23
@@ -1662,16 +1662,16 @@ APP_KREDITPE_CREDIT,app_credit,क्रेडिट पे पर प्रा�
 APP_KREDITPE_DEBIT,app_debit,क्रेडिट पे से डेबिट हुए।,final,1,24
 APP_FREO_CREDIT,app_credit,फ्रीओ पर प्राप्त हुए।,final,1,21
 APP_FREO_DEBIT,app_debit,फ्रीओ से डेबिट हुए।,final,1,19
-APP_SALARYSE_CREDIT,app_credit,सैलरी से ऐप पर प्राप्त हुए।,final,1,27
-APP_SALARYSE_DEBIT,app_debit,सैलरी से ऐप से डेबिट हुए।,final,1,25
+APP_SALARYSE_CREDIT,app_credit,सॅलरी से ॲप पर प्राप्त हुए।,final,1,27
+APP_SALARYSE_DEBIT,app_debit,सॅलरी से ॲप से डेबिट हुए।,final,1,25
 APP_CURIE_MONEY_CREDIT,app_credit,क्यूरी मनी पर प्राप्त हुए।,final,1,26
 APP_CURIE_MONEY_DEBIT,app_debit,क्यूरी मनी से डेबिट हुए।,final,1,24
 APP_ZET_CREDIT,app_credit,ज़ेट पर प्राप्त हुए।,final,1,20
 APP_ZET_DEBIT,app_debit,ज़ेट से डेबिट हुए।,final,1,18
-APP_SCAPIA_CREDIT,app_credit,स्कैपिया पर प्राप्त हुए।,final,1,24
-APP_SCAPIA_DEBIT,app_debit,स्कैपिया से डेबिट हुए।,final,1,22
-APP_SNAPMINT_CREDIT,app_credit,स्नैपमिंट पर प्राप्त हुए।,final,1,25
-APP_SNAPMINT_DEBIT,app_debit,स्नैपमिंट से डेबिट हुए।,final,1,23
+APP_SCAPIA_CREDIT,app_credit,स्कॅपिया पर प्राप्त हुए।,final,1,24
+APP_SCAPIA_DEBIT,app_debit,स्कॅपिया से डेबिट हुए।,final,1,22
+APP_SNAPMINT_CREDIT,app_credit,स्नॅपमिंट पर प्राप्त हुए।,final,1,25
+APP_SNAPMINT_DEBIT,app_debit,स्नॅपमिंट से डेबिट हुए।,final,1,23
 APP_LXME_CREDIT,app_credit,लक्ष्मी पर प्राप्त हुए।,final,1,23
 APP_LXME_DEBIT,app_debit,लक्ष्मी से डेबिट हुए।,final,1,21
 APP_OMNICARD_CREDIT,app_credit,ओमनी कार्ड पर प्राप्त हुए।,final,1,26
@@ -1690,8 +1690,8 @@ APP_NIYO_CREDIT,app_credit,नियो पर प्राप्त हुए�
 APP_NIYO_DEBIT,app_debit,नियो से डेबिट हुए।,final,1,18
 APP_HERO_FINCORP_CREDIT,app_credit,हीरो फिनकॉर्प पर प्राप्त हुए।,final,1,29
 APP_HERO_FINCORP_DEBIT,app_debit,हीरो फिनकॉर्प से डेबिट हुए।,final,1,27
-APP_CHEQ_CREDIT,app_credit,चेक ऐप पर प्राप्त हुए।,final,1,22
-APP_CHEQ_DEBIT,app_debit,चेक ऐप से डेबिट हुए।,final,1,20
+APP_CHEQ_CREDIT,app_credit,चेक ॲप पर प्राप्त हुए।,final,1,22
+APP_CHEQ_DEBIT,app_debit,चेक ॲप से डेबिट हुए।,final,1,20
 APP_RIO_CREDIT,app_credit,रियो पर प्राप्त हुए।,final,1,20
 APP_RIO_DEBIT,app_debit,रियो से डेबिट हुए।,final,1,18
 APP_KHATABOOK_CREDIT,app_credit,खाताबुक पर प्राप्त हुए।,final,1,23
@@ -1702,16 +1702,16 @@ APP_RAZORPAY_CREDIT,app_credit,रेज़र पे पर प्राप्�
 APP_RAZORPAY_DEBIT,app_debit,रेज़र पे से डेबिट हुए।,final,1,22
 APP_PAYU_CREDIT,app_credit,पे यू पर प्राप्त हुए।,final,1,21
 APP_PAYU_DEBIT,app_debit,पे यू से डेबिट हुए।,final,1,19
-APP_CASHFREE_CREDIT,app_credit,कैशफ्री पर प्राप्त हुए।,final,1,23
-APP_CASHFREE_DEBIT,app_debit,कैशफ्री से डेबिट हुए।,final,1,21
+APP_CASHFREE_CREDIT,app_credit,कॅशफ्री पर प्राप्त हुए।,final,1,23
+APP_CASHFREE_DEBIT,app_debit,कॅशफ्री से डेबिट हुए।,final,1,21
 APP_INSTAMOJO_CREDIT,app_credit,इंस्टामोजो पर प्राप्त हुए।,final,1,26
 APP_INSTAMOJO_DEBIT,app_debit,इंस्टामोजो से डेबिट हुए।,final,1,24
 APP_TIDE_CREDIT,app_credit,टाइड पर प्राप्त हुए।,final,1,20
 APP_TIDE_DEBIT,app_debit,टाइड से डेबिट हुए।,final,1,18
 APP_FAVE_CREDIT,app_credit,फेव पर प्राप्त हुए।,final,1,19
 APP_FAVE_DEBIT,app_debit,फेव से डेबिट हुए।,final,1,17
-APP_ULTRACASH_CREDIT,app_credit,अल्ट्राकैश पर प्राप्त हुए।,final,1,26
-APP_ULTRACASH_DEBIT,app_debit,अल्ट्राकैश से डेबिट हुए।,final,1,24
+APP_ULTRACASH_CREDIT,app_credit,अल्ट्राकॅश पर प्राप्त हुए।,final,1,26
+APP_ULTRACASH_DEBIT,app_debit,अल्ट्राकॅश से डेबिट हुए।,final,1,24
 APP_TVAM_CREDIT,app_credit,त्वम पर प्राप्त हुए।,final,1,20
 APP_TVAM_DEBIT,app_debit,त्वम से डेबिट हुए।,final,1,18
 APP_WIZELY_CREDIT,app_credit,वाइज़ली पर प्राप्त हुए।,final,1,23
@@ -1726,12 +1726,12 @@ APP_PLUXEE_CREDIT,app_credit,प्लक्सी पर प्राप्त 
 APP_PLUXEE_DEBIT,app_debit,प्लक्सी से डेबिट हुए।,final,1,21
 BANK_SBI_CREDIT,bank_credit,स्टेट बैंक ऑफ इंडिया खाते में जमा हुए।,final,1,38
 BANK_SBI_DEBIT,bank_debit,स्टेट बैंक ऑफ इंडिया खाते से डेबिट हुए।,final,1,39
-BANK_PNB_CREDIT,bank_credit,पंजाब नेशनल बैंक खाते में जमा हुए।,final,1,34
-BANK_PNB_DEBIT,bank_debit,पंजाब नेशनल बैंक खाते से डेबिट हुए।,final,1,35
+BANK_PNB_CREDIT,bank_credit,पंजाब नॅशनल बैंक खाते में जमा हुए।,final,1,34
+BANK_PNB_DEBIT,bank_debit,पंजाब नॅशनल बैंक खाते से डेबिट हुए।,final,1,35
 BANK_BOB_CREDIT,bank_credit,बैंक ऑफ बड़ौदा खाते में जमा हुए।,final,1,32
 BANK_BOB_DEBIT,bank_debit,बैंक ऑफ बड़ौदा खाते से डेबिट हुए।,final,1,33
-BANK_CANARA_CREDIT,bank_credit,केनरा बैंक खाते में जमा हुए।,final,1,28
-BANK_CANARA_DEBIT,bank_debit,केनरा बैंक खाते से डेबिट हुए।,final,1,29
+BANK_CANARA_CREDIT,bank_credit,कॅनरा बैंक खाते में जमा हुए।,final,1,28
+BANK_CANARA_DEBIT,bank_debit,कॅनरा बैंक खाते से डेबिट हुए।,final,1,29
 BANK_UNION_BANK_CREDIT,bank_credit,यूनियन बैंक ऑफ इंडिया खाते में जमा हुए।,final,1,39
 BANK_UNION_BANK_DEBIT,bank_debit,यूनियन बैंक ऑफ इंडिया खाते से डेबिट हुए।,final,1,40
 BANK_BOI_CREDIT,bank_credit,बैंक ऑफ इंडिया खाते में जमा हुए।,final,1,32
@@ -1752,8 +1752,8 @@ BANK_HDFC_CREDIT,bank_credit,एच डी एफ सी बैंक खात�
 BANK_HDFC_DEBIT,bank_debit,एच डी एफ सी बैंक खाते से डेबिट हुए।,final,1,35
 BANK_ICICI_CREDIT,bank_credit,आई सी आई सी आई बैंक खाते में जमा हुए।,final,1,37
 BANK_ICICI_DEBIT,bank_debit,आई सी आई सी आई बैंक खाते से डेबिट हुए।,final,1,38
-BANK_AXIS_CREDIT,bank_credit,एक्सिस बैंक खाते में जमा हुए।,final,1,29
-BANK_AXIS_DEBIT,bank_debit,एक्सिस बैंक खाते से डेबिट हुए।,final,1,30
+BANK_AXIS_CREDIT,bank_credit,ॲक्सिस बैंक खाते में जमा हुए।,final,1,29
+BANK_AXIS_DEBIT,bank_debit,ॲक्सिस बैंक खाते से डेबिट हुए।,final,1,30
 BANK_KOTAK_CREDIT,bank_credit,कोटक महिंद्रा बैंक खाते में जमा हुए।,final,1,36
 BANK_KOTAK_DEBIT,bank_debit,कोटक महिंद्रा बैंक खाते से डेबिट हुए।,final,1,37
 BANK_IDFC_FIRST_CREDIT,bank_credit,आई डी एफ सी फर्स्ट बैंक खाते में जमा हुए।,final,1,41
@@ -1808,8 +1808,8 @@ BANK_UNITY_SFB_CREDIT,bank_credit,यूनिटी स्मॉल फाइ�
 BANK_UNITY_SFB_DEBIT,bank_debit,यूनिटी स्मॉल फाइनेंस बैंक खाते से डेबिट हुए।,final,1,44
 BANK_SHIVALIK_SFB_CREDIT,bank_credit,शिवालिक स्मॉल फाइनेंस बैंक खाते में जमा हुए।,final,1,44
 BANK_SHIVALIK_SFB_DEBIT,bank_debit,शिवालिक स्मॉल फाइनेंस बैंक खाते से डेबिट हुए।,final,1,45
-BANK_CAPITAL_SFB_CREDIT,bank_credit,कैपिटल स्मॉल फाइनेंस बैंक खाते में जमा हुए।,final,1,43
-BANK_CAPITAL_SFB_DEBIT,bank_debit,कैपिटल स्मॉल फाइनेंस बैंक खाते से डेबिट हुए।,final,1,44
+BANK_CAPITAL_SFB_CREDIT,bank_credit,कॅपिटल स्मॉल फाइनेंस बैंक खाते में जमा हुए।,final,1,43
+BANK_CAPITAL_SFB_DEBIT,bank_debit,कॅपिटल स्मॉल फाइनेंस बैंक खाते से डेबिट हुए।,final,1,44
 BANK_NORTH_EAST_SFB_CREDIT,bank_credit,नॉर्थ ईस्ट स्मॉल फाइनेंस बैंक खाते में जमा हुए।,final,1,47
 BANK_NORTH_EAST_SFB_DEBIT,bank_debit,नॉर्थ ईस्ट स्मॉल फाइनेंस बैंक खाते से डेबिट हुए।,final,1,48
 BANK_SLICE_SFB_CREDIT,bank_credit,स्लाइस स्मॉल फाइनेंस बैंक खाते में जमा हुए।,final,1,43
@@ -1850,16 +1850,16 @@ BANK_BHARAT_COOP_CREDIT,bank_credit,भारत सहकारी बैंक
 BANK_BHARAT_COOP_DEBIT,bank_debit,भारत सहकारी बैंक खाते से डेबिट हुए।,final,1,35
 BANK_APNA_SAHAKARI_CREDIT,bank_credit,अपना सहकारी बैंक खाते में जमा हुए।,final,1,34
 BANK_APNA_SAHAKARI_DEBIT,bank_debit,अपना सहकारी बैंक खाते से डेबिट हुए।,final,1,35
-BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,वसई कैथलिक बैंक खाते में जमा हुए।,final,1,33
-BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,वसई कैथलिक बैंक खाते से डेबिट हुए।,final,1,34
+BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,वसई कॅथलिक बैंक खाते में जमा हुए।,final,1,33
+BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,वसई कॅथलिक बैंक खाते से डेबिट हुए।,final,1,34
 BANK_MDCC_CREDIT,bank_credit,मुंबई ज़िला मध्यवर्ती बैंक खाते में जमा हुए।,final,1,44
 BANK_MDCC_DEBIT,bank_debit,मुंबई ज़िला मध्यवर्ती बैंक खाते से डेबिट हुए।,final,1,45
 BANK_PDCC_CREDIT,bank_credit,पुणे ज़िला मध्यवर्ती बैंक खाते में जमा हुए।,final,1,43
 BANK_PDCC_DEBIT,bank_debit,पुणे ज़िला मध्यवर्ती बैंक खाते से डेबिट हुए।,final,1,44
 BANK_RAJKOT_NAGARIK_CREDIT,bank_credit,राजकोट नागरिक सहकारी बैंक खाते में जमा हुए।,final,1,43
 BANK_RAJKOT_NAGARIK_DEBIT,bank_debit,राजकोट नागरिक सहकारी बैंक खाते से डेबिट हुए।,final,1,44
-BANK_ZOROASTRIAN_CREDIT,bank_credit,ज़ोरोस्ट्रियन सहकारी बैंक खाते में जमा हुए।,final,1,43
-BANK_ZOROASTRIAN_DEBIT,bank_debit,ज़ोरोस्ट्रियन सहकारी बैंक खाते से डेबिट हुए।,final,1,44
+BANK_ZOROASTRIAN_CREDIT,bank_credit,ज़ोरॅस्ट्रियन सहकारी बैंक खाते में जमा हुए।,final,1,43
+BANK_ZOROASTRIAN_DEBIT,bank_debit,ज़ोरॅस्ट्रियन सहकारी बैंक खाते से डेबिट हुए।,final,1,44
 BANK_MSC_BANK_CREDIT,bank_credit,महाराष्ट्र राज्य सहकारी बैंक खाते में जमा हुए।,final,1,46
 BANK_MSC_BANK_DEBIT,bank_debit,महाराष्ट्र राज्य सहकारी बैंक खाते से डेबिट हुए।,final,1,47
 BANK_MGB_CREDIT,bank_credit,महाराष्ट्र ग्रामीण बैंक खाते में जमा हुए।,final,1,41
@@ -1890,8 +1890,8 @@ BANK_SAPTAGIRI_GB_CREDIT,bank_credit,आंध्र प्रदेश ग्�
 BANK_SAPTAGIRI_GB_DEBIT,bank_debit,आंध्र प्रदेश ग्रामीण बैंक खाते से डेबिट हुए।,final,1,44
 BANK_HSBC_CREDIT,bank_credit,एच एस बी सी बैंक खाते में जमा हुए।,final,1,34
 BANK_HSBC_DEBIT,bank_debit,एच एस बी सी बैंक खाते से डेबिट हुए।,final,1,35
-BANK_SCB_CREDIT,bank_credit,स्टैंडर्ड चार्टर्ड बैंक खाते में जमा हुए।,final,1,41
-BANK_SCB_DEBIT,bank_debit,स्टैंडर्ड चार्टर्ड बैंक खाते से डेबिट हुए।,final,1,42
+BANK_SCB_CREDIT,bank_credit,स्टँडर्ड चार्टर्ड बैंक खाते में जमा हुए।,final,1,40
+BANK_SCB_DEBIT,bank_debit,स्टँडर्ड चार्टर्ड बैंक खाते से डेबिट हुए।,final,1,41
 BANK_DBS_CREDIT,bank_credit,डी बी एस बैंक खाते में जमा हुए।,final,1,31
 BANK_DBS_DEBIT,bank_debit,डी बी एस बैंक खाते से डेबिट हुए।,final,1,32
 BANK_CITI_CREDIT,bank_credit,सिटी बैंक खाते में जमा हुए।,final,1,27
