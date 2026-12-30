@@ -33,10 +33,29 @@ def say_1_to_999(n: int, spec: dict) -> str:
     return f"{prefix}{h_joiner}{say_1_to_999(rem, spec)}"
 
 
+CONTINUING_SENTENCE_KEYS = {
+    "daily_summary_prefix",
+    "daily_summary_tx_joiner",
+    "daily_summary_debit_joiner",
+    "greeting_expiring_prefix",
+    "greeting_expiring_unit_days",
+    "greeting_expiring_unit_days_sg",
+    "greeting_expiring_unit_hours",
+    "greeting_expiring_unit_hours_sg",
+    "greeting_expiring_unit_hours_pl",
+    "greeting_expiring_unit_min_sg",
+    "greeting_expiring_unit_min_pl",
+}
+CARD_BANK_KEYS = {"SBI_CARD", "AMEX"}
+
+
 def build_number_rows(spec: dict, mode: str = "single") -> list[dict]:
     cur = spec["currency_policy"]
-    r_sg, r_pl = cur["rupee_singular"], cur["rupee_plural"]
-    p_sg, p_pl = cur["paisa_singular"], cur["paisa_plural"]
+    use_plural_always = bool(cur.get("use_plural_always", False))
+    r_sg = cur["rupee_plural"] if use_plural_always else cur["rupee_singular"]
+    r_pl = cur["rupee_plural"]
+    p_sg = cur["paisa_plural"] if use_plural_always else cur["paisa_singular"]
+    p_pl = cur["paisa_plural"]
     joiner = cur["paise_joiner"]
     u_th = spec["group_units"]["thousand"]
     u_lk = spec["group_units"]["lakh"]
@@ -87,8 +106,9 @@ def build_number_rows(spec: dict, mode: str = "single") -> list[dict]:
     for n in range(1, 100):
         unit = p_sg if n == 1 else p_pl
         w = say_1_to_999(n, spec)
-        add(f"PA{n}", "paise_after", f"{joiner} {w} {unit}", "final", 2)
-        add(f"PO{n}", "paise_only", f"{w} {unit}", "final", 2)
+        # Always followed by the app/bank tail clip -> continuing intonation prevents mid-sentence drop!
+        add(f"PA{n}", "paise_after", f"{joiner} {w} {unit}", "continuing", 2)
+        add(f"PO{n}", "paise_only", f"{w} {unit}", "continuing", 2)
 
     return rows
 
@@ -123,8 +143,10 @@ def build_app_tail_rows(spec: dict) -> list[dict]:
 
 def build_bank_tail_rows(spec: dict) -> list[dict]:
     rows: list[dict] = []
+    card_tmpls = spec.get("card_tail_templates")
     for key, bank_label in get_banks(spec).items():
-        for direction, tmpl in spec["bank_tail_templates"].items():
+        tmpls = card_tmpls if (card_tmpls and key in CARD_BANK_KEYS) else spec["bank_tail_templates"]
+        for direction, tmpl in tmpls.items():
             t = nfc(tmpl.format(bank=bank_label))
             rows.append({
                 "clip_id": f"BANK_{key}_{direction.upper()}",
@@ -141,11 +163,12 @@ def build_sentence_rows(spec: dict) -> list[dict]:
     rows: list[dict] = []
     for key, txt in get_sentences(spec).items():
         t = nfc(txt)
+        intonation = "continuing" if key in CONTINUING_SENTENCE_KEYS else "final"
         rows.append({
             "clip_id": f"SENT_{key.upper()}",
             "role": "sentence",
             "text": t,
-            "intonation": "final",
+            "intonation": intonation,
             "tier": 1,
             "chars": len(t),
         })

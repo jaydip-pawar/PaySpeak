@@ -1394,204 +1394,204 @@ L98c,lakh_more,अठ्ठ्याण्णव लाख,continuing,2,15
 L98p,lakh_rupees,अठ्ठ्याण्णव लाख रुपये,continuing,2,21
 L99c,lakh_more,नव्व्याण्णव लाख,continuing,2,15
 L99p,lakh_rupees,नव्व्याण्णव लाख रुपये,continuing,2,21
-PA1,paise_after,आणि एक पैसे,final,2,11
-PO1,paise_only,एक पैसे,final,2,7
-PA2,paise_after,आणि दोन पैसे,final,2,12
-PO2,paise_only,दोन पैसे,final,2,8
-PA3,paise_after,आणि तीन पैसे,final,2,12
-PO3,paise_only,तीन पैसे,final,2,8
-PA4,paise_after,आणि चार पैसे,final,2,12
-PO4,paise_only,चार पैसे,final,2,8
-PA5,paise_after,आणि पाच पैसे,final,2,12
-PO5,paise_only,पाच पैसे,final,2,8
-PA6,paise_after,आणि सहा पैसे,final,2,12
-PO6,paise_only,सहा पैसे,final,2,8
-PA7,paise_after,आणि सात पैसे,final,2,12
-PO7,paise_only,सात पैसे,final,2,8
-PA8,paise_after,आणि आठ पैसे,final,2,11
-PO8,paise_only,आठ पैसे,final,2,7
-PA9,paise_after,आणि नऊ पैसे,final,2,11
-PO9,paise_only,नऊ पैसे,final,2,7
-PA10,paise_after,आणि दहा पैसे,final,2,12
-PO10,paise_only,दहा पैसे,final,2,8
-PA11,paise_after,आणि अकरा पैसे,final,2,13
-PO11,paise_only,अकरा पैसे,final,2,9
-PA12,paise_after,आणि बारा पैसे,final,2,13
-PO12,paise_only,बारा पैसे,final,2,9
-PA13,paise_after,आणि तेरा पैसे,final,2,13
-PO13,paise_only,तेरा पैसे,final,2,9
-PA14,paise_after,आणि चौदा पैसे,final,2,13
-PO14,paise_only,चौदा पैसे,final,2,9
-PA15,paise_after,आणि पंधरा पैसे,final,2,14
-PO15,paise_only,पंधरा पैसे,final,2,10
-PA16,paise_after,आणि सोळा पैसे,final,2,13
-PO16,paise_only,सोळा पैसे,final,2,9
-PA17,paise_after,आणि सतरा पैसे,final,2,13
-PO17,paise_only,सतरा पैसे,final,2,9
-PA18,paise_after,आणि अठरा पैसे,final,2,13
-PO18,paise_only,अठरा पैसे,final,2,9
-PA19,paise_after,आणि एकोणवीस पैसे,final,2,16
-PO19,paise_only,एकोणवीस पैसे,final,2,12
-PA20,paise_after,आणि वीस पैसे,final,2,12
-PO20,paise_only,वीस पैसे,final,2,8
-PA21,paise_after,आणि एकवीस पैसे,final,2,14
-PO21,paise_only,एकवीस पैसे,final,2,10
-PA22,paise_after,आणि बावीस पैसे,final,2,14
-PO22,paise_only,बावीस पैसे,final,2,10
-PA23,paise_after,आणि तेवीस पैसे,final,2,14
-PO23,paise_only,तेवीस पैसे,final,2,10
-PA24,paise_after,आणि चोवीस पैसे,final,2,14
-PO24,paise_only,चोवीस पैसे,final,2,10
-PA25,paise_after,आणि पंचवीस पैसे,final,2,15
-PO25,paise_only,पंचवीस पैसे,final,2,11
-PA26,paise_after,आणि सव्वीस पैसे,final,2,15
-PO26,paise_only,सव्वीस पैसे,final,2,11
-PA27,paise_after,आणि सत्तावीस पैसे,final,2,17
-PO27,paise_only,सत्तावीस पैसे,final,2,13
-PA28,paise_after,आणि अठ्ठावीस पैसे,final,2,17
-PO28,paise_only,अठ्ठावीस पैसे,final,2,13
-PA29,paise_after,आणि एकोणतीस पैसे,final,2,16
-PO29,paise_only,एकोणतीस पैसे,final,2,12
-PA30,paise_after,आणि तीस पैसे,final,2,12
-PO30,paise_only,तीस पैसे,final,2,8
-PA31,paise_after,आणि एकतीस पैसे,final,2,14
-PO31,paise_only,एकतीस पैसे,final,2,10
-PA32,paise_after,आणि बत्तीस पैसे,final,2,15
-PO32,paise_only,बत्तीस पैसे,final,2,11
-PA33,paise_after,आणि तेहतीस पैसे,final,2,15
-PO33,paise_only,तेहतीस पैसे,final,2,11
-PA34,paise_after,आणि चौतीस पैसे,final,2,14
-PO34,paise_only,चौतीस पैसे,final,2,10
-PA35,paise_after,आणि पस्तीस पैसे,final,2,15
-PO35,paise_only,पस्तीस पैसे,final,2,11
-PA36,paise_after,आणि छत्तीस पैसे,final,2,15
-PO36,paise_only,छत्तीस पैसे,final,2,11
-PA37,paise_after,आणि सदतीस पैसे,final,2,14
-PO37,paise_only,सदतीस पैसे,final,2,10
-PA38,paise_after,आणि अडतीस पैसे,final,2,14
-PO38,paise_only,अडतीस पैसे,final,2,10
-PA39,paise_after,आणि एकोणचाळीस पैसे,final,2,18
-PO39,paise_only,एकोणचाळीस पैसे,final,2,14
-PA40,paise_after,आणि चाळीस पैसे,final,2,14
-PO40,paise_only,चाळीस पैसे,final,2,10
-PA41,paise_after,आणि एक्केचाळीस पैसे,final,2,19
-PO41,paise_only,एक्केचाळीस पैसे,final,2,15
-PA42,paise_after,आणि बेचाळीस पैसे,final,2,16
-PO42,paise_only,बेचाळीस पैसे,final,2,12
-PA43,paise_after,आणि त्रेचाळीस पैसे,final,2,18
-PO43,paise_only,त्रेचाळीस पैसे,final,2,14
-PA44,paise_after,आणि चव्वेचाळीस पैसे,final,2,19
-PO44,paise_only,चव्वेचाळीस पैसे,final,2,15
-PA45,paise_after,आणि पंचेचाळीस पैसे,final,2,18
-PO45,paise_only,पंचेचाळीस पैसे,final,2,14
-PA46,paise_after,आणि सेहेचाळीस पैसे,final,2,18
-PO46,paise_only,सेहेचाळीस पैसे,final,2,14
-PA47,paise_after,आणि सत्तेचाळीस पैसे,final,2,19
-PO47,paise_only,सत्तेचाळीस पैसे,final,2,15
-PA48,paise_after,आणि अठ्ठेचाळीस पैसे,final,2,19
-PO48,paise_only,अठ्ठेचाळीस पैसे,final,2,15
-PA49,paise_after,आणि एकोणपन्नास पैसे,final,2,19
-PO49,paise_only,एकोणपन्नास पैसे,final,2,15
-PA50,paise_after,आणि पन्नास पैसे,final,2,15
-PO50,paise_only,पन्नास पैसे,final,2,11
-PA51,paise_after,आणि एक्कावन्न पैसे,final,2,18
-PO51,paise_only,एक्कावन्न पैसे,final,2,14
-PA52,paise_after,आणि बावन्न पैसे,final,2,15
-PO52,paise_only,बावन्न पैसे,final,2,11
-PA53,paise_after,आणि त्रेपन्न पैसे,final,2,17
-PO53,paise_only,त्रेपन्न पैसे,final,2,13
-PA54,paise_after,आणि चोपन्न पैसे,final,2,15
-PO54,paise_only,चोपन्न पैसे,final,2,11
-PA55,paise_after,आणि पंचावन्न पैसे,final,2,17
-PO55,paise_only,पंचावन्न पैसे,final,2,13
-PA56,paise_after,आणि छप्पन्न पैसे,final,2,16
-PO56,paise_only,छप्पन्न पैसे,final,2,12
-PA57,paise_after,आणि सत्तावन्न पैसे,final,2,18
-PO57,paise_only,सत्तावन्न पैसे,final,2,14
-PA58,paise_after,आणि अठ्ठावन्न पैसे,final,2,18
-PO58,paise_only,अठ्ठावन्न पैसे,final,2,14
-PA59,paise_after,आणि एकोणसाठ पैसे,final,2,16
-PO59,paise_only,एकोणसाठ पैसे,final,2,12
-PA60,paise_after,आणि साठ पैसे,final,2,12
-PO60,paise_only,साठ पैसे,final,2,8
-PA61,paise_after,आणि एकसष्ट पैसे,final,2,15
-PO61,paise_only,एकसष्ट पैसे,final,2,11
-PA62,paise_after,आणि बासष्ट पैसे,final,2,15
-PO62,paise_only,बासष्ट पैसे,final,2,11
-PA63,paise_after,आणि त्रेसष्ट पैसे,final,2,17
-PO63,paise_only,त्रेसष्ट पैसे,final,2,13
-PA64,paise_after,आणि चौसष्ट पैसे,final,2,15
-PO64,paise_only,चौसष्ट पैसे,final,2,11
-PA65,paise_after,आणि पासष्ट पैसे,final,2,15
-PO65,paise_only,पासष्ट पैसे,final,2,11
-PA66,paise_after,आणि सहासष्ट पैसे,final,2,16
-PO66,paise_only,सहासष्ट पैसे,final,2,12
-PA67,paise_after,आणि सदुसष्ट पैसे,final,2,16
-PO67,paise_only,सदुसष्ट पैसे,final,2,12
-PA68,paise_after,आणि अडुसष्ट पैसे,final,2,16
-PO68,paise_only,अडुसष्ट पैसे,final,2,12
-PA69,paise_after,आणि एकोणसत्तर पैसे,final,2,18
-PO69,paise_only,एकोणसत्तर पैसे,final,2,14
-PA70,paise_after,आणि सत्तर पैसे,final,2,14
-PO70,paise_only,सत्तर पैसे,final,2,10
-PA71,paise_after,आणि एक्काहत्तर पैसे,final,2,19
-PO71,paise_only,एक्काहत्तर पैसे,final,2,15
-PA72,paise_after,आणि बाहत्तर पैसे,final,2,16
-PO72,paise_only,बाहत्तर पैसे,final,2,12
-PA73,paise_after,आणि त्र्याहत्तर पैसे,final,2,20
-PO73,paise_only,त्र्याहत्तर पैसे,final,2,16
-PA74,paise_after,आणि चौऱ्याहत्तर पैसे,final,2,20
-PO74,paise_only,चौऱ्याहत्तर पैसे,final,2,16
-PA75,paise_after,आणि पंच्याहत्तर पैसे,final,2,20
-PO75,paise_only,पंच्याहत्तर पैसे,final,2,16
-PA76,paise_after,आणि शहात्तर पैसे,final,2,16
-PO76,paise_only,शहात्तर पैसे,final,2,12
-PA77,paise_after,आणि सत्याहत्तर पैसे,final,2,19
-PO77,paise_only,सत्याहत्तर पैसे,final,2,15
-PA78,paise_after,आणि अठ्ठ्याहत्तर पैसे,final,2,21
-PO78,paise_only,अठ्ठ्याहत्तर पैसे,final,2,17
-PA79,paise_after,आणि एकोणऐंशी पैसे,final,2,17
-PO79,paise_only,एकोणऐंशी पैसे,final,2,13
-PA80,paise_after,आणि ऐंशी पैसे,final,2,13
-PO80,paise_only,ऐंशी पैसे,final,2,9
-PA81,paise_after,आणि एक्क्याऐंशी पैसे,final,2,20
-PO81,paise_only,एक्क्याऐंशी पैसे,final,2,16
-PA82,paise_after,आणि ब्याऐंशी पैसे,final,2,17
-PO82,paise_only,ब्याऐंशी पैसे,final,2,13
-PA83,paise_after,आणि त्र्याऐंशी पैसे,final,2,19
-PO83,paise_only,त्र्याऐंशी पैसे,final,2,15
-PA84,paise_after,आणि चौऱ्याऐंशी पैसे,final,2,19
-PO84,paise_only,चौऱ्याऐंशी पैसे,final,2,15
-PA85,paise_after,आणि पंच्याऐंशी पैसे,final,2,19
-PO85,paise_only,पंच्याऐंशी पैसे,final,2,15
-PA86,paise_after,आणि शहाऐंशी पैसे,final,2,16
-PO86,paise_only,शहाऐंशी पैसे,final,2,12
-PA87,paise_after,आणि सत्त्याऐंशी पैसे,final,2,20
-PO87,paise_only,सत्त्याऐंशी पैसे,final,2,16
-PA88,paise_after,आणि अठ्ठ्याऐंशी पैसे,final,2,20
-PO88,paise_only,अठ्ठ्याऐंशी पैसे,final,2,16
-PA89,paise_after,आणि एकोणनव्वद पैसे,final,2,18
-PO89,paise_only,एकोणनव्वद पैसे,final,2,14
-PA90,paise_after,आणि नव्वद पैसे,final,2,14
-PO90,paise_only,नव्वद पैसे,final,2,10
-PA91,paise_after,आणि एक्क्याण्णव पैसे,final,2,20
-PO91,paise_only,एक्क्याण्णव पैसे,final,2,16
-PA92,paise_after,आणि ब्याण्णव पैसे,final,2,17
-PO92,paise_only,ब्याण्णव पैसे,final,2,13
-PA93,paise_after,आणि त्र्याण्णव पैसे,final,2,19
-PO93,paise_only,त्र्याण्णव पैसे,final,2,15
-PA94,paise_after,आणि चौऱ्याण्णव पैसे,final,2,19
-PO94,paise_only,चौऱ्याण्णव पैसे,final,2,15
-PA95,paise_after,आणि पंच्याण्णव पैसे,final,2,19
-PO95,paise_only,पंच्याण्णव पैसे,final,2,15
-PA96,paise_after,आणि शहाण्णव पैसे,final,2,16
-PO96,paise_only,शहाण्णव पैसे,final,2,12
-PA97,paise_after,आणि सत्त्याण्णव पैसे,final,2,20
-PO97,paise_only,सत्त्याण्णव पैसे,final,2,16
-PA98,paise_after,आणि अठ्ठ्याण्णव पैसे,final,2,20
-PO98,paise_only,अठ्ठ्याण्णव पैसे,final,2,16
-PA99,paise_after,आणि नव्व्याण्णव पैसे,final,2,20
-PO99,paise_only,नव्व्याण्णव पैसे,final,2,16
+PA1,paise_after,आणि एक पैसे,continuing,2,11
+PO1,paise_only,एक पैसे,continuing,2,7
+PA2,paise_after,आणि दोन पैसे,continuing,2,12
+PO2,paise_only,दोन पैसे,continuing,2,8
+PA3,paise_after,आणि तीन पैसे,continuing,2,12
+PO3,paise_only,तीन पैसे,continuing,2,8
+PA4,paise_after,आणि चार पैसे,continuing,2,12
+PO4,paise_only,चार पैसे,continuing,2,8
+PA5,paise_after,आणि पाच पैसे,continuing,2,12
+PO5,paise_only,पाच पैसे,continuing,2,8
+PA6,paise_after,आणि सहा पैसे,continuing,2,12
+PO6,paise_only,सहा पैसे,continuing,2,8
+PA7,paise_after,आणि सात पैसे,continuing,2,12
+PO7,paise_only,सात पैसे,continuing,2,8
+PA8,paise_after,आणि आठ पैसे,continuing,2,11
+PO8,paise_only,आठ पैसे,continuing,2,7
+PA9,paise_after,आणि नऊ पैसे,continuing,2,11
+PO9,paise_only,नऊ पैसे,continuing,2,7
+PA10,paise_after,आणि दहा पैसे,continuing,2,12
+PO10,paise_only,दहा पैसे,continuing,2,8
+PA11,paise_after,आणि अकरा पैसे,continuing,2,13
+PO11,paise_only,अकरा पैसे,continuing,2,9
+PA12,paise_after,आणि बारा पैसे,continuing,2,13
+PO12,paise_only,बारा पैसे,continuing,2,9
+PA13,paise_after,आणि तेरा पैसे,continuing,2,13
+PO13,paise_only,तेरा पैसे,continuing,2,9
+PA14,paise_after,आणि चौदा पैसे,continuing,2,13
+PO14,paise_only,चौदा पैसे,continuing,2,9
+PA15,paise_after,आणि पंधरा पैसे,continuing,2,14
+PO15,paise_only,पंधरा पैसे,continuing,2,10
+PA16,paise_after,आणि सोळा पैसे,continuing,2,13
+PO16,paise_only,सोळा पैसे,continuing,2,9
+PA17,paise_after,आणि सतरा पैसे,continuing,2,13
+PO17,paise_only,सतरा पैसे,continuing,2,9
+PA18,paise_after,आणि अठरा पैसे,continuing,2,13
+PO18,paise_only,अठरा पैसे,continuing,2,9
+PA19,paise_after,आणि एकोणवीस पैसे,continuing,2,16
+PO19,paise_only,एकोणवीस पैसे,continuing,2,12
+PA20,paise_after,आणि वीस पैसे,continuing,2,12
+PO20,paise_only,वीस पैसे,continuing,2,8
+PA21,paise_after,आणि एकवीस पैसे,continuing,2,14
+PO21,paise_only,एकवीस पैसे,continuing,2,10
+PA22,paise_after,आणि बावीस पैसे,continuing,2,14
+PO22,paise_only,बावीस पैसे,continuing,2,10
+PA23,paise_after,आणि तेवीस पैसे,continuing,2,14
+PO23,paise_only,तेवीस पैसे,continuing,2,10
+PA24,paise_after,आणि चोवीस पैसे,continuing,2,14
+PO24,paise_only,चोवीस पैसे,continuing,2,10
+PA25,paise_after,आणि पंचवीस पैसे,continuing,2,15
+PO25,paise_only,पंचवीस पैसे,continuing,2,11
+PA26,paise_after,आणि सव्वीस पैसे,continuing,2,15
+PO26,paise_only,सव्वीस पैसे,continuing,2,11
+PA27,paise_after,आणि सत्तावीस पैसे,continuing,2,17
+PO27,paise_only,सत्तावीस पैसे,continuing,2,13
+PA28,paise_after,आणि अठ्ठावीस पैसे,continuing,2,17
+PO28,paise_only,अठ्ठावीस पैसे,continuing,2,13
+PA29,paise_after,आणि एकोणतीस पैसे,continuing,2,16
+PO29,paise_only,एकोणतीस पैसे,continuing,2,12
+PA30,paise_after,आणि तीस पैसे,continuing,2,12
+PO30,paise_only,तीस पैसे,continuing,2,8
+PA31,paise_after,आणि एकतीस पैसे,continuing,2,14
+PO31,paise_only,एकतीस पैसे,continuing,2,10
+PA32,paise_after,आणि बत्तीस पैसे,continuing,2,15
+PO32,paise_only,बत्तीस पैसे,continuing,2,11
+PA33,paise_after,आणि तेहतीस पैसे,continuing,2,15
+PO33,paise_only,तेहतीस पैसे,continuing,2,11
+PA34,paise_after,आणि चौतीस पैसे,continuing,2,14
+PO34,paise_only,चौतीस पैसे,continuing,2,10
+PA35,paise_after,आणि पस्तीस पैसे,continuing,2,15
+PO35,paise_only,पस्तीस पैसे,continuing,2,11
+PA36,paise_after,आणि छत्तीस पैसे,continuing,2,15
+PO36,paise_only,छत्तीस पैसे,continuing,2,11
+PA37,paise_after,आणि सदतीस पैसे,continuing,2,14
+PO37,paise_only,सदतीस पैसे,continuing,2,10
+PA38,paise_after,आणि अडतीस पैसे,continuing,2,14
+PO38,paise_only,अडतीस पैसे,continuing,2,10
+PA39,paise_after,आणि एकोणचाळीस पैसे,continuing,2,18
+PO39,paise_only,एकोणचाळीस पैसे,continuing,2,14
+PA40,paise_after,आणि चाळीस पैसे,continuing,2,14
+PO40,paise_only,चाळीस पैसे,continuing,2,10
+PA41,paise_after,आणि एक्केचाळीस पैसे,continuing,2,19
+PO41,paise_only,एक्केचाळीस पैसे,continuing,2,15
+PA42,paise_after,आणि बेचाळीस पैसे,continuing,2,16
+PO42,paise_only,बेचाळीस पैसे,continuing,2,12
+PA43,paise_after,आणि त्रेचाळीस पैसे,continuing,2,18
+PO43,paise_only,त्रेचाळीस पैसे,continuing,2,14
+PA44,paise_after,आणि चव्वेचाळीस पैसे,continuing,2,19
+PO44,paise_only,चव्वेचाळीस पैसे,continuing,2,15
+PA45,paise_after,आणि पंचेचाळीस पैसे,continuing,2,18
+PO45,paise_only,पंचेचाळीस पैसे,continuing,2,14
+PA46,paise_after,आणि सेहेचाळीस पैसे,continuing,2,18
+PO46,paise_only,सेहेचाळीस पैसे,continuing,2,14
+PA47,paise_after,आणि सत्तेचाळीस पैसे,continuing,2,19
+PO47,paise_only,सत्तेचाळीस पैसे,continuing,2,15
+PA48,paise_after,आणि अठ्ठेचाळीस पैसे,continuing,2,19
+PO48,paise_only,अठ्ठेचाळीस पैसे,continuing,2,15
+PA49,paise_after,आणि एकोणपन्नास पैसे,continuing,2,19
+PO49,paise_only,एकोणपन्नास पैसे,continuing,2,15
+PA50,paise_after,आणि पन्नास पैसे,continuing,2,15
+PO50,paise_only,पन्नास पैसे,continuing,2,11
+PA51,paise_after,आणि एक्कावन्न पैसे,continuing,2,18
+PO51,paise_only,एक्कावन्न पैसे,continuing,2,14
+PA52,paise_after,आणि बावन्न पैसे,continuing,2,15
+PO52,paise_only,बावन्न पैसे,continuing,2,11
+PA53,paise_after,आणि त्रेपन्न पैसे,continuing,2,17
+PO53,paise_only,त्रेपन्न पैसे,continuing,2,13
+PA54,paise_after,आणि चोपन्न पैसे,continuing,2,15
+PO54,paise_only,चोपन्न पैसे,continuing,2,11
+PA55,paise_after,आणि पंचावन्न पैसे,continuing,2,17
+PO55,paise_only,पंचावन्न पैसे,continuing,2,13
+PA56,paise_after,आणि छप्पन्न पैसे,continuing,2,16
+PO56,paise_only,छप्पन्न पैसे,continuing,2,12
+PA57,paise_after,आणि सत्तावन्न पैसे,continuing,2,18
+PO57,paise_only,सत्तावन्न पैसे,continuing,2,14
+PA58,paise_after,आणि अठ्ठावन्न पैसे,continuing,2,18
+PO58,paise_only,अठ्ठावन्न पैसे,continuing,2,14
+PA59,paise_after,आणि एकोणसाठ पैसे,continuing,2,16
+PO59,paise_only,एकोणसाठ पैसे,continuing,2,12
+PA60,paise_after,आणि साठ पैसे,continuing,2,12
+PO60,paise_only,साठ पैसे,continuing,2,8
+PA61,paise_after,आणि एकसष्ट पैसे,continuing,2,15
+PO61,paise_only,एकसष्ट पैसे,continuing,2,11
+PA62,paise_after,आणि बासष्ट पैसे,continuing,2,15
+PO62,paise_only,बासष्ट पैसे,continuing,2,11
+PA63,paise_after,आणि त्रेसष्ट पैसे,continuing,2,17
+PO63,paise_only,त्रेसष्ट पैसे,continuing,2,13
+PA64,paise_after,आणि चौसष्ट पैसे,continuing,2,15
+PO64,paise_only,चौसष्ट पैसे,continuing,2,11
+PA65,paise_after,आणि पासष्ट पैसे,continuing,2,15
+PO65,paise_only,पासष्ट पैसे,continuing,2,11
+PA66,paise_after,आणि सहासष्ट पैसे,continuing,2,16
+PO66,paise_only,सहासष्ट पैसे,continuing,2,12
+PA67,paise_after,आणि सदुसष्ट पैसे,continuing,2,16
+PO67,paise_only,सदुसष्ट पैसे,continuing,2,12
+PA68,paise_after,आणि अडुसष्ट पैसे,continuing,2,16
+PO68,paise_only,अडुसष्ट पैसे,continuing,2,12
+PA69,paise_after,आणि एकोणसत्तर पैसे,continuing,2,18
+PO69,paise_only,एकोणसत्तर पैसे,continuing,2,14
+PA70,paise_after,आणि सत्तर पैसे,continuing,2,14
+PO70,paise_only,सत्तर पैसे,continuing,2,10
+PA71,paise_after,आणि एक्काहत्तर पैसे,continuing,2,19
+PO71,paise_only,एक्काहत्तर पैसे,continuing,2,15
+PA72,paise_after,आणि बाहत्तर पैसे,continuing,2,16
+PO72,paise_only,बाहत्तर पैसे,continuing,2,12
+PA73,paise_after,आणि त्र्याहत्तर पैसे,continuing,2,20
+PO73,paise_only,त्र्याहत्तर पैसे,continuing,2,16
+PA74,paise_after,आणि चौऱ्याहत्तर पैसे,continuing,2,20
+PO74,paise_only,चौऱ्याहत्तर पैसे,continuing,2,16
+PA75,paise_after,आणि पंच्याहत्तर पैसे,continuing,2,20
+PO75,paise_only,पंच्याहत्तर पैसे,continuing,2,16
+PA76,paise_after,आणि शहात्तर पैसे,continuing,2,16
+PO76,paise_only,शहात्तर पैसे,continuing,2,12
+PA77,paise_after,आणि सत्याहत्तर पैसे,continuing,2,19
+PO77,paise_only,सत्याहत्तर पैसे,continuing,2,15
+PA78,paise_after,आणि अठ्ठ्याहत्तर पैसे,continuing,2,21
+PO78,paise_only,अठ्ठ्याहत्तर पैसे,continuing,2,17
+PA79,paise_after,आणि एकोणऐंशी पैसे,continuing,2,17
+PO79,paise_only,एकोणऐंशी पैसे,continuing,2,13
+PA80,paise_after,आणि ऐंशी पैसे,continuing,2,13
+PO80,paise_only,ऐंशी पैसे,continuing,2,9
+PA81,paise_after,आणि एक्क्याऐंशी पैसे,continuing,2,20
+PO81,paise_only,एक्क्याऐंशी पैसे,continuing,2,16
+PA82,paise_after,आणि ब्याऐंशी पैसे,continuing,2,17
+PO82,paise_only,ब्याऐंशी पैसे,continuing,2,13
+PA83,paise_after,आणि त्र्याऐंशी पैसे,continuing,2,19
+PO83,paise_only,त्र्याऐंशी पैसे,continuing,2,15
+PA84,paise_after,आणि चौऱ्याऐंशी पैसे,continuing,2,19
+PO84,paise_only,चौऱ्याऐंशी पैसे,continuing,2,15
+PA85,paise_after,आणि पंच्याऐंशी पैसे,continuing,2,19
+PO85,paise_only,पंच्याऐंशी पैसे,continuing,2,15
+PA86,paise_after,आणि शहाऐंशी पैसे,continuing,2,16
+PO86,paise_only,शहाऐंशी पैसे,continuing,2,12
+PA87,paise_after,आणि सत्त्याऐंशी पैसे,continuing,2,20
+PO87,paise_only,सत्त्याऐंशी पैसे,continuing,2,16
+PA88,paise_after,आणि अठ्ठ्याऐंशी पैसे,continuing,2,20
+PO88,paise_only,अठ्ठ्याऐंशी पैसे,continuing,2,16
+PA89,paise_after,आणि एकोणनव्वद पैसे,continuing,2,18
+PO89,paise_only,एकोणनव्वद पैसे,continuing,2,14
+PA90,paise_after,आणि नव्वद पैसे,continuing,2,14
+PO90,paise_only,नव्वद पैसे,continuing,2,10
+PA91,paise_after,आणि एक्क्याण्णव पैसे,continuing,2,20
+PO91,paise_only,एक्क्याण्णव पैसे,continuing,2,16
+PA92,paise_after,आणि ब्याण्णव पैसे,continuing,2,17
+PO92,paise_only,ब्याण्णव पैसे,continuing,2,13
+PA93,paise_after,आणि त्र्याण्णव पैसे,continuing,2,19
+PO93,paise_only,त्र्याण्णव पैसे,continuing,2,15
+PA94,paise_after,आणि चौऱ्याण्णव पैसे,continuing,2,19
+PO94,paise_only,चौऱ्याण्णव पैसे,continuing,2,15
+PA95,paise_after,आणि पंच्याण्णव पैसे,continuing,2,19
+PO95,paise_only,पंच्याण्णव पैसे,continuing,2,15
+PA96,paise_after,आणि शहाण्णव पैसे,continuing,2,16
+PO96,paise_only,शहाण्णव पैसे,continuing,2,12
+PA97,paise_after,आणि सत्त्याण्णव पैसे,continuing,2,20
+PO97,paise_only,सत्त्याण्णव पैसे,continuing,2,16
+PA98,paise_after,आणि अठ्ठ्याण्णव पैसे,continuing,2,20
+PO98,paise_only,अठ्ठ्याण्णव पैसे,continuing,2,16
+PA99,paise_after,आणि नव्व्याण्णव पैसे,continuing,2,20
+PO99,paise_only,नव्व्याण्णव पैसे,continuing,2,16
 APP_PHONEPE_CREDIT,app_credit,फोन पे वर प्राप्त झाले.,final,1,23
 APP_PHONEPE_DEBIT,app_debit,फोन पे वरून डेबिट झाले.,final,1,23
 APP_PHONEPE_BUSINESS_CREDIT,app_credit,फोन पे बिझनेस वर प्राप्त झाले.,final,1,30
@@ -1662,8 +1662,8 @@ APP_KREDITPE_CREDIT,app_credit,क्रेडिट पे वर प्रा�
 APP_KREDITPE_DEBIT,app_debit,क्रेडिट पे वरून डेबिट झाले.,final,1,27
 APP_FREO_CREDIT,app_credit,फ्रीओ वर प्राप्त झाले.,final,1,22
 APP_FREO_DEBIT,app_debit,फ्रीओ वरून डेबिट झाले.,final,1,22
-APP_SALARYSE_CREDIT,app_credit,सॅलरी से वर प्राप्त झाले.,final,1,25
-APP_SALARYSE_DEBIT,app_debit,सॅलरी से वरून डेबिट झाले.,final,1,25
+APP_SALARYSE_CREDIT,app_credit,सॅलरी से ॲप वर प्राप्त झाले.,final,1,28
+APP_SALARYSE_DEBIT,app_debit,सॅलरी से ॲप वरून डेबिट झाले.,final,1,28
 APP_CURIE_MONEY_CREDIT,app_credit,क्युरी मनी वर प्राप्त झाले.,final,1,27
 APP_CURIE_MONEY_DEBIT,app_debit,क्युरी मनी वरून डेबिट झाले.,final,1,27
 APP_ZET_CREDIT,app_credit,झेट वर प्राप्त झाले.,final,1,20
@@ -1682,16 +1682,16 @@ APP_DIGIKHATA_CREDIT,app_credit,डिजीखाता वर प्राप�
 APP_DIGIKHATA_DEBIT,app_debit,डिजीखाता वरून डेबिट झाले.,final,1,25
 APP_TIMEPAY_CREDIT,app_credit,टाईम पे वर प्राप्त झाले.,final,1,24
 APP_TIMEPAY_DEBIT,app_debit,टाईम पे वरून डेबिट झाले.,final,1,24
-APP_INDMONEY_CREDIT,app_credit,आयएनडी मनी वर प्राप्त झाले.,final,1,27
-APP_INDMONEY_DEBIT,app_debit,आयएनडी मनी वरून डेबिट झाले.,final,1,27
+APP_INDMONEY_CREDIT,app_credit,आय एन डी मनी वर प्राप्त झाले.,final,1,29
+APP_INDMONEY_DEBIT,app_debit,आय एन डी मनी वरून डेबिट झाले.,final,1,29
 APP_ONECARD_CREDIT,app_credit,वन कार्ड वर प्राप्त झाले.,final,1,25
 APP_ONECARD_DEBIT,app_debit,वन कार्ड वरून डेबिट झाले.,final,1,25
 APP_NIYO_CREDIT,app_credit,नियो वर प्राप्त झाले.,final,1,21
 APP_NIYO_DEBIT,app_debit,नियो वरून डेबिट झाले.,final,1,21
 APP_HERO_FINCORP_CREDIT,app_credit,हिरो फिनकॉर्प वर प्राप्त झाले.,final,1,30
 APP_HERO_FINCORP_DEBIT,app_debit,हिरो फिनकॉर्प वरून डेबिट झाले.,final,1,30
-APP_CHEQ_CREDIT,app_credit,चेक वर प्राप्त झाले.,final,1,20
-APP_CHEQ_DEBIT,app_debit,चेक वरून डेबिट झाले.,final,1,20
+APP_CHEQ_CREDIT,app_credit,चेक ॲप वर प्राप्त झाले.,final,1,23
+APP_CHEQ_DEBIT,app_debit,चेक ॲप वरून डेबिट झाले.,final,1,23
 APP_RIO_CREDIT,app_credit,रिओ वर प्राप्त झाले.,final,1,20
 APP_RIO_DEBIT,app_debit,रिओ वरून डेबिट झाले.,final,1,20
 APP_KHATABOOK_CREDIT,app_credit,खाताबुक वर प्राप्त झाले.,final,1,24
@@ -1766,8 +1766,8 @@ BANK_FEDERAL_CREDIT,bank_credit,फेडरल बँक खात्यात 
 BANK_FEDERAL_DEBIT,bank_debit,फेडरल बँक खात्यातून डेबिट झाले.,final,1,31
 BANK_RBL_CREDIT,bank_credit,आर बी एल बँक खात्यात जमा झाले.,final,1,30
 BANK_RBL_DEBIT,bank_debit,आर बी एल बँक खात्यातून डेबिट झाले.,final,1,34
-BANK_IDBI_CREDIT,bank_credit,आयडीबीआय बँक खात्यात जमा झाले.,final,1,30
-BANK_IDBI_DEBIT,bank_debit,आयडीबीआय बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_IDBI_CREDIT,bank_credit,आय डी बी आय बँक खात्यात जमा झाले.,final,1,33
+BANK_IDBI_DEBIT,bank_debit,आय डी बी आय बँक खात्यातून डेबिट झाले.,final,1,37
 BANK_BANDHAN_CREDIT,bank_credit,बंधन बँक खात्यात जमा झाले.,final,1,26
 BANK_BANDHAN_DEBIT,bank_debit,बंधन बँक खात्यातून डेबिट झाले.,final,1,30
 BANK_SOUTH_INDIAN_CREDIT,bank_credit,साउथ इंडियन बँक खात्यात जमा झाले.,final,1,33
@@ -1822,16 +1822,16 @@ BANK_JIO_PB_CREDIT,bank_credit,जिओ पेमेंट्स बँक ख�
 BANK_JIO_PB_DEBIT,bank_debit,जिओ पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,38
 BANK_FINO_PB_CREDIT,bank_credit,फिनो पेमेंट्स बँक खात्यात जमा झाले.,final,1,35
 BANK_FINO_PB_DEBIT,bank_debit,फिनो पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,39
-BANK_NSDL_PB_CREDIT,bank_credit,एनएसडीएल पेमेंट्स बँक खात्यात जमा झाले.,final,1,39
-BANK_NSDL_PB_DEBIT,bank_debit,एनएसडीएल पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,43
+BANK_NSDL_PB_CREDIT,bank_credit,एन एस डी एल पेमेंट्स बँक खात्यात जमा झाले.,final,1,42
+BANK_NSDL_PB_DEBIT,bank_debit,एन एस डी एल पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,46
 BANK_PAYTM_PB_CREDIT,bank_credit,पेटीएम पेमेंट्स बँक खात्यात जमा झाले.,final,1,37
 BANK_PAYTM_PB_DEBIT,bank_debit,पेटीएम पेमेंट्स बँक खात्यातून डेबिट झाले.,final,1,41
 BANK_SARASWAT_CREDIT,bank_credit,सारस्वत बँक खात्यात जमा झाले.,final,1,29
 BANK_SARASWAT_DEBIT,bank_debit,सारस्वत बँक खात्यातून डेबिट झाले.,final,1,33
 BANK_COSMOS_CREDIT,bank_credit,कॉसमॉस बँक खात्यात जमा झाले.,final,1,28
 BANK_COSMOS_DEBIT,bank_debit,कॉसमॉस बँक खात्यातून डेबिट झाले.,final,1,32
-BANK_TJSB_CREDIT,bank_credit,टीजेएसबी सहकारी बँक खात्यात जमा झाले.,final,1,37
-BANK_TJSB_DEBIT,bank_debit,टीजेएसबी सहकारी बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_TJSB_CREDIT,bank_credit,टी जे एस बी सहकारी बँक खात्यात जमा झाले.,final,1,40
+BANK_TJSB_DEBIT,bank_debit,टी जे एस बी सहकारी बँक खात्यातून डेबिट झाले.,final,1,44
 BANK_SVC_CREDIT,bank_credit,एस व्ही सी बँक खात्यात जमा झाले.,final,1,32
 BANK_SVC_DEBIT,bank_debit,एस व्ही सी बँक खात्यातून डेबिट झाले.,final,1,36
 BANK_ABHYUDAYA_CREDIT,bank_credit,अभ्युदय बँक खात्यात जमा झाले.,final,1,29
@@ -1864,40 +1864,40 @@ BANK_MSC_BANK_CREDIT,bank_credit,महाराष्ट्र राज्य 
 BANK_MSC_BANK_DEBIT,bank_debit,महाराष्ट्र राज्य सहकारी बँक खात्यातून डेबिट झाले.,final,1,49
 BANK_MGB_CREDIT,bank_credit,महाराष्ट्र ग्रामीण बँक खात्यात जमा झाले.,final,1,40
 BANK_MGB_DEBIT,bank_debit,महाराष्ट्र ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,44
-BANK_VKGB_CREDIT,bank_credit,विदर्भ कोकण ग्रामीण बँक खात्यात जमा झाले.,final,1,41
-BANK_VKGB_DEBIT,bank_debit,विदर्भ कोकण ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,45
-BANK_BGGB_CREDIT,bank_credit,बडोदा गुजरात ग्रामीण बँक खात्यात जमा झाले.,final,1,42
-BANK_BGGB_DEBIT,bank_debit,बडोदा गुजरात ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
-BANK_BUPB_CREDIT,bank_credit,बडोदा यू.पी. बँक खात्यात जमा झाले.,final,1,34
-BANK_BUPB_DEBIT,bank_debit,बडोदा यू.पी. बँक खात्यातून डेबिट झाले.,final,1,38
-BANK_PRATHAMA_UP_CREDIT,bank_credit,प्रथमा यूपी ग्रामीण बँक खात्यात जमा झाले.,final,1,41
-BANK_PRATHAMA_UP_DEBIT,bank_debit,प्रथमा यूपी ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,45
-BANK_ARYAVART_CREDIT,bank_credit,आर्यावर्त बँक खात्यात जमा झाले.,final,1,31
-BANK_ARYAVART_DEBIT,bank_debit,आर्यावर्त बँक खात्यातून डेबिट झाले.,final,1,35
+BANK_VKGB_CREDIT,bank_credit,महाराष्ट्र ग्रामीण बँक खात्यात जमा झाले.,final,1,40
+BANK_VKGB_DEBIT,bank_debit,महाराष्ट्र ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,44
+BANK_BGGB_CREDIT,bank_credit,गुजरात ग्रामीण बँक खात्यात जमा झाले.,final,1,36
+BANK_BGGB_DEBIT,bank_debit,गुजरात ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,40
+BANK_BUPB_CREDIT,bank_credit,उत्तर प्रदेश ग्रामीण बँक खात्यात जमा झाले.,final,1,42
+BANK_BUPB_DEBIT,bank_debit,उत्तर प्रदेश ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
+BANK_PRATHAMA_UP_CREDIT,bank_credit,उत्तर प्रदेश ग्रामीण बँक खात्यात जमा झाले.,final,1,42
+BANK_PRATHAMA_UP_DEBIT,bank_debit,उत्तर प्रदेश ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
+BANK_ARYAVART_CREDIT,bank_credit,उत्तर प्रदेश ग्रामीण बँक खात्यात जमा झाले.,final,1,42
+BANK_ARYAVART_DEBIT,bank_debit,उत्तर प्रदेश ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
 BANK_KARNATAKA_GB_CREDIT,bank_credit,कर्नाटक ग्रामीण बँक खात्यात जमा झाले.,final,1,37
 BANK_KARNATAKA_GB_DEBIT,bank_debit,कर्नाटक ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,41
 BANK_KERALA_GB_CREDIT,bank_credit,केरळ ग्रामीण बँक खात्यात जमा झाले.,final,1,34
 BANK_KERALA_GB_DEBIT,bank_debit,केरळ ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,38
-BANK_APGVB_CREDIT,bank_credit,आंध्र प्रदेश ग्रामीण विकास बँक खात्यात जमा झाले.,final,1,48
-BANK_APGVB_DEBIT,bank_debit,आंध्र प्रदेश ग्रामीण विकास बँक खात्यातून डेबिट झाले.,final,1,52
+BANK_APGVB_CREDIT,bank_credit,आंध्र प्रदेश ग्रामीण बँक खात्यात जमा झाले.,final,1,42
+BANK_APGVB_DEBIT,bank_debit,आंध्र प्रदेश ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
 BANK_TELANGANA_GB_CREDIT,bank_credit,तेलंगणा ग्रामीण बँक खात्यात जमा झाले.,final,1,37
 BANK_TELANGANA_GB_DEBIT,bank_debit,तेलंगणा ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,41
-BANK_RMGB_CREDIT,bank_credit,राजस्थान मरुधरा ग्रामीण बँक खात्यात जमा झाले.,final,1,45
-BANK_RMGB_DEBIT,bank_debit,राजस्थान मरुधरा ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,49
+BANK_RMGB_CREDIT,bank_credit,राजस्थान ग्रामीण बँक खात्यात जमा झाले.,final,1,38
+BANK_RMGB_DEBIT,bank_debit,राजस्थान ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,42
 BANK_PUNJAB_GB_CREDIT,bank_credit,पंजाब ग्रामीण बँक खात्यात जमा झाले.,final,1,35
 BANK_PUNJAB_GB_DEBIT,bank_debit,पंजाब ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,39
-BANK_SAPTAGIRI_GB_CREDIT,bank_credit,सप्तगिरी ग्रामीण बँक खात्यात जमा झाले.,final,1,38
-BANK_SAPTAGIRI_GB_DEBIT,bank_debit,सप्तगिरी ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,42
+BANK_SAPTAGIRI_GB_CREDIT,bank_credit,आंध्र प्रदेश ग्रामीण बँक खात्यात जमा झाले.,final,1,42
+BANK_SAPTAGIRI_GB_DEBIT,bank_debit,आंध्र प्रदेश ग्रामीण बँक खात्यातून डेबिट झाले.,final,1,46
 BANK_HSBC_CREDIT,bank_credit,एच एस बी सी बँक खात्यात जमा झाले.,final,1,33
 BANK_HSBC_DEBIT,bank_debit,एच एस बी सी बँक खात्यातून डेबिट झाले.,final,1,37
 BANK_SCB_CREDIT,bank_credit,स्टँडर्ड चार्टर्ड बँक खात्यात जमा झाले.,final,1,39
 BANK_SCB_DEBIT,bank_debit,स्टँडर्ड चार्टर्ड बँक खात्यातून डेबिट झाले.,final,1,43
-BANK_DBS_CREDIT,bank_credit,डीबीएस बँक खात्यात जमा झाले.,final,1,28
-BANK_DBS_DEBIT,bank_debit,डीबीएस बँक खात्यातून डेबिट झाले.,final,1,32
+BANK_DBS_CREDIT,bank_credit,डी बी एस बँक खात्यात जमा झाले.,final,1,30
+BANK_DBS_DEBIT,bank_debit,डी बी एस बँक खात्यातून डेबिट झाले.,final,1,34
 BANK_CITI_CREDIT,bank_credit,सिटी बँक खात्यात जमा झाले.,final,1,26
 BANK_CITI_DEBIT,bank_debit,सिटी बँक खात्यातून डेबिट झाले.,final,1,30
-BANK_AMEX_CREDIT,bank_credit,अमेरिकन एक्सप्रेस खात्यात जमा झाले.,final,1,35
-BANK_AMEX_DEBIT,bank_debit,अमेरिकन एक्सप्रेस खात्यातून डेबिट झाले.,final,1,39
+BANK_AMEX_CREDIT,bank_credit,अमेरिकन एक्सप्रेस कार्ड मध्ये जमा झाले.,final,1,39
+BANK_AMEX_DEBIT,bank_debit,अमेरिकन एक्सप्रेस कार्ड मधून डेबिट झाले.,final,1,40
 BANK_DEUTSCHE_CREDIT,bank_credit,डॉइश बँक खात्यात जमा झाले.,final,1,26
 BANK_DEUTSCHE_DEBIT,bank_debit,डॉइश बँक खात्यातून डेबिट झाले.,final,1,30
 BANK_SBM_CREDIT,bank_credit,एस बी एम बँक खात्यात जमा झाले.,final,1,30
@@ -1906,8 +1906,8 @@ BANK_BARCLAYS_CREDIT,bank_credit,बार्कलेज बँक खात्
 BANK_BARCLAYS_DEBIT,bank_debit,बार्कलेज बँक खात्यातून डेबिट झाले.,final,1,34
 BANK_BOFA_CREDIT,bank_credit,बँक ऑफ अमेरिका खात्यात जमा झाले.,final,1,32
 BANK_BOFA_DEBIT,bank_debit,बँक ऑफ अमेरिका खात्यातून डेबिट झाले.,final,1,36
-BANK_SBI_CARD_CREDIT,bank_credit,एस बी आय कार्ड खात्यात जमा झाले.,final,1,32
-BANK_SBI_CARD_DEBIT,bank_debit,एस बी आय कार्ड खात्यातून डेबिट झाले.,final,1,36
+BANK_SBI_CARD_CREDIT,bank_credit,एस बी आय कार्ड मध्ये जमा झाले.,final,1,30
+BANK_SBI_CARD_DEBIT,bank_debit,एस बी आय कार्ड मधून डेबिट झाले.,final,1,31
 SENT_AMT_CREDIT_TAIL,sentence,आपल्या खात्यात जमा झाले.,final,1,24
 SENT_AMT_DEBIT_TAIL,sentence,आपल्या खात्यातून डेबिट झाले.,final,1,28
 SENT_GRACE_TAIL,sentence,तुमचा मोफत वेळ संपला आहे. ॲप उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,82
@@ -1917,20 +1917,20 @@ SENT_TEASER_DEBIT_7D,sentence,नवीन पेमेंट पाठवले
 SENT_TEASER_DEBIT_1D,sentence,नवीन पेमेंट पाठवले. रक्कम ऐकण्यासाठी पेस्पीक उघडा आणि एक व्हिडिओ जाहिरात पाहून एक दिवस मोफत मिळवा.,final,1,98
 SENT_TEASER_APP_LEAD_CREDIT_SUFFIX,sentence,वर पेमेंट प्राप्त झाले.,final,1,23
 SENT_TEASER_APP_LEAD_DEBIT_SUFFIX,sentence,वरून पेमेंट पाठवले.,final,1,19
-SENT_DAILY_SUMMARY_PREFIX,sentence,आज,final,1,2
-SENT_DAILY_SUMMARY_TX_JOINER,sentence,व्यवहारांतून एकूण,final,1,17
+SENT_DAILY_SUMMARY_PREFIX,sentence,आज,continuing,1,2
+SENT_DAILY_SUMMARY_TX_JOINER,sentence,व्यवहारांतून एकूण,continuing,1,17
 SENT_DAILY_SUMMARY_CREDIT_END,sentence,प्राप्त झाले.,final,1,13
-SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,आणि,final,1,3
+SENT_DAILY_SUMMARY_DEBIT_JOINER,sentence,आणि,continuing,1,3
 SENT_DAILY_SUMMARY_DEBIT_END,sentence,पाठवले.,final,1,7
 SENT_AD_DOT_UNLOCKED_7D,sentence,अभिनंदन! तुम्हाला सात दिवस पूर्णपणे मोफत मिळाले आहेत.,final,1,53
 SENT_AD_DOT_UNLOCKED_1D,sentence,अभिनंदन! तुमचा एक पूर्ण दिवस मोफत जोडला गेला आहे.,final,1,49
 SENT_GREETING_FIRST_ACT,sentence,नमस्कार! सात दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि एक व्हिडिओ जाहिरात पहा.,final,1,75
 SENT_GREETING_REINSTALL_1D,sentence,पुन्हा स्वागत आहे! एक दिवस मोफत सुरू करण्यासाठी बटण दाबा आणि एक व्हिडिओ जाहिरात पहा.,final,1,84
-SENT_GREETING_EXPIRING_PREFIX,sentence,"तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त",final,1,37
-SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,दिवस,final,1,4
-SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,तास,final,1,3
-SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,मिनिट,final,1,5
-SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,मिनिटे,final,1,6
+SENT_GREETING_EXPIRING_PREFIX,sentence,"तुमचा मोफत वेळ लवकरच संपणार आहे, फक्त",continuing,1,37
+SENT_GREETING_EXPIRING_UNIT_DAYS,sentence,दिवस,continuing,1,4
+SENT_GREETING_EXPIRING_UNIT_HOURS,sentence,तास,continuing,1,3
+SENT_GREETING_EXPIRING_UNIT_MIN_SG,sentence,मिनिट,continuing,1,5
+SENT_GREETING_EXPIRING_UNIT_MIN_PL,sentence,मिनिटे,continuing,1,6
 SENT_GREETING_EXPIRING_VERB_M_SG,sentence,उरला आहे,final,1,8
 SENT_GREETING_EXPIRING_VERB_N_SG,sentence,उरले आहे,final,1,8
 SENT_GREETING_EXPIRING_VERB_N_PL,sentence,उरली आहेत,final,1,9
