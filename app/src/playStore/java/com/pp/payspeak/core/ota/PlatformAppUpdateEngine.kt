@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -68,12 +69,15 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var checkJob: Job? = null
+    private var retryJob: Job? = null
     private var activeCallbacks: AppUpdateCallbacks? = null
     private var listenerRegistered = false
     private var activeFlowMandatory = false
     private var activeFlowUserInitiated = false
     private var activeFlowAvailableVersionCode = 0
     private var blockingDialog: AlertDialog? = null
+    private var serverRetryAttempt = 0
+    private var lastFreshPlayPriorityForced = false
 
     private val installStateListener = InstallStateUpdatedListener { state ->
         when (state.installStatus()) {
@@ -128,17 +132,58 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             prefs.clearOptionalUpdateSnooze()
         }
 
+        val cachedForced = isCachedForceUpdateActive()
+        if (cachedForced) {
+            activeFlowMandatory = true
+            retryJob?.cancel()
+            serverRetryAttempt = 0
+            // Show cached blocking popup immediately on next STARTED frame (no server/Play wait).
+            if (canShowUi(activity)) {
+                showCachedMandatoryDialogIfNeeded(activity, launcher, callbacks, userInitiated)
+            }
+        } else {
+            clearStaleCachedForceUpdateIfSatisfied()
+        }
+
         checkJob = scope.launch {
-            // Sync remote_config with bounded socket timeout off main thread BEFORE evaluating
-            // min_supported_version_code / optional policy so cold launches enforce immediately.
+            // Sync remote_config with bounded socket timeout off main thread.
+            // If cached flag is already active, this only checks whether the server rolled back min_supported_version_code.
+            var syncOk = false
             withContext(Dispatchers.IO) {
                 RemoteConfigManager.ensureLoaded(appContext)
                 val timeout = if (userInitiated) 5_000 else COLD_REMOTE_CONFIG_TIMEOUT_MS
-                if (ModelDownloadManager.getInstance(appContext).syncRemoteConfig(timeoutMs = timeout)) {
+                syncOk = ModelDownloadManager.getInstance(appContext).syncRemoteConfig(timeoutMs = timeout)
+                if (syncOk) {
                     RemoteConfigManager.reload(appContext)
                 }
             }
+            if (syncOk) {
+                serverRetryAttempt = 0
+                retryJob?.cancel()
+                val rcNow = RemoteConfigManager.current()
+                if (AppUpdatePolicy.shouldClearCachedForceUpdate(
+                        currentVersionCode = BuildConfig.VERSION_CODE,
+                        cachedMinSupportedVersionCode = prefs.getCachedForceUpdateMinVersion(),
+                        cachedTargetVersionCode = prefs.getCachedForceUpdateTargetVersion(),
+                        freshServerConfirmed = true,
+                        freshMinSupportedVersionCode = rcNow.minSupportedVersionCode,
+                        playPriorityForced = lastFreshPlayPriorityForced
+                    )
+                ) {
+                    prefs.clearCachedForceUpdate()
+                    activeFlowMandatory = false
+                    dismissBlockingDialog()
+                }
+            } else if (!cachedForced && !userInitiated) {
+                scheduleServerRetry(activity, launcher, callbacks)
+            }
             if (!canShowUi(activity)) return@launch
+            // When cache flag is already blocking the user, avoid tearing down the instant dialog;
+            // tapping "Update now" launches Play IMMEDIATE / Store listing directly.
+            if (isCachedForceUpdateActive()) {
+                showCachedMandatoryDialogIfNeeded(activity, launcher, callbacks, userInitiated)
+                return@launch
+            }
             queryPlayAndStart(activity, launcher, userInitiated, callbacks)
         }
     }
@@ -186,7 +231,23 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                 when (decision.action) {
                     PlayUpdateAction.UP_TO_DATE -> {
                         activeFlowMandatory = false
+                        lastFreshPlayPriorityForced = false
+                        if (AppUpdatePolicy.shouldClearCachedForceUpdate(
+                                currentVersionCode = BuildConfig.VERSION_CODE,
+                                cachedMinSupportedVersionCode = prefs.getCachedForceUpdateMinVersion(),
+                                cachedTargetVersionCode = prefs.getCachedForceUpdateTargetVersion(),
+                                freshServerConfirmed = avail == UpdateAvailability.UPDATE_NOT_AVAILABLE,
+                                freshMinSupportedVersionCode = minRemote,
+                                playPriorityForced = false
+                            )
+                        ) {
+                            prefs.clearCachedForceUpdate()
+                        }
                         dismissBlockingDialog()
+                        if (userInitiated && isCachedForceUpdateActive()) {
+                            openPlayStoreListing(activity)
+                            return@addOnSuccessListener
+                        }
                         DebugLogger.logOtaUpdate(
                             minRemote = minRemote,
                             recRemote = recRemote,
@@ -232,7 +293,16 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                         activeFlowMandatory = true
                         activeFlowUserInitiated = userInitiated
                         activeFlowAvailableVersionCode = availVer
+                        lastFreshPlayPriorityForced = info.updatePriority() >= 4
                         prefs.setLastOfferedUpdateVersionCode(availVer)
+                        // Persist forced-update cache synchronously BEFORE launching flow so closing
+                        // and reopening pops the blocking dialog instantly with zero network wait.
+                        prefs.saveCachedForceUpdate(
+                            minSupportedVersionCode = if (minRemote > BuildConfig.VERSION_CODE) minRemote else 0,
+                            targetVersionCode = availVer
+                        )
+                        retryJob?.cancel()
+                        serverRetryAttempt = 0
                         if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) && launcher != null) {
                             prefs.setLastStartedUpdateType("IMMEDIATE")
                             val started = runCatching {
@@ -373,6 +443,13 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                     type = "NONE",
                     result = "FAILED"
                 )
+                if (isCachedForceUpdateActive() && canShowUi(activity)) {
+                    showCachedMandatoryDialogIfNeeded(activity, launcher, callbacks, userInitiated)
+                    if (userInitiated && !isNonPlayInstall) {
+                        callbacks.onError(userInitiated = true)
+                    }
+                    return@addOnFailureListener
+                }
                 if (userInitiated) {
                     if (isNonPlayInstall) {
                         callbacks.onUpToDate(userInitiated = true)
@@ -404,6 +481,7 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             if (wasMandatory) {
                 activeFlowMandatory = false
                 prefs.setLastStartedUpdateType("")
+                prefs.clearCachedForceUpdate()
             }
             DebugLogger.logOtaUpdate(
                 minRemote = minRemote,
@@ -481,6 +559,14 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         callbacks: AppUpdateCallbacks
     ) {
         activeCallbacks = callbacks
+        clearStaleCachedForceUpdateIfSatisfied()
+        // Instant zero-network enforcement on every cold reopen & resume when cached flag is set.
+        if (isCachedForceUpdateActive()) {
+            activeFlowMandatory = true
+            retryJob?.cancel()
+            showCachedMandatoryDialogIfNeeded(activity, launcher, callbacks, userInitiated = false)
+            return
+        }
         val rc = RemoteConfigManager.current()
         val minRemote = rc.minSupportedVersionCode
         appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
@@ -624,9 +710,67 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         runCatching { appUpdateManager.completeUpdate() }
     }
 
+    private fun isCachedForceUpdateActive(): Boolean = AppUpdatePolicy.isCachedForceUpdateActive(
+        cachedRequired = prefs.isCachedForceUpdateRequired(),
+        cachedMinSupportedVersionCode = prefs.getCachedForceUpdateMinVersion(),
+        cachedTargetVersionCode = prefs.getCachedForceUpdateTargetVersion(),
+        currentVersionCode = BuildConfig.VERSION_CODE
+    )
+
+    private fun clearStaleCachedForceUpdateIfSatisfied() {
+        if (!prefs.isCachedForceUpdateRequired()) return
+        if (!isCachedForceUpdateActive()) {
+            prefs.clearCachedForceUpdate()
+            activeFlowMandatory = false
+        }
+    }
+
+    private fun showCachedMandatoryDialogIfNeeded(
+        activity: AppCompatActivity,
+        launcher: ActivityResultLauncher<IntentSenderRequest>?,
+        callbacks: AppUpdateCallbacks,
+        userInitiated: Boolean
+    ) {
+        if (!canShowUi(activity) || blockingDialog?.isShowing == true) return
+        val rc = RemoteConfigManager.current()
+        val targetVer = maxOf(
+            prefs.getCachedForceUpdateTargetVersion(),
+            prefs.getCachedForceUpdateMinVersion()
+        )
+        showMandatoryBlockingDialog(
+            activity = activity,
+            launcher = launcher,
+            callbacks = callbacks,
+            rc = rc,
+            availVer = targetVer,
+            playAvail = UpdateAvailability.UPDATE_AVAILABLE,
+            userInitiated = userInitiated,
+            fallbackToStore = false
+        )
+    }
+
+    private fun scheduleServerRetry(
+        activity: AppCompatActivity,
+        launcher: ActivityResultLauncher<IntentSenderRequest>?,
+        callbacks: AppUpdateCallbacks
+    ) {
+        if (retryJob?.isActive == true || isCachedForceUpdateActive()) return
+        val delayMs = AppUpdatePolicy.nextServerRetryDelayMs(
+            attemptIndex = serverRetryAttempt,
+            hasCachedForceUpdate = false
+        ) ?: return
+        serverRetryAttempt++
+        retryJob = scope.launch {
+            delay(delayMs)
+            if (isCachedForceUpdateActive() || !canShowUi(activity)) return@launch
+            checkForUpdate(activity, launcher, userInitiated = false, callbacks = callbacks)
+        }
+    }
+
     override fun cleanup() {
         dismissBlockingDialog()
         checkJob?.cancel()
+        retryJob?.cancel()
         scope.cancel()
         unregisterFlexibleListener()
         activeCallbacks = null

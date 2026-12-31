@@ -295,14 +295,21 @@ class OnboardingActivity : AppCompatActivity() {
                 "Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak removes your name, amount, balance, account number, and OTP, and can share only a safe message format. Tap Allow and Continue to turn this on, or Not now to skip."
         }
         val selectedLang = prefs.getLanguage()
-        val langCode = selectedLang.code
+        val announcer = PaymentAnnouncerController.getInstance(this)
+        val uiLangCode = com.pp.payspeak.utils.AppLocaleHelper.resolveAppLanguage(this, prefs).code
+        val langCode = PermissionGuideBottomSheet.resolveGuideVoiceLanguage(
+            uiLangCode = uiLangCode,
+            voiceLangCode = selectedLang.code,
+            isUiPackReady = uiLangCode != selectedLang.code && announcer.hasVoicePackFor(uiLangCode)
+        )
+        val effectiveLang = Language.entries.firstOrNull { it.code == langCode } ?: selectedLang
         val pack = ModelCatalog.voicePackForLanguage(langCode)
-        if (pack != null && selectedLang != Language.ENGLISH) {
+        if (pack != null && effectiveLang != Language.ENGLISH) {
             val st = ModelDownloadManager.getInstance(this).stateFlowFor(pack.id).value
             if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
                 Toast.makeText(
                     this,
-                    getString(R.string.voice_downloading_inline, selectedLang.displayName),
+                    getString(R.string.voice_downloading_inline, effectiveLang.displayName),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -310,7 +317,7 @@ class OnboardingActivity : AppCompatActivity() {
         val text = PermissionGuideBottomSheet.getStringInLanguage(this, resId, langCode)
         val token = listenSpeakSeq.incrementAndGet()
         setListenButtonSpeaking(true)
-        val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(selectedLang.code)) {
+        val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(langCode)) {
             when (resId) {
                 R.string.onboarding_voice_help_step1 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP1")
                 R.string.onboarding_voice_help_step2 -> listOf("SENT_ONBOARDING_VOICE_HELP_STEP2")
@@ -320,7 +327,7 @@ class OnboardingActivity : AppCompatActivity() {
         } else {
             null
         }
-        PaymentAnnouncerController.getInstance(this).speakPreview(
+        announcer.speakPreview(
             text = text,
             languageCode = langCode,
             englishFallbackText = enFallback,

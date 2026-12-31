@@ -49,6 +49,7 @@ sealed class DirectUpdateDecision {
 object AppUpdatePolicy {
     const val DEFAULT_OPTIONAL_COOLDOWN_HOURS = 24
     const val MAX_OPTIONAL_COOLDOWN_HOURS = 720
+    val SERVER_RETRY_DELAYS_MS: LongArray = longArrayOf(5_000L, 15_000L, 30_000L)
     private const val MS_PER_HOUR = 3_600_000L
     private val SHA256_HEX_RE = Regex("^[0-9a-fA-F]{64}$")
 
@@ -59,6 +60,50 @@ object AppUpdatePolicy {
         minRemoteSupportedVersionCode: Int,
         playUpdatePriority: Int
     ): Boolean = currentVersionCode < minRemoteSupportedVersionCode || playUpdatePriority >= 4
+
+    /**
+     * Pure JVM-testable check for instant local force-update enforcement on app launch/reopen.
+     * Returns true when a previously confirmed forced update still applies to [currentVersionCode].
+     */
+    fun isCachedForceUpdateActive(
+        cachedRequired: Boolean,
+        cachedMinSupportedVersionCode: Int,
+        cachedTargetVersionCode: Int,
+        currentVersionCode: Int
+    ): Boolean {
+        if (!cachedRequired) return false
+        return when {
+            cachedMinSupportedVersionCode > 0 -> currentVersionCode < cachedMinSupportedVersionCode
+            cachedTargetVersionCode > 0 -> currentVersionCode < cachedTargetVersionCode
+            else -> false
+        }
+    }
+
+    /**
+     * Pure JVM-testable rule deciding when a cached forced-update flag should be cleared after
+     * an app upgrade or after a fresh server `remote_config.json` lowers `min_supported_version_code`.
+     */
+    fun shouldClearCachedForceUpdate(
+        currentVersionCode: Int,
+        cachedMinSupportedVersionCode: Int,
+        cachedTargetVersionCode: Int,
+        freshServerConfirmed: Boolean,
+        freshMinSupportedVersionCode: Int,
+        playPriorityForced: Boolean = false
+    ): Boolean {
+        if (!isCachedForceUpdateActive(true, cachedMinSupportedVersionCode, cachedTargetVersionCode, currentVersionCode)) {
+            return true
+        }
+        return freshServerConfirmed &&
+            !playPriorityForced &&
+            currentVersionCode >= freshMinSupportedVersionCode
+    }
+
+    /** Retries server config fetch only when no forced-update cache is active and attempts remain. */
+    fun nextServerRetryDelayMs(attemptIndex: Int, hasCachedForceUpdate: Boolean): Long? {
+        if (hasCachedForceUpdate) return null
+        return SERVER_RETRY_DELAYS_MS.getOrNull(attemptIndex)
+    }
 
     fun computeSnoozeUntilMs(nowMs: Long, cooldownHours: Int): Long {
         val clampedHours = cooldownHours.coerceIn(0, MAX_OPTIONAL_COOLDOWN_HOURS)

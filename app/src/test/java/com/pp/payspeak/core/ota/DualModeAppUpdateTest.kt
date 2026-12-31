@@ -341,7 +341,98 @@ class DualModeAppUpdateTest {
         assertEquals(720, cfg.optionalUpdateCooldownHours)
     }
 
-    // ── 4. 7-Locale Update String Hygiene ──
+    // ── 4. Cached Force-Update Instant Enforcement & Retry Policy ──
+
+    @Test
+    fun `cached force update stays active across app close-reopen until upgraded or rolled back`() {
+        // Active while installed version is below cached minSupported
+        assertTrue(
+            AppUpdatePolicy.isCachedForceUpdateActive(
+                cachedRequired = true,
+                cachedMinSupportedVersionCode = 5,
+                cachedTargetVersionCode = 5,
+                currentVersionCode = 4
+            )
+        )
+        // Priority-only forced update (minSupported == 0, target == 5)
+        assertTrue(
+            AppUpdatePolicy.isCachedForceUpdateActive(
+                cachedRequired = true,
+                cachedMinSupportedVersionCode = 0,
+                cachedTargetVersionCode = 5,
+                currentVersionCode = 4
+            )
+        )
+        // Inactive when flag is false or version caught up
+        assertFalse(
+            AppUpdatePolicy.isCachedForceUpdateActive(
+                cachedRequired = false,
+                cachedMinSupportedVersionCode = 5,
+                cachedTargetVersionCode = 5,
+                currentVersionCode = 4
+            )
+        )
+        assertFalse(
+            AppUpdatePolicy.isCachedForceUpdateActive(
+                cachedRequired = true,
+                cachedMinSupportedVersionCode = 5,
+                cachedTargetVersionCode = 5,
+                currentVersionCode = 5
+            )
+        )
+
+        // Should NOT clear on network failure while still outdated
+        assertFalse(
+            AppUpdatePolicy.shouldClearCachedForceUpdate(
+                currentVersionCode = 4,
+                cachedMinSupportedVersionCode = 5,
+                cachedTargetVersionCode = 5,
+                freshServerConfirmed = false,
+                freshMinSupportedVersionCode = 0
+            )
+        )
+        // SHOULD clear once upgraded to v5
+        assertTrue(
+            AppUpdatePolicy.shouldClearCachedForceUpdate(
+                currentVersionCode = 5,
+                cachedMinSupportedVersionCode = 5,
+                cachedTargetVersionCode = 5,
+                freshServerConfirmed = false,
+                freshMinSupportedVersionCode = 0
+            )
+        )
+        // SHOULD clear if fresh server lowered min_supported back down to 4 (and Play priority isn't forced)
+        assertTrue(
+            AppUpdatePolicy.shouldClearCachedForceUpdate(
+                currentVersionCode = 4,
+                cachedMinSupportedVersionCode = 5,
+                cachedTargetVersionCode = 5,
+                freshServerConfirmed = true,
+                freshMinSupportedVersionCode = 4,
+                playPriorityForced = false
+            )
+        )
+        // Keeps cache if Play priority >= 4 still forces it
+        assertFalse(
+            AppUpdatePolicy.shouldClearCachedForceUpdate(
+                currentVersionCode = 4,
+                cachedMinSupportedVersionCode = 0,
+                cachedTargetVersionCode = 5,
+                freshServerConfirmed = true,
+                freshMinSupportedVersionCode = 4,
+                playPriorityForced = true
+            )
+        )
+
+        // Retry delays run only when no forced-update cache flag is present
+        assertEquals(5_000L, AppUpdatePolicy.nextServerRetryDelayMs(0, hasCachedForceUpdate = false))
+        assertEquals(15_000L, AppUpdatePolicy.nextServerRetryDelayMs(1, hasCachedForceUpdate = false))
+        assertEquals(30_000L, AppUpdatePolicy.nextServerRetryDelayMs(2, hasCachedForceUpdate = false))
+        assertEquals(null, AppUpdatePolicy.nextServerRetryDelayMs(3, hasCachedForceUpdate = false))
+        assertEquals(null, AppUpdatePolicy.nextServerRetryDelayMs(0, hasCachedForceUpdate = true))
+    }
+
+    // ── 5. 7-Locale Update String Hygiene ──
 
     @Test
     fun `all 7 locales keep user-friendly update strings with zero technical jargon`() {

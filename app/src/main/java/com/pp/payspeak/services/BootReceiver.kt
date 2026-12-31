@@ -38,11 +38,12 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 if (isPackageReplaced) {
                     runCatching {
-                        com.pp.payspeak.core.models.ModelDownloadManager.getInstance(appCtx)
-                            .cleanupObsoleteVoicePacks()
-                    }
-                    runCatching {
-                        com.pp.payspeak.utils.PreferenceManager(appCtx).removeLegacyVoicePreferences()
+                        com.pp.payspeak.utils.AppUpgradeMigrator.runIfNeeded(
+                            context = appCtx,
+                            reason = "PKG_REPLACED"
+                        )
+                    }.onFailure {
+                        DebugLogger.logError(TAG, "AppUpgradeMigrator failed on package replace", it)
                     }
                 }
                 runCatching { AppCatalogRegistry.ensureLoaded(appCtx) }

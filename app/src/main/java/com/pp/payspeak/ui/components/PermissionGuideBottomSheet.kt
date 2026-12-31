@@ -291,6 +291,27 @@ object PermissionGuideBottomSheet {
         }
     }
 
+    /**
+     * Picks the spoken language for static UI/permission instructions.
+     * Normally follows the user's voice language, but when the UI is in a regional language while
+     * voice language stayed on default English (e.g. after an older upgrade) and that regional pack
+     * is already ready, speak instructions in the UI language to match what is shown on screen.
+     * Never modifies the saved payment announcement voice language.
+     */
+    internal fun resolveGuideVoiceLanguage(
+        uiLangCode: String,
+        voiceLangCode: String,
+        isUiPackReady: Boolean
+    ): String {
+        val cleanUi = uiLangCode.trim().lowercase(Locale.US).ifBlank { Language.ENGLISH.code }
+        val cleanVoice = voiceLangCode.trim().lowercase(Locale.US).ifBlank { Language.ENGLISH.code }
+        if (cleanVoice == cleanUi) return cleanVoice
+        if (cleanVoice == Language.ENGLISH.code && cleanUi != Language.ENGLISH.code && isUiPackReady) {
+            return cleanUi
+        }
+        return cleanVoice
+    }
+
     fun show(
         context: Context,
         type: BlockedPermissionType,
@@ -310,7 +331,13 @@ object PermissionGuideBottomSheet {
         val prefs = PreferenceManager(context)
         val announcer = PaymentAnnouncerController.getInstance(context)
         val selectedLang = prefs.getLanguage()
-        val voiceLangCode = selectedLang.code.ifBlank { Language.ENGLISH.code }
+        val uiLangCode = com.pp.payspeak.utils.AppLocaleHelper.resolveAppLanguage(context, prefs).code
+        val voiceLangCode = resolveGuideVoiceLanguage(
+            uiLangCode = uiLangCode,
+            voiceLangCode = selectedLang.code,
+            isUiPackReady = uiLangCode != selectedLang.code && announcer.hasVoicePackFor(uiLangCode)
+        )
+        val voiceLangObj = Language.entries.firstOrNull { it.code == voiceLangCode } ?: selectedLang
         val useDirectBattery = type == BlockedPermissionType.BATTERY_RELIABILITY &&
             com.pp.payspeak.utils.FeatureFlags.USE_DIRECT_BATTERY_POPUP
         val subtitleRes = if (useDirectBattery) R.string.perm_guide_battery_direct_subtitle else type.subtitleRes
@@ -340,19 +367,19 @@ object PermissionGuideBottomSheet {
 
         val speakGuide = {
             val pack = ModelCatalog.voicePackForLanguage(voiceLangCode)
-            if (pack != null && selectedLang != Language.ENGLISH) {
+            if (pack != null && voiceLangObj != Language.ENGLISH) {
                 val st = ModelDownloadManager.getInstance(context).stateFlowFor(pack.id).value
                 if (st is ModelInstallState.Downloading || st is ModelInstallState.Verifying) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.voice_downloading_inline, selectedLang.displayName),
+                        context.getString(R.string.voice_downloading_inline, voiceLangObj.displayName),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
             }
             val token = speakSeq.incrementAndGet()
             setListenVisual(true)
-            val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(selectedLang.code)) {
+            val vpClip = if (com.pp.payspeak.utils.FeatureFlags.usesSarvamVoicePack(voiceLangCode)) {
                 when (spokenGuideRes) {
                     R.string.perm_guide_sms_spoken -> listOf("SENT_PERM_GUIDE_SMS_SPOKEN")
                     R.string.perm_guide_post_notif_spoken -> listOf("SENT_PERM_GUIDE_POST_NOTIF_SPOKEN")

@@ -30,20 +30,27 @@ class PaySpeakApplication : Application() {
             ListenerHealthTracker.recordDbWrite(applicationContext, ok, errName)
         }
         // Preload OTA/bundled remote config, apps catalog, DB, ONNX NER, Neural Voice,
-        // cold-start dedup ring, and stranded volume recovery in parallel off the main thread!
+        // cold-start dedup ring, versioned upgrade migration, and stranded volume recovery off the main thread!
         appScope.launch {
             runCatching { ListenerHealthTracker.warmUp(applicationContext) }
             runCatching { SpeechEngine.recoverStrandedVolume(applicationContext) }
-            runCatching {
-                // Reclaim legacy ONNX voice packs, payspeak_voice_cache/, stale .zip.part, and
-                // obsolete ner_* dirs locally on cold start (works offline & even if OEM blocks MY_PACKAGE_REPLACED).
-                com.pp.payspeak.core.models.ModelDownloadManager.getInstance(applicationContext)
-                    .cleanupObsoleteVoicePacks()
-            }
-            runCatching { PreferenceManager(applicationContext).removeLegacyVoicePreferences() }
-            runCatching {
-                com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
-                com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(applicationContext)
+            val upgradeReport = runCatching {
+                com.pp.payspeak.utils.AppUpgradeMigrator.runIfNeeded(
+                    context = applicationContext,
+                    reason = "LAUNCH"
+                )
+            }.getOrNull()
+            if (upgradeReport?.ran != true) {
+                runCatching {
+                    com.pp.payspeak.core.ota.RemoteConfigManager.ensureLoaded(applicationContext)
+                    com.pp.payspeak.core.parser.AppCatalogRegistry.ensureLoaded(applicationContext)
+                }
+                // Kick off OTA download of the Smart Payment Detector (ONNX NER) & active voice packs
+                // as early as possible on launch, even before onboarding completes.
+                runCatching {
+                    ModelSyncWorker.enqueueImmediate(applicationContext)
+                    ModelSyncWorker.schedulePeriodic(applicationContext)
+                }
             }
             runCatching {
                 val db = PaySpeakDatabase.getInstance(applicationContext)
@@ -56,11 +63,7 @@ class PaySpeakApplication : Application() {
         appScope.launch {
             runCatching { PaymentAnnouncerController.getInstance(applicationContext).warmUp() }
         }
-        // Kick off OTA download of the Smart Payment Detector (ONNX NER) & active voice packs
-        // as early as possible on launch, even before onboarding completes.
         runCatching {
-            ModelSyncWorker.enqueueImmediate(this)
-            ModelSyncWorker.schedulePeriodic(this)
             com.pp.payspeak.services.MerchantStatsUploadWorker.schedule(this)
         }
     }

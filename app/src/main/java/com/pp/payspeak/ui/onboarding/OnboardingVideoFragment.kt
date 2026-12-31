@@ -25,7 +25,13 @@ class OnboardingVideoFragment : Fragment() {
         val ctx = requireContext()
         val prefs = PreferenceManager(ctx)
         val langCode = AppLocaleHelper.resolveAppLanguage(ctx, prefs).code
-        val voiceLangCode = prefs.getLanguage().code.ifBlank { Language.ENGLISH.code }
+        val announcer = PaymentAnnouncerController.getInstance(ctx)
+        val voiceLangPref = prefs.getLanguage().code.ifBlank { Language.ENGLISH.code }
+        val voiceLangCode = PermissionGuideBottomSheet.resolveGuideVoiceLanguage(
+            uiLangCode = langCode,
+            voiceLangCode = voiceLangPref,
+            isUiPackReady = langCode != voiceLangPref && announcer.hasVoicePackFor(langCode)
+        )
 
         videoCard = view.findViewById(R.id.videoPresenterCard)
         val captions = listOf(

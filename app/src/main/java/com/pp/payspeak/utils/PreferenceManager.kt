@@ -95,6 +95,9 @@ class PreferenceManager(context: Context) {
         private const val KEY_OTA_LAST_OFFERED_VER = "ota_last_offered_ver"
         private const val KEY_OTA_SNOOZED_VER = "ota_snoozed_ver"
         private const val KEY_OTA_SNOOZED_UNTIL_MS = "ota_snoozed_until_ms"
+        private const val KEY_OTA_FORCE_REQUIRED = "ota_force_update_required"
+        private const val KEY_OTA_FORCE_MIN_VER = "ota_force_update_min_ver"
+        private const val KEY_OTA_FORCE_TARGET_VER = "ota_force_update_target_ver"
 
         /**
          * Google Play User Data policy requires explicit opt-in (never opt-out) before uploading
@@ -163,16 +166,7 @@ class PreferenceManager(context: Context) {
         val code = languageCode.lowercase(java.util.Locale.ROOT)
         val stored = prefs.getString(KEY_VOICE_PACK_PREFIX + code, null)?.takeIf { it.isNotBlank() }
         // In-place upgrade hygiene: migrate legacy ONNX pack selections to Sarvam pack IDs.
-        val migrated = when (code) {
-            "mr" -> if (stored == "voice_mr_in_v1" || stored == "voice_mr_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_MR_SARVAM_ID else null
-            "hi" -> if (stored == "voice_hi_in_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_HI_SARVAM_ID else null
-            "gu" -> if (stored == "voice_gu_in_v1" || stored == "voice_gu_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_GU_SARVAM_ID else null
-            "en" -> if (stored == "voice_en_in_v1" || stored == "voice_en_indian_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_EN_SARVAM_ID else null
-            "bn" -> if (stored == "voice_bn_in_v1" || stored == "voice_bn_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_BN_SARVAM_ID else null
-            "kn" -> if (stored == "voice_kn_in_v1" || stored == "voice_kn_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_KN_SARVAM_ID else null
-            "te" -> if (stored == "voice_te_in_v1" || stored == "voice_te_male_v1") com.pp.payspeak.core.models.ModelCatalog.VOICE_TE_SARVAM_ID else null
-            else -> null
-        }
+        val migrated = AppUpgradeMigrator.mapLegacyVoicePackId(code, stored)
         if (migrated != null && FeatureFlags.usesSarvamVoicePack(code)) {
             setVoicePackId(code, migrated)
             return migrated
@@ -184,15 +178,38 @@ class PreferenceManager(context: Context) {
         prefs.edit().putString(KEY_VOICE_PACK_PREFIX + languageCode.lowercase(java.util.Locale.ROOT), packId).apply()
     }
 
+    /**
+     * Eagerly migrates all 7 `voice_pack_<lang>` entries from legacy pre-Sarvam IDs to current
+     * catalog IDs during an app update. Returns the language codes that were migrated.
+     */
+    fun migrateLegacyVoicePreferences(synchronous: Boolean = false): List<String> {
+        val editor = prefs.edit()
+        val migratedLangs = mutableListOf<String>()
+        for (lang in Language.entries) {
+            val code = lang.code.lowercase(java.util.Locale.ROOT)
+            val key = KEY_VOICE_PACK_PREFIX + code
+            val stored = prefs.getString(key, null)?.takeIf { it.isNotBlank() } ?: continue
+            val mapped = AppUpgradeMigrator.mapLegacyVoicePackId(code, stored) ?: continue
+            if (FeatureFlags.usesSarvamVoicePack(code) && mapped != stored) {
+                editor.putString(key, mapped)
+                migratedLangs += code
+            }
+        }
+        if (migratedLangs.isNotEmpty()) {
+            if (synchronous) editor.commit() else editor.apply()
+        }
+        return migratedLangs
+    }
+
     /** Removes obsolete ONNX speaker/sound-style keys left over from pre-Sarvam versions. */
-    fun removeLegacyVoicePreferences(): Int {
+    fun removeLegacyVoicePreferences(synchronous: Boolean = false): Int {
         val obsoleteKeys = prefs.all.keys.filter { key ->
-            key == "voice_sound_style" || key.startsWith("voice_speaker_")
+            AppUpgradeMigrator.isLegacyPrefKeyToRemove(key)
         }
         if (obsoleteKeys.isEmpty()) return 0
         val editor = prefs.edit()
         obsoleteKeys.forEach { editor.remove(it) }
-        editor.apply()
+        if (synchronous) editor.commit() else editor.apply()
         return obsoleteKeys.size
     }
 
@@ -321,6 +338,36 @@ class PreferenceManager(context: Context) {
             .remove(KEY_OTA_SNOOZED_UNTIL_MS)
             .apply()
     }
+
+    /**
+     * Synchronously caches a confirmed forced-update requirement (`commit()`) so tapping
+     * "Close app" and reopening pops the blocking dialog instantly with zero network wait.
+     */
+    fun saveCachedForceUpdate(minSupportedVersionCode: Int, targetVersionCode: Int) {
+        prefs.edit()
+            .putBoolean(KEY_OTA_FORCE_REQUIRED, true)
+            .putInt(KEY_OTA_FORCE_MIN_VER, minSupportedVersionCode.coerceAtLeast(0))
+            .putInt(KEY_OTA_FORCE_TARGET_VER, targetVersionCode.coerceAtLeast(0))
+            .commit()
+    }
+
+    fun clearCachedForceUpdate() {
+        if (!prefs.contains(KEY_OTA_FORCE_REQUIRED) &&
+            !prefs.contains(KEY_OTA_FORCE_MIN_VER) &&
+            !prefs.contains(KEY_OTA_FORCE_TARGET_VER)
+        ) {
+            return
+        }
+        prefs.edit()
+            .remove(KEY_OTA_FORCE_REQUIRED)
+            .remove(KEY_OTA_FORCE_MIN_VER)
+            .remove(KEY_OTA_FORCE_TARGET_VER)
+            .commit()
+    }
+
+    fun isCachedForceUpdateRequired(): Boolean = prefs.getBoolean(KEY_OTA_FORCE_REQUIRED, false)
+    fun getCachedForceUpdateMinVersion(): Int = prefs.getInt(KEY_OTA_FORCE_MIN_VER, 0).coerceAtLeast(0)
+    fun getCachedForceUpdateTargetVersion(): Int = prefs.getInt(KEY_OTA_FORCE_TARGET_VER, 0).coerceAtLeast(0)
 
     data class VolumeRestoreRecord(
         val stream: Int,

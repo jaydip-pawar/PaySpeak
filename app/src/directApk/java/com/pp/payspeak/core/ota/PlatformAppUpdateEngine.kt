@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,10 +63,12 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var checkJob: Job? = null
+    private var retryJob: Job? = null
     private var downloadJob: Job? = null
     @Volatile private var activeConnection: HttpURLConnection? = null
     private var activeDialog: AlertDialog? = null
     private var pendingUserInitiated: Boolean = false
+    private var serverRetryAttempt = 0
 
     override fun checkForUpdate(
         activity: AppCompatActivity,
@@ -83,13 +86,27 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         if (prevSnoozedVer in 1..BuildConfig.VERSION_CODE) {
             prefs.clearOptionalUpdateSnooze()
         }
+        val cachedForced = isCachedForceUpdateActive()
+        if (cachedForced) {
+            retryJob?.cancel()
+            serverRetryAttempt = 0
+            loadPendingReleaseFromPrefs()?.let { cachedRelease ->
+                if (canShowUi(activity) && activeDialog?.isShowing != true) {
+                    showUpdateDialog(activity, cachedRelease, mandatory = true, callbacks = callbacks)
+                }
+            }
+        } else {
+            clearStaleCachedForceUpdateIfSatisfied()
+        }
 
         checkJob = scope.launch {
             val effectiveUserInitiated = pendingUserInitiated
             cleanupStaleCachedApks(keepNames = emptySet())
+            var configSyncOk = false
             val decision = withContext(Dispatchers.IO) {
                 val dm = ModelDownloadManager.getInstance(appContext)
-                if (dm.syncRemoteConfig()) {
+                configSyncOk = dm.syncRemoteConfig()
+                if (configSyncOk) {
                     RemoteConfigManager.reload(appContext)
                 } else {
                     RemoteConfigManager.ensureLoaded(appContext)
@@ -111,13 +128,34 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             }
             val reportUserInitiated = effectiveUserInitiated || pendingUserInitiated
             pendingUserInitiated = false
+            if (decision != null) {
+                serverRetryAttempt = 0
+                retryJob?.cancel()
+            } else if (!cachedForced && !reportUserInitiated) {
+                scheduleServerRetry(activity, launcher, callbacks)
+            }
             if (!canShowUi(activity)) return@launch
 
             val rc = RemoteConfigManager.current()
             when (decision) {
-                null -> callbacks.onError(reportUserInitiated)
+                null -> {
+                    if (configSyncOk && AppUpdatePolicy.shouldClearCachedForceUpdate(
+                            currentVersionCode = BuildConfig.VERSION_CODE,
+                            cachedMinSupportedVersionCode = prefs.getCachedForceUpdateMinVersion(),
+                            cachedTargetVersionCode = prefs.getCachedForceUpdateTargetVersion(),
+                            freshServerConfirmed = true,
+                            freshMinSupportedVersionCode = rc.minSupportedVersionCode
+                        )
+                    ) {
+                        prefs.clearCachedForceUpdate()
+                        dismissActiveDialogSafely()
+                    }
+                    callbacks.onError(reportUserInitiated)
+                }
                 DirectUpdateDecision.UpToDate -> {
                     clearPendingInstallState()
+                    prefs.clearCachedForceUpdate()
+                    dismissActiveDialogSafely()
                     DebugLogger.logOtaUpdate(
                         minRemote = rc.minSupportedVersionCode,
                         recRemote = rc.recommendedVersionCode,
@@ -153,6 +191,18 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
                     )
                 }
                 is DirectUpdateDecision.UpdateAvailable -> {
+                    if (decision.mandatory) {
+                        val effectiveMin = maxOf(decision.release.minRequiredVersionCode, rc.minSupportedVersionCode)
+                        prefs.saveCachedForceUpdate(effectiveMin, decision.release.versionCode)
+                        savePendingInstallState(
+                            release = decision.release,
+                            apkFileName = "payspeak-v${decision.release.versionCode}.apk",
+                            mandatory = true,
+                            waitingForPerm = false
+                        )
+                    } else {
+                        prefs.clearCachedForceUpdate()
+                    }
                     DebugLogger.logOtaUpdate(
                         minRemote = rc.minSupportedVersionCode,
                         recRemote = rc.recommendedVersionCode,
@@ -189,12 +239,14 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
         callbacks: AppUpdateCallbacks
     ) {
         if (downloadJob?.isActive == true) return
+        clearStaleCachedForceUpdateIfSatisfied()
         val pendingVer = otaPrefs.getInt(KEY_PENDING_VER_CODE, 0)
-        if (pendingVer <= 0) return
+        if (pendingVer <= 0 && !isCachedForceUpdateActive()) return
 
         // App successfully upgraded -> wipe cached APK & persisted pending state
-        if (BuildConfig.VERSION_CODE >= pendingVer) {
+        if (pendingVer > 0 && BuildConfig.VERSION_CODE >= pendingVer) {
             clearPendingInstallState()
+            prefs.clearCachedForceUpdate()
             scope.launch { cleanupStaleCachedApks(keepNames = emptySet()) }
             return
         }
@@ -227,13 +279,45 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
             return
         }
 
-        // If mandatory update was cancelled in Settings or PackageInstaller, re-prompt so it cannot be bypassed
-        if (mandatory && canShowUi(activity) && activeDialog?.isShowing != true) {
+        // If mandatory update was cancelled in Settings or PackageInstaller, or reopened from cache, re-prompt immediately
+        if ((mandatory || isCachedForceUpdateActive()) && canShowUi(activity) && activeDialog?.isShowing != true) {
             otaPrefs.edit().putBoolean(KEY_WAITING_PERM, false).apply()
             val storedRelease = loadPendingReleaseFromPrefs()
             if (storedRelease != null) {
                 showUpdateDialog(activity, storedRelease, mandatory = true, callbacks = callbacks)
             }
+        }
+    }
+
+    private fun isCachedForceUpdateActive(): Boolean = AppUpdatePolicy.isCachedForceUpdateActive(
+        cachedRequired = prefs.isCachedForceUpdateRequired(),
+        cachedMinSupportedVersionCode = prefs.getCachedForceUpdateMinVersion(),
+        cachedTargetVersionCode = prefs.getCachedForceUpdateTargetVersion(),
+        currentVersionCode = BuildConfig.VERSION_CODE
+    )
+
+    private fun clearStaleCachedForceUpdateIfSatisfied() {
+        if (!prefs.isCachedForceUpdateRequired()) return
+        if (!isCachedForceUpdateActive()) {
+            prefs.clearCachedForceUpdate()
+        }
+    }
+
+    private fun scheduleServerRetry(
+        activity: AppCompatActivity,
+        launcher: ActivityResultLauncher<IntentSenderRequest>?,
+        callbacks: AppUpdateCallbacks
+    ) {
+        if (retryJob?.isActive == true || isCachedForceUpdateActive()) return
+        val delayMs = AppUpdatePolicy.nextServerRetryDelayMs(
+            attemptIndex = serverRetryAttempt,
+            hasCachedForceUpdate = false
+        ) ?: return
+        serverRetryAttempt++
+        retryJob = scope.launch {
+            delay(delayMs)
+            if (isCachedForceUpdateActive() || !canShowUi(activity)) return@launch
+            checkForUpdate(activity, launcher, userInitiated = false, callbacks = callbacks)
         }
     }
 
@@ -244,6 +328,7 @@ class PlatformAppUpdateEngine(context: Context) : AppUpdateEngine {
     override fun cleanup() {
         dismissActiveDialogSafely()
         checkJob?.cancel()
+        retryJob?.cancel()
         downloadJob?.cancel()
         val conn = activeConnection
         activeConnection = null

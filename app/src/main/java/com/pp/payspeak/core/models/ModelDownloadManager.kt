@@ -235,6 +235,32 @@ class ModelDownloadManager private constructor(private val appContext: Context) 
         }
     }
 
+    /**
+     * Clears stale OTA conditional-GET ETags and the background sync throttle stamp on app upgrade
+     * so the new build immediately re-checks manifest, remote_config, and apps_catalog while keeping
+     * offline JSON caches and `pending_auto_download_langs` intact.
+     */
+    fun resetSyncCachesForAppUpgrade(): Int = synchronized(cacheWriteLock) {
+        val keysToClear = listOf(
+            "manifest_etag",
+            "apps_catalog_etag",
+            "remote_config_etag",
+            "last_sync_success_ms"
+        )
+        var cleared = 0
+        val editor = syncPrefs.edit()
+        for (k in keysToClear) {
+            if (syncPrefs.contains(k)) {
+                editor.remove(k)
+                cleared++
+            }
+        }
+        if (cleared > 0) {
+            editor.commit()
+        }
+        cleared
+    }
+
     fun getRemoteManifestEntry(artifactId: String): RemoteArtifactManifestEntry? =
         synchronized(manifestOverrides) { manifestOverrides[artifactId] }
 

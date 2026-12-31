@@ -200,7 +200,7 @@ class ModelSyncWorker(
             )
         }
 
-        fun enqueueImmediate(context: Context) {
+        fun enqueueImmediate(context: Context, forceReplace: Boolean = false) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -212,7 +212,7 @@ class ModelSyncWorker(
 
             WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
                 IMMEDIATE_WORK_NAME,
-                ExistingWorkPolicy.KEEP,
+                if (forceReplace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
                 request
             )
         }
