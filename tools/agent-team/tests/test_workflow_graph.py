@@ -51,7 +51,7 @@ class ScriptedTeamLlm(BaseLlm):
         if "Solution & Root-Cause Researcher" in sys_text:
             payload = {
                 "live_oss_references": ["ente-io/ente (mobile gallery cache)", "immich-app/immich"],
-                "repo_root_causes": ["cifro/lib/src/data/cache/gallery_cache_service.dart:init"],
+                "repo_root_causes": ["app/src/main/java/com/pp/payspeak/database/PaySpeakDatabase.kt:init"],
                 "ranked_options": [
                     {"name": "Paged Hydration", "summary": "Page 500 items first", "pros": ["Low RSS"], "cons": ["Lazy load"], "oss_precedent": "immich"}
                 ],
@@ -60,7 +60,7 @@ class ScriptedTeamLlm(BaseLlm):
         elif "follow-up research" in sys_text:
             payload = {
                 "live_oss_references": ["ente-io/ente#1234", "immich-app/immich#5678", "cryptomator/android"],
-                "repo_root_causes": ["cifro/lib/src/data/cache/gallery_cache_service.dart:init"],
+                "repo_root_causes": ["app/src/main/java/com/pp/payspeak/database/PaySpeakDatabase.kt:init"],
                 "ranked_options": [
                     {"name": "Paged Hydration + Cursor", "summary": "Indexed cursor", "pros": ["Bounded heap"], "cons": [], "oss_precedent": "ente"}
                 ],
@@ -115,7 +115,7 @@ class ScriptedTeamLlm(BaseLlm):
         elif "Stage 3 Plan Author" in sys_text or "Stage 3 Plan Revision" in sys_text:
             payload = {
                 "chosen_approach": "Paged Hydration + Cursor",
-                "target_files": ["cifro/lib/src/data/cache/gallery_cache_service.dart"],
+                "target_files": ["app/src/main/java/com/pp/payspeak/database/PaySpeakDatabase.kt"],
                 "step_by_step_edits": ["Add keyset cursor limit(500)"],
                 "privacy_safe_log_hooks": ["GALLERY_HYDRATE_PAGE page_count=500 elapsed_ms=12"],
                 "log_assertion_contract": [
@@ -139,7 +139,7 @@ class ScriptedTeamLlm(BaseLlm):
         elif "Builder Stage 4" in sys_text or "Builder Stage 5" in sys_text:
             payload = {
                 "feature_branch": "fix/paged-hydration",
-                "modified_files": ["cifro/lib/src/data/cache/gallery_cache_service.dart"],
+                "modified_files": ["app/src/main/java/com/pp/payspeak/database/PaySpeakDatabase.kt"],
                 "instrumentation_manifest": ["GALLERY_HYDRATE_PAGE page_count=<int>"],
                 "local_test_commands": ["flutter test"],
                 "local_tests_passed": True,
