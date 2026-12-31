@@ -52,6 +52,13 @@ class PreferenceManager(context: Context) {
         private const val KEY_CUSTOM_SHOP_NAME_VERSION = "custom_shop_name_version"
         private const val KEY_CUSTOM_SHOP_NAME_REJECT_REASON = "custom_shop_name_reject_reason"
         private const val KEY_CUSTOM_SHOP_NAME_LANGS_READY = "custom_shop_name_langs_ready"
+        private const val KEY_CUSTOM_SHOP_APPROVED_NAMES_DATA = "custom_shop_approved_names_data"
+        private const val KEY_CUSTOM_SHOP_ACTIVE_KEY = "custom_shop_active_key"
+        private const val KEY_CUSTOM_SHOP_LATEST_REQ_STATUS = "custom_shop_latest_req_status"
+        private const val KEY_CUSTOM_SHOP_LATEST_REQ_NAME = "custom_shop_latest_req_name"
+        private const val KEY_CUSTOM_SHOP_LATEST_REQ_ENDING = "custom_shop_latest_req_ending"
+        private const val KEY_CUSTOM_SHOP_LATEST_REQ_KEY = "custom_shop_latest_req_key"
+        private const val KEY_CUSTOM_SHOP_LATEST_REQ_REJECT_REASON = "custom_shop_latest_req_reject_reason"
         private const val KEY_CUSTOM_SHOP_NAME_MONTH = "custom_shop_name_month"
         private const val KEY_CUSTOM_SHOP_NAME_COUNT = "custom_shop_name_count"
         const val MAX_SHOP_NAME_CHANGES_PER_MONTH = 3
@@ -358,9 +365,148 @@ class PreferenceManager(context: Context) {
             .filter { it.length == 2 }
             .toSet()
 
-    fun isCustomShopNamePending(): Boolean = getCustomShopNameStatus() == SHOP_NAME_STATUS_PENDING
+    fun getCustomShopActiveKey(): String = (prefs.getString(KEY_CUSTOM_SHOP_ACTIVE_KEY, "") ?: "").trim().ifBlank {
+        if (isCustomShopNameActive()) getCustomShopNameKey() else ""
+    }
+
+    fun getLatestShopNameRequestStatus(): String =
+        if (prefs.contains(KEY_CUSTOM_SHOP_LATEST_REQ_STATUS)) {
+            prefs.getString(KEY_CUSTOM_SHOP_LATEST_REQ_STATUS, SHOP_NAME_STATUS_NONE) ?: SHOP_NAME_STATUS_NONE
+        } else {
+            getCustomShopNameStatus()
+        }
+
+    fun getLatestShopNameRequestName(): String =
+        if (prefs.contains(KEY_CUSTOM_SHOP_LATEST_REQ_NAME)) {
+            (prefs.getString(KEY_CUSTOM_SHOP_LATEST_REQ_NAME, "") ?: "").trim()
+        } else {
+            getCustomShopName()
+        }
+
+    fun getLatestShopNameRequestEnding(): String =
+        if (prefs.contains(KEY_CUSTOM_SHOP_LATEST_REQ_ENDING)) {
+            (prefs.getString(KEY_CUSTOM_SHOP_LATEST_REQ_ENDING, "SHOP_VISIT") ?: "SHOP_VISIT").trim().ifBlank { "SHOP_VISIT" }
+        } else {
+            getCustomShopNameEnding()
+        }
+
+    fun getLatestShopNameRequestKey(): String =
+        if (prefs.contains(KEY_CUSTOM_SHOP_LATEST_REQ_KEY)) {
+            (prefs.getString(KEY_CUSTOM_SHOP_LATEST_REQ_KEY, "") ?: "").trim()
+        } else {
+            getCustomShopNameKey()
+        }
+
+    fun getLatestShopNameRequestRejectReason(): String =
+        if (prefs.contains(KEY_CUSTOM_SHOP_LATEST_REQ_REJECT_REASON)) {
+            (prefs.getString(KEY_CUSTOM_SHOP_LATEST_REQ_REJECT_REASON, "") ?: "").trim()
+        } else {
+            getCustomShopNameRejectReason()
+        }
+
+    fun getSavedApprovedShopNames(): List<com.pp.payspeak.core.shopname.SavedShopName> {
+        val raw = prefs.getString(KEY_CUSTOM_SHOP_APPROVED_NAMES_DATA, null)
+        val parsed = com.pp.payspeak.core.shopname.SavedShopName.listFromStorageString(raw)
+        if (parsed.isNotEmpty()) return parsed
+        // Seamless upgrade fallback for installs that already had an active approved name
+        if (isCustomShopNameActive() && getCustomShopNameKey().isNotBlank()) {
+            return listOf(
+                com.pp.payspeak.core.shopname.SavedShopName(
+                    nameKey = getCustomShopNameKey(),
+                    displayName = getCustomShopName(),
+                    ending = com.pp.payspeak.core.shopname.ShopGreetingEnding.fromId(getCustomShopNameEnding()),
+                    version = getCustomShopNameVersion(),
+                    langsReady = getCustomShopNameLangsReady()
+                )
+            )
+        }
+        return emptyList()
+    }
+
+    fun isCustomShopNamePending(): Boolean = getLatestShopNameRequestStatus() == SHOP_NAME_STATUS_PENDING
     fun isCustomShopNameActive(): Boolean =
         getCustomShopName().isNotBlank() && getCustomShopNameStatus() == SHOP_NAME_STATUS_APPROVED_CACHED
+
+    fun selectActiveApprovedShopName(entry: com.pp.payspeak.core.shopname.SavedShopName) {
+        prefs.edit()
+            .putString(KEY_CUSTOM_SHOP_ACTIVE_KEY, entry.nameKey.trim())
+            .putString(KEY_CUSTOM_SHOP_NAME, entry.displayName.trim().take(40))
+            .putString(KEY_CUSTOM_SHOP_NAME_ENDING, entry.ending.id)
+            .putString(KEY_CUSTOM_SHOP_NAME_KEY, entry.nameKey.trim())
+            .putString(KEY_CUSTOM_SHOP_NAME_STATUS, SHOP_NAME_STATUS_APPROVED_CACHED)
+            .putInt(KEY_CUSTOM_SHOP_NAME_VERSION, entry.version.coerceAtLeast(1))
+            .putString(KEY_CUSTOM_SHOP_NAME_LANGS_READY, entry.langsReady.sorted().joinToString(","))
+            .apply()
+    }
+
+    fun applyServerShopNameSync(
+        latestStatus: String,
+        latestName: String,
+        latestEndingId: String,
+        latestNameKey: String,
+        latestRejectReason: String,
+        approvedNames: List<com.pp.payspeak.core.shopname.SavedShopName>,
+        changesLeft: Int,
+        forceActivateKey: String? = null,
+        nowMs: Long = System.currentTimeMillis()
+    ) {
+        val prevLatestStatus = getLatestShopNameRequestStatus()
+        val prevLatestKey = getLatestShopNameRequestKey()
+        val prevActiveKey = getCustomShopActiveKey()
+        val cleanApproved = approvedNames.distinctBy { it.nameKey }
+        val resolvedActive = when {
+            cleanApproved.isEmpty() -> null
+            !forceActivateKey.isNullOrBlank() ->
+                cleanApproved.firstOrNull { it.nameKey == forceActivateKey }
+                    ?: cleanApproved.first()
+            prevLatestStatus == SHOP_NAME_STATUS_PENDING &&
+                prevLatestKey.isNotBlank() &&
+                cleanApproved.any { it.nameKey == prevLatestKey } ->
+                cleanApproved.first { it.nameKey == prevLatestKey }
+            prevActiveKey.isNotBlank() ->
+                cleanApproved.firstOrNull { it.nameKey == prevActiveKey }
+                    ?: cleanApproved.first()
+            else -> cleanApproved.first()
+        }
+        val monthKey = currentYearMonthKey(nowMs)
+        val used = (MAX_SHOP_NAME_CHANGES_PER_MONTH - changesLeft.coerceIn(0, MAX_SHOP_NAME_CHANGES_PER_MONTH))
+        val editor = prefs.edit()
+            .putString(
+                KEY_CUSTOM_SHOP_APPROVED_NAMES_DATA,
+                com.pp.payspeak.core.shopname.SavedShopName.listToStorageString(cleanApproved)
+            )
+            .putString(KEY_CUSTOM_SHOP_LATEST_REQ_STATUS, latestStatus)
+            .putString(KEY_CUSTOM_SHOP_LATEST_REQ_NAME, latestName.trim().take(40))
+            .putString(KEY_CUSTOM_SHOP_LATEST_REQ_ENDING, latestEndingId.trim().ifBlank { "SHOP_VISIT" })
+            .putString(KEY_CUSTOM_SHOP_LATEST_REQ_KEY, latestNameKey.trim())
+            .putString(KEY_CUSTOM_SHOP_LATEST_REQ_REJECT_REASON, latestRejectReason.trim().take(240))
+            .putString(KEY_CUSTOM_SHOP_NAME_MONTH, monthKey)
+            .putInt(KEY_CUSTOM_SHOP_NAME_COUNT, used)
+
+        if (resolvedActive != null) {
+            // Preserve active approved spoken name even while a new request is PENDING or REJECTED
+            editor
+                .putString(KEY_CUSTOM_SHOP_ACTIVE_KEY, resolvedActive.nameKey.trim())
+                .putString(KEY_CUSTOM_SHOP_NAME, resolvedActive.displayName.trim().take(40))
+                .putString(KEY_CUSTOM_SHOP_NAME_ENDING, resolvedActive.ending.id)
+                .putString(KEY_CUSTOM_SHOP_NAME_KEY, resolvedActive.nameKey.trim())
+                .putString(KEY_CUSTOM_SHOP_NAME_STATUS, SHOP_NAME_STATUS_APPROVED_CACHED)
+                .putInt(KEY_CUSTOM_SHOP_NAME_VERSION, resolvedActive.version.coerceAtLeast(1))
+                .putString(KEY_CUSTOM_SHOP_NAME_LANGS_READY, resolvedActive.langsReady.sorted().joinToString(","))
+                .putString(KEY_CUSTOM_SHOP_NAME_REJECT_REASON, latestRejectReason.trim().take(240))
+        } else {
+            editor
+                .putString(KEY_CUSTOM_SHOP_ACTIVE_KEY, "")
+                .putString(KEY_CUSTOM_SHOP_NAME, latestName.trim().take(40))
+                .putString(KEY_CUSTOM_SHOP_NAME_ENDING, latestEndingId.trim().ifBlank { "SHOP_VISIT" })
+                .putString(KEY_CUSTOM_SHOP_NAME_KEY, latestNameKey.trim())
+                .putString(KEY_CUSTOM_SHOP_NAME_STATUS, latestStatus)
+                .putInt(KEY_CUSTOM_SHOP_NAME_VERSION, 1)
+                .putString(KEY_CUSTOM_SHOP_NAME_LANGS_READY, "")
+                .putString(KEY_CUSTOM_SHOP_NAME_REJECT_REASON, latestRejectReason.trim().take(240))
+        }
+        editor.apply()
+    }
 
     fun applyServerShopNameState(
         name: String,
@@ -373,19 +519,31 @@ class PreferenceManager(context: Context) {
         changesLeft: Int,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val monthKey = currentYearMonthKey(nowMs)
-        val used = (MAX_SHOP_NAME_CHANGES_PER_MONTH - changesLeft.coerceIn(0, MAX_SHOP_NAME_CHANGES_PER_MONTH))
-        prefs.edit()
-            .putString(KEY_CUSTOM_SHOP_NAME, name.trim().take(40))
-            .putString(KEY_CUSTOM_SHOP_NAME_ENDING, endingId.trim().ifBlank { "SHOP_VISIT" })
-            .putString(KEY_CUSTOM_SHOP_NAME_KEY, nameKey.trim())
-            .putString(KEY_CUSTOM_SHOP_NAME_STATUS, status)
-            .putInt(KEY_CUSTOM_SHOP_NAME_VERSION, version.coerceAtLeast(1))
-            .putString(KEY_CUSTOM_SHOP_NAME_LANGS_READY, langsReady.sorted().joinToString(","))
-            .putString(KEY_CUSTOM_SHOP_NAME_REJECT_REASON, rejectReason.trim().take(240))
-            .putString(KEY_CUSTOM_SHOP_NAME_MONTH, monthKey)
-            .putInt(KEY_CUSTOM_SHOP_NAME_COUNT, used)
-            .apply()
+        val approved = if (status == SHOP_NAME_STATUS_APPROVED_CACHED && nameKey.isNotBlank()) {
+            val current = getSavedApprovedShopNames().filterNot { it.nameKey == nameKey }
+            listOf(
+                com.pp.payspeak.core.shopname.SavedShopName(
+                    nameKey = nameKey.trim(),
+                    displayName = name.trim().take(40),
+                    ending = com.pp.payspeak.core.shopname.ShopGreetingEnding.fromId(endingId),
+                    version = version.coerceAtLeast(1),
+                    langsReady = langsReady
+                )
+            ) + current
+        } else {
+            getSavedApprovedShopNames()
+        }
+        applyServerShopNameSync(
+            latestStatus = status,
+            latestName = name,
+            latestEndingId = endingId,
+            latestNameKey = nameKey,
+            latestRejectReason = rejectReason,
+            approvedNames = approved,
+            changesLeft = changesLeft,
+            forceActivateKey = if (status == SHOP_NAME_STATUS_APPROVED_CACHED) nameKey else null,
+            nowMs = nowMs
+        )
     }
 
     fun syncShopNameRemainingQuota(changesLeft: Int, nowMs: Long = System.currentTimeMillis()) {

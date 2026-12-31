@@ -2024,6 +2024,85 @@ async function ensureShopNameTables(env) {
   shopNameTablesReady = true;
 }
 
+async function deleteOrphanPendingCacheKey(env, nameKey) {
+  if (!nameKey) return;
+  const cacheRow = await env.FEEDBACK_DB.prepare(
+    "SELECT status FROM shop_name_audio_cache WHERE name_key = ?"
+  )
+    .bind(nameKey)
+    .first();
+  if (!cacheRow || cacheRow.status === "READY") return;
+  const activeRef = await env.FEEDBACK_DB.prepare(
+    `SELECT COUNT(*) AS cnt FROM shop_name_requests
+     WHERE name_key = ? AND status IN ('PENDING', 'APPROVED_CACHED')`
+  )
+    .bind(nameKey)
+    .first();
+  if (Number(activeRef?.cnt || 0) === 0) {
+    await env.FEEDBACK_DB.prepare(
+      "DELETE FROM shop_name_audio_cache WHERE name_key = ? AND status != 'READY'"
+    )
+      .bind(nameKey)
+      .run();
+  }
+}
+
+async function removeOtherPendingRequestsForDevice(env, deviceIdHash, keepNameKey) {
+  const { results } = await env.FEEDBACK_DB.prepare(
+    `SELECT id, name_key, pronunciation_r2_key FROM shop_name_requests
+     WHERE device_id_hash = ? AND status = 'PENDING' AND name_key != ?`
+  )
+    .bind(deviceIdHash, keepNameKey)
+    .all();
+  const rows = results || [];
+  if (rows.length === 0) return 0;
+
+  for (const row of rows) {
+    if (row?.pronunciation_r2_key) {
+      await deletePronunciationNoteSafe(env, row.pronunciation_r2_key);
+    }
+  }
+  await env.FEEDBACK_DB.prepare(
+    `DELETE FROM shop_name_requests
+     WHERE device_id_hash = ? AND status = 'PENDING' AND name_key != ?`
+  )
+    .bind(deviceIdHash, keepNameKey)
+    .run();
+
+  const oldKeys = new Set(rows.map((r) => r?.name_key).filter(Boolean));
+  for (const oldKey of oldKeys) {
+    await deleteOrphanPendingCacheKey(env, oldKey);
+  }
+  return rows.length;
+}
+
+async function getApprovedShopNamesForDevice(env, deviceIdHash) {
+  const { results } = await env.FEEDBACK_DB.prepare(
+    `SELECT r.name_key, c.display_name, c.ending_id, c.langs_ready_json, c.version,
+            MAX(r.reviewed_at) AS last_reviewed_at, MAX(r.id) AS last_id
+     FROM shop_name_requests r
+     INNER JOIN shop_name_audio_cache c ON c.name_key = r.name_key
+     WHERE r.device_id_hash = ? AND r.status = 'APPROVED_CACHED' AND c.status = 'READY'
+     GROUP BY r.name_key
+     ORDER BY last_reviewed_at DESC, last_id DESC`
+  )
+    .bind(deviceIdHash)
+    .all();
+  return (results || []).map((row) => {
+    const langsReady = parseJsonSafe(row.langs_ready_json, []).filter((l) => SHOP_NAME_LANGS.includes(l));
+    const version = Number(row.version || 1);
+    return {
+      name_key: row.name_key,
+      display_name: row.display_name,
+      ending_id: row.ending_id,
+      version,
+      langs_ready: langsReady,
+      clip_urls: buildShopClipUrls(row.name_key, langsReady, version),
+      reviewed_at: Number(row.last_reviewed_at || 0),
+    };
+  }).filter((item) => item.langs_ready.length > 0);
+}
+
 async function getMonthlyShopNameUsage(env, deviceIdHash, monthBucket) {
   const row = await env.FEEDBACK_DB.prepare(
     `SELECT COUNT(*) AS cnt FROM shop_name_requests
@@ -2160,16 +2239,34 @@ async function handleShopNameSubmit(request, env) {
   const now = Date.now();
   const monthBucket = istMonthKey(now);
 
-  // Check if same device already has an active pending/approved request for this exact name+ending
-  const existingSame = await env.FEEDBACK_DB.prepare(
-    `SELECT id, status FROM shop_name_requests
-     WHERE device_id_hash = ? AND name_key = ? AND month_bucket = ? AND status IN ('PENDING', 'APPROVED_CACHED')
+  // Check if same device already has an active pending request (this month) or approved request (any month)
+  const existingSamePending = await env.FEEDBACK_DB.prepare(
+    `SELECT id, status, pronunciation_r2_key FROM shop_name_requests
+     WHERE device_id_hash = ? AND name_key = ? AND status = 'PENDING'
      ORDER BY id DESC LIMIT 1`
   )
-    .bind(deviceIdHash, nameKey, monthBucket)
+    .bind(deviceIdHash, nameKey)
     .first();
+  const existingSameApproved = await env.FEEDBACK_DB.prepare(
+    `SELECT id, status FROM shop_name_requests
+     WHERE device_id_hash = ? AND name_key = ? AND status = 'APPROVED_CACHED'
+     ORDER BY id DESC LIMIT 1`
+  )
+    .bind(deviceIdHash, nameKey)
+    .first();
+  const existingSame = existingSameApproved || existingSamePending;
 
-  const usedThisMonth = await getMonthlyShopNameUsage(env, deviceIdHash, monthBucket);
+  const [usedThisMonth, otherPendingSameMonthRow] = await Promise.all([
+    getMonthlyShopNameUsage(env, deviceIdHash, monthBucket),
+    env.FEEDBACK_DB.prepare(
+      `SELECT COUNT(*) AS cnt FROM shop_name_requests
+       WHERE device_id_hash = ? AND month_bucket = ? AND status = 'PENDING' AND name_key != ?`
+    )
+      .bind(deviceIdHash, monthBucket, nameKey)
+      .first(),
+  ]);
+  const otherPendingSameMonth = Number(otherPendingSameMonthRow?.cnt || 0);
+  const effectiveUsedBeforeSubmit = Math.max(0, usedThisMonth - otherPendingSameMonth);
 
   // 1. Reuse existing READY audio cache instantaneously (zero email, zero Sarvam credits)
   const cached = await env.FEEDBACK_DB.prepare(
@@ -2181,7 +2278,7 @@ async function handleShopNameSubmit(request, env) {
   if (cached && cached.status === "READY") {
     const langsReady = parseJsonSafe(cached.langs_ready_json, []).filter((l) => SHOP_NAME_LANGS.includes(l));
     if (langsReady.length > 0) {
-      if (!existingSame && usedThisMonth >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
+      if (!existingSame && effectiveUsedBeforeSubmit >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
         return Response.json(
           {
             error: "monthly_limit_reached",
@@ -2191,6 +2288,9 @@ async function handleShopNameSubmit(request, env) {
           { status: 429 }
         );
       }
+      // Replace any older PENDING request for this device (never deletes APPROVED_CACHED rows)
+      const replacedPendingCount = await removeOtherPendingRequestsForDevice(env, deviceIdHash, nameKey);
+
       let reqId = existingSame?.id || 0;
       if (!existingSame) {
         const ins = await env.FEEDBACK_DB.prepare(
@@ -2203,10 +2303,13 @@ async function handleShopNameSubmit(request, env) {
           .run();
         reqId = Number(ins?.meta?.last_row_id || 0);
       } else if (existingSame.status === "PENDING") {
+        if (existingSame.pronunciation_r2_key) await deletePronunciationNoteSafe(env, existingSame.pronunciation_r2_key);
         await env.FEEDBACK_DB.prepare(
-          "UPDATE shop_name_requests SET status = 'APPROVED_CACHED', reviewed_at = ? WHERE id = ?"
+          `UPDATE shop_name_requests
+           SET status = 'APPROVED_CACHED', corrected_name = ?, pronunciation_r2_key = '', pronunciation_mime = '', pronunciation_bytes = 0, reviewed_at = ?
+           WHERE id = ?`
         )
-          .bind(now, existingSame.id)
+          .bind(cached.display_name || displayName, now, existingSame.id)
           .run();
       }
       await env.FEEDBACK_DB.prepare(
@@ -2214,7 +2317,10 @@ async function handleShopNameSubmit(request, env) {
       )
         .bind(now, nameKey)
         .run();
-      const usedAfter = existingSame ? usedThisMonth : usedThisMonth + 1;
+      const [usedAfter, approvedNames] = await Promise.all([
+        getMonthlyShopNameUsage(env, deviceIdHash, monthBucket),
+        getApprovedShopNamesForDevice(env, deviceIdHash),
+      ]);
       const changesLeft = Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedAfter);
       return Response.json({
         ok: true,
@@ -2227,14 +2333,16 @@ async function handleShopNameSubmit(request, env) {
         langs_ready: langsReady,
         version: Number(cached.version || 1),
         clip_urls: buildShopClipUrls(nameKey, langsReady, Number(cached.version || 1)),
+        approved_names: approvedNames,
+        replaced_pending_count: replacedPendingCount,
         changes_left: changesLeft,
         changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
       });
     }
   }
 
-  // 2. Enforce 3 changes/month for new pending submissions
-  if (!existingSame && usedThisMonth >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
+  // 2. Enforce 3 changes/month for new pending submissions (replacing a pending request reuses its slot)
+  if (!existingSame && effectiveUsedBeforeSubmit >= MAX_SHOP_NAME_CHANGES_PER_MONTH) {
     return Response.json(
       {
         error: "monthly_limit_reached",
@@ -2264,6 +2372,10 @@ async function handleShopNameSubmit(request, env) {
     audioExt = mappedExt;
   }
 
+  // Remove any previous PENDING request for this device BEFORE inserting the replacement.
+  // APPROVED_CACHED rows and READY cache entries are NEVER deleted.
+  const replacedPendingCount = await removeOtherPendingRequestsForDevice(env, deviceIdHash, nameKey);
+
   const defaultSpoken = {};
   for (const lang of SHOP_NAME_LANGS) {
     defaultSpoken[lang] = renderShopEndingText(endingId, lang, displayName);
@@ -2277,6 +2389,31 @@ async function handleShopNameSubmit(request, env) {
     )
       .bind(displayName, preferredLang, now, existingSame.id)
       .run();
+  } else if (existingSame && existingSame.status === "APPROVED_CACHED") {
+    // Already approved for this device — never downgrade or create a duplicate pending row
+    const [usedNow, approvedNames] = await Promise.all([
+      getMonthlyShopNameUsage(env, deviceIdHash, monthBucket),
+      getApprovedShopNamesForDevice(env, deviceIdHash),
+    ]);
+    const match = approvedNames.find((a) => a.name_key === nameKey);
+    if (match) {
+      return Response.json({
+        ok: true,
+        request_id: Number(existingSame.id),
+        status: "APPROVED_CACHED",
+        cache_hit: true,
+        name_key: match.name_key,
+        ending_id: match.ending_id,
+        display_name: match.display_name,
+        langs_ready: match.langs_ready,
+        version: match.version,
+        clip_urls: match.clip_urls,
+        approved_names: approvedNames,
+        replaced_pending_count: replacedPendingCount,
+        changes_left: Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedNow),
+        changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
+      });
+    }
   } else {
     const ins = await env.FEEDBACK_DB.prepare(
       `INSERT INTO shop_name_requests (
@@ -2311,7 +2448,10 @@ async function handleShopNameSubmit(request, env) {
       .run();
   }
 
-  const usedAfter = existingSame ? usedThisMonth : usedThisMonth + 1;
+  const [usedAfter, approvedNames] = await Promise.all([
+    getMonthlyShopNameUsage(env, deviceIdHash, monthBucket),
+    getApprovedShopNamesForDevice(env, deviceIdHash),
+  ]);
   const changesLeft = Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedAfter);
 
   const emailSent = await sendShopNameAdminEmail(env, {
@@ -2337,6 +2477,8 @@ async function handleShopNameSubmit(request, env) {
     name_key: nameKey,
     ending_id: endingId,
     display_name: displayName,
+    approved_names: approvedNames,
+    replaced_pending_count: replacedPendingCount,
     changes_left: changesLeft,
     changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
     email_notified: emailSent,
@@ -2355,23 +2497,26 @@ async function handleShopNameStatus(request, env, url) {
     return Response.json({ error: "Invalid device identifier" }, { status: 400 });
   }
   const monthBucket = istMonthKey(Date.now());
-  const usedThisMonth = await getMonthlyShopNameUsage(env, deviceIdHash, monthBucket);
+  const [usedThisMonth, latest, approvedNames] = await Promise.all([
+    getMonthlyShopNameUsage(env, deviceIdHash, monthBucket),
+    env.FEEDBACK_DB.prepare(
+      `SELECT id, raw_name, corrected_name, name_key, ending_id, preferred_lang, status, reject_reason, created_at, reviewed_at
+       FROM shop_name_requests
+       WHERE device_id_hash = ?
+       ORDER BY id DESC LIMIT 1`
+    )
+      .bind(deviceIdHash)
+      .first(),
+    getApprovedShopNamesForDevice(env, deviceIdHash),
+  ]);
   const changesLeft = Math.max(0, MAX_SHOP_NAME_CHANGES_PER_MONTH - usedThisMonth);
-
-  const latest = await env.FEEDBACK_DB.prepare(
-    `SELECT id, raw_name, corrected_name, name_key, ending_id, preferred_lang, status, reject_reason, created_at, reviewed_at
-     FROM shop_name_requests
-     WHERE device_id_hash = ?
-     ORDER BY id DESC LIMIT 1`
-  )
-    .bind(deviceIdHash)
-    .first();
 
   if (!latest) {
     return Response.json(
       {
         ok: true,
         status: "NONE",
+        approved_names: approvedNames,
         changes_left: changesLeft,
         changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
       },
@@ -2411,6 +2556,7 @@ async function handleShopNameStatus(request, env, url) {
       langs_ready: langsReady,
       version,
       clip_urls: status === "APPROVED_CACHED" ? buildShopClipUrls(latest.name_key, langsReady, version) : {},
+      approved_names: approvedNames,
       reject_reason: latest.reject_reason || "",
       changes_left: changesLeft,
       changes_limit: MAX_SHOP_NAME_CHANGES_PER_MONTH,
@@ -4425,7 +4571,7 @@ export default {
               ).bind(filter).all();
 
           const cacheRes = await env.FEEDBACK_DB.prepare(
-            "SELECT * FROM shop_name_audio_cache ORDER BY status DESC, use_count DESC, updated_at DESC LIMIT 200"
+            "SELECT * FROM shop_name_audio_cache WHERE status = 'READY' ORDER BY use_count DESC, updated_at DESC LIMIT 200"
           ).all();
 
           const requests = (reqRes?.results || []).map((r) => {
@@ -4640,7 +4786,7 @@ export default {
             body = {};
           }
           const reqRow = await env.FEEDBACK_DB.prepare(
-            "SELECT id, pronunciation_r2_key FROM shop_name_requests WHERE id = ?"
+            "SELECT id, name_key, pronunciation_r2_key FROM shop_name_requests WHERE id = ?"
           ).bind(id).first();
           if (!reqRow) {
             return withCors(request, Response.json({ error: "Request not found" }, { status: 404 }));
@@ -4652,6 +4798,7 @@ export default {
              SET status = 'REJECTED', reject_reason = ?, pronunciation_r2_key = '', pronunciation_mime = '', pronunciation_bytes = 0, reviewed_at = ?
              WHERE id = ?`
           ).bind(reason, Date.now(), id).run();
+          await deleteOrphanPendingCacheKey(env, reqRow.name_key);
           return withCors(request, Response.json({ ok: true, id, reject_reason: reason }));
         }
       }

@@ -37,9 +37,12 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.pp.payspeak.R
 import com.pp.payspeak.core.language.LanguageManager
+import com.pp.payspeak.core.shopname.SavedShopName
 import com.pp.payspeak.core.shopname.ShopGreetingEnding
 import com.pp.payspeak.core.shopname.ShopNameRepository
+import com.pp.payspeak.core.shopname.ShopNameSubmitAction
 import com.pp.payspeak.core.shopname.ShopNameSubmitOutcome
+import com.pp.payspeak.core.shopname.resolveShopNameSubmitAction
 import com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter
 import com.pp.payspeak.services.PaymentAnnouncerController
 import com.pp.payspeak.ui.components.InsetsHelper
@@ -73,6 +76,8 @@ class ShopNameActivity : AppCompatActivity() {
     private lateinit var tvStatusTitle: TextView
     private lateinit var tvStatusBody: TextView
     private lateinit var btnPlayActivePreview: MaterialButton
+    private lateinit var cardSavedNames: MaterialCardView
+    private lateinit var llSavedNames: LinearLayout
     private lateinit var tvQuotaPill: TextView
     private lateinit var tilShopName: TextInputLayout
     private lateinit var etShopName: TextInputEditText
@@ -92,6 +97,8 @@ class ShopNameActivity : AppCompatActivity() {
     private var isRecording = false
     private var isPlayingNote = false
     private var isSubmitting = false
+    private var userEditedForm = false
+    private var isProgrammaticEdit = false
     private var recordStartedAtMs = 0L
 
     private val timerHandler = Handler(Looper.getMainLooper())
@@ -167,6 +174,8 @@ class ShopNameActivity : AppCompatActivity() {
         tvStatusTitle = findViewById(R.id.tvShopStatusTitle)
         tvStatusBody = findViewById(R.id.tvShopStatusBody)
         btnPlayActivePreview = findViewById(R.id.btnPlayActiveShopPreview)
+        cardSavedNames = findViewById(R.id.cardSavedShopNames)
+        llSavedNames = findViewById(R.id.llSavedShopNames)
         tvQuotaPill = findViewById(R.id.tvShopQuotaPill)
         tilShopName = findViewById(R.id.tilShopName)
         etShopName = findViewById(R.id.etShopNameInput)
@@ -181,15 +190,17 @@ class ShopNameActivity : AppCompatActivity() {
 
         findViewById<ImageButton>(R.id.btnShopNameBack).setOnClickListener { finish() }
 
-        selectedEnding = ShopGreetingEnding.fromId(prefs.getCustomShopNameEnding())
-        etShopName.setText(prefs.getCustomShopName())
+        val initialState = repo.getCurrentState()
+        prefillFormFromState(initialState)
 
         etShopName.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (!isProgrammaticEdit) userEditedForm = true
                 tilShopName.error = null
                 updateLivePreview()
                 rebuildEndingCards()
+                updateSubmitButtonState()
             }
             override fun afterTextChanged(s: Editable?) = Unit
         })
@@ -204,7 +215,7 @@ class ShopNameActivity : AppCompatActivity() {
         btnDeleteNote.setOnClickListener { clearVoiceNote() }
 
         btnSubmit.applySpringPress(scaleDown = 0.98f)
-        btnSubmit.setOnClickListener { submitShopName() }
+        btnSubmit.setOnClickListener { onSubmitTapped() }
 
         renderState()
         rebuildEndingCards()
@@ -214,6 +225,9 @@ class ShopNameActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val synced = repo.syncStatus()
             if (synced != null && !isFinishing && !isDestroyed) {
+                if (!userEditedForm) {
+                    prefillFormFromState(synced)
+                }
                 renderState()
                 updateLivePreview()
                 rebuildEndingCards()
@@ -222,6 +236,75 @@ class ShopNameActivity : AppCompatActivity() {
     }
 
     private fun activeLangCode(): String = prefs.getLanguage().code
+
+    private fun prefillFormFromState(state: com.pp.payspeak.core.shopname.ShopNameSyncState) {
+        val targetName = when {
+            state.status == PreferenceManager.SHOP_NAME_STATUS_PENDING ||
+                state.status == PreferenceManager.SHOP_NAME_STATUS_REJECTED -> state.displayName
+            state.activeApprovedName.isNotBlank() -> state.activeApprovedName
+            else -> state.displayName
+        }
+        val targetEnding = when {
+            state.status == PreferenceManager.SHOP_NAME_STATUS_PENDING ||
+                state.status == PreferenceManager.SHOP_NAME_STATUS_REJECTED -> state.ending
+            state.activeApprovedName.isNotBlank() -> state.activeApprovedEnding
+            else -> state.ending
+        }
+        selectedEnding = targetEnding
+        isProgrammaticEdit = true
+        etShopName.setText(targetName)
+        etShopName.setSelection(etShopName.text?.length ?: 0)
+        isProgrammaticEdit = false
+    }
+
+    private fun currentSubmitAction(
+        state: com.pp.payspeak.core.shopname.ShopNameSyncState = repo.getCurrentState()
+    ): ShopNameSubmitAction = resolveShopNameSubmitAction(
+        typedRawName = etShopName.text?.toString().orEmpty(),
+        selectedEnding = selectedEnding,
+        latestRequestStatus = state.status,
+        latestRequestKey = state.nameKey,
+        activeApprovedKey = state.activeApprovedKey,
+        savedApprovedKeys = state.savedApprovedNames.map { it.nameKey }.toSet(),
+        changesLeft = state.changesLeft
+    )
+
+    private fun updateSubmitButtonState(
+        state: com.pp.payspeak.core.shopname.ShopNameSyncState = repo.getCurrentState()
+    ) {
+        if (isSubmitting) {
+            btnSubmit.isEnabled = false
+            btnSubmit.setText(R.string.shop_name_btn_submitting)
+            return
+        }
+        when (currentSubmitAction(state)) {
+            ShopNameSubmitAction.DISABLED_SAME_PENDING -> {
+                btnSubmit.isEnabled = false
+                btnSubmit.setText(R.string.shop_name_btn_already_submitted)
+            }
+            ShopNameSubmitAction.DISABLED_SAME_ACTIVE -> {
+                btnSubmit.isEnabled = false
+                btnSubmit.setText(R.string.shop_name_btn_already_active)
+            }
+            ShopNameSubmitAction.DISABLED_LIMIT_REACHED -> {
+                btnSubmit.isEnabled = false
+                btnSubmit.setText(R.string.shop_name_btn_submit)
+            }
+            ShopNameSubmitAction.SWITCH_EXISTING_SAVED -> {
+                btnSubmit.isEnabled = true
+                btnSubmit.setText(R.string.shop_name_btn_switch_saved)
+            }
+            ShopNameSubmitAction.CONFIRM_REPLACE_PENDING -> {
+                btnSubmit.isEnabled = true
+                btnSubmit.setText(R.string.shop_name_btn_replace_pending)
+            }
+            ShopNameSubmitAction.CONFIRM_NEW_KEEP_APPROVED,
+            ShopNameSubmitAction.SUBMIT_DIRECT -> {
+                btnSubmit.isEnabled = true
+                btnSubmit.setText(R.string.shop_name_btn_submit)
+            }
+        }
+    }
 
     private fun renderState() {
         val state = repo.getCurrentState()
@@ -246,7 +329,12 @@ class ShopNameActivity : AppCompatActivity() {
                 ivStatusIcon.setImageResource(R.drawable.ic_info)
                 ivStatusIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ps_warn_amber))
                 tvStatusTitle.text = getString(R.string.shop_name_status_pending_title)
-                tvStatusBody.text = getString(R.string.shop_name_status_pending_body, state.displayName)
+                val baseBody = getString(R.string.shop_name_status_pending_body, state.displayName)
+                tvStatusBody.text = if (state.activeApprovedName.isNotBlank()) {
+                    "$baseBody\n${getString(R.string.shop_name_status_pending_keeps_active, state.activeApprovedName)}"
+                } else {
+                    baseBody
+                }
                 btnPlayActivePreview.visibility = View.GONE
             }
             PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED -> {
@@ -255,7 +343,8 @@ class ShopNameActivity : AppCompatActivity() {
                 ivStatusIcon.setImageResource(R.drawable.ic_check_circle)
                 ivStatusIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_secondary))
                 tvStatusTitle.text = getString(R.string.shop_name_status_active_title)
-                tvStatusBody.text = getString(R.string.shop_name_status_active_body, state.displayName)
+                val activeDisplay = state.activeApprovedName.ifBlank { state.displayName }
+                tvStatusBody.text = getString(R.string.shop_name_status_active_body, activeDisplay)
                 btnPlayActivePreview.visibility =
                     if (repo.resolveActiveClipFile(activeLangCode()) != null) View.VISIBLE else View.GONE
             }
@@ -265,14 +354,164 @@ class ShopNameActivity : AppCompatActivity() {
                 ivStatusIcon.setImageResource(R.drawable.ic_info)
                 ivStatusIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ps_debit_coral))
                 tvStatusTitle.text = getString(R.string.shop_name_status_rejected_title)
-                tvStatusBody.text = state.rejectReason.ifBlank { getString(R.string.shop_name_status_rejected_fallback) }
+                val reason = state.rejectReason.ifBlank { getString(R.string.shop_name_status_rejected_fallback) }
+                tvStatusBody.text = if (state.activeApprovedName.isNotBlank()) {
+                    "$reason\n${getString(R.string.shop_name_status_pending_keeps_active, state.activeApprovedName)}"
+                } else {
+                    reason
+                }
                 btnPlayActivePreview.visibility = View.GONE
             }
             else -> {
                 cardStatus.visibility = View.GONE
             }
         }
-        btnSubmit.isEnabled = !isSubmitting && (remaining > 0 || state.status == PreferenceManager.SHOP_NAME_STATUS_PENDING)
+        renderSavedApprovedNames(state)
+        updateSubmitButtonState(state)
+    }
+
+    private fun renderSavedApprovedNames(state: com.pp.payspeak.core.shopname.ShopNameSyncState) {
+        val saved = state.savedApprovedNames
+        if (saved.isEmpty()) {
+            cardSavedNames.visibility = View.GONE
+            llSavedNames.removeAllViews()
+            return
+        }
+        cardSavedNames.visibility = View.VISIBLE
+        llSavedNames.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val langCode = activeLangCode()
+
+        saved.forEachIndexed { idx, entry ->
+            val isActive = entry.nameKey == state.activeApprovedKey
+            val rowCard = MaterialCardView(this).apply {
+                radius = 12f * dp
+                cardElevation = 0f
+                strokeWidth = ((if (isActive) 1.5f else 1f) * dp).toInt()
+                strokeColor = ContextCompat.getColor(
+                    context,
+                    if (isActive) R.color.md_theme_secondary else R.color.md_theme_outlineVariant
+                )
+                setCardBackgroundColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (isActive) R.color.md_theme_secondaryContainer else R.color.md_theme_surfaceContainerLow
+                    )
+                )
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (idx < saved.lastIndex) bottomMargin = (8 * dp).toInt()
+                }
+            }
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
+            }
+
+            val topLine = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            textCol.addView(TextView(this).apply {
+                text = entry.displayName
+                textSize = 14.5f
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
+                setTextColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (isActive) R.color.md_theme_onSecondaryContainer else R.color.md_theme_onSurface
+                    )
+                )
+            })
+            textCol.addView(TextView(this).apply {
+                text = getString(endingTitleRes(entry.ending))
+                textSize = 12f
+                typeface = ResourcesCompat.getFont(context, R.font.anek_latin_regular)
+                setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+            })
+            topLine.addView(textCol)
+
+            if (isActive) {
+                topLine.addView(TextView(this).apply {
+                    text = getString(R.string.shop_name_saved_active_pill)
+                    textSize = 11.5f
+                    typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
+                    setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                        cornerRadius = 999f * dp
+                        setColor(ContextCompat.getColor(context, R.color.md_theme_secondary))
+                    }
+                    setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+                })
+            }
+            row.addView(topLine)
+
+            val actionsRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (8 * dp).toInt() }
+            }
+
+            if (!isActive) {
+                actionsRow.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonTonalStyle).apply {
+                    text = getString(R.string.shop_name_saved_use_btn)
+                    minimumHeight = (48 * dp).toInt()
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginEnd = (8 * dp).toInt() }
+                    setOnClickListener { activateSavedEntry(entry) }
+                })
+            }
+
+            if (repo.resolveClipFile(entry.nameKey, langCode) != null) {
+                actionsRow.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = getString(R.string.shop_name_play_active_preview)
+                    setIconResource(R.drawable.ic_play_arrow)
+                    minimumHeight = (48 * dp).toInt()
+                    setOnClickListener { playSavedShopAudioPreview(entry) }
+                })
+            }
+
+            if (actionsRow.childCount > 0) {
+                row.addView(actionsRow)
+            }
+            rowCard.addView(row)
+            llSavedNames.addView(rowCard)
+        }
+    }
+
+    private fun activateSavedEntry(entry: SavedShopName) {
+        if (isSubmitting) return
+        isSubmitting = true
+        updateSubmitButtonState()
+        lifecycleScope.launch {
+            repo.activateSavedName(entry, activeLangCode())
+            if (isFinishing || isDestroyed) return@launch
+            isSubmitting = false
+            userEditedForm = false
+            val updated = repo.getCurrentState()
+            prefillFormFromState(updated)
+            renderState()
+            updateLivePreview()
+            rebuildEndingCards()
+            Toast.makeText(
+                this@ShopNameActivity,
+                getString(R.string.shop_name_toast_switched_saved, entry.displayName),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun endingTitleRes(ending: ShopGreetingEnding): Int = when (ending) {
@@ -382,9 +621,11 @@ class ShopNameActivity : AppCompatActivity() {
             card.addView(row)
             card.applySpringPress(scaleDown = 0.985f, haptic = false)
             card.setOnClickListener {
+                userEditedForm = true
                 selectedEnding = ending
                 updateLivePreview()
                 rebuildEndingCards()
+                updateSubmitButtonState()
             }
             llEndingOptions.addView(card)
         }
@@ -409,13 +650,28 @@ class ShopNameActivity : AppCompatActivity() {
     }
 
     private fun playActiveShopAudioPreview() {
+        val activeEntry = repo.getCurrentState().savedApprovedNames.firstOrNull {
+            it.nameKey == prefs.getCustomShopNameKey()
+        }
+        if (activeEntry != null) {
+            playSavedShopAudioPreview(activeEntry)
+            return
+        }
         val tailFile = repo.resolveActiveClipFile(activeLangCode()) ?: return
+        playTailPreview(tailFile, prefs.getCustomShopName(), ShopGreetingEnding.fromId(prefs.getCustomShopNameEnding()))
+    }
+
+    private fun playSavedShopAudioPreview(entry: SavedShopName) {
+        val tailFile = repo.resolveClipFile(entry.nameKey, activeLangCode()) ?: return
+        playTailPreview(tailFile, entry.displayName, entry.ending)
+    }
+
+    private fun playTailPreview(tailFile: File, shopName: String, ending: ShopGreetingEnding) {
         val lang = prefs.getLanguage()
         val mgr = LanguageManager().apply { setLanguage(lang) }
         val appName = mgr.getAppNameInCurrentLanguage("PHONEPE")
         val base = mgr.formatAnnouncement(50_000L, appName)
-        val closing = ShopGreetingEnding.fromId(prefs.getCustomShopNameEnding())
-            .formatClosing(lang.code, prefs.getCustomShopName())
+        val closing = ending.formatClosing(lang.code, shopName)
         val controller = PaymentAnnouncerController.getInstance(this)
         val clips = (SarvamVoicePackFormatter.formatAmountPaise(
             amountPaise = 50_000L,
@@ -568,7 +824,7 @@ class ShopNameActivity : AppCompatActivity() {
         }
     }
 
-    private fun submitShopName() {
+    private fun onSubmitTapped() {
         if (isRecording) stopRecording(saveClip = true)
         stopNotePlayback()
         val raw = etShopName.text?.toString().orEmpty()
@@ -578,9 +834,79 @@ class ShopNameActivity : AppCompatActivity() {
             etShopName.requestFocus()
             return
         }
+        val state = repo.getCurrentState()
+        when (currentSubmitAction(state)) {
+            ShopNameSubmitAction.DISABLED_SAME_PENDING,
+            ShopNameSubmitAction.DISABLED_SAME_ACTIVE,
+            ShopNameSubmitAction.DISABLED_LIMIT_REACHED -> {
+                updateSubmitButtonState(state)
+            }
+            ShopNameSubmitAction.SWITCH_EXISTING_SAVED -> {
+                val targetKey = ShopGreetingEnding.computeNameKey(clean, selectedEnding)
+                val entry = state.savedApprovedNames.firstOrNull { it.nameKey == targetKey }
+                if (entry != null) activateSavedEntry(entry)
+            }
+            ShopNameSubmitAction.CONFIRM_REPLACE_PENDING -> {
+                val sameTextDifferentEnding =
+                    ShopGreetingEnding.normalizeName(clean) == ShopGreetingEnding.normalizeName(state.displayName) &&
+                        selectedEnding != state.ending
+                val oldLabel = if (sameTextDifferentEnding) {
+                    "${state.displayName} (${getString(endingTitleRes(state.ending))})"
+                } else {
+                    state.displayName
+                }
+                val newLabel = if (sameTextDifferentEnding) {
+                    "$clean (${getString(endingTitleRes(selectedEnding))})"
+                } else {
+                    clean
+                }
+                val message = if (state.activeApprovedName.isNotBlank()) {
+                    getString(
+                        R.string.shop_name_replace_pending_with_active_body,
+                        oldLabel,
+                        newLabel,
+                        state.activeApprovedName
+                    )
+                } else {
+                    getString(R.string.shop_name_replace_pending_body, oldLabel, newLabel)
+                }
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.shop_name_replace_pending_title)
+                    .setMessage(message)
+                    .setPositiveButton(R.string.shop_name_replace_pending_confirm) { _, _ ->
+                        submitShopName(clean)
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+            ShopNameSubmitAction.CONFIRM_NEW_KEEP_APPROVED -> {
+                val keepName = state.activeApprovedName.ifBlank {
+                    state.savedApprovedNames.firstOrNull()?.displayName.orEmpty()
+                }
+                val message = getString(
+                    R.string.shop_name_new_keep_approved_body,
+                    keepName,
+                    clean,
+                    state.changesLeft
+                )
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.shop_name_new_keep_approved_title)
+                    .setMessage(message)
+                    .setPositiveButton(R.string.shop_name_new_keep_approved_confirm) { _, _ ->
+                        submitShopName(clean)
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+            ShopNameSubmitAction.SUBMIT_DIRECT -> {
+                submitShopName(clean)
+            }
+        }
+    }
+
+    private fun submitShopName(clean: String) {
         isSubmitting = true
-        btnSubmit.isEnabled = false
-        btnSubmit.setText(R.string.shop_name_btn_submitting)
+        updateSubmitButtonState()
 
         lifecycleScope.launch {
             val outcome = repo.submit(
@@ -591,12 +917,15 @@ class ShopNameActivity : AppCompatActivity() {
             )
             if (isFinishing || isDestroyed) return@launch
             isSubmitting = false
-            btnSubmit.setText(R.string.shop_name_btn_submit)
             when (outcome) {
                 is ShopNameSubmitOutcome.ActivatedFromCache -> {
                     voiceNoteFile = null
+                    userEditedForm = false
                     updateVoiceNoteUi()
+                    prefillFormFromState(repo.getCurrentState())
                     renderState()
+                    updateLivePreview()
+                    rebuildEndingCards()
                     Toast.makeText(
                         this@ShopNameActivity,
                         getString(R.string.shop_name_toast_cache_active, outcome.displayName),
@@ -605,8 +934,12 @@ class ShopNameActivity : AppCompatActivity() {
                 }
                 is ShopNameSubmitOutcome.SubmittedPending -> {
                     voiceNoteFile = null
+                    userEditedForm = false
                     updateVoiceNoteUi()
+                    prefillFormFromState(repo.getCurrentState())
                     renderState()
+                    updateLivePreview()
+                    rebuildEndingCards()
                     Toast.makeText(
                         this@ShopNameActivity,
                         getString(R.string.settings_shop_name_saved_pending, outcome.changesLeft),

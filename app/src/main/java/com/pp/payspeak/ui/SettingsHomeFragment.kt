@@ -234,12 +234,18 @@ class SettingsHomeFragment : Fragment() {
             ) {
                 if (isPro) showMinAmountPicker() else openPro()
             }
-            val shopStatus = prefs.getCustomShopNameStatus()
+            val isShopActive = prefs.isCustomShopNameActive()
+            val latestShopStatus = prefs.getLatestShopNameRequestStatus()
             val shopSubtitle = when {
                 !isPro -> null
-                shopStatus == PreferenceManager.SHOP_NAME_STATUS_PENDING -> getString(R.string.settings_shop_name_pending_badge)
-                shopStatus == PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED -> getString(R.string.shop_name_status_active_badge)
-                shopStatus == PreferenceManager.SHOP_NAME_STATUS_REJECTED -> getString(R.string.shop_name_status_rejected_title)
+                isShopActive && latestShopStatus == PreferenceManager.SHOP_NAME_STATUS_PENDING ->
+                    getString(R.string.shop_name_status_active_and_pending)
+                latestShopStatus == PreferenceManager.SHOP_NAME_STATUS_PENDING ->
+                    getString(R.string.settings_shop_name_pending_badge)
+                isShopActive ->
+                    getString(R.string.shop_name_status_active_badge)
+                latestShopStatus == PreferenceManager.SHOP_NAME_STATUS_REJECTED ->
+                    getString(R.string.shop_name_status_rejected_title)
                 else -> null
             }
             addMenuRow(

@@ -1039,8 +1039,22 @@
         reqWrap.innerHTML = reqs.map((r) => {
           const endSpec = endingMap.get(r.ending_id);
           const endLabel = endSpec?.label || r.ending_id;
+          if (r.status === "REJECTED") {
+            return `<div class="rep-card" style="padding:14px 16px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <strong>#${r.id} · ${esc(r.corrected_name || r.raw_name)}</strong>
+                  <span class="tag warn">REJECTED</span>
+                  <span class="tag">${esc(endLabel)}</span>
+                  <span class="tag">${esc(String(r.preferred_lang || "en").toUpperCase())}</span>
+                </div>
+                <span class="ops-meta">${esc(fmtTime(r.reviewed_at || r.created_at))}</span>
+              </div>
+              ${r.reject_reason ? `<div style="font-size:12.5px;color:var(--muted);margin-top:6px;">Reject reason: <span style="color:var(--danger);">${esc(r.reject_reason)}</span></div>` : ""}
+            </div>`;
+          }
           const preview = (r.spoken_text && r.spoken_text[r.preferred_lang]) || r.corrected_name || r.raw_name;
-          const statusCls = r.status === "APPROVED_CACHED" ? "ok" : (r.status === "REJECTED" ? "warn" : "pro");
+          const statusCls = r.status === "APPROVED_CACHED" ? "ok" : "pro";
           const readySet = new Set(r.langs_ready || []);
           const langInputs = langs.map((l) => {
             const val = (r.spoken_text && r.spoken_text[l]) || "";
@@ -1187,9 +1201,9 @@
 
     const cacheTbody = document.getElementById("shopCacheTbody");
     if (cacheTbody) {
-      const cache = lastShopData?.cache || [];
+      const cache = (lastShopData?.cache || []).filter((c) => c.status === "READY");
       if (!cache.length) {
-        cacheTbody.innerHTML = `<tr><td colspan="6" class="empty-state">No cached shop names yet.</td></tr>`;
+        cacheTbody.innerHTML = `<tr><td colspan="6" class="empty-state">No approved reusable shop names cached yet.</td></tr>`;
       } else {
         cacheTbody.innerHTML = cache.map((c) => `
           <tr>

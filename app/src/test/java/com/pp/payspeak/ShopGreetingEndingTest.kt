@@ -1,6 +1,9 @@
 package com.pp.payspeak
 
+import com.pp.payspeak.core.shopname.SavedShopName
 import com.pp.payspeak.core.shopname.ShopGreetingEnding
+import com.pp.payspeak.core.shopname.ShopNameSubmitAction
+import com.pp.payspeak.core.shopname.resolveShopNameSubmitAction
 import com.pp.payspeak.core.speech.voicepack.SarvamVoicePackFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,5 +67,148 @@ class ShopGreetingEndingTest {
     fun unknownEndingIdSafelyFallsBackToShopVisit() {
         assertEquals(ShopGreetingEnding.SHOP_VISIT, ShopGreetingEnding.fromId("UNKNOWN_STYLE"))
         assertEquals(ShopGreetingEnding.RIDE_DRIVER, ShopGreetingEnding.fromId("ride_driver"))
+    }
+
+    @Test
+    fun submitActionDisablesExactSamePendingOrActiveNameAndEnding() {
+        val k1 = ShopGreetingEnding.computeNameKey("Jay Ganesh Store", ShopGreetingEnding.SHOP_VISIT)
+        assertEquals(
+            ShopNameSubmitAction.DISABLED_SAME_PENDING,
+            resolveShopNameSubmitAction(
+                typedRawName = "  jay   ganesh store. ",
+                selectedEnding = ShopGreetingEnding.SHOP_VISIT,
+                latestRequestStatus = "PENDING",
+                latestRequestKey = k1,
+                activeApprovedKey = "",
+                savedApprovedKeys = emptySet(),
+                changesLeft = 2
+            )
+        )
+        assertEquals(
+            ShopNameSubmitAction.DISABLED_SAME_ACTIVE,
+            resolveShopNameSubmitAction(
+                typedRawName = "Jay Ganesh Store",
+                selectedEnding = ShopGreetingEnding.SHOP_VISIT,
+                latestRequestStatus = "APPROVED_CACHED",
+                latestRequestKey = k1,
+                activeApprovedKey = k1,
+                savedApprovedKeys = setOf(k1),
+                changesLeft = 2
+            )
+        )
+    }
+
+    @Test
+    fun submitActionShowsReplacePendingEvenWhenQuotaIsZero() {
+        val k1 = ShopGreetingEnding.computeNameKey("Jay Ganesh Store", ShopGreetingEnding.SHOP_VISIT)
+        // Changing text while pending
+        assertEquals(
+            ShopNameSubmitAction.CONFIRM_REPLACE_PENDING,
+            resolveShopNameSubmitAction(
+                typedRawName = "Shree Ganesh Store",
+                selectedEnding = ShopGreetingEnding.SHOP_VISIT,
+                latestRequestStatus = "PENDING",
+                latestRequestKey = k1,
+                activeApprovedKey = "",
+                savedApprovedKeys = emptySet(),
+                changesLeft = 0
+            )
+        )
+        // Same text but different ending while pending
+        assertEquals(
+            ShopNameSubmitAction.CONFIRM_REPLACE_PENDING,
+            resolveShopNameSubmitAction(
+                typedRawName = "Jay Ganesh Store",
+                selectedEnding = ShopGreetingEnding.RIDE_DRIVER,
+                latestRequestStatus = "PENDING",
+                latestRequestKey = k1,
+                activeApprovedKey = "",
+                savedApprovedKeys = emptySet(),
+                changesLeft = 0
+            )
+        )
+    }
+
+    @Test
+    fun submitActionDistinguishesNewRequestWithApprovedFromDirectAndSavedSwitch() {
+        val k1 = ShopGreetingEnding.computeNameKey("Jay Ganesh Store", ShopGreetingEnding.SHOP_VISIT)
+        val k2 = ShopGreetingEnding.computeNameKey("Ganesh Auto", ShopGreetingEnding.RIDE_DRIVER)
+        // New name when an approved name exists -> distinct warning keeping approved saved
+        assertEquals(
+            ShopNameSubmitAction.CONFIRM_NEW_KEEP_APPROVED,
+            resolveShopNameSubmitAction(
+                typedRawName = "Om Tea Stall",
+                selectedEnding = ShopGreetingEnding.FOOD_CAFE,
+                latestRequestStatus = "APPROVED_CACHED",
+                latestRequestKey = k2,
+                activeApprovedKey = k2,
+                savedApprovedKeys = setOf(k1, k2),
+                changesLeft = 1
+            )
+        )
+        // Typing an older inactive approved name -> instant switch (zero quota)
+        assertEquals(
+            ShopNameSubmitAction.SWITCH_EXISTING_SAVED,
+            resolveShopNameSubmitAction(
+                typedRawName = "Jay Ganesh Store",
+                selectedEnding = ShopGreetingEnding.SHOP_VISIT,
+                latestRequestStatus = "APPROVED_CACHED",
+                latestRequestKey = k2,
+                activeApprovedKey = k2,
+                savedApprovedKeys = setOf(k1, k2),
+                changesLeft = 0
+            )
+        )
+        // 0 changes left, no pending, brand-new name -> disabled limit reached
+        assertEquals(
+            ShopNameSubmitAction.DISABLED_LIMIT_REACHED,
+            resolveShopNameSubmitAction(
+                typedRawName = "Om Tea Stall",
+                selectedEnding = ShopGreetingEnding.FOOD_CAFE,
+                latestRequestStatus = "APPROVED_CACHED",
+                latestRequestKey = k2,
+                activeApprovedKey = k2,
+                savedApprovedKeys = setOf(k1, k2),
+                changesLeft = 0
+            )
+        )
+        // Fresh user or rejected request with no approved names -> direct submit
+        assertEquals(
+            ShopNameSubmitAction.SUBMIT_DIRECT,
+            resolveShopNameSubmitAction(
+                typedRawName = "Jay Ganesh Store",
+                selectedEnding = ShopGreetingEnding.SHOP_VISIT,
+                latestRequestStatus = "REJECTED",
+                latestRequestKey = k1,
+                activeApprovedKey = "",
+                savedApprovedKeys = emptySet(),
+                changesLeft = 3
+            )
+        )
+    }
+
+    @Test
+    fun savedShopNameStorageRoundTripsCleanly() {
+        val sample = listOf(
+            SavedShopName(
+                nameKey = "6fd7b411ec73161456d7a52f095f8070",
+                displayName = "Jay Ganesh | \"Store\"",
+                ending = ShopGreetingEnding.SHOP_VISIT,
+                version = 2,
+                langsReady = setOf("en", "hi", "mr", "gu", "bn", "kn", "te"),
+                clipUrls = mapOf("en" to "https://payspeak-api.payspeak-in.workers.dev/models/shop-names/6fd7b411ec73161456d7a52f095f8070/en.psvp?v=2"),
+                reviewedAt = 1798703025277L
+            )
+        )
+        val raw = SavedShopName.listToStorageString(sample)
+        val parsed = SavedShopName.listFromStorageString(raw)
+        assertEquals(1, parsed.size)
+        assertEquals(sample[0].nameKey, parsed[0].nameKey)
+        assertEquals(sample[0].displayName, parsed[0].displayName)
+        assertEquals(sample[0].ending, parsed[0].ending)
+        assertEquals(sample[0].version, parsed[0].version)
+        assertEquals(sample[0].langsReady, parsed[0].langsReady)
+        assertEquals(sample[0].clipUrls, parsed[0].clipUrls)
+        assertEquals(sample[0].reviewedAt, parsed[0].reviewedAt)
     }
 }

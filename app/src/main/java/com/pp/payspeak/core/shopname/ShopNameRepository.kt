@@ -34,7 +34,11 @@ data class ShopNameSyncState(
     val version: Int,
     val langsReady: Set<String>,
     val rejectReason: String,
-    val changesLeft: Int
+    val changesLeft: Int,
+    val activeApprovedName: String = "",
+    val activeApprovedKey: String = "",
+    val activeApprovedEnding: ShopGreetingEnding = ShopGreetingEnding.SHOP_VISIT,
+    val savedApprovedNames: List<SavedShopName> = emptyList()
 )
 
 /**
@@ -61,27 +65,64 @@ class ShopNameRepository private constructor(context: Context) {
         return File(File(baseDir, safeKey), "$safeLang.psvp")
     }
 
-    /** Returns a verified local single-clip PSVP file for [languageCode] if active & downloaded. */
-    fun resolveActiveClipFile(languageCode: String): File? {
-        if (!prefs.isCustomShopNameActive()) return null
-        val key = prefs.getCustomShopNameKey()
-        if (key.isBlank()) return null
+    /** Returns a verified local single-clip PSVP file for [nameKey] and [languageCode] if downloaded. */
+    fun resolveClipFile(nameKey: String, languageCode: String): File? {
+        if (nameKey.isBlank()) return null
         val lang = languageCode.trim().lowercase(java.util.Locale.US).take(2)
-        val f = clipFileFor(key, lang)
+        val f = clipFileFor(nameKey, lang)
         if (!f.isFile || f.length() < VoicePackIndex.HEADER_BYTES) return null
         return f
     }
 
-    fun getCurrentState(): ShopNameSyncState = ShopNameSyncState(
-        status = prefs.getCustomShopNameStatus(),
-        displayName = prefs.getCustomShopName(),
-        ending = ShopGreetingEnding.fromId(prefs.getCustomShopNameEnding()),
-        nameKey = prefs.getCustomShopNameKey(),
-        version = prefs.getCustomShopNameVersion(),
-        langsReady = prefs.getCustomShopNameLangsReady(),
-        rejectReason = prefs.getCustomShopNameRejectReason(),
-        changesLeft = prefs.getRemainingShopNameChangesThisMonth()
-    )
+    /** Returns a verified local single-clip PSVP file for [languageCode] if active & downloaded. */
+    fun resolveActiveClipFile(languageCode: String): File? {
+        if (!prefs.isCustomShopNameActive()) return null
+        return resolveClipFile(prefs.getCustomShopNameKey(), languageCode)
+    }
+
+    fun getCurrentState(): ShopNameSyncState {
+        val approved = prefs.getSavedApprovedShopNames()
+        val hasActive = prefs.isCustomShopNameActive()
+        val activeKey = if (hasActive) prefs.getCustomShopNameKey() else ""
+        val activeName = if (hasActive) prefs.getCustomShopName() else ""
+        val activeEnding = if (hasActive) ShopGreetingEnding.fromId(prefs.getCustomShopNameEnding()) else ShopGreetingEnding.SHOP_VISIT
+        val latestStatus = prefs.getLatestShopNameRequestStatus()
+        val latestName = prefs.getLatestShopNameRequestName().ifBlank { activeName }
+        val latestEnding = ShopGreetingEnding.fromId(prefs.getLatestShopNameRequestEnding())
+        val latestKey = prefs.getLatestShopNameRequestKey().ifBlank { activeKey }
+        return ShopNameSyncState(
+            status = latestStatus,
+            displayName = latestName,
+            ending = latestEnding,
+            nameKey = latestKey,
+            version = prefs.getCustomShopNameVersion(),
+            langsReady = prefs.getCustomShopNameLangsReady(),
+            rejectReason = prefs.getLatestShopNameRequestRejectReason(),
+            changesLeft = prefs.getRemainingShopNameChangesThisMonth(),
+            activeApprovedName = activeName,
+            activeApprovedKey = activeKey,
+            activeApprovedEnding = activeEnding,
+            savedApprovedNames = approved
+        )
+    }
+
+    /** Switches the active spoken name back to any previously approved entry (zero quota used). */
+    suspend fun activateSavedName(entry: SavedShopName, preferredLang: String): Boolean = withContext(Dispatchers.IO) {
+        prefs.selectActiveApprovedShopName(entry)
+        val urlsObj = if (entry.clipUrls.isNotEmpty()) JSONObject(entry.clipUrls) else null
+        if (urlsObj != null) {
+            // Ensure active preferred language clip is ready first, then top up remaining clips
+            val prefUrl = entry.clipUrls[preferredLang.lowercase(java.util.Locale.US).take(2)]
+            if (!prefUrl.isNullOrBlank()) {
+                val dest = clipFileFor(entry.nameKey, preferredLang)
+                if (!dest.isFile || dest.length() < VoicePackIndex.HEADER_BYTES) {
+                    downloadOneClip(prefUrl, dest)
+                }
+            }
+            downloadClipsMap(entry.nameKey, urlsObj, forceRefresh = false)
+        }
+        resolveClipFile(entry.nameKey, preferredLang) != null
+    }
 
     suspend fun submit(
         rawName: String,
@@ -154,15 +195,34 @@ class ShopNameRepository private constructor(context: Context) {
                 }
             }
 
-            prefs.applyServerShopNameState(
-                name = displayName,
-                endingId = resolvedEnding.id,
-                nameKey = nameKey,
-                status = status,
-                version = version,
-                langsReady = langsSet,
-                rejectReason = "",
-                changesLeft = changesLeft
+            val serverApproved = SavedShopName.listFromJsonArray(json.optJSONArray("approved_names"))
+            val mergedApproved = mergeApprovedLists(
+                serverApproved = serverApproved,
+                fallbackApproved = if (status == PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED) {
+                    val urlsMap = jsonObjectToStringMap(json.optJSONObject("clip_urls"))
+                    listOf(
+                        SavedShopName(
+                            nameKey = nameKey,
+                            displayName = displayName,
+                            ending = resolvedEnding,
+                            version = version,
+                            langsReady = langsSet,
+                            clipUrls = urlsMap
+                        )
+                    )
+                } else emptyList(),
+                existingLocal = prefs.getSavedApprovedShopNames()
+            )
+
+            prefs.applyServerShopNameSync(
+                latestStatus = status,
+                latestName = displayName,
+                latestEndingId = resolvedEnding.id,
+                latestNameKey = nameKey,
+                latestRejectReason = "",
+                approvedNames = mergedApproved,
+                changesLeft = changesLeft,
+                forceActivateKey = if (status == PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED) nameKey else null
             )
 
             // Best-effort instant cleanup of local temporary voice note once uploaded
@@ -173,7 +233,7 @@ class ShopNameRepository private constructor(context: Context) {
             if (status == PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED) {
                 val urlsObj = json.optJSONObject("clip_urls")
                 downloadClipsMap(nameKey, urlsObj)
-                pruneStaleNameDirs(keepKey = nameKey)
+                pruneStaleNameDirs(keepKeys = mergedApproved.map { it.nameKey }.toSet())
                 ShopNameSubmitOutcome.ActivatedFromCache(displayName, resolvedEnding, changesLeft)
             } else {
                 ShopNameSubmitOutcome.SubmittedPending(displayName, resolvedEnding, changesLeft)
@@ -203,14 +263,29 @@ class ShopNameRepository private constructor(context: Context) {
             val status = json.optString("status", "NONE")
             val changesLeft = json.optInt("changes_left", prefs.getRemainingShopNameChangesThisMonth())
 
+            val serverApproved = SavedShopName.listFromJsonArray(json.optJSONArray("approved_names"))
+
             if (status == "NONE") {
-                prefs.syncShopNameRemainingQuota(changesLeft)
+                if (serverApproved.isNotEmpty()) {
+                    prefs.applyServerShopNameSync(
+                        latestStatus = PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED,
+                        latestName = serverApproved.first().displayName,
+                        latestEndingId = serverApproved.first().ending.id,
+                        latestNameKey = serverApproved.first().nameKey,
+                        latestRejectReason = "",
+                        approvedNames = serverApproved,
+                        changesLeft = changesLeft
+                    )
+                    downloadMissingApprovedClips(serverApproved)
+                } else {
+                    prefs.syncShopNameRemainingQuota(changesLeft)
+                }
                 return@withContext getCurrentState()
             }
 
-            val displayName = json.optString("display_name", prefs.getCustomShopName())
-            val endingId = json.optString("ending_id", prefs.getCustomShopNameEnding())
-            val nameKey = json.optString("name_key", prefs.getCustomShopNameKey())
+            val displayName = json.optString("display_name", prefs.getLatestShopNameRequestName())
+            val endingId = json.optString("ending_id", prefs.getLatestShopNameRequestEnding())
+            val nameKey = json.optString("name_key", prefs.getLatestShopNameRequestKey())
             val version = json.optInt("version", 1).coerceAtLeast(1)
             val rejectReason = json.optString("reject_reason", "")
             val langsArr = json.optJSONArray("langs_ready")
@@ -223,23 +298,46 @@ class ShopNameRepository private constructor(context: Context) {
             }
             val prevVer = prefs.getCustomShopNameVersion()
             val prevKey = prefs.getCustomShopNameKey()
+            val mergedApproved = if (json.has("approved_names")) {
+                serverApproved
+            } else {
+                mergeApprovedLists(
+                    serverApproved = emptyList(),
+                    fallbackApproved = if (status == PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED && nameKey.isNotBlank()) {
+                        listOf(
+                            SavedShopName(
+                                nameKey = nameKey,
+                                displayName = displayName,
+                                ending = ShopGreetingEnding.fromId(endingId),
+                                version = version,
+                                langsReady = langsSet,
+                                clipUrls = jsonObjectToStringMap(json.optJSONObject("clip_urls"))
+                            )
+                        )
+                    } else emptyList(),
+                    existingLocal = prefs.getSavedApprovedShopNames()
+                )
+            }
 
-            prefs.applyServerShopNameState(
-                name = displayName,
-                endingId = endingId,
-                nameKey = nameKey,
-                status = status,
-                version = version,
-                langsReady = langsSet,
-                rejectReason = rejectReason,
+            prefs.applyServerShopNameSync(
+                latestStatus = status,
+                latestName = displayName,
+                latestEndingId = endingId,
+                latestNameKey = nameKey,
+                latestRejectReason = rejectReason,
+                approvedNames = mergedApproved,
                 changesLeft = changesLeft
             )
 
-            if (status == PreferenceManager.SHOP_NAME_STATUS_APPROVED_CACHED && nameKey.isNotBlank()) {
-                val urlsObj = json.optJSONObject("clip_urls")
-                val forceRefresh = (prevKey != nameKey || prevVer != version)
-                downloadClipsMap(nameKey, urlsObj, forceRefresh = forceRefresh)
-                pruneStaleNameDirs(keepKey = nameKey)
+            // Download clips for all saved approved names; never delete older approved clip dirs!
+            val activeEntry = mergedApproved.firstOrNull { it.nameKey == prefs.getCustomShopNameKey() }
+            if (activeEntry != null && activeEntry.clipUrls.isNotEmpty()) {
+                val forceRefresh = (prevKey == activeEntry.nameKey && prevVer != activeEntry.version)
+                downloadClipsMap(activeEntry.nameKey, JSONObject(activeEntry.clipUrls), forceRefresh = forceRefresh)
+            }
+            downloadMissingApprovedClips(mergedApproved)
+            if (mergedApproved.isNotEmpty()) {
+                pruneStaleNameDirs(keepKeys = mergedApproved.map { it.nameKey }.toSet())
             }
             getCurrentState()
         } catch (err: Exception) {
@@ -305,10 +403,48 @@ class ShopNameRepository private constructor(context: Context) {
         }
     }
 
-    private fun pruneStaleNameDirs(keepKey: String) {
-        val safeKeep = keepKey.replace(Regex("[^a-f0-9]"), "")
+    private fun downloadMissingApprovedClips(approved: List<SavedShopName>) {
+        val activeLang = prefs.getLanguage().code
+        for (entry in approved) {
+            val urlStr = entry.clipUrls[activeLang] ?: continue
+            val dest = clipFileFor(entry.nameKey, activeLang)
+            if (!dest.isFile || dest.length() < VoicePackIndex.HEADER_BYTES) {
+                downloadOneClip(urlStr, dest)
+            }
+        }
+    }
+
+    private fun mergeApprovedLists(
+        serverApproved: List<SavedShopName>,
+        fallbackApproved: List<SavedShopName>,
+        existingLocal: List<SavedShopName>
+    ): List<SavedShopName> {
+        val merged = LinkedHashMap<String, SavedShopName>()
+        for (entry in serverApproved) merged[entry.nameKey] = entry
+        for (entry in fallbackApproved) merged.putIfAbsent(entry.nameKey, entry)
+        if (serverApproved.isEmpty()) {
+            for (entry in existingLocal) merged.putIfAbsent(entry.nameKey, entry)
+        }
+        return merged.values.toList()
+    }
+
+    private fun jsonObjectToStringMap(obj: JSONObject?): Map<String, String> {
+        if (obj == null) return emptyMap()
+        return buildMap {
+            val it = obj.keys()
+            while (it.hasNext()) {
+                val k = it.next()
+                val v = obj.optString(k)
+                if (k.length == 2 && v.startsWith("https://")) put(k, v)
+            }
+        }
+    }
+
+    private fun pruneStaleNameDirs(keepKeys: Set<String>) {
+        val safeKeep = keepKeys.map { it.replace(Regex("[^a-f0-9]"), "") }.filter { it.isNotBlank() }.toSet()
+        if (safeKeep.isEmpty()) return
         baseDir.listFiles()?.forEach { child ->
-            if (child.isDirectory && child.name != safeKeep) {
+            if (child.isDirectory && child.name !in safeKeep) {
                 runCatching { child.deleteRecursively() }
             }
         }
