@@ -93,10 +93,27 @@ class VoiceAndLocaleSyncRegressionTest {
     fun voiceLanguageSwitchSerializesSyncAndWritesPackIdBeforeLanguage() {
         val controllerSrc = File(javaDir, "com/pp/payspeak/services/PaymentAnnouncerController.kt").readText(Charsets.UTF_8)
         assertTrue("syncPreferencesToEngines must serialize under syncLock", controllerSrc.contains("synchronized(syncLock)"))
-        assertTrue("syncPreferencesToEngines must drain concurrent prefsDirty writes", controllerSrc.contains("while (prefsDirty.get())"))
         assertTrue(
-            "prefsListener must preload preferenceManager.getLanguage() instead of stale languageManager",
+            "PaymentAnnouncerController must implement OnSharedPreferenceChangeListener directly so R8 cannot strip the WeakHashMap listener field",
+            controllerSrc.contains("SharedPreferences.OnSharedPreferenceChangeListener") &&
+                controllerSrc.contains("rawPrefs.registerOnSharedPreferenceChangeListener(this)") &&
+                !controllerSrc.contains("private val prefsListener")
+        )
+        assertTrue(
+            "syncPreferencesToEngines must always read live speed/volume/chime prefs directly without prefsDirty early-return",
+            controllerSrc.contains("val speed = preferenceManager.getTTSSpeed()") &&
+                controllerSrc.contains("val volume = preferenceManager.getVoiceVolume() / 100f") &&
+                controllerSrc.contains("val chime = preferenceManager.getChimeSound()") &&
+                !controllerSrc.contains("if (!needForce && !wasDirty)")
+        )
+        assertTrue(
+            "onSharedPreferenceChanged must preload preferenceManager.getLanguage() instead of stale languageManager",
             controllerSrc.contains("val targetLang = preferenceManager.getLanguage().code")
+        )
+        val voiceFragSrc = File(javaDir, "com/pp/payspeak/ui/VoiceFragment.kt").readText(Charsets.UTF_8)
+        assertTrue(
+            "VoiceFragment must push preference edits immediately via refreshPreferencesNow()",
+            voiceFragSrc.contains("announcer.refreshPreferencesNow()")
         )
 
         val sheetSrc = File(javaDir, "com/pp/payspeak/ui/components/VoiceLanguagesBottomSheet.kt").readText(Charsets.UTF_8)

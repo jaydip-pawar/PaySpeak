@@ -367,6 +367,7 @@ class VoiceFragment : Fragment() {
                 else -> ChimeSound.BELL
             }
             prefs.setChimeSound(selected)
+            announcer.refreshPreferencesNow()
             if (selected != ChimeSound.NONE) {
                 announcer.previewChime(selected)
             }
@@ -395,6 +396,7 @@ class VoiceFragment : Fragment() {
             }
             if (fromUser && !isDraggingSpeed) {
                 prefs.setTTSSpeed(value / 10f)
+                announcer.refreshPreferencesNow()
             }
         }
         sliderSpeed.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
@@ -402,6 +404,7 @@ class VoiceFragment : Fragment() {
             override fun onStopTrackingTouch(slider: Slider) {
                 isDraggingSpeed = false
                 prefs.setTTSSpeed(slider.value / 10f)
+                announcer.refreshPreferencesNow()
             }
         })
 
@@ -413,6 +416,7 @@ class VoiceFragment : Fragment() {
             tvVolume.text = getString(R.string.voice_percent_format, value.toInt())
             if (fromUser && !isDraggingVolume) {
                 prefs.setVoiceVolume(value.toInt())
+                announcer.refreshPreferencesNow()
             }
         }
         sliderVolume.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
@@ -420,6 +424,7 @@ class VoiceFragment : Fragment() {
             override fun onStopTrackingTouch(slider: Slider) {
                 isDraggingVolume = false
                 prefs.setVoiceVolume(slider.value.toInt())
+                announcer.refreshPreferencesNow()
             }
         })
 
@@ -427,18 +432,21 @@ class VoiceFragment : Fragment() {
         switchDnd.isChecked = prefs.isSpeakInDndEnabled()
         switchDnd.setOnCheckedChangeListener { _, isChecked ->
             prefs.setSpeakInDndEnabled(isChecked)
+            announcer.refreshPreferencesNow()
         }
 
         val switchDuringCalls = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchSpeakDuringCalls)
         switchDuringCalls.isChecked = prefs.isSpeakDuringCallsEnabled()
         switchDuringCalls.setOnCheckedChangeListener { _, isChecked ->
             prefs.setSpeakDuringCallsEnabled(isChecked)
+            announcer.refreshPreferencesNow()
         }
 
         val switchVolumeBoost = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchVolumeBoost)
         switchVolumeBoost.isChecked = prefs.isVolumeBoostEnabled()
         switchVolumeBoost.setOnCheckedChangeListener { _, isChecked ->
             prefs.setVolumeBoostEnabled(isChecked)
+            announcer.refreshPreferencesNow()
         }
     }
 

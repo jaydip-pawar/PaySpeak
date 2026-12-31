@@ -40,7 +40,8 @@ private const val RECENT_ANNOUNCEMENT_TTL_MS = 10 * 60_000L
  * fallback), announcements fire directly with 0ms latency for notifications and a brief 900ms
  * upgrade grace window for SMS.
  */
-class PaymentAnnouncerController private constructor(appContext: Context) {
+class PaymentAnnouncerController private constructor(appContext: Context) :
+    SharedPreferences.OnSharedPreferenceChangeListener {
 
     companion object {
         @Volatile private var INSTANCE: PaymentAnnouncerController? = null
@@ -92,13 +93,11 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
         }
     }
 
-    private val prefsDirty = java.util.concurrent.atomic.AtomicBoolean(true)
     private val syncLock = Any()
-    @Volatile private var fallbackToEnglishPending: Boolean = false
+    @Volatile private var lastSyncedSignature: String = ""
 
-    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (!shouldSyncForPreferenceKey(key)) return@OnSharedPreferenceChangeListener
-        prefsDirty.set(true)
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (!shouldSyncForPreferenceKey(key)) return
         controllerScope.launch(Dispatchers.IO) {
             syncPreferencesToEngines(force = true)
             if (key == "language" || key?.startsWith("voice_pack_") == true) {
@@ -112,7 +111,14 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     init {
         controllerScope.launch(Dispatchers.IO) { syncPreferencesToEngines(force = true) }
-        rawPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        // Register `this` (process-wide singleton) instead of a field lambda so R8 can never strip
+        // the strong reference out from under SharedPreferencesImpl's WeakHashMap!
+        rawPrefs.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    /** Immediately pushes current voice/sound preferences into SpeechEngine without waiting on async listeners. */
+    fun refreshPreferencesNow() {
+        syncPreferencesToEngines(force = true)
     }
 
     fun warmUp() {
@@ -159,7 +165,6 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
     fun isInActiveCall(): Boolean = speechEngine.isInActiveCall()
 
     fun invalidateVoiceCache() {
-        prefsDirty.set(true)
         speechEngine.invalidateVoiceCache()
     }
 
@@ -172,33 +177,34 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
 
     private fun syncPreferencesToEngines(force: Boolean = false) {
         synchronized(syncLock) {
-            var needForce = force
-            do {
-                val wasDirty = prefsDirty.getAndSet(false)
-                if (!needForce && !wasDirty) {
-                    if (!fallbackToEnglishPending) return
-                    val preferredNow = preferenceManager.getLanguage()
-                    val preferredPackNow = resolveAllowedPackId(preferredNow.code)
-                    if (!speechEngine.hasVoicePackFor(preferredNow.code, preferredPackNow)) {
-                        return
-                    }
-                }
-                needForce = false
-                val preferred = preferenceManager.getLanguage()
-                val preferredPack = resolveAllowedPackId(preferred.code)
-                val effective = preferred
-                fallbackToEnglishPending = false
-                val effectivePack = preferredPack
-                synchronized(langLock) {
-                    languageManager.setLanguage(effective)
-                }
-                speechEngine.setSpeechRate(preferenceManager.getTTSSpeed())
-                speechEngine.setVolume(preferenceManager.getVoiceVolume() / 100f)
-                speechEngine.setChimeSound(preferenceManager.getChimeSound())
-                speechEngine.setVoicePackId(effectivePack)
-                speechEngine.setSpeakInDndEnabled(preferenceManager.isSpeakInDndEnabled())
-                speechEngine.setSpeakDuringCallsEnabled(preferenceManager.isSpeakDuringCallsEnabled())
-                speechEngine.setVolumeBoostEnabled(preferenceManager.isVolumeBoostEnabled())
+            // Always read the lightweight in-memory SharedPreferences values directly (<0.01 ms, zero
+            // disk I/O) so chime, speed, volume, and language can NEVER go stale due to R8 listener
+            // shrinking, GC of WeakHashMap entries, or async apply() races.
+            val preferred = preferenceManager.getLanguage()
+            val preferredPack = resolveAllowedPackId(preferred.code)
+            val effective = preferred
+            val effectivePack = preferredPack
+            val speed = preferenceManager.getTTSSpeed()
+            val volume = preferenceManager.getVoiceVolume() / 100f
+            val chime = preferenceManager.getChimeSound()
+            val speakInDnd = preferenceManager.isSpeakInDndEnabled()
+            val speakDuringCalls = preferenceManager.isSpeakDuringCallsEnabled()
+            val volumeBoost = preferenceManager.isVolumeBoostEnabled()
+
+            synchronized(langLock) {
+                languageManager.setLanguage(effective)
+            }
+            speechEngine.setSpeechRate(speed)
+            speechEngine.setVolume(volume)
+            speechEngine.setChimeSound(chime)
+            speechEngine.setVoicePackId(effectivePack)
+            speechEngine.setSpeakInDndEnabled(speakInDnd)
+            speechEngine.setSpeakDuringCallsEnabled(speakDuringCalls)
+            speechEngine.setVolumeBoostEnabled(volumeBoost)
+
+            val signature = "${effective.code}|$effectivePack|$speed|$volume|${chime.id}|$speakInDnd|$speakDuringCalls|$volumeBoost"
+            if (force || signature != lastSyncedSignature) {
+                lastSyncedSignature = signature
                 DebugLogger.logVoiceRoute(
                     surface = "SYNC",
                     requestedLang = preferred.code,
@@ -206,7 +212,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) {
                     packId = effectivePack ?: "none",
                     packReady = speechEngine.hasVoicePackFor(effective.code, effectivePack)
                 )
-            } while (prefsDirty.get())
+            }
         }
     }
 
