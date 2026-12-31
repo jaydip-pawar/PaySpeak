@@ -3,64 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PaySpeak — Free UPI Payment Soundbox App for Indian Merchants</title>
+  <title>PaySpeak — UPI Payment Soundbox App for Android</title>
   <meta name="description" content="Turn your Android phone into a loud, instant UPI &amp; Bank SMS voice soundbox in offline Indian languages — zero monthly hardware rent." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <meta name="theme-color" content="#0E4E53" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F6F2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1415" />
   <link rel="canonical" href="https://payspeak.in/" />
+  <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="PaySpeak" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:url" content="https://payspeak.in/" />
-  <meta property="og:title" content="PaySpeak — Free UPI Payment Soundbox App for Indian Merchants" />
+  <meta property="og:title" content="PaySpeak — UPI Payment Soundbox App for Android" />
   <meta property="og:description" content="Instant UPI &amp; Bank SMS voice announcements in offline Indian languages — zero monthly soundbox rent." />
-  <meta property="og:image" content="https://payspeak.in/assets/payspeak-icon-512.png" />
+  <meta property="og:image" content="https://payspeak.in/assets/og-card-1200x630.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="PaySpeak instant payment voice soundbox app showing live voice alerts and payment breakdown" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PaySpeak — Free UPI Payment Soundbox App for Indian Merchants" />
+  <meta name="twitter:title" content="PaySpeak — UPI Payment Soundbox App for Android" />
   <meta name="twitter:description" content="Turn your Android phone into a fast, private payment voice soundbox across Indian languages." />
-  <meta name="twitter:image" content="https://payspeak.in/assets/payspeak-icon-512.png" />
+  <meta name="twitter:image" content="https://payspeak.in/assets/og-card-1200x630.png" />
+  <meta name="twitter:image:alt" content="PaySpeak instant payment voice soundbox app showing live voice alerts and payment breakdown" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "PaySpeak",
+        "url": "https://payspeak.in/",
+        "inLanguage": "en-IN"
+      },
       {
         "@type": "Organization",
         "name": "PaySpeak",
         "url": "https://payspeak.in/",
         "logo": "https://payspeak.in/assets/payspeak-icon-512.png",
         "email": "support@payspeak.in",
-        "sameAs": ["https://play.google.com/store/apps/details?id=com.pp.payspeak"]
+        "areaServed": "IN",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "email": "support@payspeak.in",
+          "contactType": "customer support",
+          "areaServed": "IN"
+        },
+        "sameAs": [
+          "https://play.google.com/store/apps/details?id=com.pp.payspeak",
+          "https://www.youtube.com/watch?v=UiGvmqySCrM"
+        ]
       },
       {
         "@type": "SoftwareApplication",
-        "name": "PaySpeak — UPI Payment Soundbox",
+        "name": "PaySpeak — Payment Soundbox",
         "operatingSystem": "Android 8.0+",
         "applicationCategory": "FinanceApplication",
         "url": "https://payspeak.in/",
         "downloadUrl": "https://play.google.com/store/apps/details?id=com.pp.payspeak",
-        "image": "https://payspeak.in/assets/payspeak-icon-512.png",
+        "image": "https://payspeak.in/assets/og-card-1200x630.png",
+        "inLanguage": ["en", "hi", "mr", "gu", "bn", "kn", "te"],
         "description": "Ad-supported Android UPI, Bank SMS, and Credit Card payment voice soundbox supporting Indian languages, major banks, UPI apps, and multi-currency alerts.",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+        "featureList": [
+          "Instant voice alerts for UPI, Bank SMS, and Credit Card transactions",
+          "Offline Indian language voice packs with no login required",
+          "On-device fake-alert and spam filtering",
+          "Automatic local payment ledger and cashflow charts",
+          "Shop Staff QR pairing and Pro Custom Shop Name closing alerts"
+        ],
+        "offers": [
+          { "@type": "Offer", "name": "PaySpeak Free (Ad-Supported)", "price": "0", "priceCurrency": "INR" },
+          { "@type": "Offer", "name": "PaySpeak Pro Monthly", "price": "99", "priceCurrency": "INR" },
+          { "@type": "Offer", "name": "PaySpeak Pro Yearly", "price": "499", "priceCurrency": "INR" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need to link my bank account or enter my UPI PIN?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Never. PaySpeak does not ask for login, phone number, bank password, or UPI PIN. It reads incoming payment alerts on your phone and announces detected payment amounts aloud." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does PaySpeak announce fake WhatsApp messages or promotional offers?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. PaySpeak checks alerts on-device to verify real UPI notifications and bank credit/debit SMS while filtering out spam offers, OTPs, balance alerts, and fake chats." }
+          },
+          {
+            "@type": "Question",
+            "name": "Will it speak when my phone screen is locked?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. After allowing payment alert access and unrestricted battery during setup, PaySpeak announces payments loudly even while your screen is locked." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can my cashier or shop helper hear payments on their phone too?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Owners can pair a staff phone with a 6-digit code or QR code. Only the amount, app name, and time are shared — never bank balances, OTPs, or customer names." }
+          }
+        ]
       }
     ]
   }
   </script>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
-  <link rel="shortcut icon" href="assets/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://payspeak-api.payspeak-in.workers.dev" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Anek+Devanagari:wght@600;700&family=Anek+Gujarati:wght@600;700&family=Anek+Kannada:wght@600;700&family=Anek+Latin:wght@400;500;600;700;800&family=Anek+Telugu:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
 </head>
 <body>
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="/" aria-label="PaySpeak">
-        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
-        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
+        <img class="brand-logo brand-logo-light" src="/assets/logo-horizontal-light.svg" alt="PaySpeak" width="268" height="64" decoding="async" />
+        <img class="brand-logo brand-logo-dark" src="/assets/logo-horizontal-dark.svg" alt="PaySpeak" width="268" height="64" decoding="async" />
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#features">Features</a>
@@ -101,6 +162,8 @@
         <a href="#faq">FAQs</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/refund">Refund Policy</a>
+        <a href="/delete-data">Delete Data</a>
       </nav>
       <a class="btn btn-primary" style="margin-top:auto;" href="https://play.google.com/store/apps/details?id=com.pp.payspeak" target="_blank" rel="noopener">Download Free</a>
     </div>
@@ -207,14 +270,14 @@
       <div class="container">
         <div class="strip-label">Works with major Indian UPI apps &amp; bank SMS alerts</div>
         <div class="apps-row">
-          <span class="app-pill">PhonePe</span>
-          <span class="app-pill">Google Pay</span>
-          <span class="app-pill">Paytm</span>
-          <span class="app-pill">BharatPe</span>
-          <span class="app-pill">BHIM UPI</span>
-          <span class="app-pill">WhatsApp Pay</span>
-          <span class="app-pill">Amazon Pay</span>
-          <span class="app-pill">Major Banks &amp; Currencies</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/phonepe.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="Pe" data-color="#5B4CE2" />PhonePe</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/google_pay.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="GP" data-color="#2563EB" />Google Pay</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/paytm.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="Pt" data-color="#0891B2" />Paytm</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bharatpe.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="Bp" data-color="#0D9488" />BharatPe</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bhim.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="BH" data-color="#4338CA" />BHIM UPI</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/whatsapp.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="WA" data-color="#10B981" />WhatsApp Pay</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/amazon_pay.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="Az" data-color="#EA580C" />Amazon Pay</span>
+          <span class="app-pill"><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/sbi.png?v=2" width="22" height="22" alt="" loading="lazy" decoding="async" data-mono="SB" data-color="#1D4ED8" />Major Banks &amp; Currencies</span>
           <a class="app-pill app-pill-link" href="/supported-apps">View full list →</a>
         </div>
       </div>
@@ -422,6 +485,6 @@
       </div>
     </div>
   </footer>
-  <script src="app.js"></script>
+  <script src="/app.js?v=2" defer></script>
 </body>
 </html>

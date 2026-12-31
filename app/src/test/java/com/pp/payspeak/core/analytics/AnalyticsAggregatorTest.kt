@@ -16,7 +16,8 @@ class AnalyticsAggregatorTest {
         timestamp: Long,
         app: String = PaymentApp.PHONEPE.name,
         type: TransactionType = TransactionType.CREDIT,
-        reportedFalse: Boolean = false
+        reportedFalse: Boolean = false,
+        currency: String = "INR"
     ) = AnnouncedPayment(
         id = id,
         amount = amount,
@@ -29,7 +30,8 @@ class AnalyticsAggregatorTest {
         confidence = 0.98f,
         reportedFalse = reportedFalse,
         transactionType = type.name,
-        sourcePackage = ""
+        sourcePackage = "",
+        currency = currency
     )
 
     @Test
@@ -221,5 +223,33 @@ class AnalyticsAggregatorTest {
         assertEquals("HDFC_BANK", summary.appShares[1].appKey)
         assertEquals("HDFC Bank", summary.appShares[1].displayName)
         assertEquals(30, summary.appShares[1].percent)
+    }
+
+    @Test
+    fun `foreign currency transactions are excluded from INR totals and summarized separately`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 31, 15, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val window = AnalyticsAggregator.buildWindow(AnalyticsPeriod.TODAY, 0, cal.timeInMillis)
+        val ts = cal.timeInMillis
+        val items = listOf(
+            makePayment(1, 50000L, ts, PaymentApp.PHONEPE.name, TransactionType.CREDIT, currency = "INR"),
+            makePayment(2, 1000L, ts, PaymentApp.HDFC_BANK.name, TransactionType.CREDIT, currency = "USD"),
+            makePayment(3, 250L, ts, PaymentApp.HDFC_BANK.name, TransactionType.DEBIT, currency = "USD"),
+            makePayment(4, 2000L, ts, PaymentApp.HDFC_BANK.name, TransactionType.CREDIT, currency = "EUR")
+        )
+        val summary = AnalyticsAggregator.summarize(window, items, bankSmsLabel = "Bank SMS")
+        assertEquals(50000L, summary.creditTotalPaise)
+        assertEquals(0L, summary.debitTotalPaise)
+        assertEquals(1, summary.creditCount)
+        assertEquals(100, summary.appShares[0].percent)
+        assertEquals(2, summary.foreignCurrencyTotals.size)
+        assertEquals("EUR", summary.foreignCurrencyTotals[0].currency)
+        assertEquals(2000L, summary.foreignCurrencyTotals[0].creditPaise)
+        assertEquals("USD", summary.foreignCurrencyTotals[1].currency)
+        assertEquals(1000L, summary.foreignCurrencyTotals[1].creditPaise)
+        assertEquals(250L, summary.foreignCurrencyTotals[1].debitPaise)
+        assertEquals(2, summary.foreignCurrencyTotals[1].count)
     }
 }

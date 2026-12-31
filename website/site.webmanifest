@@ -1,0 +1,21 @@
+{
+  "name": "PaySpeak — UPI Payment Soundbox",
+  "short_name": "PaySpeak",
+  "description": "Turn your Android phone into a loud, instant UPI & Bank SMS payment voice soundbox in offline Indian languages.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#0E4E53",
+  "icons": [
+    {
+      "src": "/assets/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/payspeak-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

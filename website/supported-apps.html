@@ -5,28 +5,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Supported Banks, UPI Apps &amp; Currencies — PaySpeak</title>
   <meta name="description" content="Complete list of supported Indian banks, credit card issuers, payment gateways, UPI &amp; payment apps, and currencies supported by PaySpeak." />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0E4E53" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F6F2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1415" />
   <link rel="canonical" href="https://payspeak.in/supported-apps" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
-  <link rel="shortcut icon" href="assets/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PaySpeak" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:url" content="https://payspeak.in/supported-apps" />
+  <meta property="og:title" content="Supported Banks, UPI Apps &amp; Currencies — PaySpeak" />
+  <meta property="og:description" content="Browse all supported UPI apps, Indian banks, credit card issuers, gateways, and currencies announced aloud by PaySpeak." />
+  <meta property="og:image" content="https://payspeak.in/assets/og-card-1200x630.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="PaySpeak supported UPI apps and banks" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Supported Banks, UPI Apps &amp; Currencies — PaySpeak" />
+  <meta name="twitter:description" content="Browse all supported UPI apps, Indian banks, credit card issuers, gateways, and currencies announced aloud by PaySpeak." />
+  <meta name="twitter:image" content="https://payspeak.in/assets/og-card-1200x630.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "Supported Banks, UPI Apps & Currencies — PaySpeak",
+        "url": "https://payspeak.in/supported-apps",
+        "isPartOf": { "@type": "WebSite", "name": "PaySpeak", "url": "https://payspeak.in/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "PaySpeak", "item": "https://payspeak.in/" },
+          { "@type": "ListItem", "position": 2, "name": "Supported Banks & UPI Apps", "item": "https://payspeak.in/supported-apps" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://payspeak-api.payspeak-in.workers.dev" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
 </head>
 <body>
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="/" aria-label="PaySpeak">
-        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
-        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
+        <img class="brand-logo brand-logo-light" src="/assets/logo-horizontal-light.svg" alt="PaySpeak" width="268" height="64" decoding="async" />
+        <img class="brand-logo brand-logo-dark" src="/assets/logo-horizontal-dark.svg" alt="PaySpeak" width="268" height="64" decoding="async" />
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="/">Home</a>
+        <a href="/#features">Features</a>
+        <a href="/#pricing">Pro Plan</a>
+        <a href="/#faq">FAQs</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/refund">Refunds</a>
@@ -59,6 +99,7 @@
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms &amp; Conditions</a>
         <a href="/refund">Refund Policy</a>
+        <a href="/delete-data">Delete Data</a>
       </nav>
     </div>
   </div>
@@ -74,72 +115,157 @@
 
       <input id="supportedAppsSearch" class="search-box" type="search" placeholder="Search bank, UPI app, or currency…" aria-label="Search supported apps and banks" />
 
-      <h2>Supported Currencies (9)</h2>
-      <div class="chip-cloud">
-        <span data-searchable>INR · ₹ Rupee</span>
-        <span data-searchable>USD · $ US Dollar</span>
-        <span data-searchable>EUR · € Euro</span>
-        <span data-searchable>GBP · £ Pound</span>
-        <span data-searchable>AED · Dirham</span>
-        <span data-searchable>SGD · S$ Singapore</span>
-        <span data-searchable>AUD · A$ Australia</span>
-        <span data-searchable>CAD · C$ Canada</span>
-        <span data-searchable>JPY · ¥ Yen</span>
-      </div>
+      <section data-search-group>
+        <h2>Supported Currencies (9)</h2>
+        <div class="chip-cloud">
+          <span data-searchable>INR · ₹ Rupee</span>
+          <span data-searchable>USD · $ US Dollar</span>
+          <span data-searchable>EUR · € Euro</span>
+          <span data-searchable>GBP · £ Pound</span>
+          <span data-searchable>AED · Dirham</span>
+          <span data-searchable>SGD · S$ Singapore</span>
+          <span data-searchable>AUD · A$ Australia</span>
+          <span data-searchable>CAD · C$ Canada</span>
+          <span data-searchable>JPY · ¥ Yen</span>
+        </div>
+      </section>
 
-      <h2>Supported UPI &amp; Payment Apps (28)</h2>
-      <div class="chip-cloud">
-        <span data-searchable>PhonePe &amp; PhonePe Business</span>
-        <span data-searchable>Google Pay (GPay) &amp; GPay for Business</span>
-        <span data-searchable>Paytm &amp; Paytm for Business</span>
-        <span data-searchable>BHIM UPI</span>
-        <span data-searchable>BharatPe &amp; BharatPe Merchant</span>
-        <span data-searchable>Amazon Pay</span>
-        <span data-searchable>WhatsApp Pay</span>
-        <span data-searchable>CRED</span>
-        <span data-searchable>MobiKwik</span>
-        <span data-searchable>super.money</span>
-        <span data-searchable>Navi UPI</span>
-        <span data-searchable>FamPay</span>
-        <span data-searchable>Slice</span>
-        <span data-searchable>Jupiter</span>
-        <span data-searchable>Fi Money</span>
-        <span data-searchable>Freecharge</span>
-        <span data-searchable>HDFC PayZapp</span>
-        <span data-searchable>Airtel Thanks</span>
-        <span data-searchable>JioPay &amp; JioFinance</span>
-        <span data-searchable>Groww UPI</span>
-        <span data-searchable>Tata Neu</span>
-        <span data-searchable>Flipkart UPI</span>
-        <span data-searchable>POP UPI</span>
-        <span data-searchable>CheQ</span>
-        <span data-searchable>Kiwi</span>
-        <span data-searchable>INDmoney</span>
-        <span data-searchable>Khatabook</span>
-        <span data-searchable>MoneyView</span>
-      </div>
+      <section data-search-group>
+        <h2>Supported UPI &amp; Payment Apps (28)</h2>
+        <div class="chip-cloud">
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/phonepe.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Pe" data-color="#5B4CE2" />PhonePe &amp; PhonePe Business</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/google_pay.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="GP" data-color="#2563EB" />Google Pay (GPay) &amp; GPay for Business</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/paytm.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Pt" data-color="#0891B2" />Paytm &amp; Paytm for Business</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bhim.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="BH" data-color="#4338CA" />BHIM UPI</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bharatpe.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Bp" data-color="#0D9488" />BharatPe &amp; BharatPe Merchant</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/amazon_pay.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Az" data-color="#EA580C" />Amazon Pay</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/whatsapp.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="WA" data-color="#10B981" />WhatsApp Pay</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/cred.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CR" data-color="#1E293B" />CRED</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/mobikwik.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Mk" data-color="#0284C7" />MobiKwik</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/super_money.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SM" data-color="#7C3AED" />super.money</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/navi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Nv" data-color="#16A34A" />Navi UPI</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/fampay.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Fm" data-color="#D97706" />FamPay</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/slice.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Sl" data-color="#7E22CE" />Slice</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/jupiter.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Ju" data-color="#EF4444" />Jupiter</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/fi_money.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Fi" data-color="#0D9488" />Fi Money</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/freecharge.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Fc" data-color="#EA580C" />Freecharge</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/payzapp.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="PZ" data-color="#004C8F" />HDFC PayZapp</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/airtel_thanks.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Ai" data-color="#DC2626" />Airtel Thanks</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/jiopay.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Ji" data-color="#0F3CC9" />JioPay &amp; JioFinance</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/groww.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Gr" data-color="#00B386" />Groww UPI</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/tata_neu.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="TN" data-color="#6D28D9" />Tata Neu</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/flipkart.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Fk" data-color="#2563EB" />Flipkart UPI</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/pop_upi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="PO" data-color="#F97316" />POP UPI</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/cheq.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CQ" data-color="#0F172A" />CheQ</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/kiwi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Kw" data-color="#65A30D" />Kiwi</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/indmoney.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IN" data-color="#0EA5E9" />INDmoney</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/khatabook.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="KB" data-color="#DC2626" />Khatabook</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/moneyview.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="MV" data-color="#15803D" />MoneyView</span>
+        </div>
+      </section>
 
       <h2>Supported Banks, Credit Cards &amp; Payment Gateways (71)</h2>
-      <div data-searchable>
+
+      <section class="bank-group" data-search-group>
         <h3>Public Sector Banks (12)</h3>
-        <p>State Bank of India (SBI / YONO / SBI Card), Punjab National Bank (PNB), Bank of Baroda (BOB / BOBCARD), Canara Bank, Union Bank of India, Bank of India (BOI), Indian Bank, Indian Overseas Bank (IOB), Central Bank of India (CBI), UCO Bank, Bank of Maharashtra (BOM), Punjab &amp; Sind Bank (PSB).</p>
-      </div>
-      <div data-searchable>
+        <div class="chip-cloud">
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/sbi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SB" data-color="#1D4ED8" />State Bank of India (SBI / YONO / SBI Card)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/pnb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="PN" data-color="#8E1B3A" />Punjab National Bank (PNB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bob.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="BB" data-color="#EA580C" />Bank of Baroda (BOB / BOBCARD)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/canara.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CN" data-color="#0284C7" />Canara Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/union.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="UB" data-color="#1E40AF" />Union Bank of India</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/boi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="BI" data-color="#1D4ED8" />Bank of India (BOI)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/indian.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IB" data-color="#1E3A8A" />Indian Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/iob.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IO" data-color="#0369A1" />Indian Overseas Bank (IOB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/cbi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CB" data-color="#1E40AF" />Central Bank of India (CBI)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/uco.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="UC" data-color="#0284C7" />UCO Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bom.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="BM" data-color="#0369A1" />Bank of Maharashtra (BOM)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/psb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="PS" data-color="#15803D" />Punjab &amp; Sind Bank (PSB)</span>
+        </div>
+      </section>
+
+      <section class="bank-group" data-search-group>
         <h3>Private Sector Banks (20)</h3>
-        <p>HDFC Bank (Accounts &amp; Credit Cards), ICICI Bank (Accounts, iMobile &amp; Credit Cards), Axis Bank (Accounts &amp; Credit Cards), Kotak Mahindra Bank &amp; Kotak 811, IDFC FIRST Bank, IndusInd Bank, YES Bank, Federal Bank, RBL Bank, IDBI Bank, Bandhan Bank, South Indian Bank (SIB), Karur Vysya Bank (KVB), City Union Bank (CUB), Karnataka Bank, DCB Bank, Tamilnad Mercantile Bank (TMB), CSB Bank, J&amp;K Bank, Dhanlaxmi Bank.</p>
-      </div>
-      <div data-searchable>
+        <div class="chip-cloud">
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/hdfc.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="HD" data-color="#004C8F" />HDFC Bank (Accounts &amp; Credit Cards)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/icici.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IC" data-color="#EA580C" />ICICI Bank (Accounts, iMobile &amp; Credit Cards)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/axis.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="AX" data-color="#97144D" />Axis Bank (Accounts &amp; Credit Cards)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/kotak.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="KT" data-color="#DC2626" />Kotak Mahindra Bank &amp; Kotak 811</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/idfc.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="ID" data-color="#9B1C1C" />IDFC FIRST Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/indusind.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="II" data-color="#991B1B" />IndusInd Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/yes.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="YB" data-color="#1D4ED8" />YES Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/federal.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="FB" data-color="#1E3A8A" />Federal Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/rbl.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="RB" data-color="#1D4ED8" />RBL Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/idbi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IB" data-color="#007A53" />IDBI Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bandhan.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="BD" data-color="#1E40AF" />Bandhan Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/sib.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SI" data-color="#B91C1C" />South Indian Bank (SIB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/kvb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="KV" data-color="#15803D" />Karur Vysya Bank (KVB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/cub.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CU" data-color="#1E3A8A" />City Union Bank (CUB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/karnataka.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="KB" data-color="#6B21A8" />Karnataka Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/dcb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="DC" data-color="#0066B3" />DCB Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/tmb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="TM" data-color="#7E22CE" />Tamilnad Mercantile Bank (TMB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/csb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CS" data-color="#EA580C" />CSB Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/jk.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="JK" data-color="#15803D" />J&amp;K Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/dhanlaxmi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="DL" data-color="#15803D" />Dhanlaxmi Bank</span>
+        </div>
+      </section>
+
+      <section class="bank-group" data-search-group>
         <h3>Small Finance &amp; Payments Banks (16)</h3>
-        <p>AU Small Finance Bank, Equitas Small Finance Bank, Ujjivan Small Finance Bank, Jana Small Finance Bank, Suryoday Small Finance Bank, Utkarsh Small Finance Bank, ESAF Small Finance Bank, Unity Small Finance Bank, Shivalik Small Finance Bank, Capital Small Finance Bank, India Post Payments Bank (IPPB), Airtel Payments Bank, Jio Payments Bank, Fino Payments Bank, NSDL Payments Bank, Paytm Payments Bank.</p>
-      </div>
-      <div data-searchable>
+        <div class="chip-cloud">
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/au.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="AU" data-color="#6B21A8" />AU Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/equitas.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="EQ" data-color="#1E3A8A" />Equitas Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/ujjivan.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="UJ" data-color="#0F766E" />Ujjivan Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/jana.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="JN" data-color="#1E40AF" />Jana Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/suryoday.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SY" data-color="#EA580C" />Suryoday Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/utkarsh.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="UT" data-color="#4338CA" />Utkarsh Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/esaf.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="ES" data-color="#991B1B" />ESAF Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/unity.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="UN" data-color="#0D9488" />Unity Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/shivalik.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SH" data-color="#B45309" />Shivalik Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/capital.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CP" data-color="#1E3A8A" />Capital Small Finance Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/ippb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IP" data-color="#991B1B" />India Post Payments Bank (IPPB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/airtelpb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Ai" data-color="#DC2626" />Airtel Payments Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/jiopb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Ji" data-color="#0F3CC9" />Jio Payments Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/finopb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="FP" data-color="#1D4ED8" />Fino Payments Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/nsdlpb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="NS" data-color="#1E3A8A" />NSDL Payments Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/paytmpb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Pt" data-color="#0891B2" />Paytm Payments Bank</span>
+        </div>
+      </section>
+
+      <section class="bank-group" data-search-group>
         <h3>Co-operative &amp; Regional Rural Banks (7)</h3>
-        <p>Saraswat Co-operative Bank, Cosmos Co-operative Bank, GS Mahanagar Co-op Bank, TJSB Sahakari Bank, SVC Co-operative Bank, Abhyudaya Co-op Bank, Regional Rural Bank (incl. 2025 merged UP, Gujarat, Rajasthan, Andhra Pradesh &amp; Maharashtra Gramin Banks).</p>
-      </div>
-      <div data-searchable>
+        <div class="chip-cloud">
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/saraswat.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SW" data-color="#EA580C" />Saraswat Co-operative Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/cosmos.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CM" data-color="#1D4ED8" />Cosmos Co-operative Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/gsmahanagar.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="GM" data-color="#0F766E" />GS Mahanagar Co-op Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/tjsb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="TJ" data-color="#B91C1C" />TJSB Sahakari Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/svc.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SV" data-color="#0369A1" />SVC Co-operative Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/abhyudaya.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="AB" data-color="#0F766E" />Abhyudaya Co-op Bank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/gramin.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="GB" data-color="#15803D" />Regional Rural Bank (incl. 2025 merged UP, Gujarat, Rajasthan, Andhra Pradesh &amp; Maharashtra Gramin Banks)</span>
+        </div>
+      </section>
+
+      <section class="bank-group" data-search-group>
         <h3>Foreign Banks, Credit Card &amp; BNPL Issuers (16)</h3>
-        <p>American Express (Amex), HSBC India, Standard Chartered (SCB), DBS Bank India, Citibank, OneCard, SBM Bank India, Scapia, Bajaj Pay &amp; Bajaj Finserv, Razorpay, Cashfree, PayU, BillDesk, CCAvenue, Easebuzz, Instamojo.</p>
-      </div>
+        <div class="chip-cloud">
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/amex.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="AE" data-color="#0284C7" />American Express (Amex)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/hsbc.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="HS" data-color="#DC2626" />HSBC India</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/scb.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SC" data-color="#047857" />Standard Chartered (SCB)</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/dbs.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="DB" data-color="#DC2626" />DBS Bank India</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/citi.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Ci" data-color="#1D4ED8" />Citibank</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/onecard.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="OC" data-color="#111827" />OneCard</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/sbm.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="SM" data-color="#0F766E" />SBM Bank India</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/scapia.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Sc" data-color="#EA580C" />Scapia</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/bajaj_finserv.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Bj" data-color="#0066B3" />Bajaj Pay &amp; Bajaj Finserv</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/razorpay.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="Rz" data-color="#1D4ED8" />Razorpay</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/cashfree.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CF" data-color="#6D28D9" />Cashfree</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/payu.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="PU" data-color="#15803D" />PayU</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/billdesk.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="BD" data-color="#EA580C" />BillDesk</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/ccavenue.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="CC" data-color="#0284C7" />CCAvenue</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/easebuzz.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="EB" data-color="#4F46E5" />Easebuzz</span>
+          <span class="brand-chip" data-searchable><img class="brand-icon" src="https://payspeak-api.payspeak-in.workers.dev/models/icons/instamojo.png?v=2" width="22" height="22" loading="lazy" decoding="async" alt="" data-mono="IM" data-color="#4F46E5" />Instamojo</span>
+        </div>
+      </section>
     </article>
   </main>
 
@@ -157,6 +283,6 @@
       </div>
     </div>
   </footer>
-  <script src="app.js"></script>
+  <script src="/app.js?v=2" defer></script>
 </body>
 </html>

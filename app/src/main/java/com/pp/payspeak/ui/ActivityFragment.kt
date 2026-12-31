@@ -328,6 +328,22 @@ class ActivityFragment : Fragment() {
         tvNet.setTextColor(ContextCompat.getColor(ctx, if (isNegNet) R.color.ps_debit_coral else R.color.ps_credit_green))
         tvBarHint.text = getString(R.string.analytics_net_cashflow)
 
+        val tvForeign = view?.findViewById<TextView>(R.id.tvAnalyticsForeignTotals)
+        if (tvForeign != null) {
+            if (summary.foreignCurrencyTotals.isEmpty()) {
+                tvForeign.visibility = View.GONE
+            } else {
+                val lines = summary.foreignCurrencyTotals.map { fx ->
+                    val parts = mutableListOf<String>()
+                    if (fx.creditPaise > 0L) parts += "+${CurrencyFormatter.formatMoney(fx.creditPaise, fx.currency)}"
+                    if (fx.debitPaise > 0L) parts += "-${CurrencyFormatter.formatMoney(fx.debitPaise, fx.currency)}"
+                    "${fx.currency}: ${parts.joinToString(" · ")}"
+                }
+                tvForeign.text = lines.joinToString("   •   ")
+                tvForeign.visibility = View.VISIBLE
+            }
+        }
+
         val hasChartData = summary.buckets.any { it.creditPaise > 0L || it.debitPaise > 0L }
         barChart.visibility = if (hasChartData) View.VISIBLE else View.GONE
         tvBarHint.visibility = if (hasChartData) View.VISIBLE else View.GONE

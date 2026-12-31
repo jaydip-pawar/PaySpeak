@@ -313,6 +313,17 @@
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
+                <TextView
+                    android:id="@+id/tvAnalyticsForeignTotals"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/anek_latin_medium"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/md_theme_onSurfaceVariant"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
                 <com.pp.payspeak.ui.components.RevenueBarChartView
                     android:id="@+id/revenueBarChart"
                     android:layout_width="match_parent"

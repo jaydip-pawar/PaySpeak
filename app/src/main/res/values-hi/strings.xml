@@ -1,18 +1,12 @@
 <resources>
     <string name="app_name">PaySpeak</string>
-    <string name="app_subtitle">पेमेंट आवाज़ सहायक</string>
     <string name="notification_channel_name">PaySpeak घोषणाएँ</string>
     <string name="notification_channel_description">पेमेंट आवाज़ अलर्ट के लिए सूचनाएँ</string>
-    <string name="service_listening">पेमेंट का इंतज़ार हो रहा है…</string>
-
     <string name="lang_start_title">अपनी भाषा चुनें</string>
     <string name="lang_start_subtitle">ऐप के लिए अपनी पसंदीदा भाषा चुनें। आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</string>
     <string name="lang_sheet_title">ऐप की भाषा</string>
     <string name="lang_sheet_subtitle">पूरे ऐप को कई भारतीय भाषाओं में बदलें</string>
-
-    <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_continue">आगे बढ़ें</string>
-    <string name="onboarding_get_started">शुरू करें</string>
     <string name="onboarding_listen_pill">सुनें</string>
     <string name="back">पीछे</string>
 
@@ -60,50 +54,27 @@
     <string name="setup_badge_required">ज़रूरी</string>
     <string name="setup_btn_allow">अनुमति दें</string>
     <string name="setup_btn_enable">चालू करें</string>
-    <string name="setup_btn_granted">चालू है</string>
     <string name="setup_continue_home">होम पर जाएँ</string>
     <string name="setup_footer_note">आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</string>
     <string name="setup_progress">सेटअप प्रगति: %2$d में से %1$d चालू</string>
 
     <string name="nav_home">होम</string>
-    <string name="nav_activity">लेनदेन</string>
     <string name="nav_transactions">लेनदेन</string>
     <string name="nav_voice">आवाज़</string>
     <string name="nav_settings">सेटिंग्स</string>
 
     <string name="home_status_listening">पेमेंट के लिए तैयार</string>
-    <string name="home_status_paused">आवाज़ रुकी हुई है</string>
     <string name="home_status_subtitle_credit_only">प्राप्त पेमेंट बोलकर बता रहा है</string>
     <string name="home_status_subtitle_debit_only">भेजे गए पेमेंट बोलकर बता रहा है</string>
     <string name="home_status_subtitle_both">आए और भेजे दोनों पेमेंट बोलकर बता रहा है</string>
     <string name="home_status_quiet_hours">शांत समय चालू · चुपचाप रिकॉर्ड हो रहा है</string>
     <string name="home_chip_notifications">नोटिफिकेशन</string>
     <string name="home_chip_sms">बैंक SMS</string>
-    <string name="home_action_required">ध्यान दें</string>
     <string name="home_action_required_hint">बाकी अनुमतियाँ चालू करें ताकि कोई पेमेंट न छूटे</string>
-    <string name="home_fix_now">अभी ठीक करें</string>
-    <string name="home_later">बाद में</string>
-    <string name="home_today_received_label">आज प्राप्त राशि</string>
-    <string name="home_today_amount">₹0</string>
     <string name="home_in_count_pill">%1$d आए</string>
     <string name="home_out_count_pill">%1$d भेजे</string>
-    <string name="home_sent_today_summary">आज भेजे: -%1$s (%2$d भेजे)</string>
-    <string name="home_view_analytics">विश्लेषण →</string>
-    <string name="home_recent_transactions">ताज़ा लेनदेन</string>
-    <string name="home_view_all">सभी देखें</string>
-    <string name="home_no_transactions_yet">अभी कोई लेनदेन नहीं</string>
-    <string name="home_no_transactions_hint">आए और भेजे गए सभी पेमेंट यहाँ अपने आप दिखेंगे</string>
     <string name="action_missed_short">छूटा?</string>
-
-    <string name="home_perm_notif_access_title">पेमेंट अलर्ट बंद है</string>
-    <string name="home_perm_notif_access_desc">PhonePe, GPay, Paytm और WhatsApp पेमेंट सुनने के लिए नोटिफिकेशन अनुमति चालू करें।</string>
     <string name="home_perm_sms_title">बैंक SMS अलर्ट बंद है</string>
-    <string name="home_perm_sms_desc">कुछ बैंक केवल SMS भेजते हैं, ऐप अलर्ट नहीं।</string>
-    <string name="home_perm_battery_title">बैकग्राउंड सीमित है</string>
-    <string name="home_perm_battery_desc">स्क्रीन बंद होने पर पेमेंट आवाज़ रुक सकती है।</string>
-    <string name="home_perm_autostart_title">ऑटोस्टार्ट बंद है</string>
-    <string name="home_perm_autostart_desc">फोन रीस्टार्ट होने पर PaySpeak चालू रखने के लिए ऑटोस्टार्ट दें।</string>
-
     <string name="period_today">आज</string>
     <string name="period_week">सप्ताह</string>
     <string name="period_month">महीना</string>
@@ -114,7 +85,6 @@
     <string name="analytics_net_badge">शुद्ध %1$s</string>
     <string name="analytics_breakdown_title">पेमेंट विवरण</string>
     <string name="analytics_by_source">ऐप के अनुसार</string>
-    <string name="analytics_payments_word">लेनदेन</string>
     <string name="analytics_others_label">अन्य</string>
     <string name="activity_search_hint">नाम या राशि खोजें…</string>
     <string name="activity_filter_all">सभी</string>
@@ -319,9 +289,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_shop_name_saved_pending">सेव किया गया! मंज़ूरी मिलते ही दुकान का नाम अलर्ट में शुरू हो जाएगा। (इस महीने %1$d बदलाव बाकी)</string>
     <string name="pack_state_paused">डाउनलोड रुका है</string>
     <string name="settings_save">सहेजें</string>
-    <string name="home_speak_today_cd">आज का कुल हिसाब ज़ोर से सुनें</string>
-    <string name="pro_all_unlocked_banner">सभी प्रो सुविधाएँ अभी आपके लिए मुफ्त खुली हैं!</string>
-
     <string name="cancel">रद्द करें</string>
 
     <!-- Home v4 Clean Pass, 3-Dot Top-Up & Pro Checkout -->
@@ -371,7 +338,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cta_loading_video">वीडियो विज्ञापन लोड हो रहा है…</string>
     <string name="pass_unlimited_note">अधिकतम 30 मुफ़्त दिन कभी भी जोड़ें</string>
     <string name="pass_pro_home_title">PaySpeak Pro चालू है</string>
-    <string name="pass_pro_home_sub">दैनिक वीडियो विज्ञापन नहीं · लगातार 24/7 अलर्ट</string>
     <string name="pass_pro_home_desc">सभी प्रो टूल चालू हैं — बिना दैनिक विज्ञापन रिन्यूअल, शांत समय, न्यूनतम राशि, CSV एक्सपोर्ट और पूरा वार्षिक विवरण।</string>
     <string name="pass_pro_manage_cta">प्रो प्लान देखें</string>
     <string name="pass_go_pro_strip">विज्ञापन नहीं चाहिए? Pro लें · ₹99/माह या ₹499/साल</string>
@@ -396,7 +362,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_pay_method_upi">UPI ऑटोपे (PhonePe / GPay / Paytm)</string>
     <string name="pro_pay_method_card">डेबिट / क्रेडिट कार्ड (टेस्ट मोड)</string>
     <string name="pro_test_checkout_pay_cta">%1$s भुगतान करें और प्रो चालू करें</string>
-    <string name="pro_test_checkout_processing">PaySpeak Pro चालू हो रहा है…</string>
     <string name="pro_test_checkout_note">डिबग टेस्ट भुगतान — जांच के लिए सभी प्रो फीचर तुरंत चालू होंगे।</string>
 
     <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->

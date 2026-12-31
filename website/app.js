@@ -220,6 +220,25 @@
     });
   });
 
+  // 5b. Brand icon monogram fallback if remote R2 PNG fails to load
+  document.querySelectorAll("img.brand-icon").forEach((img) => {
+    const swapToMono = () => {
+      if (img.dataset.fellBack) return;
+      img.dataset.fellBack = "1";
+      const badge = document.createElement("span");
+      badge.className = "brand-mono";
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = img.dataset.mono || "₹";
+      if (img.dataset.color) badge.style.background = img.dataset.color;
+      img.replaceWith(badge);
+    };
+    if (img.complete && img.naturalWidth === 0) {
+      swapToMono();
+    } else {
+      img.addEventListener("error", swapToMono, { once: true });
+    }
+  });
+
   // 6. Live Search Filter on Supported Apps Page
   const appSearch = document.getElementById("supportedAppsSearch");
   if (appSearch) {
@@ -228,6 +247,11 @@
       document.querySelectorAll("[data-searchable]").forEach((el) => {
         const hit = !q || el.textContent.toLowerCase().includes(q);
         el.style.display = hit ? "" : "none";
+      });
+      document.querySelectorAll("[data-search-group]").forEach((grp) => {
+        const visible = grp.querySelectorAll("[data-searchable]").length > 0 &&
+          Array.from(grp.querySelectorAll("[data-searchable]")).some((el) => el.style.display !== "none");
+        grp.style.display = !q || visible ? "" : "none";
       });
     });
   }

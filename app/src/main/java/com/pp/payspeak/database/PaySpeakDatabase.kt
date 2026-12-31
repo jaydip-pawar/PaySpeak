@@ -65,34 +65,34 @@ interface AnnouncedPaymentDao {
         currency: String = "INR"
     )
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT' AND currency = 'INR'")
     suspend fun getTodayCreditTotalPaiseSnapshot(startOfDayMs: Long): Long
 
-    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT' AND currency = 'INR'")
     suspend fun getTodayCreditCountSnapshot(startOfDayMs: Long): Int
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT' AND currency = 'INR'")
     suspend fun getTodayDebitTotalPaiseSnapshot(startOfDayMs: Long): Long
 
-    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT' AND currency = 'INR'")
     suspend fun getTodayDebitCountSnapshot(startOfDayMs: Long): Int
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT' AND currency = 'INR'")
     fun observeTodayTotalPaise(startOfDayMs: Long): Flow<Long>
 
-    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'CREDIT' AND currency = 'INR'")
     fun observeTodayCount(startOfDayMs: Long): Flow<Int>
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT' AND currency = 'INR'")
     fun observeTodayDebitTotalPaise(startOfDayMs: Long): Flow<Long>
 
-    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    @Query("SELECT COUNT(*) FROM announced_payments WHERE timestamp >= :startOfDayMs AND reportedFalse = 0 AND transactionType = 'DEBIT' AND currency = 'INR'")
     fun observeTodayDebitCount(startOfDayMs: Long): Flow<Int>
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startMs AND timestamp < :endMs AND reportedFalse = 0 AND transactionType = 'CREDIT'")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startMs AND timestamp < :endMs AND reportedFalse = 0 AND transactionType = 'CREDIT' AND currency = 'INR'")
     fun observeCreditTotalInRange(startMs: Long, endMs: Long): Flow<Long>
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startMs AND timestamp < :endMs AND reportedFalse = 0 AND transactionType = 'DEBIT'")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM announced_payments WHERE timestamp >= :startMs AND timestamp < :endMs AND reportedFalse = 0 AND transactionType = 'DEBIT' AND currency = 'INR'")
     fun observeDebitTotalInRange(startMs: Long, endMs: Long): Flow<Long>
 
     @Query("SELECT COUNT(*) FROM announced_payments WHERE reportedFalse = 0")

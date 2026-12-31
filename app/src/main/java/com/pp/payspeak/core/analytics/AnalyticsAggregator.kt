@@ -36,6 +36,13 @@ data class AppShareBreakdown(
     val percent: Int
 )
 
+data class CurrencyTotalBreakdown(
+    val currency: String,
+    val creditPaise: Long,
+    val debitPaise: Long,
+    val count: Int
+)
+
 data class PeriodAnalyticsSummary(
     val window: PeriodWindow,
     val creditTotalPaise: Long,
@@ -47,7 +54,8 @@ data class PeriodAnalyticsSummary(
     val buckets: List<BarChartBucket>,
     val appShares: List<AppShareBreakdown>,
     val shareSourceCount: Int = creditCount + debitCount,
-    val shareIsDebitOnly: Boolean = false
+    val shareIsDebitOnly: Boolean = false,
+    val foreignCurrencyTotals: List<CurrencyTotalBreakdown> = emptyList()
 )
 
 data class ChartAxisLabels(
@@ -128,17 +136,32 @@ object AnalyticsAggregator {
         appNameResolver: ((String) -> String)? = null
     ): PeriodAnalyticsSummary {
         val valid = payments.filter { !it.reportedFalse && it.timestamp >= window.startMs && it.timestamp < window.endMs }
-        val credits = valid.filter { it.resolvedType() == TransactionType.CREDIT }
-        val debits = valid.filter { it.resolvedType() == TransactionType.DEBIT }
+        val inrValid = valid.filter { it.resolvedCurrency() == "INR" }
+        val foreignValid = valid.filter { it.resolvedCurrency() != "INR" }
+
+        val credits = inrValid.filter { it.resolvedType() == TransactionType.CREDIT }
+        val debits = inrValid.filter { it.resolvedType() == TransactionType.DEBIT }
 
         val creditTotal = credits.sumOf { it.amount }
         val debitTotal = debits.sumOf { it.amount }
         val avgCredit = if (credits.isNotEmpty()) creditTotal / credits.size else 0L
 
-        val buckets = buildBuckets(window, valid, axisLabels)
+        val buckets = buildBuckets(window, inrValid, axisLabels)
         val shareIsDebitOnly = credits.isEmpty() && debits.isNotEmpty()
-        val shareSource = if (credits.isNotEmpty()) credits else valid
+        val shareSource = if (credits.isNotEmpty()) credits else inrValid
         val shares = buildAppShares(shareSource, bankSmsLabel, othersLabel, appNameResolver)
+
+        val foreignTotals = foreignValid
+            .groupBy { it.resolvedCurrency() }
+            .toSortedMap()
+            .map { (code, list) ->
+                CurrencyTotalBreakdown(
+                    currency = code,
+                    creditPaise = list.filter { it.resolvedType() == TransactionType.CREDIT }.sumOf { it.amount },
+                    debitPaise = list.filter { it.resolvedType() == TransactionType.DEBIT }.sumOf { it.amount },
+                    count = list.size
+                )
+            }
 
         return PeriodAnalyticsSummary(
             window = window,
@@ -151,7 +174,8 @@ object AnalyticsAggregator {
             buckets = buckets,
             appShares = shares,
             shareSourceCount = shareSource.size,
-            shareIsDebitOnly = shareIsDebitOnly
+            shareIsDebitOnly = shareIsDebitOnly,
+            foreignCurrencyTotals = foreignTotals
         )
     }
 

@@ -72,8 +72,8 @@ object StatementExporter {
         labels: StatementLabels = StatementLabels()
     ): String {
         val startOfToday = CurrencyFormatter.startOfTodayMillis()
-        val todayCredit = payments.filter { it.timestamp >= startOfToday && it.resolvedType() == TransactionType.CREDIT }
-        val todayDebit = payments.filter { it.timestamp >= startOfToday && it.resolvedType() == TransactionType.DEBIT }
+        val todayCredit = payments.filter { it.timestamp >= startOfToday && it.resolvedCurrency() == "INR" && it.resolvedType() == TransactionType.CREDIT }
+        val todayDebit = payments.filter { it.timestamp >= startOfToday && it.resolvedCurrency() == "INR" && it.resolvedType() == TransactionType.DEBIT }
         val allCredit = payments.filter { it.resolvedType() == TransactionType.CREDIT }
         val allDebit = payments.filter { it.resolvedType() == TransactionType.DEBIT }
 

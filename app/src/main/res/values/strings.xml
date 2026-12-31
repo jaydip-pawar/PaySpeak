@@ -1,10 +1,7 @@
 <resources>
     <string name="app_name">PaySpeak</string>
-    <string name="app_subtitle">Payment Announcement Assistant</string>
     <string name="notification_channel_name">PaySpeak Announcements</string>
     <string name="notification_channel_description">Notifications for payment announcements</string>
-    <string name="service_listening">Listening for payments…</string>
-
     <!-- Language Start Screen & Picker -->
     <string name="lang_start_title">Choose your language</string>
     <string name="lang_start_subtitle">Select your preferred app language. You can change it anytime in Settings.</string>
@@ -12,9 +9,7 @@
     <string name="lang_sheet_subtitle">Switch the entire app across Indian languages</string>
 
     <!-- Onboarding Common -->
-    <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>
-    <string name="onboarding_get_started">Get Started</string>
     <string name="onboarding_listen_pill">Listen</string>
     <string name="back">Back</string>
 
@@ -65,53 +60,31 @@
     <string name="setup_badge_required">Required</string>
     <string name="setup_btn_allow">Allow Now</string>
     <string name="setup_btn_enable">Enable</string>
-    <string name="setup_btn_granted">Granted</string>
     <string name="setup_continue_home">Continue to Home</string>
     <string name="setup_footer_note">You can change these anytime in Settings.</string>
     <string name="setup_progress">Setup progress: %1$d of %2$d enabled</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_activity">Transactions</string>
     <string name="nav_transactions">Transactions</string>
     <string name="nav_voice">Voice</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Home Dashboard v3 -->
     <string name="home_status_listening">Listening for payments</string>
-    <string name="home_status_paused">Announcements paused</string>
     <string name="home_status_subtitle_credit_only">Speaking received payments aloud</string>
     <string name="home_status_subtitle_debit_only">Speaking sent payments aloud</string>
     <string name="home_status_subtitle_both">Speaking received &amp; sent payments aloud</string>
     <string name="home_status_quiet_hours">Shop quiet hours active · tracking silently</string>
     <string name="home_chip_notifications">Notifications</string>
     <string name="home_chip_sms">Bank SMS</string>
-    <string name="home_action_required">ACTION REQUIRED</string>
     <string name="home_action_required_hint">Enable permissions so no payment is missed</string>
-    <string name="home_fix_now">Fix now</string>
-    <string name="home_later">Later</string>
-    <string name="home_today_received_label">TODAY\'S RECEIVED</string>
-    <string name="home_today_amount">₹0</string>
     <string name="home_in_count_pill">%1$d in</string>
     <string name="home_out_count_pill">%1$d out</string>
-    <string name="home_sent_today_summary">Sent today: -%1$s (%2$d out)</string>
-    <string name="home_view_analytics">Analytics →</string>
-    <string name="home_recent_transactions">Recent Payments</string>
-    <string name="home_view_all">View All</string>
-    <string name="home_no_transactions_yet">No payments yet</string>
-    <string name="home_no_transactions_hint">Your received and sent payments will appear here automatically</string>
     <string name="action_missed_short">Missed?</string>
 
     <!-- Home permission cards -->
-    <string name="home_perm_notif_access_title">Payment alerts turned off</string>
-    <string name="home_perm_notif_access_desc">Turn on notification access to announce payments from PhonePe, GPay, Paytm, and WhatsApp.</string>
     <string name="home_perm_sms_title">Bank SMS alerts off</string>
-    <string name="home_perm_sms_desc">Some bank transfers only send SMS and not app alerts.</string>
-    <string name="home_perm_battery_title">Background activity restricted</string>
-    <string name="home_perm_battery_desc">Announcements may stop when your screen is locked.</string>
-    <string name="home_perm_autostart_title">Autostart restricted by phone</string>
-    <string name="home_perm_autostart_desc">Allow autostart in phone settings so PaySpeak keeps running after restart.</string>
-
     <!-- Transactions & Analytics v2 -->
     <string name="period_today">Today</string>
     <string name="period_week">Week</string>
@@ -123,7 +96,6 @@
     <string name="analytics_net_badge">Net %1$s</string>
     <string name="analytics_breakdown_title">Payment Breakdown</string>
     <string name="analytics_by_source">By source</string>
-    <string name="analytics_payments_word">Payments</string>
     <string name="analytics_others_label">Others</string>
     <string name="activity_search_hint">Search name or amount…</string>
     <string name="activity_filter_all">All</string>
@@ -333,9 +305,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="settings_shop_name_saved_pending">Saved on your phone! Shop-name alerts will play once this feature is activated and approved. (%1$d changes left this month)</string>
     <string name="pack_state_paused">Download paused</string>
     <string name="settings_save">Save</string>
-    <string name="home_speak_today_cd">Speak today\'s total aloud</string>
-    <string name="pro_all_unlocked_banner">All Pro features are unlocked for you right now!</string>
-
     <string name="cancel">Cancel</string>
 
     <!-- Home v4 Clean Pass, 3-Dot Top-Up & Pro Checkout -->
@@ -385,7 +354,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_cta_loading_video">Loading video advertisement…</string>
     <string name="pass_unlimited_note">Bank up to 30 free days — anytime</string>
     <string name="pass_pro_home_title">PaySpeak Pro Active</string>
-    <string name="pass_pro_home_sub">No daily video ads · Continuous 24/7 alerts</string>
     <string name="pass_pro_home_desc">All Pro tools are unlocked — no daily ad renewals, quiet hours, minimum amount filter, CSV export &amp; full yearly analytics.</string>
     <string name="pass_pro_manage_cta">Manage Pro Plan</string>
     <string name="pass_go_pro_strip">Skip daily video ads? Go Pro · ₹99/mo or ₹499/yr</string>
@@ -410,7 +378,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pro_pay_method_upi">UPI AutoPay (PhonePe / GPay / Paytm)</string>
     <string name="pro_pay_method_card">Debit / Credit Card (Test Mode)</string>
     <string name="pro_test_checkout_pay_cta">Pay %1$s &amp; Activate Pro</string>
-    <string name="pro_test_checkout_processing">Activating PaySpeak Pro…</string>
     <string name="pro_test_checkout_note">Debug test checkout — activates all Pro features immediately for verification.</string>
 
     <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->

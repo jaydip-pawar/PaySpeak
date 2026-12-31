@@ -4,6 +4,7 @@
         <!-- Preserve merchant ledger & voice preferences across encrypted Google Backup -->
         <!-- Strictly exclude tamper-proof pass store, shop bearer tokens, and downloadable models -->
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.pro_store.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.shop_team.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.op_metrics.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.model_sync.xml" />
@@ -16,6 +17,7 @@
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_store.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.pro_store.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.shop_team.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.op_metrics.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.model_sync.xml" />

@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /ps-console
-Disallow: /ps-console.html
 
 Sitemap: https://payspeak.in/sitemap.xml

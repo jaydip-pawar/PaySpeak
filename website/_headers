@@ -2,6 +2,19 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://payspeak-api.payspeak-in.workers.dev https://payspeak.in; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://payspeak-api.payspeak-in.workers.dev; media-src 'self' blob: https://payspeak-api.payspeak-in.workers.dev; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+
+/styles.css
+  Cache-Control: public, max-age=3600
+
+/app.js
+  Cache-Control: public, max-age=3600
+
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=86400
 
 /ps-console
   X-Robots-Tag: noindex, nofollow, noarchive

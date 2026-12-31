@@ -48,6 +48,11 @@ object ShopEventBridge {
         if (!owner.isProvisioned) return
 
         ioScope.launch {
+            // Match ShopTeamActivity gate: 0-day / expired owners cannot relay live payments until renewed.
+            val hasAccess = com.pp.payspeak.utils.FeatureFlags.hasProAccess(
+                com.pp.payspeak.utils.PreferenceManager(appCtx)
+            ) || com.pp.payspeak.core.pass.PassTimeManager.getInstance(appCtx).getSnapshot().hasActiveTimeOrPro
+            if (!hasAccess) return@launch
             runCatching {
                 val brand = AppCatalogRegistry.resolveBrand(
                     context = appCtx,

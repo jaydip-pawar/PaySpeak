@@ -11,8 +11,16 @@ import java.util.Calendar
 class PreferenceManager(context: Context) {
     private val appContext: Context = context.applicationContext ?: context
     private val prefs: SharedPreferences = context.getSharedPreferences("com.pp.payspeak.preferences", Context.MODE_PRIVATE)
+    private val proPrefs: SharedPreferences = context.getSharedPreferences(PRO_PREFS_NAME, Context.MODE_PRIVATE)
+
+    init {
+        ensureProStoreMigrated()
+    }
 
     companion object {
+        const val PRO_PREFS_NAME = "com.pp.payspeak.pro_store"
+        private const val KEY_PRO_MIGRATED = "pro_migrated_to_isolated_store"
+        private val proMigrationLock = Any()
         private const val KEY_LANGUAGE = "language"
         private const val KEY_APP_LANGUAGE = "app_ui_language"
         private const val KEY_LANGUAGE_SELECTED = "language_selected"
@@ -255,7 +263,41 @@ class PreferenceManager(context: Context) {
         return isMinuteInsideWindow(nowMin, getQuietHoursStartMinutes(), getQuietHoursEndMinutes())
     }
 
-    fun isProActive(): Boolean = prefs.getBoolean(KEY_PRO_ACTIVE, false)
+    private fun ensureProStoreMigrated() {
+        synchronized(proMigrationLock) {
+            val legacyKeys = listOf(
+                KEY_PRO_ACTIVE,
+                KEY_PRO_PLAN,
+                KEY_PRO_AUTO_RENEWING,
+                KEY_PRO_PURCHASE_TIME_MS,
+                KEY_PRO_EXPIRY_TIME_MS,
+                KEY_PRO_SUBSCRIPTION_STATE,
+                KEY_PRO_EXPIRY_SOURCE,
+                KEY_PRO_DEBUG_MOCK
+            )
+            val alreadyMigrated = proPrefs.getBoolean(KEY_PRO_MIGRATED, false)
+            if (!alreadyMigrated) {
+                val ed = proPrefs.edit()
+                if (prefs.contains(KEY_PRO_ACTIVE)) ed.putBoolean(KEY_PRO_ACTIVE, prefs.getBoolean(KEY_PRO_ACTIVE, false))
+                if (prefs.contains(KEY_PRO_PLAN)) ed.putString(KEY_PRO_PLAN, prefs.getString(KEY_PRO_PLAN, "") ?: "")
+                if (prefs.contains(KEY_PRO_AUTO_RENEWING)) ed.putBoolean(KEY_PRO_AUTO_RENEWING, prefs.getBoolean(KEY_PRO_AUTO_RENEWING, true))
+                if (prefs.contains(KEY_PRO_PURCHASE_TIME_MS)) ed.putLong(KEY_PRO_PURCHASE_TIME_MS, prefs.getLong(KEY_PRO_PURCHASE_TIME_MS, 0L))
+                if (prefs.contains(KEY_PRO_EXPIRY_TIME_MS)) ed.putLong(KEY_PRO_EXPIRY_TIME_MS, prefs.getLong(KEY_PRO_EXPIRY_TIME_MS, 0L))
+                if (prefs.contains(KEY_PRO_SUBSCRIPTION_STATE)) ed.putString(KEY_PRO_SUBSCRIPTION_STATE, prefs.getString(KEY_PRO_SUBSCRIPTION_STATE, "") ?: "")
+                if (prefs.contains(KEY_PRO_EXPIRY_SOURCE)) ed.putString(KEY_PRO_EXPIRY_SOURCE, prefs.getString(KEY_PRO_EXPIRY_SOURCE, "NONE") ?: "NONE")
+                if (prefs.contains(KEY_PRO_DEBUG_MOCK)) ed.putBoolean(KEY_PRO_DEBUG_MOCK, prefs.getBoolean(KEY_PRO_DEBUG_MOCK, false))
+                ed.putBoolean(KEY_PRO_MIGRATED, true)
+                if (!ed.commit()) return
+            }
+            if (legacyKeys.any { prefs.contains(it) }) {
+                val clean = prefs.edit()
+                legacyKeys.forEach { clean.remove(it) }
+                clean.commit()
+            }
+        }
+    }
+
+    fun isProActive(): Boolean = proPrefs.getBoolean(KEY_PRO_ACTIVE, false)
     fun setProActive(
         active: Boolean,
         planId: String = "",
@@ -266,7 +308,7 @@ class PreferenceManager(context: Context) {
         subscriptionState: String = "",
         expirySource: String = "NONE"
     ) {
-        prefs.edit()
+        proPrefs.edit()
             .putBoolean(KEY_PRO_ACTIVE, active)
             .putString(KEY_PRO_PLAN, if (active) planId else "")
             .putBoolean(KEY_PRO_AUTO_RENEWING, if (active) autoRenewing else false)
@@ -277,13 +319,13 @@ class PreferenceManager(context: Context) {
             .putBoolean(KEY_PRO_DEBUG_MOCK, if (active) isDebugMock else false)
             .apply()
     }
-    fun getProPlan(): String = prefs.getString(KEY_PRO_PLAN, "") ?: ""
-    fun isProAutoRenewing(): Boolean = prefs.getBoolean(KEY_PRO_AUTO_RENEWING, true)
-    fun getProPurchaseTimeMs(): Long = prefs.getLong(KEY_PRO_PURCHASE_TIME_MS, 0L)
-    fun getProExpiryTimeMs(): Long = prefs.getLong(KEY_PRO_EXPIRY_TIME_MS, 0L)
-    fun getProSubscriptionState(): String = prefs.getString(KEY_PRO_SUBSCRIPTION_STATE, "") ?: ""
-    fun getProExpirySource(): String = prefs.getString(KEY_PRO_EXPIRY_SOURCE, "NONE") ?: "NONE"
-    fun isProDebugMock(): Boolean = prefs.getBoolean(KEY_PRO_DEBUG_MOCK, false)
+    fun getProPlan(): String = proPrefs.getString(KEY_PRO_PLAN, "") ?: ""
+    fun isProAutoRenewing(): Boolean = proPrefs.getBoolean(KEY_PRO_AUTO_RENEWING, true)
+    fun getProPurchaseTimeMs(): Long = proPrefs.getLong(KEY_PRO_PURCHASE_TIME_MS, 0L)
+    fun getProExpiryTimeMs(): Long = proPrefs.getLong(KEY_PRO_EXPIRY_TIME_MS, 0L)
+    fun getProSubscriptionState(): String = proPrefs.getString(KEY_PRO_SUBSCRIPTION_STATE, "") ?: ""
+    fun getProExpirySource(): String = proPrefs.getString(KEY_PRO_EXPIRY_SOURCE, "NONE") ?: "NONE"
+    fun isProDebugMock(): Boolean = proPrefs.getBoolean(KEY_PRO_DEBUG_MOCK, false)
 
     /** Crash-safe persisted volume restore snapshot so an OS kill mid-speech never strands high volume. */
     fun savePendingVolumeRestore(stream: Int, originalVolume: Int, targetVolume: Int, timestampMs: Long) {

@@ -681,9 +681,13 @@ async function handleModelGet(request, env, key) {
         ? "application/vnd.android.package-archive"
         : key.endsWith(".mp4")
           ? "video/mp4"
-          : key.endsWith(".webp")
-            ? "image/webp"
-            : "application/octet-stream"
+          : key.endsWith(".png")
+            ? "image/png"
+            : key.endsWith(".webp")
+              ? "image/webp"
+              : key.endsWith(".svg")
+                ? "image/svg+xml"
+                : "application/octet-stream"
   );
   headers.set("Cache-Control", cacheControlForKey(key));
   return new Response(obj.body, { status: 200, headers });
@@ -4293,7 +4297,13 @@ export default {
               ? "application/vnd.android.package-archive"
               : key.endsWith(".mp4")
                 ? "video/mp4"
-                : "application/octet-stream";
+                : key.endsWith(".png")
+                  ? "image/png"
+                  : key.endsWith(".webp")
+                    ? "image/webp"
+                    : key.endsWith(".svg")
+                      ? "image/svg+xml"
+                      : "application/octet-stream";
           const stored = await env.OTA_BUCKET.put(key, request.body, {
             httpMetadata: { contentType },
           });

@@ -72,6 +72,8 @@ class PaymentAnnouncerController private constructor(appContext: Context) :
     private val passManager = PassTimeManager.getInstance(appContext)
     private val rawPrefs: SharedPreferences =
         appContext.getSharedPreferences("com.pp.payspeak.preferences", Context.MODE_PRIVATE)
+    private val rawProPrefs: SharedPreferences =
+        appContext.getSharedPreferences(PreferenceManager.PRO_PREFS_NAME, Context.MODE_PRIVATE)
     private val speechEngine = SpeechEngine(appContext)
     private val languageManager = LanguageManager()
     private val langLock = Any()
@@ -114,6 +116,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) :
         // Register `this` (process-wide singleton) instead of a field lambda so R8 can never strip
         // the strong reference out from under SharedPreferencesImpl's WeakHashMap!
         rawPrefs.registerOnSharedPreferenceChangeListener(this)
+        rawProPrefs.registerOnSharedPreferenceChangeListener(this)
     }
 
     /** Immediately pushes current voice/sound preferences into SpeechEngine without waiting on async listeners. */
