@@ -88,6 +88,17 @@ class AppCatalogRegistryTest {
         val byName = AppCatalogRegistry.resolveBrandByDisplayName(null, "State Bank of India (SBI)")
         assertEquals("sbi", byName.iconSlug)
         assertEquals("SB", byName.monogram)
+
+        val gpaySpace = AppCatalogRegistry.resolveBrand(null, "Google Pay")
+        assertEquals("google_pay", gpaySpace.iconSlug)
+        assertEquals("GP", gpaySpace.monogram)
+
+        val hdfcSpace = AppCatalogRegistry.resolveBrand(null, "HDFC Bank")
+        assertEquals("hdfc", hdfcSpace.iconSlug)
+        assertEquals("HD", hdfcSpace.monogram)
+
+        val canaraSpace = AppCatalogRegistry.resolveBrand(null, "Canara Bank")
+        assertEquals("canara", canaraSpace.iconSlug)
     }
 
     @Test

@@ -199,4 +199,27 @@ class AnalyticsAggregatorTest {
         assertEquals("फोन पे", summary.appShares[1].displayName)
         assertEquals("बैंक SMS", summary.appShares[2].displayName)
     }
+
+    @Test
+    fun `display-name app strings normalize to canonical PaymentApp buckets and proper casing`() {
+        val cal = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 31, 14, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val window = AnalyticsAggregator.buildWindow(AnalyticsPeriod.TODAY, 0, cal.timeInMillis)
+        val ts = cal.timeInMillis
+        val items = listOf(
+            makePayment(1, 50000L, ts, "Google Pay", TransactionType.CREDIT),
+            makePayment(2, 30000L, ts, "HDFC Bank", TransactionType.CREDIT),
+            makePayment(3, 20000L, ts, "GPay", TransactionType.CREDIT)
+        )
+        val summary = AnalyticsAggregator.summarize(window, items, bankSmsLabel = "Bank SMS")
+        assertEquals(2, summary.appShares.size)
+        assertEquals("GOOGLE_PAY", summary.appShares[0].appKey)
+        assertEquals("Google Pay", summary.appShares[0].displayName)
+        assertEquals(70, summary.appShares[0].percent)
+        assertEquals("HDFC_BANK", summary.appShares[1].appKey)
+        assertEquals("HDFC Bank", summary.appShares[1].displayName)
+        assertEquals(30, summary.appShares[1].percent)
+    }
 }

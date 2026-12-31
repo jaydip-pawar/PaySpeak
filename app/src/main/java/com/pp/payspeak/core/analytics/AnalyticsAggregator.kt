@@ -285,17 +285,26 @@ object AnalyticsAggregator {
     }
 
     private fun normalizeAppBucket(rawApp: String): String {
-        val up = rawApp.uppercase(java.util.Locale.ROOT)
+        val up = rawApp.trim()
+            .uppercase(java.util.Locale.ROOT)
+            .replace(Regex("[\\s-]+"), "_")
         return when {
             up.startsWith("PHONEPE") -> PaymentApp.PHONEPE.name
-            up.startsWith("GOOGLE_PAY") -> PaymentApp.GOOGLE_PAY.name
+            up.startsWith("GOOGLE_PAY") || up == "GPAY" || up == "G_PAY" -> PaymentApp.GOOGLE_PAY.name
             up.startsWith("PAYTM") -> PaymentApp.PAYTM.name
-            up == "WHATSAPP" -> PaymentApp.WHATSAPP.name
-            up == "BHARATPE" -> PaymentApp.BHARATPE.name
-            up == "BHIM" -> PaymentApp.BHIM.name
-            up == "AMAZON_PAY" -> PaymentApp.AMAZON_PAY.name
+            up == "WHATSAPP" || up == "WHATSAPP_BUSINESS" -> PaymentApp.WHATSAPP.name
+            up == "BHARATPE" || up == "BHARAT_PE" -> PaymentApp.BHARATPE.name
+            up == "BHIM" || up == "BHIM_UPI" -> PaymentApp.BHIM.name
+            up == "AMAZON_PAY" || up == "AMAZONPAY" -> PaymentApp.AMAZON_PAY.name
             up == "CRED" -> PaymentApp.CRED.name
-            up == "SUPER_MONEY" -> PaymentApp.SUPER_MONEY.name
+            up == "SUPER_MONEY" || up == "SUPERMONEY" -> PaymentApp.SUPER_MONEY.name
+            up == "HDFC" || up == "HDFC_BANK" -> PaymentApp.HDFC_BANK.name
+            up == "SBI" || up == "SBI_BANK" || up == "SBI_PAY" -> PaymentApp.SBI_PAY.name
+            up == "ICICI" || up == "ICICI_BANK" || up == "ICICI_IMOBILE" -> PaymentApp.ICICI_IMOBILE.name
+            up == "AXIS" || up == "AXIS_BANK" || up == "AXIS_PAY" -> PaymentApp.AXIS_PAY.name
+            up == "KOTAK" || up == "KOTAK_BANK" || up == "KOTAK_MAHINDRA_BANK" -> PaymentApp.KOTAK_BANK.name
+            up == "MOBIKWIK" -> PaymentApp.MOBIKWIK.name
+            up == "AIRTEL_THANKS" || up == "AIRTEL_PAYMENTS_BANK" -> PaymentApp.AIRTEL_THANKS.name
             up.isBlank() || up == "UNKNOWN" || up == "BANK_SMS" -> PaymentApp.BANK_SMS.name
             else -> up
         }

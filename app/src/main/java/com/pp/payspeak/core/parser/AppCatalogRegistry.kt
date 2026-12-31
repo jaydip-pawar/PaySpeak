@@ -603,7 +603,8 @@ object AppCatalogRegistry {
         }
 
         // 4. Known PaymentApp enum mapping
-        val appEnum = runCatching { PaymentApp.valueOf(appNameRaw.trim().uppercase(Locale.US)) }
+        val normalizedRaw = appNameRaw.trim().uppercase(Locale.US).replace(Regex("[\\s-]+"), "_")
+        val appEnum = runCatching { PaymentApp.valueOf(normalizedRaw) }
             .getOrDefault(PaymentApp.UNKNOWN)
         val primaryPkg = PackageAppMapper.primaryPackageFor(appEnum)
         if (primaryPkg != null) {
@@ -615,6 +616,18 @@ object AppCatalogRegistry {
                     matchedPackage = primaryPkg,
                     iconSlug = pkg.iconSlug
                 )
+            }
+        }
+        // 4b. When only a display name or underscore key exists (e.g. from Transactions Breakdown), match catalog directly
+        if (appEnum == PaymentApp.UNKNOWN &&
+            normalizedRaw.isNotEmpty() &&
+            normalizedRaw != "UNKNOWN" &&
+            normalizedRaw != "BANK_SMS"
+        ) {
+            val cleanedName = appNameRaw.replace('_', ' ').trim()
+            val byName = resolveBrandByDisplayName(context = null, name = cleanedName)
+            if (byName.iconSlug.isNotBlank()) {
+                return byName
             }
         }
 
