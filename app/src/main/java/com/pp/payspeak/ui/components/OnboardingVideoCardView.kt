@@ -51,10 +51,10 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
-private const val ONBOARDING_VIDEO_CACHE_VER = "v3"
+private const val ONBOARDING_VIDEO_CACHE_VER = "v4"
 
 /**
- * Bulletproof 4:5 Onboarding Video Card (Media3 ExoPlayer + TextureView + Responsive Fallback Stage).
+ * Bulletproof 5:4 Onboarding Video Card (Media3 ExoPlayer + TextureView + Responsive Fallback Stage).
  *
  * Reliability guarantees:
  * - Uses `TextureView` (`view_onboarding_player.xml`) so video clips smoothly inside rounded
@@ -431,7 +431,7 @@ class OnboardingVideoCardView @JvmOverloads constructor(
     }
 
     private fun remoteVideoUrl(langCode: String): String =
-        "${BuildConfig.VIDEO_CDN_BASE_URL.trimEnd('/')}/onboarding_${langCode}.mp4"
+        "${BuildConfig.VIDEO_CDN_BASE_URL.trimEnd('/')}/onboarding_${langCode}.mp4?v=$ONBOARDING_VIDEO_CACHE_VER"
 
     private fun initializePlayer(startAtMs: Long, autoPlay: Boolean) {
         val lang = activeLangCode ?: return
