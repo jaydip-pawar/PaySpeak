@@ -32,7 +32,7 @@
 -keep class com.pp.payspeak.services.MerchantStatsUploadWorker { *; }
 
 # Keep custom View constructors invoked by LayoutInflater reflection
--keepclassmembers class com.pp.payspeak.ui.components.** extends android.view.View {
+-keep class com.pp.payspeak.ui.components.** extends android.view.View {
     public <init>(android.content.Context);
     public <init>(android.content.Context, android.util.AttributeSet);
     public <init>(android.content.Context, android.util.AttributeSet, int);

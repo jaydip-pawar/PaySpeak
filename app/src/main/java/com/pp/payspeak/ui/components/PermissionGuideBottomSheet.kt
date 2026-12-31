@@ -68,8 +68,7 @@ object PermissionGuideBottomSheet {
         @param:StringRes val step1Res: Int,
         @param:StringRes val step2Res: Int,
         @param:StringRes val step3Res: Int,
-        @param:StringRes val spokenGuideRes: Int,
-        val englishSpokenFallback: String
+        @param:StringRes val spokenGuideRes: Int
     ) {
         SMS_BACKUP(
             iconRes = R.drawable.ic_sms,
@@ -78,8 +77,7 @@ object PermissionGuideBottomSheet {
             step1Res = R.string.perm_guide_sms_step1,
             step2Res = R.string.perm_guide_sms_step2,
             step3Res = R.string.perm_guide_sms_step3,
-            spokenGuideRes = R.string.perm_guide_sms_spoken,
-            englishSpokenFallback = "To turn on bank SMS alerts, tap Open App Settings below. Then tap Permissions, choose SMS, select Allow, and go back."
+            spokenGuideRes = R.string.perm_guide_sms_spoken
         ),
         POST_NOTIFICATIONS(
             iconRes = R.drawable.ic_notifications_active,
@@ -88,8 +86,7 @@ object PermissionGuideBottomSheet {
             step1Res = R.string.perm_guide_post_notif_step1,
             step2Res = R.string.perm_guide_post_notif_step2,
             step3Res = R.string.perm_guide_post_notif_step3,
-            spokenGuideRes = R.string.perm_guide_post_notif_spoken,
-            englishSpokenFallback = "To allow notifications, tap Open App Settings below, turn the notifications switch on, and go back."
+            spokenGuideRes = R.string.perm_guide_post_notif_spoken
         ),
         PAYMENT_ALERT_ACCESS(
             iconRes = R.drawable.ic_notifications_active,
@@ -98,8 +95,7 @@ object PermissionGuideBottomSheet {
             step1Res = R.string.perm_guide_listener_step1,
             step2Res = R.string.perm_guide_listener_step2,
             step3Res = R.string.perm_guide_listener_step3,
-            spokenGuideRes = R.string.perm_guide_listener_spoken,
-            englishSpokenFallback = "To hear UPI payments, tap Open App Settings below. Find PaySpeak in the list, turn the switch on, tap Allow, and go back."
+            spokenGuideRes = R.string.perm_guide_listener_spoken
         ),
         BATTERY_RELIABILITY(
             iconRes = R.drawable.ic_bolt,
@@ -108,8 +104,7 @@ object PermissionGuideBottomSheet {
             step1Res = R.string.perm_guide_battery_step1,
             step2Res = R.string.perm_guide_battery_step2,
             step3Res = R.string.perm_guide_battery_step3,
-            spokenGuideRes = R.string.perm_guide_battery_spoken,
-            englishSpokenFallback = "To keep announcements working when the screen is off, tap Open App Settings below. Tap Allow on the pop-up, or open Battery and select No restrictions, then go back."
+            spokenGuideRes = R.string.perm_guide_battery_spoken
         ),
         AUTOSTART_RELIABILITY(
             iconRes = R.drawable.ic_bolt,
@@ -118,8 +113,7 @@ object PermissionGuideBottomSheet {
             step1Res = R.string.perm_guide_autostart_step1,
             step2Res = R.string.perm_guide_autostart_step2,
             step3Res = R.string.perm_guide_autostart_step3,
-            spokenGuideRes = R.string.perm_guide_autostart_spoken,
-            englishSpokenFallback = "Tap Open App Settings below. Find PaySpeak in the Autostart list, turn the switch on, and go back."
+            spokenGuideRes = R.string.perm_guide_autostart_spoken
         )
     }
 
@@ -345,11 +339,7 @@ object PermissionGuideBottomSheet {
         val step2Res = if (useDirectBattery) R.string.perm_guide_battery_direct_step2 else type.step2Res
         val step3Res = if (useDirectBattery) R.string.perm_guide_battery_direct_step3 else type.step3Res
         val spokenGuideRes = if (useDirectBattery) R.string.perm_guide_battery_direct_spoken else type.spokenGuideRes
-        val spokenFallback = if (useDirectBattery) {
-            "Tap Allow Now below. Then tap Allow on the pop-up so PaySpeak never misses a payment alert."
-        } else {
-            type.englishSpokenFallback
-        }
+        val spokenFallback = getStringInLanguage(context, spokenGuideRes, Language.ENGLISH.code)
         val ctaRes = if (useDirectBattery) R.string.setup_btn_allow else R.string.perm_guide_open_settings
         val spokenText = getStringInLanguage(context, spokenGuideRes, voiceLangCode)
         val speakSeq = AtomicInteger(0)

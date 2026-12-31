@@ -188,6 +188,16 @@ class VoiceFragment : Fragment() {
             } else {
                 val sampleText = buildCurrentSamplePhrase(lang)
                 val enFallback = buildCurrentSamplePhrase(Language.ENGLISH)
+                val activeShopTail = if (
+                    FeatureFlags.hasProAccess(prefs) &&
+                    prefs.isCustomShopNameActive() &&
+                    prefs.getAnnouncementMode() != AnnouncementMode.DEBIT_ONLY
+                ) {
+                    com.pp.payspeak.core.shopname.ShopNameRepository.getInstance(requireContext())
+                        .resolveActiveClipFile(lang.code)
+                } else {
+                    null
+                }
                 val tok = previewToken.incrementAndGet()
                 setPreviewPlayingUi(true)
                 announcer.speakPreview(
@@ -196,6 +206,7 @@ class VoiceFragment : Fragment() {
                     englishFallbackText = enFallback,
                     playChime = true,
                     voicePackClips = sarvamPreviewClips(lang),
+                    extraTailPsvp = activeShopTail,
                     onDeferredInCall = {
                         activity?.runOnUiThread {
                             if (isAdded && previewToken.get() == tok) {

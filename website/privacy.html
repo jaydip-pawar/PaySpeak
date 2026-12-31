@@ -67,14 +67,14 @@
   <main class="container">
     <article class="legal-wrap">
       <h1>Privacy Policy</h1>
-      <p><b>Effective Date:</b> December 30, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>) · <b>Developer:</b> PaySpeak</p>
+      <p><b>Effective Date:</b> December 31, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>) · <b>Developer:</b> PaySpeak</p>
 
       <h2>1. Our Zero-Login Privacy Promise</h2>
       <p>PaySpeak is built for everyday Indian merchants, shopkeepers, and consumers. We do <b>not</b> require account creation, login, phone numbers, bank passwords, card CVVs, or UPI PINs to use the app.</p>
 
       <h2>2. Data Processed Strictly On-Device</h2>
       <ul>
-        <li><b>Payment Notifications (Notification Access):</b> When you grant Notification Access, PaySpeak reads incoming notifications on your phone solely to identify genuine UPI, bank, credit card, and multi-currency payment alerts, filter out promotional or fake alerts using our on-device smart detector, announce the verified amount aloud, and record the entry in your local ledger.</li>
+        <li><b>Payment Notifications (Notification Access):</b> When you grant Notification Access, PaySpeak reads incoming notifications on your phone solely to identify genuine UPI, bank, credit card, and multi-currency payment alerts, filter out promotional or fake alerts using our on-device smart detector, announce the detected payment amount aloud, and record the entry in your local ledger.</li>
         <li><b>Optional Bank SMS Backup (<code>RECEIVE_SMS</code>):</b> If you grant SMS permission, PaySpeak inspects incoming bank transaction SMS on-device to detect payments when app notifications do not arrive. PaySpeak never requests <code>READ_SMS</code>, never reads your past SMS inbox, never sends SMS, and never reads OTPs or personal messages.</li>
         <li><b>Local Payment Ledger &amp; Optional Backup:</b> Your payment history and analytics are stored privately inside your phone's app database. To protect your records when you upgrade phones without requiring login, PaySpeak allows Android's encrypted Google Backup / Device Transfer for your payment history and voice preferences (while strictly excluding tamper-proof pass timers and staff relay tokens), and provides 1-tap local JSON Backup &amp; Restore in <b>Settings</b>. You can clear all history anytime under <b>Settings → Clear payment history</b>.</li>
       </ul>
@@ -102,7 +102,7 @@
       <h2>6. Advertising, Subscriptions &amp; Infrastructure</h2>
       <ul>
         <li><b>Free Ad-Supported Mode &amp; Anonymous Operational Counts:</b> Voluntary rewarded video ads are delivered via <b>Google AdMob Mediation</b> and <b>InMobi</b>, which may use Android Advertising ID (<code>AD_ID</code>), coarse region, device model, and ad interaction metrics for delivery and fraud prevention. Separately, PaySpeak records lightweight anonymous operational counts on our Cloudflare server (daily active app ping, rewarded ad impression/completion/load-failure counts and coarse failure reason/network type, mediation network name, language, voice pack ID, plan tier, app version, and optional user-entered city/pincode or coarse IP-derived city/region only — <b>never</b> storing IP-derived pincode, Advertising ID, phone number, GPS, or payment messages) to monitor app health and ad reliability; operational counts auto-delete after <b>90 days</b>. Reset or delete your Advertising ID anytime in Android <b>Settings → Google → Ads</b>. Automated Play test-lab devices are excluded.</li>
-        <li><b>Offline Voice Packs &amp; Custom Shop-Name Voice (Pro):</b> Downloaded language voice packs (1 offline natural voice per language) play completely offline on your phone. When a Pro user submits a Custom Shop / Business Name (up to 3 changes/month), PaySpeak sends the name, selected ending style, preferred language, and a salted SHA-256 app-scoped device ID to our Cloudflare server so the closing voice clip can be reviewed and generated across all 7 languages (identical normalized names reuse a shared audio cache without device identifiers). The optional &ldquo;Speak your name&rdquo; pronunciation note uses microphone access (<code>RECORD_AUDIO</code>) strictly when you tap Record (up to 6 seconds), is blocked from public access, is deleted from your phone right after upload, and is deleted immediately from our server upon approval or rejection.</li>
+        <li><b>Offline Voice Packs &amp; Custom Shop-Name Voice (Pro):</b> Downloaded language voice packs (1 offline natural voice per supported language) play offline on your phone after download. When a Pro user submits a Custom Shop / Business Name (up to 3 changes/month), PaySpeak sends the name, selected ending style, preferred language, and a salted SHA-256 app-scoped device ID to our Cloudflare server so the closing voice clip can be reviewed and generated across all supported languages (identical normalized names reuse a shared audio cache without device identifiers). The optional &ldquo;Speak your name&rdquo; pronunciation note uses microphone access (<code>RECORD_AUDIO</code>) strictly when you tap Record (up to 6 seconds), is blocked from public access, is deleted from your phone right after upload, and is deleted immediately from our server upon approval or rejection.</li>
         <li><b>PaySpeak Pro Subscriptions:</b> Billed exclusively by <b>Google Play Billing</b>. See our <a href="/terms">Terms &amp; Conditions</a> for Pro feature scope and future sponsored audio announcements.</li>
         <li><b>Infrastructure:</b> Hosted on Cloudflare Workers, R2, and D1 over TLS/HTTPS.</li>
       </ul>
@@ -121,6 +121,7 @@
           <a href="/supported-apps">Banks &amp; Apps</a>
           <a href="/terms">Terms</a>
           <a href="/refund">Refunds</a>
+          <a href="/delete-data">Delete Data</a>
         </div>
       </div>
     </div>

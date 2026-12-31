@@ -45,6 +45,15 @@ if [ -d "$LIVE_DIR/apk" ]; then
   done < <(find "$LIVE_DIR/apk" -type f -name '*.apk' -print0 | sort -z)
 fi
 
+# Upload legal JSON documents (privacy, terms, refund, supported_apps) so /api/v1/legal/* never goes stale
+if [ -d "$LIVE_DIR/legal" ]; then
+  for legal_file in "$LIVE_DIR"/legal/*.json; do
+    [ -f "$legal_file" ] || continue
+    rel_key="${legal_file#$LIVE_DIR/}"
+    upload_file "$legal_file" "$rel_key"
+  done
+fi
+
 # Upload lightweight OTA JSON catalogs & remote config AFTER binary artifacts
 for json_name in apps_catalog.json remote_config.json app_release.json; do
   if [ -f "$LIVE_DIR/$json_name" ]; then

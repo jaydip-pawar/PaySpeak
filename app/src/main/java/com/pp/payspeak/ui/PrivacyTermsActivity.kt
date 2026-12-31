@@ -313,7 +313,11 @@ class PrivacyTermsActivity : AppCompatActivity() {
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
             setPadding((16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
         })
-        val fallbackUrl = if (docId == LegalDocumentRepository.DOC_TERMS) BuildConfig.TERMS_URL else BuildConfig.PRIVACY_URL
+        val fallbackUrl = when (docId) {
+            LegalDocumentRepository.DOC_TERMS -> BuildConfig.TERMS_URL
+            LegalDocumentRepository.DOC_REFUND -> "https://payspeak.in/refund"
+            else -> BuildConfig.PRIVACY_URL
+        }
         contentContainer.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = getString(R.string.legal_open_in_browser)
             isAllCaps = false

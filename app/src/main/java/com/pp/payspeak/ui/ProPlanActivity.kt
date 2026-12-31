@@ -485,12 +485,18 @@ class ProPlanActivity : AppCompatActivity() {
             val otherDevice = billingRepo.leaseConflictDevice.value.ifBlank {
                 getString(R.string.pro_other_device_fallback)
             }
+            findViewById<TextView>(R.id.tvProHeadline)?.text = getString(R.string.pro_headline)
             tvStatusBanner.visibility = View.VISIBLE
+            tvStatusBanner.setBackgroundResource(R.drawable.bg_pill_amber)
+            tvStatusBanner.setTextColor(ContextCompat.getColor(this, R.color.ps_warn_amber))
             tvStatusBanner.text = getString(R.string.pro_used_on_other_device_banner, otherDevice)
             btnSubscribe.isEnabled = true
             btnSubscribe.text = getString(R.string.pro_transfer_to_this_phone)
         } else if (billingRepo.status.value == ProBillingStatus.PENDING_MANDATE) {
+            findViewById<TextView>(R.id.tvProHeadline)?.text = getString(R.string.pro_headline)
             tvStatusBanner.visibility = View.VISIBLE
+            tvStatusBanner.setBackgroundResource(R.drawable.bg_pill_amber)
+            tvStatusBanner.setTextColor(ContextCompat.getColor(this, R.color.ps_warn_amber))
             tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
             btnSubscribe.isEnabled = false
         } else {
@@ -533,10 +539,7 @@ class ProPlanActivity : AppCompatActivity() {
                         PassExpiryNotificationHelper.refresh(this@ProPlanActivity)
                         refreshProStatusUi()
                     }
-                    ProBillingStatus.PENDING_MANDATE -> {
-                        tvStatusBanner.visibility = View.VISIBLE
-                        tvStatusBanner.text = getString(R.string.pro_status_pending_upi)
-                    }
+                    ProBillingStatus.PENDING_MANDATE -> refreshProStatusUi()
                     ProBillingStatus.USED_ON_OTHER_DEVICE -> refreshProStatusUi()
                     else -> refreshProStatusUi()
                 }

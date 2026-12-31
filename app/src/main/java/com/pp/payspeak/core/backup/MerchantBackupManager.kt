@@ -80,7 +80,14 @@ object MerchantBackupManager {
         prefs.setQuietHoursStartMinutes(snapshot.quietStartMin)
         prefs.setQuietHoursEndMinutes(snapshot.quietEndMin)
         prefs.setMinAnnouncementAmountRupees(snapshot.minAnnounceRupees)
-        prefs.setCustomShopName(snapshot.customShopName)
+        // Preserve already-approved active shop names on restore (e.g., same-phone backup restore);
+        // ShopNameRepository.syncStatus() restores approved clips authoritatively when online.
+        val restoredShopName = snapshot.customShopName.trim().take(40)
+        if (restoredShopName.isNotEmpty() &&
+            !(prefs.isCustomShopNameActive() && restoredShopName == prefs.getCustomShopName())
+        ) {
+            prefs.setCustomShopName(restoredShopName)
+        }
         prefs.setShopPincode(snapshot.shopPincode)
         prefs.setShopCity(snapshot.shopCity)
     }

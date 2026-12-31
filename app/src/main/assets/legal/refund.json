@@ -1,14 +1,14 @@
 {
   "docId": "refund",
-  "version": "2026-12-30",
+  "version": "2026-12-31",
   "title": "Cancellation & Refund Policy",
-  "effectiveDate": "December 30, 2026",
+  "effectiveDate": "December 31, 2026",
   "webUrl": "https://payspeak.in/refund",
   "summary": "Clear, merchant-friendly instructions on cancelling your PaySpeak Pro free trial or subscription and requesting Google Play refunds.",
   "sections": [
     {
       "heading": "1. Free Tier (No Charges)",
-      "body": "PaySpeak Free is 100% free via voluntary rewarded video ads and never charges your bank account, UPI, or card. No cancellation or refund is needed for Free users."
+      "body": "PaySpeak Free has no subscription fee (supported by voluntary rewarded video ads) and never charges your bank account, UPI, or card. No cancellation or refund is needed for Free users."
     },
     {
       "heading": "2. How to Cancel PaySpeak Pro or Free Trial",

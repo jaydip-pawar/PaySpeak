@@ -286,14 +286,12 @@ class OnboardingActivity : AppCompatActivity() {
         if (viewPager.currentItem == 0) {
             pauseStep1Video()
         }
-        val (resId, enFallback) = when (viewPager.currentItem) {
-            STEP_VIDEO -> R.string.onboarding_voice_help_step1 to
-                "Welcome to PaySpeak. Every UPI and bank payment is announced out loud instantly. Tap Continue below to set up your phone."
-            STEP_PERMISSIONS -> R.string.onboarding_voice_help_step2 to
-                "Allow all required permissions. Turn on payment alert access, app notifications, background running, and bank SMS so PaySpeak never misses any payment even when your screen is off."
-            else -> R.string.onboarding_voice_help_consent to
-                "Help PaySpeak stay accurate for your bank and payment apps. If an alert is missed or unclear, PaySpeak removes your name, amount, balance, account number, and OTP, and can share only a safe message format. Tap Allow and Continue to turn this on, or Not now to skip."
+        val resId = when (viewPager.currentItem) {
+            STEP_VIDEO -> R.string.onboarding_voice_help_step1
+            STEP_PERMISSIONS -> R.string.onboarding_voice_help_step2
+            else -> R.string.onboarding_voice_help_consent
         }
+        val enFallback = PermissionGuideBottomSheet.getStringInLanguage(this, resId, Language.ENGLISH.code)
         val selectedLang = prefs.getLanguage()
         val announcer = PaymentAnnouncerController.getInstance(this)
         val uiLangCode = com.pp.payspeak.utils.AppLocaleHelper.resolveAppLanguage(this, prefs).code

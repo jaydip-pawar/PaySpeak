@@ -950,6 +950,6 @@ class BillingRepository private constructor(context: Context) : PurchasesUpdated
 
     private fun defaultFallbackOffers(): Map<String, ProPlanOffer> = mapOf(
         PLAN_MONTHLY to ProPlanOffer(PLAN_MONTHLY, FALLBACK_PRICE_MONTHLY, false, null, null),
-        PLAN_YEARLY to ProPlanOffer(PLAN_YEARLY, FALLBACK_PRICE_YEARLY, true, null, null)
+        PLAN_YEARLY to ProPlanOffer(PLAN_YEARLY, FALLBACK_PRICE_YEARLY, false, null, null)
     )
 }

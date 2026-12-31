@@ -34,7 +34,7 @@
 
     <!-- Onboarding Step 2: Interactive Permissions & Visual Walkthrough -->
     <string name="onboard_perm_title">Quick phone setup</string>
-    <string name="onboard_perm_subtitle">Allow all required permissions below so PaySpeak never misses a payment, even when your screen is locked.</string>
+    <string name="onboard_perm_subtitle">Allow all required permissions below so PaySpeak helps catch every payment, even when your screen is locked.</string>
     <string name="onboard_perm_progress_pill">%1$d of %2$d enabled</string>
 
     <!-- Onboarding Step 3: Accuracy Improvement Prominent Disclosure (Play Policy Compliant) -->
@@ -42,7 +42,7 @@
     <string name="onboard_consent_subtitle">Help PaySpeak recognize new formats from your bank and payment apps.</string>
     <string name="onboard_consent_point1_title">Only safe message examples</string>
     <string name="onboard_consent_point1_desc">Sent only when a payment alert is missed or unclear, so PaySpeak recognizes your bank next time.</string>
-    <string name="onboard_consent_point2_title">Private details stay on your phone</string>
+    <string name="onboard_consent_point2_title">Private details are removed first</string>
     <string name="onboard_consent_point2_desc">Names, exact amounts, balances, account numbers, phone numbers, OTPs, and UPI IDs are always removed first. WhatsApp chats are never shared.</string>
     <string name="onboard_consent_point3_title">Optional &amp; always your choice</string>
     <string name="onboard_consent_point3_desc">You can turn this on or off anytime in Settings → Detection &amp; privacy.</string>
@@ -180,7 +180,7 @@
     <string name="report_reason_duplicate">Duplicate payment alert</string>
     <string name="report_expected_amount_hint">Amount in ₹ (optional)</string>
     <string name="report_expected_sender_hint">Name (optional)</string>
-    <string name="report_privacy_note">Account numbers, phone numbers, and private IDs are hidden before sending.</string>
+    <string name="report_privacy_note">Account numbers, phone numbers, OTPs, and private IDs are hidden before sending.</string>
     <string name="report_submit_button">Submit &amp; Fix</string>
     <string name="report_already_submitted">This alert has already been reported.</string>
     <string name="report_false_removed_toast">Removed &amp; reported — totals updated!</string>
@@ -227,7 +227,7 @@
     <string name="settings_export_statement">Export &amp; share statement</string>
     <string name="export_option_summary">Share text summary (WhatsApp)</string>
     <string name="export_option_csv">Export CSV statement (Excel / CA)</string>
-    <string name="settings_history_count_info">Unlimited history · %1$d saved payments</string>
+    <string name="settings_history_count_info">Saved on device · %1$d payments</string>
     <string name="settings_share_summary">Share Summary</string>
     <string name="settings_clear_history">Clear payment history</string>
     <string name="settings_clear_history_dialog_title">Clear all payment history?</string>
@@ -293,7 +293,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="faq_q3">What if a promotional message gets detected by mistake?</string>
     <string name="faq_a3">Tap the small flag icon on that row and select “Not a payment”. It is removed immediately, your totals adjust automatically, and it helps block similar fake alerts.</string>
     <string name="faq_q4">Is my bank account or UPI PIN safe?</string>
-    <string name="faq_a4">Yes. PaySpeak never asks for login, passwords, UPI PIN, or bank access. It only reads payment alerts on your phone, and your transaction history stays private on your device.</string>
+    <string name="faq_a4">Yes. PaySpeak never asks for login, passwords, UPI PIN, or bank access. It only reads payment alerts on your phone, and your full payment history stays on your device unless you choose to back it up or share summaries with staff.</string>
     <string name="faq_q5">Can I use Hindi, Marathi, or other regional languages?</string>
     <string name="faq_a5">Yes! Both the app menus and voice announcements support multiple Indian languages — including English, Hindi, Marathi, Gujarati, Bengali, Kannada, Telugu, and more added over time.</string>
     <string name="faq_q6">How do I cancel PaySpeak Pro if I change my mind?</string>
@@ -497,7 +497,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="shop_code_copied_toast">6-digit shop code copied</string>
     <string name="shop_linked_workers_header">LINKED STAFF PHONES</string>
     <string name="shop_refresh">Refresh</string>
-    <string name="shop_workers_empty">No staff phones linked yet. Tap "+ Add Shop Worker" above to create a QR code.</string>
+    <string name="shop_workers_empty">No staff phones linked yet. Tap “+ Add Shop Worker” above to create a QR code.</string>
     <string name="shop_worker_online">On Duty · Live</string>
     <string name="shop_worker_offline">Off Duty</string>
     <string name="shop_worker_paused">Paused</string>
@@ -569,7 +569,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <!-- Active Pass Hero Countdown & Compact Optional Top-Up Strip -->
     <string name="pass_active_hero_label">Free Soundbox Active</string>
     <string name="pass_active_valid_until_fmt">Active until %1$s</string>
-    <string name="pass_active_confirm_note">You\'re all set — every UPI and bank payment will be announced automatically.</string>
+    <string name="pass_active_confirm_note">You\'re all set — supported UPI and bank payments are announced automatically.</string>
     <string name="pass_compact_add_days">Want extra free days?</string>
     <string name="pass_compact_btn_add">+1 Day</string>
 
@@ -606,7 +606,7 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="supported_apps_upi_section">Trained UPI &amp; Payment Apps (%1$d)</string>
     <string name="supported_apps_no_match">No matching bank or app found. You can still report a missed payment from the Transactions tab.</string>
     <string name="settings_supported_apps_title">Trained Banks &amp; UPI Apps</string>
-    <string name="settings_supported_apps_sub">54+ banks, 23 UPI apps &amp; 9 currencies</string>
+    <string name="settings_supported_apps_sub">Leading Indian banks, UPI apps &amp; major currencies</string>
     <string name="settings_shop_area_title">Shop City &amp; Pincode</string>
     <string name="settings_shop_area_sub">Optional · Helps improve local bank &amp; language support</string>
     <string name="settings_shop_area_desc">Optionally enter your shop city and 6-digit pincode (no GPS used). Helps us prioritize local banks and regional language voices.</string>
