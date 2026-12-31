@@ -1712,8 +1712,8 @@ APP_FAVE_CREDIT,app_credit,ఫేవ్ లో వచ్చాయి.,final,1,16
 APP_FAVE_DEBIT,app_debit,ఫేవ్ నుండి డెబిట్ అయ్యాయి.,final,1,26
 APP_ULTRACASH_CREDIT,app_credit,అల్ట్రాక్యాష్ లో వచ్చాయి.,final,1,25
 APP_ULTRACASH_DEBIT,app_debit,అల్ట్రాక్యాష్ నుండి డెబిట్ అయ్యాయి.,final,1,35
-APP_TVAM_CREDIT,app_credit,త్వం లో వచ్చాయి.,final,1,16
-APP_TVAM_DEBIT,app_debit,త్వం నుండి డెబిట్ అయ్యాయి.,final,1,26
+APP_TVAM_CREDIT,app_credit,త్వమ్ లో వచ్చాయి.,final,1,17
+APP_TVAM_DEBIT,app_debit,త్వమ్ నుండి డెబిట్ అయ్యాయి.,final,1,27
 APP_WIZELY_CREDIT,app_credit,వైజ్‌లీ లో వచ్చాయి.,final,1,19
 APP_WIZELY_DEBIT,app_debit,వైజ్‌లీ నుండి డెబిట్ అయ్యాయి.,final,1,29
 APP_DAKPAY_CREDIT,app_credit,డాక్ పే లో వచ్చాయి.,final,1,19
@@ -1946,6 +1946,7 @@ SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"నోటిఫికేషన్ల
 SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"పేమెంట్ అలర్ట్ వినడానికి కింద సెట్టింగ్స్ బటన్ నొక్కండి. లిస్ట్‌లో పేస్పీక్ ఎంచుకుని, స్విచ్ ఆన్ చేసి, అలో చేసి వెనక్కి రండి.",final,1,125
 SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"కింద సెట్టింగ్స్ బటన్ నొక్కండి. పాప్-అప్‌లో అలో చేయండి, లేదా బ్యాటరీలో నో రెస్ట్రిక్షన్స్ ఎంచుకుని వెనక్కి రండి.",final,1,112
 SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"కింద సెట్టింగ్స్ బటన్ నొక్కండి. లిస్ట్‌లో పేస్పీక్ చూసి, ఆటోస్టార్ట్ ఆన్ చేసి వెనక్కి రండి.",final,1,91
+SENT_PERM_GUIDE_BATTERY_DIRECT_SPOKEN,sentence,"కింద అనుమతి ఇవ్వండి నొక్కండి. తర్వాత వచ్చే పాప్-అప్‌లో అలో నొక్కండి, అప్పుడు పేమెంట్ వాయిస్ ఎప్పుడూ ఆగదు.",final,1,105
 N1,bare_num,ఒక,continuing,2,2
 N2,bare_num,రెండు,continuing,2,5
 N3,bare_num,మూడు,continuing,2,4

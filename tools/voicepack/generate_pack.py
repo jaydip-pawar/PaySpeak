@@ -40,8 +40,17 @@ def load_dotenv(path: Path) -> None:
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
-def tts_text_for_row(row: dict) -> str:
-    txt = unicodedata.normalize("NFC", row["text"].strip())
+def tts_text_for_row(row: dict, spec: dict | None = None) -> str:
+    cid = row["clip_id"]
+    raw_txt = row["text"]
+    if spec:
+        overrides = spec.get("tts_overrides") or {}
+        if cid in overrides:
+            raw_txt = overrides[cid]
+        else:
+            for src, dst in (spec.get("tts_replacements") or {}).items():
+                raw_txt = raw_txt.replace(src, dst)
+    txt = unicodedata.normalize("NFC", raw_txt.strip())
     if row["intonation"] == "continuing" and not txt.endswith((",", "।", ".", "!", "?")):
         return txt + ","
     return txt
@@ -96,7 +105,7 @@ def main() -> None:
     cached_count = 0
     to_bill_chars = 0
     for r in rows:
-        txt = tts_text_for_row(r)
+        txt = tts_text_for_row(r, spec)
         ck = cache_key(txt, lang_code, model, speaker, args.pace, args.temp, sr)
         out_p = cache_dir / f"{r['clip_id']}_{ck}.wav"
         # Reuse exact matching pilot WAV if present

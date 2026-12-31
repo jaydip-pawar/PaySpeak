@@ -448,6 +448,14 @@
     "perm_guide_autostart_spoken": "Tap open app settings below. Find Payspeak, turn autostart on, and go back.",
     "perm_guide_battery_direct_spoken": "Tap allow now below. Then tap allow on the pop-up so Payspeak never misses a payment alert."
   },
+  "tts_overrides": {
+    "APP_TVAM_CREDIT": "received on त्वम.",
+    "APP_TVAM_DEBIT": "debited from त्वम.",
+    "APP_WIZELY_CREDIT": "received on Wise lee.",
+    "APP_WIZELY_DEBIT": "debited from Wise lee.",
+    "BANK_SURYODAY_SFB_CREDIT": "received in your Suryo-day Small Finance Bank account.",
+    "BANK_SURYODAY_SFB_DEBIT": "debited from your Suryo-day Small Finance Bank account."
+  },
   "pricing_inr_per_10k_chars_ex_gst": {
     "bulbul:v4-flash": 20.0,
     "bulbul:v3": 30.0

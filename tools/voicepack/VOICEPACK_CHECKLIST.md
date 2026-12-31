@@ -18,8 +18,12 @@
   - `CHEQ` → always include **"app"**: `Cheq app` / `चेक ॲप` / `ચેક ઍપ` (never sounds like a bank cheque).
   - `SALARYSE` → always include **"app"**: `SalarySe app` / `सॅलरी से ॲप` / `સૅલરી સે ઍપ` (prevents `"से से"` stutter).
   - `BHIM` → always **`Bhim UPI`** (never bare `"Bhim"`).
-  - `BASSEIN_CATHOLIC` → always spoken **`Vasai Catholic Bank`** (`वसई` / `વસઈ`).
-  - `TVAM` → spoken **`त्वम`** in Indic scripts; ear-test Latin/Indic variants in English/other scripts (note: `"Twam"` read as `"2 AM"`, `"Thvam"` read as `"Thama"`).
+  - `BASSEIN_CATHOLIC` → always spoken **`Vasai Catholic Bank`** (`वसई` / `વસઈ` / Bengali **`ওয়াসাই`** — never `ভাসাই` `"Bhashai"` or Latin `Vasai` `"Basai"`).
+  - `TVAM` → spoken **`त्वम`** in Devanagari, **`త్వమ్`** in Telugu (with virama `మ్` so `/v/` isn't dropped). In **`en`** and **`bn`**, native/Latin spellings glitch (`en` `"Tvam"` → `"tav-am"`, `"Twam"` → `"2 AM"`, `"Thvam"` → `"Thama"`, `"Tvuhm"`/`"Tvahm"` spelled out; `bn` `ত্বম`/`ত্বাম`/`Tvam` all drop `/w/` → `"Tam"`). Use `"tts_overrides"` in `grammar/*.json` with Devanagari **`त्वम`** inside the target-language sentence so Excel sheets remain readable while Sarvam speaks crisp Sanskrit `/t̪ʋəm/`.
+  - **English phonetic overrides (`tts_overrides`):** Keep readable names in `en.json` (`Wizely`, `Suryoday`) and apply `Wise lee` (never `Wise-ly`, which reads `"Wise-lie"`) and `Suryo-day` in `tts_overrides`.
+  - **Marathi (`mr.json`) `/z/` nukta & `चव-` rules:**
+    - Use NFC `ज़` (`U+091C + U+093C`, zero `U+095B`) for English `/z/` loans (`बिज़नेस`, `ॲमेज़ॉन`, `पेज़ॅप`, `ज़ेट`, `रेज़र`, `वाईज़ली`, `लेज़ी`, `ओव्हरसीज़`, `ज़ोरॅस्ट्रियन`, `बार्कलेज़`, `सेटिंग्ज़`) so TTS doesn't flatten `/z/` to `/jh/`.
+    - For Marathi `चौ-` numerals (`14`, `34`, `64`, `74`, `84`, `94`), `चौ-` triggers Hindi palatal `ch`; keep standard spelling in `words_1_to_100` for Excel readability and use `"tts_replacements"` (`चौदा`→`चवदा`, `चौतीस`→`चवतीस`, `चौसष्ट`→`चवसष्ट`, `चौऱ्याहत्तर`→`चवऱ्याहत्तर`, `चौऱ्याऐंशी`→`चवऱ्याऐंशी`, `चौऱ्याण्णव`→`चवऱ्याण्णव`). Keep `54 चोपन्न` and `जमा` natural — never use `त्सो`/`द्ज़`/`द्ज` consonant hacks, which fail audibly.
 - **Space out initialisms in EVERY language** so TTS spells every letter cleanly instead of guessing a syllable:
   - `HDFC`, `ICICI`, `IDFC_FIRST`, `IDBI`, `RBL`, `DCB`, `CSB`, `NKGSB`, `SVC`, `AU_SFB`, `ESAF_SFB`, `HSBC`, `SBM`, `DBS`, `TJSB`, `NSDL_PB`, `SBI_CARD`, `INDMONEY`.
 
@@ -58,7 +62,8 @@
     - Use **lowercase UI labels** inside English sentences (`open app settings`, `allow`, `continue`, `not now`, `permissions`, `battery`, `no restrictions`, `autostart`) — Title Case causes robotic micro-pauses between words (`"Open App ... Settings"`).
     - Do **NOT** space out English `"SMS"` / `"OTP"` in English sentences (`en-IN` reads them naturally; keep letter-spacing strictly for Indic-script spelled-out acronyms and bank initialisms).
   - **Indic hyphens:** Avoid hyphens between Latin brands and Indic postpositions (e.g., `WhatsApp-এ`); also check `pop-up` (`पॉप-अप` / `পপ-আপে` / `પોપ-અપ` / `ಪಾಪ್-ಅಪ್` / `పాప్-అప్`) during ear checks.
-  - **Speaking-rate & RMS outlier gates:** Screen **every** clip for speaking rate (`cps < 0.62 × median` or `> 1.55 × median`) to catch TTS hallucinations/stretches (e.g. Telugu `APP_RIO_CREDIT` `"uh..."` filler at `6.8 cps` vs `12.4` median, `L57c` stretched at `5.9 cps`), and check packed `rms_db_min` / `rms_db_spread` (e.g. Bengali `N1` clamped to `-22.57 dB`, `6.57 dB` spread due to a sharp peak transient).
+  - **Speaking-rate, tail-artifact & RMS outlier gates:** Screen **every** clip for speaking rate (`cps < 0.62 × median` or `> 1.55 × median`) to catch TTS hallucinations/stretches (e.g. Telugu `APP_RIO_CREDIT` `"uh..."` filler at `6.8 cps` vs `12.4` median, `L57c` stretched at `5.9 cps`), **tail energy ratio** (`tail_ratio > 0.25` catches cutoffs/screeches like Bengali `F718c`/`PO29`), trailing-word hallucinations (e.g. English `APP_NIYO_CREDIT` appended `"dot"`, Marathi `BANK_TMB` trailing `"तमिळनाडा"`), and packed `rms_db_min` / `rms_db_spread` (e.g. Bengali `N1` clamped to `-22.57 dB`, `6.57 dB` spread due to a sharp peak transient).
+  - **Manifest parity:** Whenever any `SENT_*` clip or override is updated in `grammar/*.json`, re-run `build_manifest.py --lang <lang> --mode single --write` before packing so CSV manifests stay 1-to-1 with `index_map.json` (and `generate_pack.py` automatically honors `tts_overrides` and `tts_replacements`).
 - `build_manifest.py` enforces this automatically for:
   - All `F1c..F999c`, `T*c`, `T*p`, `L*c`, `L*p`
   - **All 198 paise clips (`PA1..PA99`, `PO1..PO99`)** — because the app/bank tail follows them!

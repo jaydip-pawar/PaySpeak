@@ -1594,28 +1594,28 @@ PA99,paise_after,आणि नव्व्याण्णव पैसे,contin
 PO99,paise_only,नव्व्याण्णव पैसे,continuing,2,16
 APP_PHONEPE_CREDIT,app_credit,फोन पे वर प्राप्त झाले.,final,1,23
 APP_PHONEPE_DEBIT,app_debit,फोन पे वरून डेबिट झाले.,final,1,23
-APP_PHONEPE_BUSINESS_CREDIT,app_credit,फोन पे बिझनेस वर प्राप्त झाले.,final,1,30
-APP_PHONEPE_BUSINESS_DEBIT,app_debit,फोन पे बिझनेस वरून डेबिट झाले.,final,1,30
+APP_PHONEPE_BUSINESS_CREDIT,app_credit,फोन पे बिज़नेस वर प्राप्त झाले.,final,1,31
+APP_PHONEPE_BUSINESS_DEBIT,app_debit,फोन पे बिज़नेस वरून डेबिट झाले.,final,1,31
 APP_GOOGLE_PAY_CREDIT,app_credit,गुगल पे वर प्राप्त झाले.,final,1,24
 APP_GOOGLE_PAY_DEBIT,app_debit,गुगल पे वरून डेबिट झाले.,final,1,24
-APP_GOOGLE_PAY_BUSINESS_CREDIT,app_credit,गुगल पे बिझनेस वर प्राप्त झाले.,final,1,31
-APP_GOOGLE_PAY_BUSINESS_DEBIT,app_debit,गुगल पे बिझनेस वरून डेबिट झाले.,final,1,31
+APP_GOOGLE_PAY_BUSINESS_CREDIT,app_credit,गुगल पे बिज़नेस वर प्राप्त झाले.,final,1,32
+APP_GOOGLE_PAY_BUSINESS_DEBIT,app_debit,गुगल पे बिज़नेस वरून डेबिट झाले.,final,1,32
 APP_PAYTM_CREDIT,app_credit,पेटीएम वर प्राप्त झाले.,final,1,23
 APP_PAYTM_DEBIT,app_debit,पेटीएम वरून डेबिट झाले.,final,1,23
-APP_PAYTM_BUSINESS_CREDIT,app_credit,पेटीएम बिझनेस वर प्राप्त झाले.,final,1,30
-APP_PAYTM_BUSINESS_DEBIT,app_debit,पेटीएम बिझनेस वरून डेबिट झाले.,final,1,30
+APP_PAYTM_BUSINESS_CREDIT,app_credit,पेटीएम बिज़नेस वर प्राप्त झाले.,final,1,31
+APP_PAYTM_BUSINESS_DEBIT,app_debit,पेटीएम बिज़नेस वरून डेबिट झाले.,final,1,31
 APP_BHIM_CREDIT,app_credit,भीम यूपीआय वर प्राप्त झाले.,final,1,27
 APP_BHIM_DEBIT,app_debit,भीम यूपीआय वरून डेबिट झाले.,final,1,27
 APP_BHARATPE_CREDIT,app_credit,भारत पे वर प्राप्त झाले.,final,1,24
 APP_BHARATPE_DEBIT,app_debit,भारत पे वरून डेबिट झाले.,final,1,24
 APP_POSTPE_CREDIT,app_credit,पोस्ट पे वर प्राप्त झाले.,final,1,25
 APP_POSTPE_DEBIT,app_debit,पोस्ट पे वरून डेबिट झाले.,final,1,25
-APP_AMAZON_PAY_CREDIT,app_credit,ॲमेझॉन पे वर प्राप्त झाले.,final,1,26
-APP_AMAZON_PAY_DEBIT,app_debit,ॲमेझॉन पे वरून डेबिट झाले.,final,1,26
+APP_AMAZON_PAY_CREDIT,app_credit,ॲमेज़ॉन पे वर प्राप्त झाले.,final,1,27
+APP_AMAZON_PAY_DEBIT,app_debit,ॲमेज़ॉन पे वरून डेबिट झाले.,final,1,27
 APP_WHATSAPP_CREDIT,app_credit,व्हॉट्सॲप वर प्राप्त झाले.,final,1,26
 APP_WHATSAPP_DEBIT,app_debit,व्हॉट्सॲप वरून डेबिट झाले.,final,1,26
-APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हॉट्सॲप बिझनेस वर प्राप्त झाले.,final,1,33
-APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हॉट्सॲप बिझनेस वरून डेबिट झाले.,final,1,33
+APP_WHATSAPP_BUSINESS_CREDIT,app_credit,व्हॉट्सॲप बिज़नेस वर प्राप्त झाले.,final,1,34
+APP_WHATSAPP_BUSINESS_DEBIT,app_debit,व्हॉट्सॲप बिज़नेस वरून डेबिट झाले.,final,1,34
 APP_CRED_CREDIT,app_credit,क्रेड वर प्राप्त झाले.,final,1,22
 APP_CRED_DEBIT,app_debit,क्रेड वरून डेबिट झाले.,final,1,22
 APP_SUPER_MONEY_CREDIT,app_credit,सुपर मनी वर प्राप्त झाले.,final,1,25
@@ -1652,8 +1652,8 @@ APP_SLICE_CREDIT,app_credit,स्लाइस वर प्राप्त झ�
 APP_SLICE_DEBIT,app_debit,स्लाइस वरून डेबिट झाले.,final,1,23
 APP_TATA_NEU_CREDIT,app_credit,टाटा न्यू वर प्राप्त झाले.,final,1,26
 APP_TATA_NEU_DEBIT,app_debit,टाटा न्यू वरून डेबिट झाले.,final,1,26
-APP_PAYZAPP_CREDIT,app_credit,पेझॅप वर प्राप्त झाले.,final,1,22
-APP_PAYZAPP_DEBIT,app_debit,पेझॅप वरून डेबिट झाले.,final,1,22
+APP_PAYZAPP_CREDIT,app_credit,पेज़ॅप वर प्राप्त झाले.,final,1,23
+APP_PAYZAPP_DEBIT,app_debit,पेज़ॅप वरून डेबिट झाले.,final,1,23
 APP_SHRIRAM_ONE_CREDIT,app_credit,श्रीराम वन वर प्राप्त झाले.,final,1,27
 APP_SHRIRAM_ONE_DEBIT,app_debit,श्रीराम वन वरून डेबिट झाले.,final,1,27
 APP_MONEYVIEW_CREDIT,app_credit,मनीव्ह्यू वर प्राप्त झाले.,final,1,26
@@ -1666,8 +1666,8 @@ APP_SALARYSE_CREDIT,app_credit,सॅलरी से ॲप वर प्रा
 APP_SALARYSE_DEBIT,app_debit,सॅलरी से ॲप वरून डेबिट झाले.,final,1,28
 APP_CURIE_MONEY_CREDIT,app_credit,क्युरी मनी वर प्राप्त झाले.,final,1,27
 APP_CURIE_MONEY_DEBIT,app_debit,क्युरी मनी वरून डेबिट झाले.,final,1,27
-APP_ZET_CREDIT,app_credit,झेट वर प्राप्त झाले.,final,1,20
-APP_ZET_DEBIT,app_debit,झेट वरून डेबिट झाले.,final,1,20
+APP_ZET_CREDIT,app_credit,ज़ेट वर प्राप्त झाले.,final,1,21
+APP_ZET_DEBIT,app_debit,ज़ेट वरून डेबिट झाले.,final,1,21
 APP_SCAPIA_CREDIT,app_credit,स्कॅपिया वर प्राप्त झाले.,final,1,25
 APP_SCAPIA_DEBIT,app_debit,स्कॅपिया वरून डेबिट झाले.,final,1,25
 APP_SNAPMINT_CREDIT,app_credit,स्नॅपमिंट वर प्राप्त झाले.,final,1,26
@@ -1698,8 +1698,8 @@ APP_KHATABOOK_CREDIT,app_credit,खाताबुक वर प्राप्�
 APP_KHATABOOK_DEBIT,app_debit,खाताबुक वरून डेबिट झाले.,final,1,24
 APP_OKCREDIT_CREDIT,app_credit,ओके क्रेडिट वर प्राप्त झाले.,final,1,28
 APP_OKCREDIT_DEBIT,app_debit,ओके क्रेडिट वरून डेबिट झाले.,final,1,28
-APP_RAZORPAY_CREDIT,app_credit,रेझर पे वर प्राप्त झाले.,final,1,24
-APP_RAZORPAY_DEBIT,app_debit,रेझर पे वरून डेबिट झाले.,final,1,24
+APP_RAZORPAY_CREDIT,app_credit,रेज़र पे वर प्राप्त झाले.,final,1,25
+APP_RAZORPAY_DEBIT,app_debit,रेज़र पे वरून डेबिट झाले.,final,1,25
 APP_PAYU_CREDIT,app_credit,पे यू वर प्राप्त झाले.,final,1,22
 APP_PAYU_DEBIT,app_debit,पे यू वरून डेबिट झाले.,final,1,22
 APP_CASHFREE_CREDIT,app_credit,कॅशफ्री वर प्राप्त झाले.,final,1,24
@@ -1714,12 +1714,12 @@ APP_ULTRACASH_CREDIT,app_credit,अल्ट्राकॅश वर प्र�
 APP_ULTRACASH_DEBIT,app_debit,अल्ट्राकॅश वरून डेबिट झाले.,final,1,27
 APP_TVAM_CREDIT,app_credit,त्वम वर प्राप्त झाले.,final,1,21
 APP_TVAM_DEBIT,app_debit,त्वम वरून डेबिट झाले.,final,1,21
-APP_WIZELY_CREDIT,app_credit,वाईझली वर प्राप्त झाले.,final,1,23
-APP_WIZELY_DEBIT,app_debit,वाईझली वरून डेबिट झाले.,final,1,23
+APP_WIZELY_CREDIT,app_credit,वाईज़ली वर प्राप्त झाले.,final,1,24
+APP_WIZELY_DEBIT,app_debit,वाईज़ली वरून डेबिट झाले.,final,1,24
 APP_DAKPAY_CREDIT,app_credit,डाक पे वर प्राप्त झाले.,final,1,23
 APP_DAKPAY_DEBIT,app_debit,डाक पे वरून डेबिट झाले.,final,1,23
-APP_LAZYPAY_CREDIT,app_credit,लेझी पे वर प्राप्त झाले.,final,1,24
-APP_LAZYPAY_DEBIT,app_debit,लेझी पे वरून डेबिट झाले.,final,1,24
+APP_LAZYPAY_CREDIT,app_credit,लेज़ी पे वर प्राप्त झाले.,final,1,25
+APP_LAZYPAY_DEBIT,app_debit,लेज़ी पे वरून डेबिट झाले.,final,1,25
 APP_SIMPL_CREDIT,app_credit,सिंपल वर प्राप्त झाले.,final,1,22
 APP_SIMPL_DEBIT,app_debit,सिंपल वरून डेबिट झाले.,final,1,22
 APP_PLUXEE_CREDIT,app_credit,प्लक्सी वर प्राप्त झाले.,final,1,24
@@ -1738,8 +1738,8 @@ BANK_BOI_CREDIT,bank_credit,बँक ऑफ इंडिया खात्य�
 BANK_BOI_DEBIT,bank_debit,बँक ऑफ इंडिया खात्यातून डेबिट झाले.,final,1,35
 BANK_INDIAN_BANK_CREDIT,bank_credit,इंडियन बँक खात्यात जमा झाले.,final,1,28
 BANK_INDIAN_BANK_DEBIT,bank_debit,इंडियन बँक खात्यातून डेबिट झाले.,final,1,32
-BANK_IOB_CREDIT,bank_credit,इंडियन ओव्हरसीज बँक खात्यात जमा झाले.,final,1,37
-BANK_IOB_DEBIT,bank_debit,इंडियन ओव्हरसीज बँक खात्यातून डेबिट झाले.,final,1,41
+BANK_IOB_CREDIT,bank_credit,इंडियन ओव्हरसीज़ बँक खात्यात जमा झाले.,final,1,38
+BANK_IOB_DEBIT,bank_debit,इंडियन ओव्हरसीज़ बँक खात्यातून डेबिट झाले.,final,1,42
 BANK_CENTRAL_BANK_CREDIT,bank_credit,सेंट्रल बँक ऑफ इंडिया खात्यात जमा झाले.,final,1,39
 BANK_CENTRAL_BANK_DEBIT,bank_debit,सेंट्रल बँक ऑफ इंडिया खात्यातून डेबिट झाले.,final,1,43
 BANK_UCO_CREDIT,bank_credit,युको बँक खात्यात जमा झाले.,final,1,26
@@ -1858,8 +1858,8 @@ BANK_PDCC_CREDIT,bank_credit,पुणे जिल्हा मध्यवर�
 BANK_PDCC_DEBIT,bank_debit,पुणे जिल्हा मध्यवर्ती बँक खात्यातून डेबिट झाले.,final,1,47
 BANK_RAJKOT_NAGARIK_CREDIT,bank_credit,राजकोट नागरिक सहकारी बँक खात्यात जमा झाले.,final,1,42
 BANK_RAJKOT_NAGARIK_DEBIT,bank_debit,राजकोट नागरिक सहकारी बँक खात्यातून डेबिट झाले.,final,1,46
-BANK_ZOROASTRIAN_CREDIT,bank_credit,झोरॅस्ट्रियन सहकारी बँक खात्यात जमा झाले.,final,1,41
-BANK_ZOROASTRIAN_DEBIT,bank_debit,झोरॅस्ट्रियन सहकारी बँक खात्यातून डेबिट झाले.,final,1,45
+BANK_ZOROASTRIAN_CREDIT,bank_credit,ज़ोरॅस्ट्रियन सहकारी बँक खात्यात जमा झाले.,final,1,42
+BANK_ZOROASTRIAN_DEBIT,bank_debit,ज़ोरॅस्ट्रियन सहकारी बँक खात्यातून डेबिट झाले.,final,1,46
 BANK_MSC_BANK_CREDIT,bank_credit,महाराष्ट्र राज्य सहकारी बँक खात्यात जमा झाले.,final,1,45
 BANK_MSC_BANK_DEBIT,bank_debit,महाराष्ट्र राज्य सहकारी बँक खात्यातून डेबिट झाले.,final,1,49
 BANK_MGB_CREDIT,bank_credit,महाराष्ट्र ग्रामीण बँक खात्यात जमा झाले.,final,1,40
@@ -1902,8 +1902,8 @@ BANK_DEUTSCHE_CREDIT,bank_credit,डॉइश बँक खात्यात �
 BANK_DEUTSCHE_DEBIT,bank_debit,डॉइश बँक खात्यातून डेबिट झाले.,final,1,30
 BANK_SBM_CREDIT,bank_credit,एस बी एम बँक खात्यात जमा झाले.,final,1,30
 BANK_SBM_DEBIT,bank_debit,एस बी एम बँक खात्यातून डेबिट झाले.,final,1,34
-BANK_BARCLAYS_CREDIT,bank_credit,बार्कलेज बँक खात्यात जमा झाले.,final,1,30
-BANK_BARCLAYS_DEBIT,bank_debit,बार्कलेज बँक खात्यातून डेबिट झाले.,final,1,34
+BANK_BARCLAYS_CREDIT,bank_credit,बार्कलेज़ बँक खात्यात जमा झाले.,final,1,31
+BANK_BARCLAYS_DEBIT,bank_debit,बार्कलेज़ बँक खात्यातून डेबिट झाले.,final,1,35
 BANK_BOFA_CREDIT,bank_credit,बँक ऑफ अमेरिका खात्यात जमा झाले.,final,1,32
 BANK_BOFA_DEBIT,bank_debit,बँक ऑफ अमेरिका खात्यातून डेबिट झाले.,final,1,36
 BANK_SBI_CARD_CREDIT,bank_credit,एस बी आय कार्ड मध्ये जमा झाले.,final,1,30
@@ -1941,11 +1941,12 @@ SENT_PRO_ACTIVATED,sentence,अभिनंदन! पेस्पीक प्�
 SENT_ONBOARDING_VOICE_HELP_STEP1,sentence,पेस्पीकमध्ये तुमचे स्वागत आहे. प्रत्येक यू पी आय आणि बँक पेमेंट लगेच मोठ्याने ऐकू येईल. सुरू करण्यासाठी खालचे बटण दाबा.,final,1,119
 SENT_ONBOARDING_VOICE_HELP_STEP2,sentence,"सर्व गरजेच्या परवानग्या सुरू करा, म्हणजे स्क्रीन बंद असली तरी एकही पेमेंट चुकणार नाही.",final,1,86
 SENT_ONBOARDING_VOICE_HELP_CONSENT,sentence,"तुमच्या बँक आणि पेमेंट ॲप्सचे अलर्ट अचूक ठेवण्यास मदत करा. एखादा अलर्ट सुटला किंवा अस्पष्ट असेल, तर पेस्पीक तुमचे नाव, रक्कम, बॅलन्स, खाते क्रमांक आणि ओ टी पी काढून फक्त सुरक्षित रचना शेअर करू शकतो. हे सुरू करण्यासाठी खालचे बटण दाबा, किंवा आत्ता नको वर टॅप करा.",final,1,261
-SENT_PERM_GUIDE_SMS_SPOKEN,sentence,"बँक एस एम एस सुरू करण्यासाठी खालचे सेटिंग्ज बटण दाबा. तिथे परवानग्यांमध्ये जा, एस एम एस ला परवानगी द्या आणि मागे या.",final,1,116
-SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"नोटिफिकेशन सुरू करण्यासाठी खालचे सेटिंग्ज बटण दाबा, नोटिफिकेशनचे स्विच ऑन करा आणि मागे या.",final,1,90
-SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंट बोलून सांगण्यासाठी खालचे सेटिंग्ज बटण दाबा. लिस्टमध्ये पेस्पीक निवडा, स्विच ऑन करा, परवानगी द्या आणि मागे या.",final,1,116
-SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"खालचे सेटिंग्ज बटण दाबा. पॉप-अप आल्यास परवानगी द्या, किंवा बॅटरीमध्ये नो रिस्ट्रिक्शन्स निवडा आणि मागे या.",final,1,106
-SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"खालचे सेटिंग्ज बटण दाबा. लिस्टमध्ये पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.",final,1,82
+SENT_PERM_GUIDE_SMS_SPOKEN,sentence,"बँक एस एम एस सुरू करण्यासाठी खालचे सेटिंग्ज़ बटण दाबा. तिथे परवानग्यांमध्ये जा, एस एम एस ला परवानगी द्या आणि मागे या.",final,1,117
+SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"नोटिफिकेशन सुरू करण्यासाठी खालचे सेटिंग्ज़ बटण दाबा, नोटिफिकेशनचे स्विच ऑन करा आणि मागे या.",final,1,91
+SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"पेमेंट बोलून सांगण्यासाठी खालचे सेटिंग्ज़ बटण दाबा. लिस्टमध्ये पेस्पीक निवडा, स्विच ऑन करा, परवानगी द्या आणि मागे या.",final,1,117
+SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"खालचे सेटिंग्ज़ बटण दाबा. पॉप-अप आल्यास परवानगी द्या, किंवा बॅटरीमध्ये नो रिस्ट्रिक्शन्स निवडा आणि मागे या.",final,1,107
+SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"खालचे सेटिंग्ज़ बटण दाबा. लिस्टमध्ये पेस्पीक शोधा, ऑटोस्टार्ट सुरू करा आणि मागे या.",final,1,83
+SENT_PERM_GUIDE_BATTERY_DIRECT_SPOKEN,sentence,खाली परवानगी द्या दाबा. मग समोर येणाऱ्या पॉप-अपवर अलाउ दाबा म्हणजे पेमेंटचा आवाज कधीच थांबणार नाही.,final,1,99
 N1,bare_num,एक,continuing,2,2
 N2,bare_num,दोन,continuing,2,3
 N3,bare_num,तीन,continuing,2,3

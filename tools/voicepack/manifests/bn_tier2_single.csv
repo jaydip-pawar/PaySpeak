@@ -1850,8 +1850,8 @@ BANK_BHARAT_COOP_CREDIT,bank_credit,ভারত সমবায় ব্যা
 BANK_BHARAT_COOP_DEBIT,bank_debit,ভারত সমবায় ব্যাঙ্ক অ্যাকাউন্ট থেকে ডেবিট হয়েছে।,final,1,49
 BANK_APNA_SAHAKARI_CREDIT,bank_credit,আপনা সমবায় ব্যাঙ্ক অ্যাকাউন্টে জমা হয়েছে।,final,1,43
 BANK_APNA_SAHAKARI_DEBIT,bank_debit,আপনা সমবায় ব্যাঙ্ক অ্যাকাউন্ট থেকে ডেবিট হয়েছে।,final,1,49
-BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,ভাসাই ক্যাথলিক ব্যাঙ্ক অ্যাকাউন্টে জমা হয়েছে।,final,1,46
-BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,ভাসাই ক্যাথলিক ব্যাঙ্ক অ্যাকাউন্ট থেকে ডেবিট হয়েছে।,final,1,52
+BANK_BASSEIN_CATHOLIC_CREDIT,bank_credit,ওয়াসাই ক্যাথলিক ব্যাঙ্ক অ্যাকাউন্টে জমা হয়েছে।,final,1,48
+BANK_BASSEIN_CATHOLIC_DEBIT,bank_debit,ওয়াসাই ক্যাথলিক ব্যাঙ্ক অ্যাকাউন্ট থেকে ডেবিট হয়েছে।,final,1,54
 BANK_MDCC_CREDIT,bank_credit,মুম্বাই জেলা কেন্দ্রীয় ব্যাঙ্ক অ্যাকাউন্টে জমা হয়েছে।,final,1,55
 BANK_MDCC_DEBIT,bank_debit,মুম্বাই জেলা কেন্দ্রীয় ব্যাঙ্ক অ্যাকাউন্ট থেকে ডেবিট হয়েছে।,final,1,61
 BANK_PDCC_CREDIT,bank_credit,পুনে জেলা কেন্দ্রীয় ব্যাঙ্ক অ্যাকাউন্টে জমা হয়েছে।,final,1,52
@@ -1945,6 +1945,7 @@ SENT_PERM_GUIDE_POST_NOTIF_SPOKEN,sentence,"নোটিফিকেশন চ�
 SENT_PERM_GUIDE_LISTENER_SPOKEN,sentence,"পেমেন্ট বলে শোনানোর জন্য নিচের সেটিংস বাটনে ট্যাপ করুন। লিস্টে পেস্পিক বেছে নিন, সুইচ অন করুন, অ্যালাউ করুন এবং ফিরে আসুন।",final,1,122
 SENT_PERM_GUIDE_BATTERY_SPOKEN,sentence,"নিচের সেটিংস বাটনে ট্যাপ করুন। পপ-আপে অ্যালাউ করুন, অথবা ব্যাটারিতে নো রেস্ট্রিকশনস বেছে ফিরে আসুন।",final,1,99
 SENT_PERM_GUIDE_AUTOSTART_SPOKEN,sentence,"নিচের সেটিংস বাটনে ট্যাপ করুন। লিস্টে পেস্পিক খুঁজুন, অটোস্টার্ট অন করুন এবং ফিরে আসুন।",final,1,87
+SENT_PERM_GUIDE_BATTERY_DIRECT_SPOKEN,sentence,"নিচে অনুমতি দিন চাপুন। তারপর সামনে আসা পপ-আপে অ্যালাউ চাপুন, যাতে পেমেন্টের আওয়াজ কখনো বন্ধ না হয়।",final,1,100
 N1,bare_num,এক,continuing,2,2
 N2,bare_num,দুই,continuing,2,3
 N3,bare_num,তিন,continuing,2,3
