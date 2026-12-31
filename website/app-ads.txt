@@ -1,18 +1,5 @@
 # PaySpeak Authorized Digital Sellers (app-ads.txt)
 # Served at: https://payspeak.in/app-ads.txt
-#
-# BEFORE PUBLISHING TO GOOGLE PLAY:
-# Replace the placeholder publisher IDs below with your real IDs from:
-#   1. Google AdMob Console -> Apps -> View all apps -> app-ads.txt
-#   3. InMobi Publisher Dashboard -> Account Settings -> app-ads.txt
-# Then re-run: ./website/deploy_pages.sh
-#
-# Example Google AdMob entry (uncomment and replace pub-XXXXXXXXXXXXXXXX):
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
-#
-#
-# Example InMobi entries (paste exact lines from InMobi Dashboard):
-# inmobi.com, XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX, DIRECT, 83e75a7ae333ca9d
 google.com, pub-7929322729245273, DIRECT, f08c47fec0942fa0
 inmobi.com, eeb0c6b521164dc8883921dcd72b4b0f, DIRECT, 83e75a7ae333ca9d
 mintegral.com, 10003, RESELLER

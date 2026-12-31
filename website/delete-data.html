@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Your Data — PaySpeak</title>
+  <meta name="description" content="How to delete PaySpeak local payment records, opt out of optional analytics, or request removal of server-side data without needing an account." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0E4E53" />
+  <link rel="canonical" href="https://payspeak.in/delete-data" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+  <link rel="shortcut icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="readingProgress" class="reading-progress" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/" aria-label="PaySpeak">
+        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
+        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/supported-apps">Banks &amp; Apps</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="btn btn-secondary btn-sm nav-cta-desktop" href="/">← Back to Home</a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-scrim"></div>
+    <div class="mobile-drawer-panel" role="dialog" aria-label="Site navigation">
+      <div class="mobile-drawer-head">
+        <span style="font-weight:800;font-size:18px;">PaySpeak</span>
+        <button id="mobileDrawerClose" class="icon-btn" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/supported-apps">Banks &amp; Apps</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/refund">Refund Policy</a>
+        <a href="/delete-data">Delete Data</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container">
+    <article class="legal-wrap">
+      <h1>Delete Your PaySpeak Data</h1>
+      <p><b>Effective Date:</b> December 31, 2026 · <b>App:</b> PaySpeak (<code>com.pp.payspeak</code>)</p>
+      <p>PaySpeak does <b>not</b> require a phone number, email address, or account login. Your payment history and SMS/notification reading stay strictly on your phone. Below is how to erase data stored on your device or ask us to remove any anonymous server-side records.</p>
+
+      <h2>1. Delete All Data on Your Phone (Instant)</h2>
+      <ul>
+        <li><b>Clear local app data:</b> Open Android <b>Settings → Apps → PaySpeak → Storage &amp; cache → Clear storage</b>. This permanently removes your local payment history, downloaded voice packs, cached bank icons, and saved settings.</li>
+        <li><b>Uninstall PaySpeak:</b> Uninstalling the app removes all local data immediately. (Note: uninstalling does not cancel an active Google Play subscription — see our <a href="/refund">Cancellation &amp; Refund Policy</a>.)</li>
+        <li><b>Stop optional analytics &amp; detection improvement:</b> Inside PaySpeak, open <b>Settings → Privacy</b> and turn off <b>Improve detection</b>. Pending anonymous local usage counts are cleared right away.</li>
+      </ul>
+
+      <h2>2. Automatic Server-Side Data Deletion</h2>
+      <ul>
+        <li><b>Optional 6-second pronunciation voice note (Pro Custom Shop Name):</b> Deleted from your phone immediately after submission and permanently deleted from Cloudflare R2 right after admin review (approve or reject).</li>
+        <li><b>Anonymous usage, ad diagnostics, daily summary totals, and rejected/pending feedback:</b> Automatically purged after <b>90 days</b> via daily scheduled cleanup.</li>
+        <li><b>Shop team pairing codes:</b> Automatically expire and delete after <b>10 minutes</b>.</li>
+        <li><b>Raw SMS text, bank account numbers, UPI VPAs, phone numbers, and precise GPS:</b> Never uploaded or stored on PaySpeak servers.</li>
+      </ul>
+
+      <h2>3. Request Manual Removal of Server-Side Records</h2>
+      <p>If you submitted a <b>Custom Shop Name request</b>, a <b>feedback report</b>, used <b>Shop Staff Live Relay</b>, or purchased <b>PaySpeak Pro</b> and want associated server-side records deleted ahead of the 90-day automatic purge, email <a href="mailto:support@payspeak.in?subject=PaySpeak%20Data%20Deletion%20Request">support@payspeak.in</a> with:</p>
+      <ul>
+        <li><b>Subject:</b> <code>PaySpeak Data Deletion Request</code></li>
+        <li>Any relevant identifier so we can locate your anonymous record (for example: your submitted Custom Shop Name, approximate submission date, or Google Play Order ID starting with <code>GPA.</code> for Pro device lease records).</li>
+      </ul>
+      <p><b>What gets deleted vs. retained:</b></p>
+      <ul>
+        <li><b>Deleted within 7 business days (max 30 days):</b> Matching shop-name request rows, any unreviewed temporary voice note, unapproved feedback reports, shop-team relay pairings, and active Pro device lease hash (note: removing a Pro lease only clears the device binding on our server; manage billing in Google Play).</li>
+        <li><b>Retained only as non-personal aggregates/assets:</b> De-identified aggregate daily counts with no personal or device identifiers, trained model-improvement archive entries stripped of install IDs, and shared generic approved voice clips containing zero device identifiers (you may also ask us to stop displaying a custom business name in our request).</li>
+      </ul>
+
+      <h2>4. Questions?</h2>
+      <p>Read our full <a href="/privacy">Privacy Policy</a> or email <a href="mailto:support@payspeak.in">support@payspeak.in</a>. We respond within 2 business days.</p>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 PaySpeak · Made in India</span>
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/supported-apps">Banks &amp; Apps</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/refund">Refunds</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
