@@ -1,652 +1,679 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PaySpeak Operations Console</title>
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <meta name="googlebot" content="noindex, nofollow, noarchive" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" content="#0E4E53" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <title>PaySpeak Admin</title>
+  <link rel="icon" type="image/png" href="/assets/payspeak-icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-  <style>
-    .ops-shell { max-width: 1260px; margin: 0 auto; padding: 24px 20px 64px; }
-    .login-stage {
-      min-height: calc(100vh - 76px); display: flex; align-items: center; justify-content: center;
-      padding: 24px 16px;
-    }
-    .login-card {
-      width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-hero); overflow: hidden; box-shadow: var(--shadow-lg);
-    }
-    .login-card-hero {
-      position: relative; padding: 22px 28px 18px;
-      background: linear-gradient(145deg, var(--soundbox-face), var(--soundbox-deep));
-      color: var(--soundbox-on); border-bottom: 1px solid var(--soundbox-stroke);
-    }
-    .login-card-hero::after {
-      content: ""; position: absolute; right: 16px; top: 14px; width: 72px; height: 34px;
-      background-image: radial-gradient(circle, rgba(255,255,255,0.16) 1.5px, transparent 1.6px);
-      background-size: 11px 11px; pointer-events: none;
-    }
-    .login-chip {
-      display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px;
-      background: var(--soundbox-key); border: 1px solid var(--soundbox-stroke);
-      font-size: 12px; font-weight: 700; color: var(--soundbox-on);
-    }
-    .login-card-hero h1 { font-size: 24px; margin: 12px 0 4px; color: var(--soundbox-on); }
-    .login-card-hero p { color: var(--soundbox-muted); font-size: 13.5px; line-height: 1.48; margin: 0; }
-    .login-card-body { padding: 24px 28px 28px; }
-    .field-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    .input-wrap { position: relative; display: flex; align-items: center; }
-    .ops-input, .ops-select {
-      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
-      font-size: 14px; font-family: inherit; outline: none;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
-    }
-    .ops-input:focus, .ops-select:focus,
-    .ops-input:focus-visible, .ops-select:focus-visible {
-      border-color: var(--primary);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-    }
-    .eye-btn {
-      position: absolute; right: 4px; width: 40px; height: 40px; background: none; border: none;
-      color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-      border-radius: 10px;
-    }
-    .eye-btn:hover { color: var(--primary); }
-    .err-banner {
-      margin-top: 14px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
-      background: var(--danger-soft); color: var(--danger); display: none;
-    }
-    .ops-topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; margin-bottom: 20px;
-      padding: 20px 24px; border-radius: var(--radius);
-      background: linear-gradient(145deg, var(--soundbox-face), var(--soundbox-deep));
-      color: var(--soundbox-on); border: 1px solid var(--soundbox-stroke);
-    }
-    .ops-title-group h1 { font-size: clamp(22px, 2.8vw, 26px); font-weight: 800; color: var(--soundbox-on); }
-    .ops-topbar .ops-meta { color: var(--soundbox-muted); }
-    .ops-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .ops-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .ops-topbar .range-pills { background: var(--soundbox-key); border-color: var(--soundbox-stroke); }
-    .ops-topbar .range-pill { color: var(--soundbox-muted); }
-    .ops-topbar .range-pill.active { background: var(--orange); color: var(--orange-ink); }
-    .range-pills {
-      display: inline-flex; flex-wrap: wrap; background: var(--bg-soft); border: 1px solid var(--border);
-      border-radius: 999px; padding: 3px; gap: 2px;
-    }
-    .range-pill {
-      border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700;
-      min-height: 36px; padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: all 0.16s var(--ease);
-    }
-    .range-pill.active { background: var(--primary); color: var(--primary-on); }
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
-    }
-    .kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .kpi-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
-    .kpi-chip {
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: var(--primary-soft); color: var(--primary-soft-ink); white-space: nowrap;
-    }
-    .kpi-chip.green { background: var(--green-soft); color: var(--green); }
-    .kpi-value { font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
-    .kpi-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 20px 22px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
-    }
-    .panel-head {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 16px;
-    }
-    .panel-head h2 { font-size: 17px; font-weight: 800; }
-    .tab-bar {
-      display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg-soft);
-      border: 1px solid var(--border); border-radius: 14px; padding: 4px;
-    }
-    .tab-btn {
-      border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
-      min-height: 38px; padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: all 0.16s var(--ease);
-    }
-    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
-    .chart-box { position: relative; width: 100%; min-height: 250px; }
-    .chart-svg { width: 100%; height: 250px; display: block; overflow: visible; font-family: inherit; }
-    .chart-tooltip {
-      position: absolute; pointer-events: none; background: var(--text); color: var(--bg);
-      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
-      box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.12s; white-space: nowrap; z-index: 20;
-    }
-    .breakdowns-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
-    }
-    .bd-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; box-shadow: var(--shadow-sm);
-    }
-    .bd-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
-    .bd-row { margin-bottom: 10px; }
-    .bd-row:last-child { margin-bottom: 0; }
-    .bd-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-    .bd-track { height: 7px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
-    .bd-fill { height: 100%; border-radius: 999px; background: var(--primary); }
-    .bd-fill.green { background: var(--green); }
-    .table-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    .table-tools .ops-input { max-width: 280px; padding: 9px 12px; }
-    .table-tools .ops-select { max-width: 220px; padding: 9px 12px; }
-    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
-    table.ops-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.ops-table th {
-      text-align: left; padding: 11px 12px; background: var(--bg-soft); color: var(--muted);
-      font-size: 12px; font-weight: 700;
-      border-bottom: 1px solid var(--border); white-space: nowrap;
-    }
-    table.ops-table td {
-      padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap;
-    }
-    table.ops-table tr:last-child td { border-bottom: none; }
-    table.ops-table tbody tr:hover { background: var(--bg-soft); }
-    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-    .tag {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border);
-    }
-    .tag.pro { background: var(--primary-soft); color: var(--primary-soft-ink); border-color: transparent; }
-    .tag.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
-    .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
-    .tag.ip { background: var(--bg-soft); color: var(--muted); border-color: var(--border); }
-    .main-nav-tabs {
-      display: flex; flex-wrap: wrap; gap: 6px; background: var(--bg-soft);
-      border: 1px solid var(--border); border-radius: 16px; padding: 5px; margin-bottom: 18px;
-    }
-    .main-nav-tabs .tab-btn { min-height: 42px; padding: 9px 16px; font-size: 13.5px; }
-    .info-note {
-      border: 1px solid var(--border); background: var(--bg-soft); border-radius: 14px;
-      padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 16px;
-    }
-    .filter-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .count-pill { font-size: 11px; opacity: 0.85; margin-left: 4px; }
-    .rep-card {
-      border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
-      background: var(--bg-soft); overflow-wrap: anywhere; word-break: break-word; min-width: 0;
-    }
-    .sn-lang-row {
-      display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 6px;
-    }
-    .sn-lang-row .ops-input { min-width: 0; }
-    .ops-controls { min-width: 0; max-width: 100%; }
-    .rep-pre {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; margin: 10px 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .rep-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .rep-actions .ops-select, .rep-actions .ops-input { width: auto; min-width: 150px; min-height: 38px; padding: 7px 10px; font-size: 12.5px; }
-    .btn-danger { background: var(--danger); color: var(--primary-on); }
-    .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
-    .hidden { display: none !important; }
-    @media (max-width: 1080px) {
-      .kpi-grid, .breakdowns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .kpi-grid, .breakdowns-grid { grid-template-columns: 1fr; }
-      .ops-topbar { padding: 16px; }
-      .login-card-hero, .login-card-body { padding-left: 20px; padding-right: 20px; }
-      .panel { padding: 16px; }
-      .ops-shell { padding: 16px 14px 48px; }
-      #sessionBadge { display: none !important; }
-      #btnLogout { padding: 8px 12px; min-height: 40px; font-size: 12.5px; }
-      .range-pills { border-radius: 16px; }
-      .sn-lang-row { grid-template-columns: 56px minmax(0, 1fr); }
-      .sn-lang-row label.btn { grid-column: 1 / -1; justify-self: start; }
-      .rep-actions .ops-input { width: 100%; min-width: 0; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Anek+Devanagari:wght@400;600;700&family=Anek+Gujarati:wght@400;600;700&family=Anek+Kannada:wght@400;600;700&family=Anek+Latin:wght@400;500;600;700;800&family=Anek+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ps-console.css" />
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav-inner" style="max-width:1260px;">
-      <a class="brand" href="/" aria-label="PaySpeak">
-        <img class="brand-logo brand-logo-light" src="assets/logo-horizontal-light.svg" alt="PaySpeak" />
-        <img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-dark.svg" alt="PaySpeak" />
+  <!-- ===================== LOGIN STAGE ===================== -->
+  <div id="loginStage" class="login-shell">
+    <header class="login-topbar">
+      <a href="/" aria-label="PaySpeak home">
+        <img src="/assets/logo.svg" alt="PaySpeak" class="adm-brand-light" />
+        <img src="/assets/logo-dark.svg" alt="PaySpeak" class="adm-brand-dark" />
       </a>
-      <div class="nav-actions">
-        <span id="sessionBadge" class="tag ok hidden">Authenticated</span>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle Light / Dark">
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        </button>
-        <button id="btnLogout" class="btn btn-secondary btn-sm hidden" type="button">Sign Out</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Secret Admin Login Stage -->
-  <main id="loginStage" class="login-stage">
-    <section class="login-card">
-      <div class="login-card-hero">
-        <div class="login-chip">
-          <span class="live-dot" aria-hidden="true"></span>
-          Restricted · Founder Console
-        </div>
-        <h1>Admin Sign In</h1>
-        <p>Authenticate against Cloudflare Edge to access live active users, ad impressions, area sales insights, OTA status, and feedback moderation.</p>
-      </div>
-      <div class="login-card-body">
+      <button id="themeToggleLogin" class="adm-btn adm-icon-btn" type="button" aria-label="Switch theme">
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </header>
+    <main class="login-center">
+      <section class="login-card" aria-labelledby="loginTitle">
+        <span class="badge badge-primary">Founder Access</span>
+        <h1 id="loginTitle">Sign in to PaySpeak Admin</h1>
+        <p>Check users, app versions, ads, shop names, feedback, and app updates in one clean place.</p>
         <form id="loginForm" autocomplete="on">
-          <label class="field-label" for="adminLoginIdInput">Admin Login ID</label>
-          <input id="adminLoginIdInput" class="ops-input" type="text" placeholder="Enter your Admin Login ID" autocomplete="username" style="margin-bottom:12px;" />
-          <label class="field-label" for="adminPasswordInput">Password</label>
-          <div class="input-wrap">
-            <input id="adminPasswordInput" class="ops-input" type="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right:48px;" />
-            <button id="btnTogglePw" class="eye-btn" type="button" aria-label="Show or hide password">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
+          <div class="login-field">
+            <label for="adminUserInput" class="adm-field-label">Admin ID</label>
+            <input id="adminUserInput" class="adm-input" style="width:100%;" type="text" placeholder="Your admin ID" autocomplete="username" autocapitalize="none" required />
           </div>
-          <button id="btnLoginSubmit" class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;">
-            Sign In to Analytics Dashboard
-          </button>
-        </form>
-        <details style="margin-top:14px;">
-          <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);">Fallback: sign in with Admin Access Key</summary>
-          <form id="keyLoginForm" autocomplete="off" style="margin-top:10px;">
-            <div class="input-wrap">
-              <input id="adminKeyInput" class="ops-input" type="password" placeholder="Enter Cloudflare Admin Key" autocomplete="off" style="padding-right:48px;" />
-              <button id="btnToggleKey" class="eye-btn" type="button" aria-label="Show or hide key">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="login-field">
+            <label for="adminPasswordInput" class="adm-field-label">Password</label>
+            <div class="login-pw-row">
+              <input id="adminPasswordInput" class="adm-input" type="password" placeholder="Enter password" autocomplete="current-password" required />
+              <button id="btnTogglePw" class="login-eye" type="button" aria-label="Show or hide password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
-            <button id="btnKeyLoginSubmit" class="btn btn-secondary" type="submit" style="width:100%;margin-top:10px;">
-              Unlock with Admin Key
-            </button>
+          </div>
+          <button id="btnLogin" class="adm-btn adm-btn-primary login-submit" type="submit">Sign In</button>
+        </form>
+        <details class="login-alt">
+          <summary>Sign in with backup access key instead</summary>
+          <form id="keyLoginForm" autocomplete="off">
+            <div class="login-field">
+              <label for="adminKeyInput" class="adm-field-label">Backup Access Key</label>
+              <div class="login-pw-row">
+                <input id="adminKeyInput" class="adm-input" type="password" placeholder="Enter access key" autocomplete="off" required />
+                <button id="btnToggleKey" class="login-eye" type="button" aria-label="Show or hide access key">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <button id="btnKeyLogin" class="adm-btn login-submit" type="submit">Unlock with Key</button>
           </form>
         </details>
-        <div id="loginError" class="err-banner"></div>
-      </div>
-    </section>
-  </main>
+        <div id="loginError" class="alert-box alert-danger hidden" role="alert"></div>
+      </section>
+    </main>
+  </div>
 
-  <!-- Authenticated Founder Analytics Dashboard -->
-  <main id="dashboardStage" class="ops-shell hidden">
-    <div class="ops-topbar">
-      <div class="ops-title-group">
-        <h1>PaySpeak Founder Analytics</h1>
-        <div id="dashSubtitle" class="ops-meta">Loading live Cloudflare D1 &amp; R2 telemetry…</div>
+  <!-- ===================== DASHBOARD STAGE ===================== -->
+  <div id="dashboardStage" class="adm-shell hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="adm-sidebar" aria-label="Admin navigation">
+      <div class="adm-brand-row">
+        <a href="/" aria-label="PaySpeak home">
+          <img src="/assets/logo.svg" alt="PaySpeak" class="adm-brand-light" />
+          <img src="/assets/logo-dark.svg" alt="PaySpeak" class="adm-brand-dark" />
+        </a>
+        <span class="adm-brand-tag">Admin</span>
       </div>
-      <div class="ops-controls">
-        <div class="range-pills" id="rangePills">
-          <button class="range-pill" data-days="1" type="button">Today</button>
-          <button class="range-pill" data-days="7" type="button">7D</button>
-          <button class="range-pill" data-days="14" type="button">14D</button>
-          <button class="range-pill active" data-days="30" type="button">30D</button>
-          <button class="range-pill" data-days="90" type="button">90D</button>
+      <nav class="adm-nav" id="sidebarNav" role="tablist" aria-orientation="vertical">
+        <button class="adm-nav-btn is-active" type="button" role="tab" data-section="summary" aria-selected="true" aria-controls="sec-summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Summary</span>
+        </button>
+        <button class="adm-nav-btn" type="button" role="tab" data-section="versions" aria-selected="false" aria-controls="sec-versions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+          <span>App Versions</span>
+        </button>
+        <button class="adm-nav-btn" type="button" role="tab" data-section="people" aria-selected="false" aria-controls="sec-people">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>People &amp; Cities</span>
+        </button>
+        <button class="adm-nav-btn" type="button" role="tab" data-section="health" aria-selected="false" aria-controls="sec-health">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>App Health</span>
+        </button>
+        <button class="adm-nav-btn" type="button" role="tab" data-section="inbox" aria-selected="false" aria-controls="sec-inbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <span>Inbox</span>
+          <span id="navInboxCount" class="adm-nav-count"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" role="tab" data-section="system" aria-selected="false" aria-controls="sec-system">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Updates &amp; System</span>
+        </button>
+      </nav>
+      <div class="adm-sidebar-foot">
+        <div class="adm-sidebar-foot-row">
+          <button id="themeToggle" class="adm-btn adm-btn-sm" type="button" aria-label="Switch theme">
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            <span>Theme</span>
+          </button>
+          <button id="btnLogout" class="adm-btn adm-btn-sm" type="button">Sign Out</button>
         </div>
-        <button id="btnRefresh" class="btn btn-secondary btn-sm" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
-          <span id="btnRefreshLabel">Refresh</span>
-        </button>
-        <button id="btnExportUsers" class="btn btn-secondary btn-sm" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Users CSV
-        </button>
-        <button id="btnExportAreas" class="btn btn-accent btn-sm" type="button">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Areas CSV
-        </button>
+        <div id="lastUpdatedLabel" class="adm-sidebar-note">Ready</div>
+      </div>
+    </aside>
+
+    <!-- Mobile Sticky Header + Single-Row Scroll Rail -->
+    <div class="adm-mobile-head">
+      <div class="adm-mobile-top">
+        <a href="/" aria-label="PaySpeak home">
+          <img src="/assets/logo.svg" alt="PaySpeak" class="adm-brand-light" />
+          <img src="/assets/logo-dark.svg" alt="PaySpeak" class="adm-brand-dark" />
+        </a>
+        <div class="adm-mobile-actions">
+          <button id="themeToggleMob" class="adm-btn adm-btn-sm adm-icon-btn" type="button" aria-label="Switch theme">
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+          </button>
+          <button id="btnLogoutMob" class="adm-btn adm-btn-sm" type="button">Out</button>
+        </div>
+      </div>
+      <div class="adm-mobile-rail" id="mobileNav" role="tablist" aria-label="Admin sections">
+        <button class="adm-rail-btn is-active" type="button" role="tab" data-section="summary" aria-selected="true">Summary</button>
+        <button class="adm-rail-btn" type="button" role="tab" data-section="versions" aria-selected="false">Versions</button>
+        <button class="adm-rail-btn" type="button" role="tab" data-section="people" aria-selected="false">People</button>
+        <button class="adm-rail-btn" type="button" role="tab" data-section="health" aria-selected="false">Health</button>
+        <button class="adm-rail-btn" type="button" role="tab" data-section="inbox" aria-selected="false">Inbox <span id="mobInboxCount"></span></button>
+        <button class="adm-rail-btn" type="button" role="tab" data-section="system" aria-selected="false">System</button>
       </div>
     </div>
 
-    <div id="dashError" class="err-banner" style="margin-bottom:16px;"></div>
-
-    <!-- Primary 5-Section Navigation -->
-    <nav class="main-nav-tabs" id="detailTabs" aria-label="Console Sections">
-      <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
-      <button class="tab-btn" data-tab="actions" type="button">Health &amp; Funnels</button>
-      <button class="tab-btn" data-tab="users" type="button">Users &amp; Areas</button>
-      <button class="tab-btn" data-tab="reports" type="button">Feedback <span id="navRepBadge" class="count-pill"></span></button>
-      <button class="tab-btn" data-tab="shopnames" type="button">Shop Names <span id="navShopBadge" class="count-pill"></span></button>
-      <button class="tab-btn" data-tab="ota" type="button">OTA &amp; Data Privacy</button>
-    </nav>
-
-    <!-- SECTION 1: OVERVIEW -->
-    <div id="tab-overview">
-      <div class="filter-strip">
-        <span style="font-size:12px;font-weight:700;color:var(--muted);">Audience View:</span>
-        <div class="range-pills" id="audienceFilterPills">
-          <button class="range-pill active" data-aud="all" type="button">All Devices</button>
-          <button class="range-pill" data-aud="real" type="button">Real Active (2+ days)</button>
-          <button class="range-pill" data-aud="no_us_bots" type="button">Hide US Test Bots</button>
+    <!-- Main Content -->
+    <main class="adm-main">
+      <!-- Page Header (shared date range + refresh) -->
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle">Summary</h1>
+          <p id="pageSub" class="sub">Loading latest app data…</p>
         </div>
-        <span id="audienceSummaryNote" class="ops-meta"></span>
-      </div>
-
-      <!-- 8 Executive KPI Cards -->
-      <section class="kpi-grid" id="kpiGrid"></section>
-
-      <!-- Interactive Daily Trend Chart -->
-      <section class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 id="chartTitle">Daily Ad Impressions &amp; Rewards Trend</h2>
-            <div id="chartHint" class="ops-meta">Hover bars to inspect daily IST metrics</div>
+        <div class="head-controls" id="globalControls">
+          <div class="seg-group" id="rangePills" role="group" aria-label="Date range">
+            <button class="seg-btn" type="button" data-days="1" aria-pressed="false">Today</button>
+            <button class="seg-btn" type="button" data-days="7" aria-pressed="false">7 days</button>
+            <button class="seg-btn" type="button" data-days="14" aria-pressed="false">14 days</button>
+            <button class="seg-btn is-active" type="button" data-days="30" aria-pressed="true">30 days</button>
+            <button class="seg-btn" type="button" data-days="90" aria-pressed="false">90 days</button>
           </div>
-          <div class="tab-bar" id="chartMetricTabs">
-            <button class="tab-btn active" data-metric="impressions" type="button">Ad Impressions</button>
-            <button class="tab-btn" data-metric="dau" type="button">Active Users (DAU)</button>
-            <button class="tab-btn" data-metric="avg_per_user" type="button">Avg Imp / User</button>
-            <button class="tab-btn" data-metric="volume" type="button">Merchant ₹ Volume</button>
-          </div>
-        </div>
-        <div class="chart-box" id="chartBox">
-          <svg id="trendSvg" class="chart-svg" viewBox="0 0 1000 250" preserveAspectRatio="none"></svg>
-          <div id="chartTooltip" class="chart-tooltip"></div>
-        </div>
-      </section>
-
-      <!-- 4 Distribution Breakdowns -->
-      <section class="breakdowns-grid">
-        <div class="bd-card">
-          <h3>Ad Mediation Split</h3>
-          <div id="bdAdNetwork"></div>
-        </div>
-        <div class="bd-card">
-          <h3>Voice Languages</h3>
-          <div id="bdLanguage"></div>
-        </div>
-        <div class="bd-card">
-          <h3>Plan Tier &amp; Free Pass</h3>
-          <div id="bdPassTier"></div>
-        </div>
-        <div class="bd-card">
-          <h3>Channels &amp; App Versions</h3>
-          <div id="bdChannelVer"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- SECTION 2: HEALTH & FUNNELS -->
-    <section id="tab-actions" class="panel hidden">
-      <div class="panel-head">
-        <div>
-          <h2>App Health, Ad Diagnostics &amp; Funnels</h2>
-          <div class="ops-meta">Ad failure reasons (always-on aggregate, zero user IDs) plus opt-in interaction funnels and voice pack adoption</div>
-        </div>
-      </div>
-      <div id="actionsContent"></div>
-    </section>
-
-    <!-- SECTION 3: USERS & AREAS -->
-    <section id="tab-users" class="panel hidden">
-      <div class="info-note">
-        <b>Why counts or cities may look unexpected:</b> Earlier builds generated a random UUID wiped on every uninstall / Internal App Sharing reinstall (new builds use a salted SHA-256 app-scoped Device ID so reinstalls stop double-counting). Cities marked <span class="tag ip">Approx IP</span> come from mobile carrier ISP gateways (zero GPS permission) — Indian mobile networks frequently route Mumbai SIMs through Pune or Delhi! Cities marked <span class="tag ok">User Entered</span> come directly from Shop Settings.
-      </div>
-      <div class="panel-head" style="margin-bottom:12px;">
-        <div class="tab-bar" id="usersSubTabs">
-          <button class="tab-btn active" data-sub="devices" type="button">Devices</button>
-          <button class="tab-btn" data-sub="areas" type="button">Areas</button>
-          <button class="tab-btn" data-sub="daily" type="button">Daily Log (IST)</button>
+          <button id="btnRefresh" class="adm-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span id="btnRefreshLabel">Refresh</span>
+          </button>
         </div>
       </div>
 
-      <div id="sub-devices">
-        <div class="table-tools">
-          <input id="userSearch" class="ops-input" type="search" placeholder="Search user ID, city, pincode, lang…" />
-          <select id="userTierFilter" class="ops-select">
-            <option value="all">All Tiers (Free + Pro)</option>
-            <option value="free">Free Tier Only</option>
-            <option value="pro">Pro Tier Only</option>
-          </select>
-          <select id="userSort" class="ops-select">
-            <option value="total_impressions">Sort: Total Impressions</option>
-            <option value="avg_daily_impressions">Sort: Avg Daily Impressions</option>
-            <option value="today_impressions">Sort: Today Impressions</option>
-            <option value="active_days">Sort: Active Days</option>
-            <option value="credit_rupees">Sort: Merchant ₹ Volume</option>
-            <option value="last_updated_at">Sort: Last Active</option>
-          </select>
-        </div>
-        <div class="table-scroll">
-          <table class="ops-table">
-            <thead>
-              <tr>
-                <th>Anon User</th>
-                <th>Area &amp; Source</th>
-                <th>Tier / Pass</th>
-                <th>Lang / Pack / Ver</th>
-                <th class="num">Active Days</th>
-                <th class="num">Today Imp</th>
-                <th class="num">Total Imp</th>
-                <th class="num">Avg Daily Imp</th>
-                <th class="num">Rewards</th>
-                <th class="num">Load Fails</th>
-                <th class="num">Payments</th>
-                <th class="num">₹ Volume</th>
-                <th>Last Seen</th>
-              </tr>
-            </thead>
-            <tbody id="usersTbody"></tbody>
-          </table>
-        </div>
+      <div id="globalError" class="inline-error hidden" role="alert">
+        <span id="globalErrorText"></span>
+        <button id="btnRetryGlobal" class="adm-btn adm-btn-sm" type="button">Retry</button>
       </div>
 
-      <div id="sub-areas" class="hidden">
-        <div class="table-tools">
-          <input id="areaSearch" class="ops-input" type="search" placeholder="Search city, pincode, state…" />
+      <!-- =============== 1. SUMMARY =============== -->
+      <section id="sec-summary" role="tabpanel" aria-label="Summary">
+        <div id="actionStrip" class="action-strip hidden">
+          <span id="actionStripText"></span>
+          <div class="action-strip-links" id="actionStripLinks"></div>
         </div>
-        <div class="table-scroll">
-          <table class="ops-table">
-            <thead>
-              <tr>
-                <th>City</th>
-                <th>Source</th>
-                <th>Pincode</th>
-                <th>Region / State</th>
-                <th class="num">Active Users</th>
-                <th class="num">Reporting Shops</th>
-                <th class="num">Area Ad Imp</th>
-                <th class="num">Avg Daily Imp / User</th>
-                <th class="num">Avg ₹ / Day / Shop</th>
-                <th class="num">Avg Txns / Day / Shop</th>
-                <th class="num">Total ₹ Volume</th>
-              </tr>
-            </thead>
-            <tbody id="areasTbody"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <div id="sub-daily" class="hidden">
-        <div class="table-scroll">
-          <table class="ops-table">
-            <thead>
-              <tr>
-                <th>Date (IST)</th>
-                <th class="num">DAU</th>
-                <th class="num">Free / Pro</th>
-                <th class="num">Total Ad Imp</th>
-                <th class="num">Rewards</th>
-                <th class="num">Load Fails</th>
-                <th class="num">Avg Imp / User</th>
-                <th class="num">App Opens</th>
-                <th class="num">Payments</th>
-                <th class="num">₹ Announced</th>
-              </tr>
-            </thead>
-            <tbody id="dailyTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+        <div id="summaryKpis" class="kpi-row"></div>
 
-    <!-- SECTION 4: FEEDBACK MODERATION & TRAINED ARCHIVE -->
-    <section id="tab-reports" class="panel hidden">
-      <div class="panel-head">
-        <div>
-          <h2>Feedback Moderation &amp; Trained Archive</h2>
-          <div class="ops-meta">Only reports marked <b>TRAINED</b> or <b>TRAINED_AND_PUBLISHED</b> move to the log-only archive — pending, approved, and rejected rows stay untouched.</div>
-        </div>
-        <button id="btnArchiveTrained" class="btn btn-secondary btn-sm" type="button">Archive Trained Rows</button>
-      </div>
-      <div class="filter-strip" id="reportStatusPills">
-        <button class="range-pill active" data-rstatus="ALL" type="button">All Active</button>
-        <button class="range-pill" data-rstatus="PENDING" type="button">Pending</button>
-        <button class="range-pill" data-rstatus="APPROVED" type="button">Approved</button>
-        <button class="range-pill" data-rstatus="REJECTED" type="button">Rejected</button>
-        <button class="range-pill" data-rstatus="TRAINED_AND_PUBLISHED" type="button">Trained</button>
-        <button class="range-pill" data-rstatus="ARCHIVED" type="button">Log-Only Archive</button>
-      </div>
-      <div id="reportActionMsg" class="ops-meta" style="margin-bottom:10px;"></div>
-      <div id="reportsList"></div>
-    </section>
-
-    <!-- SECTION 4B: CUSTOM SHOP NAMES QUEUE & SHARED AUDIO CACHE -->
-    <section id="tab-shopnames" class="panel hidden">
-      <div class="panel-head">
-        <div>
-          <h2>Custom Shop Names &amp; Shared Voice Cache</h2>
-          <div class="ops-meta">Review spelling, listen to optional voice notes, generate or upload all 7 voices (<code>en, hi, mr, gu, bn, kn, te</code>), and approve. Voice notes are deleted from R2 right after approve/reject.</div>
-        </div>
-      </div>
-      <div class="filter-strip" id="shopStatusPills">
-        <button class="range-pill active" data-sstatus="ALL" type="button">All</button>
-        <button class="range-pill" data-sstatus="PENDING" type="button">Pending</button>
-        <button class="range-pill" data-sstatus="APPROVED_CACHED" type="button">Approved</button>
-        <button class="range-pill" data-sstatus="REJECTED" type="button">Rejected</button>
-      </div>
-      <div id="shopActionMsg" class="ops-meta" style="margin-bottom:10px;"></div>
-      <div id="shopRequestsList"></div>
-
-      <h3 style="font-size:15px;margin:22px 0 8px;">Reusable 7-Voice Audio Library</h3>
-      <div class="ops-meta" style="margin-bottom:10px;">If a merchant submits the same normalized name + ending style later, PaySpeak activates instantly from this cache at ₹0 cost.</div>
-      <div class="table-scroll">
-        <table class="ops-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Ending Style</th>
-              <th>Status</th>
-              <th>Languages</th>
-              <th class="num">Uses</th>
-              <th>Updated</th>
-            </tr>
-          </thead>
-          <tbody id="shopCacheTbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SECTION 5: OTA, PRO LEASES & COLLECTED DATA PRIVACY INVENTORY -->
-    <section id="tab-ota" class="panel hidden">
-      <div class="rep-card" style="margin-bottom:20px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
-          <div>
-            <h3 style="font-size:15px;margin:0;">App Update Mode Control (<code>remote_config.json</code>)</h3>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
-              Switch remotely between <b>Forced Update (Major / Blocking IMMEDIATE)</b> and <b>Normal Update (Optional FLEXIBLE or Silent)</b> without publishing a new build.
+        <div class="surface-block">
+          <div class="block-head">
+            <div>
+              <h2>Daily Trend</h2>
+              <p class="hint" id="trendHint">Tap or hover a bar for the exact day total</p>
+            </div>
+            <div class="seg-group" id="chartMetricPills" role="group" aria-label="Chart metric">
+              <button class="seg-btn is-active" type="button" data-metric="dau" aria-pressed="true">Users</button>
+              <button class="seg-btn" type="button" data-metric="impressions" aria-pressed="false">Ads Shown</button>
+              <button class="seg-btn" type="button" data-metric="avg" aria-pressed="false">Ads / User</button>
+              <button class="seg-btn" type="button" data-metric="rupees" aria-pressed="false">Shop ₹</button>
             </div>
           </div>
-          <span class="tag warn" id="rcStatusBadge">Loading…</span>
+          <div class="chart-box" id="summaryChartWrap"></div>
+          <div class="chart-legend" id="summaryChartLegend"></div>
         </div>
 
-        <div class="rep-actions" style="margin-top:10px;margin-bottom:10px;">
-          <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Mode Presets:</span>
-          <button id="btnPresetNormalGentle" class="btn btn-sm" type="button" style="background:var(--green-soft);color:var(--green);border:1px solid transparent;">Normal (Gentle Prompt)</button>
-          <button id="btnPresetNormalSilent" class="btn btn-sm" type="button" style="background:var(--surface);color:var(--text);border:1px solid var(--border);">Normal (Silent / User's Wish)</button>
-          <button id="btnPresetForceMajor" class="btn btn-sm" type="button" style="background:var(--danger-soft);color:var(--danger);border:1px solid transparent;">Force Update (Major)</button>
+        <div class="grid-3">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>App Versions</h2>
+                <p class="hint">Latest vs older builds</p>
+              </div>
+              <button class="adm-btn adm-btn-sm" type="button" data-goto="versions">Open →</button>
+            </div>
+            <div id="sumVersionSplit" class="bar-list"></div>
+          </div>
+
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Voice Languages</h2>
+                <p class="hint">One active user = one count</p>
+              </div>
+            </div>
+            <div id="sumLanguages" class="bar-list"></div>
+          </div>
+
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Plan &amp; Install Source</h2>
+                <p class="hint">Shown separately for exact %</p>
+              </div>
+            </div>
+            <div id="sumPlanSource"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 2. APP VERSIONS =============== -->
+      <section id="sec-versions" class="hidden" role="tabpanel" aria-label="App Versions">
+        <div id="verLegacyNotice" class="alert-box alert-info hidden mb-14"></div>
+        <div id="verKpis" class="kpi-row"></div>
+
+        <div class="surface-block">
+          <div class="block-head">
+            <div>
+              <h2>Latest vs Older Users Over Time</h2>
+              <p class="hint">Daily unique people grouped by app version status</p>
+            </div>
+            <div class="chart-legend" style="margin-top:0;">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--chart-latest);"></span>Latest</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--chart-older);"></span>Older / Earlier</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--chart-blocked);"></span>Below Min</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--chart-unknown);"></span>Unknown</span>
+            </div>
+          </div>
+          <div class="chart-box" id="versionChartWrap"></div>
         </div>
 
-        <div class="rep-actions" style="margin-top:8px;gap:12px;">
-          <label style="font-size:12.5px;font-weight:700;">Force Below (Min Version Code):
-            <input id="rcMinVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
-          </label>
-          <label style="font-size:12.5px;font-weight:700;">Recommended Version Code:
-            <input id="rcRecVersion" class="ops-input" type="number" min="1" step="1" style="width:90px;min-width:90px;margin-left:6px;" />
-          </label>
-          <label style="font-size:12.5px;font-weight:700;">Normal Update Prompt:
-            <select id="rcOptionalAutoPrompt" class="ops-select" style="width:auto;min-width:210px;margin-left:6px;">
-              <option value="true">Gentle dismissible popup (FLEXIBLE)</option>
-              <option value="false">Silent (Play Store / Settings only)</option>
-            </select>
-          </label>
-          <label style="font-size:12.5px;font-weight:700;">Dismiss Snooze (Hours):
-            <input id="rcOptionalCooldownHours" class="ops-input" type="number" min="0" max="720" step="1" value="24" style="width:86px;min-width:86px;margin-left:6px;" />
-          </label>
-          <button id="btnSaveRemoteConfig" class="btn btn-primary btn-sm" type="button">Save Update Policy</button>
+        <div class="surface-block">
+          <div class="block-head">
+            <div>
+              <h2>Every Version Seen</h2>
+              <p class="hint">No hidden rows — share percentages add up to 100% of active users</p>
+            </div>
+            <button id="btnExportVersions" class="adm-btn adm-btn-sm" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Version</th>
+                  <th>Status</th>
+                  <th class="num">Users</th>
+                  <th class="num">Share</th>
+                  <th class="num">Free / Pro</th>
+                  <th class="num">Ad Fail Rate</th>
+                  <th>Last Active</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="verTableBody"></tbody>
+            </table>
+          </div>
         </div>
 
-        <div id="rcPolicyPreview" class="rep-pre" style="margin-top:10px;margin-bottom:8px;font-family:inherit;line-height:1.55;">Loading policy preview…</div>
+        <div class="grid-2">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>By Voice Language</h2>
+                <p class="hint">See which languages still use older builds</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">Language</th>
+                    <th>Version</th>
+                    <th>Status</th>
+                    <th class="num">Users</th>
+                  </tr>
+                </thead>
+                <tbody id="verLangBody"></tbody>
+              </table>
+            </div>
+          </div>
 
-        <div id="rcFeedback" style="font-size:12px;color:var(--muted);margin-top:4px;">
-          <b>Rollout safety:</b> Only raise <b>Min Version Code</b> AFTER the target version is 100% live on Google Play. Settings → App Updates always lets users update manually regardless of snooze or silent mode.
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Install Source</h2>
+                <p class="hint">Google Play vs Direct APK</p>
+              </div>
+            </div>
+            <div id="verChannels" class="bar-list"></div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <h3 style="font-size:15px;margin-bottom:6px;">Collected Data &amp; Privacy Inventory (Live Cloudflare D1)</h3>
-      <div id="privacyInvMeta" class="ops-meta" style="margin-bottom:10px;">Loading schema inventory…</div>
-      <div class="table-scroll" style="margin-bottom:22px;">
-        <table class="ops-table">
-          <thead>
-            <tr>
-              <th>Table</th>
-              <th>Collection Mode</th>
-              <th class="num">Rows</th>
-              <th>Oldest</th>
-              <th>Retention</th>
-              <th>Collected Fields &amp; Safeguards</th>
-            </tr>
-          </thead>
-          <tbody id="privacyInvTbody"></tbody>
-        </table>
-      </div>
+      <!-- =============== 3. PEOPLE & CITIES =============== -->
+      <section id="sec-people" class="hidden" role="tabpanel" aria-label="People and Cities">
+        <div class="sub-tabs" id="peopleSubTabs" role="tablist">
+          <button class="sub-tab is-active" type="button" role="tab" data-sub="devices" aria-selected="true">People</button>
+          <button class="sub-tab" type="button" role="tab" data-sub="cities" aria-selected="false">Cities</button>
+          <button class="sub-tab" type="button" role="tab" data-sub="daily" aria-selected="false">Daily Totals</button>
+        </div>
 
-      <h3 style="font-size:15px;margin-bottom:10px;">Active Pro Single-Device Leases (Last 30d)</h3>
-      <div class="table-scroll" style="margin-bottom:22px;">
-        <table class="ops-table">
-          <thead>
-            <tr>
-              <th>Anon User</th>
-              <th>Device Model</th>
-              <th>Plan</th>
-              <th>State</th>
-              <th>Expiry</th>
-              <th>Token Prefix</th>
-              <th>Last Verified</th>
-            </tr>
-          </thead>
-          <tbody id="leasesTbody"></tbody>
-        </table>
-      </div>
+        <div id="people-devices">
+          <div class="surface-block">
+            <div class="toolbar">
+              <input id="userSearch" class="adm-input grow" type="search" placeholder="Search city, pincode, ID, language, or version…" />
+              <select id="userVersionFilter" class="adm-select" aria-label="Filter by app version">
+                <option value="all">All Versions</option>
+              </select>
+              <select id="userTierFilter" class="adm-select" aria-label="Filter by plan">
+                <option value="all">All Plans</option>
+                <option value="free">Free</option>
+                <option value="pro">Pro</option>
+              </select>
+              <select id="userAudienceFilter" class="adm-select" aria-label="Filter audience">
+                <option value="all">All Devices</option>
+                <option value="real">Active 2+ Days</option>
+                <option value="no_bots">Hide Test Bots</option>
+              </select>
+              <select id="userSort" class="adm-select" aria-label="Sort people">
+                <option value="impressions">Most Ads Shown</option>
+                <option value="active_days">Most Active Days</option>
+                <option value="last_seen">Recently Active</option>
+                <option value="rupees">Highest Shop ₹</option>
+                <option value="failures">Most Ad Failures</option>
+              </select>
+              <button id="btnExportUsers" class="adm-btn adm-btn-sm" type="button">Export CSV</button>
+            </div>
+            <p id="usersNote" class="sub mb-14" style="font-size:12.5px;color:var(--muted);"></p>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">Person</th>
+                    <th>City</th>
+                    <th>Version</th>
+                    <th>Plan</th>
+                    <th>Language</th>
+                    <th class="num">Days</th>
+                    <th class="num">Ads Today</th>
+                    <th class="num">Total Ads</th>
+                    <th class="num">Ad Fails</th>
+                    <th class="num">Shop ₹</th>
+                    <th>Last Seen</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <details class="dev-fold">
+              <summary>About city labels &amp; repeat devices</summary>
+              <p style="margin-top:6px;color:var(--muted);">"Entered by shop" means the user typed their city. "From internet" is an approximate city based on their network. No phone number, name, or bank account is ever saved.</p>
+            </details>
+          </div>
+        </div>
 
-      <h3 style="font-size:15px;margin-bottom:10px;">Live R2 OTA Manifest</h3>
-      <div class="table-scroll">
-        <table class="ops-table">
-          <thead>
-            <tr>
-              <th>Artifact ID</th>
-              <th>Version</th>
-              <th class="num">Size</th>
-              <th>URL</th>
-            </tr>
-          </thead>
-          <tbody id="otaTbody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+        <div id="people-cities" class="hidden">
+          <div class="surface-block">
+            <div class="toolbar">
+              <input id="areaSearch" class="adm-input grow" type="search" placeholder="Search city, pincode, or state…" />
+              <button id="btnExportAreas" class="adm-btn adm-btn-sm" type="button">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">City</th>
+                    <th>Pincode</th>
+                    <th>State</th>
+                    <th class="num">People</th>
+                    <th class="num">Shops Sharing</th>
+                    <th class="num">Ads Shown</th>
+                    <th class="num">Avg ₹ / Day / Shop</th>
+                    <th class="num">Total Shop ₹</th>
+                  </tr>
+                </thead>
+                <tbody id="areasTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
-  <script src="ps-console.js"></script>
+        <div id="people-daily" class="hidden">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Daily Totals (India Time)</h2>
+                <p class="hint">Day-by-day summary across all active devices</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">Date</th>
+                    <th class="num">People</th>
+                    <th class="num">Free / Pro</th>
+                    <th class="num">Ads Shown</th>
+                    <th class="num">Rewards</th>
+                    <th class="num">Ad Fails</th>
+                    <th class="num">App Opens</th>
+                    <th class="num">Payments</th>
+                    <th class="num">Shop ₹</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 4. APP HEALTH =============== -->
+      <section id="sec-health" class="hidden" role="tabpanel" aria-label="App Health">
+        <div class="sub-tabs" id="healthSubTabs" role="tablist">
+          <button class="sub-tab is-active" type="button" role="tab" data-sub="alerts" aria-selected="true">Alerts &amp; Speed</button>
+          <button class="sub-tab" type="button" role="tab" data-sub="ads" aria-selected="false">Ads</button>
+          <button class="sub-tab" type="button" role="tab" data-sub="usage" aria-selected="false">App Usage</button>
+        </div>
+        <div id="healthError" class="inline-error hidden">
+          <span id="healthErrorText"></span>
+          <button class="adm-btn adm-btn-sm" type="button" data-retry="actions">Retry</button>
+        </div>
+        <div id="healthContent"></div>
+      </section>
+
+      <!-- =============== 5. INBOX =============== -->
+      <section id="sec-inbox" class="hidden" role="tabpanel" aria-label="Inbox">
+        <div class="sub-tabs" id="inboxSubTabs" role="tablist">
+          <button class="sub-tab is-active" type="button" role="tab" data-sub="feedback" aria-selected="true">Payment Reports <span id="subRepBadge"></span></button>
+          <button class="sub-tab" type="button" role="tab" data-sub="shopnames" aria-selected="false">Shop Names <span id="subShopBadge"></span></button>
+        </div>
+
+        <div id="inbox-feedback">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Payment Reports</h2>
+                <p class="hint">Approve missed or false alerts to improve payment detection</p>
+              </div>
+              <button id="btnArchiveTrained" class="adm-btn adm-btn-sm" type="button">Move Trained to Log</button>
+            </div>
+            <div class="toolbar">
+              <div class="seg-group" id="reportStatusPills" role="group" aria-label="Report filter">
+                <button class="seg-btn is-active" type="button" data-rstatus="ALL">All Active</button>
+                <button class="seg-btn" type="button" data-rstatus="PENDING">Waiting</button>
+                <button class="seg-btn" type="button" data-rstatus="APPROVED">Approved</button>
+                <button class="seg-btn" type="button" data-rstatus="REJECTED">Rejected</button>
+                <button class="seg-btn" type="button" data-rstatus="TRAINED">Trained</button>
+                <button class="seg-btn" type="button" data-rstatus="ARCHIVED">Saved Log</button>
+              </div>
+            </div>
+            <div id="reportActionMsg" class="alert-box alert-info hidden mb-14"></div>
+            <div id="reportsList" class="item-list"></div>
+          </div>
+        </div>
+
+        <div id="inbox-shopnames" class="hidden">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Shop Name Requests</h2>
+                <p class="hint">Review spelling, listen to optional voice notes, upload all 7 voices, and approve</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="seg-group" id="shopStatusPills" role="group" aria-label="Shop name filter">
+                <button class="seg-btn is-active" type="button" data-sstatus="ALL">All</button>
+                <button class="seg-btn" type="button" data-sstatus="PENDING">Waiting</button>
+                <button class="seg-btn" type="button" data-sstatus="APPROVED_CACHED">Approved</button>
+                <button class="seg-btn" type="button" data-sstatus="REJECTED">Rejected</button>
+              </div>
+            </div>
+            <div id="shopActionMsg" class="alert-box alert-info hidden mb-14"></div>
+            <div id="shopRequestsList" class="item-list"></div>
+          </div>
+
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Saved Voice Library</h2>
+                <p class="hint">Approved names reused automatically for other shops at zero cost</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">Name</th>
+                    <th>Ending</th>
+                    <th>Voices Ready</th>
+                    <th class="num">Times Reused</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="shopCacheTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 6. UPDATES & SYSTEM =============== -->
+      <section id="sec-system" class="hidden" role="tabpanel" aria-label="Updates and System">
+        <div class="sub-tabs" id="systemSubTabs" role="tablist">
+          <button class="sub-tab is-active" type="button" role="tab" data-sub="updates" aria-selected="true">App Updates</button>
+          <button class="sub-tab" type="button" role="tab" data-sub="paid" aria-selected="false">Paid Accounts</button>
+          <button class="sub-tab" type="button" role="tab" data-sub="privacy" aria-selected="false">Data &amp; Files</button>
+        </div>
+
+        <div id="system-updates">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>App Update Popup Rules</h2>
+                <p class="hint">Control whether older app versions see a gentle reminder, no popup, or a required update</p>
+              </div>
+              <span id="rcStatusBadge" class="badge">Loading…</span>
+            </div>
+            <div class="preset-grid" role="group" aria-label="Update presets">
+              <button class="preset-card" type="button" data-preset="gentle">
+                <strong>Gentle Reminder</strong>
+                <span>Users can dismiss and keep using PaySpeak. Asks again after the wait hours.</span>
+              </button>
+              <button class="preset-card" type="button" data-preset="silent">
+                <strong>No Popup (Silent)</strong>
+                <span>No launch popup. Users update on their own from Google Play or Settings.</span>
+              </button>
+              <button class="preset-card" type="button" data-preset="force">
+                <strong>Required Update</strong>
+                <span>Blocks older builds until updated. Use only when the new build is live on Play Store.</span>
+              </button>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="adm-field-label" for="rcMinVersion">Minimum Build Required</label>
+                <input id="rcMinVersion" class="adm-input" style="width:100%;" type="number" min="1" step="1" />
+              </div>
+              <div>
+                <label class="adm-field-label" for="rcRecVersion">Recommended Build</label>
+                <input id="rcRecVersion" class="adm-input" style="width:100%;" type="number" min="1" step="1" />
+              </div>
+              <div>
+                <label class="adm-field-label" for="rcOptionalAutoPrompt">Optional Reminder Popup</label>
+                <select id="rcOptionalAutoPrompt" class="adm-select" style="width:100%;">
+                  <option value="true">Show dismissible popup</option>
+                  <option value="false">Do not show popup</option>
+                </select>
+              </div>
+              <div>
+                <label class="adm-field-label" for="rcOptionalCooldownHours">Wait Before Asking Again (hrs)</label>
+                <input id="rcOptionalCooldownHours" class="adm-input" style="width:100%;" type="number" min="0" max="720" step="1" />
+              </div>
+            </div>
+            <div id="rcPolicyPreview" class="policy-preview"></div>
+            <div class="item-actions">
+              <button id="btnSaveRemoteConfig" class="adm-btn adm-btn-primary" type="button">Save Update Rules</button>
+              <span id="rcFeedback" style="font-size:13px;color:var(--muted);"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="system-paid" class="hidden">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Active Paid Accounts (Last 30 Days)</h2>
+                <p class="hint">One active phone per Pro subscription</p>
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;">
+                <input id="toggleProAdvanced" type="checkbox" /> Show technical IDs
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">Person</th>
+                    <th>Phone</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Expires</th>
+                    <th class="pro-adv hidden">Token Ref</th>
+                    <th>Last Checked</th>
+                  </tr>
+                </thead>
+                <tbody id="proLeasesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="system-privacy" class="hidden">
+          <div class="surface-block">
+            <div class="block-head">
+              <div>
+                <h2>Saved Data &amp; Auto-Cleanup</h2>
+                <p class="hint" id="privacyInvMeta">Checking live cleanup schedule…</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col">What is Saved</th>
+                    <th>How Collected</th>
+                    <th class="num">Rows</th>
+                    <th>Oldest Date</th>
+                    <th>Auto-Delete</th>
+                  </tr>
+                </thead>
+                <tbody id="privacyInvBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="surface-block">
+            <details>
+              <summary style="cursor:pointer;font-size:15px;font-weight:800;">Published Voice &amp; Model Files</summary>
+              <p class="hint" style="margin:6px 0 12px;font-size:12.5px;color:var(--muted);">Files downloaded automatically by the PaySpeak app</p>
+              <div class="table-wrap">
+                <table class="adm-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">File</th>
+                      <th>Version</th>
+                      <th class="num">Size</th>
+                      <th>Download Path</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manifestBody"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Accessible Confirm / Prompt Modal -->
+  <div id="admModalBackdrop" class="adm-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admModalTitle">
+    <div class="adm-modal">
+      <h3 id="admModalTitle">Confirm action</h3>
+      <p id="admModalBody"></p>
+      <input id="admModalInput" class="adm-input hidden" type="text" />
+      <div class="adm-modal-actions">
+        <button id="admModalCancel" class="adm-btn" type="button">Cancel</button>
+        <button id="admModalConfirm" class="adm-btn adm-btn-primary" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admToast" class="adm-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/ps-console.js"></script>
 </body>
 </html>

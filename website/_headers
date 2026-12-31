@@ -24,6 +24,10 @@
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store
 
+/ps-console.css
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+
 /ps-console.js
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store

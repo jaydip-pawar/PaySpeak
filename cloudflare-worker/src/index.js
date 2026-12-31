@@ -1807,6 +1807,9 @@ async function ensureAppAnalyticsTable(env) {
   ).run();
   await addColumnIfMissing(env, "app_analytics_daily", "location_source", "ALTER TABLE app_analytics_daily ADD COLUMN location_source TEXT NOT NULL DEFAULT 'unknown'");
   await addColumnIfMissing(env, "app_analytics_daily", "voice_pack_id", "ALTER TABLE app_analytics_daily ADD COLUMN voice_pack_id TEXT NOT NULL DEFAULT ''");
+  await addColumnIfMissing(env, "app_analytics_daily", "app_version_code", "ALTER TABLE app_analytics_daily ADD COLUMN app_version_code INTEGER NOT NULL DEFAULT 0");
+  await addColumnIfMissing(env, "app_analytics_daily", "os_sdk", "ALTER TABLE app_analytics_daily ADD COLUMN os_sdk INTEGER NOT NULL DEFAULT 0");
+  await addColumnIfMissing(env, "app_analytics_daily", "oem_bucket", "ALTER TABLE app_analytics_daily ADD COLUMN oem_bucket TEXT NOT NULL DEFAULT ''");
   appAnalyticsTableReady = true;
 }
 
@@ -1856,6 +1859,8 @@ async function ensureFeedbackTables(env) {
     )`
   ).run();
   await addColumnIfMissing(env, "feedback_reports", "trained_model_version", "ALTER TABLE feedback_reports ADD COLUMN trained_model_version TEXT NOT NULL DEFAULT ''");
+  await addColumnIfMissing(env, "feedback_reports", "app_version", "ALTER TABLE feedback_reports ADD COLUMN app_version TEXT NOT NULL DEFAULT ''");
+  await addColumnIfMissing(env, "feedback_reports", "app_version_code", "ALTER TABLE feedback_reports ADD COLUMN app_version_code INTEGER NOT NULL DEFAULT 0");
   feedbackTablesReady = true;
 }
 
@@ -1885,6 +1890,8 @@ async function ensureFeedbackArchiveTable(env) {
       archived_at INTEGER NOT NULL
     )`
   ).run();
+  await addColumnIfMissing(env, "feedback_trained_archive", "app_version", "ALTER TABLE feedback_trained_archive ADD COLUMN app_version TEXT NOT NULL DEFAULT ''");
+  await addColumnIfMissing(env, "feedback_trained_archive", "app_version_code", "ALTER TABLE feedback_trained_archive ADD COLUMN app_version_code INTEGER NOT NULL DEFAULT 0");
   feedbackArchiveReady = true;
 }
 
@@ -2653,15 +2660,15 @@ async function handleAdminPrivacyInventory(env) {
     generated_at: Date.now(),
     cron_schedule: "Daily 09:00 IST (03:30 UTC)",
     tables: [
-      { name: "app_analytics_daily", mode: "Always-on (minimal)", retention_days: 90, rows: Number(ops.cnt || 0), oldest: fmtOld(ops.oldest), fields: "day_key, hashed install_id, app_opens, ad_impressions, ad_rewards, ad_load_failed, ad_network splits, user pincode (never IP), city/region (location_source), voice_lang, voice_pack_id, plan_tier, pass_status, app_version, channel", pii_note: "Zero AD_ID, zero IP pincode, zero raw SMS, zero phone/GPS. Play Test Lab bots skipped." },
+      { name: "app_analytics_daily", mode: "Always-on (minimal)", retention_days: 90, rows: Number(ops.cnt || 0), oldest: fmtOld(ops.oldest), fields: "day_key, hashed install_id, app_opens, ad_impressions, ad_rewards, ad_load_failed, ad_network splits, user pincode (never IP), city/region (location_source), voice_lang, voice_pack_id, plan_tier, pass_status, app_version, app_version_code, os_sdk, oem_bucket, channel", pii_note: "Zero AD_ID, zero IP pincode, zero raw SMS, zero phone/GPS. Play Test Lab bots skipped." },
       { name: "ad_health_daily", mode: "Always-on (aggregate)", retention_days: 90, rows: Number(adh.cnt || 0), oldest: fmtOld(adh.oldest), fields: "day_key, stage (preload/on_demand/show/timeout/sync_throw), fail_code, net_type, app_version, channel, count", pii_note: "Zero install_id, zero IP, zero location." },
       { name: "merchant_daily_stats", mode: "Opt-in only", retention_days: 90, rows: Number(merch.cnt || 0), oldest: fmtOld(merch.oldest), fields: "day_key, hashed install_id, daily credit/debit totals & counts, user pincode (never IP), city/region (location_source), voice_lang, plan_tier", pii_note: "Strictly gated on Improve detection toggle; zero individual transactions or sender names." },
       { name: "app_action_counts_daily", mode: "Opt-in only", retention_days: 90, rows: Number(act.cnt || 0), oldest: fmtOld(act.oldest), fields: "day_key, allowlisted event_name, dim_key, app_version, channel, voice_lang, plan_tier, os_sdk, oem_bucket, count", pii_note: "Zero install_id, zero location, purged locally immediately on opt-out." },
-      { name: "feedback_reports", mode: "Opt-in / Manual", retention_days: 90, rows: Number(fb.cnt || 0), oldest: fmtOld(fb.oldest), fields: "fingerprint, report_type, sub_reason, source, scrubbed_text, status, target_intent/amount/sender, occurrence_count, hashed unique_installs (cap 50 on new rows)", pii_note: "Device-scrubbed before upload; PENDING/REJECTED purge after 90d (APPROVED retained for training). Trained rows move to feedback_trained_archive." },
+      { name: "feedback_reports", mode: "Opt-in / Manual", retention_days: 90, rows: Number(fb.cnt || 0), oldest: fmtOld(fb.oldest), fields: "fingerprint, report_type, sub_reason, source, scrubbed_text, status, target_intent/amount/sender, app_version, app_version_code, occurrence_count, hashed unique_installs (cap 50 on new rows)", pii_note: "Device-scrubbed before upload; PENDING/REJECTED purge after 90d (APPROVED retained for training). Trained rows move to feedback_trained_archive." },
       { name: "feedback_trained_archive", mode: "Log-only (trained)", retention_days: 0, rows: Number(fba.cnt || 0), oldest: fmtOld(fba.oldest), fields: "original_id, fingerprint, report_type, scrubbed_text, target_intent/amount/sender, occurrence_count, unique_install_count, trained_model_version, archived_at", pii_note: "ONLY trained rows move here; raw install_id UUID list stripped (count only)." },
       { name: "shop_name_requests", mode: "Pro feature (user-initiated)", retention_days: 90, rows: Number(snr.cnt || 0), oldest: fmtOld(snr.oldest), fields: "hashed device_id_hash, raw/corrected name, name_key, ending_id, preferred_lang, status, month_bucket, optional temp voice note key (max 256 KB)", pii_note: "Optional 6s pronunciation voice note stored privately in R2 (blocked from public /models/) and DELETED immediately upon approve/reject. REJECTED rows purge after 90d." },
       { name: "shop_name_audio_cache", mode: "Shared audio library", retention_days: 0, rows: Number(snc.cnt || 0), oldest: fmtOld(snc.oldest), fields: "name_key, display_name, ending_id, spoken_text_json, langs_ready_json, status, version, use_count", pii_note: "Zero user or device identifiers; reusable across merchants." },
-      { name: "pro_device_leases", mode: "Pro billing only", retention_days: 90, rows: Number(lease.cnt || 0), oldest: fmtOld(lease.oldest), fields: "SHA-256 purchase token_hash, hashed install_id, generic device_hint, plan_id, subscription_state, expiry_time_ms, is_test_purchase, verified_at", pii_note: "Never stores raw purchase token, email, card, or UPI ID." },
+      { name: "pro_device_leases", mode: "Pro billing only", retention_days: 90, rows: Number(lease.cnt || 0), oldest: fmtOld(lease.oldest), fields: "SHA-256 purchase token_hash, anonymous random install_id UUID, generic device_hint, plan_id, subscription_state, expiry_time_ms, is_test_purchase, verified_at", pii_note: "Never stores raw purchase token, email, card, or UPI ID." },
       { name: "api_rate_limits", mode: "Ephemeral security", retention_days: 0, rows: Number(rl.cnt || 0), oldest: fmtOld(rl.oldest), fields: "scope + daily-salted SHA-256(IP), window_start, count", pii_note: "Raw IP never stored; expires after 2 hours." },
       { name: "shop_pair_codes", mode: "Ephemeral relay", retention_days: 0, rows: Number(pair.cnt || 0), oldest: fmtOld(pair.oldest), fields: "6-digit code, shop_id, expires_at", pii_note: "Single-use; expires after 10 minutes." },
     ],
@@ -2802,12 +2809,58 @@ async function handleAnalyticsBatchPost(request, env, ctx) {
   return Response.json({ ok: true, accepted: stmts.length });
 }
 
+function sanitizeAppVersion(raw) {
+  return String(raw || "").trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, 24);
+}
+
+function parseVersionCode(raw) {
+  const n = Number.parseInt(String(raw ?? 0), 10);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(1000000, n);
+}
+
+function parseSemverParts(ver) {
+  const clean = String(ver || "").replace(/^v/i, "").split("-")[0];
+  const m = clean.match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+  if (!m) return null;
+  return [Number(m[1] || 0), Number(m[2] || 0), Number(m[3] || 0)];
+}
+
+function compareVersionStringsDesc(a, b) {
+  const pa = parseSemverParts(a);
+  const pb = parseSemverParts(b);
+  if (pa && pb) {
+    for (let i = 0; i < 3; i++) {
+      if (pa[i] !== pb[i]) return pb[i] - pa[i];
+    }
+  } else if (pa) {
+    return -1;
+  } else if (pb) {
+    return 1;
+  }
+  return String(b || "").localeCompare(String(a || ""));
+}
+
+function makeVersionKey(appVersion, versionCode) {
+  const v = sanitizeAppVersion(appVersion) || "unknown";
+  const c = parseVersionCode(versionCode);
+  return c > 0 ? `${v}#${c}` : `${v}#0`;
+}
+
+function makeVersionLabel(appVersion, versionCode) {
+  const v = sanitizeAppVersion(appVersion);
+  const c = parseVersionCode(versionCode);
+  if (!v && c <= 0) return "Unknown";
+  if (c > 0) return `${v || "Build"} (Build ${c})`;
+  return `${v || "Unknown"}`;
+}
+
 async function handleAdminAnalyticsActions(env, days) {
   await ensureActionCountsTable(env);
   await purgeExpiredActionCounts(env);
   const cutoff = istDayKey(Date.now() - Math.max(0, days - 1) * 86400 * 1000);
 
-  const [byEventRes, byEventDimRes, byLangRes, byOemRes, byDayRes] = await Promise.all([
+  const [byEventRes, byEventDimRes, byLangRes, byOemRes, byDayRes, byVerRes] = await Promise.all([
     env.FEEDBACK_DB.prepare(
       `SELECT event_name, SUM(count) AS total
        FROM app_action_counts_daily
@@ -2850,6 +2903,18 @@ async function handleAdminAnalyticsActions(env, days) {
        GROUP BY day_key
        ORDER BY day_key ASC`
     ).bind(cutoff).all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT COALESCE(NULLIF(app_version, ''), 'unknown') AS app_version,
+              SUM(CASE WHEN event_name = 'alert_spoken' THEN count ELSE 0 END) AS spoken,
+              SUM(CASE WHEN event_name = 'alert_dropped' THEN count ELSE 0 END) AS dropped,
+              SUM(CASE WHEN event_name = 'nls_disconnected' THEN count ELSE 0 END) AS nls_disc,
+              SUM(count) AS total_events
+       FROM app_action_counts_daily
+       WHERE day_key >= ?
+       GROUP BY app_version
+       ORDER BY total_events DESC
+       LIMIT 30`
+    ).bind(cutoff).all(),
   ]);
 
   const totals = {};
@@ -2879,6 +2944,13 @@ async function handleAdminAnalyticsActions(env, days) {
       spoken: Number(r.spoken || 0),
       onb_done: Number(r.onb_done || 0),
       ad_abort: Number(r.ad_abort || 0),
+    })),
+    by_version: (byVerRes.results || []).map((r) => ({
+      app_version: String(r.app_version || "unknown"),
+      spoken: Number(r.spoken || 0),
+      dropped: Number(r.dropped || 0),
+      nls_disc: Number(r.nls_disc || 0),
+      total_events: Number(r.total_events || 0),
     })),
   };
 }
@@ -3062,7 +3134,9 @@ async function handleAnalyticsEventPost(request, env) {
   const dayKey = String(body?.day_key || istDayKey()).trim();
   const installId = String(body?.install_id || "").trim().slice(0, 64);
   const eventType = String(body?.event_type || "").trim().toUpperCase();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey) || installId.length < 8 || !VALID_ANALYTICS_EVENTS.has(eventType)) {
+  const minDay = istDayKey(Date.now() - 95 * 86400 * 1000);
+  const maxDay = istDayKey(Date.now() + 86400 * 1000);
+  if (!isValidCalendarDateKey(dayKey) || dayKey < minDay || dayKey > maxDay || installId.length < 8 || !VALID_ANALYTICS_EVENTS.has(eventType)) {
     return Response.json({ error: "Invalid analytics event payload" }, { status: 400 });
   }
 
@@ -3080,7 +3154,12 @@ async function handleAnalyticsEventPost(request, env) {
   const voicePackId = String(body?.voice_pack_id || "").trim().replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40);
   const planTier = body?.plan_tier === "pro" ? "pro" : "free";
   const passStatus = String(body?.pass_status || "UNKNOWN").trim().toUpperCase().slice(0, 28);
-  const appVersion = String(body?.app_version || "").trim().slice(0, 24);
+  const appVersion = sanitizeAppVersion(body?.app_version || "");
+  const appVersionCode = parseVersionCode(body?.app_version_code ?? body?.version_code ?? 0);
+  const rawSdk = Number.parseInt(String(body?.os_sdk ?? 0), 10);
+  const osSdk = Number.isFinite(rawSdk) && rawSdk >= 21 && rawSdk <= 99 ? rawSdk : 0;
+  const rawOem = String(body?.oem_bucket || "").trim().toLowerCase();
+  const oemBucket = rawOem ? (ACTION_OEM_BUCKETS.has(rawOem) ? rawOem : "other") : "";
   const channel = body?.channel === "directApk" ? "directApk" : "playStore";
   const adNet = String(body?.ad_network || "").trim().toLowerCase();
   const rawStage = String(body?.fail_stage || "").trim().toLowerCase();
@@ -3104,8 +3183,8 @@ async function handleAnalyticsEventPost(request, env) {
       day_key, install_id, app_opens, ad_impressions, ad_rewards_earned, ad_load_failed,
       admob_impressions, inmobi_impressions, other_ad_impressions,
       pincode, city, region, country, location_source, voice_lang, voice_pack_id, plan_tier, pass_status,
-      app_version, channel, first_seen_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      app_version, app_version_code, os_sdk, oem_bucket, channel, first_seen_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(day_key, install_id) DO UPDATE SET
       app_opens = app_analytics_daily.app_opens + excluded.app_opens,
       ad_impressions = app_analytics_daily.ad_impressions + excluded.ad_impressions,
@@ -3135,7 +3214,14 @@ async function handleAnalyticsEventPost(request, env) {
       voice_pack_id = CASE WHEN excluded.voice_pack_id != '' THEN excluded.voice_pack_id ELSE app_analytics_daily.voice_pack_id END,
       plan_tier = excluded.plan_tier,
       pass_status = excluded.pass_status,
-      app_version = CASE WHEN excluded.app_version != '' THEN excluded.app_version ELSE app_analytics_daily.app_version END,
+      app_version = CASE
+        WHEN excluded.app_version_code > 0 AND excluded.app_version_code >= app_analytics_daily.app_version_code AND excluded.app_version != '' THEN excluded.app_version
+        WHEN app_analytics_daily.app_version_code = 0 AND excluded.app_version != '' THEN excluded.app_version
+        ELSE app_analytics_daily.app_version
+      END,
+      app_version_code = MAX(app_analytics_daily.app_version_code, excluded.app_version_code),
+      os_sdk = CASE WHEN excluded.os_sdk > 0 THEN excluded.os_sdk ELSE app_analytics_daily.os_sdk END,
+      oem_bucket = CASE WHEN excluded.oem_bucket != '' THEN excluded.oem_bucket ELSE app_analytics_daily.oem_bucket END,
       channel = excluded.channel,
       updated_at = excluded.updated_at`
   )
@@ -3159,6 +3245,9 @@ async function handleAnalyticsEventPost(request, env) {
       planTier,
       passStatus,
       appVersion,
+      appVersionCode,
+      osSdk,
+      oemBucket,
       channel,
       now,
       now
@@ -3196,7 +3285,9 @@ async function handleMerchantStatsPost(request, env) {
   }
   const dayKey = String(body?.day_key || "").trim();
   const installId = String(body?.install_id || "").trim().slice(0, 64);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey) || installId.length < 8) {
+  const minDay = istDayKey(Date.now() - 95 * 86400 * 1000);
+  const maxDay = istDayKey(Date.now() + 86400 * 1000);
+  if (!isValidCalendarDateKey(dayKey) || dayKey < minDay || dayKey > maxDay || installId.length < 8) {
     return Response.json({ error: "Invalid day_key or install_id" }, { status: 400 });
   }
   const cf = request.cf || {};
@@ -3223,7 +3314,12 @@ async function handleMerchantStatsPost(request, env) {
   const inmobiImpressions = Math.max(0, Math.min(10000, Math.trunc(Number(body?.inmobi_impressions || 0))));
   const otherAdImpressions = Math.max(0, Math.min(10000, Math.trunc(Number(body?.other_ad_impressions || 0))));
   const passStatus = String(body?.pass_status || "UNKNOWN").trim().toUpperCase().slice(0, 28);
-  const appVersion = String(body?.app_version || "").trim().slice(0, 24);
+  const appVersion = sanitizeAppVersion(body?.app_version || "");
+  const appVersionCode = parseVersionCode(body?.app_version_code ?? body?.version_code ?? 0);
+  const rawSdk = Number.parseInt(String(body?.os_sdk ?? 0), 10);
+  const osSdk = Number.isFinite(rawSdk) && rawSdk >= 21 && rawSdk <= 99 ? rawSdk : 0;
+  const rawOem = String(body?.oem_bucket || "").trim().toLowerCase();
+  const oemBucket = rawOem ? (ACTION_OEM_BUCKETS.has(rawOem) ? rawOem : "other") : "";
   const channel = body?.channel === "directApk" ? "directApk" : "playStore";
   const now = Date.now();
 
@@ -3259,8 +3355,8 @@ async function handleMerchantStatsPost(request, env) {
       day_key, install_id, app_opens, ad_impressions, ad_rewards_earned, ad_load_failed,
       admob_impressions, inmobi_impressions, other_ad_impressions,
       pincode, city, region, country, location_source, voice_lang, voice_pack_id, plan_tier, pass_status,
-      app_version, channel, first_seen_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
+      app_version, app_version_code, os_sdk, oem_bucket, channel, first_seen_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(day_key, install_id) DO UPDATE SET
       app_opens = MAX(app_analytics_daily.app_opens, excluded.app_opens),
       ad_impressions = MAX(app_analytics_daily.ad_impressions, excluded.ad_impressions),
@@ -3289,7 +3385,14 @@ async function handleMerchantStatsPost(request, env) {
       voice_lang = excluded.voice_lang,
       plan_tier = excluded.plan_tier,
       pass_status = CASE WHEN excluded.pass_status != 'UNKNOWN' THEN excluded.pass_status ELSE app_analytics_daily.pass_status END,
-      app_version = CASE WHEN excluded.app_version != '' THEN excluded.app_version ELSE app_analytics_daily.app_version END,
+      app_version = CASE
+        WHEN excluded.app_version_code > 0 AND excluded.app_version_code >= app_analytics_daily.app_version_code AND excluded.app_version != '' THEN excluded.app_version
+        WHEN app_analytics_daily.app_version_code = 0 AND excluded.app_version != '' THEN excluded.app_version
+        ELSE app_analytics_daily.app_version
+      END,
+      app_version_code = MAX(app_analytics_daily.app_version_code, excluded.app_version_code),
+      os_sdk = CASE WHEN excluded.os_sdk > 0 THEN excluded.os_sdk ELSE app_analytics_daily.os_sdk END,
+      oem_bucket = CASE WHEN excluded.oem_bucket != '' THEN excluded.oem_bucket ELSE app_analytics_daily.oem_bucket END,
       channel = excluded.channel,
       updated_at = excluded.updated_at`
   )
@@ -3312,6 +3415,9 @@ async function handleMerchantStatsPost(request, env) {
       planTier,
       passStatus,
       appVersion,
+      appVersionCode,
+      osSdk,
+      oemBucket,
       channel,
       now,
       now
@@ -3319,6 +3425,291 @@ async function handleMerchantStatsPost(request, env) {
     .run();
 
   return Response.json({ ok: true, day_key: dayKey, city, pincode, location_source: locationSource });
+}
+
+async function readRemoteConfigTarget(env) {
+  try {
+    const obj = await env.OTA_BUCKET?.get("remote_config.json");
+    if (!obj) return { min_supported_version_code: 0, recommended_version_code: 0 };
+    const cfg = JSON.parse(await obj.text());
+    return {
+      min_supported_version_code: parseVersionCode(cfg?.min_supported_version_code),
+      recommended_version_code: parseVersionCode(cfg?.recommended_version_code),
+    };
+  } catch {
+    return { min_supported_version_code: 0, recommended_version_code: 0 };
+  }
+}
+
+async function handleAdminAnalyticsVersions(env, days) {
+  await Promise.all([ensureAppAnalyticsTable(env), ensureMerchantStatsTable(env)]);
+  const safeDays = Math.max(1, Math.min(90, Number(days) || 30));
+  const nowMs = Date.now();
+  const dayKeys = [];
+  for (let i = safeDays - 1; i >= 0; i--) {
+    dayKeys.push(istDayKey(nowMs - i * 86400 * 1000));
+  }
+  const rangeStartKey = dayKeys[0];
+
+  const [opsRes, merchRes, target] = await Promise.all([
+    env.FEEDBACK_DB.prepare(
+      `SELECT day_key, install_id, app_version, app_version_code, channel, voice_lang, plan_tier,
+              ad_impressions, ad_rewards_earned, ad_load_failed, updated_at
+       FROM app_analytics_daily
+       WHERE day_key >= ?
+       ORDER BY day_key ASC`
+    ).bind(rangeStartKey).all(),
+    env.FEEDBACK_DB.prepare(
+      `SELECT day_key, install_id, voice_lang, plan_tier, updated_at
+       FROM merchant_daily_stats
+       WHERE day_key >= ?
+       ORDER BY day_key ASC`
+    ).bind(rangeStartKey).all(),
+    readRemoteConfigTarget(env),
+  ]);
+
+  const opsList = opsRes?.results || [];
+  const merchList = merchRes?.results || [];
+  const byDayUser = new Map();
+  let maxCodeSeen = 0;
+
+  for (const r of opsList) {
+    const code = parseVersionCode(r.app_version_code);
+    const ver = sanitizeAppVersion(r.app_version);
+    if (code > maxCodeSeen) maxCodeSeen = code;
+    byDayUser.set(`${r.day_key}|${r.install_id}`, {
+      day_key: r.day_key,
+      install_id: r.install_id,
+      app_version: ver,
+      app_version_code: code,
+      channel: r.channel === "directApk" ? "directApk" : "playStore",
+      voice_lang: String(r.voice_lang || "en").toLowerCase(),
+      plan_tier: r.plan_tier === "pro" ? "pro" : "free",
+      ad_impressions: Number(r.ad_impressions || 0),
+      ad_rewards: Number(r.ad_rewards_earned || 0),
+      ad_load_failed: Number(r.ad_load_failed || 0),
+      updated_at: Number(r.updated_at || 0),
+    });
+  }
+  for (const m of merchList) {
+    const k = `${m.day_key}|${m.install_id}`;
+    const existing = byDayUser.get(k);
+    if (existing) {
+      if (m.plan_tier === "pro") existing.plan_tier = "pro";
+      existing.updated_at = Math.max(existing.updated_at, Number(m.updated_at || 0));
+    } else {
+      byDayUser.set(k, {
+        day_key: m.day_key,
+        install_id: m.install_id,
+        app_version: "",
+        app_version_code: 0,
+        channel: "playStore",
+        voice_lang: String(m.voice_lang || "en").toLowerCase(),
+        plan_tier: m.plan_tier === "pro" ? "pro" : "free",
+        ad_impressions: 0,
+        ad_rewards: 0,
+        ad_load_failed: 0,
+        updated_at: Number(m.updated_at || 0),
+      });
+    }
+  }
+
+  const hasNumericCodes = maxCodeSeen > 0;
+  const userLatest = new Map();
+  let highestSemverSeen = "";
+  for (const rec of byDayUser.values()) {
+    if (rec.app_version && (!highestSemverSeen || compareVersionStringsDesc(rec.app_version, highestSemverSeen) < 0)) {
+      highestSemverSeen = rec.app_version;
+    }
+    const prev = userLatest.get(rec.install_id);
+    if (!prev) {
+      userLatest.set(rec.install_id, {
+        ...rec,
+        active_days: 1,
+      });
+    } else {
+      prev.active_days += 1;
+      prev.ad_impressions += rec.ad_impressions;
+      prev.ad_rewards += rec.ad_rewards;
+      prev.ad_load_failed += rec.ad_load_failed;
+      if (rec.plan_tier === "pro") prev.plan_tier = "pro";
+      const recIsNewerDay = rec.day_key > prev.day_key || (rec.day_key === prev.day_key && rec.updated_at >= prev.updated_at);
+      const recHasHigherCode = rec.app_version_code > prev.app_version_code;
+      if (recHasHigherCode || (rec.app_version_code === prev.app_version_code && recIsNewerDay)) {
+        if (rec.app_version) prev.app_version = rec.app_version;
+        prev.app_version_code = rec.app_version_code;
+        prev.channel = rec.channel;
+        prev.voice_lang = rec.voice_lang;
+      }
+      if (rec.day_key >= prev.day_key) {
+        prev.day_key = rec.day_key;
+        prev.updated_at = Math.max(prev.updated_at, rec.updated_at);
+      }
+    }
+  }
+
+  const latestRefCode = Math.max(maxCodeSeen, target.recommended_version_code || 0);
+  const classifyStatus = (ver, code) => {
+    if (!ver && code <= 0) return "unknown";
+    if (code > 0) {
+      if (target.min_supported_version_code > 0 && code < target.min_supported_version_code) return "blocked";
+      if (latestRefCode > 0 && code >= latestRefCode) return "latest";
+      return "older";
+    }
+    if (hasNumericCodes) return "earlier";
+    return highestSemverSeen && ver === highestSemverSeen ? "latest" : "older";
+  };
+
+  const versionMap = new Map();
+  const channelMap = new Map();
+  const langVerMap = new Map();
+  let legacyUserCount = 0;
+  let latestUsers = 0;
+  let olderUsers = 0;
+  let blockedUsers = 0;
+  let unknownUsers = 0;
+
+  for (const u of userLatest.values()) {
+    const vKey = makeVersionKey(u.app_version, u.app_version_code);
+    const vLabel = makeVersionLabel(u.app_version, u.app_version_code);
+    const status = classifyStatus(u.app_version, u.app_version_code);
+    if (u.app_version_code <= 0 && u.app_version) legacyUserCount += 1;
+    if (status === "latest") latestUsers += 1;
+    else if (status === "blocked") blockedUsers += 1;
+    else if (status === "unknown") unknownUsers += 1;
+    else olderUsers += 1;
+
+    let vb = versionMap.get(vKey);
+    if (!vb) {
+      vb = {
+        version_key: vKey,
+        app_version: u.app_version || "unknown",
+        app_version_code: u.app_version_code,
+        label: vLabel,
+        status,
+        users: 0,
+        pro_users: 0,
+        free_users: 0,
+        active_days: 0,
+        ad_impressions: 0,
+        ad_rewards: 0,
+        ad_load_failed: 0,
+        last_seen_day: u.day_key,
+        channels: {},
+      };
+      versionMap.set(vKey, vb);
+    }
+    vb.users += 1;
+    if (u.plan_tier === "pro") vb.pro_users += 1;
+    else vb.free_users += 1;
+    vb.active_days += u.active_days;
+    vb.ad_impressions += u.ad_impressions;
+    vb.ad_rewards += u.ad_rewards;
+    vb.ad_load_failed += u.ad_load_failed;
+    if (u.day_key > vb.last_seen_day) vb.last_seen_day = u.day_key;
+    vb.channels[u.channel] = (vb.channels[u.channel] || 0) + 1;
+
+    channelMap.set(u.channel, (channelMap.get(u.channel) || 0) + 1);
+
+    const lvKey = `${u.voice_lang}|${vKey}`;
+    const lv = langVerMap.get(lvKey) || { voice_lang: u.voice_lang, version_key: vKey, label: vLabel, status, users: 0 };
+    lv.users += 1;
+    langVerMap.set(lvKey, lv);
+  }
+
+  const totalUsers = userLatest.size;
+  const pct = (n) => (totalUsers > 0 ? Number(((n * 100) / totalUsers).toFixed(1)) : 0);
+
+  const byVersion = Array.from(versionMap.values())
+    .map((v) => ({
+      ...v,
+      share_pct: pct(v.users),
+      ad_fail_pct: (v.ad_impressions + v.ad_load_failed) > 0
+        ? Number(((v.ad_load_failed * 100) / (v.ad_impressions + v.ad_load_failed)).toFixed(1))
+        : 0,
+    }))
+    .sort((a, b) => {
+      const rank = { latest: 0, older: 1, earlier: 2, blocked: 3, unknown: 4 };
+      if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+      if (a.app_version_code !== b.app_version_code) return b.app_version_code - a.app_version_code;
+      const cmp = compareVersionStringsDesc(a.app_version, b.app_version);
+      if (cmp !== 0) return cmp;
+      return b.users - a.users;
+    });
+
+  const dailyBuckets = new Map();
+  for (const dk of dayKeys) {
+    dailyBuckets.set(dk, {
+      day_key: dk,
+      latest: new Set(),
+      older: new Set(),
+      blocked: new Set(),
+      unknown: new Set(),
+      all: new Set(),
+    });
+  }
+  for (const rec of byDayUser.values()) {
+    const db = dailyBuckets.get(rec.day_key);
+    if (!db) continue;
+    const st = classifyStatus(rec.app_version, rec.app_version_code);
+    db.all.add(rec.install_id);
+    if (st === "latest") db.latest.add(rec.install_id);
+    else if (st === "blocked") db.blocked.add(rec.install_id);
+    else if (st === "unknown") db.unknown.add(rec.install_id);
+    else db.older.add(rec.install_id);
+  }
+  const dailySeries = dayKeys.map((dk) => {
+    const db = dailyBuckets.get(dk);
+    return {
+      day_key: dk,
+      latest_users: db.latest.size,
+      older_users: db.older.size,
+      blocked_users: db.blocked.size,
+      unknown_users: db.unknown.size,
+      total_users: db.all.size,
+    };
+  });
+
+  const byChannel = Array.from(channelMap.entries())
+    .map(([channel, users]) => ({ channel, users, share_pct: pct(users) }))
+    .sort((a, b) => b.users - a.users);
+
+  const byLanguageVersion = Array.from(langVerMap.values())
+    .sort((a, b) => b.users - a.users || a.voice_lang.localeCompare(b.voice_lang))
+    .slice(0, 80);
+
+  return {
+    ok: true,
+    days: safeDays,
+    since_day: rangeStartKey,
+    generated_at: nowMs,
+    target: {
+      min_supported_version_code: target.min_supported_version_code,
+      recommended_version_code: target.recommended_version_code,
+      latest_seen_version_code: maxCodeSeen,
+      latest_seen_label: hasNumericCodes
+        ? makeVersionLabel(byVersion.find((v) => v.status === "latest")?.app_version || "", maxCodeSeen)
+        : (highestSemverSeen || "Unknown"),
+      has_numeric_codes: hasNumericCodes,
+      legacy_user_count: legacyUserCount,
+    },
+    summary: {
+      total_users: totalUsers,
+      latest_users: latestUsers,
+      latest_pct: pct(latestUsers),
+      older_users: olderUsers,
+      older_pct: pct(olderUsers),
+      blocked_users: blockedUsers,
+      blocked_pct: pct(blockedUsers),
+      unknown_users: unknownUsers,
+      unknown_pct: pct(unknownUsers),
+      versions_count: byVersion.length,
+    },
+    by_version: byVersion,
+    daily_series: dailySeries,
+    by_channel: byChannel,
+    by_language_version: byLanguageVersion,
+  };
 }
 
 async function handleAdminAnalyticsOverview(env, days) {
@@ -3455,7 +3846,8 @@ async function handleAdminAnalyticsOverview(env, days) {
       voice_pack_id: r.voice_pack_id || "",
       plan_tier: r.plan_tier === "pro" ? "pro" : "free",
       pass_status: r.pass_status || "UNKNOWN",
-      app_version: r.app_version || "",
+      app_version: sanitizeAppVersion(r.app_version || ""),
+      app_version_code: parseVersionCode(r.app_version_code),
       channel: r.channel || "playStore",
       updated_at: Number(r.updated_at || 0),
       credit_count: 0,
@@ -3506,6 +3898,7 @@ async function handleAdminAnalyticsOverview(env, days) {
         plan_tier: m.plan_tier === "pro" ? "pro" : "free",
         pass_status: m.plan_tier === "pro" ? "PRO_ACTIVE" : "ACTIVE",
         app_version: "",
+        app_version_code: 0,
         channel: "playStore",
         updated_at: Number(m.updated_at || 0),
         credit_count: Number(m.credit_count || 0),
@@ -3601,7 +3994,8 @@ async function handleAdminAnalyticsOverview(env, days) {
         plan_tier: rec.plan_tier,
         voice_lang: rec.voice_lang,
         voice_pack_id: rec.voice_pack_id || "",
-        app_version: rec.app_version || "—",
+        app_version: rec.app_version || "",
+        app_version_code: rec.app_version_code || 0,
         channel: rec.channel,
         pass_status: rec.pass_status,
         active_days: 0,
@@ -3645,7 +4039,10 @@ async function handleAdminAnalyticsOverview(env, days) {
       u.plan_tier = rec.plan_tier;
       u.voice_lang = rec.voice_lang;
       if (rec.voice_pack_id) u.voice_pack_id = rec.voice_pack_id;
-      if (rec.app_version) u.app_version = rec.app_version;
+      if (rec.app_version_code > u.app_version_code || (rec.app_version_code === u.app_version_code && rec.app_version)) {
+        if (rec.app_version) u.app_version = rec.app_version;
+        u.app_version_code = Math.max(u.app_version_code, rec.app_version_code);
+      }
       u.channel = rec.channel;
       if (rec.pass_status && rec.pass_status !== "UNKNOWN") u.pass_status = rec.pass_status;
     }
@@ -3719,7 +4116,10 @@ async function handleAdminAnalyticsOverview(env, days) {
       plan_tier: u.plan_tier,
       voice_lang: u.voice_lang,
       voice_pack_id: u.voice_pack_id || "",
-      app_version: u.app_version,
+      app_version: u.app_version || "",
+      app_version_code: u.app_version_code || 0,
+      version_key: makeVersionKey(u.app_version, u.app_version_code),
+      version_label: makeVersionLabel(u.app_version, u.app_version_code),
       channel: u.channel,
       pass_status: u.pass_status,
       active_days: u.active_days,
@@ -3922,6 +4322,8 @@ async function handleFeedbackPost(request, env) {
   const expectedPaise = Math.max(0, Number.parseInt(String(body.expected_amount_paise || 0), 10) || 0);
   const expectedSender = scrubText(body.expected_sender).slice(0, 60);
   const modelVersion = String(body.model_version || "unknown").slice(0, 32);
+  const appVersion = sanitizeAppVersion(body.app_version || "");
+  const appVersionCode = parseVersionCode(body.app_version_code ?? body.version_code ?? 0);
   const fp = await structuralFingerprint(reportType, source, cleanedText, subReason, sourceIdentifier);
   const installHash = installId ? (await sha256Hex(`ps_fb_v1:${installId}`)).slice(0, 16) : "";
   const now = Date.now();
@@ -3984,9 +4386,9 @@ async function handleFeedbackPost(request, env) {
       `INSERT INTO feedback_reports (
         fingerprint, report_type, sub_reason, source, source_identifier, app_name,
         message_text, detected_amount_paise, expected_amount_paise, expected_sender,
-        model_version, occurrence_count, unique_installs_json, status,
+        model_version, app_version, app_version_code, occurrence_count, unique_installs_json, status,
         target_intent, target_amount_str, target_sender_str, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'PENDING', ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'PENDING', ?, ?, ?, ?, ?)`
     )
       .bind(
         fp,
@@ -4000,6 +4402,8 @@ async function handleFeedbackPost(request, env) {
         expectedPaise,
         expectedSender,
         modelVersion,
+        appVersion,
+        appVersionCode,
         installsJson,
         suggested,
         expectedAmtStr,
@@ -4283,6 +4687,15 @@ export default {
           return withCors(
             request,
             Response.json(overview, { headers: { "Cache-Control": "no-store" } })
+          );
+        }
+
+        if (request.method === "GET" && path === "/admin/analytics/versions") {
+          const days = Math.max(1, Math.min(90, Number.parseInt(url.searchParams.get("days") || "30", 10) || 30));
+          const versions = await handleAdminAnalyticsVersions(env, days);
+          return withCors(
+            request,
+            Response.json(versions, { headers: { "Cache-Control": "no-store" } })
           );
         }
 
