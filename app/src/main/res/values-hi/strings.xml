@@ -356,13 +356,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_notif_first_body">अपना 7 दिन का मुफ़्त साउंडबॉक्स चालू करने के लिए PaySpeak खोलें।</string>
     <string name="pass_notif_expired_title">राशि बोलना रुका — मुफ़्त समय समाप्त</string>
     <string name="pass_notif_expired_body">पूरे पेमेंट वॉइस अलर्ट फिर से शुरू करने के लिए PaySpeak खोलें।</string>
-    <string name="pro_test_deactivated">टेस्ट के लिए फ्री मोड पर वापस आ गए।</string>
-    <string name="pro_test_cancel_cta">फ्री मोड पर वापस जाएँ (टेस्ट)</string>
-    <string name="pro_test_checkout_title">प्रो प्लान चालू करें</string>
-    <string name="pro_pay_method_upi">UPI ऑटोपे (PhonePe / GPay / Paytm)</string>
-    <string name="pro_pay_method_card">डेबिट / क्रेडिट कार्ड (टेस्ट मोड)</string>
-    <string name="pro_test_checkout_pay_cta">%1$s भुगतान करें और प्रो चालू करें</string>
-    <string name="pro_test_checkout_note">डिबग टेस्ट भुगतान — जांच के लिए सभी प्रो फीचर तुरंत चालू होंगे।</string>
 
     <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
     <string name="perm_guide_replay_voice">आवाज़ में सुनें</string>

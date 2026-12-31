@@ -132,7 +132,7 @@
 
         <property android:name="android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED" android:value="true" />
 
-        <!-- Google Mobile Ads (AdMob) App ID (defaults to Google test App ID until PAYSPEAK_ADMOB_APP_ID is set) -->
+        <!-- Google Mobile Ads (AdMob) App ID (injected from PAYSPEAK_ADMOB_APP_ID in gradle.properties) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />

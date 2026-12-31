@@ -173,7 +173,7 @@ class ProPlanActivity : AppCompatActivity() {
                     billingRepo.deactivateDebugMock()
                     PassExpiryNotificationHelper.refresh(this)
                     refreshProStatusUi()
-                    Toast.makeText(this, R.string.pro_test_deactivated, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Switched back to Free mode for testing.", Toast.LENGTH_SHORT).show()
                 } else {
                     val subUri = android.net.Uri.parse(
                         "https://play.google.com/store/account/subscriptions?sku=${BillingRepository.SUB_PRODUCT_ID}&package=$packageName"
@@ -274,7 +274,7 @@ class ProPlanActivity : AppCompatActivity() {
         }
 
         root.addView(TextView(this).apply {
-            text = getString(R.string.pro_test_checkout_title)
+            text = "Complete Pro Activation"
             textSize = 19f
             typeface = ResourcesCompat.getFont(context, R.font.anek_latin_bold)
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
@@ -289,8 +289,8 @@ class ProPlanActivity : AppCompatActivity() {
 
         val rg = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val methods = listOf(
-            getString(R.string.pro_pay_method_upi),
-            getString(R.string.pro_pay_method_card)
+            "UPI AutoPay (PhonePe / GPay / Paytm)",
+            "Debit / Credit Card (Test Mode)"
         )
         methods.forEachIndexed { idx, label ->
             val rb = RadioButton(this).apply {
@@ -305,10 +305,7 @@ class ProPlanActivity : AppCompatActivity() {
         root.addView(rg)
 
         val btnPay = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
-            text = getString(
-                R.string.pro_test_checkout_pay_cta,
-                if (isYearly) tvYearlyPrice.text else tvMonthlyPrice.text
-            )
+            text = "Pay ${if (isYearly) tvYearlyPrice.text else tvMonthlyPrice.text} & Activate Pro"
             backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.md_theme_secondary))
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary))
             cornerRadius = (23 * dp).toInt()
@@ -331,7 +328,7 @@ class ProPlanActivity : AppCompatActivity() {
         root.addView(btnPay)
 
         root.addView(TextView(this).apply {
-            text = getString(R.string.pro_test_checkout_note)
+            text = "Debug test checkout — activates all Pro features immediately for verification."
             textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
@@ -459,7 +456,7 @@ class ProPlanActivity : AppCompatActivity() {
             )
             if (BuildConfig.DEBUG && ent.isDebugMock) {
                 btnSubscribe.isEnabled = true
-                btnSubscribe.text = getString(R.string.pro_test_cancel_cta)
+                btnSubscribe.text = "Switch Back to Free Mode (Test)"
             } else if (ent.hasVerifiedExpiry) {
                 btnSubscribe.isEnabled = true
                 btnSubscribe.text = getString(R.string.pro_manage_cta)

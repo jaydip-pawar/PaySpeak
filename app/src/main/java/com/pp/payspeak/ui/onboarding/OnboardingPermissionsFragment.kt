@@ -11,7 +11,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.transition.TransitionManager
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -26,8 +25,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.R
+import com.pp.payspeak.utils.DebugLogger
 import com.pp.payspeak.services.NotificationListenerBinding
 import com.pp.payspeak.services.NotificationListenerServiceImpl
 import com.pp.payspeak.ui.OnboardingActivity
@@ -367,12 +366,9 @@ class OnboardingPermissionsFragment : Fragment() {
         val count = states.count { it }
         tvProgressPill.text = getString(R.string.onboard_perm_progress_pill, count, states.size)
 
-        if (BuildConfig.DEBUG) {
-            Log.d(
-                "PaySpeak",
-                "[PermCheck] notif=$notifOk postNotif=$postNotifOk battery=$batteryOk oemReq=$oemRequired oemOk=$oemOk sms=$smsOk all=${PermissionStatusHelper.allMandatoryGranted(ctx)}"
-            )
-        }
+        DebugLogger.logEvent(
+            "[PermCheck] notif=$notifOk postNotif=$postNotifOk battery=$batteryOk oemReq=$oemRequired oemOk=$oemOk sms=$smsOk all=${PermissionStatusHelper.allMandatoryGranted(ctx)}"
+        )
 
         val sig = "$notifOk|$postNotifOk|$batteryOk|$oemRequired|$oemOk|$smsOk"
         if (lastRenderedSignature == sig) {

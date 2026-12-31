@@ -356,13 +356,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_notif_first_body">ನಿಮ್ಮ 7 ದಿನಗಳ ಉಚಿತ ಸೌಂಡ್‌ಬಾಕ್ಸ್ ಸಕ್ರಿಯಗೊಳಿಸಲು PaySpeak ತೆರೆಯಿರಿ.</string>
     <string name="pass_notif_expired_title">ಮೊತ್ತ ಹೇಳುವುದು ನಿಂತಿದೆ — ಸಮಯ ಮುಗಿದಿದೆ</string>
     <string name="pass_notif_expired_body">ಪೂರ್ಣ ಪಾವತಿ ಧ್ವನಿ ಪ್ರಕಟಣೆಗಳನ್ನು ಪುನರಾರಂಭಿಸಲು PaySpeak ತೆರೆಯಿರಿ.</string>
-    <string name="pro_test_deactivated">ಪರೀಕ್ಷೆಗಾಗಿ ಫ್ರೀ ಮೋಡ್‌ಗೆ ಹಿಂತಿರುಗಲಾಗಿದೆ.</string>
-    <string name="pro_test_cancel_cta">ಫ್ರೀ ಮೋಡ್‌ಗೆ ಹಿಂತಿರುಗಿ (ಟೆಸ್ಟ್)</string>
-    <string name="pro_test_checkout_title">ಪ್ರೊ ಪ್ಲಾನ್ ಸಕ್ರಿಯಗೊಳಿಸಿ</string>
-    <string name="pro_pay_method_upi">UPI ಆಟೋಪೇ (PhonePe / GPay / Paytm)</string>
-    <string name="pro_pay_method_card">ಡೆಬಿಟ್ / ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ (ಟೆಸ್ಟ್ ಮೋಡ್)</string>
-    <string name="pro_test_checkout_pay_cta">%1$s ಪಾವತಿಸಿ ಮತ್ತು ಪ್ರೊ ಆನ್ ಮಾಡಿ</string>
-    <string name="pro_test_checkout_note">ಡಿಬಗ್ ಟೆಸ್ಟ್ ಪಾವತಿ — ಪರೀಕ್ಷೆಗಾಗಿ ಎಲ್ಲಾ ಪ್ರೊ ಸೌಲಭ್ಯಗಳು ತಕ್ಷಣ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತವೆ.</string>
 
     <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
     <string name="perm_guide_replay_voice">ಧ್ವನಿ ಕೇಳಿ</string>

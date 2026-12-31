@@ -373,6 +373,12 @@ object DebugLogger {
         }
     }
 
+    fun logEvent(message: String) {
+        if (debugEnabled) {
+            Log.d(TAG, message)
+        }
+    }
+
     fun logError(component: String, message: String, error: Throwable?) {
         if (debugEnabled) {
             Log.e(TAG, "[$component] Error: $message", error)

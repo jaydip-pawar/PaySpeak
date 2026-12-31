@@ -10,8 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
-import android.util.Log
-import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.speech.voicepack.VoicePackPlayer
 import com.pp.payspeak.utils.DebugLogger
@@ -455,9 +453,7 @@ class SpeechEngine(private val context: Context) {
                 }
             }
             if (attachedToInFlight) {
-                if (BuildConfig.DEBUG) {
-                    Log.d("PaySpeak", "[VoiceDebounce] joined active preview lang=$language")
-                }
+                DebugLogger.logEvent("[VoiceDebounce] joined active preview lang=$language")
                 return
             }
         }
@@ -531,9 +527,7 @@ class SpeechEngine(private val context: Context) {
         if (previewToStopId != null) {
             chimePlayer.stop(upToUtteranceId = previewToStopId)
             voicePackPlayer.stopCurrentPlayback()
-            if (BuildConfig.DEBUG) {
-                Log.d("PaySpeak", "[VoicePreempt] prevUttId=$previewToStopId reason=$reason cancelLatencyMs=${System.currentTimeMillis() - t0}")
-            }
+            DebugLogger.logEvent("[VoicePreempt] prevUttId=$previewToStopId reason=$reason cancelLatencyMs=${System.currentTimeMillis() - t0}")
         }
 
         for (t in removedTasks) {
@@ -947,9 +941,7 @@ class SpeechEngine(private val context: Context) {
                 if (granted) {
                     audioFocusRequest = focusRequest
                 }
-                if (BuildConfig.DEBUG) {
-                    Log.d("PaySpeak", "[VoiceFocus] event=REQUEST result=${if (granted) "GRANTED" else "FAILED"}")
-                }
+                DebugLogger.logEvent("[VoiceFocus] event=REQUEST result=${if (granted) "GRANTED" else "FAILED"}")
                 granted
             } else {
                 true
@@ -965,7 +957,7 @@ class SpeechEngine(private val context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 audioFocusRequest?.let {
                     audioManager.abandonAudioFocusRequest(it)
-                    if (BuildConfig.DEBUG) Log.d("PaySpeak", "[VoiceFocus] event=ABANDON result=OK")
+                    DebugLogger.logEvent("[VoiceFocus] event=ABANDON result=OK")
                 }
                 audioFocusRequest = null
             }

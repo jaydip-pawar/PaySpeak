@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
 import android.provider.Settings
+import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.deduplication.PaymentEventManager
 import com.pp.payspeak.core.language.Language
 import com.pp.payspeak.core.language.LanguageManager
@@ -224,6 +225,7 @@ class PaymentAnnouncerController private constructor(appContext: Context) :
      * dedup and interrupting any prior preview, and reports the exact pass/voice state for instant UI feedback.
      */
     fun simulatePaymentTest(event: PaymentEvent, onStatus: (String) -> Unit) {
+        if (!BuildConfig.DEBUG) return
         controllerScope.launch(Dispatchers.IO) {
             if (!preferenceManager.isMasterAnnouncementsEnabled()) {
                 onStatus("Voice is OFF on Home — switch Voice ON to test speech")

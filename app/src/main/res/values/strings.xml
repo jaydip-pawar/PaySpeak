@@ -372,13 +372,6 @@ https://play.google.com/store/apps/details?id=com.pp.payspeak</string>
     <string name="pass_notif_first_body">Open PaySpeak to activate your 7 days free soundbox.</string>
     <string name="pass_notif_expired_title">Voice amounts paused — Free time ended</string>
     <string name="pass_notif_expired_body">Open PaySpeak to resume full payment voice announcements.</string>
-    <string name="pro_test_deactivated">Switched back to Free mode for testing.</string>
-    <string name="pro_test_cancel_cta">Switch Back to Free Mode (Test)</string>
-    <string name="pro_test_checkout_title">Complete Pro Activation</string>
-    <string name="pro_pay_method_upi">UPI AutoPay (PhonePe / GPay / Paytm)</string>
-    <string name="pro_pay_method_card">Debit / Credit Card (Test Mode)</string>
-    <string name="pro_test_checkout_pay_cta">Pay %1$s &amp; Activate Pro</string>
-    <string name="pro_test_checkout_note">Debug test checkout — activates all Pro features immediately for verification.</string>
 
     <!-- Voice Studio Styles & Voice-Guided Blocked Permissions -->
     <string name="perm_guide_replay_voice">Listen guide</string>
