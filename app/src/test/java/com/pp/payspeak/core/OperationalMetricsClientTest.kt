@@ -30,12 +30,18 @@ class OperationalMetricsClientTest {
             planTier = "free",
             passStatus = "ACTIVE",
             city = "Pune",
-            pincode = "411001"
+            pincode = "411001",
+            appVersionCode = 6,
+            osSdk = 36,
+            oemBucket = "xiaomi"
         )
         assertTrue(raw.contains("\"event_type\":\"AD_IMPRESSION\""))
         assertTrue(raw.contains("\"ad_network\":\"inmobi\""))
         assertTrue(raw.contains("\"voice_lang\":\"mr\""))
         assertTrue(raw.contains("\"city\":\"Pune\""))
+        assertTrue(raw.contains("\"app_version_code\":6"))
+        assertTrue(raw.contains("\"os_sdk\":36"))
+        assertTrue(raw.contains("\"oem_bucket\":\"xiaomi\""))
         assertFalse(raw.contains("ad_id", ignoreCase = true))
         assertFalse(raw.contains("phone", ignoreCase = true))
         assertFalse(raw.contains("sms", ignoreCase = true))

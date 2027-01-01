@@ -10,6 +10,7 @@
         <exclude domain="sharedpref" path="com.pp.payspeak.model_sync.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.listener_health.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_notif.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.auto_telemetry.xml" />
         <exclude domain="file" path="payspeak_models" />
         <exclude domain="file" path="app_icons" />
         <exclude domain="file" path="legal_cache" />
@@ -23,6 +24,7 @@
         <exclude domain="sharedpref" path="com.pp.payspeak.model_sync.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.listener_health.xml" />
         <exclude domain="sharedpref" path="com.pp.payspeak.pass_notif.xml" />
+        <exclude domain="sharedpref" path="com.pp.payspeak.auto_telemetry.xml" />
         <exclude domain="file" path="payspeak_models" />
         <exclude domain="file" path="app_icons" />
         <exclude domain="file" path="legal_cache" />

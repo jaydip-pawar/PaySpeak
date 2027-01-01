@@ -1,6 +1,7 @@
 package com.pp.payspeak.services
 
 import android.content.Context
+import android.os.Build
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -122,6 +123,9 @@ class MerchantStatsUploadWorker(
             put("voice_lang", prefs.getLanguage().code)
             put("plan_tier", if (FeatureFlags.hasProAccess(prefs)) "pro" else "free")
             put("app_version", BuildConfig.VERSION_NAME)
+            put("app_version_code", BuildConfig.VERSION_CODE)
+            put("os_sdk", Build.VERSION.SDK_INT)
+            put("oem_bucket", com.pp.payspeak.core.analytics.ActionAnalyticsTracker.normalizeOemBucket(Build.MANUFACTURER))
             put("channel", BuildConfig.DISTRIBUTION_CHANNEL)
             put("pass_status", passStatus)
             put("app_opens", localOps.appOpens)

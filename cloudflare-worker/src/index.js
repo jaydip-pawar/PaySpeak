@@ -4341,9 +4341,31 @@ async function handleFeedbackPost(request, env) {
     if (installHash && installs.size < 50) installs.add(installHash);
     const newCount = Number(existing.occurrence_count || 1) + 1;
     await env.FEEDBACK_DB.prepare(
-      "UPDATE feedback_reports SET occurrence_count = ?, unique_installs_json = ?, updated_at = ? WHERE id = ?"
+      `UPDATE feedback_reports
+       SET occurrence_count = ?,
+           unique_installs_json = ?,
+           app_version = CASE
+             WHEN ? > 0 AND ? >= app_version_code AND ? != '' THEN ?
+             WHEN app_version_code = 0 AND ? != '' THEN ?
+             ELSE app_version
+           END,
+           app_version_code = MAX(app_version_code, ?),
+           updated_at = ?
+       WHERE id = ?`
     )
-      .bind(newCount, JSON.stringify([...installs].sort().slice(0, 50)), now, existing.id)
+      .bind(
+        newCount,
+        JSON.stringify([...installs].sort().slice(0, 50)),
+        appVersionCode,
+        appVersionCode,
+        appVersion,
+        appVersion,
+        appVersion,
+        appVersion,
+        appVersionCode,
+        now,
+        existing.id
+      )
       .run();
     return Response.json({
       ok: true,

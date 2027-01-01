@@ -1,6 +1,7 @@
 package com.pp.payspeak.core.analytics
 
 import android.content.Context
+import android.os.Build
 import com.pp.payspeak.BuildConfig
 import com.pp.payspeak.core.pass.PassTimeManager
 import com.pp.payspeak.utils.DebugLogger
@@ -169,13 +170,19 @@ object OperationalMetricsClient {
         voicePackId: String = "",
         failStage: String = "",
         failCode: String = "",
-        netType: String = ""
-    ): String = buildString(320) {
+        netType: String = "",
+        appVersionCode: Int = 0,
+        osSdk: Int = 0,
+        oemBucket: String = ""
+    ): String = buildString(384) {
         append("{\"day_key\":\"").append(escapeJson(dayKey))
         append("\",\"install_id\":\"").append(escapeJson(installId))
         append("\",\"event_type\":\"").append(escapeJson(eventType))
         append("\",\"ad_network\":\"").append(escapeJson(adNetwork))
         append("\",\"app_version\":\"").append(escapeJson(appVersion))
+        append("\",\"app_version_code\":").append(appVersionCode)
+        append(",\"os_sdk\":").append(osSdk)
+        append(",\"oem_bucket\":\"").append(escapeJson(oemBucket))
         append("\",\"channel\":\"").append(escapeJson(channel))
         append("\",\"voice_lang\":\"").append(escapeJson(voiceLang))
         append("\",\"voice_pack_id\":\"").append(escapeJson(voicePackId))
@@ -232,7 +239,10 @@ object OperationalMetricsClient {
                     voicePackId = activePackId,
                     failStage = failStage,
                     failCode = failCode,
-                    netType = netType
+                    netType = netType,
+                    appVersionCode = BuildConfig.VERSION_CODE,
+                    osSdk = Build.VERSION.SDK_INT,
+                    oemBucket = ActionAnalyticsTracker.normalizeOemBucket(Build.MANUFACTURER)
                 )
                 conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
